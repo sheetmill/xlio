@@ -131,9 +131,9 @@ was first written, and are cited with a link:
 
 ## Platforms
 
-Every capture in `tests/captures/` is from Excel for Mac. `tests/captures/windows/` holds the
-captures from Excel for Windows, each beside the job that made it (`<suite>.job.json`, in
-sheetmill's capture-job format, version 1:
+The captures kept directly in `tests/captures/` are from Excel for Mac; its folder
+`tests/captures/windows/` holds the captures from Excel for Windows, each beside the job that
+made it (`<suite>.job.json`, in sheetmill's capture-job format, version 1:
 https://github.com/sheetmill/sheetmill/blob/3adb865/docs/capture-jobs.md), its header copied
 from the job's result:
 
