@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A cell font's size written as the 17 significant digits of a double (`10.199999999999999`, the
+  double nearest 10.2, as a serializer of doubles writes it) reads as the twentieth of a point
+  Excel holds, 10.2; it read 10.15, cut from the decimal text. The size is cut down from the
+  double the text reads as, as Excel for Windows gives a cell's `Font.Size` while the workbook
+  is open (a Windows capture, `font_doubles`, not yet verified on the Mac); every twentieth
+  still reads as itself.
+
 ## [0.5.0] - 2026-11-27
 
 A dependent pinned to `xlio==0.4.*` moves to `xlio==0.5.*`. `read_csv` now reads a file as

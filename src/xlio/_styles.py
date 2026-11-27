@@ -15,7 +15,6 @@ import xml.etree.ElementTree as ET
 import xml.parsers.expat
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from decimal import Decimal
 from typing import BinaryIO, Literal, TypeVar
 
 from xlio._package import PackageError
@@ -78,13 +77,16 @@ _VERTICALS: tuple[Vertical, ...] = Vertical.__args__  # type: ignore[attr-define
 def font_size(text: str) -> float:
     """A font size as Excel takes it: its magnitude, from 1 to below 409.6.
 
-    Captures ``package`` and ``edges``, and Excel for Windows' ``font_sizes``
-    (``tests/captures/windows/font_sizes.tsv``).
+    Captures ``package`` and ``edges``, and Excel for Windows' ``font_sizes`` and
+    ``font_doubles`` (``tests/captures/windows/``).
 
-    Excel keeps the size in twentieths of a point, cut down: 12.34 is 12.3, 409.54 is 409.5,
-    409.56 is 409.55, as Excel for Windows gives a cell's ``Font.Size`` while the workbook is
-    open (``tests/captures/windows/font_sizes.tsv``; the Mac's saved copies agree, capture
-    ``edges``).
+    Excel keeps the size in twentieths of a point, cut down from the double the text reads as:
+    12.34 is 12.3, 409.54 is 409.5, 409.56 is 409.55, and ``10.199999999999999``, the double
+    nearest 10.2, is 10.2, while ``10.19999999999999``, a double below it, is 10.15, as Excel
+    for Windows gives a cell's ``Font.Size`` while the workbook is open
+    (``tests/captures/windows/font_sizes.tsv`` and ``font_doubles.tsv``; the Mac's saved copies
+    agree, capture ``edges``). The double times 20, cut down, lands every twentieth from 1 to
+    409.55 on itself.
 
     Raises:
         PackageError: Any other size (0, 0.5, 409.6, NaN, infinity), which makes Excel refuse
@@ -96,8 +98,7 @@ def font_size(text: str) -> float:
         points = math.nan
     if not _SMALLEST <= points < _TOO_LARGE:  # NaN compares false
         raise PackageError(f"a font size of {text[:40]!r}, which Excel refuses")
-    # cut from the decimal text, so that 12.35 is 247 twentieths and not 246.99...
-    return math.floor(Decimal(text.strip()).copy_abs() * 20) / 20
+    return math.floor(points * 20) / 20
 
 
 _RUN_LARGEST = 409.55

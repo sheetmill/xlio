@@ -43,10 +43,11 @@ These readings still rest on the saved copy alone:
   saved copies keep the largest as 409.55 (`attributes`). Excel's AppleScript dictionary gives a
   font size as a whole number, so `live_reads` confirms only the whole points.
 
-A cell font's size is read cut down to twentieths of a point (12.34 as 12.3, 409.56 as 409.55)
-from a Windows capture: `font_sizes` (`capture/font_job.py`), which read each cell's `Font.Size`
-through the object model while the workbook was open. It is not yet verified on the Mac, where
-AppleScript gives only the whole points; the Mac's saved copies (`edges`) agree with it.
+A cell font's size is read cut down to twentieths of a point (12.34 as 12.3, 409.56 as 409.55,
+the double nearest 10.2 as 10.2) from Windows captures: `font_sizes` and `font_doubles`
+(`capture/font_job.py`), which read each cell's `Font.Size` through the object model while the
+workbook was open. It is not yet verified on the Mac, where AppleScript gives only the whole
+points; the Mac's saved copies (`edges`) agree with it.
 
 ## Steps that need a person
 
@@ -87,6 +88,7 @@ records, without paths.
 | `errors_saved` | `capture/errors_saved.py` | `csv_errors`' quoted file saved by Excel as an .xlsx copy, then that copy opened: what each cell shows while open (text, value, `ERROR.TYPE`, `ISERROR`), beside the rich value the copy holds (`#PYTHON!` as `errorType` 18, `subType` 1) |
 | `live_reads` | `capture/live_reads.py` | cases of `edges`, `attributes`, `outline` and `value_forms` read while the workbook is open, through AppleScript: font sizes (cell, run, conditional format; `GET.CELL(19)` attempted as a second read of the cell's, which failed), outline levels past 7, rows and columns with attribute values Excel never writes, a subnormal `<v>` |
 | `font_sizes` (Windows only) | `capture/font_job.py` (`write`, `read`), a job run on Excel for Windows | `edges`' workbook with its font's size rewritten (sizes near 10 and 12 between twentieths of a point, and 409 to 410): A1's `Font.Size` read through the object model while the workbook is open, and the size Excel's saved copy writes |
+| `font_doubles` (Windows only) | `capture/font_job.py` (`write`, `read` with `font_doubles`), a job run on Excel for Windows | the same workbook with its font's size written as the 17 significant digits of doubles just below a twentieth of a point, their short text, and texts of other doubles just below 10.2: A1's `Font.Size` read while the workbook is open, and the size the saved copy writes |
 | `views` | `capture/views_probe.py` | `activeCell` values Excel does not write, selections for absent panes, zoom, `activeTab` and sheet `state` out of range, head records after `sheetData`: whether Excel opens the file, and the view it saves |
 | `attributes` | `capture/attributes_probe.py` | flags that are not booleans, sizes that are not numbers, indexes past their tables, colors, rotations and font sizes out of range, page setup values, absent margins, print names: whether Excel opens the file, and what it saves |
 | `theme_bound` | `capture/theme_probe.py` | the theme color index past which Excel refuses a file, bisected |
@@ -141,7 +143,8 @@ from the job's result:
   (`capture/csv_job.py mac`), paired row by row in `tests/test_csv_open.py`;
 - `csv_errors` (`capture/csv_errors.py write`, `read`), with its Mac twin `csv_errors.tsv`
   (`capture/csv_errors.py mac`), both read in `tests/test_csv_errors.py`;
-- `font_sizes` (`capture/font_job.py`), without a Mac twin (`tests/test_font_sizes.py`).
+- `font_sizes` and `font_doubles` (`capture/font_job.py`), without a Mac twin
+  (`tests/test_font_sizes.py`).
 
 Where Windows is not captured, the reader follows the Mac.
 
