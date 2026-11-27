@@ -86,6 +86,7 @@ records, without paths.
 | `errors_shown` | `capture/errors_shown.py` | the `errors` suite's control, `errorType` 8, 13 and 14: what A1:E1 show while the workbook is open (string values, value classes), what Excel saves in A1, and what the saved copy shows when opened again |
 | `csv_errors` | `capture/csv_errors.py mac`, and its Windows job (`write`, `read`) | every newer error code, `#GETTING_DATA`, `#EXTERNAL!`, two lowercase forms and two older codes as CSV fields, quoted and bare: what each cell shows while the workbook is open (text, value, `ERROR.TYPE`, `ISERROR`) and what Excel's saved copy holds |
 | `errors_saved` | `capture/errors_saved.py` | `csv_errors`' quoted file saved by Excel as an .xlsx copy, then that copy opened: what each cell shows while open (text, value, `ERROR.TYPE`, `ISERROR`), beside the rich value the copy holds (`#PYTHON!` as `errorType` 18, `subType` 1) |
+| `error_kinds` | `capture/error_kinds.py mac`, and its Windows job (`write`, `read`) | an error rich value of every `errorType` 0 to 25 (`subType` 0, 1 and those Excel writes; the structures Excel writes for `#UNKNOWN!` and `#PYTHON!`), every code written as text in a `<v>`, and `csv_errors`' fields: the text A1 and `=A1` show while the workbook is open, `ERROR.TYPE` of each, `ISERROR`, `VALUETOTEXT`, and on Windows A1's `Value2` |
 | `live_reads` | `capture/live_reads.py` | cases of `edges`, `attributes`, `outline` and `value_forms` read while the workbook is open, through AppleScript: font sizes (cell, run, conditional format; `GET.CELL(19)` attempted as a second read of the cell's, which failed), outline levels past 7, rows and columns with attribute values Excel never writes, a subnormal `<v>` |
 | `font_sizes` (Windows only) | `capture/font_job.py` (`write`, `read`), a job run on Excel for Windows | `edges`' workbook with its font's size rewritten (sizes near 10 and 12 between twentieths of a point, and 409 to 410): A1's `Font.Size` read through the object model while the workbook is open, and the size Excel's saved copy writes |
 | `font_doubles` (Windows only) | `capture/font_job.py` (`write`, `read` with `font_doubles`), a job run on Excel for Windows | the same workbook with its font's size written as the 17 significant digits of doubles just below a twentieth of a point, their short text, and texts of other doubles just below 10.2: A1's `Font.Size` read while the workbook is open, and the size the saved copy writes |
@@ -143,6 +144,8 @@ from the job's result:
   (`capture/csv_job.py mac`), paired row by row in `tests/test_csv_open.py`;
 - `csv_errors` (`capture/csv_errors.py write`, `read`), with its Mac twin `csv_errors.tsv`
   (`capture/csv_errors.py mac`), both read in `tests/test_csv_errors.py`;
+- `error_kinds` (`capture/error_kinds.py write`, `read`), with its Mac twin `error_kinds.tsv`
+  (`capture/error_kinds.py mac`);
 - `font_sizes` and `font_doubles` (`capture/font_job.py`), without a Mac twin
   (`tests/test_font_sizes.py`).
 

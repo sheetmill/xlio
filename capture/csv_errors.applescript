@@ -9,6 +9,8 @@ on run argv
 	set xlPath to item 1 of argv
 	set xlCopy to item 2 of argv
 	set n to (item 3 of argv) as integer
+	-- argument 4, "reference": also write =An in D and =ERROR.TYPE(Dn) in E, and return both
+	set withReference to (count of argv) > 3 and item 4 of argv is "reference"
 	set xlName to do shell script "basename " & quoted form of xlPath
 	set xlCopyName to do shell script "basename " & quoted form of xlCopy
 	set tb to tab -- the separator, taken before the tell block
@@ -42,13 +44,24 @@ on run argv
 			repeat with r from 1 to n
 				set formula of range ("B" & r) of xlSheet to "=ERROR.TYPE(A" & r & ")"
 				set formula of range ("C" & r) of xlSheet to "=ISERROR(A" & r & ")"
+				if withReference then
+					set column width of range ("D" & r) of xlSheet to 30
+					set formula of range ("D" & r) of xlSheet to "=A" & r
+					set formula of range ("E" & r) of xlSheet to "=ERROR.TYPE(D" & r & ")"
+				end if
 			end repeat
 			calculate
 			repeat with r from 1 to n
 				set {t, k} to item r of shown
 				set e to string value of range ("B" & r) of xlSheet
 				set i to string value of range ("C" & r) of xlSheet
-				set out to out & t & tb & k & tb & e & tb & i & lf
+				if withReference then
+					set d to string value of range ("D" & r) of xlSheet
+					set f to string value of range ("E" & r) of xlSheet
+					set out to out & t & tb & k & tb & e & tb & i & tb & d & tb & f & lf
+				else
+					set out to out & t & tb & k & tb & e & tb & i & lf
+				end if
 			end repeat
 			close workbook xlCopyName saving no
 			set display alerts to true
