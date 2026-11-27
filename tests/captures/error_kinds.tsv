@@ -1,0 +1,109 @@
+# suite: error_kinds (capture/error_kinds.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-11-27; method: each workbook opened with alerts off and A1:F1 read while open (live_reads.applescript, string values); each .csv file opened, its fields read and formulas written beside them (csv_errors.applescript, reference); Value2 is Windows' only (-)
+case	outcome	error	A1 shown	=A1 shown	ERROR.TYPE(A1)	ISERROR(A1)	ERROR.TYPE(=A1)	VALUETOTEXT(A1)	A1 Value2
+control	opened		1	1	#N/A	FALSE	#N/A	1	-
+rich 0 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 0 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 1 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 1 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 2 sub 0	opened		#VALUE!	#VALUE!	3	TRUE	3	#VALUE!	-
+rich 2 sub 1	opened		#VALUE!	#VALUE!	3	TRUE	3	#VALUE!	-
+rich 3 sub 0	opened		#REF!	#REF!	4	TRUE	4	#REF!	-
+rich 3 sub 1	opened		#REF!	#REF!	4	TRUE	4	#REF!	-
+rich 4 sub 0	opened		#NAME?	#NAME?	5	TRUE	5	#NAME?	-
+rich 4 sub 1	opened		#NAME?	#NAME?	5	TRUE	5	#NAME?	-
+rich 5 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 5 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 6 sub 0	opened		#N/A	#N/A	7	TRUE	7	#N/A	-
+rich 6 sub 1	opened		#N/A	#N/A	7	TRUE	7	#N/A	-
+rich 7 sub 0	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+rich 7 sub 1	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+rich 8 sub 0	opened		#SPILL!	#SPILL!	9	TRUE	9	#SPILL!	-
+rich 8 sub 1	opened		#SPILL!	#SPILL!	9	TRUE	9	#SPILL!	-
+rich 9 sub 0	opened		#CONNECT!	#CONNECT!	10	TRUE	10	#CONNECT!	-
+rich 9 sub 1	opened		#CONNECT!	#CONNECT!	10	TRUE	10	#CONNECT!	-
+rich 10 sub 0	opened		#BLOCKED!	#BLOCKED!	11	TRUE	11	#BLOCKED!	-
+rich 10 sub 1	opened		#BLOCKED!	#BLOCKED!	11	TRUE	11	#BLOCKED!	-
+rich 10 sub -1	opened		#BLOCKED!	#BLOCKED!	11	TRUE	11	#BLOCKED!	-
+rich 11 sub 0	opened		#UNKNOWN!	#UNKNOWN!	12	TRUE	12	#UNKNOWN!	-
+rich 11 sub 1	opened		#UNKNOWN!	#UNKNOWN!	12	TRUE	12	#UNKNOWN!	-
+rich 12 sub 0	opened		#FIELD!	#FIELD!	13	TRUE	13	#FIELD!	-
+rich 12 sub 1	opened		#FIELD!	#FIELD!	13	TRUE	13	#FIELD!	-
+rich 13 sub 0	opened		#CALC!	#CALC!	14	TRUE	14	#CALC!	-
+rich 13 sub 1	opened		#CALC!	#CALC!	14	TRUE	14	#CALC!	-
+rich 13 sub 3	opened		#CALC!	#CALC!	14	TRUE	14	#CALC!	-
+rich 14 sub 0	opened		#CALC!	#CALC!	15	TRUE	15	#CALC!	-
+rich 14 sub 1	opened		#CALC!	#CALC!	15	TRUE	15	#CALC!	-
+rich 15 sub 0	opened		#BUSY!	#BUSY!	16	TRUE	16	#BUSY!	-
+rich 15 sub 1	opened		#BUSY!	#BUSY!	16	TRUE	16	#BUSY!	-
+rich 16 sub 0	opened		#VALUE!	#VALUE!	17	TRUE	17	#VALUE!	-
+rich 16 sub 1	opened		#VALUE!	#VALUE!	17	TRUE	17	#VALUE!	-
+rich 17 sub 0	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+rich 17 sub 1	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+rich 18 sub 0	opened		#UNKNOWN!	#UNKNOWN!	19	TRUE	19	#UNKNOWN!	-
+rich 18 sub 1	opened		#PYTHON!	#PYTHON!	19	TRUE	19	#PYTHON!	-
+rich 19 sub 0	opened		#TIMEOUT!	#TIMEOUT!	20	TRUE	20	#TIMEOUT!	-
+rich 19 sub 1	opened		#TIMEOUT!	#TIMEOUT!	20	TRUE	20	#TIMEOUT!	-
+rich 20 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 20 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 21 sub 0	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+rich 21 sub 1	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+rich 22 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 22 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 23 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 23 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 24 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 24 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 25 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 25 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich 11 without subType	opened		#UNKNOWN!	#UNKNOWN!	12	TRUE	12	#UNKNOWN!	-
+rich 18 sub 1, #PYTHON! keys	opened		#PYTHON!	#PYTHON!	19	TRUE	19	#PYTHON!	-
+plain #NULL!	opened		#NULL!	#NULL!	1	TRUE	1	#NULL!	-
+plain #DIV/0!	opened		#DIV/0!	#DIV/0!	2	TRUE	2	#DIV/0!	-
+plain #VALUE!	opened		#VALUE!	#VALUE!	3	TRUE	3	#VALUE!	-
+plain #REF!	opened		#REF!	#REF!	4	TRUE	4	#REF!	-
+plain #NAME?	opened		#NAME?	#NAME?	5	TRUE	5	#NAME?	-
+plain #NUM!	opened		#NUM!	#NUM!	6	TRUE	6	#NUM!	-
+plain #N/A	opened		#N/A	#N/A	7	TRUE	7	#N/A	-
+plain #GETTING_DATA	opened		#GETTING_DATA	#GETTING_DATA	8	TRUE	8	#GETTING_DATA	-
+plain #SPILL!	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+plain #CALC!	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+plain #FIELD!	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+plain #BLOCKED!	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+plain #CONNECT!	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+plain #BUSY!	opened		#BUSY!	#BUSY!	0	TRUE	0	#BUSY!	-
+plain #EXTERNAL!	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+plain #UNKNOWN!	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+plain #PYTHON!	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+plain #TIMEOUT!	refused	-50 Microsoft Excel got an error: Parameter error. (-50)							
+csv quoted #SPILL!	opened		#SPILL!	#SPILL!	9	TRUE	9	-	-
+csv quoted #CALC!	opened		#CALC!	#CALC!	14	TRUE	14	-	-
+csv quoted #FIELD!	opened		#FIELD!	#FIELD!	13	TRUE	13	-	-
+csv quoted #BLOCKED!	opened		#BLOCKED!	#BLOCKED!	11	TRUE	11	-	-
+csv quoted #CONNECT!	opened		#CONNECT!	#CONNECT!	10	TRUE	10	-	-
+csv quoted #BUSY!	opened		#BUSY!	#BUSY!	16	TRUE	16	-	-
+csv quoted #UNKNOWN!	opened		#UNKNOWN!	#UNKNOWN!	12	TRUE	12	-	-
+csv quoted #PYTHON!	opened		#PYTHON!	#PYTHON!	19	TRUE	19	-	-
+csv quoted #TIMEOUT!	opened		#TIMEOUT!	#TIMEOUT!	20	TRUE	20	-	-
+csv quoted #GETTING_DATA	opened		#GETTING_DATA	#GETTING_DATA	8	TRUE	8	-	-
+csv quoted #EXTERNAL!	opened		#EXTERNAL!	#EXTERNAL!	#N/A	FALSE	#N/A	-	-
+csv quoted #calc!	opened		#CALC!	#CALC!	14	TRUE	14	-	-
+csv quoted #getting_data	opened		#GETTING_DATA	#GETTING_DATA	8	TRUE	8	-	-
+csv quoted #N/A	opened		#N/A	#N/A	7	TRUE	7	-	-
+csv quoted #DIV/0!	opened		#DIV/0!	#DIV/0!	2	TRUE	2	-	-
+csv bare #SPILL!	opened		#SPILL!	#SPILL!	9	TRUE	9	-	-
+csv bare #CALC!	opened		#CALC!	#CALC!	14	TRUE	14	-	-
+csv bare #FIELD!	opened		#FIELD!	#FIELD!	13	TRUE	13	-	-
+csv bare #BLOCKED!	opened		#BLOCKED!	#BLOCKED!	11	TRUE	11	-	-
+csv bare #CONNECT!	opened		#CONNECT!	#CONNECT!	10	TRUE	10	-	-
+csv bare #BUSY!	opened		#BUSY!	#BUSY!	16	TRUE	16	-	-
+csv bare #UNKNOWN!	opened		#UNKNOWN!	#UNKNOWN!	12	TRUE	12	-	-
+csv bare #PYTHON!	opened		#PYTHON!	#PYTHON!	19	TRUE	19	-	-
+csv bare #TIMEOUT!	opened		#TIMEOUT!	#TIMEOUT!	20	TRUE	20	-	-
+csv bare #GETTING_DATA	opened		#GETTING_DATA	#GETTING_DATA	8	TRUE	8	-	-
+csv bare #EXTERNAL!	opened		#EXTERNAL!	#EXTERNAL!	#N/A	FALSE	#N/A	-	-
+csv bare #calc!	opened		#CALC!	#CALC!	14	TRUE	14	-	-
+csv bare #getting_data	opened		#GETTING_DATA	#GETTING_DATA	8	TRUE	8	-	-
+csv bare #N/A	opened		#N/A	#N/A	7	TRUE	7	-	-
+csv bare #DIV/0!	opened		#DIV/0!	#DIV/0!	2	TRUE	2	-	-

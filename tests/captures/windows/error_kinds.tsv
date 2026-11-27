@@ -1,0 +1,727 @@
+# suite: error_kinds
+# generator: capture/error_kinds.py
+# method: the job beside this file (error_kinds.job.json) opens each workbook through the
+#   object model and reads A1:F1 (Text, Value2) while it is open; each .csv file is
+#   opened, its fields read (Text, Value2), formulas written beside them and read
+# header (the job's result, copied whole):
+#   {
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 4948,
+#      "sha256": "48efd242828b9aa263e0c638948538b17fe497ff4357463dc3df31c43493a9f0"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "296b6a29435adb480ec3ec8cfaf4248543b43ab9a45b07fd802b6ac47c259999"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "b1f6dcd85633160c3c60f163c0f3776fc0c2b1d80bfed055d7ade4d1113e29c5"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "482a69c46b8d7b87123a42e1056c63527026318962c978932f0b946005a2f8c9"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "69653e36e8d392dafcc675aff9eaee1b37556a3570c47602e87652e04b7e49ce"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "79b07704ed7b9f99314745130533d13ed64f0da42dde4bd90c6aacb7193d0d49"
+#     },
+#     "case06.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "3040157f24d556779a8c3b70bfa22baf5286e8d538aee7fdf851a5ae5bf0aa60"
+#     },
+#     "case07.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "73b45404ddbae1be72b2ac1d9bfc6dd9a61eef8b4fc7aeb6c09b5357d94a8d46"
+#     },
+#     "case08.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "aa32f9f4bf917b51564a5295743ecb73d7e15d61add47ee57389ad073c635da4"
+#     },
+#     "case09.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "32d806e682d585fafee0a7033f0231bbdfba49357d600fc08a541ea84837ce84"
+#     },
+#     "case10.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "a1d0d472652b64d61062d1a4708dca90cc90ad3233d16e0198de1b8f466877a3"
+#     },
+#     "case11.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "6dc68c85c1a8dfc9dd012eb681dec0bb97fe26c5c91e29ed8f633249274f05f7"
+#     },
+#     "case12.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "e81858421cc1baf80d04d99426fb87fd103137c1e5b9e32970e364c2d1436d22"
+#     },
+#     "case13.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "792850deaacbe018a278dc5f58b7906f23aa958f95862c6b740443ac96ab4d66"
+#     },
+#     "case14.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "2fc414513b722b6af8af76eedc7f9832b60f5403b9262b74f16a67f2a989c9bd"
+#     },
+#     "case15.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "567525fd7ae671254844f27abd05bb0eb699a90ad883ace8cb7dd3eb949debbc"
+#     },
+#     "case16.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "a67c5866418f9883da1d9c5cf2c8a83bff2300e0825db277287d471f36c47b8f"
+#     },
+#     "case17.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "89012b7b818f1d25ee141897dcbfeb44b16255c27c111ba8a71f75a1e8d23d55"
+#     },
+#     "case18.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "fc64f6eb3078324700960a59cfc919e67f7e213267a7b75f0154e7ea42e6988c"
+#     },
+#     "case19.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "a356ca5c93bf33f0302c7a082e4958947bcc448ff3d754fc275b338c7f7766b2"
+#     },
+#     "case20.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "0fef8b3993ec74031cc4caf837c59992d75108f4fb8a90c5fa59f4191f09d2e3"
+#     },
+#     "case21.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "b2987a761c3cbcc0c29b90ac51b005692c7a00c9450ff08f23fc5391bd83641c"
+#     },
+#     "case22.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "25235d1cb0e9c9ffee1c1b7e01196cb98790418626a77dac8df35f55209f9b6b"
+#     },
+#     "case23.xlsx": {
+#      "bytes": 6057,
+#      "sha256": "1dddf96cdd3abf66ee76f1abfb061c5247e3c4c2f56920d3a56d4a8dc6890b9e"
+#     },
+#     "case24.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "ea398ec85570775f4471cbf5325f55f107e3d8d8c0d4f680ffe25392a7ad6d0b"
+#     },
+#     "case25.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "dedf5b92ffd51e19ca5ed6b2dacd855cd6ec31280f13af2e6c107410e5531040"
+#     },
+#     "case26.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "0480ec266a4b20ca4de5387fc3db021c71ac653b9e13b741ee8ef05fdb185e0c"
+#     },
+#     "case27.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "767870342e0abdfef5ec31e2fc836a98b602ab6be9e58a59551ef974f57e0b17"
+#     },
+#     "case28.xlsx": {
+#      "bytes": 6057,
+#      "sha256": "c602ca9e77a29b3aad50c634397a45dcc22cdbed7b244a6f1332a806f2d80c09"
+#     },
+#     "case29.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "addd251ca788730c2db9f2cb8670878467f2ffdcf75e9480cb9677af6407e962"
+#     },
+#     "case30.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "c65130c59aa4729231d21671f64c226f0f5d228575e0e6f7635d0f7fbff55ba2"
+#     },
+#     "case31.xlsx": {
+#      "bytes": 6057,
+#      "sha256": "82c001e92c4d63c3763851a6c44c836fbe513959ce13b13b5d32f404f9c2ec44"
+#     },
+#     "case32.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "90b6dc0bfd672f1101dc0d8f5cbbd05f58af66fb98ecb8be00b80dc1dde8b397"
+#     },
+#     "case33.xlsx": {
+#      "bytes": 6057,
+#      "sha256": "f643b361bbe07eb3d063aa4c0c555c0ce8f52de64ccd821b4ffbfc5d5466db5c"
+#     },
+#     "case34.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "73c2712c289390c3e8bcbac22b3559126b111a0acab383ca5db8fb6d0a8ff0d9"
+#     },
+#     "case35.xlsx": {
+#      "bytes": 6057,
+#      "sha256": "f4f6f9bfe9e25bbe941f81713048dda9a90dfb9b37fde935a5db6010ca0f1b99"
+#     },
+#     "case36.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "7c6c9eac9761021bef2740bf0107361aa98d9e3c587710ea823f7de67ef56164"
+#     },
+#     "case37.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "5c52ef8e96d3e91a3de1b7323d2ba9eb93b826738f7c0cff562240cf3ada73a4"
+#     },
+#     "case38.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "1cd7a82456e40f38c7432a098f3c737d7d25a85909b1f551a30bf81e2ea460d9"
+#     },
+#     "case39.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "5ca895f8412cc8e54af027bfbd4aad9db6108c291898b46d72fbbd2db59c8f9d"
+#     },
+#     "case40.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "596248021e4d675a9059e68c667e915bfecaffa9e5d0b4083808ba5bf7cc19dc"
+#     },
+#     "case41.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "48a8b38b899b1dc6d233550cd41bd7328f4cd71404a7d8054518e7702f2fc7c0"
+#     },
+#     "case42.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "7d812012bbbe51215c0174a5923909e4fc07e09a3e64ba0a96232ba446a37185"
+#     },
+#     "case43.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "c74576b403a34eab66c63eeaf147c0cf85bb8fb3d01985c9c6d27e6f3ffaee87"
+#     },
+#     "case44.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "623bc85e23a378344a74a1242deec4b45006716ee5f2857fda62bfb64663f7a0"
+#     },
+#     "case45.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "ecacf7fb6119dced7669605e9631d20e3df3a5efd5fda0c4ca895a1209622552"
+#     },
+#     "case46.xlsx": {
+#      "bytes": 6055,
+#      "sha256": "4f06841ef525cd6d81f5cfc14db0c542659d89d5333ae39fba43b823a4f74ae5"
+#     },
+#     "case47.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "09d87104571b30e2115ec42c0d55e633cf5449555e1235c03f6b77d03f2ffc13"
+#     },
+#     "case48.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "776e069515cf49b482c18dc68ddfa10e322ac4b2bc523e49d6bc9916511aab11"
+#     },
+#     "case49.xlsx": {
+#      "bytes": 6057,
+#      "sha256": "058e8135c767b072f2bbe991e102f7fbde02388d0890364562af383d5538d151"
+#     },
+#     "case50.xlsx": {
+#      "bytes": 6057,
+#      "sha256": "7348e40f816f8c24b359dff9d3f592039c72aa10b34da1fb2c236bd787e1f630"
+#     },
+#     "case51.xlsx": {
+#      "bytes": 6057,
+#      "sha256": "2aa47a31d6a4b2c9a49ceb3db6b525bb6f9a09b230c144c3c8e1ee74d33a31e7"
+#     },
+#     "case52.xlsx": {
+#      "bytes": 6057,
+#      "sha256": "9608057204a663c3d8fde1f6138c986301cf1b7825e9f79947f751d5b4d4f258"
+#     },
+#     "case53.xlsx": {
+#      "bytes": 6057,
+#      "sha256": "50d7bc5dc13be4c47859ff63e6b390516035476fc5bedbd9d4c58ee8e3775b76"
+#     },
+#     "case54.xlsx": {
+#      "bytes": 6057,
+#      "sha256": "142d69fa1b334676357bc018c71e8df0ee64654ecf532da72857043cac64679d"
+#     },
+#     "case55.xlsx": {
+#      "bytes": 6048,
+#      "sha256": "42c00de76b1b33176c110451e0a81e2ffbad0f264a5759c1c8c4ff7910475346"
+#     },
+#     "case56.xlsx": {
+#      "bytes": 6087,
+#      "sha256": "adb8a88acfb0908944241e3cd29b7718addb300c4bd17ecf8ce2be837f8acf9c"
+#     },
+#     "case57.xlsx": {
+#      "bytes": 4954,
+#      "sha256": "59ca23480f51925d8728f685b8c08e386a8c6a552561c88231a0831d781f3f1d"
+#     },
+#     "case58.xlsx": {
+#      "bytes": 4954,
+#      "sha256": "d32e86622fadd845c181e8031dee152ee9a6f2b1a6185f199fff20b94a0e1b37"
+#     },
+#     "case59.xlsx": {
+#      "bytes": 4951,
+#      "sha256": "3f473d74011990ce835534d2b8e92abfb30b576217dd8452c2f0b864bbbb6dbf"
+#     },
+#     "case60.xlsx": {
+#      "bytes": 4953,
+#      "sha256": "6e999cfea79713eed388484410a89befd9b84e0cac474ccd6c71d82b0c18d21d"
+#     },
+#     "case61.xlsx": {
+#      "bytes": 4954,
+#      "sha256": "86e8437ee20a4f9b95cee7757570264edda6a14797cfba25c789e907c4474a60"
+#     },
+#     "case62.xlsx": {
+#      "bytes": 4953,
+#      "sha256": "2c6a6835fb9349d39b7d4bfd568aaef0b2c2a1efcd6b2804f36278f56d8a3931"
+#     },
+#     "case63.xlsx": {
+#      "bytes": 4952,
+#      "sha256": "711aef82c3cd30bbe5f53c3c1bb8455b6bc0301bee52e0b169513a158d339460"
+#     },
+#     "case64.xlsx": {
+#      "bytes": 4959,
+#      "sha256": "5fea40cf5b24fe292a8097d0db5fb17be5b2900e114e66f09e2184fb191a2e53"
+#     },
+#     "case65.xlsx": {
+#      "bytes": 4954,
+#      "sha256": "d496b691a12b9d3994967b1359fae3281208d4fb93dfe940a406d72be66f95f1"
+#     },
+#     "case66.xlsx": {
+#      "bytes": 4954,
+#      "sha256": "2078222c783504e159e7b23898d4c9b389b2952a10bfdcd14c68dc5cbad77477"
+#     },
+#     "case67.xlsx": {
+#      "bytes": 4955,
+#      "sha256": "312a78ed0b49908e9ad1f5e673d5b04a09484250ce963e3043964d8f1ed2ce51"
+#     },
+#     "case68.xlsx": {
+#      "bytes": 4956,
+#      "sha256": "25a9034918781be671d778fdf67c186fe6351f8b6ae2f8f0ad7fb9f58e153bdd"
+#     },
+#     "case69.xlsx": {
+#      "bytes": 4956,
+#      "sha256": "6c8d3273742c3104d69ed3819fc98142988d6bee3cf047e0e157067ff32ca322"
+#     },
+#     "case70.xlsx": {
+#      "bytes": 4954,
+#      "sha256": "173b75d52bf810ada5ada9c5b8dc8d432b37b58bc1be0a6e23c3c9b56fd04464"
+#     },
+#     "case72.xlsx": {
+#      "bytes": 4957,
+#      "sha256": "ec7f8862d261c6c417c2b3e6de069dd8de174fc5173eb16f9343129af1cbbe85"
+#     },
+#     "case73.xlsx": {
+#      "bytes": 4956,
+#      "sha256": "ee4b289cb67e660fec1a170d918d9e71cc2c042701f80df285c35d19c35b3ea9"
+#     },
+#     "case74.xlsx": {
+#      "bytes": 4955,
+#      "sha256": "c94af0b21bd4d28ce410263fb83a23b5c1651edff0c49eb6d028e7620f880155"
+#     },
+#     "case75.xlsx": {
+#      "bytes": 4956,
+#      "sha256": "05e1907131dd201a24b63e8c25fe4e23a1e093b0323e415062cf3e2c6d0b1cd6"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4948,
+#      "sha256": "48efd242828b9aa263e0c638948538b17fe497ff4357463dc3df31c43493a9f0"
+#     },
+#     "xlio_errors_bare.csv": {
+#      "bytes": 138,
+#      "sha256": "0a27cdb7404a7002ef82e59dade1de2be235549f5955b957349b9e863136728e"
+#     },
+#     "xlio_errors_quoted.csv": {
+#      "bytes": 168,
+#      "sha256": "6c7083d11a7497a9c2b5868959362a47d43e1315249332e750501cdbe6ef8724"
+#     }
+#    },
+#    "job_id": "xlio-20261127-142139-error-kinds",
+#    "manifest_sha256": "2b3264a16a65fa91ea34c2d14f958ae9172b063dd0962407073c8279fd97a76c",
+#    "runner_version": "0.1.31"
+#   }
+case	outcome	error	A1 shown	=A1 shown	ERROR.TYPE(A1)	ISERROR(A1)	ERROR.TYPE(=A1)	VALUETOTEXT(A1)	A1 Value2
+control	opened		1	1	#N/A	FALSE	#N/A	1	number:1.0
+rich 0 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 0 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 1 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 1 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 2 sub 0	opened		#VALUE!	#VALUE!	3	TRUE	3	#VALUE!	error 2015
+rich 2 sub 1	opened		#VALUE!	#VALUE!	3	TRUE	3	#VALUE!	error 2015
+rich 3 sub 0	opened		#REF!	#REF!	4	TRUE	4	#REF!	error 2023
+rich 3 sub 1	opened		#REF!	#REF!	4	TRUE	4	#REF!	error 2023
+rich 4 sub 0	opened		#NAME?	#NAME?	5	TRUE	5	#NAME?	error 2029
+rich 4 sub 1	opened		#NAME?	#NAME?	5	TRUE	5	#NAME?	error 2029
+rich 5 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 5 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 6 sub 0	opened		#N/A	#N/A	7	TRUE	7	#N/A	error 2042
+rich 6 sub 1	opened		#N/A	#N/A	7	TRUE	7	#N/A	error 2042
+rich 7 sub 0	refused	refused							
+rich 7 sub 1	refused	refused							
+rich 8 sub 0	opened		#SPILL!	#SPILL!	9	TRUE	9	#SPILL!	error 2045
+rich 8 sub 1	opened		#SPILL!	#SPILL!	9	TRUE	9	#SPILL!	error 2045
+rich 9 sub 0	opened		#CONNECT!	#CONNECT!	10	TRUE	10	#CONNECT!	error 2046
+rich 9 sub 1	opened		#CONNECT!	#CONNECT!	10	TRUE	10	#CONNECT!	error 2046
+rich 10 sub 0	opened		#BLOCKED!	#BLOCKED!	11	TRUE	11	#BLOCKED!	error 2047
+rich 10 sub 1	opened		#BLOCKED!	#BLOCKED!	11	TRUE	11	#BLOCKED!	error 2047
+rich 10 sub -1	opened		#BLOCKED!	#BLOCKED!	11	TRUE	11	#BLOCKED!	error 2047
+rich 11 sub 0	opened		#UNKNOWN!	#UNKNOWN!	12	TRUE	12	#UNKNOWN!	error 2048
+rich 11 sub 1	opened		#UNKNOWN!	#UNKNOWN!	12	TRUE	12	#UNKNOWN!	error 2048
+rich 12 sub 0	opened		#FIELD!	#FIELD!	13	TRUE	13	#FIELD!	error 2049
+rich 12 sub 1	opened		#FIELD!	#FIELD!	13	TRUE	13	#FIELD!	error 2049
+rich 13 sub 0	opened		#CALC!	#CALC!	14	TRUE	14	#CALC!	error 2050
+rich 13 sub 1	opened		#CALC!	#CALC!	14	TRUE	14	#CALC!	error 2050
+rich 13 sub 3	opened		#CALC!	#CALC!	14	TRUE	14	#CALC!	error 2050
+rich 14 sub 0	opened		#CALC!	#CALC!	15	TRUE	15	#CALC!	error 2051
+rich 14 sub 1	opened		#CALC!	#CALC!	15	TRUE	15	#CALC!	error 2051
+rich 15 sub 0	opened		#BUSY!	#BUSY!	16	TRUE	16	#BUSY!	error 2052
+rich 15 sub 1	opened		#BUSY!	#BUSY!	16	TRUE	16	#BUSY!	error 2052
+rich 16 sub 0	opened		#VALUE!	#VALUE!	17	TRUE	17	#VALUE!	error 2053
+rich 16 sub 1	opened		#VALUE!	#VALUE!	17	TRUE	17	#VALUE!	error 2053
+rich 17 sub 0	refused	refused							
+rich 17 sub 1	refused	refused							
+rich 18 sub 0	opened		#UNKNOWN!	#UNKNOWN!	19	TRUE	19	#UNKNOWN!	error 2055
+rich 18 sub 1	opened		#PYTHON!	#PYTHON!	19	TRUE	19	#PYTHON!	error 2055
+rich 19 sub 0	opened		#TIMEOUT!	#TIMEOUT!	20	TRUE	20	#TIMEOUT!	error 2056
+rich 19 sub 1	opened		#TIMEOUT!	#TIMEOUT!	20	TRUE	20	#TIMEOUT!	error 2056
+rich 20 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 20 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 21 sub 0	refused	refused							
+rich 21 sub 1	refused	refused							
+rich 22 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 22 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 23 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 23 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 24 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 24 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 25 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 25 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich 11 without subType	opened		#UNKNOWN!	#UNKNOWN!	12	TRUE	12	#UNKNOWN!	error 2048
+rich 18 sub 1, #PYTHON! keys	opened		#PYTHON!	#PYTHON!	19	TRUE	19	#PYTHON!	error 2055
+plain #NULL!	opened		#NULL!	#NULL!	1	TRUE	1	#NULL!	error 2000
+plain #DIV/0!	opened		#DIV/0!	#DIV/0!	2	TRUE	2	#DIV/0!	error 2007
+plain #VALUE!	opened		#VALUE!	#VALUE!	3	TRUE	3	#VALUE!	error 2015
+plain #REF!	opened		#REF!	#REF!	4	TRUE	4	#REF!	error 2023
+plain #NAME?	opened		#NAME?	#NAME?	5	TRUE	5	#NAME?	error 2029
+plain #NUM!	opened		#NUM!	#NUM!	6	TRUE	6	#NUM!	error 2036
+plain #N/A	opened		#N/A	#N/A	7	TRUE	7	#N/A	error 2042
+plain #GETTING_DATA	opened		#GETTING_DATA	#GETTING_DATA	8	TRUE	8	#GETTING_DATA	error 2043
+plain #SPILL!	refused	refused							
+plain #CALC!	refused	refused							
+plain #FIELD!	refused	refused							
+plain #BLOCKED!	refused	refused							
+plain #CONNECT!	refused	refused							
+plain #BUSY!	opened		#BUSY!	#BUSY!	0	TRUE	0	#BUSY!	error 2051
+plain #EXTERNAL!	refused	refused							
+plain #UNKNOWN!	refused	refused							
+plain #PYTHON!	refused	refused							
+plain #TIMEOUT!	refused	refused							
+csv quoted #SPILL!	opened		#SPILL!	#SPILL!	9	TRUE	9	-	error 2045
+csv quoted #CALC!	opened		#CALC!	#CALC!	14	TRUE	14	-	error 2050
+csv quoted #FIELD!	opened		#FIELD!	#FIELD!	13	TRUE	13	-	error 2049
+csv quoted #BLOCKED!	opened		#BLOCKED!	#BLOCKED!	11	TRUE	11	-	error 2047
+csv quoted #CONNECT!	opened		#CONNECT!	#CONNECT!	10	TRUE	10	-	error 2046
+csv quoted #BUSY!	opened		#BUSY!	#BUSY!	16	TRUE	16	-	error 2052
+csv quoted #UNKNOWN!	opened		#UNKNOWN!	#UNKNOWN!	12	TRUE	12	-	error 2048
+csv quoted #PYTHON!	opened		#PYTHON!	#PYTHON!	19	TRUE	19	-	error 2055
+csv quoted #TIMEOUT!	opened		#TIMEOUT!	#TIMEOUT!	20	TRUE	20	-	error 2056
+csv quoted #GETTING_DATA	opened		#GETTING_DATA	#GETTING_DATA	8	TRUE	8	-	error 2043
+csv quoted #EXTERNAL!	opened		#EXTERNAL!	#EXTERNAL!	#N/A	FALSE	#N/A	-	text:#EXTERNAL!
+csv quoted #calc!	opened		#CALC!	#CALC!	14	TRUE	14	-	error 2050
+csv quoted #getting_data	opened		#GETTING_DATA	#GETTING_DATA	8	TRUE	8	-	error 2043
+csv quoted #N/A	opened		#N/A	#N/A	7	TRUE	7	-	error 2042
+csv quoted #DIV/0!	opened		#DIV/0!	#DIV/0!	2	TRUE	2	-	error 2007
+csv bare #SPILL!	opened		#SPILL!	#SPILL!	9	TRUE	9	-	error 2045
+csv bare #CALC!	opened		#CALC!	#CALC!	14	TRUE	14	-	error 2050
+csv bare #FIELD!	opened		#FIELD!	#FIELD!	13	TRUE	13	-	error 2049
+csv bare #BLOCKED!	opened		#BLOCKED!	#BLOCKED!	11	TRUE	11	-	error 2047
+csv bare #CONNECT!	opened		#CONNECT!	#CONNECT!	10	TRUE	10	-	error 2046
+csv bare #BUSY!	opened		#BUSY!	#BUSY!	16	TRUE	16	-	error 2052
+csv bare #UNKNOWN!	opened		#UNKNOWN!	#UNKNOWN!	12	TRUE	12	-	error 2048
+csv bare #PYTHON!	opened		#PYTHON!	#PYTHON!	19	TRUE	19	-	error 2055
+csv bare #TIMEOUT!	opened		#TIMEOUT!	#TIMEOUT!	20	TRUE	20	-	error 2056
+csv bare #GETTING_DATA	opened		#GETTING_DATA	#GETTING_DATA	8	TRUE	8	-	error 2043
+csv bare #EXTERNAL!	opened		#EXTERNAL!	#EXTERNAL!	#N/A	FALSE	#N/A	-	text:#EXTERNAL!
+csv bare #calc!	opened		#CALC!	#CALC!	14	TRUE	14	-	error 2050
+csv bare #getting_data	opened		#GETTING_DATA	#GETTING_DATA	8	TRUE	8	-	error 2043
+csv bare #N/A	opened		#N/A	#N/A	7	TRUE	7	-	error 2042
+csv bare #DIV/0!	opened		#DIV/0!	#DIV/0!	2	TRUE	2	-	error 2007
