@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-28
+
 A dependent pinned to `xlio==0.5.*` moves to `xlio==0.6.*`: `ErrorCode` is no longer a `str`
 (Changed, below).
 
@@ -57,6 +59,9 @@ A dependent pinned to `xlio==0.5.*` moves to `xlio==0.6.*`: `ErrorCode` is no lo
   double the text reads as, as Excel for Windows gives a cell's `Font.Size` while the workbook
   is open (a Windows capture, `font_doubles`, not yet verified on the Mac); every twentieth
   still reads as itself.
+- `CAPTURING.md` says that only the captures kept directly in `tests/captures/` are from Excel
+  for Mac; it said every capture there was, though its folder `tests/captures/windows/` holds
+  those from Excel for Windows.
 
 ## [0.5.0] - 2026-11-27
 
@@ -333,7 +338,8 @@ change is needed.
 - Each rule read from Excel's behavior rests on a capture from Excel for Mac, with its probe
   (`CAPTURING.md`), and the tests read workbooks Excel saved.
 
-[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/sheetmill/xlio/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/sheetmill/xlio/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/sheetmill/xlio/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/sheetmill/xlio/compare/v0.3.1...v0.3.2
