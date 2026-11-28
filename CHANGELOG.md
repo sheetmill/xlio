@@ -16,13 +16,16 @@ A dependent pinned to `xlio==0.5.*` moves to `xlio==0.6.*`: `ErrorCode` is no lo
   `ERROR.TYPE` number (`ErrorCode.error_type`), since one text can stand for two errors (a rich
   value of `errorType` 14 shows `#CALC!` with `ERROR.TYPE` 15, a `FILTER` that matches nothing
   gives `#CALC!` with 14; captures `error_kinds` and `errors`). It no longer equals its text:
-  `ErrorCode.NA == "#N/A"` is false; compare with `ErrorCode.NA`, or compare `str(value)`. It is immutable and hashable, equal only to an
-  `ErrorCode` with the same pair; a package with its own error type converts with
-  `Type(e.text, e.error_type)`. The constants are the usual pair of each text (`NA` is
-  `("#N/A", 7)`, `BUSY` is `("#BUSY!", 16)`); any other pair is made with
+  `ErrorCode.NA == "#N/A"` is false; compare with `ErrorCode.NA`, or compare `str(value)`. It is
+  immutable and hashable, equal only to an `ErrorCode` with the same pair; a package with its
+  own error type converts with `Type(e.text, e.error_type)`. The constants are the usual pair of
+  each text (`NA` is `("#N/A", 7)`, `BUSY` is `("#BUSY!", 16)`); any other pair is made with
   `ErrorCode(text, error_type)`, which takes one of the constants' texts and a non-negative
-  `int` and raises `ValueError` otherwise. `ErrorCode(text)` gives the usual pair. The class
-  cannot be iterated. `repr()` names the constant (`ErrorCode.NA`) or shows the pair
+  `int` and raises `ValueError` otherwise. `ErrorCode(text)` gives the usual pair. The class can
+  no longer be iterated or indexed: a constant is its class attribute (`ErrorCode.NA`, in place
+  of `ErrorCode["NA"]`); to check a text, `ErrorCode(text)` gives its usual pair or raises
+  `ValueError` for a text xlio does not know; there is no public list of the constants, and the
+  API page lists them. `repr()` names the constant (`ErrorCode.NA`) or shows the pair
   (`ErrorCode('#CALC!', 15)`).
 - Cells read the pair Excel holds (capture `error_kinds`, the same on the Mac and on Windows):
   `#BUSY!` written as text in a `<v>` is `ErrorCode("#BUSY!", 0)`, a rich value of `errorType`
@@ -42,8 +45,8 @@ A dependent pinned to `xlio==0.5.*` moves to `xlio==0.6.*`: `ErrorCode` is no lo
 
 ### Removed
 - `ErrorCode.EXTERNAL`: no captured form opens as it (written in a `<v>`, the file is refused;
-  no rich `errorType` from 0 to 25 shows it; a `#EXTERNAL!` CSV field stays text), so it has no `ERROR.TYPE`; `ErrorCode("#EXTERNAL!")`
-  raises `ValueError`.
+  no rich `errorType` from 0 to 25 shows it; a `#EXTERNAL!` CSV field stays text), so it has no
+  `ERROR.TYPE`; `ErrorCode("#EXTERNAL!")` raises `ValueError`.
 
 ### Fixed
 - A workbook with an error rich value of `errorType` 21 is refused, as Excel refuses it (capture
