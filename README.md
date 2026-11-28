@@ -16,8 +16,10 @@ byte for byte and rewrites only the cells it is given.
 Which Excel it follows: `read_csv` reads a CSV file as Excel for Windows opens it, unless it is
 given `platform="mac"`, which reads it as Excel for Mac does; both readings rest on results
 captured from Excel under Microsoft 365. The readings of xlsx files (`open`, `check`) take no
-platform: they were captured from Excel 16 for Mac and are not yet verified on Windows, except a
-cell font's size, read as Excel for Windows holds it and not yet verified on the Mac.
+platform: they were captured from Excel 16 for Mac and are not yet verified on Windows, with two
+exceptions: error values (each error's text and `ERROR.TYPE`), captured on both platforms with
+the same results; and a cell font's size, read as Excel for Windows holds it and not yet
+verified on the Mac.
 
 xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
 [xlformat](https://github.com/sheetmill/xlformat), which applies Excel number formats,
