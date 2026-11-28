@@ -250,6 +250,14 @@ def test_each_constant_is_the_usual_pair_of_its_text(name, text, error_type):
     assert eval(repr(e), {"ErrorCode": xlio.ErrorCode}) == e
 
 
+@pytest.mark.parametrize(("name", "text", "error_type"), CONSTANTS)
+def test_an_error_type_of_none_is_the_usual_pair(name, text, error_type):
+    e = xlio.ErrorCode(text, None)
+    assert e == xlio.ErrorCode(text) == getattr(xlio.ErrorCode, name)
+    assert (e.text, e.error_type, repr(e)) == (text, error_type, f"ErrorCode.{name}")
+    assert xlio.ErrorCode(text, error_type=None) == e
+
+
 class _Int(int):
     pass
 
