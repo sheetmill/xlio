@@ -5,7 +5,8 @@ from __future__ import annotations
 from typing import ClassVar, NoReturn, final
 
 # The usual ERROR.TYPE of each text Excel shows for an error (capture error_kinds, on both
-# platforms): what a CSV field or a formula gives it. A file may give a text another number.
+# platforms): what the text gives written in a cell's <v> (the classic codes and #GETTING_DATA)
+# or as a CSV field (the others). A file may give a text another number.
 _USUAL = {
     "#NULL!": 1, "#DIV/0!": 2, "#VALUE!": 3, "#REF!": 4, "#NAME?": 5, "#NUM!": 6, "#N/A": 7,
     "#GETTING_DATA": 8, "#SPILL!": 9, "#CONNECT!": 10, "#BLOCKED!": 11, "#UNKNOWN!": 12,
@@ -21,8 +22,9 @@ class ErrorCode:
     same on both platforms).
 
     One text can stand for more than one error: a rich value of ``errorType`` 14 shows
-    ``#CALC!`` with ``ERROR.TYPE`` 15, where a computed ``#CALC!`` gives 14. The constants are
-    the usual pair of each text, what a formula or a CSV field gives; other pairs are made with
+    ``#CALC!`` with ``ERROR.TYPE`` 15, where a computed ``#CALC!`` gives 14 (a ``FILTER`` with
+    no match, capture ``errors``). The constants are the usual pair of each text, as a CSV
+    field or a cell's ``<v>`` gives it (but ``#BUSY!`` in a ``<v>``); other pairs are made with
     the constructor, ``ErrorCode("#CALC!", 15)``.
 
     An ``ErrorCode`` is immutable and hashable. It equals only an ``ErrorCode`` with the same
@@ -140,7 +142,8 @@ for _name, _text in _CONSTANTS.items():
 del _name, _text
 
 USUAL: dict[str, ErrorCode] = {text: ErrorCode(text) for text in _USUAL}
-"""Each error text → its usual pair: how a CSV field reads."""
+"""Each error text → its usual pair: how a CSV field reads (capture ``error_kinds`` for the
+newer codes, ``#GETTING_DATA``, ``#N/A`` and ``#DIV/0!``)."""
 
 STORED: dict[str, ErrorCode] = {**USUAL, "#BUSY!": ErrorCode("#BUSY!", 0)}
 """Each error text → the error a cell's ``<v>`` holding it reads as, while the workbook is open:
