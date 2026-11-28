@@ -43,6 +43,8 @@ A dependent pinned to `xlio==0.5.*` moves to `xlio==0.6.*`: `ErrorCode` is no lo
   raises `ValueError`.
 
 ### Fixed
+- A workbook with an error rich value of `errorType` 21 is refused, as Excel refuses it (capture
+  `error_kinds`, on the Mac and on Windows); its cell read as the `#VALUE!` it caches.
 - A cell font's size written as the 17 significant digits of a double (`10.199999999999999`, the
   double nearest 10.2, as a serializer of doubles writes it) reads as the twentieth of a point
   Excel holds, 10.2; it read 10.15, cut from the decimal text. The size is cut down from the

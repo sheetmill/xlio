@@ -33,7 +33,8 @@ _TRUE = ("1", "true")
 # for 18). errorType 14 shows #CALC! with ERROR.TYPE 15, not 14 as 13 does; when Excel saves
 # the file it writes such a cell as the number 0, its rich value dropped (capture errors reads
 # such a copy). A type not listed (above 25, or not a number) still waits for a capture: the cell
-# reads as the value it caches, #VALUE!. 7 and 17 are refused.
+# reads as the value it caches, #VALUE!. Excel refuses a file with 7, 17 or 21 (capture errors
+# for 7 and 17, error_kinds for 21).
 _VALUE_1 = ErrorCode("#VALUE!", 1)
 _RICH_ERRORS = {
     "0": _VALUE_1, "1": _VALUE_1, "2": ErrorCode.VALUE, "3": ErrorCode.REF,
@@ -44,7 +45,7 @@ _RICH_ERRORS = {
     "19": ErrorCode.TIMEOUT, "20": _VALUE_1, "22": _VALUE_1, "23": _VALUE_1, "24": _VALUE_1,
     "25": _VALUE_1,
 }  # fmt: skip
-_REFUSED_ERROR_TYPES = frozenset({"7", "17"})
+_REFUSED_ERROR_TYPES = frozenset({"7", "17", "21"})
 # errorType 18 with subType 1 is how Excel saves #PYTHON!, and shows it so when it opens the file
 # (capture errors_saved); with another subType it shows #UNKNOWN!, ERROR.TYPE 19 (capture
 # error_kinds).

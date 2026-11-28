@@ -66,9 +66,7 @@ def test_each_workbook_reads_as_excel_holds_it_open(platform):
     captured = rows(PLATFORMS[platform])
     for case, (_, data) in files().xlsx.items():
         row = captured[case]
-        if case in ("rich 21 sub 0", "rich 21 sub 1"):  # refused by Excel; read as its cache
-            assert a1(data) == xlio.ErrorCode.VALUE
-        elif row["outcome"] == "refused":
+        if row["outcome"] == "refused":
             with pytest.raises(xlio.PackageError):
                 a1(data)
         else:
