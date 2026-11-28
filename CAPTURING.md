@@ -24,7 +24,7 @@ workbook is open: Excel saves a newer error as `#VALUE!` with a rich value, `#GE
 `#N/A`, and an error rich value of `errorType` 14 as the number 0, though the open cells show
 the errors (`errors_shown`, `csv_errors`). Where a reading could differ, cells are read while
 the workbook is open, through AppleScript or the object model (`errors_shown`, `csv_errors`,
-`live_reads`), and the copy is kept for the record.
+`error_kinds`, `live_reads`), and the copy is kept for the record.
 
 These readings still rest on the saved copy alone:
 
@@ -99,7 +99,7 @@ records, without paths.
 | `macrosheet` | `capture/macrosheet_probe.py` | Excel 4.0 macro sheets (in an `.xlsm` and an `.xlsx`, international, with another root element) opened by a person, Excel's macro notice answered: what the `.xlsm` copy keeps |
 | `outline` | `capture/outline_probe.py` | outline levels past 7, negative or not integers, on a row, a column and the sheet's `sheetFormatPr`: whether Excel opens the file, and the levels it saves |
 | `edges` | `capture/edges_probe.py` | column widths from 1e30 to 1e308 and negative, `baseColWidth` from 9 to 255, the Normal font's size from 409 to 410, `start` and `end` beside `left` and `right` in both orders, a `<t>` before, after or around rich-text runs: whether Excel opens the file, the widths and size it reports, and what it saves |
-| `csv_open` | `capture/csv_job.py mac` | the `.csv` files of the job `capture/csv_job.py` writes (bytes 0x80 to 0xFF without a byte order mark, each byte order mark, currency signs, file names with brackets, two-digit years, broken formulas, limits), opened in Excel for Mac in the macOS VM and saved as a copy: the Mac twin of the Windows job, paired with it row by row; the bracket names are not read (Excel renames the workbook, which AppleScript cannot address; `text_extra` holds that reading) |
+| `csv_open` | `capture/csv_job.py mac` | the `.csv` files of the job `capture/csv_job.py` writes (bytes 0x80 to 0xFF without a byte order mark, each byte order mark, currency signs, file names with brackets, two-digit years, broken formulas, limits), opened in Excel for Mac in a macOS virtual machine and saved as a copy: the Mac twin of the Windows job, paired with it row by row; the bracket names are not read (Excel renames the workbook, which AppleScript cannot address; `text_extra` holds that reading) |
 | `text_extra` | `capture/text_extra_probe.py` | `.csv` files with two-digit years, and file names that make sheet names Excel would not take (long, reserved characters, `History`): the cells and the sheet's name |
 | `text_forms` | `capture/text_extra_probe.py --forms` | `.csv` fields that look like formulas Excel may not parse, every newer error code, and fractions with longer denominators: the cells Excel makes |
 | `text_limits` | `capture/text_extra_probe.py --limits-open`, `--limits-save` | `.csv` files past Excel's limits (a field of 32,767 characters and more, 1,048,577 rows, 16,385 columns), opened by a person: what the copy keeps, and the dialog Excel shows |
@@ -115,7 +115,8 @@ Microsoft 365 (Excel 16.115, Current Channel).
 
 `xlio.read_csv` follows the `text`, `text_launch_*`, `text_extra`, `text_forms` and
 `text_limits` captures, and `tests/test_text.py` replays them; error codes in a field follow
-`csv_errors` (`tests/test_csv_errors.py`).
+`csv_errors` (`tests/test_csv_errors.py`), and the `ERROR.TYPE` each reads with follows
+`error_kinds` (`tests/test_error_kinds.py`).
 
 ## Captures kept elsewhere
 
@@ -145,7 +146,7 @@ from the job's result:
 - `csv_errors` (`capture/csv_errors.py write`, `read`), with its Mac twin `csv_errors.tsv`
   (`capture/csv_errors.py mac`), both read in `tests/test_csv_errors.py`;
 - `error_kinds` (`capture/error_kinds.py write`, `read`), with its Mac twin `error_kinds.tsv`
-  (`capture/error_kinds.py mac`);
+  (`capture/error_kinds.py mac`), both read in `tests/test_error_kinds.py`;
 - `font_sizes` and `font_doubles` (`capture/font_job.py`), without a Mac twin
   (`tests/test_font_sizes.py`).
 
