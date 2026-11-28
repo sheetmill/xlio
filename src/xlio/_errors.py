@@ -24,8 +24,9 @@ class ErrorCode:
     One text can stand for more than one error: a rich value of ``errorType`` 14 shows
     ``#CALC!`` with ``ERROR.TYPE`` 15, where a computed ``#CALC!`` gives 14 (a ``FILTER`` with
     no match, capture ``errors``). The constants are the usual pair of each text, as a CSV
-    field or a cell's ``<v>`` gives it (but ``#BUSY!`` in a ``<v>``); other pairs are made with
-    the constructor, ``ErrorCode("#CALC!", 15)``.
+    field or a cell's ``<v>`` gives it, except that ``#BUSY!`` written in a ``<v>`` gives 0,
+    ``ErrorCode("#BUSY!", 0)``, not ``BUSY``'s 16. Other pairs are made with the constructor,
+    ``ErrorCode("#CALC!", 15)``.
 
     An ``ErrorCode`` is immutable and hashable. It equals only an ``ErrorCode`` with the same
     pair, never its text (``ErrorCode.NA == "#N/A"`` is false; compare ``str(value)`` for the
