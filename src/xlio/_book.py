@@ -11,6 +11,7 @@ from types import TracebackType
 from typing import Any, BinaryIO
 
 from xlio._cells import Cell, read_cells, read_shared_strings
+from xlio._errors import ErrorCode
 from xlio._formulas import FormulaCell, NotPlainError, read_formulas, scan_formulas
 from xlio._package import Package, PackageError, ReadLimits
 from xlio._rich import RichString, read_rich_strings
@@ -27,21 +28,26 @@ _RELS = (
     "{http://purl.oclc.org/ooxml/officeDocument/relationships}",
 )
 _TRUE = ("1", "true")
-# Rich-value error types and the error Excel shows for each (capture errors). Another type is
-# shown as the #VALUE! the cell caches; 7 and 17 are refused.
-# errorType 14: Excel reads it as an error it shows as #CALC! (=A1 shows #CALC!, ISERROR is
-# TRUE), so it is read as #CALC! (capture errors_shown, read while the workbook is open). Excel's
-# ERROR.TYPE tells it from errorType 13 (15 against 14); the reading keeps only the text, so a
-# consumer computing ERROR.TYPE cannot tell the two apart from it. When Excel saves the file it
-# writes the cell as the number 0, its rich value dropped (capture errors reads such a copy).
+# Rich-value error types and the error Excel holds for each while the workbook is open: the text
+# it shows and its ERROR.TYPE (capture error_kinds, the same on both platforms; any subType but
+# for 18). errorType 14 shows #CALC! with ERROR.TYPE 15, not 14 as 13 does; when Excel saves
+# the file it writes such a cell as the number 0, its rich value dropped (capture errors reads
+# such a copy). A type not listed (above 25, or not a number) still waits for a capture: the cell
+# reads as the value it caches, #VALUE!. 7 and 17 are refused.
+_VALUE_1 = ErrorCode("#VALUE!", 1)
 _RICH_ERRORS = {
-    "3": "#REF!", "4": "#NAME?", "6": "#N/A", "8": "#SPILL!", "9": "#CONNECT!",
-    "10": "#BLOCKED!", "11": "#UNKNOWN!", "12": "#FIELD!", "13": "#CALC!", "14": "#CALC!",
-    "15": "#BUSY!", "18": "#UNKNOWN!", "19": "#TIMEOUT!",
+    "0": _VALUE_1, "1": _VALUE_1, "2": ErrorCode.VALUE, "3": ErrorCode.REF,
+    "4": ErrorCode.NAME, "5": _VALUE_1, "6": ErrorCode.NA, "8": ErrorCode.SPILL,
+    "9": ErrorCode.CONNECT, "10": ErrorCode.BLOCKED, "11": ErrorCode.UNKNOWN,
+    "12": ErrorCode.FIELD, "13": ErrorCode.CALC, "14": ErrorCode("#CALC!", 15),
+    "15": ErrorCode.BUSY, "16": ErrorCode("#VALUE!", 17), "18": ErrorCode("#UNKNOWN!", 19),
+    "19": ErrorCode.TIMEOUT, "20": _VALUE_1, "22": _VALUE_1, "23": _VALUE_1, "24": _VALUE_1,
+    "25": _VALUE_1,
 }  # fmt: skip
 _REFUSED_ERROR_TYPES = frozenset({"7", "17"})
 # errorType 18 with subType 1 is how Excel saves #PYTHON!, and shows it so when it opens the file
-# (capture errors_saved); errorType 18 with subType 0 shows #UNKNOWN! (capture errors).
+# (capture errors_saved); with another subType it shows #UNKNOWN!, ERROR.TYPE 19 (capture
+# error_kinds).
 _PYTHON = ("18", "1")
 
 
@@ -211,7 +217,7 @@ class Book:
         """The ``cm`` values that mark a dynamic-array formula (metadata type ``XLDAPR``)."""
         self.metadata_counts = (0, 0)  # the cellMetadata and valueMetadata entries
         self.value_rich: dict[int, int] = {}  # vm -> the rich value's index (XLRICHVALUE)
-        self.value_errors: dict[int, str] = {}
+        self.value_errors: dict[int, ErrorCode] = {}
         """``vm`` value -> what a rich value stands for, for a cell that caches ``#VALUE!``: an
         error (``#SPILL!``)."""
         meta = next(
@@ -271,8 +277,8 @@ class Book:
                     if error is not None:
                         self.value_errors[k] = error
 
-    def _rich_errors(self, rels: dict[str, tuple[str, str, bool]]) -> dict[int, str]:
-        """Rich value index -> the error Excel shows for it, for the error types captured."""
+    def _rich_errors(self, rels: dict[str, tuple[str, str, bool]]) -> dict[int, ErrorCode]:
+        """Rich value index -> the error Excel holds for it, for the error types captured."""
         parts = {typ.rsplit("/", 1)[-1].lower(): t for typ, t, ext in rels.values() if not ext}
         values_part = parts.get("rdrichvalue")
         structures_part = parts.get("rdrichvaluestructure")
@@ -296,7 +302,7 @@ class Book:
                                    "which Excel refuses")  # fmt: skip
             code = _RICH_ERRORS.get(error_type)
             if (error_type, (fields.get("subType") or "").strip()) == _PYTHON:
-                code = "#PYTHON!"
+                code = ErrorCode.PYTHON
             if code is not None:
                 out[i] = code
         return out

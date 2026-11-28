@@ -7,8 +7,8 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import BinaryIO, NamedTuple
 
 from xlio import _write
+from xlio._errors import ErrorCode
 from xlio._package import ReadLimits
-from xlio._workbook import ErrorCode
 
 __all__ = ["ArrayFill", "CachedValues", "CellEdit", "CellValue", "Translate", "patch"]
 
@@ -63,7 +63,7 @@ def _file_value(value: CellValue | None) -> _write.FileValue | None:
     if isinstance(value, bool):
         return "b", value
     if isinstance(value, ErrorCode):
-        return "e", value.value
+        return "e", value
     if isinstance(value, int | float):
         return "n", float(value)
     if isinstance(value, str):

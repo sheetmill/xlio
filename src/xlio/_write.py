@@ -9,7 +9,7 @@ while streaming, against the value the file holds, so no change set is kept in m
 output is written to a temporary file next to the target and moved into place.
 
 Values come in file terms, as the reader gives them: ``("n", float)``, ``("str", str)``,
-``("b", bool)`` or ``("e", code)``.
+``("b", bool)`` or ``("e", ErrorCode)``.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ from typing import BinaryIO, NamedTuple
 
 from xlio._book import Book
 from xlio._cells import _column, unescape
+from xlio._errors import STORED, ErrorCode
 from xlio._package import PackageError, ReadLimits
 from xlio._zip import ZipWriter
 
@@ -45,14 +46,17 @@ __all__ = [
     "write",
 ]
 
-FileValue = tuple[str, float | str | bool]
+FileValue = tuple[str, float | str | bool | ErrorCode]
 Lookup = Callable[[int, int], FileValue | None]
 """A sheet's new values: ``lookup(row, col)`` (1-based) for a formula cell, ``None`` to keep it."""
 
 _CHUNK = 1 << 16
-_FILE_ERRORS = frozenset(
-    {"#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A", "#GETTING_DATA"}
-)
+# The errors written as their text: those Excel reads back as the same pair (capture
+# error_kinds), but #BUSY! as ERROR.TYPE 16, which a <v> cannot hold (it reads back as 0).
+_FILE_ERRORS = frozenset({
+    ErrorCode.NULL, ErrorCode.DIV0, ErrorCode.VALUE, ErrorCode.REF, ErrorCode.NAME, ErrorCode.NUM,
+    ErrorCode.NA, ErrorCode.GETTING_DATA, STORED["#BUSY!"],
+})  # fmt: skip
 _SPACE = " \t\n"  # XML whitespace that can stand in a written text (CR is escaped)
 _ZIP64_ABOVE = 2 << 30  # a rewritten part larger than this in the source reserves Zip64 room
 _T_ATTR = re.compile(rb"""\s+t\s*=\s*(?:"[^"]*"|'[^']*')""")
@@ -115,6 +119,8 @@ def _same(old_type: str, old: str | None, new: FileValue) -> bool:
         return old_type == "str" and unescape(old) == value
     if kind == "b":
         return old_type == "b" and (old in ("1", "true")) == value
+    if kind == "e":
+        return old_type == "e" and STORED.get(old) == value
     return old_type == kind and old == value
 
 
@@ -131,8 +137,10 @@ def _value_element(prefix: bytes, new: FileValue) -> bytes:
     else:
         # Excel caches the newer errors (#SPILL!, #CALC!, ...) as #VALUE!, the real one in a
         # rich value, and refuses a file holding them written plainly (capture errors); a
-        # written file holds #VALUE!, as other readers see it.
-        text = str(value) if value in _FILE_ERRORS else "#VALUE!"
+        # written file holds #VALUE!, as other readers see it. So does an error a <v> would
+        # read back as another pair (#BUSY! 16, #VALUE! 1).
+        assert isinstance(value, ErrorCode)
+        text = value.text if value in _FILE_ERRORS else "#VALUE!"
     # Excel drops leading and trailing whitespace of a <v> not marked to preserve it.
     space = b""
     if kind == "str" and text and (text[0] in _SPACE or text[-1] in _SPACE):
@@ -314,7 +322,7 @@ def patch_cells(
     translate: Translate | None = None,
     cm: str | None = None,
     fills: Sequence[Fill] = (),
-    value_errors: Mapping[int, str] | None = None,
+    value_errors: Mapping[int, ErrorCode] | None = None,
 ) -> int:
     """Copy a worksheet part, replacing the cached values of formula cells that changed.
 

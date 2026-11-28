@@ -18,7 +18,7 @@ import pytest
 import xlio
 from tests.test_read import MAIN, package
 from tests.watchdog import bounded
-from xlio import PackageError
+from xlio import ErrorCode, PackageError
 from xlio._book import Book
 
 SHEET = "xl/worksheets/sheet1.xml"
@@ -391,8 +391,8 @@ def test_a_number_excel_refuses_is_refused(text):
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
-        ("1e400", "#NULL!"),
-        ("-1e400", "#NULL!"),
+        ("1e400", ErrorCode.NULL),
+        ("-1e400", ErrorCode.NULL),
         ("1e308", 1e308),
         ("4.9e-324", 0.0),  # a subnormal reads as 0
         (" 5", 5.0),

@@ -44,9 +44,8 @@ def test_each_field_reads_as_the_open_cell_shows_it(platform):
             cell = cells[r]
             assert row["outcome"] == "opened"
             if row["ISERROR"] == "TRUE":
-                assert (cell.type, cell.value) == ("e", row["shown"]), row
-                assert isinstance(cell.value, xlio.ErrorCode)
-                assert row["ERROR.TYPE"].isdigit()
+                pair = xlio.ErrorCode(row["shown"], int(row["ERROR.TYPE"]))
+                assert (cell.type, cell.value) == ("e", pair), row
                 saved = SAVED_AS.get(row["shown"], row["shown"])
                 assert row["copy"] == f"e:{saved}", row
             else:

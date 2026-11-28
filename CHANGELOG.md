@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+A dependent pinned to `xlio==0.5.*` moves to `xlio==0.6.*`: `ErrorCode` is no longer a `str`
+(Changed, below).
+
+### Changed
+- `ErrorCode` is no longer a `str` or an enum: an error value is the pair Excel identifies it by
+  while the workbook is open, its shown text (`ErrorCode.text`, and `str()`) and its
+  `ERROR.TYPE` number (`ErrorCode.error_type`), since one text can stand for two errors (a rich
+  value of `errorType` 14 shows `#CALC!` with `ERROR.TYPE` 15, a computed `#CALC!` gives 14).
+  It no longer equals its text: `ErrorCode.NA == "#N/A"` is false; compare with
+  `ErrorCode.NA`, or compare `str(value)`. It is immutable and hashable, equal only to an
+  `ErrorCode` with the same pair; a package with its own error type converts with
+  `Type(e.text, e.error_type)`. The constants are the usual pair of each text (`NA` is
+  `("#N/A", 7)`, `BUSY` is `("#BUSY!", 16)`); any other pair is made with
+  `ErrorCode(text, error_type)`, which takes one of the constants' texts and a non-negative
+  `int` and raises `ValueError` otherwise. `ErrorCode(text)` gives the usual pair. The class
+  cannot be iterated. `repr()` names the constant (`ErrorCode.NA`) or shows the pair
+  (`ErrorCode('#CALC!', 15)`).
+- Cells read the pair Excel holds (capture `error_kinds`, the same on the Mac and on Windows):
+  `#BUSY!` written as text in a `<v>` is `ErrorCode("#BUSY!", 0)`, a rich value of `errorType`
+  14 is `ErrorCode("#CALC!", 15)`, 16 is `ErrorCode("#VALUE!", 17)`, 18 with a `subType` other
+  than 1 is `ErrorCode("#UNKNOWN!", 19)`, and 0, 1, 5, 20 and 22 to 25 are
+  `ErrorCode("#VALUE!", 1)`; every other reading is the usual pair of the text it read before.
+  A CSV field is the usual pair of its code (a `#BUSY!` field is `ErrorCode.BUSY`).
+  `CellMetadata.value_errors` holds the same pairs. An `errorType` above 25 or not a number is
+  not captured and reads as the cached `#VALUE!`, as before.
+- `patch` writes an error as its text when Excel reads that text back as the same pair (the
+  seven classic codes, `#GETTING_DATA` and, new, `ErrorCode("#BUSY!", 0)`) and every other pair
+  as `#VALUE!`, `ErrorCode.BUSY` included. A formula cell's cached error is left as it is only
+  when the new value is the same pair.
+
+### Removed
+- `ErrorCode.EXTERNAL`: no form a file or a CSV field gives it opens as an error (a
+  `#EXTERNAL!` CSV field stays text), so it has no `ERROR.TYPE`; `ErrorCode("#EXTERNAL!")`
+  raises `ValueError`.
+
 ### Fixed
 - A cell font's size written as the 17 significant digits of a double (`10.199999999999999`, the
   double nearest 10.2, as a serializer of doubles writes it) reads as the twentieth of a point

@@ -10,7 +10,6 @@ import re
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
-from enum import StrEnum
 from types import TracebackType
 from typing import BinaryIO, Literal
 
@@ -27,6 +26,7 @@ from xlio._comments import (
 )
 from xlio._conditional import ConditionalFormat, Extension, read_conditional_formats
 from xlio._drawing import Drawing, Vml, read_drawing, read_vml
+from xlio._errors import STORED, ErrorCode
 from xlio._formulas import FormulaCell
 from xlio._package import LimitError, Package, PackageError, ReadLimits
 from xlio._print import PageBreak, PageSetup, PrintArea, PrintTitles, print_area, print_titles
@@ -92,54 +92,6 @@ _MAX_ROW = 1_048_576
 _MAX_COL = 16_384
 
 
-class ErrorCode(StrEnum):
-    """An error value, as Excel shows it (capture ``errors``).
-
-    A file stores the first seven, ``GETTING_DATA`` and ``BUSY`` as their text; Excel refuses a
-    file with any other code written that way. It caches the others as ``#VALUE!`` with a rich
-    value behind the cell's ``vm`` whose ``errorType`` names the error, and xlio reads them
-    through it. ``EXTERNAL`` is an error Excel defines but has not been seen to show (Excel 16.115
-    for Mac): no ``errorType`` is known to stand for it.
-    """
-
-    NULL = "#NULL!"
-    DIV0 = "#DIV/0!"
-    VALUE = "#VALUE!"
-    REF = "#REF!"
-    NAME = "#NAME?"
-    NUM = "#NUM!"
-    NA = "#N/A"
-    GETTING_DATA = "#GETTING_DATA"
-    """Excel reads it as written, in a cell's ``<v>`` or as a CSV field, and shows it while the
-    workbook is open (``ERROR.TYPE`` 8; captures ``errors`` and ``csv_errors``). When Excel saves
-    the file it writes it as ``#N/A``."""
-    SPILL = "#SPILL!"
-    """Rich value ``errorType`` 8."""
-    CONNECT = "#CONNECT!"
-    """Rich value ``errorType`` 9."""
-    BLOCKED = "#BLOCKED!"
-    """Rich value ``errorType`` 10."""
-    UNKNOWN = "#UNKNOWN!"
-    """Rich value ``errorType`` 11 (and 18 with a ``subType`` other than 1, which Excel shows
-    as this)."""
-    FIELD = "#FIELD!"
-    """Rich value ``errorType`` 12."""
-    CALC = "#CALC!"
-    """Rich value ``errorType`` 13, and 14, which Excel shows as this (its ``ERROR.TYPE`` is 15,
-    not 14: this reading does not tell the two apart; capture ``errors_shown``)."""
-    BUSY = "#BUSY!"
-    """Rich value ``errorType`` 15, or written as text."""
-    EXTERNAL = "#EXTERNAL!"
-    """Not seen in a file, and no ``errorType`` is known to stand for it."""
-    PYTHON = "#PYTHON!"
-    """Rich value ``errorType`` 18 with ``subType`` 1 (capture ``errors_saved``)."""
-    TIMEOUT = "#TIMEOUT!"
-    """Rich value ``errorType`` 19."""
-
-
-_ERRORS = {e.value: e for e in ErrorCode}
-
-
 @dataclass(frozen=True, slots=True)
 class Relationship:
     """A relationship from a part (or the package) to another part or an external target.
@@ -167,8 +119,9 @@ class CellMetadata:
     Attributes:
         dynamic_arrays: The ``cm`` indexes that mark a dynamic-array formula.
         value_errors: ``vm`` index → the error a rich value holds, for the errors a file caches
-            as ``#VALUE!`` (a blocked spill is ``#SPILL!``). :meth:`Sheet.cells` already reads
-            such a cell as its error.
+            as ``#VALUE!`` (a blocked spill is ``ErrorCode.SPILL``, ``errorType`` 14 is
+            ``ErrorCode("#CALC!", 15)``). :meth:`Sheet.cells` already reads such a cell as its
+            error.
     """
 
     dynamic_arrays: frozenset[int]
@@ -741,7 +694,7 @@ class Sheet:
             self._info,
             book.rich_strings if rich else None,
             on_row=on_row if self._row_formats is None else None,
-            errors=_ERRORS,
+            errors=self._workbook._errors,
             value_errors=book.value_errors,
             bounds=(styles or _MAX_ROW * _MAX_COL, cms, vms),
             plain_errors=self._workbook._plain_errors,
@@ -781,8 +734,10 @@ class Workbook:
     def __init__(self, book: Book) -> None:
         self._book = book
         self._closed = False
-        # The error codes a cell may hold as text: Excel's, or every one for read_csv's workbook
+        # The error codes a cell may hold as text, and the error each is: Excel's, or every one
+        # for read_csv's workbook, each its usual pair
         self._plain_errors = _PLAIN_ERRORS
+        self._errors: Mapping[str, ErrorCode] = STORED
         self.parts: Parts = Parts(book.package)
         """Every part of the package, raw."""
         self.sheets: tuple[Sheet, ...] = tuple(
@@ -797,7 +752,7 @@ class Workbook:
         """The defined names, in file order."""
         self.cell_metadata: CellMetadata = CellMetadata(
             book.dynamic_cm,
-            {k: _ERRORS[v] for k, v in book.value_errors.items() if v in _ERRORS},
+            dict(book.value_errors),
         )
         """Dynamic-array and rich-value metadata."""
         self.workbook_part: str = book.workbook_part

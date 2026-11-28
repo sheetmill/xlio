@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 import xlio
+from xlio._errors import _CONSTANTS
 
 pytest.importorskip("openpyxl")
 from capture.errors_probe import cases, control_workbook, fill
@@ -60,14 +61,17 @@ def test_read_as_excel_reads_it(row):
     # E1 was computed while the workbook was open: the error Excel read (errorType 14 included,
     # which Excel's saved copy holds as 0).
     assert isinstance(value, xlio.ErrorCode)
-    assert value == shown
+    assert str(value) == shown  # the capture holds the text; error_kinds holds the pairs
 
 
 def test_every_error_excel_shows_is_an_error_code():
     shown = {r["E1 =VALUETOTEXT(A1)"].partition(":")[2] for r in ROWS if r["outcome"] == "opened"}
     errors = {s for s in shown if s.startswith("#")}
-    assert errors <= {e.value for e in xlio.ErrorCode}
-    assert {e.value for e in xlio.ErrorCode} - errors == {"#EXTERNAL!", "#PYTHON!"}
+    texts = set(_CONSTANTS.values())
+    assert {str(xlio.ErrorCode(s)) for s in errors} == errors <= texts
+    assert texts - errors == {"#PYTHON!"}
+    with pytest.raises(ValueError, match="not an error Excel shows"):
+        xlio.ErrorCode("#EXTERNAL!")  # defined by Excel, never seen to be an error
 
 
 # Capture ``errors_stale``: a formula cell whose vm leads to an error rich value (#CALC!) while
@@ -100,7 +104,7 @@ def test_an_error_rich_value_wins_over_the_cached_value(name):
     rich = BUILT["rich 13"]  # the parts of a #CALC! rich value (errorType 13)
     cell = f'<c r="A1"{t}{vm}><f>{STALE_FORMULA}</f><v>{value}</v></c>'
     case = Case(name, ((SHEET, A1, cell), *rich.edits[1:]), rich.parts)
-    assert a1(build(CONTROL, case)) == shown["E1 =VALUETOTEXT(A1)"].removeprefix("str:")
+    assert str(a1(build(CONTROL, case))) == shown["E1 =VALUETOTEXT(A1)"].removeprefix("str:")
 
 
 # Capture ``errors_shown`` (``capture/errors_shown.py``): what A1:E1 show while the workbook is
@@ -127,7 +131,7 @@ def test_each_rich_error_reads_as_the_open_cell_shows_it():
             assert value == float(row["A1 shown"]) == 1.0
         else:
             assert isinstance(value, xlio.ErrorCode)
-            assert value == row["A1 shown"] == row["B1 shown"]
+            assert str(value) == row["A1 shown"] == row["B1 shown"]
     rich_14 = SHOWN_ROWS["rich 14"]
     assert (rich_14["A1 shown"], rich_14["C1 shown"]) == ("#CALC!", "15")  # 13's ERROR.TYPE: 14
     assert (rich_14["copy A1"], rich_14["reopened A1 shown"]) == ("n:0", "0")  # the saver's
@@ -171,9 +175,13 @@ def test_an_error_excel_saved_reads_as_it_shows_on_opening(row):
     assert row["outcome"] == "opened"
     keys = dict(p.split("=") for p in row["copy rich value"].split()[1:])
     keys = {k: v for k, v in keys.items() if k in ("errorType", "subType")}
-    assert a1(build(CONTROL, rich_case(keys))) == row["shown"]
+    assert str(a1(build(CONTROL, rich_case(keys)))) == row["shown"]
 
 
 def test_error_type_18_reads_by_its_sub_type():
-    assert a1(build(CONTROL, rich_case({"errorType": "18", "subType": "1"}))) == "#PYTHON!"
-    assert a1(build(CONTROL, rich_case({"errorType": "18", "subType": "0"}))) == "#UNKNOWN!"
+    assert a1(build(CONTROL, rich_case({"errorType": "18", "subType": "1"}))) == (
+        xlio.ErrorCode.PYTHON
+    )
+    assert a1(build(CONTROL, rich_case({"errorType": "18", "subType": "0"}))) == (
+        xlio.ErrorCode("#UNKNOWN!", 19)
+    )

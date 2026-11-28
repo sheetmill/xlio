@@ -321,14 +321,14 @@ def current() -> str:
         try:
             with xlio.open(io.BytesIO(data)) as wb:
                 a1 = next(c for c in wb.sheets[0].cells() if (c.row, c.column) == (1, 1))
-            out.append(f"{case}\t{a1.type}:{a1.value}")
+            out.append(f"{case}\t{a1.type}:{a1.value!r}")
         except xlio.PackageError as exc:
             out.append(f"{case}\trefused ({str(exc)[:60]})")
     for file, (_, data) in FILES.items():
         with xlio.read_csv(io.BytesIO(data)) as wb:
             cells = {c.row: c for c in wb.sheets[0].cells()}
         for r, field in enumerate(FIELDS, start=1):
-            out.append(f"csv {file} {field}\t{cells[r].type}:{cells[r].value}")
+            out.append(f"csv {file} {field}\t{cells[r].type}:{cells[r].value!r}")
     return "\n".join(out)
 
 

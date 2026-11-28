@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO, Literal
 from xml.sax.saxutils import escape
 
+from xlio._errors import USUAL
 from xlio._package import LimitError, ReadLimits
 
 if TYPE_CHECKING:
@@ -647,5 +648,6 @@ def read_csv(
     package = _package(_lines(text, options), name, options, today, which)
     del text
     workbook = open_workbook(package, limits=limits)
-    workbook._plain_errors = _ERROR_TEXTS  # its own package: every code as text
+    workbook._plain_errors = _ERROR_TEXTS  # its own package: every code as text,
+    workbook._errors = USUAL  # each its usual pair (capture error_kinds)
     return workbook

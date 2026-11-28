@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 import io
+import pickle
 import re
 import zipfile
 from pathlib import Path
@@ -216,14 +218,81 @@ def test_errors_are_error_codes():
         '<c r="C1" t="e"><v>#BUSY!</v></c><c r="D1"><v>1e400</v></c></row>'
     )
     values = [c.value for c in opened(package(rows))["Data"].cells()]
+    # a #BUSY! written as text reads as ERROR.TYPE 0, not BUSY's 16 (capture error_kinds)
     assert values == [
         xlio.ErrorCode.NA,
         xlio.ErrorCode.DIV0,
-        xlio.ErrorCode.BUSY,
+        xlio.ErrorCode("#BUSY!", 0),
         xlio.ErrorCode.NULL,
     ]
     assert all(type(v) is xlio.ErrorCode for v in values)
-    assert values[0] == "#N/A"  # an ErrorCode is a str
+    assert values[0] != "#N/A"  # not a str
+    assert str(values[0]) == "#N/A"
+
+
+CONSTANTS = [
+    ("NULL", "#NULL!", 1), ("DIV0", "#DIV/0!", 2), ("VALUE", "#VALUE!", 3), ("REF", "#REF!", 4),
+    ("NAME", "#NAME?", 5), ("NUM", "#NUM!", 6), ("NA", "#N/A", 7),
+    ("GETTING_DATA", "#GETTING_DATA", 8), ("SPILL", "#SPILL!", 9), ("CONNECT", "#CONNECT!", 10),
+    ("BLOCKED", "#BLOCKED!", 11), ("UNKNOWN", "#UNKNOWN!", 12), ("FIELD", "#FIELD!", 13),
+    ("CALC", "#CALC!", 14), ("BUSY", "#BUSY!", 16), ("PYTHON", "#PYTHON!", 19),
+    ("TIMEOUT", "#TIMEOUT!", 20),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("name", "text", "error_type"), CONSTANTS)
+def test_each_constant_is_the_usual_pair_of_its_text(name, text, error_type):
+    e = getattr(xlio.ErrorCode, name)
+    assert (e.text, e.error_type) == (text, error_type)
+    assert e == xlio.ErrorCode(text) == xlio.ErrorCode(text, error_type)
+    assert hash(e) == hash((text, error_type))
+    assert (str(e), repr(e)) == (text, f"ErrorCode.{name}")
+    assert eval(repr(e), {"ErrorCode": xlio.ErrorCode}) == e
+
+
+class _Int(int):
+    pass
+
+
+def test_an_error_code_is_its_pair():
+    calc_15 = xlio.ErrorCode("#CALC!", 15)
+    assert (calc_15.text, calc_15.error_type) == ("#CALC!", 15)
+    assert calc_15 != xlio.ErrorCode.CALC
+    assert calc_15 != "#CALC!"
+    assert xlio.ErrorCode.NA != "#N/A"
+    assert repr(calc_15) == "ErrorCode('#CALC!', 15)"
+    assert eval(repr(calc_15), {"ErrorCode": xlio.ErrorCode}) == calc_15
+    assert len({calc_15, xlio.ErrorCode("#CALC!", 15), xlio.ErrorCode.CALC}) == 2
+    assert not hasattr(xlio.ErrorCode, "EXTERNAL")
+    subclassed = xlio.ErrorCode("#CALC!", _Int(15))
+    assert subclassed == calc_15
+    assert type(subclassed.error_type) is int
+    for copied in (copy.copy(calc_15), copy.deepcopy(calc_15), pickle.loads(pickle.dumps(calc_15))):
+        assert copied == calc_15
+        assert type(copied) is xlio.ErrorCode
+    with pytest.raises(AttributeError):
+        calc_15.error_type = 14  # type: ignore[misc]
+    with pytest.raises(AttributeError):
+        del calc_15.text  # type: ignore[misc]
+    with pytest.raises(AttributeError):
+        calc_15.other = 1  # type: ignore[attr-defined]
+
+
+NOT_ERRORS = [("#EXTERNAL!", None), ("#EXTERNAL!", 3), ("#n/a", None), ("N/A", 7), ("", None),
+              (7, None)]  # fmt: skip
+NOT_TYPES = [("#N/A", True), ("#N/A", False), ("#N/A", -1), ("#N/A", 7.0), ("#N/A", "7")]
+
+
+@pytest.mark.parametrize(("text", "error_type"), NOT_ERRORS)
+def test_an_error_code_needs_a_known_text(text, error_type):
+    with pytest.raises(ValueError, match="not an error Excel shows"):
+        xlio.ErrorCode(text, error_type)
+
+
+@pytest.mark.parametrize(("text", "error_type"), NOT_TYPES)
+def test_an_error_code_needs_a_non_negative_int(text, error_type):
+    with pytest.raises(ValueError, match=r"ERROR\.TYPE is a non-negative int"):
+        xlio.ErrorCode(text, error_type)
 
 
 @pytest.mark.parametrize("code", ["#UNHEARD!", "#SPILL!", "#field!"])
@@ -460,7 +529,9 @@ def test_files_saved_by_excel(name):
         if cell.type == "n" and isinstance(theirs, int | float) and not isinstance(theirs, bool):
             # openpyxl turns numbers under a date format into dates; only plain numbers compare
             assert theirs == cell.value, (cell, theirs)
-        elif cell.type in ("s", "str", "inlineStr", "b", "e"):
+        elif cell.type == "e":
+            assert theirs == str(cell.value), (cell, theirs)  # openpyxl gives the text
+        elif cell.type in ("s", "str", "inlineStr", "b"):
             # openpyxl reads an empty text result as None
             assert theirs == (cell.value or None), (cell, theirs)
 

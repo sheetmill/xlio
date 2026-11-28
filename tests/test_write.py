@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from tests.test_read import MAIN, package
+from xlio import ErrorCode
 from xlio._book import Book
 from xlio._write import number_text, patch_cells, text_escape, write
 from xlio._zip import ZipWriter
@@ -85,7 +86,7 @@ def test_values_of_every_kind_are_patched(tmp_path):
     count = write(
         src,
         out,
-        {"Data": fixed(B1=("n", 6.0), C1=("str", "x2"), D1=("b", True), E1=("e", "#DIV/0!"))},
+        {"Data": fixed(B1=("n", 6.0), C1=("str", "x2"), D1=("b", True), E1=("e", ErrorCode.DIV0))},
     )
     assert count == 3  # E1 already holds #DIV/0!
     assert cells_of(out) == {
@@ -137,7 +138,7 @@ def test_unchanged_parts_are_copied_byte_for_byte(tmp_path):
 def test_a_sheet_without_changes_is_copied_raw(tmp_path):
     src = save(tmp_path, package(ROWS))
     out = tmp_path / "out.xlsx"
-    assert write(src, out, {"Data": fixed(E1=("e", "#DIV/0!"))}, full_calc_on_load=False) == 0
+    assert write(src, out, {"Data": fixed(E1=("e", ErrorCode.DIV0))}, full_calc_on_load=False) == 0
     assert raw_entries(src) == raw_entries(out)
 
 

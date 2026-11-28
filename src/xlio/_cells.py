@@ -13,6 +13,7 @@ import xml.parsers.expat
 from collections.abc import Callable, Iterator, Mapping
 from typing import BinaryIO, Literal, NamedTuple, cast
 
+from xlio._errors import ErrorCode
 from xlio._package import PackageError
 from xlio._rich import RichString, rich
 from xlio._types import bounded_int
@@ -169,8 +170,9 @@ class Cell(NamedTuple):
         row: The row, 1-based.
         column: The column, 1-based.
         value: The value Excel reads: a ``float`` for a number (a subnormal reads as 0), a
-            ``str`` for text, a ``bool``, an :class:`ErrorCode` for an error (a code Excel
-            refuses is refused), the ISO 8601 text of a ``d`` cell, or ``None``.
+            ``str`` for text, a ``bool``, an :class:`ErrorCode` for an error (its text and
+            ``ERROR.TYPE``, as Excel holds it; a code Excel refuses is refused), the ISO 8601
+            text of a ``d`` cell, or ``None``.
         type: Where the value comes from: ``n`` (a number), ``s`` (the shared strings), ``str``
             (a formula's text result), ``inlineStr``, ``b`` (a boolean), ``e`` (an error), ``d``
             (an ISO 8601 date) or ``none`` (no value: an uncached formula or a styled empty
@@ -187,7 +189,7 @@ class Cell(NamedTuple):
 
     row: int
     column: int
-    value: float | str | bool | None
+    value: float | str | bool | ErrorCode | None
     type: CellType
     formula: Formula | None
     style: int = 0
@@ -257,8 +259,8 @@ def read_cells(
     rich_strings: list[RichString] | None = None,
     *,
     on_row: Callable[[int, dict[str, str]], None] | None = None,
-    errors: Mapping[str, str] | None = None,
-    value_errors: Mapping[int, str] | None = None,
+    errors: Mapping[str, ErrorCode] | None = None,
+    value_errors: Mapping[int, ErrorCode] | None = None,
     bounds: tuple[int, int, int] | None = None,
     plain_errors: frozenset[str] = _PLAIN_ERRORS,
 ) -> Iterator[Cell]:
@@ -272,9 +274,10 @@ def read_cells(
             (its 1-based number and its attributes), and with each that has none and holds no
             cell (its number and no attributes: Excel counts the row), so row formats are
             gathered in the same pass.
-        errors: Error texts mapped to the values given (a text not in it is given as written).
-        value_errors: Value-metadata indexes mapped to the error a rich value stands for; an
-            error cell with such a ``vm`` is given that error.
+        errors: Error texts mapped to the values given; without it, an error is given as its
+            text (a text not in it is given as written).
+        value_errors: Value-metadata indexes mapped to the error a rich value stands for; a
+            cell with such a ``vm`` is given that error (its text without ``errors``).
         bounds: The number of cell formats, cell-metadata and value-metadata entries: a cell
             whose ``s``, ``cm`` or ``vm`` is past its table is refused, as Excel refuses it
             (capture ``attributes``).
@@ -387,7 +390,7 @@ def read_cells(
         if value_errors is not None and cell.vm is not None:
             rich_value = value_errors.get(cell.vm)
         if rich_value is not None:
-            error = errors.get(rich_value, rich_value) if errors is not None else rich_value
+            error = rich_value if errors is not None else rich_value.text
             cell = cell._replace(value=error, type="e", rich=None)
         elif cell.type == "e":
             text = cast(str, cell.value)
