@@ -1,0 +1,648 @@
+# suite: fixed_width
+# generator: capture/fixed_width.py
+# method: the job beside this file (fixed_width.job.json) opens each text file as
+#   fixed-width text (open_text) and reads every cell's Text, Value2, Formula and
+#   NumberFormat while it is open; a backslash, tab, line feed or return is escaped
+# header (the job's result, copied whole):
+#   {
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.txt": {
+#      "bytes": 360,
+#      "sha256": "1f61c1ffdc231ae803c970bd33e5b09b5a42ca1928de26e86189c0629b1b4e92"
+#     },
+#     "case01.txt": {
+#      "bytes": 360,
+#      "sha256": "1f61c1ffdc231ae803c970bd33e5b09b5a42ca1928de26e86189c0629b1b4e92"
+#     },
+#     "case02.txt": {
+#      "bytes": 116,
+#      "sha256": "08c47bcc0dfbcff69c446f4ef61b868577809ebda85564a7e08a5ba319238e5d"
+#     },
+#     "case03.txt": {
+#      "bytes": 28,
+#      "sha256": "b3f1e7fd1ad304d3622aafd97188640afbc0753f7ca5017951bc3290e921b1de"
+#     },
+#     "case04.txt": {
+#      "bytes": 72,
+#      "sha256": "a2ee365388902b518a7607d84493f61140ee96f1462e7201818c05f3ed37bb30"
+#     },
+#     "case05.txt": {
+#      "bytes": 22,
+#      "sha256": "426e22ccfa5b0fce1c3e236e6142a0d15a6a30d1425201f55279af0da4c933e1"
+#     },
+#     "case06.txt": {
+#      "bytes": 22,
+#      "sha256": "426e22ccfa5b0fce1c3e236e6142a0d15a6a30d1425201f55279af0da4c933e1"
+#     },
+#     "case07.txt": {
+#      "bytes": 41,
+#      "sha256": "585b83de48e0e0cac43205499a2ed062e3799ec50ad383c2d95ef2fec35d2527"
+#     },
+#     "case08.txt": {
+#      "bytes": 38,
+#      "sha256": "3a80a5d3a612bf305eafc7e040393de9a37283d1a8733c36eb8a780d78fb6c55"
+#     },
+#     "case09.txt": {
+#      "bytes": 14,
+#      "sha256": "a0d89111beb87a977ca0b3f6a06cc259dde2d113c509f30371ff8d3d39620bc2"
+#     },
+#     "case10.txt": {
+#      "bytes": 14,
+#      "sha256": "99b078c274bfa0177bd592b43bb514d6bdb86cbcc3f8e6fdaf121d473267757f"
+#     },
+#     "case11.txt": {
+#      "bytes": 27,
+#      "sha256": "f0b6d0dadaaab2db78dcd07a7a42df42037ed89654efdaaf41b219b34318e527"
+#     },
+#     "case12.txt": {
+#      "bytes": 27,
+#      "sha256": "f0b6d0dadaaab2db78dcd07a7a42df42037ed89654efdaaf41b219b34318e527"
+#     },
+#     "case14.txt": {
+#      "bytes": 13,
+#      "sha256": "4303226bd48d530bcc1c90fbbd4d1c07934ad4e8089100401972f07d9ce5ab5a"
+#     },
+#     "case15.txt": {
+#      "bytes": 22,
+#      "sha256": "426e22ccfa5b0fce1c3e236e6142a0d15a6a30d1425201f55279af0da4c933e1"
+#     },
+#     "case16.txt": {
+#      "bytes": 30,
+#      "sha256": "c45c60fe63317e77f10f59a48ccc0faf5a7b830faf22b25881068ea034afe4ab"
+#     },
+#     "case17.txt": {
+#      "bytes": 38,
+#      "sha256": "3a80a5d3a612bf305eafc7e040393de9a37283d1a8733c36eb8a780d78fb6c55"
+#     }
+#    },
+#    "job_id": "xlio-20261129-084943-fixed-width",
+#    "manifest_sha256": "09a8121ea32d30612a2d92e1829b79a8c625acf0dee99ab0d82d56c4818bed83",
+#    "runner_version": "0.1.40"
+#   }
+case	outcome	error	row	column	shown	value2	formula	number format
+general	opened		1	1	123	number:123.0	123	General
+general	opened		1	2	x	text:x	x	General
+general	opened		1	3		empty:		General
+general	opened		2	1	-5	number:-5.0	-5	General
+general	opened		2	2	x	text:x	x	General
+general	opened		2	3		empty:		General
+general	opened		3	1	1,234.50	number:1234.5	1234.5	#,##0.00
+general	opened		3	2	x	text:x	x	General
+general	opened		3	3		empty:		General
+general	opened		4	1	1.00E+03	number:1000.0	1000	0.00E+00
+general	opened		4	2	x	text:x	x	General
+general	opened		4	3		empty:		General
+general	opened		5	1	50%	number:0.5	0.5	0%
+general	opened		5	2	x	text:x	x	General
+general	opened		5	3		empty:		General
+general	opened		6	1	$5 	number:5.0	5	$#,##0_);[Red]($#,##0)
+general	opened		6	2	x	text:x	x	General
+general	opened		6	3		empty:		General
+general	opened		7	1	-5	number:-5.0	-5	General
+general	opened		7	2	x	text:x	x	General
+general	opened		7	3		empty:		General
+general	opened		8	1	5-	text:5-	5-	General
+general	opened		8	2	x	text:x	x	General
+general	opened		8	3		empty:		General
+general	opened		9	1	7	number:7.0	7	General
+general	opened		9	2	x	text:x	x	General
+general	opened		9	3		empty:		General
+general	opened		10	1	0.1	number:0.1	0.1	General
+general	opened		10	2	x	text:x	x	General
+general	opened		10	3		empty:		General
+general	opened		11	1	TRUE	bool:True	TRUE	General
+general	opened		11	2	x	text:x	x	General
+general	opened		11	3		empty:		General
+general	opened		12	1	FALSE	bool:False	FALSE	General
+general	opened		12	2	x	text:x	x	General
+general	opened		12	3		empty:		General
+general	opened		13	1	#N/A	error 2042	#N/A	General
+general	opened		13	2	x	text:x	x	General
+general	opened		13	3		empty:		General
+general	opened		14	1	2	number:2.0	=1+1	General
+general	opened		14	2	x	text:x	x	General
+general	opened		14	3		empty:		General
+general	opened		15	1	x	text:x	=B1	General
+general	opened		15	2	x	text:x	x	General
+general	opened		15	3		empty:		General
+general	opened		16	1	1	number:1.0	1	General
+general	opened		16	2	x	text:x	x	General
+general	opened		16	3		empty:		General
+general	opened		17	1	1/2/2024	number:45293.0	45293	m/d/yyyy
+general	opened		17	2	x	text:x	x	General
+general	opened		17	3		empty:		General
+general	opened		18	1	1/2/2024	number:45293.0	45293	m/d/yyyy
+general	opened		18	2	x	text:x	x	General
+general	opened		18	3		empty:		General
+general	opened		19	1	2-Jan	number:46024.0	46024	d-mmm
+general	opened		19	2	x	text:x	x	General
+general	opened		19	3		empty:		General
+general	opened		20	1	1:30	number:0.0625	0.0625	h:mm
+general	opened		20	2	x	text:x	x	General
+general	opened		20	3		empty:		General
+general	opened		21	1	12:30 PM	number:0.5208333333333334	0.520833333333333	h:mm AM/PM
+general	opened		21	2	x	text:x	x	General
+general	opened		21	3		empty:		General
+general	opened		22	1	2-Jan	number:46024.0	46024	d-mmm
+general	opened		22	2	x	text:x	x	General
+general	opened		22	3		empty:		General
+general	opened		23	1	1 1/2	number:1.5	1.5	# ?/?
+general	opened		23	2	x	text:x	x	General
+general	opened		23	3		empty:		General
+general	opened		24	1	abc	text:abc	abc	General
+general	opened		24	2	x	text:x	x	General
+general	opened		24	3		empty:		General
+text	opened		1	1	123	text:123	123	@
+text	opened		1	2	x	text:x	x	General
+text	opened		1	3		empty:		General
+text	opened		2	1	-5	text:-5	-5	@
+text	opened		2	2	x	text:x	x	General
+text	opened		2	3		empty:		General
+text	opened		3	1	1,234.5	text:1,234.5	1,234.5	@
+text	opened		3	2	x	text:x	x	General
+text	opened		3	3		empty:		General
+text	opened		4	1	1e3	text:1e3	1e3	@
+text	opened		4	2	x	text:x	x	General
+text	opened		4	3		empty:		General
+text	opened		5	1	50%	text:50%	50%	@
+text	opened		5	2	x	text:x	x	General
+text	opened		5	3		empty:		General
+text	opened		6	1	$5	text:$5	$5	@
+text	opened		6	2	x	text:x	x	General
+text	opened		6	3		empty:		General
+text	opened		7	1	(5)	text:(5)	(5)	@
+text	opened		7	2	x	text:x	x	General
+text	opened		7	3		empty:		General
+text	opened		8	1	5-	text:5-	5-	@
+text	opened		8	2	x	text:x	x	General
+text	opened		8	3		empty:		General
+text	opened		9	1	007	text:007	007	@
+text	opened		9	2	x	text:x	x	General
+text	opened		9	3		empty:		General
+text	opened		10	1	0.10	text:0.10	0.10	@
+text	opened		10	2	x	text:x	x	General
+text	opened		10	3		empty:		General
+text	opened		11	1	TRUE	text:TRUE	TRUE	@
+text	opened		11	2	x	text:x	x	General
+text	opened		11	3		empty:		General
+text	opened		12	1	false	text:false	false	@
+text	opened		12	2	x	text:x	x	General
+text	opened		12	3		empty:		General
+text	opened		13	1	#N/A	text:#N/A	#N/A	@
+text	opened		13	2	x	text:x	x	General
+text	opened		13	3		empty:		General
+text	opened		14	1	=1+1	text:=1+1	=1+1	@
+text	opened		14	2	x	text:x	x	General
+text	opened		14	3		empty:		General
+text	opened		15	1	=B1	text:=B1	=B1	@
+text	opened		15	2	x	text:x	x	General
+text	opened		15	3		empty:		General
+text	opened		16	1	+1	text:+1	+1	@
+text	opened		16	2	x	text:x	x	General
+text	opened		16	3		empty:		General
+text	opened		17	1	1/2/2024	text:1/2/2024	1/2/2024	@
+text	opened		17	2	x	text:x	x	General
+text	opened		17	3		empty:		General
+text	opened		18	1	2024-01-02	text:2024-01-02	2024-01-02	@
+text	opened		18	2	x	text:x	x	General
+text	opened		18	3		empty:		General
+text	opened		19	1	Jan 2	text:Jan 2	Jan 2	@
+text	opened		19	2	x	text:x	x	General
+text	opened		19	3		empty:		General
+text	opened		20	1	1:30	text:1:30	1:30	@
+text	opened		20	2	x	text:x	x	General
+text	opened		20	3		empty:		General
+text	opened		21	1	12:30 PM	text:12:30 PM	12:30 PM	@
+text	opened		21	2	x	text:x	x	General
+text	opened		21	3		empty:		General
+text	opened		22	1	1/2	text:1/2	1/2	@
+text	opened		22	2	x	text:x	x	General
+text	opened		22	3		empty:		General
+text	opened		23	1	1 1/2	text:1 1/2	1 1/2	@
+text	opened		23	2	x	text:x	x	General
+text	opened		23	3		empty:		General
+text	opened		24	1	abc	text:abc	abc	@
+text	opened		24	2	x	text:x	x	General
+text	opened		24	3		empty:		General
+edges	opened		1	1	ab	text:ab	ab	General
+edges	opened		1	2	cd	text:cd	cd	General
+edges	opened		1	3	ef	text:ef	ef	General
+edges	opened		1	4		empty:		General
+edges	opened		2	1	ab	text:ab	ab	General
+edges	opened		2	2	cd	text:cd	cd	General
+edges	opened		2	3	ef	text:ef	ef	General
+edges	opened		2	4		empty:		General
+edges	opened		3	1	12	number:12.0	12	General
+edges	opened		3	2	34	number:34.0	34	General
+edges	opened		3	3	56	number:56.0	56	General
+edges	opened		3	4		empty:		General
+edges	opened		4	1	a	text:a	a	General
+edges	opened		4	2		empty:		General
+edges	opened		4	3		empty:		General
+edges	opened		4	4		empty:		General
+edges	opened		5	1		empty:		General
+edges	opened		5	2		empty:		General
+edges	opened		5	3		empty:		General
+edges	opened		5	4		empty:		General
+edges	opened		6	1	abcdef	text:abcdef	abcdef	General
+edges	opened		6	2	ghijkl	text:ghijkl	ghijkl	General
+edges	opened		6	3	mnopqrstu	text:mnopqrstu	mnopqrstu	General
+edges	opened		6	4		empty:		General
+edges	opened		7	1	1 2	text:1 2	1 2	General
+edges	opened		7	2	x y z	text:x y z	x y z	General
+edges	opened		7	3	w	text:w	w	General
+edges	opened		7	4		empty:		General
+edges	opened		8	1		empty:		General
+edges	opened		8	2	x	text:x	x	General
+edges	opened		8	3	x     x	text:x     x	x     x	General
+edges	opened		8	4		empty:		General
+skip	opened		1	1	aaaa	text:aaaa	aaaa	General
+skip	opened		1	2	cccc	text:cccc	cccc	General
+skip	opened		1	3		empty:		General
+skip	opened		2	1	1	number:1.0	1	General
+skip	opened		2	2	3	number:3.0	3	General
+skip	opened		2	3		empty:		General
+dates	opened		1	1	1/2/2024	number:45293.0	45293	m/d/yyyy
+dates	opened		1	2	2/1/2024	number:45323.0	45323	m/d/yyyy
+dates	opened		1	3	1/2/2024	number:45293.0	45293	m/d/yyyy
+dates	opened		1	4	x	text:x	x	General
+dates	opened		1	5		empty:		General
+dates	opened		2	1	13/02/2024	text:13/02/2024	13/02/2024	General
+dates	opened		2	2	2/13/2024	number:45335.0	45335	m/d/yyyy
+dates	opened		2	3	2024/13/02	text:2024/13/02	2024/13/02	General
+dates	opened		2	4	x	text:x	x	General
+dates	opened		2	5		empty:		General
+late start	opened		1	1	abc	text:abc	abc	General
+late start	opened		1	2	def	text:def	def	General
+late start	opened		1	3	ghi	text:ghi	ghi	General
+late start	opened		2	1	123	number:123.0	123	General
+late start	opened		2	2	456	number:456.0	456	General
+late start	opened		2	3	789	number:789.0	789	General
+unordered	opened		1	1	abcdef	text:abcdef	abcdef	General
+unordered	opened		1	2	ghi	text:ghi	ghi	General
+unordered	opened		1	3		empty:		General
+unordered	opened		2	1	123456	number:123456.0	123456	General
+unordered	opened		2	2	789	number:789.0	789	General
+unordered	opened		2	3		empty:		General
+utf-8 bom	opened		1	1	æ—	text:æ—	æ—	General
+utf-8 bom	opened		1	2	¥æœ¬èªžabc	text:¥æœ¬èªžabc	¥æœ¬èªžabc	General
+utf-8 bom	opened		1	3		empty:		General
+utf-8 bom	opened		2	1	Ã©	text:Ã©	Ã©	General
+utf-8 bom	opened		2	2	abc	text:abc	abc	General
+utf-8 bom	opened		2	3		empty:		General
+utf-8 bom	opened		3	1	að	text:að	að	General
+utf-8 bom	opened		3	2	Ÿ˜€bc	text:Ÿ˜€bc	Ÿ˜€bc	General
+utf-8 bom	opened		3	3		empty:		General
+utf-8 bom	opened		4	1	ab	text:ab	ab	General
+utf-8 bom	opened		4	2	cdef	text:cdef	cdef	General
+utf-8 bom	opened		4	3		empty:		General
+utf-8	opened		1	1	æ—	text:æ—	æ—	General
+utf-8	opened		1	2	¥æœ¬èªžabc	text:¥æœ¬èªžabc	¥æœ¬èªžabc	General
+utf-8	opened		1	3		empty:		General
+utf-8	opened		2	1	Ã©	text:Ã©	Ã©	General
+utf-8	opened		2	2	abc	text:abc	abc	General
+utf-8	opened		2	3		empty:		General
+utf-8	opened		3	1	að	text:að	að	General
+utf-8	opened		3	2	Ÿ˜€bc	text:Ÿ˜€bc	Ÿ˜€bc	General
+utf-8	opened		3	3		empty:		General
+utf-8	opened		4	1	ab	text:ab	ab	General
+utf-8	opened		4	2	cdef	text:cdef	cdef	General
+utf-8	opened		4	3		empty:		General
+windows-1252	opened		1	1	éa	text:éa	éa	General
+windows-1252	opened		1	2	bcd	text:bcd	bcd	General
+windows-1252	opened		1	3		empty:		General
+windows-1252	opened		2	1	ab	text:ab	ab	General
+windows-1252	opened		2	2	cde	text:cde	cde	General
+windows-1252	opened		2	3		empty:		General
+mac roman	opened		1	1	éa	text:éa	éa	General
+mac roman	opened		1	2	bcd	text:bcd	bcd	General
+mac roman	opened		1	3		empty:		General
+mac roman	opened		2	1	ab	text:ab	ab	General
+mac roman	opened		2	2	cde	text:cde	cde	General
+mac roman	opened		2	3		empty:		General
+tab	opened		1	1	a\tb	text:a\tb	a\tb	General
+tab	opened		1	2	c   d	text:c   d	c   d	General
+tab	opened		1	3		empty:		General
+tab	opened		2	1	ab\t	text:ab\t	ab\t	General
+tab	opened		2	2	cdef	text:cdef	cdef	General
+tab	opened		2	3		empty:		General
+tab	opened		3	1	\t\ta	text:\t\ta	\t\ta	General
+tab	opened		3	2	bcd	text:bcd	bcd	General
+tab	opened		3	3		empty:		General
+tab text	opened		1	1	a\tb	text:a\tb	a\tb	@
+tab text	opened		1	2	c   d	text:c   d	c   d	@
+tab text	opened		1	3		empty:		General
+tab text	opened		2	1	ab\t	text:ab\t	ab\t	@
+tab text	opened		2	2	cdef	text:cdef	cdef	@
+tab text	opened		2	3		empty:		General
+tab text	opened		3	1	\t\ta	text:\t\ta	\t\ta	@
+tab text	opened		3	2	bcd	text:bcd	bcd	@
+tab text	opened		3	3		empty:		General
+past every line	opened		1	1	abc	text:abc	abc	General
+past every line	opened		1	2		empty:		General
+past every line	opened		1	3		empty:		General
+past every line	opened		2	1	abcdef	text:abcdef	abcdef	General
+past every line	opened		2	2		empty:		General
+past every line	opened		2	3		empty:		General
+duplicate	opened		1	1	abc	text:abc	abc	General
+duplicate	opened		1	2	def	text:def	def	@
+duplicate	opened		1	3	ghi	text:ghi	ghi	General
+duplicate	opened		1	4		empty:		General
+duplicate	opened		1	5		empty:		General
+duplicate	opened		2	1	123	number:123.0	123	General
+duplicate	opened		2	2	456	text:456	456	@
+duplicate	opened		2	3	789	number:789.0	789	General
+duplicate	opened		2	4		empty:		General
+duplicate	opened		2	5		empty:		General
+start row	opened		1	1	abc	text:abc	abc	General
+start row	opened		1	2	def	text:def	def	General
+start row	opened		1	3		empty:		General
+start row	opened		2	1	123	number:123.0	123	General
+start row	opened		2	2	456	number:456.0	456	General
+start row	opened		2	3		empty:		General
+start row	opened		3	1		empty:		General
+start row	opened		3	2		empty:		General
+start row	opened		3	3		empty:		General
+start row	opened		4	1		empty:		General
+start row	opened		4	2		empty:		General
+start row	opened		4	3		empty:		General
+utf-8 65001	opened		1	1	日本	text:日本	日本	General
+utf-8 65001	opened		1	2	語abc	text:語abc	語abc	General
+utf-8 65001	opened		1	3		empty:		General
+utf-8 65001	opened		2	1	éa	text:éa	éa	General
+utf-8 65001	opened		2	2	bc	text:bc	bc	General
+utf-8 65001	opened		2	3		empty:		General
+utf-8 65001	opened		3	1	a😀	text:a😀	a😀	General
+utf-8 65001	opened		3	2	bc	text:bc	bc	General
+utf-8 65001	opened		3	3		empty:		General
+utf-8 65001	opened		4	1	ab	text:ab	ab	General
+utf-8 65001	opened		4	2	cdef	text:cdef	cdef	General
+utf-8 65001	opened		4	3		empty:		General

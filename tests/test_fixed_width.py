@@ -14,13 +14,12 @@ import re
 from pathlib import Path
 
 import pytest
-from capture.fixed_width import COLUMNS, Case, cases
+from capture.fixed_width import COLUMNS, WINDOWS_COLUMNS, Case, cases, job_cases
 
 import xlio
 
 CAPTURE = Path(__file__).with_name("captures") / "fixed_width.tsv"
 MAC_CASES = [c for c in cases() if not c.windows_only]  # the Mac has no code-page origin
-RECAPTURE = {"general", "text", "edges"}  # their files changed; the capture holds the old ones
 
 
 def rows() -> list[dict[str, str]]:
@@ -59,6 +58,8 @@ def unescaped(s: str) -> str:
 def options_of(case: Case) -> xlio.FixedWidthOptions:
     """The case's breaks as options; a case with none takes the default fields."""
     encoding = {"utf-8": None, "ascii": None}.get(case.encoding, case.encoding)
+    if case.origin == "65001":  # Windows' UTF-8 origin: what encoding="utf-8" reads
+        encoding = "utf-8"
     options = xlio.FixedWidthOptions(start_row=case.start_row, encoding=encoding, today=TODAY)
     if not case.breaks:
         return options
@@ -66,9 +67,7 @@ def options_of(case: Case) -> xlio.FixedWidthOptions:
     return dataclasses.replace(options, fields=fields)
 
 
-@pytest.mark.parametrize(
-    "case", [c for c in MAC_CASES if c.name not in RECAPTURE], ids=lambda c: c.name
-)
+@pytest.mark.parametrize("case", MAC_CASES, ids=lambda c: c.name)
 def test_each_case_reads_as_excel_for_mac_opens_it(case):
     captured = [r for r in rows() if r["case"] == case.name]
     with xlio.read_fixed_width(io.BytesIO(case.data()), options_of(case), platform="mac") as wb:
@@ -154,3 +153,54 @@ def test_the_text_options_apply_to_general_fields():
 def test_options_excel_could_not_take_are_refused(make, message):
     with pytest.raises(ValueError, match=message):
         make()
+
+
+# The Windows job (capture ``windows/fixed_width``): the same cells, read through Value2.
+WINDOWS_CAPTURE = Path(__file__).with_name("captures") / "windows" / "fixed_width.tsv"
+JOB_CASES = [c for _, c in job_cases()]
+
+
+def windows_rows() -> list[dict[str, str]]:
+    lines = WINDOWS_CAPTURE.read_text(encoding="utf-8").splitlines()
+    header = next(line.split("\t") for line in lines if line.startswith("case\t"))
+    assert header == WINDOWS_COLUMNS
+    return [dict(zip(header, line.split("\t"), strict=True)) for line in lines
+            if line and not line.startswith(("#", "case\t"))]  # fmt: skip
+
+
+def test_the_windows_job_holds_every_cell_of_its_cases():
+    captured = windows_rows()
+    assert {r["outcome"] for r in captured} == {"opened"}
+    for case in JOB_CASES:
+        n, m = case.size()
+        mine = [(int(r["row"]), int(r["column"])) for r in captured if r["case"] == case.name]
+        assert mine == [(i, j) for i in range(1, n + 1) for j in range(1, m + 1)], case.name
+
+
+@pytest.mark.parametrize("case", JOB_CASES, ids=lambda c: c.name)
+def test_each_case_reads_as_excel_for_windows_opens_it(case):
+    captured = [r for r in windows_rows() if r["case"] == case.name]
+    with xlio.read_fixed_width(io.BytesIO(case.data()), options_of(case)) as wb:
+        cells = {(c.row, c.column): c for c in wb.sheets[0].cells()}
+    for r in captured:
+        at = (int(r["row"]), int(r["column"]))
+        cell, formula = cells.get(at), unescaped(r["formula"])
+        kind, _, value = r["value2"].partition(":")
+        where = (case.name, at, r["shown"], r["value2"], r["formula"])
+        if formula.startswith("=") and r["number format"] != "@":
+            assert cell is not None, where
+            assert cell.formula is not None, where
+            assert "=" + cell.formula.text == formula, where
+        elif kind == "empty":
+            assert cell is None, where
+        elif kind == "number":
+            assert cell is not None, where
+            assert cell.type == "n", where
+            assert cell.value == pytest.approx(float(value), rel=1e-14), where
+        elif kind == "text":
+            assert (cell.type, cell.value) == ("s", unescaped(value)), where  # type: ignore[union-attr]
+        elif kind == "bool":
+            assert (cell.type, cell.value) == ("b", value == "True"), where  # type: ignore[union-attr]
+        else:
+            assert r["value2"].startswith("error "), where
+            assert (cell.type, str(cell.value)) == ("e", r["shown"]), where  # type: ignore[union-attr]

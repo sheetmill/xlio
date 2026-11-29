@@ -1,0 +1,557 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261129-084943-fixed-width",
+  "package": "xlio",
+  "purpose": "fixed_width: open text files as fixed-width text (open_text, OpenText with xlFixedWidth) with each case's breaks, types and origin; read every cell while open",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "general"
+            ],
+            [
+              12,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:C24",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case01.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "text"
+            ],
+            [
+              12,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:C24",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case02.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "general"
+            ],
+            [
+              6,
+              "general"
+            ],
+            [
+              12,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:D8",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case03.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "general"
+            ],
+            [
+              4,
+              "skip"
+            ],
+            [
+              8,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:C2",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case04.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "MDY"
+            ],
+            [
+              11,
+              "DMY"
+            ],
+            [
+              22,
+              "YMD"
+            ],
+            [
+              33,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:E2",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case05.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              3,
+              "general"
+            ],
+            [
+              6,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:C2",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case06.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              6,
+              "general"
+            ],
+            [
+              0,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:C2",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case07.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "general"
+            ],
+            [
+              2,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:C4",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case08.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "general"
+            ],
+            [
+              2,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:C4",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case09.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "general"
+            ],
+            [
+              2,
+              "general"
+            ]
+          ],
+          "origin": "windows"
+        },
+        {
+          "op": "read",
+          "range": "A1:C2",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case10.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "general"
+            ],
+            [
+              2,
+              "general"
+            ]
+          ],
+          "origin": "mac"
+        },
+        {
+          "op": "read",
+          "range": "A1:C2",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case11.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "general"
+            ],
+            [
+              3,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:C3",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case12.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "text"
+            ],
+            [
+              3,
+              "text"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:C3",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case14.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "general"
+            ],
+            [
+              20,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:C2",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case15.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "general"
+            ],
+            [
+              3,
+              "general"
+            ],
+            [
+              3,
+              "text"
+            ],
+            [
+              6,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:E2",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case16.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 3,
+          "field_info": [
+            [
+              0,
+              "general"
+            ],
+            [
+              3,
+              "general"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A1:C4",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case17.txt",
+      "steps": [
+        {
+          "op": "open_text",
+          "data_type": "fixed_width",
+          "start_row": 1,
+          "field_info": [
+            [
+              0,
+              "general"
+            ],
+            [
+              2,
+              "general"
+            ]
+          ],
+          "origin": 65001
+        },
+        {
+          "op": "read",
+          "range": "A1:C4",
+          "props": [
+            "text",
+            "value2",
+            "formula",
+            "number_format"
+          ]
+        }
+      ]
+    }
+  ]
+}

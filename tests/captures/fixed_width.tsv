@@ -1,150 +1,150 @@
 # suite: fixed_width (capture/fixed_width.py mac); Excel 16.115 for Mac, en_US
 # edition: Microsoft 365 Subscription, update channel Current
-# captured: 2026-11-28; method: each case's .txt file opened with alerts off by open text file, data type fixed width, its field info (fixed_width.applescript); columns widened to 40; every cell read while open (string value, the class of the value, formula, number format)
+# captured: 2026-11-29; method: each case's .txt file opened with alerts off by open text file, data type fixed width, its field info (fixed_width.applescript); columns widened to 40; every cell read while open (string value, the class of the value, formula, number format)
 case	outcome	error	row	column	shown	class	formula	number format
 general	opened		1	1	123	real	123	General
-general	opened		1	2	|	Unicode text	|	General
+general	opened		1	2	x	Unicode text	x	General
 general	opened		1	3		Unicode text		General
 general	opened		2	1	-5	real	-5	General
-general	opened		2	2	|	Unicode text	|	General
+general	opened		2	2	x	Unicode text	x	General
 general	opened		2	3		Unicode text		General
 general	opened		3	1	1,234.50	real	1234.5	#,##0.00
-general	opened		3	2	|	Unicode text	|	General
+general	opened		3	2	x	Unicode text	x	General
 general	opened		3	3		Unicode text		General
 general	opened		4	1	1.00E+03	real	1000	0.00E+00
-general	opened		4	2	|	Unicode text	|	General
+general	opened		4	2	x	Unicode text	x	General
 general	opened		4	3		Unicode text		General
 general	opened		5	1	50%	real	0.5	0%
-general	opened		5	2	|	Unicode text	|	General
+general	opened		5	2	x	Unicode text	x	General
 general	opened		5	3		Unicode text		General
 general	opened		6	1	$5 	real	5	$#,##0_);[Red]($#,##0)
-general	opened		6	2	|	Unicode text	|	General
+general	opened		6	2	x	Unicode text	x	General
 general	opened		6	3		Unicode text		General
 general	opened		7	1	-5	real	-5	General
-general	opened		7	2	|	Unicode text	|	General
+general	opened		7	2	x	Unicode text	x	General
 general	opened		7	3		Unicode text		General
 general	opened		8	1	5-	Unicode text	5-	General
-general	opened		8	2	|	Unicode text	|	General
+general	opened		8	2	x	Unicode text	x	General
 general	opened		8	3		Unicode text		General
 general	opened		9	1	7	real	7	General
-general	opened		9	2	|	Unicode text	|	General
+general	opened		9	2	x	Unicode text	x	General
 general	opened		9	3		Unicode text		General
 general	opened		10	1	0.1	real	0.1	General
-general	opened		10	2	|	Unicode text	|	General
+general	opened		10	2	x	Unicode text	x	General
 general	opened		10	3		Unicode text		General
 general	opened		11	1	TRUE	boolean	TRUE	General
-general	opened		11	2	|	Unicode text	|	General
+general	opened		11	2	x	Unicode text	x	General
 general	opened		11	3		Unicode text		General
 general	opened		12	1	FALSE	boolean	FALSE	General
-general	opened		12	2	|	Unicode text	|	General
+general	opened		12	2	x	Unicode text	x	General
 general	opened		12	3		Unicode text		General
 general	opened		13	1	#N/A	missing value	#N/A	General
-general	opened		13	2	|	Unicode text	|	General
+general	opened		13	2	x	Unicode text	x	General
 general	opened		13	3		Unicode text		General
 general	opened		14	1	2	real	=1+1	General
-general	opened		14	2	|	Unicode text	|	General
+general	opened		14	2	x	Unicode text	x	General
 general	opened		14	3		Unicode text		General
-general	opened		15	1	|	Unicode text	=B1	General
-general	opened		15	2	|	Unicode text	|	General
+general	opened		15	1	x	Unicode text	=B1	General
+general	opened		15	2	x	Unicode text	x	General
 general	opened		15	3		Unicode text		General
 general	opened		16	1	1	real	1	General
-general	opened		16	2	|	Unicode text	|	General
+general	opened		16	2	x	Unicode text	x	General
 general	opened		16	3		Unicode text		General
 general	opened		17	1	1/2/24	date	45293	m/d/yy
-general	opened		17	2	|	Unicode text	|	General
+general	opened		17	2	x	Unicode text	x	General
 general	opened		17	3		Unicode text		General
 general	opened		18	1	1/2/24	date	45293	m/d/yy
-general	opened		18	2	|	Unicode text	|	General
+general	opened		18	2	x	Unicode text	x	General
 general	opened		18	3		Unicode text		General
 general	opened		19	1	2-Jan	date	46024	d-mmm
-general	opened		19	2	|	Unicode text	|	General
+general	opened		19	2	x	Unicode text	x	General
 general	opened		19	3		Unicode text		General
 general	opened		20	1	1:30	real	0.0625	h:mm
-general	opened		20	2	|	Unicode text	|	General
+general	opened		20	2	x	Unicode text	x	General
 general	opened		20	3		Unicode text		General
 general	opened		21	1	12:30 PM	real	0.520833333333333	h:mm AM/PM
-general	opened		21	2	|	Unicode text	|	General
+general	opened		21	2	x	Unicode text	x	General
 general	opened		21	3		Unicode text		General
 general	opened		22	1	2-Jan	date	46024	d-mmm
-general	opened		22	2	|	Unicode text	|	General
+general	opened		22	2	x	Unicode text	x	General
 general	opened		22	3		Unicode text		General
 general	opened		23	1	1 1/2	real	1.5	# ?/?
-general	opened		23	2	|	Unicode text	|	General
+general	opened		23	2	x	Unicode text	x	General
 general	opened		23	3		Unicode text		General
 general	opened		24	1	abc	Unicode text	abc	General
-general	opened		24	2	|	Unicode text	|	General
+general	opened		24	2	x	Unicode text	x	General
 general	opened		24	3		Unicode text		General
 text	opened		1	1	123	Unicode text	123	@
-text	opened		1	2	|	Unicode text	|	General
+text	opened		1	2	x	Unicode text	x	General
 text	opened		1	3		Unicode text		General
 text	opened		2	1	-5	Unicode text	-5	@
-text	opened		2	2	|	Unicode text	|	General
+text	opened		2	2	x	Unicode text	x	General
 text	opened		2	3		Unicode text		General
 text	opened		3	1	1,234.5	Unicode text	1,234.5	@
-text	opened		3	2	|	Unicode text	|	General
+text	opened		3	2	x	Unicode text	x	General
 text	opened		3	3		Unicode text		General
 text	opened		4	1	1e3	Unicode text	1e3	@
-text	opened		4	2	|	Unicode text	|	General
+text	opened		4	2	x	Unicode text	x	General
 text	opened		4	3		Unicode text		General
 text	opened		5	1	50%	Unicode text	50%	@
-text	opened		5	2	|	Unicode text	|	General
+text	opened		5	2	x	Unicode text	x	General
 text	opened		5	3		Unicode text		General
 text	opened		6	1	$5	Unicode text	$5	@
-text	opened		6	2	|	Unicode text	|	General
+text	opened		6	2	x	Unicode text	x	General
 text	opened		6	3		Unicode text		General
 text	opened		7	1	(5)	Unicode text	(5)	@
-text	opened		7	2	|	Unicode text	|	General
+text	opened		7	2	x	Unicode text	x	General
 text	opened		7	3		Unicode text		General
 text	opened		8	1	5-	Unicode text	5-	@
-text	opened		8	2	|	Unicode text	|	General
+text	opened		8	2	x	Unicode text	x	General
 text	opened		8	3		Unicode text		General
 text	opened		9	1	007	Unicode text	007	@
-text	opened		9	2	|	Unicode text	|	General
+text	opened		9	2	x	Unicode text	x	General
 text	opened		9	3		Unicode text		General
 text	opened		10	1	0.10	Unicode text	0.10	@
-text	opened		10	2	|	Unicode text	|	General
+text	opened		10	2	x	Unicode text	x	General
 text	opened		10	3		Unicode text		General
 text	opened		11	1	TRUE	Unicode text	TRUE	@
-text	opened		11	2	|	Unicode text	|	General
+text	opened		11	2	x	Unicode text	x	General
 text	opened		11	3		Unicode text		General
 text	opened		12	1	false	Unicode text	false	@
-text	opened		12	2	|	Unicode text	|	General
+text	opened		12	2	x	Unicode text	x	General
 text	opened		12	3		Unicode text		General
 text	opened		13	1	#N/A	Unicode text	#N/A	@
-text	opened		13	2	|	Unicode text	|	General
+text	opened		13	2	x	Unicode text	x	General
 text	opened		13	3		Unicode text		General
 text	opened		14	1	=1+1	Unicode text	=1+1	@
-text	opened		14	2	|	Unicode text	|	General
+text	opened		14	2	x	Unicode text	x	General
 text	opened		14	3		Unicode text		General
 text	opened		15	1	=B1	Unicode text	=B1	@
-text	opened		15	2	|	Unicode text	|	General
+text	opened		15	2	x	Unicode text	x	General
 text	opened		15	3		Unicode text		General
 text	opened		16	1	+1	Unicode text	+1	@
-text	opened		16	2	|	Unicode text	|	General
+text	opened		16	2	x	Unicode text	x	General
 text	opened		16	3		Unicode text		General
 text	opened		17	1	1/2/2024	Unicode text	1/2/2024	@
-text	opened		17	2	|	Unicode text	|	General
+text	opened		17	2	x	Unicode text	x	General
 text	opened		17	3		Unicode text		General
 text	opened		18	1	2024-01-02	Unicode text	2024-01-02	@
-text	opened		18	2	|	Unicode text	|	General
+text	opened		18	2	x	Unicode text	x	General
 text	opened		18	3		Unicode text		General
 text	opened		19	1	Jan 2	Unicode text	Jan 2	@
-text	opened		19	2	|	Unicode text	|	General
+text	opened		19	2	x	Unicode text	x	General
 text	opened		19	3		Unicode text		General
 text	opened		20	1	1:30	Unicode text	1:30	@
-text	opened		20	2	|	Unicode text	|	General
+text	opened		20	2	x	Unicode text	x	General
 text	opened		20	3		Unicode text		General
 text	opened		21	1	12:30 PM	Unicode text	12:30 PM	@
-text	opened		21	2	|	Unicode text	|	General
+text	opened		21	2	x	Unicode text	x	General
 text	opened		21	3		Unicode text		General
 text	opened		22	1	1/2	Unicode text	1/2	@
-text	opened		22	2	|	Unicode text	|	General
+text	opened		22	2	x	Unicode text	x	General
 text	opened		22	3		Unicode text		General
 text	opened		23	1	1 1/2	Unicode text	1 1/2	@
-text	opened		23	2	|	Unicode text	|	General
+text	opened		23	2	x	Unicode text	x	General
 text	opened		23	3		Unicode text		General
 text	opened		24	1	abc	Unicode text	abc	@
-text	opened		24	2	|	Unicode text	|	General
+text	opened		24	2	x	Unicode text	x	General
 text	opened		24	3		Unicode text		General
 edges	opened		1	1	ab	Unicode text	ab	General
 edges	opened		1	2	cd	Unicode text	cd	General
@@ -175,8 +175,8 @@ edges	opened		7	2	x y z	Unicode text	x y z	General
 edges	opened		7	3	w	Unicode text	w	General
 edges	opened		7	4		Unicode text		General
 edges	opened		8	1		Unicode text		General
-edges	opened		8	2	|	Unicode text	|	General
-edges	opened		8	3	|     |	Unicode text	|     |	General
+edges	opened		8	2	x	Unicode text	x	General
+edges	opened		8	3	x     x	Unicode text	x     x	General
 edges	opened		8	4		Unicode text		General
 skip	opened		1	1	aaaa	Unicode text	aaaa	General
 skip	opened		1	2	cccc	Unicode text	cccc	General
