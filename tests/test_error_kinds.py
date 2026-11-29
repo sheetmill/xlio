@@ -19,7 +19,7 @@ import xlio
 from tests.test_read import package
 
 pytest.importorskip("openpyxl")
-from capture.error_kinds import FIELDS, files
+from capture.error_kinds import FIELDS, ODD_TYPES, files
 
 CAPTURES = Path(__file__).with_name("captures")
 SHARED = ("outcome", "A1 shown", "=A1 shown", "ERROR.TYPE(A1)", "ISERROR(A1)",
@@ -36,10 +36,13 @@ def rows(path: Path) -> dict[str, dict[str, str]]:
     }
 
 
+NOT_YET = {f"rich errorType {v!r} sub 0" for v in ODD_TYPES}  # cases the captures do not hold yet
+
+
 def test_both_platforms_hold_every_case_alike():
     mac, windows = rows(CAPTURES / "error_kinds.tsv"), rows(CAPTURES / "windows/error_kinds.tsv")
     fs = files()
-    cases = {*fs.xlsx, *(f"csv {f} {x}" for f in fs.csv for x in FIELDS)}
+    cases = {*fs.xlsx, *(f"csv {f} {x}" for f in fs.csv for x in FIELDS)} - NOT_YET
     assert set(mac) == set(windows) == cases
     assert {c: [mac[c][k] for k in SHARED] for c in cases} == {
         c: [windows[c][k] for k in SHARED] for c in cases
@@ -65,6 +68,8 @@ def a1(data: bytes) -> object:
 def test_each_workbook_reads_as_excel_holds_it_open(platform):
     captured = rows(PLATFORMS[platform])
     for case, (_, data) in files().xlsx.items():
+        if case in NOT_YET:
+            continue
         row = captured[case]
         if row["outcome"] == "refused":
             with pytest.raises(xlio.PackageError):

@@ -14,6 +14,9 @@ Each case is a workbook whose A1 holds an error in one of the forms a file can g
   and ``subType`` s (0 and 1 for every type; -1 for 10 and 3 for 13, as Excel writes them);
   ``rich 11 without subType`` and ``rich 18 sub 1, #PYTHON! keys``, the structures Excel itself
   writes for ``#UNKNOWN!`` and ``#PYTHON!`` (``csv_errors``' saved copies);
+- ``rich errorType '<v>' sub 0``: an ``errorType`` past 25 or not a number (``ODD_TYPES``: up to
+  2147483648, -1, a letter, empty, with spaces, a leading zero, a decimal point, a sign, an
+  exponent);
 - ``plain <code>``: A1 is ``<c t="e"><v>code</v></c>``, every code Excel defines and
   ``#EXTERNAL!``;
 - ``csv <file> <field>``: ``csv_errors``' two files, each field read with ``ERROR.TYPE`` and
@@ -61,6 +64,9 @@ SUITE = "error_kinds"
 WINDOWS = CAPTURES / "windows"
 TYPES = range(0, 26)
 KNOWN_SUBTYPES = {10: (-1,), 13: (3,)}
+# errorType values past 25 and not numbers, each with subType 0, written as the text of an "i" key
+ODD_TYPES = ["26", "27", "30", "100", "255", "256", "1000", "65535", "2147483648", "-1", "x", "",
+             " 3", "3 ", "03", "3.0", "+3", "1e1"]  # fmt: skip
 PLAIN = [*errors_probe.DEFINED, "#EXTERNAL!"]
 COLUMNS = ["case", "outcome", "error", "A1 shown", "=A1 shown", "ERROR.TYPE(A1)", "ISERROR(A1)",
            "ERROR.TYPE(=A1)", "VALUETOTEXT(A1)", "A1 Value2"]  # fmt: skip
@@ -104,6 +110,9 @@ def xlsx_cases() -> list[Case]:
                                                      ("subType", "i", str(s)))))  # fmt: skip
     out.append(_rich("rich 11 without subType", (("errorType", "i", "11"),)))
     out.append(_rich("rich 18 sub 1, #PYTHON! keys", PYTHON_KEYS))
+    for v in ODD_TYPES:
+        out.append(_rich(f"rich errorType {v!r} sub 0", (("errorType", "i", v),
+                                                          ("subType", "i", "0"))))  # fmt: skip
     a1 = errors_probe.A1
     for code in PLAIN:
         out.append(Case(f"plain {code}", ((SHEET, a1, f'<c r="A1" t="e"><v>{code}</v></c>'),)))
