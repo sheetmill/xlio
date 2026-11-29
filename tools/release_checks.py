@@ -18,8 +18,8 @@ under ``<work>/logs``:
 - ``linux-<version>``: the slow tier in a ``linux/amd64`` container for each ``--linux``
   version (Docker; the tree is streamed in, so nothing needs mounting);
 - ``consumer-<name>``: each ``--consumer``, a package that depends on xlio, cloned at its
-  ``REF`` (its ``HEAD`` by default), its locked environment synced, the candidate wheel
-  installed over its xlio, and its suite run.
+  ``REF`` (its ``main`` by default, never the branch its own checkout is on), its locked
+  environment synced, the candidate wheel installed over its xlio, and its suite run.
 
 There is no benchmark to run first: xlio has none, and none of these checks reads files that
 need a saved baseline. Each check is a single process (the containers share Docker's own CPU
@@ -174,7 +174,9 @@ def checks(args: argparse.Namespace, work: Path, src: Path, dist: Path) -> list[
         clone = work / f"consumer-{name}"
         out.append(Check(
             f"consumer-{name}",
-            f"git clone -q {repo} {clone} && cd {clone} && git checkout -q {ref or 'HEAD'} && "
+            f"git clone -q {repo} {clone} && cd {clone} && "
+            f"(git checkout -q --detach origin/{ref or 'main'} 2>/dev/null || "
+            f"git checkout -q --detach {ref or 'main'}) && "
             "git log -1 --format='%h %s' && uv sync -q --locked && "
             f"uv pip install -q --reinstall --no-deps {wheel} && "
             "uv run --no-sync python -c 'import xlio; print(\"xlio\", xlio.__version__)' && "
