@@ -1,0 +1,297 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261129-104024-rich-write",
+  "package": "xlio",
+  "purpose": "rich_write: open workbooks xlio wrote errors into as rich values; read the errors and ERROR.TYPE of each while open",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1200,
+    "step_seconds": 120
+  },
+  "on_refused_open": "record",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case0.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A3",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B3",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A5",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B5",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A6",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B6",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A7",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B7",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A8",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B8",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A9",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B9",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A10",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B10",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A11",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B11",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A12",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B12",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A13",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B13",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A14",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B14",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A15",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B15",
+          "props": [
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case1.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A40",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B40",
+          "props": [
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case2.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A5",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B5",
+          "props": [
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case3.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "G1",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "G2",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "A3",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "read",
+          "range": "B3",
+          "props": [
+            "text"
+          ]
+        }
+      ]
+    }
+  ]
+}

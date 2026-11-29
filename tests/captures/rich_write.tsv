@@ -1,0 +1,39 @@
+# suite: rich_write (capture/rich_write.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-11-29; method: each workbook opened with alerts off and its listed cells read while open (live_reads.applescript, string values)
+case	cell	outcome	error	shown
+fresh	A3	opened		text:#VALUE!
+fresh	B3	opened		text:1
+fresh	A4	opened		text:#SPILL!
+fresh	B4	opened		text:9
+fresh	A5	opened		text:#########
+fresh	B5	opened		text:10
+fresh	A6	opened		text:#########
+fresh	B6	opened		text:11
+fresh	A7	opened		text:#########
+fresh	B7	opened		text:12
+fresh	A8	opened		text:#FIELD!
+fresh	B8	opened		text:13
+fresh	A9	opened		text:#CALC!
+fresh	B9	opened		text:14
+fresh	A10	opened		text:#CALC!
+fresh	B10	opened		text:15
+fresh	A11	opened		text:#BUSY!
+fresh	B11	opened		text:16
+fresh	A12	opened		text:#VALUE!
+fresh	B12	opened		text:17
+fresh	A13	opened		text:#########
+fresh	B13	opened		text:19
+fresh	A14	opened		text:#PYTHON!
+fresh	B14	opened		text:19
+fresh	A15	opened		text:#########
+fresh	B15	opened		text:20
+handmade	A40	opened		text:#SPILL!
+handmade	B40	opened		text:9
+error record	A1	opened		text:#CALC!
+error record	A5	opened		text:#FIELD!
+error record	B5	opened		text:13
+dynamic	G1	opened		text:1
+dynamic	G2	opened		text:2
+dynamic	A3	opened		text:#CALC!
+dynamic	B3	opened		text:14
