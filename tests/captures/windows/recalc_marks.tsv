@@ -1,0 +1,365 @@
+# suite: recalc_marks
+# generator: capture/recalc_marks.py
+# method: the job beside this file (recalc_marks.job.json) opens each workbook through the
+#   object model, reads H2:J4's Text, writes H3 empty, reads, calculates, reads
+# header (the job's result, copied whole):
+#   {
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "marked.xlsx": {
+#      "bytes": 6835,
+#      "sha256": "604423424b739946be152214fdaab7c04e83e02a73d94239fc2cf8624ae5f148"
+#     },
+#     "plain_marked.xlsx": {
+#      "bytes": 5520,
+#      "sha256": "b89c1d9acdb2e121264c07186613671e9a670b99c15bb74c9468ec9dbdc8c17b"
+#     },
+#     "plain_marked_calcId_181029.xlsx": {
+#      "bytes": 5519,
+#      "sha256": "f59bb37c8c0ec9ee8768d28eb1fdfd29862904f1549db10a6c2836b0450078c9"
+#     },
+#     "plain_marked_calcId_191029.xlsx": {
+#      "bytes": 5519,
+#      "sha256": "22dcd00579dc7bbd4ba14556c96774be6399fcda1bf39ab74c6f8701b829ad48"
+#     },
+#     "plain_unmarked.xlsx": {
+#      "bytes": 5513,
+#      "sha256": "61ceeebc04d6774478ac4cd69d394840c93883db5242efeb067588102e45d77e"
+#     },
+#     "plain_unmarked_calcId_181029.xlsx": {
+#      "bytes": 5512,
+#      "sha256": "ae47b527007abca1fe7987af309781c9140f9c35e2cce2ca39ae5349dd1c2d57"
+#     },
+#     "plain_unmarked_calcId_191029.xlsx": {
+#      "bytes": 5512,
+#      "sha256": "2b2035e9a950def2948f2a993c3e168d95485e9aeb21c91cd813b4b3986857be"
+#     },
+#     "unmarked.xlsx": {
+#      "bytes": 6829,
+#      "sha256": "d8b7106142ea9adbdad6880972a0794251e4a62b21a64f75781dd89cb19a05c5"
+#     }
+#    },
+#    "job_id": "xlio-20261129-111218-recalc-marks",
+#    "manifest_sha256": "b4c7ff9e0b492bf9fd3048af17a9e43d22b6ac765820277d9cbe6ce828931cec",
+#    "runner_version": "0.1.40"
+#   }
+case	pass	outcome	error	H2	H3	H4	J2
+marked	opened	opened		#SPILL!	x		#SPILL!
+marked	H3 cleared	opened		1	2	3	1
+marked	calculated	opened		1	2	3	1
+unmarked	opened	opened		#SPILL!	x		#SPILL!
+unmarked	H3 cleared	opened		1	2	3	1
+unmarked	calculated	opened		1	2	3	1
+plain marked	opened	opened		#SPILL!	x		#SPILL!
+plain marked	H3 cleared	opened		1	2	3	1
+plain marked	calculated	opened		1	2	3	1
+plain unmarked	opened	opened		#SPILL!	x		#SPILL!
+plain unmarked	H3 cleared	opened		1	2	3	1
+plain unmarked	calculated	opened		1	2	3	1
+plain marked calcId 181029	opened	opened		#SPILL!	x		#SPILL!
+plain marked calcId 181029	H3 cleared	opened		1	2	3	1
+plain marked calcId 181029	calculated	opened		1	2	3	1
+plain unmarked calcId 181029	opened	opened		#SPILL!	x		#SPILL!
+plain unmarked calcId 181029	H3 cleared	opened		1	2	3	1
+plain unmarked calcId 181029	calculated	opened		1	2	3	1
+plain marked calcId 191029	opened	opened		#SPILL!	x		#SPILL!
+plain marked calcId 191029	H3 cleared	opened		1	2	3	1
+plain marked calcId 191029	calculated	opened		1	2	3	1
+plain unmarked calcId 191029	opened	opened		#SPILL!	x		#SPILL!
+plain unmarked calcId 191029	H3 cleared	opened		1	2	3	1
+plain unmarked calcId 191029	calculated	opened		1	2	3	1

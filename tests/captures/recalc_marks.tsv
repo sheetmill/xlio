@@ -1,0 +1,28 @@
+# suite: recalc_marks (capture/recalc_marks.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-11-29; method: each workbook opened with alerts off (recalc_marks.applescript), H2:H4 and J2 read (string values), H3 cleared, read, calculated, read
+case	pass	outcome	error	H2	H3	H4	J2
+marked	opened	opened		#SPILL!	x		#SPILL!
+marked	H3 cleared	opened		1	2	3	1
+marked	calculated	opened		1	2	3	1
+unmarked	opened	opened		#SPILL!	x		#SPILL!
+unmarked	H3 cleared	opened		1	2	3	1
+unmarked	calculated	opened		1	2	3	1
+plain marked	opened	opened		#SPILL!	x		#SPILL!
+plain marked	H3 cleared	opened		1	2	3	1
+plain marked	calculated	opened		1	2	3	1
+plain unmarked	opened	opened		#SPILL!	x		#SPILL!
+plain unmarked	H3 cleared	opened		1	2	3	1
+plain unmarked	calculated	opened		1	2	3	1
+plain marked calcId 181029	opened	opened		#SPILL!	x		#SPILL!
+plain marked calcId 181029	H3 cleared	opened		1	2	3	1
+plain marked calcId 181029	calculated	opened		1	2	3	1
+plain unmarked calcId 181029	opened	opened		#SPILL!	x		#SPILL!
+plain unmarked calcId 181029	H3 cleared	opened		1	2	3	1
+plain unmarked calcId 181029	calculated	opened		1	2	3	1
+plain marked calcId 191029	opened	opened		#SPILL!	x		#SPILL!
+plain marked calcId 191029	H3 cleared	opened		1	2	3	1
+plain marked calcId 191029	calculated	opened		1	2	3	1
+plain unmarked calcId 191029	opened	opened		#SPILL!	x		#SPILL!
+plain unmarked calcId 191029	H3 cleared	opened		1	2	3	1
+plain unmarked calcId 191029	calculated	opened		1	2	3	1

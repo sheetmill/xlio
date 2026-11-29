@@ -1,0 +1,356 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261129-111218-recalc-marks",
+  "package": "xlio",
+  "purpose": "recalc_marks: open workbooks whose blocked dynamic array xlio marked (or not) for recalculation; clear the cell in its way and read whether it spills",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 600,
+    "step_seconds": 120
+  },
+  "on_refused_open": "record",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "marked.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "write",
+          "range": "H3",
+          "values": [
+            [
+              ""
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "calculate",
+          "kind": "normal"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "unmarked.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "write",
+          "range": "H3",
+          "values": [
+            [
+              ""
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "calculate",
+          "kind": "normal"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "plain_marked.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "write",
+          "range": "H3",
+          "values": [
+            [
+              ""
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "calculate",
+          "kind": "normal"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "plain_unmarked.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "write",
+          "range": "H3",
+          "values": [
+            [
+              ""
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "calculate",
+          "kind": "normal"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "plain_marked_calcId_181029.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "write",
+          "range": "H3",
+          "values": [
+            [
+              ""
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "calculate",
+          "kind": "normal"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "plain_unmarked_calcId_181029.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "write",
+          "range": "H3",
+          "values": [
+            [
+              ""
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "calculate",
+          "kind": "normal"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "plain_marked_calcId_191029.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "write",
+          "range": "H3",
+          "values": [
+            [
+              ""
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "calculate",
+          "kind": "normal"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "plain_unmarked_calcId_191029.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "write",
+          "range": "H3",
+          "values": [
+            [
+              ""
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        },
+        {
+          "op": "calculate",
+          "kind": "normal"
+        },
+        {
+          "op": "read",
+          "range": "H2:J4",
+          "props": [
+            "text"
+          ]
+        }
+      ]
+    }
+  ]
+}
