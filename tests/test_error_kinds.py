@@ -89,11 +89,11 @@ def test_each_csv_field_reads_as_excel_holds_it_open(platform):
                 assert (cells[r].type, cells[r].value) == ("s", row["A1 shown"]), row
 
 
-def test_an_error_is_written_as_text_only_when_it_reads_back_as_itself(tmp_path):
+def test_every_error_excel_holds_is_written_so_it_reads_back_as_itself(tmp_path):
     """``patch`` writes an error as its text when a ``<v>`` holding that text opens as the same
-    pair (the ``plain`` rows); any other pair Excel holds is written ``#VALUE!``, which a file can
-    hold without a rich value. ``plain #BUSY!`` opens as ERROR.TYPE 0, so that pair is written
-    as text and BUSY's 16 is not."""
+    pair (the ``plain`` rows), and every other pair Excel holds as ``#VALUE!`` with a rich value
+    behind ``vm``, the record an ``errorType`` row shows reading as that pair. ``plain #BUSY!``
+    opens as ERROR.TYPE 0, so that pair is written as text and BUSY's 16 as a rich value."""
     captured = rows(PLATFORMS["mac"])
     as_text = {
         held(r) for c, r in captured.items() if c.startswith("plain ") and r["outcome"] == "opened"
@@ -108,9 +108,11 @@ def test_an_error_is_written_as_text_only_when_it_reads_back_as_itself(tmp_path)
         xlio.patch(src, out, cells={"Data": {(1, 1): xlio.CellEdit(None, pair)}})
         with zipfile.ZipFile(out) as z:
             xml = z.read("xl/worksheets/sheet1.xml").decode()
-        text = pair.text if pair in as_text else "#VALUE!"
-        assert f'<c r="A1" t="e"><v>{text}</v></c>' in xml, pair
-        assert a1(out.read_bytes()) == (pair if pair in as_text else xlio.ErrorCode.VALUE)
+        if pair in as_text:
+            assert f'<c r="A1" t="e"><v>{pair.text}</v></c>' in xml, pair
+        else:
+            assert '<c r="A1" t="e" vm="1"><v>#VALUE!</v></c>' in xml, pair
+        assert a1(out.read_bytes()) == pair
 
 
 @pytest.mark.parametrize(
@@ -122,4 +124,4 @@ def test_a_cached_error_is_unchanged_only_by_its_pair(tmp_path, new, changed):
     src.write_bytes(package('<row r="1"><c r="A1" t="e"><f>X1</f><v>#BUSY!</v></c></row>'))
     out = tmp_path / "out.xlsx"
     assert xlio.patch(src, out, cached={"Data": lambda r, c: new}) == changed
-    assert a1(out.read_bytes()) == (new if new != xlio.ErrorCode.BUSY else xlio.ErrorCode.VALUE)
+    assert a1(out.read_bytes()) == new

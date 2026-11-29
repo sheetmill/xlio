@@ -33,6 +33,7 @@ from xlio._book import Book
 from xlio._cells import _column, unescape
 from xlio._errors import STORED, ErrorCode
 from xlio._package import PackageError, ReadLimits
+from xlio._richdata import RichErrors, at_root_end
 from xlio._zip import ZipWriter
 
 __all__ = [
@@ -51,6 +52,7 @@ Lookup = Callable[[int, int], FileValue | None]
 """A sheet's new values: ``lookup(row, col)`` (1-based) for a formula cell, ``None`` to keep it."""
 
 _CHUNK = 1 << 16
+_SPOOL = 8 << 20  # a patched sheet larger than this goes to a temporary file
 # The errors written as their text: those Excel reads back as the same pair (capture
 # error_kinds), but #BUSY! as ERROR.TYPE 16, which a <v> cannot hold (it reads back as 0).
 _FILE_ERRORS = frozenset({
@@ -172,6 +174,19 @@ class Edit(NamedTuple):
 
 
 Translate = Callable[[str, int, int, int, int], str]
+Rich = Callable[[ErrorCode], "int | None"]
+"""The ``vm`` an error is written with when Excel keeps it in a rich value, else ``None``."""
+
+
+def _vm_attr(value: FileValue | None, rich: Rich | None) -> bytes:
+    """The ``vm`` attribute of a cell holding ``value``, if it is an error held in a rich value."""
+    if rich is None or value is None or value[0] != "e":
+        return b""
+    assert isinstance(value[1], ErrorCode)
+    vm = rich(value[1])
+    return b' vm="%d"' % vm if vm is not None else b""
+
+
 """``translate(text, row, col, to_row, to_col)``: a formula moved between 0-based cells."""
 
 _DROP_ATTRS = re.compile(rb"""\s+(?:t|cm|vm|spans)\s*=\s*(?:"[^"]*"|'[^']*')""")
@@ -186,17 +201,25 @@ def _letters(col: int) -> str:
 
 
 def _edit_xml(
-    prefix: bytes, row: int, col: int, edit: Edit, attrs: bytes = b"", cm: str | None = None
+    prefix: bytes,
+    row: int,
+    col: int,
+    edit: Edit,
+    attrs: bytes = b"",
+    cm: str | None = None,
+    rich: Rich | None = None,
 ) -> bytes:
     """A ``<c>`` element for an edited cell; ``attrs`` are the original ones to keep (``s``).
 
-    ``cm`` is the cell-metadata index that marks a dynamic array in this workbook.
+    ``cm`` is the cell-metadata index that marks a dynamic array in this workbook, and ``rich``
+    gives the ``vm`` of an error written as a rich value.
     """
     p = prefix
     ref = f"{_letters(col)}{row}".encode()
     if not attrs:
         attrs = b' r="' + ref + b'"'
     value = edit.value
+    vm = _vm_attr(value, rich)
     if edit.formula is not None:
         f_attrs = b""
         if edit.array_ref is not None:
@@ -209,7 +232,7 @@ def _edit_xml(
             return b"<" + p + b"c" + attrs + b">" + f + b"</" + p + b"c>"
         t = b"" if value[0] == "n" else b' t="' + value[0].encode() + b'"'
         v = _value_element(p, value)
-        return b"<" + p + b"c" + attrs + t + b">" + f + v + b"</" + p + b"c>"
+        return b"<" + p + b"c" + attrs + t + vm + b">" + f + v + b"</" + p + b"c>"
     if value is None:
         return b"<" + p + b"c" + attrs + b"/>" if b" s=" in attrs else b""
     kind, data = value
@@ -222,7 +245,7 @@ def _edit_xml(
         inner += b"</" + p + b"t></" + p + b"is>"
         return b"<" + p + b"c" + attrs + b' t="inlineStr">' + inner + b"</" + p + b"c>"
     t = b"" if kind == "n" else b' t="' + kind.encode() + b'"'
-    return b"<" + p + b"c" + attrs + t + b">" + _value_element(p, value) + b"</" + p + b"c>"
+    return b"<" + p + b"c" + attrs + t + vm + b">" + _value_element(p, value) + b"</" + p + b"c>"
 
 
 class Fill(NamedTuple):
@@ -323,6 +346,7 @@ def patch_cells(
     cm: str | None = None,
     fills: Sequence[Fill] = (),
     value_errors: Mapping[int, ErrorCode] | None = None,
+    rich: Rich | None = None,
 ) -> int:
     """Copy a worksheet part, replacing the cached values of formula cells that changed.
 
@@ -366,7 +390,7 @@ def patch_cells(
         nonlocal count
         out = bytearray()  # appended in place: a bytes += would copy all of it each time
         for c, edit in remaining.take(r, below):
-            out += _edit_xml(prefix, r, c, edit, cm=cm)
+            out += _edit_xml(prefix, r, c, edit, cm=cm, rich=rich)
             count += 1
         return bytes(out)
 
@@ -479,7 +503,7 @@ def patch_cells(
                 attrs = _DROP_ATTRS.sub(b"", bytes(buf[c_start - base : c_tag_end - base]))
                 attrs = attrs[attrs.index(b" ") : -1] if b" " in attrs else b""
                 attrs = attrs.rstrip(b"/").rstrip()
-                patches.append((c_start, c_end, _edit_xml(prefix, row, col, edit, attrs, cm)))
+                patches.append((c_start, c_end, _edit_xml(prefix, row, col, edit, attrs, cm, rich)))
                 count += 1
                 return
             new_f = None
@@ -514,7 +538,7 @@ def patch_cells(
         if new is not None:
             tag = _VM_ATTR.sub(b"", _T_ATTR.sub(b"", tag))
             if new[0] != "n":
-                tag = tag[:-1] + b' t="' + new[0].encode() + b'">'
+                tag = tag[:-1] + b' t="' + new[0].encode() + b'"' + _vm_attr(new, rich) + b">"
         pieces: list[tuple[int, int, bytes]] = []
         if new_f is not None:
             pieces.append((f_start, f_end, new_f))
@@ -711,6 +735,7 @@ def write(
                         types, b"Override", b"PartName", "/" + chain
                     )
         added: dict[str, bytes] = {}
+        added_metadata: str | None = None  # a metadata part this write adds for dynamic arrays
         cm = None
         if any(e.dynamic for cells in edits.values() for e in cells.values()):
             if book.dynamic_cm:
@@ -723,6 +748,7 @@ def write(
                 folder_part = posixpath.dirname(workbook_part)
                 meta = posixpath.join(folder_part, "metadata.xml")
                 added[meta] = METADATA
+                added_metadata = meta
                 rels_part = posixpath.join(
                     folder_part, "_rels", posixpath.basename(workbook_part) + ".rels"
                 )
@@ -734,23 +760,44 @@ def write(
                 relationship = (
                     f'<Relationship Id="rId{n}" Type="{_METADATA_TYPE}" Target="metadata.xml"/>'
                 ).encode()
-                replaced[rels_part] = re.sub(
-                    rb"</(\w+:)?Relationships>", lambda m: relationship + m[0], rels, count=1
-                )
+                replaced[rels_part] = at_root_end(rels, b"Relationships", relationship)
                 types = replaced.get("[Content_Types].xml", package.read("[Content_Types].xml"))
                 override = (
                     f'<Override PartName="/{meta}" ContentType="{_METADATA_CONTENT}"/>'
                 ).encode()
-                replaced["[Content_Types].xml"] = re.sub(
-                    rb"</(\w+:)?Types>", lambda m: override + m[0], types, count=1
-                )
+                replaced["[Content_Types].xml"] = at_root_end(types, b"Types", override)
             # else: a metadata part without the dynamic-array type: legacy array formulas
+        # The sheets first, each into a temporary file, so the parts their errors' rich values
+        # extend are final before the package is written in its own order.
+        rich = RichErrors(package, workbook_part, added[added_metadata] if added_metadata else None)
+        patched: dict[str, tuple[int, tempfile.SpooledTemporaryFile[bytes]]] = {}
+        sheet_stack = ExitStack()  # closed with the package written, below
+        for name in parts:
+            spool = sheet_stack.enter_context(
+                tempfile.SpooledTemporaryFile(max_size=_SPOOL)  # noqa: SIM115 - the stack closes it
+            )
+            with package.part(name) as stream:
+                changed = patch_cells(
+                    stream,
+                    spool.write,
+                    part_values[name],
+                    name,
+                    part_edits[name],
+                    translate,
+                    cm,
+                    part_fills[name],
+                    book.value_errors,
+                    rich.vm,
+                )
+            if changed:
+                patched[name] = (changed, spool)
+        rich.finish(replaced, added, added_metadata)
         infos = package.infos()
         folder = target.parent
         handle, temp = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=folder)
         is_path = isinstance(source, (str, os.PathLike))
         try:
-            with os.fdopen(handle, "w+b") as out, ExitStack() as stack:
+            with sheet_stack, os.fdopen(handle, "w+b") as out, ExitStack() as stack:
                 raw: BinaryIO
                 if isinstance(source, (str, os.PathLike)):
                     raw = stack.enter_context(open(source, "rb"))
@@ -765,26 +812,15 @@ def write(
                         zw.start(info)
                         zw.write(replaced[name])
                         zw.finish()
-                    elif name in parts:
-                        zw.start(info, zip64=info.file_size > _ZIP64_ABOVE)
-                        with package.part(name) as stream:
-                            changed = patch_cells(
-                                stream,
-                                zw.write,
-                                part_values[name],
-                                name,
-                                part_edits[name],
-                                translate,
-                                cm,
-                                part_fills[name],
-                                book.value_errors,
-                            )
-                        if changed:
-                            zw.finish()
-                            count += changed
-                        else:
-                            zw.discard()
-                            zw.copy(raw, info)
+                    elif name in patched:
+                        changed, spool = patched[name]
+                        size = spool.seek(0, os.SEEK_END)
+                        spool.seek(0)
+                        zw.start(info, zip64=max(size, info.file_size) > _ZIP64_ABOVE)
+                        while chunk := spool.read(_CHUNK):
+                            zw.write(chunk)
+                        zw.finish()
+                        count += changed
                     else:
                         zw.copy(raw, info)
                 for name, data in added.items():

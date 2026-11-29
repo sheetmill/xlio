@@ -22,6 +22,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   apply as for `read_csv`. Excel for Mac and Excel for Windows read these files alike (capture
   `fixed_width`, on both platforms).
 
+### Changed
+- `patch` writes an error Excel keeps in a rich value as Excel writes it: `#VALUE!` with a rich
+  value of structure `_error` behind the cell's `vm`, whose `errorType` and `subType` read back
+  as the same pair (capture `error_kinds`): every newer error, `ErrorCode("#VALUE!", 1)` and
+  `ErrorCode("#VALUE!", 17)`, `ErrorCode("#CALC!", 15)`, and `ErrorCode.BUSY`. It wrote them as a
+  plain `#VALUE!`, which reads back as `ErrorCode.VALUE`. The seven classic errors,
+  `#GETTING_DATA` and `ErrorCode("#BUSY!", 0)` are still written as their text. A file without
+  rich values gains `xl/metadata.xml` and the `xl/richData/` parts, as Excel writes them, with
+  their relationships and content types; in a file that has them, every record, structure and
+  index stays as it is, one record a pair is appended after them, and an `_error` structure of
+  `errorType` and `subType` is reused.
+
 ### Fixed
 - A rich value whose `errorType` is past 25, negative, or not an integer (`x`, nothing, `3.0`,
   `1e1`) reads as `ErrorCode("#VALUE!", 1)`, as Excel shows it on both platforms (capture
