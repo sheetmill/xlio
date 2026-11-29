@@ -9,18 +9,22 @@ recalculate on opening: H2 is a dynamic array ``=SEQUENCE(3)`` cached as ``#SPIL
 ``x`` in its way, and J2 is ``=H2``, cached as ``#SPILL!``. In ``marked``, H2 and J2 are given to
 ``recalculate=`` (H2 ``ca="1" aca="1"``, J2 ``ca="1"``); in ``unmarked`` they are not.
 ``plain marked`` and ``plain unmarked`` cache both as a plain ``#VALUE!`` instead, without a rich
-value. Each is opened, H2:H4 and J2 read (text shown), H3 cleared, the cells read again, then
-calculated (``Calculate``) and read a third time.
+value; ``plain ... calcId N`` are those two with ``calcPr calcId`` N, the calculation engine's
+number a file Excel saves records (``CALC_IDS``). Each is opened, H2:H4 and J2 read (text shown),
+H3 cleared, the cells read again, then calculated (``Calculate``) and read a third time.
 """
 
 from __future__ import annotations
 
 import datetime
 import hashlib
+import io
 import json
+import re
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 from capture import errors_probe
@@ -37,16 +41,36 @@ PASSES = ["opened", "H3 cleared", "calculated"]
 COLUMNS = ["case", "pass", "outcome", "error", *REFS]
 
 
+CALC_IDS = ("181029", "191029")  # Excel for Mac 16.115 writes 181029 (tests/files/excel/handmade)
+
+
+def _with_calc_id(data: bytes, calc_id: str) -> bytes:
+    """The workbook with its ``calcPr calcId`` set to ``calc_id``."""
+    src = zipfile.ZipFile(io.BytesIO(data))
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for info in src.infolist():
+            part = src.read(info.filename)
+            if info.filename == "xl/workbook.xml":
+                part = re.sub(rb'calcId="\d+"', b'calcId="' + calc_id.encode() + b'"', part)
+            z.writestr(info, part)
+    return out.getvalue()
+
+
 def cases() -> dict[str, bytes]:
     import xlio
+    from xlio import ErrorCode
 
     control = control_workbook(errors_probe.fill)
     out = {}
     marked = {(2, 8), (2, 10)}
-    for case, error, marks in (("marked", xlio.ErrorCode.SPILL, marked),
-                               ("unmarked", xlio.ErrorCode.SPILL, set()),
-                               ("plain marked", xlio.ErrorCode.VALUE, marked),
-                               ("plain unmarked", xlio.ErrorCode.VALUE, set())):  # fmt: skip
+    pair = (("marked", marked), ("unmarked", set()))
+    plain = [(f"plain {m} calcId {n}", ErrorCode.VALUE, marks)
+             for n in CALC_IDS for m, marks in pair]  # fmt: skip
+    variants = [("marked", ErrorCode.SPILL, marked), ("unmarked", ErrorCode.SPILL, set()),
+                ("plain marked", ErrorCode.VALUE, marked),
+                ("plain unmarked", ErrorCode.VALUE, set()), *plain]  # fmt: skip
+    for case, error, marks in variants:
         cells = {
             (2, 8): xlio.CellEdit("_xlfn.SEQUENCE(3)", error, "H2:H2", dynamic=True),
             (3, 8): xlio.CellEdit(None, "x"),
@@ -54,7 +78,11 @@ def cases() -> dict[str, bytes]:
         }
         with tempfile.TemporaryDirectory() as folder:
             src, dst = Path(folder) / "in.xlsx", Path(folder) / "out.xlsx"
-            src.write_bytes(control)
+            base = control
+            if "calcId" in case:  # Excel's own calcId: no recalculation on opening for it
+                n = case.rsplit(" ", 1)[1]
+                base = _with_calc_id(control, n)
+            src.write_bytes(base)
             with xlio.open(src) as wb:
                 sheet = wb.sheets[0].name
             xlio.patch(src, dst, cells={sheet: cells}, recalculate={sheet: marks},
