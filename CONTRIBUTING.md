@@ -54,6 +54,11 @@ sphinx-build -n -W docs docs/_build/html # the strict documentation build
 the reader run in a child process under a memory limit (`tests/watchdog.py`), so a guard that
 regresses fails the test instead of exhausting the machine.
 
+`python3 tools/release_checks.py` runs all of these on a committed tree at once, each in its own
+copy, with the build and sdist jobs, the slow tier on Linux in containers (Docker), and the
+suites of packages that depend on xlio (`--consumer PATH`) against the wheel it builds; `--help`
+lists its options.
+
 ## Expected results
 
 What the reader accepts, refuses and reads is what Excel does with the same file: Excel 16 for
