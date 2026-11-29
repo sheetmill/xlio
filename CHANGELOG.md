@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   apply as for `read_csv`. These readings follow Excel for Mac (capture `fixed_width`); Excel
   for Windows is taken to read the same, not yet verified.
 
+### Fixed
+- A rich value whose `errorType` is past 25, negative, or not an integer (`x`, nothing, `3.0`,
+  `1e1`) reads as `ErrorCode("#VALUE!", 1)`, as Excel shows it on both platforms (capture
+  `error_kinds`); it read as the `#VALUE!` the cell caches, `ErrorCode.VALUE`. An `errorType`
+  written with a leading zero or a `+` (`03`, `+3`) reads as its integer, as Excel reads it.
+
+
 ## [0.6.0] - 2026-11-28
 
 A dependent pinned to `xlio==0.5.*` moves to `xlio==0.6.*`: `ErrorCode` is no longer a `str`

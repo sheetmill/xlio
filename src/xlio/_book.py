@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import posixpath
+import re
 import xml.parsers.expat
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -32,24 +33,28 @@ _TRUE = ("1", "true")
 # it shows and its ERROR.TYPE (capture error_kinds, the same on both platforms; any subType but
 # for 18). errorType 14 shows #CALC! with ERROR.TYPE 15, not 14 as 13 does; when Excel saves
 # the file it writes such a cell as the number 0, its rich value dropped (capture errors reads
-# such a copy). A type not listed (above 25, or not a number) still waits for a capture: the cell
-# reads as the value it caches, #VALUE!. Excel refuses a file with 7, 17 or 21 (capture errors
-# for 7 and 17, error_kinds for 21).
+# such a copy). The errorType is the integer its text reads as, spaces around it, a + and
+# leading zeros allowed (" 3", "03", "+3" are 3); any other number, and a text that is not an
+# integer ("3.0", "1e1", "x", nothing), shows #VALUE! with ERROR.TYPE 1. Excel refuses a file
+# with 7, 17 or 21 (capture errors for 7 and 17, error_kinds for 21).
 _VALUE_1 = ErrorCode("#VALUE!", 1)
 _RICH_ERRORS = {
-    "0": _VALUE_1, "1": _VALUE_1, "2": ErrorCode.VALUE, "3": ErrorCode.REF,
-    "4": ErrorCode.NAME, "5": _VALUE_1, "6": ErrorCode.NA, "8": ErrorCode.SPILL,
-    "9": ErrorCode.CONNECT, "10": ErrorCode.BLOCKED, "11": ErrorCode.UNKNOWN,
-    "12": ErrorCode.FIELD, "13": ErrorCode.CALC, "14": ErrorCode("#CALC!", 15),
-    "15": ErrorCode.BUSY, "16": ErrorCode("#VALUE!", 17), "18": ErrorCode("#UNKNOWN!", 19),
-    "19": ErrorCode.TIMEOUT, "20": _VALUE_1, "22": _VALUE_1, "23": _VALUE_1, "24": _VALUE_1,
-    "25": _VALUE_1,
+    2: ErrorCode.VALUE, 3: ErrorCode.REF, 4: ErrorCode.NAME, 6: ErrorCode.NA,
+    8: ErrorCode.SPILL, 9: ErrorCode.CONNECT, 10: ErrorCode.BLOCKED, 11: ErrorCode.UNKNOWN,
+    12: ErrorCode.FIELD, 13: ErrorCode.CALC, 14: ErrorCode("#CALC!", 15), 15: ErrorCode.BUSY,
+    16: ErrorCode("#VALUE!", 17), 18: ErrorCode("#UNKNOWN!", 19), 19: ErrorCode.TIMEOUT,
 }  # fmt: skip
-_REFUSED_ERROR_TYPES = frozenset({"7", "17", "21"})
+_REFUSED_ERROR_TYPES = frozenset({7, 17, 21})
 # errorType 18 with subType 1 is how Excel saves #PYTHON!, and shows it so when it opens the file
 # (capture errors_saved); with another subType it shows #UNKNOWN!, ERROR.TYPE 19 (capture
-# error_kinds).
-_PYTHON = ("18", "1")
+# error_kinds). The subType is read as the errorType is.
+_INTEGER = re.compile(r"\+?(\d+)")
+
+
+def _rich_number(text: str | None) -> int | None:
+    """The integer a rich value's ``errorType`` or ``subType`` text reads as, or ``None``."""
+    m = _INTEGER.fullmatch((text or "").strip(" \t\n\r"))
+    return int(m.group(1)) if m else None
 
 
 CELL_KINDS = frozenset({"worksheet", "xlMacrosheet", "xlIntlMacrosheet"})
@@ -297,15 +302,14 @@ class Book:
             if not 0 <= s < len(structures) or structures[s][0] != "_error":
                 continue
             fields = dict(zip(structures[s][1], (v.text for v in _local(rv, "v")), strict=False))
-            error_type = (fields.get("errorType") or "").strip()
+            error_type = _rich_number(fields.get("errorType"))
             if error_type in _REFUSED_ERROR_TYPES:
                 raise PackageError(f"{values_part}: a rich value of errorType {error_type}, "
                                    "which Excel refuses")  # fmt: skip
-            code = _RICH_ERRORS.get(error_type)
-            if (error_type, (fields.get("subType") or "").strip()) == _PYTHON:
+            code = _RICH_ERRORS.get(error_type, _VALUE_1) if error_type is not None else _VALUE_1
+            if error_type == 18 and _rich_number(fields.get("subType")) == 1:
                 code = ErrorCode.PYTHON
-            if code is not None:
-                out[i] = code
+            out[i] = code
         return out
 
     @property
