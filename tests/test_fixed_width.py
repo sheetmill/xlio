@@ -19,6 +19,7 @@ from capture.fixed_width import COLUMNS, Case, cases
 import xlio
 
 CAPTURE = Path(__file__).with_name("captures") / "fixed_width.tsv"
+MAC_CASES = [c for c in cases() if not c.windows_only]  # the Mac has no code-page origin
 
 
 def rows() -> list[dict[str, str]]:
@@ -34,14 +35,14 @@ def rows() -> list[dict[str, str]]:
 
 def test_every_cell_of_every_case_is_captured():
     captured = rows()
-    for case in cases():
+    for case in MAC_CASES:
         mine = [r for r in captured if r["case"] == case.name]
         assert {r["outcome"] for r in mine} == {"opened"}, case.name
         n, m = case.size()
         assert [(int(r["row"]), int(r["column"])) for r in mine] == [
             (i, j) for i in range(1, n + 1) for j in range(1, m + 1)
         ], case.name
-    assert {r["case"] for r in captured} == {c.name for c in cases()}
+    assert {r["case"] for r in captured} == {c.name for c in MAC_CASES}
 
 
 # The reader against the capture: every cell of every case, read with the case's breaks.
@@ -64,7 +65,7 @@ def options_of(case: Case) -> xlio.FixedWidthOptions:
     return dataclasses.replace(options, fields=fields)
 
 
-@pytest.mark.parametrize("case", cases(), ids=lambda c: c.name)
+@pytest.mark.parametrize("case", MAC_CASES, ids=lambda c: c.name)
 def test_each_case_reads_as_excel_for_mac_opens_it(case):
     captured = [r for r in rows() if r["case"] == case.name]
     with xlio.read_fixed_width(io.BytesIO(case.data()), options_of(case), platform="mac") as wb:
