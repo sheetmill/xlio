@@ -40,6 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `errorType` and `subType` is reused.
 
 ### Fixed
+- A sheet with two `<ext>` elements under the conditional-formatting extension's URI is refused,
+  by `check` and when its conditional formats are read, as Excel refuses it on both platforms,
+  the second empty or not (capture `cf_ext_twice`); `patch` refuses to write such a sheet. It
+  was read as one list of extension rules.
 - A rich value whose `errorType` is past 25, negative, or not an integer (`x`, nothing, `3.0`,
   `1e1`) reads as `ErrorCode("#VALUE!", 1)`, as Excel shows it on both platforms (capture
   `error_kinds`); it read as the `#VALUE!` the cell caches, `ErrorCode.VALUE`. An `errorType`

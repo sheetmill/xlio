@@ -29,6 +29,7 @@ from contextlib import ExitStack
 from pathlib import Path
 from typing import BinaryIO, NamedTuple
 
+from xlio import ns
 from xlio._book import Book
 from xlio._cells import _column, unescape
 from xlio._errors import STORED, ErrorCode
@@ -395,6 +396,7 @@ def patch_cells(
     c_attrs: dict[str, str] = {}
     f_attrs: dict[str, str] | None = None
     f_start = f_end = 0
+    cf_extensions: list[int] = []
     f_text: list[str] | None = None
     v_start = v_end = -1
     v_text: list[str] | None = None
@@ -439,6 +441,12 @@ def patch_cells(
         if not in_c:
             safe = index
         n = qname.rpartition(":")[2]
+        if n == "ext" and attrs.get("uri") == ns.EXT_CONDITIONAL_FORMATTINGS:
+            cf_extensions.append(index)
+            if len(cf_extensions) > 1:  # Excel refuses it (capture cf_ext_twice): never written
+                raise PackageError(
+                    f"{name}: two conditional-formatting extensions, which Excel refuses"
+                )
         if n == "c" and not in_c:
             ref = attrs.get("r")
             if ref:

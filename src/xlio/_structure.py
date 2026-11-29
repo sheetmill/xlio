@@ -19,6 +19,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import BinaryIO, Literal
 
+from xlio import ns
 from xlio._cells import ROW_ATTRIBUTES, _row
 from xlio._conditional import Extension
 from xlio._package import PackageError
@@ -808,6 +809,12 @@ def _records(
                     extensions.append(Extension(ext.get("uri", ""), ext))
                 else:
                     unparsed.append(Unparsed(f"worksheet/extLst/{local(ext.tag)}", ext))
+            # Excel refuses a sheet with two <ext> under the conditional-formatting URI, the
+            # second empty or not (capture cf_ext_twice, on both platforms).
+            if sum(e.uri == ns.EXT_CONDITIONAL_FORMATTINGS for e in extensions) > 1:
+                raise PackageError(
+                    "two conditional-formatting extensions in one sheet, which Excel refuses"
+                )
         elif name == "autoFilter":
             autofilter = read_autofilter(child)
         elif name == "sortState":
