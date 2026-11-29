@@ -159,6 +159,11 @@ from the job's result:
 
 Where Windows is not captured, the reader follows the Mac.
 
+xlio reports every font as written, at any position in a workbook's font list. It does not model
+what `font_cut` shows: with every font distinct, Excel for Mac draws and measures a cell whose
+font is past entry 1,000 in the default font, and Excel for Windows one past entry 999, while
+the object model still reports the font as written (`tests/test_font_cut.py`).
+
 ## Test workbooks
 
 `tests/files/excel/` holds the workbooks `capture/fixtures.py` had Excel save.
