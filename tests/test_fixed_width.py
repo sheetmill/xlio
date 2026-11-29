@@ -7,6 +7,7 @@ its kind and its built-in number format.
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
 import io
 import re
@@ -54,10 +55,13 @@ def unescaped(s: str) -> str:
 
 
 def options_of(case: Case) -> xlio.FixedWidthOptions:
-    fields = tuple(xlio.Field(p, t.lower()) for p, t in case.breaks) or (xlio.Field(0),)  # type: ignore[arg-type]
+    """The case's breaks as options; a case with none takes the default fields."""
     encoding = {"utf-8": None, "ascii": None}.get(case.encoding, case.encoding)
-    return xlio.FixedWidthOptions(fields=fields, start_row=case.start_row, encoding=encoding,
-                                  today=TODAY)  # fmt: skip
+    options = xlio.FixedWidthOptions(start_row=case.start_row, encoding=encoding, today=TODAY)
+    if not case.breaks:
+        return options
+    fields = tuple(xlio.Field(p, t.lower()) for p, t in case.breaks)  # type: ignore[arg-type]
+    return dataclasses.replace(options, fields=fields)
 
 
 @pytest.mark.parametrize("case", cases(), ids=lambda c: c.name)
@@ -98,6 +102,14 @@ def read(lines: list[str], options: xlio.FixedWidthOptions, data: bytes | None =
     raw = data if data is not None else "".join(f"{x}\r\n" for x in lines).encode("cp1252")
     with xlio.read_fixed_width(io.BytesIO(raw), options) as wb:
         return {(c.row, c.column): c.value for c in wb.sheets[0].cells()}
+
+
+def test_no_fields_given_reads_each_line_as_one_cell():
+    """As Excel does given no breaks (case ``no breaks``): one General field at 0."""
+    assert xlio.FixedWidthOptions().fields == (xlio.Field(0),)
+    data = b"  abc def \r\n12\r\n"
+    with xlio.read_fixed_width(io.BytesIO(data)) as wb:
+        assert [(c.row, c.value) for c in wb.sheets[0].cells()] == [(1, "abc def"), (2, 12.0)]
 
 
 def test_from_widths_cuts_one_field_after_another():

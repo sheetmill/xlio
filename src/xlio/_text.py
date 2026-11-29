@@ -708,7 +708,8 @@ class FixedWidthOptions(TextOptions):
         fields: Where each field starts and its type. They are taken in the order of their
             starts, the later of two at one start winning, and a first field starting past 0
             gets a ``"general"`` field before it, as Excel does (capture ``fixed_width``).
-            One field at 0 is what Excel does given none: each line one cell.
+            The default, one ``"general"`` field at 0, is what Excel does given none: each
+            line one cell (case ``no breaks``).
         start_row: The line read into the first row (``StartRow``); the lines before it are
             not read.
 
@@ -717,7 +718,7 @@ class FixedWidthOptions(TextOptions):
             ``start_row`` is not a positive ``int``.
     """
 
-    fields: tuple[Field, ...]
+    fields: tuple[Field, ...] = (Field(0),)
     start_row: int = 1
 
     def __post_init__(self) -> None:
@@ -854,7 +855,7 @@ def _decode_fixed(data: bytes, options: TextOptions) -> str:
 
 def read_fixed_width(
     source: str | os.PathLike[str] | BinaryIO,
-    options: FixedWidthOptions,
+    options: FixedWidthOptions | None = None,
     *,
     limits: ReadLimits | None = None,
     platform: object = None,
@@ -870,7 +871,8 @@ def read_fixed_width(
 
     Args:
         source: A path, or a binary file open for reading.
-        options: The fields, and how to read them (:class:`FixedWidthOptions`).
+        options: The fields, and how to read them (:class:`FixedWidthOptions`); Excel's
+            defaults when ``None``, each line one cell.
         limits: What reading may cost, as for :func:`read_csv`.
         platform: Which Excel opens it, as for :func:`read_csv`; it decides the workbook's
             font. Without an ``encoding`` (or a ``fallback_encoding``), a file is read as
@@ -886,6 +888,7 @@ def read_fixed_width(
         ValueError: ``platform`` is not ``None``, ``"mac"`` or ``"windows"``, nor has such a name.
     """
     which = _which(platform)
+    options = options or FixedWidthOptions()
     limits = limits or ReadLimits()
     name, data = _source(source, options, limits)
     text = _decode_fixed(data, options)

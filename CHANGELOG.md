@@ -10,17 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `read_fixed_width(source, FixedWidthOptions(fields=...))` reads a fixed-width text file as
   Excel's `Workbooks.OpenText` with `DataType:=xlFixedWidth` opens it, given each field's start
-  (`Field(start, type)`, the `FieldInfo` pair) and type: `"general"` (a CSV field's
-  conversions, and `Jan 2` a date), `"text"`, `"skip"`, or a date order (`"mdy"`, `"dmy"`,
-  `"ymd"`, `"myd"`, `"dym"`, `"ydm"`). Spaces at a field's edges are dropped, tabs kept; the
-  last field takes the rest of the line; fields are taken in the order of their starts, the
-  later of two at one start winning, and a field at 0 is added when none starts there.
-  `FixedWidthOptions.start_row` skips the lines before it, and `FixedWidthOptions.from_widths`
-  makes the fields from widths. Without an `encoding`, a file is read as Windows-1252, a UTF-8
-  byte order mark dropped, so positions in a UTF-8 file count its bytes; `encoding="utf-8"`
-  counts characters. The other `TextOptions` apply as for `read_csv`. These readings follow
-  Excel for Mac (capture `fixed_width`); Excel for Windows is taken to read the same, not yet
-  verified.
+  (`Field(start, type)`, the `FieldInfo` pair) and type: `"general"` (a CSV field's conversions,
+  and `Jan 2` a date), `"text"`, `"skip"`, or a date order (`"mdy"`, `"dmy"`, `"ymd"`, `"myd"`,
+  `"dym"`, `"ydm"`). Spaces at a field's edges are dropped, tabs kept; the last field takes the
+  rest of the line; fields are taken in the order of their starts, the later of two at one start
+  winning, and a field at 0 is added when none starts there. `FixedWidthOptions.start_row` skips
+  the lines before it, and `FixedWidthOptions.from_widths` makes the fields from widths. Given
+  no fields, each line is one General cell, as Excel reads it given no breaks. Without an
+  `encoding`, a file is read as Windows-1252, a UTF-8 byte order mark dropped, so positions in a
+  UTF-8 file count its bytes; `encoding="utf-8"` counts characters. The other `TextOptions`
+  apply as for `read_csv`. These readings follow Excel for Mac (capture `fixed_width`); Excel
+  for Windows is taken to read the same, not yet verified.
 
 ## [0.6.0] - 2026-11-28
 
