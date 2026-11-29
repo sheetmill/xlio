@@ -1,0 +1,24 @@
+# suite: font_cut (capture/font_cut.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-11-29; method: the workbook opened with alerts off (font_cut.applescript); each row's height and A's font name read while open, in each workbook
+workbook	row	font	outcome	row height	font name
+same	1	0	opened	15.0	Calibri
+same	2	1	opened	35.0	Arial
+same	3	990	opened	35.0	Arial
+same	4	997	opened	35.0	Arial
+same	5	998	opened	35.0	Arial
+same	6	999	opened	35.0	Arial
+same	7	1000	opened	35.0	Arial
+same	8	1001	opened	35.0	Arial
+same	9	1050	opened	35.0	Arial
+same	10	1099	opened	35.0	Arial
+distinct	1	0	opened	15.0	Calibri
+distinct	2	1	opened	35.0	Arial
+distinct	3	990	opened	35.0	Arial
+distinct	4	997	opened	35.0	Arial
+distinct	5	998	opened	35.0	Arial
+distinct	6	999	opened	35.0	Arial
+distinct	7	1000	opened	35.0	Arial
+distinct	8	1001	opened	16.0	Arial
+distinct	9	1050	opened	16.0	Arial
+distinct	10	1099	opened	16.0	Arial
