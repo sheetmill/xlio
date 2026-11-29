@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   UTF-8 file count its bytes; `encoding="utf-8"` counts characters. The other `TextOptions`
   apply as for `read_csv`. Excel for Mac and Excel for Windows read these files alike (capture
   `fixed_width`, on both platforms).
+- `patch(..., recalculate={sheet: {(row, col), ...}})` marks the listed formula cells for Excel
+  to recalculate: `ca="1"` on the cell's formula, and `aca="1"` too on an array formula's master,
+  as Excel marks a blocked dynamic array's anchor and the cells depending on it, so that the
+  anchor spills again once the cells in its way are cleared. A listed cell without a formula is
+  left as it is; cells not listed keep the marks they have.
 
 ### Changed
 - `patch` writes an error Excel keeps in a rich value as Excel writes it: `#VALUE!` with a rich

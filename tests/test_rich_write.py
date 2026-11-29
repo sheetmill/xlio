@@ -131,3 +131,41 @@ def test_a_dynamic_array_and_a_rich_error_share_one_metadata_part(tmp_path):
     assert meta.index(b"<cellMetadata") < meta.index(b"<valueMetadata")
     assert re.search(rb'<c r="B1" cm="1" t="e" vm="1">', parts["xl/worksheets/sheet1.xml"])
     assert values(parts)[1, 2] == E.SPILL
+
+
+# recalculate=: formula cells marked for Excel to recalculate, as Excel marks a blocked dynamic
+# array's anchor (ca="1" aca="1") and a cell depending on it (ca="1").
+ROWS = (
+    '<row r="1"><c r="A1" t="e"><f t="array" ref="A1:A1">_xlfn.SEQUENCE(2)</f><v>#VALUE!</v></c>'
+    '<c r="B1"><f>A1</f><v>0</v></c><c r="C1"><f ca="1">A1</f><v>0</v></c>'
+    '<c r="D1"><f t="shared" ref="D1:D2" si="0">C1</f><v>0</v></c><c r="E1"><v>5</v></c></row>'
+    '<row r="2"><c r="A2"><v>3</v></c><c r="D2"><f t="shared" si="0"/><v>0</v></c></row>'
+)
+
+
+def test_listed_formula_cells_are_marked_and_others_keep_theirs(tmp_path):
+    src, out = tmp_path / "in.xlsx", tmp_path / "out.xlsx"
+    src.write_bytes(package(ROWS))
+    marks = {(1, 1), (1, 2), (1, 5), (2, 4)}
+    n = xlio.patch(src, out, cached={"Data": lambda r, c: E.SPILL if (r, c) == (1, 1) else None},
+                   recalculate={"Data": marks}, full_calc_on_load=False)  # fmt: skip
+    with zipfile.ZipFile(out) as z:
+        sheet = z.read("xl/worksheets/sheet1.xml").decode()
+    assert '<c r="A1" t="e" vm="1"><f t="array" ref="A1:A1" aca="1" ca="1">' in sheet
+    assert '<c r="B1"><f ca="1">A1</f><v>0</v></c>' in sheet
+    assert '<c r="C1"><f ca="1">A1</f>' in sheet  # not listed: its mark kept
+    assert '<c r="D2"><f t="shared" si="0" ca="1"/>' in sheet
+    assert '<c r="E1"><v>5</v></c>' in sheet  # listed, but no formula
+    assert n == 3
+    again = tmp_path / "again.xlsx"
+    assert xlio.patch(out, again, recalculate={"Data": marks}, full_calc_on_load=False) == 0
+
+
+def test_an_edited_dynamic_anchor_is_marked(tmp_path):
+    cells = {(1, 2): xlio.CellEdit("_xlfn.SEQUENCE(2)", E.SPILL, "B1:B1", dynamic=True),
+             (1, 3): xlio.CellEdit("B1", E.SPILL)}  # fmt: skip
+    parts = written(tmp_path, package(ROWS), cells, recalculate={"Data": {(1, 2), (1, 3)}})
+    sheet = parts["xl/worksheets/sheet1.xml"].decode()
+    assert re.search(r'<c r="B1" cm="1" t="e" vm="1"><f t="array" ref="B1:B1" aca="1" ca="1">',
+                     sheet)  # fmt: skip
+    assert '<c r="C1" t="e" vm="1"><f ca="1">B1</f>' in sheet

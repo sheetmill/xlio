@@ -24,7 +24,7 @@ import tempfile
 import time
 import xml.parsers.expat
 import zipfile
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from contextlib import ExitStack
 from pathlib import Path
 from typing import BinaryIO, NamedTuple
@@ -178,6 +178,21 @@ Rich = Callable[[ErrorCode], "int | None"]
 """The ``vm`` an error is written with when Excel keeps it in a rich value, else ``None``."""
 
 
+_MARKS = re.compile(rb"""\s+a?ca\s*=\s*(?:"[^"]*"|'[^']*')""")
+
+
+def _marked(f: bytes, array: bool) -> bytes:
+    """A ``<f>`` element marked for Excel to recalculate its cell.
+
+    ``ca="1"``, and ``aca="1"`` too on an array formula's master; marks it had are replaced.
+    """
+    end = f.index(b">")
+    closed = f[end - 1 : end] == b"/"
+    tag = _MARKS.sub(b"", f[: end - 1 if closed else end]).rstrip()
+    tag += (b' aca="1"' if array else b"") + b' ca="1"'
+    return tag + (b"/>" if closed else b">") + f[end + 1 :]
+
+
 def _vm_attr(value: FileValue | None, rich: Rich | None) -> bytes:
     """The ``vm`` attribute of a cell holding ``value``, if it is an error held in a rich value."""
     if rich is None or value is None or value[0] != "e":
@@ -208,6 +223,7 @@ def _edit_xml(
     attrs: bytes = b"",
     cm: str | None = None,
     rich: Rich | None = None,
+    mark: bool = False,
 ) -> bytes:
     """A ``<c>`` element for an edited cell; ``attrs`` are the original ones to keep (``s``).
 
@@ -226,6 +242,10 @@ def _edit_xml(
             f_attrs = b' t="array" ref="' + edit.array_ref.encode() + b'"'
             if edit.dynamic and cm is not None:
                 attrs += b' cm="' + cm.encode() + b'"'
+            if mark:
+                f_attrs += b' aca="1"'
+        if mark:
+            f_attrs += b' ca="1"'
         body = text_escape(edit.formula).encode("utf-8")
         f = b"<" + p + b"f" + f_attrs + b">" + body + b"</" + p + b"f>"
         if value is None:
@@ -347,6 +367,7 @@ def patch_cells(
     fills: Sequence[Fill] = (),
     value_errors: Mapping[int, ErrorCode] | None = None,
     rich: Rich | None = None,
+    recalculate: Collection[tuple[int, int]] = (),
 ) -> int:
     """Copy a worksheet part, replacing the cached values of formula cells that changed.
 
@@ -390,7 +411,7 @@ def patch_cells(
         nonlocal count
         out = bytearray()  # appended in place: a bytes += would copy all of it each time
         for c, edit in remaining.take(r, below):
-            out += _edit_xml(prefix, r, c, edit, cm=cm, rich=rich)
+            out += _edit_xml(prefix, r, c, edit, cm=cm, rich=rich, mark=(r, c) in recalculate)
             count += 1
         return bytes(out)
 
@@ -503,7 +524,10 @@ def patch_cells(
                 attrs = _DROP_ATTRS.sub(b"", bytes(buf[c_start - base : c_tag_end - base]))
                 attrs = attrs[attrs.index(b" ") : -1] if b" " in attrs else b""
                 attrs = attrs.rstrip(b"/").rstrip()
-                patches.append((c_start, c_end, _edit_xml(prefix, row, col, edit, attrs, cm, rich)))
+                marked = (row, col) in recalculate
+                patches.append(
+                    (c_start, c_end, _edit_xml(prefix, row, col, edit, attrs, cm, rich, marked))
+                )
                 count += 1
                 return
             new_f = None
@@ -514,6 +538,11 @@ def patch_cells(
                 moved = translate(text, r0 - 1, c0 - 1, row - 1, col - 1)
                 new_f = b"<" + prefix + b"f>" + text_escape(moved).encode("utf-8")
                 new_f += b"</" + prefix + b"f>"
+            if f_attrs is not None and (row, col) in recalculate:
+                unmarked = bytes(buf[f_start - base : f_end - base])
+                marked_f = _marked(new_f or unmarked, f_attrs.get("t") == "array")
+                if marked_f != unmarked:
+                    new_f = marked_f
             new = lookup(row, col) if (f_attrs is not None and lookup is not None) else None
             if new is not None:
                 old = "".join(v_text) if v_text is not None else None
@@ -687,6 +716,7 @@ def write(
     edits: Mapping[str, Mapping[tuple[int, int], Edit]] | None = None,
     fills: Mapping[str, Sequence[Fill]] | None = None,
     translate: Translate | None = None,
+    recalculate: Mapping[str, Collection[tuple[int, int]]] | None = None,
     drop_calc_chain: bool = False,
     full_calc_on_load: bool = True,
     limits: ReadLimits | None = None,
@@ -707,11 +737,13 @@ def write(
     fills = fills or {}
     with Book(source, limits) as book:
         package = book.package
-        names = set(values) | set(edits) | set(fills)
+        recalculate = recalculate or {}
+        names = set(values) | set(edits) | set(fills) | set(recalculate)
         parts = {book.sheet(n).part: n for n in names}
         part_values = {book.sheet(n).part: values.get(n) for n in names}
         part_edits = {book.sheet(n).part: edits.get(n) for n in names}
         part_fills = {book.sheet(n).part: fills.get(n, ()) for n in names}
+        part_marks = {book.sheet(n).part: frozenset(recalculate.get(n, ())) for n in names}
         workbook_part = book.workbook_part
         replaced: dict[str, bytes] = {}
         flag = _full_calc_on_load if full_calc_on_load else _no_full_calc_on_load
@@ -788,6 +820,7 @@ def write(
                     part_fills[name],
                     book.value_errors,
                     rich.vm,
+                    part_marks[name],
                 )
             if changed:
                 patched[name] = (changed, spool)

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from typing import BinaryIO, NamedTuple
 
 from xlio import _write
@@ -88,6 +88,7 @@ def patch(
     cells: Mapping[str, Mapping[tuple[int, int], CellEdit]] | None = None,
     fills: Mapping[str, Sequence[ArrayFill]] | None = None,
     translate: Translate | None = None,
+    recalculate: Mapping[str, Collection[tuple[int, int]]] | None = None,
     full_calc_on_load: bool = True,
     drop_calc_chain: bool = False,
     limits: ReadLimits | None = None,
@@ -107,6 +108,11 @@ def patch(
         fills: Sheet name → ranges of constants that array formulas fill.
         translate: Moves a formula between cells; needed when an edit replaces a shared
             formula's master cell while its dependents remain.
+        recalculate: Sheet name → (row, column), 1-based, of formula cells marked for Excel to
+            recalculate: ``ca="1"`` on the cell's formula, and ``aca="1"`` too on an array
+            formula's master, as Excel marks a blocked dynamic array's anchor and the cells
+            depending on it. A listed cell without a formula is left as it is, and cells not
+            listed keep the marks they have.
         full_calc_on_load: Ask Excel to recalculate every formula when it opens the file
             (``calcPr fullCalcOnLoad``), since changed values leave dependent cached results
             stale. ``False`` removes a request the file holds, as Excel's own saves do.
@@ -138,6 +144,7 @@ def patch(
             sheet: [_fill(f) for f in sheet_fills] for sheet, sheet_fills in (fills or {}).items()
         },
         translate=translate,
+        recalculate=recalculate,
         drop_calc_chain=drop_calc_chain,
         full_calc_on_load=full_calc_on_load,
         limits=limits,
