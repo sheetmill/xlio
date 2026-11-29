@@ -4,11 +4,12 @@
     uv run python -m capture.font_cut read JOB_DIR RESULT_DIR  # the Windows capture
     uv run python -m capture.font_cut mac                      # the Mac twin
 
-One workbook, built from raw parts: ``styles.xml`` lists 1,100 fonts, font 0 Calibri 11 (the
-default) and every other Arial 28; row ``r`` holds ``Wy`` on a cell format whose font is the
-``r``-th of ``PROBES``, and no row height is given, so Excel fits each row to its cell's font
-when it opens the file. A font Excel honours gives a row about 35 points high; one it draws in
-the default font gives the default row. Each row's height is read while the workbook is open,
+Two workbooks, built from raw parts: ``styles.xml`` lists 1,100 fonts, font 0 Calibri 11 (the
+default) and every other Arial 28, all alike in ``same`` and each a different color in
+``distinct``; row ``r`` holds ``Wy`` on a cell format whose font is the ``r``-th of ``PROBES``,
+and no row height is given, so Excel fits each row to its cell's font when it opens the file.
+A font Excel honours gives a row about 35 points high; one it draws in the default font gives
+the default row. Each row's height is read while the workbook is open,
 with the font name the object model reports for the cell (Windows: ``read`` of ``row_height``
 and ``read_format`` of ``font.name``; Mac: ``font_cut.applescript``).
 
@@ -38,18 +39,19 @@ SUITE = "font_cut"
 WINDOWS = CAPTURES / "windows"
 FONTS = 1_100
 PROBES = [0, 1, 990, 997, 998, 999, 1000, 1001, 1050, 1099]
-FILE = "font_cut.xlsx"
-COLUMNS = ["row", "font", "outcome", "row height", "font name"]
+FILES = {"same": "font_cut_same.xlsx", "distinct": "font_cut_distinct.xlsx"}
+COLUMNS = ["workbook", "row", "font", "outcome", "row height", "font name"]
 _MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 _REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 _PKG = "http://schemas.openxmlformats.org/package/2006/relationships"
 _CT = "application/vnd.openxmlformats-officedocument.spreadsheetml"
 
 
-def workbook() -> bytes:
-    """The workbook: 1,100 fonts, one row per probed font."""
+def workbook(kind: str) -> bytes:
+    """The workbook: 1,100 fonts, alike (``same``) or not (``distinct``), a row per probe."""
     fonts = ['<font><sz val="11"/><name val="Calibri"/></font>']
-    fonts += ['<font><sz val="28"/><name val="Arial"/></font>'] * (FONTS - 1)
+    fonts += [f'<font><sz val="28"/><color rgb="FF{k if kind == "distinct" else 0:06X}"/>'
+              '<name val="Arial"/></font>' for k in range(1, FONTS)]  # fmt: skip
     xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>']
     xfs += [f'<xf numFmtId="0" fontId="{f}" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
             for f in PROBES]  # fmt: skip
@@ -113,11 +115,11 @@ def manifest(job_id: str) -> dict[str, object]:
         "limits": {"job_seconds": 600, "step_seconds": 120},
         "on_refused_open": "record",
         "audit": False,
-        "workbooks": [{"file": FILE, "steps": [
+        "workbooks": [{"file": name, "steps": [
             {"op": "open"},
             {"op": "read", "range": f"A1:A{n}", "props": ["row_height"]},
             {"op": "read_format", "range": f"A1:A{n}", "props": ["font.name"]},
-        ]}],
+        ]} for name in FILES.values()],
     }  # fmt: skip
 
 
@@ -125,7 +127,8 @@ def write(job_id: str, out: Path) -> Path:
     folder = out / job_id
     (folder / "files").mkdir(parents=True)
     (folder / "job.json").write_text(json.dumps(manifest(job_id), indent=2) + "\n")
-    (folder / "files" / FILE).write_bytes(workbook())
+    for kind, name in FILES.items():
+        (folder / "files" / name).write_bytes(workbook(kind))
     return folder
 
 
@@ -141,17 +144,18 @@ def read(job: Path, result: Path) -> Path:
     header = outcome["header"]
     if header["manifest_sha256"] != _sha256(job / "job.json"):
         sys.exit("the result's manifest_sha256 is not this job's manifest")
-    steps = outcome["workbooks"][0]["steps"]
     lines = []
-    if steps[0]["status"] != "ok":
-        error = str(steps[0].get("result") or steps[0]["status"])[:200]
-        lines = ["\t".join(["-", "-", "refused", error, ""])]
-    else:
+    for kind, wb in zip(FILES, outcome["workbooks"], strict=True):
+        steps = wb["steps"]
+        if steps[0]["status"] != "ok":
+            error = str(steps[0].get("result") or steps[0]["status"])[:200]
+            lines.append("\t".join([kind, "-", "-", "refused", error, ""]))
+            continue
         heights = steps[1]["result"]["row_height"]
         names = steps[2]["result"]["cells"]
         for r, font in enumerate(PROBES, start=1):
             h, name = heights[r - 1][0], names[r - 1][0]["font.name"]
-            lines.append("\t".join([str(r), str(font), "opened", repr(h), str(name)]))
+            lines.append("\t".join([kind, str(r), str(font), "opened", repr(h), str(name)]))
     text = json.dumps(header, indent=1, sort_keys=True, ensure_ascii=False)
     head = [
         f"# suite: {SUITE}",
@@ -169,15 +173,12 @@ def read(job: Path, result: Path) -> Path:
     return out
 
 
-def mac() -> Path:
-    """The Mac twin: ``tests/captures/font_cut.tsv``."""
-    refuse_open_workbooks()
-    version = excel_version()
-    CONTAINER.mkdir(parents=True, exist_ok=True)
-    src = CONTAINER / "xlio_font_cut.xlsx"
+def _open_on_the_mac(kind: str) -> list[str]:
+    """The capture's lines for one workbook, opened in Excel for Mac."""
+    src = CONTAINER / f"xlio_{FILES[kind]}"
     script = HERE / "font_cut.applescript"
     try:
-        src.write_bytes(workbook())
+        src.write_bytes(workbook(kind))
         try:  # the time limit kills osascript, which waiting on Excel ignores a terminate signal
             done = subprocess.run(["osascript", str(script), str(src), str(len(PROBES))],
                                   capture_output=True, text=True, check=False,
@@ -190,18 +191,28 @@ def mac() -> Path:
         src.unlink(missing_ok=True)
     if done.returncode != 0:
         found = re.search(r"error: (.*)", done.stderr)
-        lines = ["\t".join(["-", "-", "refused", (found.group(1) if found else "")[:160], ""])]
-    else:
-        got = [line.split("\t") for line in done.stdout.strip("\n").split("\n")]
-        if len(got) != len(PROBES) or any(len(g) != 2 for g in got):
-            sys.exit(f"unexpected output from font_cut.applescript: {done.stdout!r}")
-        rows = enumerate(zip(PROBES, got, strict=True), start=1)
-        lines = ["\t".join([str(r), str(f), "opened", h, name]) for r, (f, (h, name)) in rows]
+        return ["\t".join([kind, "-", "-", "refused", (found.group(1) if found else "")[:160], ""])]
+    got = [line.split("\t") for line in done.stdout.strip("\n").split("\n")]
+    if len(got) != len(PROBES) or any(len(g) != 2 for g in got):
+        sys.exit(f"unexpected output from font_cut.applescript: {done.stdout!r}")
+    rows = enumerate(zip(PROBES, got, strict=True), start=1)
+    return ["\t".join([kind, str(r), str(f), "opened", h, name]) for r, (f, (h, name)) in rows]
+
+
+def mac() -> Path:
+    """The Mac twin: ``tests/captures/font_cut.tsv``."""
+    refuse_open_workbooks()
+    version = excel_version()
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    lines: list[str] = []
+    for kind in FILES:
+        lines += _open_on_the_mac(kind)
     head = [
         f"# suite: {SUITE} (capture/font_cut.py mac); Excel {version} for Mac, en_US",
         edition_line(),
         f"# captured: {datetime.date.today()}; method: the workbook opened with alerts off "
-        "(font_cut.applescript); each row's height and A's font name read while open",
+        "(font_cut.applescript); each row's height and A's font name read while open, in each "
+        "workbook",
         "\t".join(COLUMNS),
     ]
     out = CAPTURES / f"{SUITE}.tsv"
