@@ -32,7 +32,8 @@ Each line ends with CR LF. A case Excel refuses records the error it gave. On Wi
 opens each file with the job format's ``open_text`` (``Workbooks.OpenText``, the same breaks,
 types and origin) and reads every cell's ``Text``, ``Value2``, ``Formula`` and ``NumberFormat``;
 ``utf-8 65001`` (origin code page 65001) runs only there, the Mac's ``open text file`` having no
-such origin. ``files`` writes nothing to Excel's container.
+such origin, and ``no breaks`` only on the Mac, the job format's ``open_text`` taking fixed width
+only with breaks. ``files`` writes nothing to Excel's container.
 
 The job format is sheetmill's, version 1:
 https://github.com/sheetmill/sheetmill/blob/3adb865/docs/capture-jobs.md
@@ -227,9 +228,15 @@ def _escaped(s: str) -> str:
     return s
 
 
+def job_cases() -> list[tuple[int, Case]]:
+    """The cases the Windows job runs, with their numbers: every case given breaks (the job
+    format's ``open_text`` takes fixed width only with its ``field_info``)."""
+    return [(k, c) for k, c in enumerate(cases()) if c.breaks]
+
+
 def manifest(job_id: str) -> dict[str, object]:
     workbooks: list[dict[str, object]] = []
-    for k, case in enumerate(cases()):
+    for k, case in job_cases():
         step: dict[str, object] = {"op": "open_text", "data_type": "fixed_width",
                                    "start_row": case.start_row}  # fmt: skip
         if case.breaks:
@@ -260,7 +267,7 @@ def write(job_id: str, out: Path) -> Path:
     folder = out / job_id
     (folder / "files").mkdir(parents=True)
     (folder / "job.json").write_text(json.dumps(manifest(job_id), indent=2) + "\n")
-    for k, case in enumerate(cases()):
+    for k, case in job_cases():
         (folder / "files" / f"case{k:02d}.txt").write_bytes(case.data())
     return folder
 
@@ -290,7 +297,7 @@ def read(job: Path, result: Path) -> Path:
     if header["manifest_sha256"] != _sha256(job / "job.json"):
         sys.exit("the result's manifest_sha256 is not this job's manifest")
     lines = []
-    for case, wb in zip(cases(), outcome["workbooks"], strict=True):
+    for (_, case), wb in zip(job_cases(), outcome["workbooks"], strict=True):
         steps = wb["steps"]
         if steps[0]["status"] != "ok":
             error = str(steps[0].get("result") or steps[0]["status"])[:200]
