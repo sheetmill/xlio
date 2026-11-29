@@ -1,0 +1,7 @@
+# suite: cf_ext_twice (capture/cf_ext_twice.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-11-29; method: each workbook opened with alerts off and A1 read while open (live_reads.applescript, string value); a refused open records Excel's error (-50 for a file Excel would repair)
+case	outcome	error	A1 shown
+control	opened		text:1
+twice	refused	-50 Microsoft Excel got an error: Parameter error. (-50)	
+twice, second empty	refused	-50 Microsoft Excel got an error: Parameter error. (-50)	
