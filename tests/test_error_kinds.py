@@ -36,13 +36,13 @@ def rows(path: Path) -> dict[str, dict[str, str]]:
     }
 
 
-NOT_YET = {f"rich errorType {v!r} sub 0" for v in ODD_TYPES}  # cases the captures do not hold yet
+NOT_YET = {f"rich errorType {v!r} sub 0" for v in ODD_TYPES}  # cases xlio does not read so yet
 
 
 def test_both_platforms_hold_every_case_alike():
     mac, windows = rows(CAPTURES / "error_kinds.tsv"), rows(CAPTURES / "windows/error_kinds.tsv")
     fs = files()
-    cases = {*fs.xlsx, *(f"csv {f} {x}" for f in fs.csv for x in FIELDS)} - NOT_YET
+    cases = {*fs.xlsx, *(f"csv {f} {x}" for f in fs.csv for x in FIELDS)}
     assert set(mac) == set(windows) == cases
     assert {c: [mac[c][k] for k in SHARED] for c in cases} == {
         c: [windows[c][k] for k in SHARED] for c in cases

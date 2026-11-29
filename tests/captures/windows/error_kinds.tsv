@@ -304,307 +304,379 @@
 #    "inputs": {
 #     "case00.xlsx": {
 #      "bytes": 4948,
-#      "sha256": "48efd242828b9aa263e0c638948538b17fe497ff4357463dc3df31c43493a9f0"
+#      "sha256": "95c0a8e8b4018154f47260b7f58ca5dac1d44b0679bcbc76c36340d976a41911"
 #     },
 #     "case01.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "296b6a29435adb480ec3ec8cfaf4248543b43ab9a45b07fd802b6ac47c259999"
+#      "sha256": "7b967312e01f23efc3028b285411bad8c2ea7713f7be58a6fa76d22cb2455cd9"
 #     },
 #     "case02.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "b1f6dcd85633160c3c60f163c0f3776fc0c2b1d80bfed055d7ade4d1113e29c5"
+#      "sha256": "c0fa0821fdce9f9080d8830f010df7bcf35171cdf249eee4e0b7b5178d27baa1"
 #     },
 #     "case03.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "482a69c46b8d7b87123a42e1056c63527026318962c978932f0b946005a2f8c9"
+#      "sha256": "3d23c6c330e20bfa5d014c7ec630c49a6af4dbbb42d9887c83cfca605ffa8399"
 #     },
 #     "case04.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "69653e36e8d392dafcc675aff9eaee1b37556a3570c47602e87652e04b7e49ce"
+#      "sha256": "ce9073f1a95a5eec1dec1839e23657e64cc1ccafa43cd9435f39f874a8ce2a75"
 #     },
 #     "case05.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "79b07704ed7b9f99314745130533d13ed64f0da42dde4bd90c6aacb7193d0d49"
+#      "sha256": "4d45f138d481611854b332c0058e8409393485fdc3cd75f5fcec81028eed8351"
 #     },
 #     "case06.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "3040157f24d556779a8c3b70bfa22baf5286e8d538aee7fdf851a5ae5bf0aa60"
+#      "sha256": "73817d67dd78c2f2e8b212aa5ff718f0b92cc774b4166bc636a7ea951dda7573"
 #     },
 #     "case07.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "73b45404ddbae1be72b2ac1d9bfc6dd9a61eef8b4fc7aeb6c09b5357d94a8d46"
+#      "sha256": "18b9f327290854ead5a5e7218fcbb932d9033b85b613fa80a18a03bc0af429f7"
 #     },
 #     "case08.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "aa32f9f4bf917b51564a5295743ecb73d7e15d61add47ee57389ad073c635da4"
+#      "sha256": "e6d981742e81b06880432c40ab43303c3808fc39fee1b963822c770a809ceffb"
 #     },
 #     "case09.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "32d806e682d585fafee0a7033f0231bbdfba49357d600fc08a541ea84837ce84"
+#      "sha256": "b5551fd134c9e5e6db4dbd9477c605a0c3c9a28b4bd1b7c6064b2ba2d7efe814"
 #     },
 #     "case10.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "a1d0d472652b64d61062d1a4708dca90cc90ad3233d16e0198de1b8f466877a3"
+#      "sha256": "0d8a9a9e1a7f03f485c79eb1abbced6ca55818cc9e2d18dca073668715f76350"
 #     },
 #     "case11.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "6dc68c85c1a8dfc9dd012eb681dec0bb97fe26c5c91e29ed8f633249274f05f7"
+#      "sha256": "f0b150dbc0baf2f36aa0a2a96753c33e08b6e2d0568db1dbac5421ee2450ca7c"
 #     },
 #     "case12.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "e81858421cc1baf80d04d99426fb87fd103137c1e5b9e32970e364c2d1436d22"
+#      "sha256": "fb8230716668e7ce27e55eca6e5a16e561d8e6f3e1427c948794edd050e6bd93"
 #     },
 #     "case13.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "792850deaacbe018a278dc5f58b7906f23aa958f95862c6b740443ac96ab4d66"
+#      "sha256": "76f588c623b4bd0a309e33e6457d297633cb35150cf9fc729b9fd6487d018db9"
 #     },
 #     "case14.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "2fc414513b722b6af8af76eedc7f9832b60f5403b9262b74f16a67f2a989c9bd"
+#      "sha256": "387a66e9be8bc423acee25ab195cf5b0860b7bf902f8bd2082503eae0f14044f"
 #     },
 #     "case15.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "567525fd7ae671254844f27abd05bb0eb699a90ad883ace8cb7dd3eb949debbc"
+#      "sha256": "924aadf83220cee73a50338c15816377fecd52ae1019cd2cb8386218ddeb1177"
 #     },
 #     "case16.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "a67c5866418f9883da1d9c5cf2c8a83bff2300e0825db277287d471f36c47b8f"
+#      "sha256": "14100416a3a670ab3572801f4714e654c12816da32f3761b00d37aeac653e3f3"
 #     },
 #     "case17.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "89012b7b818f1d25ee141897dcbfeb44b16255c27c111ba8a71f75a1e8d23d55"
+#      "sha256": "d1175a3d460a6659ee80e011629a8b2cf656ec96c09ef65822a379d45ced2fb0"
 #     },
 #     "case18.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "fc64f6eb3078324700960a59cfc919e67f7e213267a7b75f0154e7ea42e6988c"
+#      "sha256": "dfa0d14a957bd9639f3b051b9eae343348d9248537e261fdfa6798795e631e83"
 #     },
 #     "case19.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "a356ca5c93bf33f0302c7a082e4958947bcc448ff3d754fc275b338c7f7766b2"
+#      "sha256": "50e394b73c74a5886dd893b699927e3d585af4f2e3215c255443509d52bea40e"
 #     },
 #     "case20.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "0fef8b3993ec74031cc4caf837c59992d75108f4fb8a90c5fa59f4191f09d2e3"
+#      "sha256": "54ffec73f3272477ec1043f902dc4f5e153fce3b97d227f238e40cd4de8ccaf9"
 #     },
 #     "case21.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "b2987a761c3cbcc0c29b90ac51b005692c7a00c9450ff08f23fc5391bd83641c"
+#      "sha256": "e3f7649dab397a73c509ad6ec0823f1eb8f3ed892407a167f099bfeae480601c"
 #     },
 #     "case22.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "25235d1cb0e9c9ffee1c1b7e01196cb98790418626a77dac8df35f55209f9b6b"
+#      "sha256": "b51be06374bdf67b29505f70c6f87e990f86ce7f0e87e46e44de5dc4bbc0d0ca"
 #     },
 #     "case23.xlsx": {
 #      "bytes": 6057,
-#      "sha256": "1dddf96cdd3abf66ee76f1abfb061c5247e3c4c2f56920d3a56d4a8dc6890b9e"
+#      "sha256": "42ff5c0a4241b9f1a3af925cbe6a16419355d22f7f8c87cc93daa83437dcbf0c"
 #     },
 #     "case24.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "ea398ec85570775f4471cbf5325f55f107e3d8d8c0d4f680ffe25392a7ad6d0b"
+#      "sha256": "489d96ca9025bbe2fdb046cd275ab99bfa36b5a03665a837f870ba8e7d5ac74c"
 #     },
 #     "case25.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "dedf5b92ffd51e19ca5ed6b2dacd855cd6ec31280f13af2e6c107410e5531040"
+#      "sha256": "e849028578a95edca1af23ce54f247772746fb31763e6b1b7b6dcfcd73aa6a4a"
 #     },
 #     "case26.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "0480ec266a4b20ca4de5387fc3db021c71ac653b9e13b741ee8ef05fdb185e0c"
+#      "sha256": "2a0f2dcaf6c0c0fcaaccb76250c68828ae52f2c45f12e070a1ec4d68b785cc5f"
 #     },
 #     "case27.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "767870342e0abdfef5ec31e2fc836a98b602ab6be9e58a59551ef974f57e0b17"
+#      "sha256": "a49d3cf3b0b37262c75445d66538cd93374a15d5e238e972917773491bf0f4ec"
 #     },
 #     "case28.xlsx": {
 #      "bytes": 6057,
-#      "sha256": "c602ca9e77a29b3aad50c634397a45dcc22cdbed7b244a6f1332a806f2d80c09"
+#      "sha256": "52efd53d08a2aff8c7f45104e071a73346a24eb36c148079e7fadd571af68bb9"
 #     },
 #     "case29.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "addd251ca788730c2db9f2cb8670878467f2ffdcf75e9480cb9677af6407e962"
+#      "sha256": "92e49bbdff693596d0f07ec36a27ef7cb33ec055cd7d3d4e5c35ea07bbb5fd4d"
 #     },
 #     "case30.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "c65130c59aa4729231d21671f64c226f0f5d228575e0e6f7635d0f7fbff55ba2"
+#      "sha256": "92edc9492a7bf1290d0d4405bc10e81ca7048cb5a2921c5384d8000a8224e506"
 #     },
 #     "case31.xlsx": {
 #      "bytes": 6057,
-#      "sha256": "82c001e92c4d63c3763851a6c44c836fbe513959ce13b13b5d32f404f9c2ec44"
+#      "sha256": "dd1458327407693aeb66b3c71c92e58b049b83c4f16d25b87662eba6fa42008d"
 #     },
 #     "case32.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "90b6dc0bfd672f1101dc0d8f5cbbd05f58af66fb98ecb8be00b80dc1dde8b397"
+#      "sha256": "73c6ed31bfe07654b77da0eabe8763ac9421c2b10e42d2ed78e2ecde8ed4329e"
 #     },
 #     "case33.xlsx": {
 #      "bytes": 6057,
-#      "sha256": "f643b361bbe07eb3d063aa4c0c555c0ce8f52de64ccd821b4ffbfc5d5466db5c"
+#      "sha256": "53d82235c818e065e5ccbcc997b6958117c9351314925c2daa9c30f6bba99b4f"
 #     },
 #     "case34.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "73c2712c289390c3e8bcbac22b3559126b111a0acab383ca5db8fb6d0a8ff0d9"
+#      "sha256": "bc4ad675c19993583d2276487b38c8118baab784f486771737d38a7c18a35988"
 #     },
 #     "case35.xlsx": {
 #      "bytes": 6057,
-#      "sha256": "f4f6f9bfe9e25bbe941f81713048dda9a90dfb9b37fde935a5db6010ca0f1b99"
+#      "sha256": "aeb3856523beed559570423c4d15849599bd5dd44d8d15660418056a07422f11"
 #     },
 #     "case36.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "7c6c9eac9761021bef2740bf0107361aa98d9e3c587710ea823f7de67ef56164"
+#      "sha256": "39098fe5b218c9436feb6db5bee7a5342445c9a6956a877769e45cb3c3e1526a"
 #     },
 #     "case37.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "5c52ef8e96d3e91a3de1b7323d2ba9eb93b826738f7c0cff562240cf3ada73a4"
+#      "sha256": "ffb6a8fc401543ddb35a0bdea94e3d4a753f05ae57eb86f74a2c77152fa3eff0"
 #     },
 #     "case38.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "1cd7a82456e40f38c7432a098f3c737d7d25a85909b1f551a30bf81e2ea460d9"
+#      "sha256": "b2f3e7fc319642dab72c43eb8b43511d6a90167ff52e831b3611fec48283bfc1"
 #     },
 #     "case39.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "5ca895f8412cc8e54af027bfbd4aad9db6108c291898b46d72fbbd2db59c8f9d"
+#      "sha256": "5ca0e63e1f5ca2e70917604f1f0b5a523913d85e4f7c839c87cf5a7d93e75d09"
 #     },
 #     "case40.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "596248021e4d675a9059e68c667e915bfecaffa9e5d0b4083808ba5bf7cc19dc"
+#      "sha256": "0f1740351dc60c612885e356b7739115bf57264b95bcf2f3752ee8853eab9947"
 #     },
 #     "case41.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "48a8b38b899b1dc6d233550cd41bd7328f4cd71404a7d8054518e7702f2fc7c0"
+#      "sha256": "5390ccc44b113a4cd57554fc58ba11cc03057d5abc04edc857db718f973fcdcf"
 #     },
 #     "case42.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "7d812012bbbe51215c0174a5923909e4fc07e09a3e64ba0a96232ba446a37185"
+#      "sha256": "c35cf514a5a28b2e770a82a551d3224bc2fe591321ebaf85d6fd0252e48d9d32"
 #     },
 #     "case43.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "c74576b403a34eab66c63eeaf147c0cf85bb8fb3d01985c9c6d27e6f3ffaee87"
+#      "sha256": "732049bff606ef71644d6d177aa53394d33e7198e92c59a77c5ea1e7aff89638"
 #     },
 #     "case44.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "623bc85e23a378344a74a1242deec4b45006716ee5f2857fda62bfb64663f7a0"
+#      "sha256": "d29a8efcd49edc5e6368e4e520d48709967ec1b49ebcac3160cd0e36285e1695"
 #     },
 #     "case45.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "ecacf7fb6119dced7669605e9631d20e3df3a5efd5fda0c4ca895a1209622552"
+#      "sha256": "3fa1476d22e77468cb9dc3515d91ecea43dc478392b65e6b7edf0e106d378bc4"
 #     },
 #     "case46.xlsx": {
 #      "bytes": 6055,
-#      "sha256": "4f06841ef525cd6d81f5cfc14db0c542659d89d5333ae39fba43b823a4f74ae5"
+#      "sha256": "41bde400418133467d3c8f22655a5f1bf5ae240223f2694e2d100fee2ce90ddc"
 #     },
 #     "case47.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "09d87104571b30e2115ec42c0d55e633cf5449555e1235c03f6b77d03f2ffc13"
+#      "sha256": "36d75ad435c2b526f3650c8544d3d0762e3f5dff6669c86ad7132d39a128dc80"
 #     },
 #     "case48.xlsx": {
 #      "bytes": 6056,
-#      "sha256": "776e069515cf49b482c18dc68ddfa10e322ac4b2bc523e49d6bc9916511aab11"
+#      "sha256": "95e30455fad276f2a5dcbccbbecdcfeb8416ad5efc07e6f831359eb45da2c734"
 #     },
 #     "case49.xlsx": {
 #      "bytes": 6057,
-#      "sha256": "058e8135c767b072f2bbe991e102f7fbde02388d0890364562af383d5538d151"
+#      "sha256": "19f32fb37f258aa8fb3023291a49d85d70885599fe48d7f4c9fd0ca3fe419a4e"
 #     },
 #     "case50.xlsx": {
 #      "bytes": 6057,
-#      "sha256": "7348e40f816f8c24b359dff9d3f592039c72aa10b34da1fb2c236bd787e1f630"
+#      "sha256": "7b555bf474358b10860006d6448483135e51ea324815c498f1088b25a4611df2"
 #     },
 #     "case51.xlsx": {
 #      "bytes": 6057,
-#      "sha256": "2aa47a31d6a4b2c9a49ceb3db6b525bb6f9a09b230c144c3c8e1ee74d33a31e7"
+#      "sha256": "7e2d500b15a75c075bddf43d0f1ca1ae45ff164484f47ba53d57ec6db805cd9e"
 #     },
 #     "case52.xlsx": {
 #      "bytes": 6057,
-#      "sha256": "9608057204a663c3d8fde1f6138c986301cf1b7825e9f79947f751d5b4d4f258"
+#      "sha256": "3ce3a5927fbbe37f5aadebf17dfd71f65718b9c748e43904ff8fcf0ab3de97b9"
 #     },
 #     "case53.xlsx": {
 #      "bytes": 6057,
-#      "sha256": "50d7bc5dc13be4c47859ff63e6b390516035476fc5bedbd9d4c58ee8e3775b76"
+#      "sha256": "8805eaa16bd9599c4a1c2591690eec07332952b782cf18db461d97e9291443fb"
 #     },
 #     "case54.xlsx": {
 #      "bytes": 6057,
-#      "sha256": "142d69fa1b334676357bc018c71e8df0ee64654ecf532da72857043cac64679d"
+#      "sha256": "b5c5526fbee3a05a435c1fef30e8ce462dec5137bb464c4031b7fdb4252b97d5"
 #     },
 #     "case55.xlsx": {
 #      "bytes": 6048,
-#      "sha256": "42c00de76b1b33176c110451e0a81e2ffbad0f264a5759c1c8c4ff7910475346"
+#      "sha256": "485e4d0b87cb0f102925a395e82c77c46c1e3a15a64a4cf2904f80159fb71619"
 #     },
 #     "case56.xlsx": {
 #      "bytes": 6087,
-#      "sha256": "adb8a88acfb0908944241e3cd29b7718addb300c4bd17ecf8ce2be837f8acf9c"
+#      "sha256": "3e1313faa74aae3af2508465b7086b7a6544a88c0a36896844c780e225607003"
 #     },
 #     "case57.xlsx": {
-#      "bytes": 4954,
-#      "sha256": "59ca23480f51925d8728f685b8c08e386a8c6a552561c88231a0831d781f3f1d"
+#      "bytes": 6057,
+#      "sha256": "cc574a88b206e1e753d93f4efda6a2660550d005a10bf10870ac36120ba9b6d7"
 #     },
 #     "case58.xlsx": {
-#      "bytes": 4954,
-#      "sha256": "d32e86622fadd845c181e8031dee152ee9a6f2b1a6185f199fff20b94a0e1b37"
+#      "bytes": 6056,
+#      "sha256": "0295e6c7a966d45cc34178a0d07217fcbefe677ab875e342a89fec8d33f28896"
 #     },
 #     "case59.xlsx": {
-#      "bytes": 4951,
-#      "sha256": "3f473d74011990ce835534d2b8e92abfb30b576217dd8452c2f0b864bbbb6dbf"
+#      "bytes": 6056,
+#      "sha256": "462968bb64609136062801bda4b8f16ec9ffc686018851b3ff6b22efd83f9ee1"
 #     },
 #     "case60.xlsx": {
-#      "bytes": 4953,
-#      "sha256": "6e999cfea79713eed388484410a89befd9b84e0cac474ccd6c71d82b0c18d21d"
+#      "bytes": 6056,
+#      "sha256": "d55e4614a6ed2a9a947c1dfd47a18da1740c1be880cf42d308bd2d0820ca6c79"
 #     },
 #     "case61.xlsx": {
-#      "bytes": 4954,
-#      "sha256": "86e8437ee20a4f9b95cee7757570264edda6a14797cfba25c789e907c4474a60"
+#      "bytes": 6058,
+#      "sha256": "12548f67928794c017d23c064fd0f94d4298c860b09bf60ca84c5d83fce2d825"
 #     },
 #     "case62.xlsx": {
-#      "bytes": 4953,
-#      "sha256": "2c6a6835fb9349d39b7d4bfd568aaef0b2c2a1efcd6b2804f36278f56d8a3931"
+#      "bytes": 6058,
+#      "sha256": "50c3a968e250119b21d3a650461c7e267d9b3c08b0273e6153071ed71fdc5145"
 #     },
 #     "case63.xlsx": {
-#      "bytes": 4952,
-#      "sha256": "711aef82c3cd30bbe5f53c3c1bb8455b6bc0301bee52e0b169513a158d339460"
+#      "bytes": 6056,
+#      "sha256": "9d78b8a983a401419c3b4d5b70372cf2b1f3221fd298f5cad31d1d2daf429db5"
 #     },
 #     "case64.xlsx": {
-#      "bytes": 4959,
-#      "sha256": "5fea40cf5b24fe292a8097d0db5fb17be5b2900e114e66f09e2184fb191a2e53"
+#      "bytes": 6059,
+#      "sha256": "a4cc2c6a7a08ed9859da1d307663004811973a2dea0e6ebc38ab1182d6e17e75"
 #     },
 #     "case65.xlsx": {
-#      "bytes": 4954,
-#      "sha256": "d496b691a12b9d3994967b1359fae3281208d4fb93dfe940a406d72be66f95f1"
+#      "bytes": 6065,
+#      "sha256": "ea23a7b474a081a5275e08a89d2674a97489f53ee7ebc7e289773bee781094b6"
 #     },
 #     "case66.xlsx": {
-#      "bytes": 4954,
-#      "sha256": "2078222c783504e159e7b23898d4c9b389b2952a10bfdcd14c68dc5cbad77477"
+#      "bytes": 6056,
+#      "sha256": "00a97ea8fa7fd2910cc6a3f61a1f0cae954605ece7573a946ebca8ec1e0eaf80"
 #     },
 #     "case67.xlsx": {
-#      "bytes": 4955,
-#      "sha256": "312a78ed0b49908e9ad1f5e673d5b04a09484250ce963e3043964d8f1ed2ce51"
+#      "bytes": 6055,
+#      "sha256": "7bb321fb8c48e89affd8a1cc7b62d5c1ae03e8bae6c78d66749e81b2092581fc"
 #     },
 #     "case68.xlsx": {
-#      "bytes": 4956,
-#      "sha256": "25a9034918781be671d778fdf67c186fe6351f8b6ae2f8f0ad7fb9f58e153bdd"
+#      "bytes": 6055,
+#      "sha256": "6c1f778e66d2298eeb8c3705a5c01081e94ecc338b3fd41652521a1a34de5cf7"
 #     },
 #     "case69.xlsx": {
-#      "bytes": 4956,
-#      "sha256": "6c8d3273742c3104d69ed3819fc98142988d6bee3cf047e0e157067ff32ca322"
+#      "bytes": 6057,
+#      "sha256": "b27df1e08fd0a5c601dd6cff88ac7a4fad566978539b5feb7fd3fa627cbf0a30"
 #     },
 #     "case70.xlsx": {
-#      "bytes": 4954,
-#      "sha256": "173b75d52bf810ada5ada9c5b8dc8d432b37b58bc1be0a6e23c3c9b56fd04464"
+#      "bytes": 6057,
+#      "sha256": "fdfaf7d0a6d5252bb90a9054e26f9c2e5ce41418d34fbf5070ac0d0cb7e5ea03"
+#     },
+#     "case71.xlsx": {
+#      "bytes": 6056,
+#      "sha256": "5f28c028124dc9f3914d8be8724a950ded10c696f1d4deab6280dfe8974a8286"
 #     },
 #     "case72.xlsx": {
-#      "bytes": 4957,
-#      "sha256": "ec7f8862d261c6c417c2b3e6de069dd8de174fc5173eb16f9343129af1cbbe85"
+#      "bytes": 6056,
+#      "sha256": "7a23b17eeaef7a647e64f1262c825c34773c4f80f5e4a7468ab24946b2e56ae0"
 #     },
 #     "case73.xlsx": {
-#      "bytes": 4956,
-#      "sha256": "ee4b289cb67e660fec1a170d918d9e71cc2c042701f80df285c35d19c35b3ea9"
+#      "bytes": 6058,
+#      "sha256": "f31cd13f4695332b56516757c70a3240bbc39747023c9e465b022c25e6e70668"
 #     },
 #     "case74.xlsx": {
-#      "bytes": 4955,
-#      "sha256": "c94af0b21bd4d28ce410263fb83a23b5c1651edff0c49eb6d028e7620f880155"
+#      "bytes": 6056,
+#      "sha256": "55243b8342eeeb573c506cbbcc07aec4e46fefbf34029f93b0a475353d5dadcb"
 #     },
 #     "case75.xlsx": {
+#      "bytes": 4954,
+#      "sha256": "4e24c91f0065bf2a83ee5bd751ebbe187ef71326219f4c5db54f4a2781833f12"
+#     },
+#     "case76.xlsx": {
+#      "bytes": 4954,
+#      "sha256": "5ba704225f20f65efcd5d1faaaabae5745dcd79c5f356b47e6dedee59d5670df"
+#     },
+#     "case77.xlsx": {
+#      "bytes": 4951,
+#      "sha256": "9ceb53f776a813123f4810e4e507c87c7f9e8e7dae721c4452e9ec05700a2456"
+#     },
+#     "case78.xlsx": {
+#      "bytes": 4953,
+#      "sha256": "730e45787d2aa86c00639ae2dfe3881f37850193f383586cd40114de67871fa1"
+#     },
+#     "case79.xlsx": {
+#      "bytes": 4954,
+#      "sha256": "af3816c5a90c3e268a2088e0e6981e377158eadd842973d1ed8db8534255384e"
+#     },
+#     "case80.xlsx": {
+#      "bytes": 4953,
+#      "sha256": "9c2673a544e3f195da7f9f72068b1b491dea679af365aee3953d1ca9d25ff6e1"
+#     },
+#     "case81.xlsx": {
+#      "bytes": 4952,
+#      "sha256": "651b305b7adfd4a3962ad3c00d1cdea34f91446e840089c846d40e2980959ac7"
+#     },
+#     "case82.xlsx": {
+#      "bytes": 4959,
+#      "sha256": "68a8caeea91ef944e7994432052dcc6b79fb5266cd62faa2233595ac1b1e8424"
+#     },
+#     "case83.xlsx": {
+#      "bytes": 4954,
+#      "sha256": "7c670ead91d1ce45f7d0834d8007664b05e14f2ebebc523c47847a61e628471a"
+#     },
+#     "case84.xlsx": {
+#      "bytes": 4954,
+#      "sha256": "86d5138da4ccc4effc68c9643dd5bf41acfb0bc4bb0de472bbd01bb0022043f4"
+#     },
+#     "case85.xlsx": {
+#      "bytes": 4955,
+#      "sha256": "ecdd779a7474790c56f7f2bc09f8d030cec77043067b5dfa9b408cb693706551"
+#     },
+#     "case86.xlsx": {
 #      "bytes": 4956,
-#      "sha256": "05e1907131dd201a24b63e8c25fe4e23a1e093b0323e415062cf3e2c6d0b1cd6"
+#      "sha256": "69be78f11655016f02955fca87dcb6c3ae6080add57f176bd13a8543442e9173"
+#     },
+#     "case87.xlsx": {
+#      "bytes": 4956,
+#      "sha256": "fa7d8dd90f7cba3a6c816ebf3e4f3411a733285970e427299bd6b5097e048164"
+#     },
+#     "case88.xlsx": {
+#      "bytes": 4954,
+#      "sha256": "333f7c45fbaf2b477d3956c32dd1af75b22a6888ede32b8e1e1c4ce0f20c8cc5"
+#     },
+#     "case90.xlsx": {
+#      "bytes": 4957,
+#      "sha256": "59ff361ecbde8902a3cafc2e67e158734930af6f165d3a18964f041b22f1025e"
+#     },
+#     "case91.xlsx": {
+#      "bytes": 4956,
+#      "sha256": "cd539d6b4dc9080df6cf64d13fc204c2fa4a56c14b528741c72d05ce0abf3c4e"
+#     },
+#     "case92.xlsx": {
+#      "bytes": 4955,
+#      "sha256": "6c48ef06d7628ded875045d34d10b802d1a86224049bd265ad34198c2713b153"
+#     },
+#     "case93.xlsx": {
+#      "bytes": 4956,
+#      "sha256": "04db49d1ed71aec5e8ecec297d008c231f6dae3879f1f5da6744b26988f06cbf"
 #     },
 #     "control.xlsx": {
 #      "bytes": 4948,
-#      "sha256": "48efd242828b9aa263e0c638948538b17fe497ff4357463dc3df31c43493a9f0"
+#      "sha256": "95c0a8e8b4018154f47260b7f58ca5dac1d44b0679bcbc76c36340d976a41911"
 #     },
 #     "xlio_errors_bare.csv": {
 #      "bytes": 138,
@@ -615,9 +687,9 @@
 #      "sha256": "6c7083d11a7497a9c2b5868959362a47d43e1315249332e750501cdbe6ef8724"
 #     }
 #    },
-#    "job_id": "xlio-20261127-142139-error-kinds",
-#    "manifest_sha256": "2b3264a16a65fa91ea34c2d14f958ae9172b063dd0962407073c8279fd97a76c",
-#    "runner_version": "0.1.31"
+#    "job_id": "xlio-20261128-232201-error-kinds",
+#    "manifest_sha256": "6ebedce1695566e55a7a20542f4abe2abcd70a0359010b360a431c5190eb58f2",
+#    "runner_version": "0.1.35"
 #   }
 case	outcome	error	A1 shown	=A1 shown	ERROR.TYPE(A1)	ISERROR(A1)	ERROR.TYPE(=A1)	VALUETOTEXT(A1)	A1 Value2
 control	opened		1	1	#N/A	FALSE	#N/A	1	number:1.0
@@ -677,6 +749,24 @@ rich 25 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
 rich 25 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
 rich 11 without subType	opened		#UNKNOWN!	#UNKNOWN!	12	TRUE	12	#UNKNOWN!	error 2048
 rich 18 sub 1, #PYTHON! keys	opened		#PYTHON!	#PYTHON!	19	TRUE	19	#PYTHON!	error 2055
+rich errorType '26' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType '27' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType '30' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType '100' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType '255' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType '256' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType '1000' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType '65535' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType '2147483648' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType '-1' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType 'x' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType '' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType ' 3' sub 0	opened		#REF!	#REF!	4	TRUE	4	#REF!	error 2023
+rich errorType '3 ' sub 0	opened		#REF!	#REF!	4	TRUE	4	#REF!	error 2023
+rich errorType '03' sub 0	opened		#REF!	#REF!	4	TRUE	4	#REF!	error 2023
+rich errorType '3.0' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
+rich errorType '+3' sub 0	opened		#REF!	#REF!	4	TRUE	4	#REF!	error 2023
+rich errorType '1e1' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	error 2015
 plain #NULL!	opened		#NULL!	#NULL!	1	TRUE	1	#NULL!	error 2000
 plain #DIV/0!	opened		#DIV/0!	#DIV/0!	2	TRUE	2	#DIV/0!	error 2007
 plain #VALUE!	opened		#VALUE!	#VALUE!	3	TRUE	3	#VALUE!	error 2015

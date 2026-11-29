@@ -1,6 +1,6 @@
 # suite: error_kinds (capture/error_kinds.py mac); Excel 16.115 for Mac, en_US
 # edition: Microsoft 365 Subscription, update channel Current
-# captured: 2026-11-27; method: each workbook opened with alerts off and A1:F1 read while open (live_reads.applescript, string values); each .csv file opened, its fields read and formulas written beside them (csv_errors.applescript, reference); Value2 is Windows' only (-)
+# captured: 2026-11-29; method: each workbook opened with alerts off and A1:F1 read while open (live_reads.applescript, string values); each .csv file opened, its fields read and formulas written beside them (csv_errors.applescript, reference); Value2 is Windows' only (-)
 case	outcome	error	A1 shown	=A1 shown	ERROR.TYPE(A1)	ISERROR(A1)	ERROR.TYPE(=A1)	VALUETOTEXT(A1)	A1 Value2
 control	opened		1	1	#N/A	FALSE	#N/A	1	-
 rich 0 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
@@ -59,6 +59,24 @@ rich 25 sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
 rich 25 sub 1	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
 rich 11 without subType	opened		#UNKNOWN!	#UNKNOWN!	12	TRUE	12	#UNKNOWN!	-
 rich 18 sub 1, #PYTHON! keys	opened		#PYTHON!	#PYTHON!	19	TRUE	19	#PYTHON!	-
+rich errorType '26' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType '27' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType '30' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType '100' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType '255' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType '256' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType '1000' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType '65535' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType '2147483648' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType '-1' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType 'x' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType '' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType ' 3' sub 0	opened		#REF!	#REF!	4	TRUE	4	#REF!	-
+rich errorType '3 ' sub 0	opened		#REF!	#REF!	4	TRUE	4	#REF!	-
+rich errorType '03' sub 0	opened		#REF!	#REF!	4	TRUE	4	#REF!	-
+rich errorType '3.0' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
+rich errorType '+3' sub 0	opened		#REF!	#REF!	4	TRUE	4	#REF!	-
+rich errorType '1e1' sub 0	opened		#VALUE!	#VALUE!	1	TRUE	1	#VALUE!	-
 plain #NULL!	opened		#NULL!	#NULL!	1	TRUE	1	#NULL!	-
 plain #DIV/0!	opened		#DIV/0!	#DIV/0!	2	TRUE	2	#DIV/0!	-
 plain #VALUE!	opened		#VALUE!	#VALUE!	3	TRUE	3	#VALUE!	-

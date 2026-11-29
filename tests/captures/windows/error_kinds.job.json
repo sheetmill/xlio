@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261127-142139-error-kinds",
+  "job_id": "xlio-20261128-232201-error-kinds",
   "package": "xlio",
   "purpose": "error_kinds: open workbooks holding every form of error a file can give a cell, and CSV files of error codes; read each error's text, ERROR.TYPE and Value2 while open",
   "requires": {
@@ -1154,7 +1154,7 @@
       ]
     },
     {
-      "file": "case75.xlsx",
+      "file": "case71.xlsx",
       "steps": [
         {
           "op": "open"
@@ -1203,6 +1203,294 @@
     },
     {
       "file": "case74.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case75.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case76.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case77.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case78.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case79.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case80.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case81.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case82.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case83.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case84.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case85.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case86.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case87.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case88.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case93.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case90.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case91.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "A1:F1",
+          "props": [
+            "text",
+            "value2"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "case92.xlsx",
       "steps": [
         {
           "op": "open"
