@@ -1,6 +1,6 @@
 """What Excel does with odd sheet views, an odd active tab, and head records after the cells.
 
-    uv run python -m capture.views_probe
+    uv run python -m capture.views_probe mac
 
 The control (openpyxl's): two sheets; on the first, A1 = 1, C3 = 3 and the selection's
 ``activeCell`` C3. Each case rewrites one thing in the first sheet's or the workbook's XML:
@@ -19,6 +19,7 @@ its ``cols``, the ``workbookView``'s ``activeTab`` and each sheet's ``state``. O
 
 from __future__ import annotations
 
+from capture import cli
 from capture.probe import SHEET, Case, control_workbook, run
 
 WORKBOOK = "xl/workbook.xml"
@@ -186,4 +187,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    cli.main(__doc__, {
+        "mac": (main, [], "run the capture in Excel for Mac"),
+    })  # fmt: skip

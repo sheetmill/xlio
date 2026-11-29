@@ -1,6 +1,6 @@
 """What Excel reads from outline levels it does not write: past 7, negative, not integers.
 
-    uv run python -m capture.outline_probe
+    uv run python -m capture.outline_probe mac
 
 The control (openpyxl's): one sheet with A1:A3 = 1, 2, 3. Each case writes one value into one
 place: ``outlineLevel`` on row 2, ``outlineLevel`` on a ``<col>`` for column B, or the sheet's
@@ -13,6 +13,7 @@ Output: ``tests/captures/outline.tsv``.
 
 from __future__ import annotations
 
+from capture import cli
 from capture.probe import SHEET, Case, control_workbook, run
 
 ROW = '<row r="2">'
@@ -62,7 +63,8 @@ def cases() -> list[Case]:
     return out
 
 
-if __name__ == "__main__":
+def mac() -> None:
+    """Run the capture in Excel for Mac."""
     run(
         "outline",
         control_workbook(fill),
@@ -71,3 +73,9 @@ if __name__ == "__main__":
         "AppleScript open, save as .xlsx, read the copy's XML",
         "one outline level written into a row, a column or sheetFormatPr; what Excel saves",
     )
+
+
+if __name__ == "__main__":
+    cli.main(__doc__, {
+        "mac": (mac, [], "run the capture in Excel for Mac"),
+    })  # fmt: skip

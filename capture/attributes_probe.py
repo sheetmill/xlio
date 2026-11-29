@@ -1,6 +1,6 @@
 """What Excel takes from attribute values it never writes, one value per workbook.
 
-    uv run python -m capture.attributes_probe
+    uv run python -m capture.attributes_probe mac
 
 The control (openpyxl's, its custom palette removed): A1 = 1; B1 = 2 rotated 45 degrees (cell
 format 1); row 1 30 pt high; column B 20 wide; A2 an inline rich string whose first run is
@@ -16,6 +16,7 @@ Each row gives, from Excel's copy, the elements the cases touch, as Excel writes
 
 from __future__ import annotations
 
+from capture import cli
 from capture.probe import SHEET, Case, build, control_workbook, part_text, run
 
 STYLES = "xl/styles.xml"
@@ -214,4 +215,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    cli.main(__doc__, {
+        "mac": (main, [], "run the capture in Excel for Mac"),
+    })  # fmt: skip

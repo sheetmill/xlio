@@ -1,6 +1,6 @@
 """What Excel shows when it opens its own saved copy of ``csv_errors``' error codes.
 
-    uv run python -m capture.errors_saved           # tests/captures/errors_saved.tsv
+    uv run python -m capture.errors_saved mac       # tests/captures/errors_saved.tsv
     uv run python -m capture.errors_saved current   # what xlio reads for each saved form
 
 Excel saves a newer error as ``#VALUE!`` with a rich value of its ``errorType`` (capture
@@ -17,9 +17,9 @@ Runs where the other probes run, and in a macOS VM.
 from __future__ import annotations
 
 import datetime
-import sys
 from pathlib import Path
 
+from capture import cli
 from capture.csv_errors import FIELDS, FILES, N, _open_on_the_mac, copy_cells
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
@@ -91,4 +91,6 @@ def current() -> str:
 
 
 if __name__ == "__main__":
-    print(current() if sys.argv[1:] == ["current"] else main())
+    cli.main(__doc__, {
+        "mac": (main, [], "run the capture in Excel for Mac"),
+    })  # fmt: skip

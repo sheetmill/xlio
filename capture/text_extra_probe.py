@@ -1,9 +1,9 @@
 """What Excel makes of CSV files at the edges: two-digit years, sheet names, and its limits.
 
-    uv run python -m capture.text_extra_probe                 # text_extra, unattended
-    uv run python -m capture.text_extra_probe --limits-open   # text_limits: opens, then exits
-    uv run python -m capture.text_extra_probe --limits-save ANSWER [REPORT]
-    uv run python -m capture.text_extra_probe --forms         # text_forms, unattended
+    uv run python -m capture.text_extra_probe extra           # text_extra, unattended
+    uv run python -m capture.text_extra_probe limits-open   # text_limits: opens, then exits
+    uv run python -m capture.text_extra_probe limits-save ANSWER [REPORT]
+    uv run python -m capture.text_extra_probe forms           # text_forms, unattended
 
 ``text_extra`` (opened through AppleScript, as ``text`` is, and saved as a workbook copy):
 
@@ -23,9 +23,9 @@ fractions that may take another format than ``# ?/?`` (``1 1/3``, ``1 3/16``, ``
 
 ``text_limits``: a field of 32,767 characters, one of 32,768 and one of 40,000; a file of
 1,048,577 rows; and a row of 16,385 fields. Excel may tell a person that a file was not loaded
-completely, so these files are opened through Launch Services (``--limits-open``) and the script
+completely, so these files are opened through Launch Services (``limits-open``) and the script
 exits, sending Excel nothing while a dialog may be open. Answer each dialog (OK), then run
-``--limits-save`` with ``none`` (no dialog) or ``ok`` (dialogs answered) and, after it, what
+``limits-save`` with ``none`` (no dialog) or ``ok`` (dialogs answered) and, after it, what
 the dialogs said, which goes into the TSV's header. Each row gives the sheet's last row and
 column, its number of cells, and the lengths of the texts in its first row.
 
@@ -38,11 +38,11 @@ from __future__ import annotations
 
 import datetime
 import subprocess
-import sys
 import zipfile
 from pathlib import Path
 
 import xlio
+from capture import cli
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
 from capture.paths import write_capture
@@ -187,14 +187,9 @@ def limits_save(answer: str, report: str) -> None:
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    if not args:
-        extra()
-    elif args == ["--forms"]:
-        extra("text_forms")
-    elif args == ["--limits-open"]:
-        limits_open()
-    elif args[:1] == ["--limits-save"] and args[1:2] in (["none"], ["ok"]):
-        limits_save(args[1], " ".join(args[2:]))
-    else:
-        raise SystemExit("no argument, --forms, --limits-open, or --limits-save none|ok [REPORT]")
+    cli.main(__doc__, {
+        "extra": (extra, [], "run the text_extra capture in Excel for Mac"),
+        "forms": (lambda: extra("text_forms"), [], "run the text_forms capture in Excel for Mac"),
+        "limits-open": (limits_open, [], "open the limit files, for a person to answer"),
+        "limits-save": (limits_save, ["answer=none|ok", "report*"], "save the limit copies"),
+    })  # fmt: skip

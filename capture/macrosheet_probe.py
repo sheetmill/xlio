@@ -1,12 +1,12 @@
 """What Excel keeps of an Excel 4.0 macro sheet it opens and saves.
 
-    uv run python -m capture.macrosheet_probe --open          # opens the cases as a person does
-    uv run python -m capture.macrosheet_probe --save ANSWER [REPORT]  # saves each copy, reads it
+    uv run python -m capture.macrosheet_probe open            # opens the cases as a person does
+    uv run python -m capture.macrosheet_probe save ANSWER [REPORT]  # saves each copy, reads it
 
 A workbook with a macro sheet may bring up Excel's notice about macros, which is answered by a
 person. So the cases are opened through Launch Services (``open -a``), as a person opens a file,
 and the script sends Excel nothing more. Answer each notice with **Disable Macros** (nothing is
-run either way: the sheets hold no macro), then run ``--save`` with the answer you gave
+run either way: the sheets hold no macro), then run ``save`` with the answer you gave
 (``disable``, or ``none`` if no notice appeared), followed by what else you saw (other dialogs,
 in their words), which goes into the TSV's header. Each workbook still open is then saved as an
 ``.xlsm`` copy, closed, and read.
@@ -29,10 +29,10 @@ from __future__ import annotations
 import datetime
 import re
 import subprocess
-import sys
 import zipfile
 from pathlib import Path
 
+from capture import cli
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
 from capture.paths import write_capture
@@ -201,10 +201,7 @@ def save(answer: str, report: str) -> None:
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    if args == ["--open"]:
-        open_cases()
-    elif args[:1] == ["--save"] and args[1:2] in (["disable"], ["enable"], ["none"]):
-        save(args[1], " ".join(args[2:]))
-    else:
-        raise SystemExit("--open, then --save disable|none [what you saw, for the header]")
+    cli.main(__doc__, {
+        "open": (open_cases, [], "open the cases in Excel for Mac, for a person to answer"),
+        "save": (save, ["answer=disable|enable|none", "report*"], "save the copies"),
+    })  # fmt: skip

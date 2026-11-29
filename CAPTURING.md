@@ -82,7 +82,7 @@ records, without paths.
 | `package` | `capture/package_probe.py` | archives, DTDs and sizes no column, row or font can have: whether Excel opens the file, and the widths, heights and font size it reads |
 | `value_forms` | `capture/value_probe.py` | number forms Excel never writes in a `<v>` (`nan`, `INF`, `1e400`, `+5`, ` 5`, a subnormal), and rows and columns off the grid: whether Excel opens the file, and the value it reads |
 | `errors` | `capture/errors_probe.py` | each error code written plainly in a `<v>` (as a constant and as a formula's cached value), `#VALUE!` with a rich value of each `errorType` 0 to 20, and formulas returning the newer errors: whether Excel opens the file, and the error it reads (`ERROR.TYPE`, `VALUETOTEXT`) and writes |
-| `errors_stale` | `capture/errors_probe.py --stale` | a formula cell whose `vm` leads to an error rich value (`#CALC!`) while its `<v>` caches 5, TRUE, text or another error, planted in a file Excel saved: the error Excel shows and saves |
+| `errors_stale` | `capture/errors_probe.py stale` | a formula cell whose `vm` leads to an error rich value (`#CALC!`) while its `<v>` caches 5, TRUE, text or another error, planted in a file Excel saved: the error Excel shows and saves |
 | `errors_shown` | `capture/errors_shown.py` | the `errors` suite's control, `errorType` 8, 13 and 14: what A1:E1 show while the workbook is open (string values, value classes), what Excel saves in A1, and what the saved copy shows when opened again |
 | `csv_errors` | `capture/csv_errors.py mac`, and its Windows job (`write`, `read`) | every newer error code, `#GETTING_DATA`, `#EXTERNAL!`, two lowercase forms and two older codes as CSV fields, quoted and bare: what each cell shows while the workbook is open (text, value, `ERROR.TYPE`, `ISERROR`) and what Excel's saved copy holds |
 | `errors_saved` | `capture/errors_saved.py` | `csv_errors`' quoted file saved by Excel as an .xlsx copy, then that copy opened: what each cell shows while open (text, value, `ERROR.TYPE`, `ISERROR`), beside the rich value the copy holds (`#PYTHON!` as `errorType` 18, `subType` 1) |
@@ -99,19 +99,19 @@ records, without paths.
 | `attributes` | `capture/attributes_probe.py` | flags that are not booleans, sizes that are not numbers, indexes past their tables, colors, rotations and font sizes out of range, page setup values, absent margins, print names: whether Excel opens the file, and what it saves |
 | `theme_bound` | `capture/theme_probe.py` | the theme color index past which Excel refuses a file, bisected |
 | `text` | `capture/text_probe.py` | `.csv` files opened through File > Open's defaults (AppleScript): every cell of the copy with its type, value and number format, the sheet name and the standard font, for conversions (quoted and bare), encodings and structure |
-| `text_launch_*` | `capture/text_probe.py --launch-open`, `--launch CHOICE` | three of those files opened as a person opens them (Launch Services), Excel's notice of default conversions answered by the person (`convert`, `dont`, or `none` when it did not appear) |
+| `text_launch_*` | `capture/text_probe.py launch-open`, `launch CHOICE` | three of those files opened as a person opens them (Launch Services), Excel's notice of default conversions answered by the person (`convert`, `dont`, or `none` when it did not appear) |
 | `strings`, `strings_cached` | `capture/strings_probe.py` | escaped surrogates (a pair, lone halves, the pair reversed or in lowercase hex) in a shared string, an inline string and a formula's cached text, and `t="str"` cells with an empty value and no formula: the text Excel writes back and what `LEN`, `UNICODE`, `ISTEXT` and `ISBLANK` give for it |
 | `macrosheet` | `capture/macrosheet_probe.py` | Excel 4.0 macro sheets (in an `.xlsm` and an `.xlsx`, international, with another root element) opened by a person, Excel's macro notice answered: what the `.xlsm` copy keeps |
 | `outline` | `capture/outline_probe.py` | outline levels past 7, negative or not integers, on a row, a column and the sheet's `sheetFormatPr`: whether Excel opens the file, and the levels it saves |
 | `edges` | `capture/edges_probe.py` | column widths from 1e30 to 1e308 and negative, `baseColWidth` from 9 to 255, the Normal font's size from 409 to 410, `start` and `end` beside `left` and `right` in both orders, a `<t>` before, after or around rich-text runs: whether Excel opens the file, the widths and size it reports, and what it saves |
 | `csv_open` | `capture/csv_job.py mac` | the `.csv` files of the job `capture/csv_job.py` writes (bytes 0x80 to 0xFF without a byte order mark, each byte order mark, currency signs, file names with brackets, two-digit years, broken formulas, limits), opened in Excel for Mac in a macOS virtual machine and saved as a copy: the Mac twin of the Windows job, paired with it row by row; the bracket names are not read (Excel renames the workbook, which AppleScript cannot address; `text_extra` holds that reading) |
 | `text_extra` | `capture/text_extra_probe.py` | `.csv` files with two-digit years, and file names that make sheet names Excel would not take (long, reserved characters, `History`): the cells and the sheet's name |
-| `text_forms` | `capture/text_extra_probe.py --forms` | `.csv` fields that look like formulas Excel may not parse, every newer error code, and fractions with longer denominators: the cells Excel makes |
-| `text_limits` | `capture/text_extra_probe.py --limits-open`, `--limits-save` | `.csv` files past Excel's limits (a field of 32,767 characters and more, 1,048,577 rows, 16,385 columns), opened by a person: what the copy keeps, and the dialog Excel shows |
+| `text_forms` | `capture/text_extra_probe.py forms` | `.csv` fields that look like formulas Excel may not parse, every newer error code, and fractions with longer denominators: the cells Excel makes |
+| `text_limits` | `capture/text_extra_probe.py limits-open`, `limits-save` | `.csv` files past Excel's limits (a field of 32,767 characters and more, 1,048,577 rows, 16,385 columns), opened by a person: what the copy keeps, and the dialog Excel shows |
 | `repair` | `capture/repair_probe.py` | reversed drawing anchors and invalid conditional formats opened by a person, Excel's repair answered Yes: what the repaired workbook keeps, and the repair report's records |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
-and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `--adopt`
+and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
 takes a workbook made by hand in Excel (threaded comments, icons, pictures in cells), each
 stripped of paths and people.
 
@@ -137,6 +137,10 @@ was first written, and are cited with a link:
 - when Excel recalculates on opening: it keeps the cached values of a file it saved itself and
   computes every formula of one openpyxl wrote
   ([`open_calc.tsv`](https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/open_calc.tsv)).
+
+Every script under `capture/` takes an explicit action (`capture/cli.py`, parsed with
+`argparse`): run without one it prints its usage and fails, so none drives Excel by default;
+`--help` lists the actions.
 
 ## Platforms
 

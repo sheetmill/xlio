@@ -1,6 +1,6 @@
 """Readings the earlier captures took from Excel's saved copy, read while the workbook is open.
 
-    uv run python -m capture.live_reads           # tests/captures/live_reads.tsv
+    uv run python -m capture.live_reads mac       # tests/captures/live_reads.tsv
     uv run python -m capture.live_reads current   # what xlio reads for each case
 
 The ``edges``, ``attributes``, ``outline`` and ``value_forms`` captures read some rules from the
@@ -30,11 +30,10 @@ import datetime
 import io
 import re
 import subprocess
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from capture import attributes_probe, edges_probe, outline_probe, value_probe
+from capture import attributes_probe, cli, edges_probe, outline_probe, value_probe
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
 from capture.paths import write_capture
@@ -277,4 +276,7 @@ def current() -> str:
 
 
 if __name__ == "__main__":
-    print(current() if sys.argv[1:] == ["current"] else main())
+    cli.main(__doc__, {
+        "mac": (main, [], "run the capture in Excel for Mac"),
+        "current": (current, [], "print what xlio reads for each case (no Excel)"),
+    })  # fmt: skip

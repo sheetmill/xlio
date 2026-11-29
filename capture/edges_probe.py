@@ -21,9 +21,9 @@ from __future__ import annotations
 import datetime
 import re
 import subprocess
-import sys
 import zipfile
 
+from capture import cli
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
 from capture.paths import write_capture
@@ -169,15 +169,16 @@ def run() -> None:
     print(f"wrote {out.relative_to(ROOT)}: {len(rows)} cases")
 
 
-def main() -> None:
+def check() -> None:
+    """Build every case, without Excel: every edit's anchor occurs once."""
     control = control_workbook(fill)
     for case in cases():
-        build(control, case)  # every edit's anchor occurs once
-    if sys.argv[1:] == ["run"]:
-        run()
-    else:
-        print(f"{len(cases())} cases build")
+        build(control, case)
+    print(f"{len(cases())} cases build")
 
 
 if __name__ == "__main__":
-    main()
+    cli.main(__doc__, {
+        "run": (run, [], "run the capture in Excel for Mac"),
+        "check": (check, [], "build every case, without Excel"),
+    })  # fmt: skip

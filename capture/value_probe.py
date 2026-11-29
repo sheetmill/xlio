@@ -1,6 +1,6 @@
 """What Excel does with number forms it never writes, and with rows and columns off its grid.
 
-    uv run python -m capture.value_probe
+    uv run python -m capture.value_probe mac
 
 Each case is a workbook openpyxl writes (A1 = 111, B1 = ``=A1*2``) with A1 rewritten in the
 sheet's XML: its ``<v>`` replaced by a form such as ``nan``, ``INF``, ``1e400`` or ``0x10``, or
@@ -25,6 +25,7 @@ from pathlib import Path
 
 import openpyxl
 
+from capture import cli
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
 from capture.paths import write_capture
@@ -159,4 +160,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    cli.main(__doc__, {
+        "mac": (main, [], "run the capture in Excel for Mac"),
+    })  # fmt: skip

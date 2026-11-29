@@ -34,7 +34,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from capture import edges_probe
+from capture import cli, edges_probe
 from capture.csv_job import REQUIRES
 from capture.paths import write_capture
 from capture.probe import CAPTURES, Case, build, control_workbook
@@ -187,18 +187,12 @@ def current(suite: str = "font_sizes") -> str:
     return "\n".join(out)
 
 
-def main(argv: list[str]) -> None:
-    suite = argv[-1] if argv and argv[-1] in SUITES else "font_sizes"
-    args = argv[:-1] if argv and argv[-1] in SUITES else argv
-    if args[:1] == ["write"] and len(args) == 3:
-        print(write(args[1], Path(args[2]), suite))
-    elif args[:1] == ["read"] and len(args) == 3:
-        print(read(Path(args[1]), Path(args[2]), suite))
-    elif args == ["current"]:
-        print(current(suite))
-    else:
-        sys.exit(__doc__)
-
-
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    cli.main(__doc__, {
+        "write": (write, ["job_id", "out:path", "suite=font_sizes|font_doubles"],
+                  "write the Windows job's folder"),
+        "read": (read, ["job:path", "result:path", "suite=font_sizes|font_doubles"],
+                 "read the Windows job's result"),
+        "current": (current, ["suite=font_sizes|font_doubles"],
+                    "print what xlio reads for each case (no Excel)"),
+    })  # fmt: skip

@@ -1,6 +1,6 @@
 """What Excel reads from escaped surrogates, and from a text cell with an empty value only.
 
-    uv run python -m capture.strings_probe
+    uv run python -m capture.strings_probe mac
 
 Two suites. In ``strings``, the control (openpyxl's) has one sheet whose first row this probe
 writes whole. A1 holds the case's text; B1 to H1 are formulas without cached values, which Excel
@@ -33,6 +33,7 @@ from __future__ import annotations
 import re
 import zipfile
 
+from capture import cli
 from capture.excel import refuse_open_workbooks
 from capture.probe import (
     CONTAINER,
@@ -185,7 +186,8 @@ def reader(copy: zipfile.ZipFile, case: Case) -> list[str]:
     return values
 
 
-if __name__ == "__main__":
+def mac() -> None:
+    """Run the capture in Excel for Mac."""
     run(
         "strings",
         control_workbook(fill),
@@ -208,3 +210,9 @@ if __name__ == "__main__":
         "without values (computed on opening); text outside ASCII as escapes",
         reader=reader,
     )
+
+
+if __name__ == "__main__":
+    cli.main(__doc__, {
+        "mac": (mac, [], "run the capture in Excel for Mac"),
+    })  # fmt: skip

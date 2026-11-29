@@ -28,6 +28,7 @@ from pathlib import Path
 
 import openpyxl
 
+from capture import cli
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
 from capture.paths import write_capture
@@ -344,4 +345,7 @@ def run() -> None:
 
 
 if __name__ == "__main__":
-    {"build": build, "run": run}[sys.argv[1]]()
+    cli.main(__doc__, {
+        "build": (build, [], "build the cases, without Excel"),
+        "run": (run, [], "run the capture in Excel for Mac"),
+    })  # fmt: skip

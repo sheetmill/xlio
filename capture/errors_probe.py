@@ -1,7 +1,7 @@
 """How Excel reads and writes its errors, above all the newer ones (``#FIELD!``, ``#BUSY!``).
 
-    uv run python -m capture.errors_probe            # the errors suite
-    uv run python -m capture.errors_probe --stale    # the errors_stale suite
+    uv run python -m capture.errors_probe mac        # the errors suite
+    uv run python -m capture.errors_probe stale    # the errors_stale suite
 
 The control (openpyxl's): A1 = 1, B1 = ``=A1``, C1 = ``=ERROR.TYPE(A1)``, D1 = ``=ISERROR(A1)``,
 E1 = ``=VALUETOTEXT(A1)`` (the error's text),
@@ -34,10 +34,10 @@ A1 as it holds it). Output: ``tests/captures/errors_stale.tsv``.
 from __future__ import annotations
 
 import re
-import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
+from capture import cli
 from capture.excel import refuse_open_workbooks
 from capture.probe import (
     CONTAINER,
@@ -298,7 +298,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--stale"]:
-        stale()
-    else:
-        main()
+    cli.main(__doc__, {
+        "mac": (main, [], "run the capture in Excel for Mac"),
+        "stale": (stale, [], "run the errors_stale capture in Excel for Mac"),
+    })  # fmt: skip

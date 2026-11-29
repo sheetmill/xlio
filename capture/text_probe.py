@@ -1,8 +1,8 @@
 """What Excel makes of a CSV file it opens (File > Open, en_US): conversions, encodings, structure.
 
-    uv run python -m capture.text_probe            # every case, opened through AppleScript
-    uv run python -m capture.text_probe --launch-open   # three cases, opened as by a person
-    uv run python -m capture.text_probe --launch convert|dont|none  # then save, read
+    uv run python -m capture.text_probe open       # every case, opened through AppleScript
+    uv run python -m capture.text_probe launch-open   # three cases, opened as by a person
+    uv run python -m capture.text_probe launch convert|dont|none  # then save, read
 
 Each case is a ``.csv`` file built in Excel's container. Excel opens it with alerts off and saves
 a copy as a workbook (``save_copy.applescript``), as File > Open does with Excel's defaults; no
@@ -18,11 +18,11 @@ name. Output: ``tests/captures/text.tsv``, one line per cell.
 - ``structure <name>``: line endings, ragged rows, quotes, a semicolon or tab inside a ``.csv``,
   trailing empty lines and delimiters.
 
-With ``--launch-open``, three cases (one of each kind) are written and opened through Launch
+With ``launch-open``, three cases (one of each kind) are written and opened through Launch
 Services (``open -a "Microsoft Excel"``), as a person opens a file from the Finder, since an
 AppleScript open can suppress dialogs a person sees; the script then exits, sending Excel
 nothing while a notice may be open. Answer any notice of default conversions ("Convert" or
-"Don't Convert"), then run ``--launch CHOICE`` (``convert`` or ``dont``, the answer you gave;
+"Don't Convert"), then run ``launch CHOICE`` (``convert`` or ``dont``, the answer you gave;
 ``none`` if no notice appeared), which saves each open workbook as a copy
 (``save_open.applescript``), reads it and deletes the files. Output:
 ``tests/captures/text_launch_CHOICE.tsv``.
@@ -40,10 +40,10 @@ from __future__ import annotations
 import datetime
 import re
 import subprocess
-import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
+from capture import cli
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
 from capture.paths import write_capture
@@ -254,12 +254,8 @@ def main(launch: str | None) -> None:
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    if args == ["--launch-open"]:
-        launch_open()
-    elif args[:1] == ["--launch"]:
-        if args[1:2] not in (["convert"], ["dont"], ["none"]):
-            raise SystemExit("--launch takes the answer you gave: convert, dont or none")
-        main(args[1])
-    else:
-        main(None)
+    cli.main(__doc__, {
+        "open": (lambda: main(None), [], "run the capture in Excel for Mac"),
+        "launch-open": (launch_open, [], "open the files as a person opens them"),
+        "launch": (main, ["answer=convert|dont|none"], "record the answer to Excel's notice"),
+    })  # fmt: skip

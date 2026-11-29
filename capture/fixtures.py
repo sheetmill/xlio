@@ -1,18 +1,18 @@
 """Workbooks saved by Excel for the tests: tables and filters, conditional formats, drawings, notes.
 
     uv run python -m capture.fixtures [NAME ...]
-    uv run python -m capture.fixtures --adopt FILE NAME [--replace-media PART ...]
-    uv run python -m capture.fixtures --rework NAME [--replace-media PART ...]
+    uv run python -m capture.fixtures adopt FILE NAME [PART ...]
+    uv run python -m capture.fixtures rework NAME [PART ...]
 
 XlsxWriter builds each workbook in Excel's container; Excel opens it with alerts off and saves a
 copy (``save_copy.applescript``). The copy is stripped of what would name the machine or the
 person (``x15ac:absPath``, ``cp:lastModifiedBy``), checked for home-directory paths, and written to
 ``tests/files/excel/NAME.xlsx``. The tests read what Excel wrote; nothing here is a reading rule.
 
-``--adopt`` takes a workbook a person made in Excel by hand (what no script reaches: threaded
+``adopt`` takes a workbook a person made in Excel by hand (what no script reaches: threaded
 comments, icons, pictures in cells) from Excel's container folder. Beside the stripping above,
 it makes the threaded-comment people anonymous (``Writer``, provider ``None``, as Excel writes a
-person who is not signed in), drops ``dc:creator``, and replaces each ``--replace-media`` PNG
+person who is not signed in), drops ``dc:creator``, and replaces each PART named, a PNG
 with a solid-color one of the same size, for an image that could identify someone.
 
 Run it only while Excel is running and answers AppleScript, no other capture is running, and no
@@ -24,7 +24,6 @@ from __future__ import annotations
 import io
 import re
 import struct
-import sys
 import zipfile
 import zlib
 from collections.abc import Callable
@@ -32,6 +31,7 @@ from pathlib import Path
 
 import xlsxwriter
 
+from capture import cli
 from capture.excel import refuse_open_workbooks
 from capture.paths import HOME_PATH
 from capture.probe import CONTAINER, ROOT, save_copy
@@ -243,14 +243,9 @@ def rework(name: str, replace: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] in (["--adopt"], ["--rework"]):
-        command, *rest = sys.argv[1:]
-        media = [p for p in rest if p != "--replace-media"]
-        if command == "--adopt":
-            file, name, *media = media
-            adopt(Path(file), name, media)
-        else:
-            name, *media = media
-            rework(name, media)
-    else:
-        main(sys.argv[1:])
+    cli.main(__doc__, {
+        "save": (main, ["name..."], "have Excel save the named fixtures (all when none)"),
+        "adopt": (lambda f, n, m: adopt(Path(f), n, m), ["file", "name", "media..."],
+                  "adopt a workbook made by hand in Excel"),
+        "rework": (rework, ["name", "media..."], "rework an adopted fixture"),
+    })  # fmt: skip

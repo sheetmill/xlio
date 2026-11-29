@@ -35,11 +35,11 @@ import io
 import json
 import re
 import subprocess
-import sys
 import zipfile
 
 import xlsxwriter
 
+from capture import cli
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
 from capture.fixtures import png
@@ -194,16 +194,8 @@ def write() -> None:
 
 
 if __name__ == "__main__":
-    command, *rest = sys.argv[1:]
-    if command == "open":
-        open_case(" ".join(rest))
-    elif command == "save":
-        report = ""
-        if "--report" in rest:
-            i = rest.index("--report")
-            rest, report = rest[:i], " ".join(rest[i + 1 :])
-        save_case(" ".join(rest), report)
-    elif command == "write":
-        write()
-    else:
-        raise SystemExit(__doc__)
+    cli.main(__doc__, {
+        "open": (open_case, ["name*"], "open a case in Excel for Mac, for a person to repair"),
+        "save": (save_case, ["name*", "--report*"], "save the repaired case"),
+        "write": (write, [], "write the capture from the saved copies"),
+    })  # fmt: skip

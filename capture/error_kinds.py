@@ -42,7 +42,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from capture import errors_probe
+from capture import cli, errors_probe
 from capture.csv_errors import FIELDS, FILES, N
 from capture.csv_job import REQUIRES
 from capture.edition import edition_line
@@ -341,18 +341,10 @@ def current() -> str:
     return "\n".join(out)
 
 
-def main(argv: list[str]) -> None:
-    if argv[:1] == ["write"] and len(argv) == 3:
-        print(write(argv[1], Path(argv[2])))
-    elif argv[:1] == ["read"] and len(argv) == 3:
-        print(read(Path(argv[1]), Path(argv[2])))
-    elif argv == ["mac"]:
-        print(mac())
-    elif argv == ["current"]:
-        print(current())
-    else:
-        sys.exit(__doc__)
-
-
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    cli.main(__doc__, {
+        "write": (write, ["job_id", "out:path"], "write the Windows job's folder"),
+        "read": (read, ["job:path", "result:path"], "read the Windows job's result"),
+        "mac": (mac, [], "run the Mac twin in Excel for Mac"),
+        "current": (current, [], "print what xlio reads for each case (no Excel)"),
+    })  # fmt: skip

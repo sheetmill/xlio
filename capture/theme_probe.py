@@ -1,6 +1,6 @@
 """The theme color index past which Excel refuses a file (it refused 99; the theme has 12).
 
-    uv run python -m capture.theme_probe
+    uv run python -m capture.theme_probe mac
 
 The control is the ``attributes`` probe's (openpyxl's workbook, palette removed); each case sets
 the default font's color to ``theme="n"``. The script opens 11, 12 and 98 first, then bisects
@@ -18,6 +18,7 @@ from __future__ import annotations
 import datetime
 import zipfile
 
+from capture import cli
 from capture.attributes_probe import FONT_COLOR, STYLES, control
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
@@ -82,4 +83,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    cli.main(__doc__, {
+        "mac": (main, [], "run the capture in Excel for Mac"),
+    })  # fmt: skip

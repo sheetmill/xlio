@@ -1,6 +1,6 @@
 """What Excel shows in a cell whose error rich value it does not keep (``errorType`` 14).
 
-    uv run python -m capture.errors_shown     # tests/captures/errors_shown.tsv
+    uv run python -m capture.errors_shown mac # tests/captures/errors_shown.tsv
 
 The ``errors`` suite (``capture/errors_probe.py``) shows that Excel saves a cell written as
 ``#VALUE!`` with a rich value of ``errorType`` 14 as the number 0, while at load-time
@@ -26,6 +26,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+from capture import cli
 from capture.edition import edition_line
 from capture.errors_probe import cases as error_cases
 from capture.errors_probe import cell, fill
@@ -117,4 +118,6 @@ def main() -> Path:
 
 
 if __name__ == "__main__":
-    print(main())
+    cli.main(__doc__, {
+        "mac": (main, [], "run the capture in Excel for Mac"),
+    })  # fmt: skip
