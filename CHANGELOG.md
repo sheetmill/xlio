@@ -19,8 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no fields, each line is one General cell, as Excel reads it given no breaks. Without an
   `encoding`, a file is read as Windows-1252, a UTF-8 byte order mark dropped, so positions in a
   UTF-8 file count its bytes; `encoding="utf-8"` counts characters. The other `TextOptions`
-  apply as for `read_csv`. These readings follow Excel for Mac (capture `fixed_width`); Excel
-  for Windows is taken to read the same, not yet verified.
+  apply as for `read_csv`. Excel for Mac and Excel for Windows read these files alike (capture
+  `fixed_width`, on both platforms).
 
 ### Fixed
 - A rich value whose `errorType` is past 25, negative, or not an integer (`x`, nothing, `3.0`,

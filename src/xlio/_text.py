@@ -837,7 +837,8 @@ def _decode_fixed(data: bytes, options: TextOptions) -> str:
     A UTF-8 byte order mark is dropped and the rest read as Windows-1252, unless ``encoding``
     or ``fallback_encoding`` names one: Excel for Mac's ``open text file`` reads a file so when
     given no origin (cases ``utf-8`` and ``utf-8 bom``), where File > Open of a CSV file reads
-    Mac Roman. Excel for Windows is taken to read it the same, not yet verified.
+    Mac Roman; Excel for Windows reads it the same. Its origin 65001 counts the characters of
+    UTF-8, as ``encoding="utf-8"`` does (case ``utf-8 65001``).
     """
     if options.encoding is not None:
         text = data.decode(options.encoding, errors="replace")
@@ -866,8 +867,8 @@ def read_fixed_width(
     ``Workbooks.OpenText`` with ``DataType:=xlFixedWidth`` cuts it; the spaces at a field's
     edges are dropped (tabs are kept, each one character), a field of spaces makes no cell, and
     each field is read by its type, a ``"general"`` field with a CSV field's conversions (see
-    :func:`read_csv`) and ``Jan 2`` a date. Read as Excel for Mac reads it (capture
-    ``fixed_width``); on Windows the same rules are followed, not yet verified there.
+    :func:`read_csv`) and ``Jan 2`` a date. Excel for Mac and Excel for Windows read it alike
+    (capture ``fixed_width``, on both platforms).
 
     Args:
         source: A path, or a binary file open for reading.

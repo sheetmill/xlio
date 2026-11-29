@@ -20,7 +20,8 @@ platform: they were captured from Excel 16 for Mac and are not yet verified on W
 exceptions: error values (each error's text and `ERROR.TYPE`), captured on both platforms with
 the same results; and a cell font's size, read as Excel for Windows holds it and not yet
 verified on the Mac.
-`read_fixed_width` reads fixed-width text as Excel for Mac opens it, captured on the Mac only.
+`read_fixed_width` reads fixed-width text as Excel opens it, captured on both platforms
+with the same results.
 
 xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
 [xlformat](https://github.com/sheetmill/xlformat), which applies Excel number formats,
