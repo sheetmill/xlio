@@ -94,7 +94,7 @@ class Case:
 
 
 def cases() -> list[Case]:
-    marked = [f"{f:<12}|" for f in CONVERSIONS]
+    marked = [f"{f:<12}x" for f in CONVERSIONS]
     return [
         Case("general", marked, [(0, "general"), (12, "general")]),
         Case("text", marked, [(0, "text"), (12, "general")]),
@@ -108,7 +108,7 @@ def cases() -> list[Case]:
                 "",
                 "abcdefghijklmnopqrstu",
                 "  1 2 x y z w ",
-                "      |     |     |",
+                "      x     x     x",
             ],
             [(0, "general"), (6, "general"), (12, "general")],
         ),
