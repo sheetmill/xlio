@@ -19,7 +19,7 @@ import os
 import re
 import tempfile
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from decimal import ROUND_DOWN, Decimal
 from pathlib import Path
@@ -448,10 +448,8 @@ def _text_xml(text: str) -> str:
 
 
 def _package(
-    rows: Iterator[list[str]],
+    rows: Iterator[list[Value | None]],
     name: str,
-    options: TextOptions,
-    today: datetime.date,
     platform: _Platform,
 ) -> BinaryIO:
     """The workbook package, its sheet written row by row as the rows come.
@@ -468,10 +466,9 @@ def _package(
     z = zipfile.ZipFile(out, "w", zipfile.ZIP_STORED)
     sheet = z.open("xl/worksheets/sheet1.xml", "w", force_zip64=True)
     sheet.write(f'<worksheet xmlns="{_MAIN}"><sheetData>'.encode())
-    for r, fields in enumerate(itertools.islice(rows, _MAX_ROW), 1):
+    for r, values in enumerate(itertools.islice(rows, _MAX_ROW), 1):
         cells = []
-        for c, field in enumerate(fields[:_MAX_COL], 1):
-            value = convert(field, options, today)
+        for c, value in enumerate(values[:_MAX_COL], 1):
             if value is None:
                 continue
             kind, data, fmt = value
@@ -620,34 +617,271 @@ def read_csv(
         LimitError: The file is larger than ``limits.max_text_bytes``.
         ValueError: ``platform`` is not ``None``, ``"mac"`` or ``"windows"``, nor has such a name.
     """
-    from xlio._workbook import open as open_workbook
-
-    if platform is None:
-        platform = "windows"
-    named = platform if isinstance(platform, str) else getattr(platform, "name", None)
-    which: _Platform
-    if named == "mac":
-        which = "mac"
-    elif named == "windows":
-        which = "windows"
-    else:
-        raise ValueError(f"platform must be 'mac', 'windows' or an object so named: {platform!r}")
-
+    which = _which(platform)
     options = options or CsvOptions()
     limits = limits or ReadLimits()
-    if isinstance(source, (str, os.PathLike)):
-        name = options.sheet_name or sheet_name_of(source)
-        with Path(source).open("rb") as f:
-            data = _read_bounded(f, limits.max_text_bytes)
-    else:
-        name = options.sheet_name or "Sheet1"
-        data = _read_bounded(source, limits.max_text_bytes)
+    name, data = _source(source, options, limits)
     text = _decode(data, options, which)
     del data
     today = options.today or datetime.date.today()
-    package = _package(_lines(text, options), name, options, today, which)
-    del text
+    rows = ([convert(f, options, today) for f in row] for row in _lines(text, options))
+    return _built(_package(rows, name, which), limits)
+
+
+def _which(platform: object) -> _Platform:
+    """``"mac"`` or ``"windows"`` from ``platform=`` (``None`` is Windows)."""
+    if platform is None:
+        return "windows"
+    named = platform if isinstance(platform, str) else getattr(platform, "name", None)
+    if named == "mac":
+        return "mac"
+    if named == "windows":
+        return "windows"
+    raise ValueError(f"platform must be 'mac', 'windows' or an object so named: {platform!r}")
+
+
+def _source(
+    source: str | os.PathLike[str] | BinaryIO, options: TextOptions, limits: ReadLimits
+) -> tuple[str, bytes]:
+    """The sheet's name and the file's bytes, at most ``limits.max_text_bytes`` of them."""
+    if isinstance(source, (str, os.PathLike)):
+        with Path(source).open("rb") as f:
+            return options.sheet_name or sheet_name_of(source), _read_bounded(
+                f, limits.max_text_bytes
+            )
+    return options.sheet_name or "Sheet1", _read_bounded(source, limits.max_text_bytes)
+
+
+def _built(package: BinaryIO, limits: ReadLimits) -> Workbook:
+    """The workbook of a package xlio built from a text file."""
+    from xlio._workbook import open as open_workbook
+
     workbook = open_workbook(package, limits=limits)
     workbook._plain_errors = _ERROR_TEXTS  # its own package: every code as text,
     workbook._errors = USUAL  # each its usual pair (capture error_kinds)
     return workbook
+
+
+# Fixed-width text -----------------------------------------------------------------------------
+
+FieldType = Literal["general", "text", "skip", "mdy", "dmy", "ymd", "myd", "dym", "ydm"]
+_FIELD_TYPES = frozenset(("general", "text", "skip", "mdy", "dmy", "ymd", "myd", "dym", "ydm"))
+_TEXT_FORMAT = 49  # "@"
+_MONTH_DAY = re.compile(r"([A-Za-z]+) (\d{1,2})")  # "Jan 2", a date in a fixed-width field
+_ORDERED_DATE = re.compile(r"(\d{1,4})[/-](\d{1,4})[/-](\d{1,4})")
+_LINE_BREAK = re.compile(r"\r\n|\r|\n")
+
+
+@dataclass(frozen=True)
+class Field:
+    """A field of a fixed-width line: where it starts and how Excel reads it.
+
+    Excel's ``FieldInfo`` pair for ``Workbooks.OpenText`` with ``DataType:=xlFixedWidth``: a
+    field runs from its start to the next field's, and the last to the end of the line.
+
+    Attributes:
+        start: The position of its first character in the decoded line, 0-based.
+        type: ``"general"``, the conversions a CSV field gets; ``"text"``, the text as written
+            (number format ``@``); ``"skip"``, not read, its cells not made; ``"mdy"``,
+            ``"dmy"``, ``"ymd"``, ``"myd"``, ``"dym"``, ``"ydm"``: a date written in that order
+            of month, day and year, or else read as ``"general"``.
+
+    Raises:
+        ValueError: ``start`` is not a non-negative ``int``, or ``type`` is not one of these.
+    """
+
+    start: int
+    type: FieldType = "general"
+
+    def __post_init__(self) -> None:
+        if isinstance(self.start, bool) or not isinstance(self.start, int) or self.start < 0:
+            raise ValueError(f"a field's start is a non-negative int, not {self.start!r}")
+        if self.type not in _FIELD_TYPES:
+            raise ValueError(f"not a field type: {self.type!r}")
+
+
+@dataclass(frozen=True, kw_only=True)
+class FixedWidthOptions(TextOptions):
+    """How a fixed-width text file is read, as Excel's ``Workbooks.OpenText`` reads it.
+
+    Attributes:
+        fields: Where each field starts and its type. They are taken in the order of their
+            starts, the later of two at one start winning, and a first field starting past 0
+            gets a ``"general"`` field before it, as Excel does (capture ``fixed_width``).
+            One field at 0 is what Excel does given none: each line one cell.
+        start_row: The line read into the first row (``StartRow``); the lines before it are
+            not read.
+
+    Raises:
+        ValueError: ``fields`` is empty or holds something other than :class:`Field`, or
+            ``start_row`` is not a positive ``int``.
+    """
+
+    fields: tuple[Field, ...]
+    start_row: int = 1
+
+    def __post_init__(self) -> None:
+        fields = tuple(self.fields)
+        if not fields or not all(isinstance(f, Field) for f in fields):
+            raise ValueError(f"fields must be one or more Field values, not {self.fields!r}")
+        object.__setattr__(self, "fields", fields)
+        if isinstance(self.start_row, bool) or not isinstance(self.start_row, int):
+            raise ValueError(f"start_row is a positive int, not {self.start_row!r}")
+        if self.start_row < 1:
+            raise ValueError(f"start_row is a positive int, not {self.start_row!r}")
+
+    @classmethod
+    def from_widths(
+        cls, widths: Sequence[int], types: Sequence[FieldType] = (), **changes: object
+    ) -> FixedWidthOptions:
+        """Options whose fields are ``widths`` characters wide, one after the other.
+
+        Args:
+            widths: Each field's width, from position 0. The last field still takes the rest
+                of the line, as Excel's does; to leave the rest unread, end with a ``"skip"``.
+            types: Each field's type, in order; the fields without one are ``"general"``.
+            **changes: Other options (``encoding=``, ``start_row=`` ...).
+
+        Raises:
+            ValueError: A width is not a positive ``int``, or there are more types than widths.
+        """
+        if len(types) > len(widths):
+            raise ValueError("more types than widths")
+        fields, start = [], 0
+        for k, width in enumerate(widths):
+            if isinstance(width, bool) or not isinstance(width, int) or width < 1:
+                raise ValueError(f"a width is a positive int, not {width!r}")
+            fields.append(Field(start, types[k] if k < len(types) else "general"))
+            start += width
+        return cls(fields=tuple(fields), **changes)  # type: ignore[arg-type]
+
+
+def _breaks(fields: tuple[Field, ...]) -> list[tuple[int, FieldType]]:
+    """The fields in order of their starts, as Excel takes them (capture ``fixed_width``)."""
+    starts: dict[int, FieldType] = {0: "general"}
+    for f in fields:
+        starts[f.start] = f.type  # the later of two at one start wins (case "duplicate")
+    return sorted(starts.items())
+
+
+def _ordered_date(s: str, order: str) -> int | None:
+    """The serial of a date written in ``order`` (``"dmy"`` ...), or ``None``."""
+    m = _ORDERED_DATE.fullmatch(s)
+    if m is None:
+        return None
+    parts = dict(zip(order, m.groups(), strict=True))
+    year = _year(parts["y"])
+    return _day(year, int(parts["m"]), int(parts["d"])) if year is not None else None
+
+
+def _fixed_value(
+    field: str, kind: FieldType, options: TextOptions, today: datetime.date
+) -> Value | None:
+    """A fixed-width field as Excel holds it, by its type (capture ``fixed_width``).
+
+    The spaces at its edges are dropped, its tabs kept.
+    """
+    s = field.strip(" ")
+    if s == "":
+        return None
+    if kind == "text":
+        return "str", s, _TEXT_FORMAT
+    if kind not in ("general", "skip") and options.conversions != "none":
+        serial = _ordered_date(s, kind)
+        if serial is not None:
+            return "n", float(serial), 14
+    value = convert(s, options, today)
+    if value is not None and value[0] == "str" and options.conversions != "none":
+        m = _MONTH_DAY.fullmatch(s)  # "Jan 2" is a date here, where a CSV field keeps it as text
+        month = _MONTHS.get(m.group(1).lower(), 0) if m else 0
+        serial = _day(today.year, month, int(m.group(2))) if m and month else None
+        if serial is not None:
+            return "n", float(serial), 16
+    return value
+
+
+def _fixed_rows(
+    text: str, options: FixedWidthOptions, today: datetime.date
+) -> Iterator[list[Value | None]]:
+    """The rows of values, each line cut at the fields' starts.
+
+    A line past Excel's length continues on the next row, as in a CSV file (not captured for
+    fixed-width text).
+    """
+    breaks = _breaks(options.fields)
+    lines = _LINE_BREAK.split(text)
+    if lines and lines[-1] == "":
+        lines.pop()  # the line break that ends the last line
+    for line in itertools.islice(lines, options.start_row - 1, None):
+        for piece in (line[i : i + _LINE] for i in range(0, max(len(line), 1), _LINE)):
+            values = []
+            for k, (start, kind) in enumerate(breaks):
+                if kind == "skip":
+                    continue
+                end = breaks[k + 1][0] if k + 1 < len(breaks) else None
+                values.append(_fixed_value(piece[start:end], kind, options, today))
+            yield values
+
+
+def _decode_fixed(data: bytes, options: TextOptions) -> str:
+    """The file's text as Excel opens it as fixed-width text (capture ``fixed_width``, Mac).
+
+    A UTF-8 byte order mark is dropped and the rest read as Windows-1252, unless ``encoding``
+    or ``fallback_encoding`` names one: Excel for Mac's ``open text file`` reads a file so when
+    given no origin (cases ``utf-8`` and ``utf-8 bom``), where File > Open of a CSV file reads
+    Mac Roman. Excel for Windows is taken to read it the same, not yet verified.
+    """
+    if options.encoding is not None:
+        text = data.decode(options.encoding, errors="replace")
+        return text[1:] if text[:1] == "﻿" else text
+    if data.startswith(b"\xef\xbb\xbf"):
+        data = data[3:]
+    elif data.startswith(b"\xff\xfe"):  # not captured: read as the mark says, as read_csv does
+        return data[2:].decode("utf-16-le", errors="replace")
+    if options.fallback_encoding is not None:
+        text = data.decode(options.fallback_encoding, errors="replace")
+    else:
+        text = data.decode("cp1252", errors="xlio-same-code-point")
+    return text.replace("\x00", "")
+
+
+def read_fixed_width(
+    source: str | os.PathLike[str] | BinaryIO,
+    options: FixedWidthOptions,
+    *,
+    limits: ReadLimits | None = None,
+    platform: object = None,
+) -> Workbook:
+    """Read a fixed-width text file as Excel opens it: a one-sheet :class:`Workbook`.
+
+    Each line is cut into fields at ``options.fields``' starts, as Excel's
+    ``Workbooks.OpenText`` with ``DataType:=xlFixedWidth`` cuts it; the spaces at a field's
+    edges are dropped (tabs are kept, each one character), a field of spaces makes no cell, and
+    each field is read by its type, a ``"general"`` field with a CSV field's conversions (see
+    :func:`read_csv`) and ``Jan 2`` a date. Read as Excel for Mac reads it (capture
+    ``fixed_width``); on Windows the same rules are followed, not yet verified there.
+
+    Args:
+        source: A path, or a binary file open for reading.
+        options: The fields, and how to read them (:class:`FixedWidthOptions`).
+        limits: What reading may cost, as for :func:`read_csv`.
+        platform: Which Excel opens it, as for :func:`read_csv`; it decides the workbook's
+            font. Without an ``encoding`` (or a ``fallback_encoding``), a file is read as
+            Windows-1252 on both platforms, a UTF-8 byte order mark dropped, as Excel for Mac
+            reads it, so positions in a UTF-8 file count its bytes; with
+            ``encoding="utf-8"``, they count characters.
+
+    Returns:
+        The workbook, built by xlio as :func:`read_csv` builds one.
+
+    Raises:
+        LimitError: The file is larger than ``limits.max_text_bytes``.
+        ValueError: ``platform`` is not ``None``, ``"mac"`` or ``"windows"``, nor has such a name.
+    """
+    which = _which(platform)
+    limits = limits or ReadLimits()
+    name, data = _source(source, options, limits)
+    text = _decode_fixed(data, options)
+    del data
+    today = options.today or datetime.date.today()
+    return _built(_package(_fixed_rows(text, options, today), name, which), limits)

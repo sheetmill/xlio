@@ -361,6 +361,13 @@
    :members: tsv
 
 .. autoclass:: xlio.TextOptions
+
+.. autofunction:: xlio.read_fixed_width
+
+.. autoclass:: xlio.FixedWidthOptions
+   :members: from_widths
+
+.. autoclass:: xlio.Field
 ```
 
 ## Limits and errors

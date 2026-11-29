@@ -1,15 +1,21 @@
 """Fixed-width text as Excel for Mac opens it (capture ``fixed_width``, ``capture/fixed_width.py``).
 
-xlio has no fixed-width reader yet; this pins the capture to its generator, so the reader built
-on it later reads the cases the capture holds: every case opened, and every cell of the rows and
-columns the case can fill, and one column past them, recorded.
+The capture holds every cell of the rows and columns each case can fill, and one column past
+them; ``read_fixed_width`` must read each cell as Excel for Mac held it while open: its value,
+its kind and its built-in number format.
 """
 
 from __future__ import annotations
 
+import datetime
+import io
+import re
 from pathlib import Path
 
-from capture.fixed_width import COLUMNS, cases
+import pytest
+from capture.fixed_width import COLUMNS, Case, cases
+
+import xlio
 
 CAPTURE = Path(__file__).with_name("captures") / "fixed_width.tsv"
 
@@ -35,3 +41,100 @@ def test_every_cell_of_every_case_is_captured():
             (i, j) for i in range(1, n + 1) for j in range(1, m + 1)
         ], case.name
     assert {r["case"] for r in captured} == {c.name for c in cases()}
+
+
+# The reader against the capture: every cell of every case, read with the case's breaks.
+FORMATS = {"General": 0, "@": 49, "m/d/yy": 14, "d-mmm": 16, "h:mm": 20, "h:mm AM/PM": 18,
+           "#,##0.00": 4, "0.00E+00": 11, "0%": 9, "# ?/?": 12}  # fmt: skip
+TODAY = datetime.date(2026, 11, 28)  # the capture's date: "Jan 2" and "1/2" take its year
+
+
+def unescaped(s: str) -> str:
+    return re.sub(r"\\(.)", lambda m: {"t": "\t", "n": "\n", "r": "\r"}.get(m[1], m[1]), s)
+
+
+def options_of(case: Case) -> xlio.FixedWidthOptions:
+    fields = tuple(xlio.Field(p, t.lower()) for p, t in case.breaks) or (xlio.Field(0),)  # type: ignore[arg-type]
+    encoding = {"utf-8": None, "ascii": None}.get(case.encoding, case.encoding)
+    return xlio.FixedWidthOptions(fields=fields, start_row=case.start_row, encoding=encoding,
+                                  today=TODAY)  # fmt: skip
+
+
+@pytest.mark.parametrize("case", cases(), ids=lambda c: c.name)
+def test_each_case_reads_as_excel_for_mac_opens_it(case):
+    captured = [r for r in rows() if r["case"] == case.name]
+    with xlio.read_fixed_width(io.BytesIO(case.data()), options_of(case), platform="mac") as wb:
+        cells = {(c.row, c.column): c for c in wb.sheets[0].cells()}
+        formats = wb.styles.cell_formats
+    for r in captured:
+        at = (int(r["row"]), int(r["column"]))
+        cell, shown, formula = cells.get(at), unescaped(r["shown"]), unescaped(r["formula"])
+        where = (case.name, at, r["shown"], r["class"], r["formula"])
+        if (
+            formula.startswith("=") and r["number format"] != "@"
+        ):  # a formula, its class its result's
+            assert cell is not None, where
+            assert cell.formula is not None, where
+            assert "=" + cell.formula.text == formula, where
+        elif r["class"] == "Unicode text":
+            if formula == "":
+                assert cell is None, where
+                continue
+            assert (cell.type, cell.value) == ("s", formula), where  # type: ignore[union-attr]
+        elif r["class"] in ("real", "date"):
+            assert cell is not None, where
+            assert cell.type == "n", where
+            assert cell.value == pytest.approx(float(formula), rel=1e-14), where
+        elif r["class"] == "boolean":
+            assert (cell.type, cell.value) == ("b", formula == "TRUE"), where  # type: ignore[union-attr]
+        else:
+            assert r["class"] == "missing value", where  # an error
+            assert (cell.type, str(cell.value)) == ("e", shown), where  # type: ignore[union-attr]
+        if r["number format"] in FORMATS:
+            assert formats[cell.style].number_format_id == FORMATS[r["number format"]], where  # type: ignore[union-attr]
+
+
+def read(lines: list[str], options: xlio.FixedWidthOptions, data: bytes | None = None) -> dict:
+    raw = data if data is not None else "".join(f"{x}\r\n" for x in lines).encode("cp1252")
+    with xlio.read_fixed_width(io.BytesIO(raw), options) as wb:
+        return {(c.row, c.column): c.value for c in wb.sheets[0].cells()}
+
+
+def test_from_widths_cuts_one_field_after_another():
+    options = xlio.FixedWidthOptions.from_widths([3, 2, 4], ["text", "skip"], start_row=2)
+    assert options.fields == (xlio.Field(0, "text"), xlio.Field(3, "skip"), xlio.Field(5))
+    assert options.start_row == 2
+    assert read(["header", "001xx1234tail"], options) == {(1, 1): "001", (1, 2): "1234tail"}
+
+
+def test_utf_8_named_counts_characters():
+    data = "日本語abc\r\n".encode()
+    options = xlio.FixedWidthOptions(fields=(xlio.Field(0), xlio.Field(2)), encoding="utf-8")
+    assert read([], options, data) == {(1, 1): "日本", (1, 2): "語abc"}
+
+
+def test_the_text_options_apply_to_general_fields():
+    fields = (xlio.Field(0), xlio.Field(6))
+    lines = ["=1+1  007   "]
+    as_text = xlio.FixedWidthOptions(fields=fields, formulas="text", conversions="none")
+    assert read(lines, as_text) == {(1, 1): "=1+1", (1, 2): "007"}
+    # A1 a formula without a cached value, as Excel holds it before calculating
+    assert read(lines, xlio.FixedWidthOptions(fields=fields)) == {(1, 1): None, (1, 2): 7.0}
+
+
+@pytest.mark.parametrize(
+    ("make", "message"),
+    [
+        (lambda: xlio.Field(-1), "non-negative int"),
+        (lambda: xlio.Field(True), "non-negative int"),
+        (lambda: xlio.Field(0, "MDY"), "not a field type"),
+        (lambda: xlio.FixedWidthOptions(fields=()), "one or more Field"),
+        (lambda: xlio.FixedWidthOptions(fields=(0, 3)), "one or more Field"),
+        (lambda: xlio.FixedWidthOptions(fields=(xlio.Field(0),), start_row=0), "positive int"),
+        (lambda: xlio.FixedWidthOptions.from_widths([3, 0]), "positive int"),
+        (lambda: xlio.FixedWidthOptions.from_widths([3], ["text", "text"]), "more types"),
+    ],
+)
+def test_options_excel_could_not_take_are_refused(make, message):
+    with pytest.raises(ValueError, match=message):
+        make()

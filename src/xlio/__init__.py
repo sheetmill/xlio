@@ -95,7 +95,7 @@ from xlio._tables import (
     TableStyles,
     Top10,
 )
-from xlio._text import CsvOptions, TextOptions, read_csv
+from xlio._text import CsvOptions, Field, FixedWidthOptions, TextOptions, read_csv, read_fixed_width
 from xlio._theme import ColorScheme, SchemeColor, SchemeFonts, Theme
 from xlio._types import CellRef, Color, Unparsed
 from xlio._workbook import (
@@ -157,8 +157,10 @@ __all__ = [
     "DynamicFilter",
     "ErrorCode",
     "Extension",
+    "Field",
     "Fill",
     "FilterColumn",
+    "FixedWidthOptions",
     "Font",
     "Formula",
     "FormulaCell",
@@ -235,4 +237,5 @@ __all__ = [
     "patch",
     "presets",
     "read_csv",
+    "read_fixed_width",
 ]
