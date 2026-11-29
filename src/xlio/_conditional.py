@@ -367,7 +367,7 @@ def read_conditional_formats(
             for cf in _children(group, "conditionalFormatting"):
                 rules = [_rule(r, dxfs, extension=True) for r in _children(cf, "cfRule")]
                 extended.append((cf, rules))
-                by_id.update((r.id, r) for r in rules if r.id is not None)
+                by_id.update((r.id.upper(), r) for r in rules if r.id is not None)
     joined: set[str] = set()
     out = []
     for cf in formats:
@@ -376,15 +376,21 @@ def read_conditional_formats(
         rules = []
         for element in _children(cf, "cfRule"):
             rule = _rule(element, dxfs, extension=False)
-            if rule.id is not None and rule.id in by_id:
-                joined.add(rule.id)
-                rule = _with_x14(rule, by_id[rule.id])
+            # Excel joins a base rule and its extension rule by x14:id in any case, on both
+            # platforms (captured by sheetpeek, groups id_exact and id_case:
+            # https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv
+            # https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/windows/cf_package.tsv
+            # ).
+            key = rule.id.upper() if rule.id is not None else None
+            if key is not None and key in by_id:
+                joined.add(key)
+                rule = _with_x14(rule, by_id[key])
             rules.append(rule)
         out.append(
             ConditionalFormat(_sqref(cf), tuple(rules), flag(cf.get("pivot"), False), False, cf)
         )
     for cf, rules in extended:
-        own = tuple(r for r in rules if r.id is None or r.id not in joined)
+        own = tuple(r for r in rules if r.id is None or r.id.upper() not in joined)
         if own:
             out.append(ConditionalFormat(_sqref(cf), own, flag(cf.get("pivot"), False), True, cf))
     return tuple(out)

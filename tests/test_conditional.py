@@ -132,6 +132,21 @@ def test_extension_rules_join_their_base_rules():
     assert sheet.unparsed == ()
 
 
+def test_an_extension_rule_joins_its_base_rule_by_id_in_any_case():
+    """Excel draws the extension's bar when the ids differ only in case, on both platforms.
+
+    Captured by sheetpeek, groups id_exact and id_case:
+    https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv
+    """
+    upper = "{1A2B3C4D-0000-0000-0000-00000000000B}"
+    base = BASE.replace(f"<x14:id>{GUID}</x14:id>", f"<x14:id>{upper}</x14:id>")
+    sheet = sheet_of(base + EXTENDED.replace(f'id="{GUID}"', f'id="{upper.lower()}"'))
+    first, _, own = sheet.conditional_formats
+    assert first.rules[1].x14 is not None
+    assert first.rules[1].x14.data_bar.min_length == 0
+    assert own.sqref == "D1:D5"  # the joined rule does not stand on its own too
+
+
 def test_the_extension_uri_is_compared_exactly():
     # [MS-XLSX] prints 407D; Excel ignores the extension under it.
     printed = xlio.ns.EXT_CONDITIONAL_FORMATTINGS.replace("407d", "407D")

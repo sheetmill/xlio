@@ -40,6 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `errorType` and `subType` is reused.
 
 ### Fixed
+- A conditional format's base rule joins its extension rule when their `x14:id` differ only in
+  case, as Excel joins them on both platforms (sheetpeek's capture `cf_package`, groups
+  `id_exact` and `id_case`:
+  https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv
+  and its Windows twin); such a rule read as its 2007 half alone.
 - A sheet with two `<ext>` elements under the conditional-formatting extension's URI is refused,
   by `check` and when its conditional formats are read, as Excel refuses it on both platforms,
   the second empty or not (capture `cf_ext_twice`); `patch` refuses to write such a sheet. It
