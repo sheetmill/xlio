@@ -242,3 +242,65 @@ mac roman	opened		1	3		Unicode text		General
 mac roman	opened		2	1	ab	Unicode text	ab	General
 mac roman	opened		2	2	cde	Unicode text	cde	General
 mac roman	opened		2	3		Unicode text		General
+tab	opened		1	1	a\tb	Unicode text	a\tb	General
+tab	opened		1	2	c   d	Unicode text	c   d	General
+tab	opened		1	3		Unicode text		General
+tab	opened		2	1	ab\t	Unicode text	ab\t	General
+tab	opened		2	2	cdef	Unicode text	cdef	General
+tab	opened		2	3		Unicode text		General
+tab	opened		3	1	\t\ta	Unicode text	\t\ta	General
+tab	opened		3	2	bcd	Unicode text	bcd	General
+tab	opened		3	3		Unicode text		General
+tab text	opened		1	1	a\tb	Unicode text	a\tb	@
+tab text	opened		1	2	c   d	Unicode text	c   d	@
+tab text	opened		1	3		Unicode text		General
+tab text	opened		2	1	ab\t	Unicode text	ab\t	@
+tab text	opened		2	2	cdef	Unicode text	cdef	@
+tab text	opened		2	3		Unicode text		General
+tab text	opened		3	1	\t\ta	Unicode text	\t\ta	@
+tab text	opened		3	2	bcd	Unicode text	bcd	@
+tab text	opened		3	3		Unicode text		General
+no breaks	opened		1	1	abc def  ghi	Unicode text	abc def  ghi	General
+no breaks	opened		1	2		Unicode text		General
+no breaks	opened		1	3		Unicode text		General
+no breaks	opened		1	4		Unicode text		General
+no breaks	opened		2	1	12  34  56	Unicode text	12  34  56	General
+no breaks	opened		2	2		Unicode text		General
+no breaks	opened		2	3		Unicode text		General
+no breaks	opened		2	4		Unicode text		General
+no breaks	opened		3	1	1/2/2024  x	Unicode text	1/2/2024  x	General
+no breaks	opened		3	2		Unicode text		General
+no breaks	opened		3	3		Unicode text		General
+no breaks	opened		3	4		Unicode text		General
+no breaks	opened		4	1	lead	Unicode text	lead	General
+no breaks	opened		4	2		Unicode text		General
+no breaks	opened		4	3		Unicode text		General
+no breaks	opened		4	4		Unicode text		General
+past every line	opened		1	1	abc	Unicode text	abc	General
+past every line	opened		1	2		Unicode text		General
+past every line	opened		1	3		Unicode text		General
+past every line	opened		2	1	abcdef	Unicode text	abcdef	General
+past every line	opened		2	2		Unicode text		General
+past every line	opened		2	3		Unicode text		General
+duplicate	opened		1	1	abc	Unicode text	abc	General
+duplicate	opened		1	2	def	Unicode text	def	@
+duplicate	opened		1	3	ghi	Unicode text	ghi	General
+duplicate	opened		1	4		Unicode text		General
+duplicate	opened		1	5		Unicode text		General
+duplicate	opened		2	1	123	real	123	General
+duplicate	opened		2	2	456	Unicode text	456	@
+duplicate	opened		2	3	789	real	789	General
+duplicate	opened		2	4		Unicode text		General
+duplicate	opened		2	5		Unicode text		General
+start row	opened		1	1	abc	Unicode text	abc	General
+start row	opened		1	2	def	Unicode text	def	General
+start row	opened		1	3		Unicode text		General
+start row	opened		2	1	123	real	123	General
+start row	opened		2	2	456	real	456	General
+start row	opened		2	3		Unicode text		General
+start row	opened		3	1		Unicode text		General
+start row	opened		3	2		Unicode text		General
+start row	opened		3	3		Unicode text		General
+start row	opened		4	1		Unicode text		General
+start row	opened		4	2		Unicode text		General
+start row	opened		4	3		Unicode text		General
