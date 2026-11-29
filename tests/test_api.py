@@ -188,6 +188,24 @@ def test_the_kind_of_workbook_comes_from_its_content_type(content_type, kind):
     assert not opened(package()).has_vba
 
 
+@pytest.mark.parametrize("written", [None, "0", "1", "false", "true"])
+def test_full_precision_is_read_and_kept_when_patched(tmp_path, written):
+    attr = f' fullPrecision="{written}"' if written is not None else ""
+    calc = f'<calcPr calcId="191029"{attr}/>'
+    sheets = f'<sheet name="Data" sheetId="1" r:id="rId1"/></sheets>{calc}<sheets>'
+    data = package('<row r="1"><c r="A1"><f>1/3</f><v>0.3</v></c></row>', sheets=sheets)
+    assert opened(data).calc.full_precision is (written not in ("0", "false"))
+    src = tmp_path / "in.xlsx"
+    src.write_bytes(data)
+    for full in (True, False):  # the request to recalculate is set or removed; fullPrecision kept
+        out = tmp_path / f"out{full}.xlsx"
+        xlio.patch(src, out, cached={"Data": lambda r, c: 0.33}, full_calc_on_load=full)
+        with zipfile.ZipFile(out) as z:
+            calc_pr = re.search(rb"<calcPr[^>]*>", z.read("xl/workbook.xml"))[0]
+        assert attr.encode() in calc_pr, calc_pr
+        assert (b"fullCalcOnLoad" in calc_pr) is full, calc_pr
+
+
 def test_names_calc_and_dates():
     sheets = (
         '<sheet name="Data" sheetId="1" r:id="rId1"/></sheets><definedNames>'

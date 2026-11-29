@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as Excel marks a blocked dynamic array's anchor and the cells depending on it, so that the
   anchor spills again once the cells in its way are cleared. A listed cell without a formula is
   left as it is; cells not listed keep the marks they have.
+- `CalcProperties.full_precision` (`Workbook.calc`): `False` where the workbook sets Excel's "Set
+  precision as displayed" (`<calcPr fullPrecision="0">`), `True` when the attribute is absent.
+  `patch` keeps it as written when it rewrites `<calcPr>`.
 
 ### Changed
 - `patch` writes an error Excel keeps in a rich value as Excel writes it: `#VALUE!` with a rich

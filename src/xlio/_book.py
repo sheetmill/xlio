@@ -103,6 +103,10 @@ class CalcProperties:
     iterate: bool = False
     iterate_count: int | None = None
     iterate_delta: float | None = None
+    full_precision: bool = True
+    """``fullPrecision``: ``False`` where the file sets Excel's "Set precision as displayed"
+    (``fullPrecision="0"``), under which Excel stores a formula's numeric result as its cell
+    displays it."""
 
 
 def _find(element: object, local: str) -> list[object]:
@@ -424,4 +428,5 @@ def _calc(element: object) -> CalcProperties:
         iterate=get("iterate", "0") in _TRUE,
         iterate_count=_int_or(count, -1) if count is not None else None,
         iterate_delta=iterate_delta,
+        full_precision=get("fullPrecision", "1") in _TRUE,
     )
