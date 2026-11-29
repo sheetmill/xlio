@@ -21,6 +21,10 @@ number format. The cases:
 - ``late start`` and ``unordered``: a first break past 0, and breaks out of order;
 - ``utf-8 bom``, ``utf-8``, ``windows-1252``, ``mac roman``: characters of more than one byte
   around a break, so the position counts characters or bytes.
+- ``tab`` and ``tab text``: tabs inside fields, under General and Text columns (a tab in the shown
+  text is written ``\\t``, as the script escapes it);
+- ``no breaks``: no ``field info`` given; ``past every line``: a break past every line's end;
+  ``duplicate``: two breaks at one position, of two types; ``start row``: ``start row`` 3.
 
 Each line ends with CR LF. A case Excel refuses records the error it gave. Nothing here runs
 without Excel for Mac; ``files`` writes nothing to Excel's container.
@@ -60,6 +64,7 @@ class Case:
     encoding: str = "ascii"
     origin: str = ""  # "mac", "windows", "dos", or "" for none
     bom: bool = False
+    start_row: int = 1
 
     def data(self) -> bytes:
         text = "".join(f"{line}\r\n" for line in self.lines)
@@ -69,9 +74,10 @@ class Case:
         return ",".join(f"{p}:{t}" for p, t in self.breaks)
 
     def size(self) -> tuple[int, int]:
-        """The rows and columns to read: every field kept, and one column past them."""
+        """The rows and columns to read: every field kept, and one column past them (four
+        columns when no break is given)."""
         kept = sum(1 for _, t in self.breaks if t != "skip")
-        return len(self.lines), kept + 1
+        return len(self.lines), kept + 1 if self.breaks else 4
 
 
 def cases() -> list[Case]:
@@ -113,6 +119,21 @@ def cases() -> list[Case]:
             "windows",
         ),
         Case("mac roman", ["éabcd", "abcde"], [(0, "general"), (2, "general")], "mac_roman", "mac"),
+        Case("tab", ["a\tbc   d", "ab\tcdef", "\t\tabcd"], [(0, "general"), (3, "general")]),
+        Case("tab text", ["a\tbc   d", "ab\tcdef", "\t\tabcd"], [(0, "text"), (3, "text")]),
+        Case("no breaks", ["abc def  ghi", "12  34  56", "1/2/2024  x", "  lead"], []),
+        Case("past every line", ["abc", "abcdef"], [(0, "general"), (20, "general")]),
+        Case(
+            "duplicate",
+            ["abcdefghi", "123456789"],
+            [(0, "general"), (3, "general"), (3, "text"), (6, "general")],
+        ),
+        Case(
+            "start row",
+            ["skip1", "skip2", "abcdef", "123456"],
+            [(0, "general"), (3, "general")],
+            start_row=3,
+        ),
     ]
 
 
@@ -120,7 +141,7 @@ def _open_on_the_mac(case: Case, src: Path) -> tuple[list[list[str]], str]:
     """Excel for Mac's reads of each cell, or [] and the error Excel gave."""
     rows, cols = case.size()
     script = HERE / "fixed_width.applescript"
-    args = [str(src), case.spec(), case.origin, str(rows), str(cols)]
+    args = [str(src), case.spec(), case.origin, str(rows), str(cols), str(case.start_row)]
     try:  # the time limit kills osascript, which waiting on Excel ignores a terminate signal
         result = subprocess.run(["osascript", str(script), *args], capture_output=True, text=True,
                                 check=False, timeout=TIME_LIMIT)  # fmt: skip
@@ -135,7 +156,7 @@ def _open_on_the_mac(case: Case, src: Path) -> tuple[list[list[str]], str]:
         message = " ".join((said.group(1) if said else "").split())[:160]
         return [], f"{found.group(1)} {message}" if found else message
     cells = [line.split("\t") for line in result.stdout.strip("\n").split("\n")]
-    if len(cells) != rows * cols or any(len(cell) != 6 for cell in cells):
+    if len(cells) != rows * cols or any(len(cell) != 6 for cell in cells):  # tabs are escaped
         raise SystemExit(f"unexpected output from fixed_width.applescript: {result.stdout!r}")
     return cells, ""
 
