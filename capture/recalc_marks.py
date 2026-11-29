@@ -7,9 +7,10 @@
 Two workbooks ``xlio.patch`` writes from ``errors_probe``'s control, without asking Excel to
 recalculate on opening: H2 is a dynamic array ``=SEQUENCE(3)`` cached as ``#SPILL!``, H3 holds
 ``x`` in its way, and J2 is ``=H2``, cached as ``#SPILL!``. In ``marked``, H2 and J2 are given to
-``recalculate=`` (H2 ``ca="1" aca="1"``, J2 ``ca="1"``); in ``unmarked`` they are not. Each is
-opened, H2:H4 and J2 read (text shown), H3 cleared, the cells read again, then calculated
-(``Calculate``) and read a third time.
+``recalculate=`` (H2 ``ca="1" aca="1"``, J2 ``ca="1"``); in ``unmarked`` they are not.
+``plain marked`` and ``plain unmarked`` cache both as a plain ``#VALUE!`` instead, without a rich
+value. Each is opened, H2:H4 and J2 read (text shown), H3 cleared, the cells read again, then
+calculated (``Calculate``) and read a third time.
 """
 
 from __future__ import annotations
@@ -40,13 +41,17 @@ def cases() -> dict[str, bytes]:
     import xlio
 
     control = control_workbook(errors_probe.fill)
-    cells = {
-        (2, 8): xlio.CellEdit("_xlfn.SEQUENCE(3)", xlio.ErrorCode.SPILL, "H2:H2", dynamic=True),
-        (3, 8): xlio.CellEdit(None, "x"),
-        (2, 10): xlio.CellEdit("H2", xlio.ErrorCode.SPILL),
-    }
     out = {}
-    for case, marks in (("marked", {(2, 8), (2, 10)}), ("unmarked", set())):
+    marked = {(2, 8), (2, 10)}
+    for case, error, marks in (("marked", xlio.ErrorCode.SPILL, marked),
+                               ("unmarked", xlio.ErrorCode.SPILL, set()),
+                               ("plain marked", xlio.ErrorCode.VALUE, marked),
+                               ("plain unmarked", xlio.ErrorCode.VALUE, set())):  # fmt: skip
+        cells = {
+            (2, 8): xlio.CellEdit("_xlfn.SEQUENCE(3)", error, "H2:H2", dynamic=True),
+            (3, 8): xlio.CellEdit(None, "x"),
+            (2, 10): xlio.CellEdit("H2", error),
+        }
         with tempfile.TemporaryDirectory() as folder:
             src, dst = Path(folder) / "in.xlsx", Path(folder) / "out.xlsx"
             src.write_bytes(control)
@@ -61,7 +66,7 @@ def cases() -> dict[str, bytes]:
 def manifest(job_id: str) -> dict[str, object]:
     read = {"op": "read", "range": "H2:J4", "props": ["text"]}
     workbooks = [
-        {"file": f"{case}.xlsx", "steps": [
+        {"file": f"{case.replace(' ', '_')}.xlsx", "steps": [
             {"op": "open"}, read,
             {"op": "write", "range": "H3", "values": [[""]]}, read,
             {"op": "calculate", "kind": "normal"}, read,
@@ -87,7 +92,7 @@ def write(job_id: str, out: Path) -> Path:
     (folder / "files").mkdir(parents=True)
     (folder / "job.json").write_text(json.dumps(manifest(job_id), indent=2) + "\n")
     for case, data in cases().items():
-        (folder / "files" / f"{case}.xlsx").write_bytes(data)
+        (folder / "files" / f"{case.replace(' ', '_')}.xlsx").write_bytes(data)
     return folder
 
 
@@ -138,7 +143,7 @@ def mac() -> Path:
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
     for case, data in cases().items():
-        src = CONTAINER / f"xlio_recalc_marks_{case}.xlsx"
+        src = CONTAINER / f"xlio_recalc_marks_{case.replace(' ', '_')}.xlsx"
         args = [str(HERE / "recalc_marks.applescript"), str(src), "H3", ",".join(REFS)]
         try:
             src.write_bytes(data)
