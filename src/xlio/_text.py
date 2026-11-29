@@ -800,6 +800,16 @@ def _fixed_value(
     return value
 
 
+def _text_lines(text: str) -> Iterator[str]:
+    """The lines of a text, one at a time, without the line break that ends the last."""
+    start = 0
+    for m in _LINE_BREAK.finditer(text):
+        yield text[start : m.start()]
+        start = m.end()
+    if start < len(text):
+        yield text[start:]
+
+
 def _fixed_rows(
     text: str, options: FixedWidthOptions, today: datetime.date
 ) -> Iterator[list[Value | None]]:
@@ -809,10 +819,7 @@ def _fixed_rows(
     fixed-width text).
     """
     breaks = _breaks(options.fields)
-    lines = _LINE_BREAK.split(text)
-    if lines and lines[-1] == "":
-        lines.pop()  # the line break that ends the last line
-    for line in itertools.islice(lines, options.start_row - 1, None):
+    for line in itertools.islice(_text_lines(text), options.start_row - 1, None):
         for piece in (line[i : i + _LINE] for i in range(0, max(len(line), 1), _LINE)):
             values = []
             for k, (start, kind) in enumerate(breaks):
