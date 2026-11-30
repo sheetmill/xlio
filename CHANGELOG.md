@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
+A dependent pinned to `xlio==0.6.*` moves to `xlio==0.7.*` to use what is added below; the
+readings it already uses keep their types, and `patch` now writes the newer errors as rich values
+(Changed).
+
 ### Added
 - `read_fixed_width(source, FixedWidthOptions(fields=...))` reads a fixed-width text file as
   Excel's `Workbooks.OpenText` with `DataType:=xlFixedWidth` opens it, given each field's start
@@ -411,7 +417,8 @@ change is needed.
 - Each rule read from Excel's behavior rests on a capture from Excel for Mac, with its probe
   (`CAPTURING.md`), and the tests read workbooks Excel saved.
 
-[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/sheetmill/xlio/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/sheetmill/xlio/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/sheetmill/xlio/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/sheetmill/xlio/compare/v0.3.2...v0.4.0
