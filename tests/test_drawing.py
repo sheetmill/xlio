@@ -234,6 +234,162 @@ def test_a_chart_and_a_shape():
     assert (sp.kind, sp.id) == ("shape", 8)
 
 
+def with_props(body: str, props: str) -> str:
+    return body.replace("</xdr:spPr>", props + "</xdr:spPr>")
+
+
+BOX = (marker(0, 0, 0, 0), marker(2, 0, 2, 0))
+
+
+def picture_with(props: str = "", blip: str = '<a:blip r:embed="rIdImg"/>') -> xlio.Picture:
+    (obj,) = drawing_of(two_cell(*BOX, with_props(pic(5, "p", blip), props))).objects
+    return obj.picture
+
+
+def test_a_picture_outline_read_as_written():
+    solid = picture_with(
+        '<a:ln w="19050"><a:solidFill><a:schemeClr val="accent1"><a:lumMod val="75000"/>'
+        '<a:lumOff val="25000"/><a:inv/></a:schemeClr></a:solidFill>'
+        '<a:prstDash val="sysDot"/></a:ln>'
+    ).outline
+    assert (solid.width, solid.fill, solid.dash) == (19050, "solid", "sysDot")
+    assert solid.color == xlio.DrawingColor(
+        "scheme", "accent1", None, (("lumMod", "75000"), ("lumOff", "25000"), ("inv", None))
+    )
+    system = picture_with(
+        '<a:ln><a:solidFill><a:sysClr val="windowText" lastClr="000000"/></a:solidFill>'
+        "<a:custDash><a:ds d='1' sp='1'/></a:custDash></a:ln>"
+    ).outline
+    assert (system.width, system.dash) == (None, "custom")  # no w: the default, not captured
+    assert (system.color.kind, system.color.value, system.color.last) == (
+        "system",
+        "windowText",
+        "000000",
+    )
+    rgb = picture_with('<a:ln w="-5"><a:solidFill><a:srgbClr val="ff0000"/></a:solidFill></a:ln>')
+    assert (rgb.outline.width, rgb.outline.color.value) == (None, "ff0000")  # as written
+    assert rgb.outline.source.get("w") == "-5"
+    for fill, kind in (("<a:noFill/>", "none"), ("<a:gradFill/>", "gradient"),
+                       ("<a:pattFill/>", "pattern"), ("", None)):  # fmt: skip
+        line = picture_with(f'<a:ln w="1">{fill}</a:ln>').outline
+        assert (line.fill, line.color) == (kind, None)
+    assert picture_with().outline is None
+    styled = with_props(pic(5, "p"), "").replace(
+        "</xdr:spPr>", '</xdr:spPr><xdr:style><a:lnRef idx="2"><a:schemeClr val="accent1"/>'
+        "</a:lnRef></xdr:style>"
+    )  # fmt: skip
+    (obj,) = drawing_of(two_cell(*BOX, styled)).objects
+    assert (obj.picture.outline, obj.picture.line.get("idx")) == (None, "2")  # lnRef: raw
+
+
+def test_picture_effects_by_name():
+    blip = (
+        '<a:blip r:embed="rIdImg"><a:grayscl/><a:alphaModFix amt="50000"/><a:extLst>'
+        '<a:ext uri="{BEBA8EAE-BF5A-486C-A8C5-ECC9F3942E4B}"><a14:imgProps><a14:imgLayer>'
+        "<a14:imgEffect><a14:artisticPencilSketch/></a14:imgEffect><a14:imgEffect>"
+        "<a14:saturation sat='0'/></a14:imgEffect></a14:imgLayer></a14:imgProps></a:ext>"
+        "</a:extLst></a:blip>"
+    )
+    effects = picture_with(
+        "<a:effectLst><a:outerShdw/><a:glow/><a:softEdge rad='1'/></a:effectLst>", blip
+    ).effects
+    assert effects == (
+        "grayscl", "alphaModFix", "artisticPencilSketch", "saturation", "outerShdw", "glow",
+        "softEdge",
+    )  # fmt: skip
+    assert picture_with("<a:effectLst/>").effects == ()
+    assert picture_with("<a:effectDag><a:blur rad='5'/></a:effectDag>").effects == ("blur",)
+
+
+def group(xfrm: str, *members: str, attrs: str = "") -> str:
+    return (
+        '<xdr:grpSp><xdr:nvGrpSpPr><xdr:cNvPr id="20" name="G"/><xdr:cNvGrpSpPr/></xdr:nvGrpSpPr>'
+        f"<xdr:grpSpPr><a:xfrm{attrs}>{xfrm}</a:xfrm></xdr:grpSpPr>{''.join(members)}</xdr:grpSp>"
+    )
+
+
+def placed(id_: int, name: str, x: int, y: int, cx: int, cy: int) -> str:
+    return pic(id_, name).replace(
+        '<a:off x="0" y="0"/><a:ext cx="1" cy="1"/>',
+        f'<a:off x="{x}" y="{y}"/><a:ext cx="{cx}" cy="{cy}"/>',
+    )
+
+
+CHILD_SPACE = '<a:off x="5" y="5"/><a:ext cx="9" cy="9"/><a:chOff x="100" y="200"/>'
+
+
+def test_a_groups_members_are_objects_of_their_own():
+    inner = group(
+        '<a:off x="150" y="200"/><a:ext cx="50" cy="100"/><a:chOff x="0" y="0"/>'
+        '<a:chExt cx="10" cy="10"/>',
+        placed(3, "deep", 5, 0, 5, 5),
+        attrs=' flipH="1"',
+    )
+    shape = (
+        '<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="4" name="Box" hidden="1"/><xdr:cNvSpPr/></xdr:nvSpPr>'
+        '<xdr:spPr><a:xfrm rot="2700000"><a:off x="100" y="300"/><a:ext cx="25" cy="50"/>'
+        "</a:xfrm></xdr:spPr></xdr:sp>"
+    )
+    alternate = (
+        f'<mc:AlternateContent><mc:Choice Requires="a14">{placed(5, "choice", 100, 200, 1, 1)}'
+        f"</mc:Choice><mc:Fallback>{placed(6, 'fallback', 0, 0, 1, 1)}</mc:Fallback>"
+        "</mc:AlternateContent>"
+    )
+    body = group(
+        CHILD_SPACE + '<a:chExt cx="100" cy="200"/>',
+        placed(2, "first", 125, 250, 50, 100),
+        inner,
+        shape,
+        alternate,
+        attrs=' rot="5400000" flipV="1"',
+    )
+    (top,) = drawing_of(two_cell(*BOX, body)).objects
+    assert (top.kind, top.name, top.rotation, top.flip_v, top.frame) == (
+        "group", "G", 90.0, True, None,
+    )  # fmt: skip
+    first, nested, box, choice = top.children
+    assert (first.kind, first.picture.embed_part) == ("picture", "xl/media/image1.png")
+    assert first.frame == (0.25, 0.25, 0.5, 0.5)
+    assert first.anchor == top.anchor
+    assert first.source is top.source
+    assert (nested.kind, nested.flip_h, nested.frame) == ("group", True, (0.5, 0.0, 0.5, 0.5))
+    (deep,) = nested.children
+    assert (deep.name, deep.frame) == ("deep", (0.5, 0.0, 0.5, 0.5))
+    assert (box.kind, box.hidden, box.rotation, box.frame) == (
+        "shape",
+        True,
+        45.0,
+        (0.0, 0.5, 0.25, 0.25),
+    )
+    assert (choice.name, choice.branch, choice.alternate is not None) == ("choice", "choice", True)
+
+
+def test_a_zero_or_absent_child_extent_gives_no_frame():
+    for space in (CHILD_SPACE + '<a:chExt cx="0" cy="200"/>', CHILD_SPACE, ""):
+        (top,) = drawing_of(two_cell(*BOX, group(space, placed(2, "p", 0, 0, 1, 1)))).objects
+        (member,) = top.children
+        assert (member.name, member.frame) == ("p", None)
+    no_xfrm = pic(2, "p").replace('<a:xfrm><a:off x="0" y="0"/><a:ext cx="1" cy="1"/></a:xfrm>', "")
+    space = CHILD_SPACE + '<a:chExt cx="1" cy="1"/>'
+    (top,) = drawing_of(two_cell(*BOX, group(space, no_xfrm))).objects
+    assert top.children[0].frame is None
+
+
+@bounded(seconds=60)
+def test_deeply_nested_groups_cost_linear_time():
+    depth = 20_000
+    body = group(CHILD_SPACE, "").replace("</xdr:grpSp>", "")
+    nested = (body * depth) + placed(2, "deep", 0, 0, 1, 1) + "</xdr:grpSp>" * depth
+    start = time.perf_counter()
+    (top,) = drawing_of(two_cell(*BOX, nested)).objects
+    item, levels = top, 0
+    while item.children:
+        (item,) = item.children
+        levels += 1
+    assert (levels, item.name) == (depth, "deep")
+    assert time.perf_counter() - start < 20
+
+
 # VML -------------------------------------------------------------------------------------------
 
 VML = (
@@ -278,6 +434,16 @@ def test_vml_that_is_not_xml_is_read_by_the_extractor():
     assert note.attributes["fillcolor"] == "#ffffe1"
     assert note.fill == {"color2": "#ffffe1"}
     assert note.shadow == {"on": "t", "color": "black", "obscured": "t"}
+    assert note.textbox == {}
+    assert note.client_data == {
+        "MoveWithCells": "",
+        "Anchor": " 2, 15, 0, 10, 4, 15, 4, 4",
+        "AutoFill": "False",
+        "Visible": "",
+        "Row": "1",
+        "Column": "1",
+    }
+    assert (button.textbox, button.client_data) == (None, {"Anchor": "1, 2"})
     assert (button.object_type, button.anchor, button.visible) == ("Button", None, False)
     assert button.attributes["strokecolor"] == "#0000ff"
     assert vml.data == VML

@@ -6,6 +6,9 @@ box: a nested group composes, a child past the extent is drawn past the box, fli
 children, and at 90° the box is turned about its center with the children in it. A zero child
 extent is where they part: the Mac draws the children at their own EMU size from the group's
 offset, outside the anchor's box; on Windows that size is the box's.
+
+xlio's ``DrawingObject.frame`` and the group's flips and rotation, composed as a consumer draws
+them, place each case's blue picture where both platforms draw it.
 """
 
 from __future__ import annotations
@@ -15,7 +18,11 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("xlsxwriter")
-from capture.group_place import CASES, COLUMNS
+import io
+
+from capture.group_place import CASES, COLUMNS, files
+
+import xlio
 
 CAPTURES = Path(__file__).with_name("captures")
 PLATFORMS = {"mac": CAPTURES / "group_place.tsv", "windows": CAPTURES / "windows/group_place.tsv"}
@@ -88,3 +95,60 @@ def test_the_platforms_agree_but_on_a_zero_child_extent():
     # The Mac draws a zero extent's children at their EMU size (that of the one-cell reference,
     # whose ext is the same EMU), not the anchor's box.
     assert mac["chExt zero"]["red px"].split()[2] == mac["oneCell xfrm half"]["red px"].split()[2]
+
+
+def _blue(objects: tuple[xlio.DrawingObject, ...], chain=()):
+    for item in objects:
+        if item.name and item.name.startswith("blue"):
+            return item, chain
+        found = _blue(item.children, (*chain, item))
+        if found is not None:
+            return found
+    return None
+
+
+def drawn(group: xlio.DrawingObject, box_px: tuple[int, int]):
+    """The blue member's box as fractions of the group's anchor box, composed from xlio's frames
+    and flips, and a top-level rotation of 90 degrees (which needs the box's size)."""
+    found = _blue(group.children, (group,))
+    assert found is not None
+    member, chain = found
+    if member.hidden:
+        return (None, None, None, None)
+    if member.frame is None:
+        return None
+    left, top, width, height = member.frame
+    for g in reversed(chain):  # innermost group first
+        if g.flip_h:
+            left = 1 - left - width
+        if g.flip_v:
+            top = 1 - top - height
+        if g is chain[0]:
+            break
+        parent = g.frame
+        assert parent is not None
+        left, top = parent[0] + left * parent[2], parent[1] + top * parent[3]
+        width, height = width * parent[2], height * parent[3]
+    if group.rotation == 90:
+        bw, bh = box_px
+        fw, fh = bh, bw  # the box turned about its center
+        cx, cy = (left + width / 2 - 0.5) * fw, (top + height / 2 - 0.5) * fh
+        x, y = -cy, cx  # clockwise on screen
+        w, h = height * fh, width * fw
+        return ((x - w / 2) / bw + 0.5, (y - h / 2) / bh + 0.5, w / bw, h / bh)
+    assert group.rotation == 0
+    return (left, top, width, height)
+
+
+@pytest.mark.parametrize("platform", list(PLATFORMS))
+def test_xlio_places_each_child_as_excel_draws_it(platform):
+    got = rows(PLATFORMS[platform])
+    for case, data in files().items():
+        reference, group = xlio.open(io.BytesIO(data))["Data"].drawing.objects
+        assert (reference.kind, group.kind) == ("picture", "group")
+        red = [int(n) for n in got[case]["red px"].split()]
+        placed = drawn(group, (red[2], red[3]))
+        if case == "chExt zero":
+            assert placed is None  # not in the anchor's box on the Mac
+            continue
+        assert close(placed, fractions(got[case])[4:], 0.01), (case, placed)

@@ -29,6 +29,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CalcProperties.full_precision` (`Workbook.calc`): `False` where the workbook sets Excel's "Set
   precision as displayed" (`<calcPr fullPrecision="0">`), `True` when the attribute is absent.
   `patch` keeps it as written when it rewrites `<calcPr>`.
+- A group shape's members are objects of their own (`DrawingObject.children`, in z-order,
+  nested groups with theirs, a member of `mc:AlternateContent` in its place), each with its box
+  as fractions of its group's box (`DrawingObject.frame`), and every object's own rotation and
+  flips (`DrawingObject.rotation`, `flip_h`, `flip_v`). Excel draws a group in its anchor's box
+  whatever the group's `a:xfrm` says, under each anchor kind, its members by the linear map from
+  the child extent onto that box (a member past the extent drawn past the box), a 90° group's
+  box turned about its center, and flips mirroring the members (capture `group_place`, the same
+  on both platforms). A group whose child extent is zero or absent gives its members no frame:
+  Excel for Mac draws them at their size in EMU, outside the anchor's box. Members are read
+  without recursion, so nesting costs time in proportion to the part's size.
+- `Picture.outline` reads the picture's `a:ln` as written (`DrawingLine`): its width in EMU,
+  its fill (`solid`, `none`, `gradient`, `pattern`), a solid fill's color, and its dash
+  (`a:prstDash`'s value, or `custom`). The color is a `DrawingColor` as written (`srgb`,
+  `scheme`, `system`, `preset`, `hsl` or `scrgb`; its value, a system color's `lastClr`, and its
+  modifiers in order); applying the modifiers and resolving a scheme color are the consumer's,
+  as for `Color`. A style reference alone (`a:lnRef`) stays raw in `Picture.line`.
+- `Picture.effects` names the picture's effects in file order: the blip's (`grayscl`,
+  `alphaModFix`, ...), the artistic effects and corrections of `a14:imgProps`, and those of the
+  shape's `a:effectLst` or `a:effectDag` (`outerShdw`, `glow`, `reflection`, `softEdge`, ...).
+- `VmlShape.textbox` (`v:textbox`'s attributes, such as `inset`) and `VmlShape.client_data`
+  (each `x:ClientData` child by name, `MoveWithCells`, `SizeWithCells`, `TextHAlign`,
+  `TextVAlign`, `AutoFill`, `Locked`, `LockText` and the rest, to its text as written).
 
 ### Changed
 - `patch` writes an error Excel keeps in a rich value as Excel writes it: `#VALUE!` with a rich

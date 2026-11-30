@@ -6,6 +6,7 @@ two-cell box) needs the sheet's geometry and is the consumer's. A two-cell ancho
 cell comes before its ``from`` cell is read as Excel repairs it (``Anchor.repaired``).
 Objects come in file order, which is their z-order across anchor kinds; an object inside
 ``mc:AlternateContent`` keeps its place. A linked picture's target is given, never followed.
+A group's members are objects of their own, each with its box as fractions of its group's.
 
 VML is often not well-formed XML; its shapes are read by bounded regular expressions, never by a
 lenient XML parser.
@@ -27,6 +28,10 @@ __all__ = [
     "Anchor",
     "AnchorKind",
     "Drawing",
+    "DrawingColor",
+    "DrawingColorKind",
+    "DrawingLine",
+    "DrawingLineFill",
     "DrawingObject",
     "Marker",
     "ObjectKind",
@@ -58,6 +63,22 @@ _KINDS: dict[str, ObjectKind] = {
     "contentPart": "contentPart",
 }
 _EDIT_AS: tuple[AnchorKind, ...] = ("twoCell", "oneCell", "absolute")
+DrawingColorKind = Literal["srgb", "scheme", "system", "preset", "hsl", "scrgb"]
+_COLOR_KINDS: dict[str, DrawingColorKind] = {
+    "srgbClr": "srgb",
+    "schemeClr": "scheme",
+    "sysClr": "system",
+    "prstClr": "preset",
+    "hslClr": "hsl",
+    "scrgbClr": "scrgb",
+}
+DrawingLineFill = Literal["solid", "none", "gradient", "pattern"]
+_LINE_FILLS: dict[str, DrawingLineFill] = {
+    "solidFill": "solid",
+    "noFill": "none",
+    "gradFill": "gradient",
+    "pattFill": "pattern",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,6 +151,55 @@ class Alternate:
 
 
 @dataclass(frozen=True, slots=True)
+class DrawingColor:
+    """A DrawingML color as written (``a:srgbClr``, ``a:schemeClr``, ...), with its modifiers.
+
+    Applying the modifiers (``lumMod``, ``lumOff``, ``shade``, ``tint``, ``alpha``, ...) and
+    resolving a scheme color through the theme (``Theme.colors``) is the consumer's, as for
+    :class:`Color`; the record keeps what the file says.
+
+    Attributes:
+        kind: ``srgb``, ``scheme``, ``system``, ``preset``, ``hsl`` or ``scrgb``.
+        value: The ``val`` attribute as written: ``RRGGBB`` for ``srgb``, the scheme's slot
+            (``accent1``, ``tx1``, ``phClr``, ...), the system color (``windowText``), the
+            preset name (``red``); ``None`` for ``hsl`` and ``scrgb``, whose components are in
+            ``source``, or when absent.
+        last: A system color's ``lastClr`` (the color when the file was saved), or ``None``.
+        modifiers: Each modifier's name and ``val`` as written (``None`` for one without, such
+            as ``inv``), in file order.
+        source: The element as written.
+    """
+
+    kind: DrawingColorKind
+    value: str | None = None
+    last: str | None = None
+    modifiers: tuple[tuple[str, str | None], ...] = ()
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class DrawingLine:
+    """An outline as written (``a:ln``).
+
+    Attributes:
+        width: The width in EMU (``w``; 12,700 to a point), or ``None`` when absent or not a
+            non-negative integer (the text stays in ``source``).
+        fill: ``solid``, ``none``, ``gradient`` or ``pattern``: the line's fill, or ``None``
+            when it names none (the style's or the default).
+        color: A solid fill's color, or ``None``.
+        dash: ``a:prstDash``'s value as written (``solid``, ``dash``, ``sysDot``, ...),
+            ``custom`` for ``a:custDash``, or ``None`` when neither is given.
+        source: The ``a:ln`` element.
+    """
+
+    width: int | None = None
+    fill: DrawingLineFill | None = None
+    color: DrawingColor | None = None
+    dash: str | None = None
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
 class Picture:
     """A picture's image and how it is shown.
 
@@ -148,6 +218,14 @@ class Picture:
         flip_h: Mirrored horizontally (before rotation).
         flip_v: Mirrored vertically.
         line: The outline (``a:ln``) or a style reference (``a:style/a:lnRef``), raw, or ``None``.
+        effects: The effects on the picture, by their element names in file order, each once:
+            the blip's own (``grayscl``, ``lum``, ``biLevel``, ``duotone``, ``alphaModFix``,
+            ...), the artistic effects and corrections of ``a14:imgProps`` (``artisticBlur``,
+            ``saturation``, ...), and the shape's ``a:effectLst`` or ``a:effectDag``
+            (``outerShdw``, ``glow``, ``reflection``, ``softEdge``, ...). An effect named only
+            by a style reference (``a:style/a:effectRef``) is not listed.
+        outline: The outline ``a:ln`` read (its width, fill, color and dash), or ``None`` when
+            the picture has none; a style reference alone (``a:lnRef``) is in ``line``.
     """
 
     embed_part: str | None = None
@@ -160,6 +238,8 @@ class Picture:
     flip_h: bool = False
     flip_v: bool = False
     line: ET.Element | None = field(default=None, compare=False, repr=False)
+    effects: tuple[str, ...] = ()
+    outline: DrawingLine | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -182,6 +262,24 @@ class DrawingObject:
         element: The object's element (``xdr:pic``, ``xdr:sp``, ...), or ``None`` when the
             anchor holds none.
         source: The anchor element as written.
+        rotation: Clockwise rotation in degrees, from the object's own ``a:xfrm`` (a
+            picture's is also ``Picture.rotation``).
+        flip_h: Mirrored horizontally (``flipH``).
+        flip_v: Mirrored vertically (``flipV``).
+        children: A group's members in z-order (file order), each an object of its own:
+            pictures, shapes, groups (with their own members), ...; a member from
+            ``mc:AlternateContent`` keeps its place. Excel draws a group in its anchor's box,
+            whatever the group's ``a:xfrm`` says, under each anchor kind; at a rotation of 90°
+            the box is turned about its center, and flips mirror the members (capture
+            ``group_place``, both platforms). A member carries its group's anchor.
+        frame: For a group's member, its box as fractions of its group's box (left, top, width,
+            height, before the group's rotation and flips; before its own rotation), from its
+            ``a:xfrm`` by the linear map from the group's child extent (``chOff``, ``chExt``)
+            onto the group's box, as Excel draws it; a member may reach past the box, and is
+            drawn there. ``None`` for an object not in a group, for a member without an
+            ``a:xfrm``, and for every member of a group whose child extent is zero or absent:
+            Excel for Mac draws those at their size in EMU from the group's offset, outside
+            the anchor's box (capture ``group_place``).
     """
 
     anchor: Anchor
@@ -196,6 +294,11 @@ class DrawingObject:
     branch: Literal["choice", "fallback"] | None = None
     element: ET.Element | None = field(default=None, compare=False, repr=False)
     source: ET.Element | None = field(default=None, compare=False, repr=False)
+    rotation: float = 0.0
+    flip_h: bool = False
+    flip_v: bool = False
+    children: tuple[DrawingObject, ...] = ()
+    frame: tuple[float, float, float, float] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -278,7 +381,56 @@ def _picture(
         flag(xfrm.get("flipH"), False) if xfrm is not None else False,
         flag(xfrm.get("flipV"), False) if xfrm is not None else False,
         ln,
+        _effects(pic, blip),
+        _line(ln) if ln is not None and local(ln.tag) == "ln" else None,
     )
+
+
+def _color(element: ET.Element | None) -> DrawingColor | None:
+    if element is None:
+        return None
+    color = next((c for c in element if local(c.tag) in _COLOR_KINDS), None)
+    if color is None:
+        return None
+    return DrawingColor(
+        _COLOR_KINDS[local(color.tag)],
+        color.get("val"),
+        color.get("lastClr"),
+        tuple((local(m.tag), m.get("val")) for m in color if local(m.tag) != "extLst"),
+        color,
+    )
+
+
+def _line(ln: ET.Element) -> DrawingLine:
+    fill = next((c for c in ln if local(c.tag) in _LINE_FILLS), None)
+    dash = _first(ln, "prstDash")
+    width = integer(ln.get("w"))
+    return DrawingLine(
+        width if width is not None and width >= 0 else None,
+        _LINE_FILLS[local(fill.tag)] if fill is not None else None,
+        _color(fill) if fill is not None and local(fill.tag) == "solidFill" else None,
+        dash.get("val")
+        if dash is not None
+        else "custom"
+        if _first(ln, "custDash") is not None
+        else None,
+        ln,
+    )
+
+
+def _effects(pic: ET.Element, blip: ET.Element | None) -> tuple[str, ...]:
+    names: list[str] = []
+    if blip is not None:
+        names += [local(c.tag) for c in blip if local(c.tag) != "extLst"]
+        for e in blip.iter(f"{{{A14}}}imgEffect"):
+            names += [local(c.tag) for c in e]
+    props = _first(pic, "spPr")
+    if props is not None:
+        for name in ("effectLst", "effectDag"):
+            listed = _first(props, name)
+            if listed is not None:
+                names += [local(c.tag) for c in listed if local(c.tag) != "extLst"]
+    return tuple(dict.fromkeys(names))
 
 
 def _kind(element: ET.Element) -> ObjectKind:
@@ -292,11 +444,144 @@ def _kind(element: ET.Element) -> ObjectKind:
 _OBJECTS = frozenset(_KINDS)
 
 
+def _own_xfrm(element: ET.Element) -> ET.Element | None:
+    """An object's own ``a:xfrm``: in its shape properties, or a graphic frame's own."""
+    props = _first(element, "grpSpPr" if local(element.tag) == "grpSp" else "spPr")
+    return _first(props, "xfrm") if props is not None else _first(element, "xfrm")
+
+
+def _alternate(
+    element: ET.Element, namespaces: Mapping[str, str]
+) -> tuple[Alternate, ET.Element | None, Literal["choice", "fallback"]]:
+    choices = tuple(
+        (_requires(c.get("Requires", ""), namespaces), c)
+        for c in element
+        if local(c.tag) == "Choice"
+    )
+    fallback = _first(element, "Fallback")
+    alternate = Alternate(choices, fallback)
+    chosen = alternate.choose()
+    return alternate, chosen, "fallback" if chosen is fallback else "choice"
+
+
+_Member = tuple[ET.Element, Alternate | None, Literal["choice", "fallback"] | None]
+
+
+def _members_of(group: ET.Element, namespaces: Mapping[str, str]) -> list[_Member]:
+    """A group's object elements in file order, those of ``mc:AlternateContent`` in place."""
+    found: list[_Member] = []
+    for child in group:
+        name = local(child.tag)
+        if name in _OBJECTS:
+            found.append((child, None, None))
+        elif name == "AlternateContent":
+            alternate, chosen, branch = _alternate(child, namespaces)
+            found.extend(
+                (c, alternate, branch)
+                for c in (chosen if chosen is not None else ())
+                if local(c.tag) in _OBJECTS
+            )
+    return found
+
+
+def _frame(
+    xfrm: ET.Element | None, child_off: tuple[int, int], child_ext: tuple[int, int]
+) -> tuple[float, float, float, float] | None:
+    off = _pair(_first(xfrm, "off"), "x", "y") if xfrm is not None else None
+    ext = _pair(_first(xfrm, "ext"), "cx", "cy") if xfrm is not None else None
+    if off is None or ext is None:
+        return None
+    (cx, cy), (cw, ch) = child_off, child_ext
+    return ((off[0] - cx) / cw, (off[1] - cy) / ch, ext[0] / cw, ext[1] / ch)
+
+
+def _built(
+    element: ET.Element,
+    anchor: Anchor,
+    anchor_element: ET.Element,
+    rels: Mapping[str, tuple[str, str | None, bool]],
+    content_type: Mapping[str, str | None],
+    alternate: Alternate | None,
+    branch: Literal["choice", "fallback"] | None,
+    children: tuple[DrawingObject, ...] = (),
+    frame: tuple[float, float, float, float] | None = None,
+    member: bool = False,
+) -> DrawingObject:
+    if member:  # by its path: a search of a nested group's subtree would cost its size
+        nv = next((c for c in element if local(c.tag).startswith("nv")), None)
+        props = _first(nv, "cNvPr") if nv is not None else None
+    else:
+        props = _deep(element, "cNvPr")
+    get = props.get if props is not None else ET.Element("x").get
+    kind_of = _kind(element)
+    xfrm = _own_xfrm(element)
+    return DrawingObject(
+        anchor,
+        kind_of,
+        integer(get("id")),
+        get("name"),
+        get("descr"),
+        get("title"),
+        flag(get("hidden"), False),
+        _picture(element, rels, content_type) if kind_of == "picture" else None,
+        alternate,
+        branch,
+        element,
+        anchor_element,
+        finite(xfrm.get("rot"), 0.0) / 60_000 if xfrm is not None else 0.0,
+        flag(xfrm.get("flipH"), False) if xfrm is not None else False,
+        flag(xfrm.get("flipV"), False) if xfrm is not None else False,
+        children,
+        frame,
+    )
+
+
+def _with_members(
+    top: ET.Element,
+    anchor: Anchor,
+    anchor_element: ET.Element,
+    rels: Mapping[str, tuple[str, str | None, bool]],
+    content_type: Mapping[str, str | None],
+    namespaces: Mapping[str, str],
+    alternate: Alternate | None,
+    branch: Literal["choice", "fallback"] | None,
+) -> DrawingObject:
+    """A top-level object, a group's members built bottom up without recursion."""
+    groups = [top] if local(top.tag) == "grpSp" else []
+    members: dict[int, list[_Member]] = {}
+    k = 0
+    while k < len(groups):
+        found = members[id(groups[k])] = _members_of(groups[k], namespaces)
+        groups.extend(m for m, _, _ in found if local(m.tag) == "grpSp")
+        k += 1
+    built: dict[int, tuple[DrawingObject, ...]] = {}
+    for group in reversed(groups):
+        xfrm = _own_xfrm(group)
+        child_off = _pair(_first(xfrm, "chOff"), "x", "y") if xfrm is not None else None
+        child_ext = _pair(_first(xfrm, "chExt"), "cx", "cy") if xfrm is not None else None
+        scaled = child_ext is not None and child_ext[0] != 0 and child_ext[1] != 0
+        built[id(group)] = tuple(
+            _built(
+                m, anchor, anchor_element, rels, content_type, alt, br,
+                built.pop(id(m), ()),
+                _frame(_own_xfrm(m), child_off or (0, 0), child_ext)  # type: ignore[arg-type]
+                if scaled else None,
+                member=True,
+            )
+            for m, alt, br in members[id(group)]
+        )  # fmt: skip
+    return _built(
+        top, anchor, anchor_element, rels, content_type, alternate, branch,
+        built.get(id(top), ()),
+    )  # fmt: skip
+
+
 def _object(
     anchor_element: ET.Element,
     rels: Mapping[str, tuple[str, str | None, bool]],
     content_type: Mapping[str, str | None],
     part: str,
+    namespaces: Mapping[str, str],
     alternate: Alternate | None = None,
     branch: Literal["choice", "fallback"] | None = None,
 ) -> DrawingObject:
@@ -342,22 +627,8 @@ def _object(
         return DrawingObject(
             anchor, "other", alternate=alternate, branch=branch, source=anchor_element
         )
-    props = _deep(element, "cNvPr")
-    get = props.get if props is not None else ET.Element("x").get
-    kind_of = _kind(element)
-    return DrawingObject(
-        anchor,
-        kind_of,
-        integer(get("id")),
-        get("name"),
-        get("descr"),
-        get("title"),
-        flag(get("hidden"), False),
-        _picture(element, rels, content_type) if kind_of == "picture" else None,
-        alternate,
-        branch,
-        element,
-        anchor_element,
+    return _with_members(
+        element, anchor, anchor_element, rels, content_type, namespaces, alternate, branch
     )
 
 
@@ -403,19 +674,11 @@ def read_drawing(
     for child in root:
         name = local(child.tag)
         if name in ("twoCellAnchor", "oneCellAnchor", "absoluteAnchor"):
-            objects.append(_object(child, rels, content_type, part))
+            objects.append(_object(child, rels, content_type, part, namespaces))
         elif name == "AlternateContent":
-            choices = tuple(
-                (_requires(c.get("Requires", ""), namespaces), c)
-                for c in child
-                if local(c.tag) == "Choice"
-            )
-            fallback = _first(child, "Fallback")
-            alternate = Alternate(choices, fallback)
-            chosen = alternate.choose()
-            branch: Literal["choice", "fallback"] = "fallback" if chosen is fallback else "choice"
+            alternate, chosen, branch = _alternate(child, namespaces)
             objects.extend(
-                _object(anchor, rels, content_type, part, alternate, branch)
+                _object(anchor, rels, content_type, part, namespaces, alternate, branch)
                 for anchor in (chosen if chosen is not None else ())
                 if local(anchor.tag) in ("twoCellAnchor", "oneCellAnchor", "absoluteAnchor")
             )
@@ -431,7 +694,11 @@ _CLIENT = re.compile(rb"<(?:[\w.-]{1,40}:)?ClientData\b([^<>]{0,4096})>")
 _FIELD = re.compile(
     rb"<(?:[\w.-]{1,40}:)?(Anchor|Visible|Row|Column)\b[^<>]{0,1024}?(/>|>([^<]{0,4096})<)"
 )
-_CHILD = re.compile(rb"<(?:[\w.-]{1,40}:)?(fill|stroke|shadow)\b([^<>]{0,4096})>")
+_CHILD = re.compile(rb"<(?:[\w.-]{1,40}:)?(fill|stroke|shadow|textbox)\b([^<>]{0,4096})>")
+_CLIENT_END = re.compile(rb"</(?:[\w.-]{1,40}:)?ClientData\s*>")
+_CLIENT_FIELD = re.compile(
+    rb"<(?:[\w.-]{1,40}:)?([A-Za-z_][\w.-]{0,80})\b[^<>]{0,1024}?(/>|>([^<]{0,4096})<)"
+)
 _END = re.compile(rb"</(?:[\w.-]{1,40}:)?shape\s*>")
 
 
@@ -454,6 +721,11 @@ class VmlShape:
         fill: ``v:fill``'s attributes, or ``None``.
         stroke: ``v:stroke``'s attributes, or ``None``.
         shadow: ``v:shadow``'s attributes, or ``None``.
+        textbox: ``v:textbox``'s attributes (``inset``, ``style``), or ``None``.
+        client_data: ``x:ClientData``'s children, each by its name (``MoveWithCells``,
+            ``SizeWithCells``, ``TextHAlign``, ``TextVAlign``, ``AutoFill``, ``Locked``,
+            ``LockText``, ``Anchor``, ...) to its text as written, ``""`` for an empty
+            element; the first of a name is kept.
     """
 
     id: str | None
@@ -468,6 +740,8 @@ class VmlShape:
     fill: Mapping[str, str] | None = None
     stroke: Mapping[str, str] | None = None
     shadow: Mapping[str, str] | None = None
+    textbox: Mapping[str, str] | None = None
+    client_data: Mapping[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -511,6 +785,12 @@ def read_vml(data: bytes, part: str, limit: int) -> Vml:
             if len(numbers) == 8 and all(n is not None for n in numbers):
                 anchor = tuple(n for n in numbers if n is not None)
         children = {c[1].decode(): _attributes(c[2]) for c in reversed(list(_CHILD.finditer(body)))}
+        client_data: dict[str, str] = {}
+        if client is not None and not client[1].rstrip().endswith(b"/"):
+            close = _CLIENT_END.search(body, client.end())
+            region = body[client.end() : close.start() if close is not None else len(body)]
+            for f in _CLIENT_FIELD.finditer(region):
+                client_data.setdefault(f[1].decode(), (f[3] or b"").decode("utf-8", "replace"))
         row, column = fields.get("Row"), fields.get("Column")
         shapes.append(
             VmlShape(
@@ -526,6 +806,8 @@ def read_vml(data: bytes, part: str, limit: int) -> Vml:
                 children.get("fill"),
                 children.get("stroke"),
                 children.get("shadow"),
+                children.get("textbox"),
+                client_data,
             )
         )
     return Vml(part, data, tuple(shapes))

@@ -282,12 +282,22 @@
 .. autoclass:: xlio.Picture
    :members:
 
+.. autoclass:: xlio.DrawingLine
+   :members:
+
+.. autoclass:: xlio.DrawingColor
+   :members:
+
 .. autoclass:: xlio.Alternate
    :members:
 
 .. autodata:: xlio.AnchorKind
 
 .. autodata:: xlio.ObjectKind
+
+.. autodata:: xlio.DrawingLineFill
+
+.. autodata:: xlio.DrawingColorKind
 
 .. autoclass:: xlio.Vml
    :members:
