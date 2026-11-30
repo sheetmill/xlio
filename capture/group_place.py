@@ -156,7 +156,7 @@ class Case:
 
 QUARTER = (0.25, 0.5, 0.5, 0.25)
 CASES: dict[str, Case] = {
-    # Excel's own form: the group's frame is its anchor's box, children in sheet EMU.
+    # The plain form: the group's xfrm is its anchor's box, children in sheet EMU.
     "identity": Case("twoCell", Group(children=(FRAME, _inner(QUARTER)))),
     # Child coordinates of another origin and scale: chExt twice the width, half the height.
     "child scale": Case("twoCell", Group(ch_off=(1_000_000, 500_000), ch_ext=(2 * W, H // 2),

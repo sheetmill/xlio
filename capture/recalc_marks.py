@@ -79,7 +79,7 @@ def cases() -> dict[str, bytes]:
         with tempfile.TemporaryDirectory() as folder:
             src, dst = Path(folder) / "in.xlsx", Path(folder) / "out.xlsx"
             base = control
-            if "calcId" in case:  # Excel's own calcId: no recalculation on opening for it
+            if "calcId" in case:  # the calcId of an engine's own saves (181029, 191029)
                 n = case.rsplit(" ", 1)[1]
                 base = _with_calc_id(control, n)
             src.write_bytes(base)
