@@ -1,0 +1,392 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261129-212900-group-place",
+  "package": "xlio",
+  "purpose": "group_place: open workbooks holding a picture group under each anchor kind and capture the window at zoom 100, to measure where the group's pictures are drawn",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 900,
+    "step_seconds": 120
+  },
+  "on_refused_open": "record",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case0.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200",
+          "scroll_row": 1,
+          "scroll_column": 1
+        },
+        {
+          "op": "capture_window",
+          "id": "shot",
+          "name": "case0.png"
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    },
+    {
+      "file": "case1.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200",
+          "scroll_row": 1,
+          "scroll_column": 1
+        },
+        {
+          "op": "capture_window",
+          "id": "shot",
+          "name": "case1.png"
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    },
+    {
+      "file": "case2.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200",
+          "scroll_row": 1,
+          "scroll_column": 1
+        },
+        {
+          "op": "capture_window",
+          "id": "shot",
+          "name": "case2.png"
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    },
+    {
+      "file": "case3.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200",
+          "scroll_row": 1,
+          "scroll_column": 1
+        },
+        {
+          "op": "capture_window",
+          "id": "shot",
+          "name": "case3.png"
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    },
+    {
+      "file": "case4.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200",
+          "scroll_row": 1,
+          "scroll_column": 1
+        },
+        {
+          "op": "capture_window",
+          "id": "shot",
+          "name": "case4.png"
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    },
+    {
+      "file": "case5.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200",
+          "scroll_row": 1,
+          "scroll_column": 1
+        },
+        {
+          "op": "capture_window",
+          "id": "shot",
+          "name": "case5.png"
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    },
+    {
+      "file": "case6.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200",
+          "scroll_row": 1,
+          "scroll_column": 1
+        },
+        {
+          "op": "capture_window",
+          "id": "shot",
+          "name": "case6.png"
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    },
+    {
+      "file": "case7.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200",
+          "scroll_row": 1,
+          "scroll_column": 1
+        },
+        {
+          "op": "capture_window",
+          "id": "shot",
+          "name": "case7.png"
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    },
+    {
+      "file": "case8.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200",
+          "scroll_row": 1,
+          "scroll_column": 1
+        },
+        {
+          "op": "capture_window",
+          "id": "shot",
+          "name": "case8.png"
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    },
+    {
+      "file": "case9.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200",
+          "scroll_row": 1,
+          "scroll_column": 1
+        },
+        {
+          "op": "capture_window",
+          "id": "shot",
+          "name": "case9.png"
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200",
+          "scroll_row": 1,
+          "scroll_column": 1
+        },
+        {
+          "op": "capture_window",
+          "id": "shot",
+          "name": "case10.png"
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200"
+        },
+        {
+          "op": "view",
+          "sheet": "Data",
+          "zoom": 100,
+          "select": "Data!Z200",
+          "scroll_row": 1,
+          "scroll_column": 1
+        },
+        {
+          "op": "capture_window",
+          "id": "shot",
+          "name": "case11.png"
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    }
+  ]
+}

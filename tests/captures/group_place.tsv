@@ -1,0 +1,16 @@
+# suite: group_place (capture/group_place.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-11-29; method: each workbook opened with alerts off, viewed at zoom 100 scrolled to A1, the main display captured (screen_shot.applescript); each color's largest region measured; a refused open records Excel's error
+case	outcome	group l	group t	group w	group h	inner l	inner t	inner w	inner h	green px	red px	blue px
+identity	drawn	0.000	0.000	1.000	1.000	0.250	0.500	0.500	0.250	810 516 424 300	174 516 424 300	280 666 212 75
+child scale	drawn	0.000	0.000	1.000	1.000	0.250	0.500	0.500	0.250	810 516 424 300	174 516 424 300	280 666 212 75
+xfrm half	drawn	0.000	0.000	1.000	1.000	0.250	0.500	0.500	0.250	810 516 424 300	174 516 424 300	280 666 212 75
+child outside	drawn	0.000	0.000	1.000	1.000	0.750	0.250	0.500	0.250	810 516 424 300	174 516 424 300	492 591 212 75
+chExt zero	drawn	-0.024	0.000	0.906	1.000	0.250	0.500	0.500	0.250	810 516 424 300	164 516 384 300	260 666 192 75
+nested	drawn	0.000	0.000	1.000	1.000	0.750	0.500	0.250	0.500	810 516 424 300	174 516 424 300	492 666 106 150
+flipH	drawn	0.000	0.000	1.000	1.000	0.599	0.500	0.302	0.250	810 516 424 300	174 516 424 300	428 666 128 75
+flipV	drawn	0.000	0.000	1.000	1.000	0.250	0.600	0.500	0.300	810 516 424 300	174 516 424 300	280 696 212 90
+rot 90	drawn	0.000	0.000	1.000	1.000	0.700	0.100	0.200	0.300	810 516 424 300	174 516 424 300	471 546 85 90
+child hidden	drawn	0.000	0.000	1.000	1.000					810 516 424 300	174 516 424 300	
+oneCell xfrm half	drawn		0.000	1.000	1.000	0.250	0.500	0.500	0.250	810 516 384 300	174 516 384 300	270 666 192 75
+absolute xfrm half	drawn		0.000	1.000	1.000	0.250	0.500	0.500	0.250	740 516 384 300	164 516 384 300	260 666 192 75
