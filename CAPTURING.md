@@ -126,8 +126,8 @@ Microsoft 365 (Excel 16.115, Current Channel).
 
 ## Captures kept elsewhere
 
-Some rules were captured by xlrecalc (https://github.com/sheetmill/xlrecalc/), where this code
-was first written, and are cited with a link:
+Some rules rest on captures that other sheetmill projects keep, cited with a link. From xlrecalc
+(https://github.com/sheetmill/xlrecalc/), where this code was first written:
 
 - the outer whitespace Excel drops
   ([`whitespace.tsv`](https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/whitespace.tsv));
@@ -138,6 +138,14 @@ was first written, and are cited with a link:
 - when Excel recalculates on opening: it keeps the cached values of a file it saved itself and
   computes every formula of one openpyxl wrote
   ([`open_calc.tsv`](https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/open_calc.tsv)).
+
+From sheetpeek (https://github.com/sheetmill/sheetpeek/):
+
+- a conditional format's base rule joined with its extension rule when their `x14:id` differ
+  only in case, on both platforms (groups `id_exact` and `id_case`:
+  [`cf_package.tsv`](https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv)
+  and its Windows twin,
+  [`windows/cf_package.tsv`](https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/windows/cf_package.tsv)).
 
 Every script under `capture/` takes an explicit action (`capture/cli.py`, parsed with
 `argparse`): run without one it prints its usage and fails, so none drives Excel by default;

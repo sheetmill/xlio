@@ -100,6 +100,13 @@ def patch(
     within them only the changed cells. The target is written to a temporary file and moved into
     place, so ``target`` may be ``source``, and a failure leaves it as it was.
 
+    An error is written as Excel writes it: the seven classic errors, ``#GETTING_DATA`` and
+    ``ErrorCode("#BUSY!", 0)`` as their text, every other as ``#VALUE!`` with a rich value of
+    structure ``_error`` behind the cell's ``vm``, whose ``errorType`` and ``subType`` read back
+    as the same pair (capture ``error_kinds``); a file without rich values gains
+    ``xl/metadata.xml`` and the ``xl/richData/`` parts. Excel opens such files without a repair
+    and shows each error, on both platforms (capture ``rich_write``).
+
     Args:
         source: The workbook to change: a path, or a binary file open for reading and seekable.
         target: Where to write the result (a path).
@@ -110,9 +117,10 @@ def patch(
             formula's master cell while its dependents remain.
         recalculate: Sheet name → (row, column), 1-based, of formula cells marked for Excel to
             recalculate: ``ca="1"`` on the cell's formula, and ``aca="1"`` too on an array
-            formula's master, as Excel marks a blocked dynamic array's anchor and the cells
-            depending on it. A listed cell without a formula is left as it is, and cells not
-            listed keep the marks they have.
+            formula's master. A listed cell without a formula is left as it is, and cells not
+            listed keep the marks they have. Excel opens a file so marked on both platforms,
+            and a blocked dynamic array in it spills once the cells in its way are cleared, as
+            in a file without the marks (capture ``recalc_marks``).
         full_calc_on_load: Ask Excel to recalculate every formula when it opens the file
             (``calcPr fullCalcOnLoad``), since changed values leave dependent cached results
             stale. ``False`` removes a request the file holds, as Excel's own saves do.

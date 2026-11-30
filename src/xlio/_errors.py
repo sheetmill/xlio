@@ -58,8 +58,9 @@ class ErrorCode:
     VALUE: ClassVar[ErrorCode]
     """``#VALUE!``, 3. A file's rich value of ``errorType`` 2 reads as this; one of an
     ``errorType`` Excel shows as ``#VALUE!`` with another number reads as that pair:
-    ``ErrorCode("#VALUE!", 1)`` for 0, 1, 5, 20 and 22 to 25, ``ErrorCode("#VALUE!", 17)``
-    for 16."""
+    ``ErrorCode("#VALUE!", 17)`` for 16, and ``ErrorCode("#VALUE!", 1)`` for 0, 1, 5, 20, 22
+    to 25 and an ``errorType`` past 25, negative or not an integer (capture ``error_kinds``,
+    both platforms)."""
     REF: ClassVar[ErrorCode]
     """``#REF!``, 4 (rich value ``errorType`` 3)."""
     NAME: ClassVar[ErrorCode]

@@ -104,9 +104,9 @@ class CalcProperties:
     iterate_count: int | None = None
     iterate_delta: float | None = None
     full_precision: bool = True
-    """``fullPrecision``: ``False`` where the file sets Excel's "Set precision as displayed"
-    (``fullPrecision="0"``), under which Excel stores a formula's numeric result as its cell
-    displays it."""
+    """``fullPrecision``: ``False`` where the file turns full precision off
+    (``fullPrecision="0"``), the setting Excel's options call "Set precision as displayed";
+    ``True`` when the attribute is absent."""
 
 
 def _find(element: object, local: str) -> list[object]:

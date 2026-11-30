@@ -5,6 +5,11 @@ own ``extLst`` holds an ``x14:id``, and an ``x14:cfRule`` with that id in the sh
 under the extension URI :data:`xlio.ns.EXT_CONDITIONAL_FORMATTINGS`. Excel reads that extension
 only under that URI, compared exactly (``407d``, not the ``407D`` [MS-XLSX] prints); an entry
 under any other spelling stays in :attr:`xlio.Sheet.extensions`, unread, as Excel leaves it.
+A base rule joins the extension rule whose ``id`` matches its ``x14:id`` in any case, as Excel
+joins them (sheetpeek's ``cf_package`` capture, both platforms:
+https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv
+and its Windows twin), and a sheet with two ``<ext>`` elements under the URI is refused, as
+Excel refuses it (capture ``cf_ext_twice``, both platforms).
 Rules that exist only in the extension (new icon sets, cross-sheet operands) are their own
 rules. Which rule wins, and what a rule's formulas mean, is the consumer's.
 """
@@ -173,7 +178,8 @@ class Rule:
         icon_set: The icon set, or ``None``.
         id: The ``x14:id`` that pairs a base rule with its extension rule (or the extension
             rule's own ``id``), or ``None``.
-        x14: For a base rule, its extension rule, joined by ``id``; ``None`` otherwise.
+        x14: For a base rule, its extension rule, joined by ``id`` in any case; ``None``
+            otherwise.
         extension: The rule comes from the sheet's ``extLst``.
         source: The element as written.
     """

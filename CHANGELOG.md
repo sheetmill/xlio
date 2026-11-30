@@ -22,10 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   apply as for `read_csv`. Excel for Mac and Excel for Windows read these files alike (capture
   `fixed_width`, on both platforms).
 - `patch(..., recalculate={sheet: {(row, col), ...}})` marks the listed formula cells for Excel
-  to recalculate: `ca="1"` on the cell's formula, and `aca="1"` too on an array formula's master,
-  as Excel marks a blocked dynamic array's anchor and the cells depending on it, so that the
-  anchor spills again once the cells in its way are cleared. A listed cell without a formula is
-  left as it is; cells not listed keep the marks they have.
+  to recalculate: `ca="1"` on the cell's formula, and `aca="1"` too on an array formula's master.
+  A listed cell without a formula is left as it is; cells not listed keep the marks they have.
+  Excel opens a file so marked on both platforms, and a blocked dynamic array in it spills once
+  the cells in its way are cleared, as in a file without the marks (capture `recalc_marks`).
 - `CalcProperties.full_precision` (`Workbook.calc`): `False` where the workbook sets Excel's "Set
   precision as displayed" (`<calcPr fullPrecision="0">`), `True` when the attribute is absent.
   `patch` keeps it as written when it rewrites `<calcPr>`.
@@ -62,7 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rich values gains `xl/metadata.xml` and the `xl/richData/` parts, as Excel writes them, with
   their relationships and content types; in a file that has them, every record, structure and
   index stays as it is, one record a pair is appended after them, and an `_error` structure of
-  `errorType` and `subType` is reused.
+  `errorType` and `subType` is reused. Excel opens such files without a repair and shows each
+  error, on both platforms (capture `rich_write`).
 
 ### Fixed
 - A conditional format's base rule joins its extension rule when their `x14:id` differ only in
