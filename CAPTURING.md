@@ -74,6 +74,9 @@ records, without paths.
 - Floats are written into workbooks as their shortest exact text (`repr`).
 - One capture at a time, and none while a test or a run feeds crafted input to the reader (the
   memory watchdog would compete with Excel).
+- Every script under `capture/` takes an explicit action (`capture/cli.py`, parsed with
+  `argparse`): run without one it prints its usage and fails, so none drives Excel by default;
+  `--help` lists the actions.
 
 ## Captures
 
@@ -146,10 +149,6 @@ From sheetpeek (https://github.com/sheetmill/sheetpeek/):
   [`cf_package.tsv`](https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv)
   and its Windows twin,
   [`windows/cf_package.tsv`](https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/windows/cf_package.tsv)).
-
-Every script under `capture/` takes an explicit action (`capture/cli.py`, parsed with
-`argparse`): run without one it prints its usage and fails, so none drives Excel by default;
-`--help` lists the actions.
 
 ## Platforms
 

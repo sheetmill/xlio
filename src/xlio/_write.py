@@ -175,6 +175,7 @@ class Edit(NamedTuple):
 
 
 Translate = Callable[[str, int, int, int, int], str]
+"""``translate(text, row, col, to_row, to_col)``: a formula moved between 0-based cells."""
 Rich = Callable[[ErrorCode], "int | None"]
 """The ``vm`` an error is written with when Excel keeps it in a rich value, else ``None``."""
 
@@ -202,8 +203,6 @@ def _vm_attr(value: FileValue | None, rich: Rich | None) -> bytes:
     vm = rich(value[1])
     return b' vm="%d"' % vm if vm is not None else b""
 
-
-"""``translate(text, row, col, to_row, to_col)``: a formula moved between 0-based cells."""
 
 _DROP_ATTRS = re.compile(rb"""\s+(?:t|cm|vm|spans)\s*=\s*(?:"[^"]*"|'[^']*')""")
 

@@ -12,16 +12,16 @@ It is written in pure Python with the standard library only; this documentation 
 public names.
 
 Which Excel it follows: `read_csv` reads a CSV file as Excel for Windows opens it, unless it is
-given `platform="mac"`, which reads it as Excel for Mac does; `read_fixed_width` reads
-fixed-width text as Excel opens it, the same on both platforms. Both rest on results captured
-from Excel under Microsoft 365. The readings of xlsx files (`open`, `check`) take no platform:
-they were captured from Excel 16 for Mac, and most are not yet verified on Windows. Those
-captured on both platforms gave the same results: error values (each error's text and
-`ERROR.TYPE`), how a conditional format's base rule joins its extension rule, the refusal of a
-sheet with two conditional-formatting extensions, and where a group shape's members are drawn
-(but for a group with a zero child extent, which xlio leaves unplaced). A cell font's size is read as Excel for Windows holds
-it, not yet verified on the Mac. The files `patch` writes with the newer errors and with
-formulas marked for recalculation open in Excel on both platforms without a repair.
+given `platform="mac"`, which reads it as Excel for Mac does; `read_fixed_width` reads fixed-width
+text as Excel opens it, the same on both platforms. Both rest on results captured from Excel under
+Microsoft 365. The readings of xlsx files (`open`, `check`) take no platform: they were captured
+from Excel 16 for Mac, and most are not yet verified on Windows. Those captured on both platforms
+gave the same results: error values (each error's text and `ERROR.TYPE`), how a conditional format's
+base rule joins its extension rule, the refusal of a sheet with two conditional-formatting
+extensions, and where a group shape's members are drawn (but for a group with a zero child extent,
+which xlio leaves unplaced). A cell font's size is read as Excel for Windows holds it, not yet
+verified on the Mac. The files `patch` writes with the newer errors and with formulas marked for
+recalculation open in Excel on both platforms without a repair.
 
 ## What it covers
 

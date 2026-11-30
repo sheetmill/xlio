@@ -1,8 +1,8 @@
-"""Fixed-width text as Excel for Mac opens it (capture ``fixed_width``, ``capture/fixed_width.py``).
+"""Fixed-width text as Excel opens it (capture ``fixed_width``, both platforms).
 
-The capture holds every cell of the rows and columns each case can fill, and one column past
-them; ``read_fixed_width`` must read each cell as Excel for Mac held it while open: its value,
-its kind and its built-in number format.
+Each capture holds every cell of the rows and columns each case can fill, and one column past
+them; ``read_fixed_width`` must read each cell as Excel held it while open, on the Mac and on
+Windows: its value, its kind and its built-in number format.
 """
 
 from __future__ import annotations

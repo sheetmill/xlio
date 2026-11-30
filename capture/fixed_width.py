@@ -1,4 +1,4 @@
-"""Fixed-width text opened in Excel for Mac: the cells it makes from each column break and type.
+"""Fixed-width text opened in Excel: the cells it makes from each column break and type.
 
     uv run python -m capture.fixed_width mac                      # tests/captures/fixed_width.tsv
     uv run python -m capture.fixed_width write JOB_ID OUT_DIR     # the job folder, for Windows

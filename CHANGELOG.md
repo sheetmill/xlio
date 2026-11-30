@@ -80,7 +80,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `error_kinds`); it read as the `#VALUE!` the cell caches, `ErrorCode.VALUE`. An `errorType`
   written with a leading zero or a `+` (`03`, `+3`) reads as its integer, as Excel reads it.
 
-
 ## [0.6.0] - 2026-11-28
 
 A dependent pinned to `xlio==0.5.*` moves to `xlio==0.6.*`: `ErrorCode` is no longer a `str`

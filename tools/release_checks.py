@@ -18,14 +18,13 @@ under ``<work>/logs``:
 - ``linux-<version>``: the slow tier in a ``linux/amd64`` container for each ``--linux``
   version (Docker; the tree is streamed in, so nothing needs mounting);
 - ``consumer-<name>[-<ref>]``: each ``--consumer``, a package that depends on xlio, cloned at
-  its ``REF`` (its ``main`` by default, never the branch its own checkout is on) and made the
-  consumer's next release would be (:func:`retarget`): its xlio pin moved to the candidate's
+  its ``REF`` (its ``main`` by default, never the branch its own checkout is on) and made what
+  the consumer's next release would be (:func:`retarget`): its xlio pin moved to the candidate's
   minor, xlio taken from the candidate wheel (and every other dependency's requirement on xlio
   overridden, as their next releases will move too), its other path sources made absolute; then
   locked, synced from that lock, and its suite run.
 
-There is no benchmark to run first: xlio has none, and none of these checks reads files that
-need a saved baseline. Each check is a single process (the containers share Docker's own CPU
+Each check is a single process (the containers share Docker's own CPU
 and memory limits), so the machine's peak is the sum of a handful of test runs.
 
 Prints a line per check (pass or fail, seconds, the last summary line of its log), then the

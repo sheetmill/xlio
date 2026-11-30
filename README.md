@@ -14,16 +14,16 @@ DTD in any part) and refuses what Excel refuses; the writer copies every part it
 byte for byte and rewrites only the cells it is given.
 
 Which Excel it follows: `read_csv` reads a CSV file as Excel for Windows opens it, unless it is
-given `platform="mac"`, which reads it as Excel for Mac does; `read_fixed_width` reads
-fixed-width text as Excel opens it, the same on both platforms. Both rest on results captured
-from Excel under Microsoft 365. The readings of xlsx files (`open`, `check`) take no platform:
-they were captured from Excel 16 for Mac, and most are not yet verified on Windows. Those
-captured on both platforms gave the same results: error values (each error's text and
-`ERROR.TYPE`), how a conditional format's base rule joins its extension rule, the refusal of a
-sheet with two conditional-formatting extensions, and where a group shape's members are drawn
-(but for a group with a zero child extent, which xlio leaves unplaced). A cell font's size is read as Excel for Windows holds
-it, not yet verified on the Mac. The files `patch` writes with the newer errors and with
-formulas marked for recalculation open in Excel on both platforms without a repair.
+given `platform="mac"`, which reads it as Excel for Mac does; `read_fixed_width` reads fixed-width
+text as Excel opens it, the same on both platforms. Both rest on results captured from Excel under
+Microsoft 365. The readings of xlsx files (`open`, `check`) take no platform: they were captured
+from Excel 16 for Mac, and most are not yet verified on Windows. Those captured on both platforms
+gave the same results: error values (each error's text and `ERROR.TYPE`), how a conditional format's
+base rule joins its extension rule, the refusal of a sheet with two conditional-formatting
+extensions, and where a group shape's members are drawn (but for a group with a zero child extent,
+which xlio leaves unplaced). A cell font's size is read as Excel for Windows holds it, not yet
+verified on the Mac. The files `patch` writes with the newer errors and with formulas marked for
+recalculation open in Excel on both platforms without a repair.
 
 xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
 [xlformat](https://github.com/sheetmill/xlformat), which applies Excel number formats,
@@ -56,15 +56,17 @@ parts, their sizes, its cells, its text). To report a security problem, see
 ## Development
 
 `uv sync --group docs` then `uv run pytest`;
-[`CONTRIBUTING.md`](https://github.com/sheetmill/xlio/blob/main/CONTRIBUTING.md) has the pip route, the
-full set of checks and the commit conventions.
+[`CONTRIBUTING.md`](https://github.com/sheetmill/xlio/blob/main/CONTRIBUTING.md)
+has the pip route, the full set of checks and the commit conventions.
 
 Most of the code is written with Claude Code, reviewed before each commit and tested against
-results captured from Excel; see [`CONTRIBUTING.md`](https://github.com/sheetmill/xlio/blob/main/CONTRIBUTING.md).
+results captured from Excel; see
+[`CONTRIBUTING.md`](https://github.com/sheetmill/xlio/blob/main/CONTRIBUTING.md).
 
 ## License
 
-The code is under the MIT license ([`LICENSE`](https://github.com/sheetmill/xlio/blob/main/LICENSE)).
+The code is under the MIT license
+([`LICENSE`](https://github.com/sheetmill/xlio/blob/main/LICENSE)).
 `src/xlio/data/presetTableStyles.xml`, the built-in table and pivot table styles from ECMA-376,
 is under Ecma International's text copyright policy, as published by Ecma; see
 [`NOTICE`](https://github.com/sheetmill/xlio/blob/main/NOTICE).

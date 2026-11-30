@@ -134,7 +134,10 @@ def test_a_dynamic_array_and_a_rich_error_share_one_metadata_part(tmp_path):
 
 
 # recalculate=: formula cells marked for Excel to recalculate, as Excel marks a blocked dynamic
-# array's anchor (ca="1" aca="1") and a cell depending on it (ca="1").
+# array's anchor (ca="1" aca="1") and a cell depending on it (ca="1") in the copy it saves, on
+# both platforms (xlrecalc's clock_marks capture, cells C1 and E1:
+# https://github.com/sheetmill/xlrecalc/blob/fc91e48/tests/captures/clock_marks.tsv and
+# https://github.com/sheetmill/xlrecalc/blob/fc91e48/tests/captures/windows/clock_marks.tsv).
 ROWS = (
     '<row r="1"><c r="A1" t="e"><f t="array" ref="A1:A1">_xlfn.SEQUENCE(2)</f><v>#VALUE!</v></c>'
     '<c r="B1"><f>A1</f><v>0</v></c><c r="C1"><f ca="1">A1</f><v>0</v></c>'

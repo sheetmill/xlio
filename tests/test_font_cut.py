@@ -1,9 +1,9 @@
-"""How far down a workbook's font list Excel honours fonts (capture ``font_cut``, both platforms).
+"""How far down a workbook's font list Excel honors fonts (capture ``font_cut``, both platforms).
 
 Each capture holds, for the two workbooks of ``capture/font_cut.py`` (1,100 fonts, alike or all
 distinct), the height Excel fits each probed font's row to on opening, and the font name its
 object model reports. xlio reads every cell's font as the list's entry; this pins the captures to
-the generator and states what they show, for the reading that will follow them.
+the generator and states what they show.
 """
 
 from __future__ import annotations

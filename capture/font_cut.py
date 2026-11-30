@@ -1,4 +1,4 @@
-"""Which entries of a long font list Excel honours: the row each font's cell is fitted to.
+"""Which entries of a long font list Excel honors: the row each font's cell is fitted to.
 
     uv run python -m capture.font_cut write JOB_ID OUT_DIR     # the job folder, for Windows
     uv run python -m capture.font_cut read JOB_DIR RESULT_DIR  # the Windows capture
@@ -8,7 +8,7 @@ Two workbooks, built from raw parts: ``styles.xml`` lists 1,100 fonts, font 0 Ca
 default) and every other Arial 28, all alike in ``same`` and each a different color in
 ``distinct``; row ``r`` holds ``Wy`` on a cell format whose font is the ``r``-th of ``PROBES``,
 and no row height is given, so Excel fits each row to its cell's font when it opens the file.
-A font Excel honours gives a row about 35 points high; one it draws in the default font gives
+A font Excel honors gives a row about 35 points high; one it draws in the default font gives
 the default row. Each row's height is read while the workbook is open,
 with the font name the object model reports for the cell (Windows: ``read`` of ``row_height``
 and ``read_format`` of ``font.name``; Mac: ``font_cut.applescript``).
