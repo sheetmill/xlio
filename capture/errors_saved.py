@@ -1,7 +1,6 @@
 """What Excel shows when it opens its own saved copy of ``csv_errors``' error codes.
 
     uv run python -m capture.errors_saved mac       # tests/captures/errors_saved.tsv
-    uv run python -m capture.errors_saved current   # what xlio reads for each saved form
 
 Excel saves a newer error as ``#VALUE!`` with a rich value of its ``errorType`` (capture
 ``csv_errors``); ``#PYTHON!`` it saves as ``errorType`` 18 with ``subType`` 1 and three more keys,
@@ -70,24 +69,6 @@ def main() -> Path:
     out = CAPTURES / f"{SUITE}.tsv"
     write_capture(out, head + lines)
     return out
-
-
-def current() -> str:
-    """What xlio reads for each saved form csv_errors recorded (its copy's rich values)."""
-    from xlio._book import _RICH_ERRORS
-
-    out = []
-    capture = (CAPTURES / "csv_errors.tsv").read_text(encoding="utf-8").splitlines()
-    header = next(line.split("\t") for line in capture if line.startswith("file\t"))
-    for line in capture:
-        row = dict(zip(header, line.split("\t"), strict=False))
-        if row.get("file") != "quoted":
-            continue
-        rich = row["copy rich value"]
-        kind = next((p.split("=")[1] for p in rich.split() if p.startswith("errorType=")), None)
-        got = _RICH_ERRORS.get(kind, "#VALUE!") if kind else row["copy"].partition(":")[2]
-        out.append(f"{row['field']}\t{row['copy']} {rich}\t-> {got}")
-    return "\n".join(out)
 
 
 if __name__ == "__main__":

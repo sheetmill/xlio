@@ -1,6 +1,6 @@
 """Workbooks saved by Excel for the tests: tables and filters, conditional formats, drawings, notes.
 
-    uv run python -m capture.fixtures [NAME ...]
+    uv run python -m capture.fixtures save [NAME ...]
     uv run python -m capture.fixtures adopt FILE NAME [PART ...]
     uv run python -m capture.fixtures rework NAME [PART ...]
 

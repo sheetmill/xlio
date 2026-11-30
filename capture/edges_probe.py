@@ -1,7 +1,7 @@
 """The edges of five reading rules: huge column widths, ``baseColWidth``, font sizes past 409,
 ``start`` and ``end`` beside ``left`` and ``right``, and text written beside rich-text runs.
 
-    uv run python -m capture.edges_probe build   # check that every case builds
+    uv run python -m capture.edges_probe check   # check that every case builds
     uv run python -m capture.edges_probe run     # open each in Excel, write the TSV
 
 The control (openpyxl's): A1 = 1 with a thin left border (border 1), column A 20 wide, A2 an

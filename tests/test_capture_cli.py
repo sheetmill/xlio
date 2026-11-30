@@ -40,3 +40,23 @@ def test_the_command_line_needs_an_action_and_refuses_others(capsys):
     cli.main("doc", actions, ["go", "p", "y", "two", "words", "--d", "a", "b"])
     assert ran == [(Path("p"), "y", "two words", "a b")]
     capsys.readouterr()
+
+
+ACTION = re.compile(r'^\s*"([\w-]+)": \(', re.M)
+USAGE = re.compile(r"python -m capture\.(\w+)(?:[ \t]+(\S+))?")
+
+
+def _actions(path: Path) -> set[str]:
+    return set(ACTION.findall(path.read_text().split('if __name__ == "__main__":', 1)[1]))
+
+
+def test_every_usage_line_names_a_registered_action():
+    actions = {p.stem: _actions(p) for p in SCRIPTS}
+    found = 0
+    for path in sorted(CAPTURE.glob("*.py")):
+        doc = re.match(r'\s*(?:#.*\n\s*)*"""(.*?)"""', path.read_text(), re.S)
+        for module, word in USAGE.findall(doc[1] if doc else ""):
+            found += 1
+            assert module in actions, (path.name, module)
+            assert word in actions[module], (path.name, module, word)
+    assert found > len(SCRIPTS)
