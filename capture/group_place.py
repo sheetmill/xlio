@@ -12,7 +12,8 @@ group's child extent (``chOff``, ``chExt``) and a blue picture inside it. Each w
 at zoom 100, scrolled to A1 with the selection parked off view, and its window captured (Windows:
 the job's ``capture_window``; Mac: ``screencapture`` of the main display).
 
-Measured per case, from the largest connected region of each color: the group's box (red)
+Measured per case, from the largest connected region of each color (blue's taken only near
+the red box, as other things on the screen may be blue): the group's box (red)
 against its anchor's (green): ``group w`` and ``group h`` are its size over the reference's,
 ``group t`` its top's distance from the reference's top over the reference's height, and, for a
 two-cell anchor, ``group l`` its left's distance from the anchor's left (the reference's left
@@ -334,10 +335,10 @@ def boxes(data: bytes) -> dict[str, tuple[int, int, int, int]]:
             color = _classify(rows[i], rows[i + 1], rows[i + 2])
             if color is not None:
                 masks[color].add(y * width + x)
-    out = {}
+    regions: dict[str, list[tuple[int, int, int, int, int]]] = {}
     for color, mask in masks.items():
-        best: list[int] = []
         seen: set[int] = set()
+        found = regions.setdefault(color, [])
         for start in mask:
             if start in seen:
                 continue
@@ -351,12 +352,29 @@ def boxes(data: bytes) -> dict[str, tuple[int, int, int, int]]:
                     if q >= 0 and q in mask and q not in seen:
                         seen.add(q)
                         stack.append(q)
-            if len(region) > len(best):
-                best = region
-        if len(best) >= 50:
-            xs = [p % width for p in best]
-            ys = [p // width for p in best]
-            out[color] = (min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1)
+            if len(region) >= 50:
+                xs = [p % width for p in region]
+                ys = [p // width for p in region]
+                box = (min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1)
+                found.append((len(region), *box))
+    out = {}
+    for color in ("red", "green"):
+        if regions[color]:
+            out[color] = max(regions[color])[1:]
+    if "red" in out:
+        # The blue picture only where it can be: within the group's box grown by its own size
+        # (a child may reach past the box); anything else of the color is the screen's.
+        rl, rt, rw, rh = out["red"]
+        near = [
+            r
+            for r in regions["blue"]
+            if r[1] < rl + 2 * rw
+            and r[1] + r[3] > rl - rw
+            and r[2] < rt + 2 * rh
+            and r[2] + r[4] > rt - rh
+        ]
+        if near:
+            out["blue"] = max(near)[1:]
     return out
 
 
