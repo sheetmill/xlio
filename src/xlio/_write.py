@@ -180,6 +180,81 @@ class Restyle(NamedTuple):
     style: int
 
 
+class Blank(NamedTuple):
+    """A cell emptied (value and formula dropped) and given cell format ``style``.
+
+    With ``style`` 0 the cell is removed; a cell the sheet lacks is added, empty, with it.
+    """
+
+    style: int
+
+
+Cell = Edit | Restyle | Blank
+
+
+class Layout(NamedTuple):
+    """What a sheet's layout changes outside its cells (private; built by ``_layout``).
+
+    ``rows`` maps a row number to the attributes its ``<row>`` takes (``None`` removes one); a
+    row the sheet lacks is added. ``cols`` and ``merges`` take the sheet's ``<cols>`` or
+    ``<mergeCells>`` element as written (``None`` when absent) and the namespace prefix, and
+    give the element to write in its place (``b""`` for none, ``None`` to leave it).
+    """
+
+    rows: Mapping[int, Mapping[str, str | None]]
+    cols: Callable[[bytes | None, bytes], bytes | None] | None = None
+    merges: Callable[[bytes | None, bytes], bytes | None] | None = None
+
+
+# A row's attributes in the schema's order (ECMA-376 Part 1, 18.3.1.73), as Excel writes them
+# (capture layout_apply); others (x14ac:dyDescent) after them.
+_ROW_ORDER = ("r", "spans", "s", "customFormat", "ht", "hidden", "customHeight", "outlineLevel",
+              "collapsed", "thickTop", "thickBot", "ph")  # fmt: skip
+_ANY_ATTR = re.compile(rb"""\s+([\w:.-]+)\s*=\s*("[^"]*"|'[^']*')""")
+# The worksheet's children that follow mergeCells (ECMA-376 Part 1, 18.3.1.99).
+_AFTER_MERGES = frozenset({
+    "phoneticPr", "conditionalFormatting", "dataValidations", "hyperlinks", "printOptions",
+    "pageMargins", "pageSetup", "headerFooter", "rowBreaks", "colBreaks", "customProperties",
+    "cellWatches", "ignoredErrors", "smartTags", "drawing", "legacyDrawing", "legacyDrawingHF",
+    "drawingHF", "picture", "oleObjects", "controls", "webPublishItems", "tableParts", "extLst",
+})  # fmt: skip
+
+
+def with_attrs(
+    tag: bytes, changes: Mapping[str, str | None], order: Sequence[str] = _ROW_ORDER
+) -> bytes:
+    """A start tag with attributes set or removed (``None``), the rest kept as written.
+
+    A new attribute goes before the first one written that comes after it in ``order``; names
+    not in ``order`` count as coming after every name in it.
+    """
+    closed = tag.endswith(b"/>")
+    inner = tag[1 : -2 if closed else -1]
+    m = re.match(rb"[^\s/>]+", inner)
+    assert m is not None
+    name, rest = m[0], inner[m.end() :]
+
+    def written(key: str, value: str) -> bytes:
+        return b' %s="%s"' % (key.encode(), value.encode())
+
+    out: list[tuple[str, bytes]] = []
+    for a in _ANY_ATTR.finditer(rest):
+        key = a[1].decode()
+        if key not in changes:
+            out.append((key, a[0]))
+        elif (value := changes[key]) is not None:
+            out.append((key, written(key, value)))
+    rank = {n: k for k, n in enumerate(order)}
+    for key, value in changes.items():
+        if value is None or any(n == key for n, _ in out):
+            continue
+        mine = rank.get(key, len(order))
+        at = next((k for k, (n, _) in enumerate(out) if rank.get(n, len(order)) > mine), len(out))
+        out.insert(at, (key, written(key, value)))
+    body = b"".join(raw for _, raw in out)
+    return b"<" + name + body + (b"/>" if closed else b">")
+
+
 _S_ATTR = re.compile(rb"""\s+s\s*=\s*(?:"[^"]*"|'[^']*')""")
 
 
@@ -310,7 +385,10 @@ class _Pending:
     """The cells still to write into a sheet, row by row and column by column: edits and fills."""
 
     def __init__(
-        self, edits: Mapping[tuple[int, int], Edit | Restyle], fills: Sequence[Fill]
+        self,
+        edits: Mapping[tuple[int, int], Cell],
+        fills: Sequence[Fill],
+        rows: Collection[int] = (),
     ) -> None:
         self.edits = dict(edits)
         self.columns: dict[int, list[int]] = {}
@@ -318,7 +396,9 @@ class _Pending:
             self.columns.setdefault(r, []).append(c)
         self.fills = list(fills)
         self._next = [(0, 0)] * len(self.fills)  # per fill: (row, next column not written)
-        merged = heapq.merge(self.columns, *(range(f.r1, f.r2 + 1) for f in self.fills))
+        merged = heapq.merge(
+            self.columns, sorted(rows), *(range(f.r1, f.r2 + 1) for f in self.fills)
+        )
         self._rows = (r for r, _ in itertools.groupby(merged))
         self._row: int | None = next(self._rows, None)
 
@@ -343,10 +423,10 @@ class _Pending:
             f.r1 <= row <= f.r2 and self._cursor(k, row) <= f.c2 for k, f in enumerate(self.fills)
         )
 
-    def take(self, row: int, below: int | None) -> list[tuple[int, Edit | Restyle]]:
+    def take(self, row: int, below: int | None) -> list[tuple[int, Cell]]:
         """The cells of ``row`` left to write with a column below ``below`` (all for ``None``)."""
         limit = 1 << 30 if below is None else below
-        out: dict[int, Edit | Restyle] = {}
+        out: dict[int, Cell] = {}
         columns = self.columns.get(row)
         while columns and columns[0] < limit:
             c = columns.pop(0)
@@ -364,7 +444,7 @@ class _Pending:
             self._next[k] = (row, max(start, stop + 1))
         return sorted(out.items())
 
-    def pop(self, row: int, col: int) -> Edit | Restyle | None:
+    def pop(self, row: int, col: int) -> Cell | None:
         """The edit for a cell the sheet holds, if any, now written."""
         edit = self.edits.pop((row, col), None)
         if edit is not None:
@@ -387,13 +467,14 @@ def patch_cells(
     write: Callable[[bytes], object],
     lookup: Lookup | None,
     name: str = "sheet",
-    edits: Mapping[tuple[int, int], Edit | Restyle] | None = None,
+    edits: Mapping[tuple[int, int], Cell] | None = None,
     translate: Translate | None = None,
     cm: str | None = None,
     fills: Sequence[Fill] = (),
     value_errors: Mapping[int, ErrorCode] | None = None,
     rich: Rich | None = None,
     recalculate: Collection[tuple[int, int]] = (),
+    layout: Layout | None = None,
 ) -> int:
     """Copy a worksheet part, replacing the cached values of formula cells that changed.
 
@@ -403,10 +484,19 @@ def patch_cells(
     own formula text, through ``translate``. ``value_errors`` maps a ``vm`` value to the error
     its rich value stands for (``Book.value_errors``): a formula cell caching ``#VALUE!`` with it
     holds that error, and given the same error it is left as it is, ``vm`` and all, as Excel
-    keeps its own record. Returns the number of cells changed.
+    keeps its own record. ``layout`` changes rows' attributes, ``<cols>`` and ``<mergeCells>``.
+    Returns the number of cells changed.
     """
-    remaining = _Pending(edits or {}, fills)
-    editing = bool(edits or fills)  # a write of values alone skips what inserts cells and rows
+    row_attrs = layout.rows if layout is not None else {}
+    remaining = _Pending(edits or {}, fills, row_attrs)
+    # a write of values alone skips what inserts cells and rows
+    editing = bool(edits or fills or layout)
+    hooks = {
+        "cols": layout.cols if layout is not None else None,
+        "mergeCells": layout.merges if layout is not None else None,
+    }
+    held: tuple[str, int] | None = None  # an element replaced whole, and where it starts
+    depth = 0
     dissolved: dict[str, tuple[int, int, str]] = {}  # shared index -> master (row, col, text)
     buf = bytearray()
     base = 0  # absolute offset of buf[0]; everything before it has been written out
@@ -438,10 +528,10 @@ def patch_cells(
         nonlocal count
         out = bytearray()  # appended in place: a bytes += would copy all of it each time
         for c, edit in remaining.take(r, below):
-            if isinstance(edit, Restyle):
-                out += (
-                    b"<" + prefix + b'c r="%s%d" s="%d"/>' % (_letters(c).encode(), r, edit.style)
-                )
+            if isinstance(edit, (Restyle, Blank)):
+                if edit.style:
+                    ref = _letters(c).encode()
+                    out += b"<" + prefix + b'c r="%s%d" s="%d"/>' % (ref, r, edit.style)
             else:
                 out += _edit_xml(prefix, r, c, edit, cm=cm, rich=rich, mark=(r, c) in recalculate)
             count += 1
@@ -452,25 +542,47 @@ def patch_cells(
         while (r := remaining.next_row()) is not None and (below is None or r < below):
             remaining.reach_row()
             cells = new_cells(r, None)
+            tag = b"<" + prefix + b'row r="' + str(r).encode() + b'">'
+            if r in row_attrs:
+                tag = with_attrs(tag, row_attrs[r])
             if cells:
-                out += b"<" + prefix + b'row r="' + str(r).encode() + b'">' + cells
-                out += b"</" + prefix + b"row>"
+                out += tag + cells + b"</" + prefix + b"row>"
+            elif r in row_attrs:
+                out += tag[:-1] + b"/>"
         return bytes(out)
+
+    def hook(kind: str, element: bytes | None, at: int, end: int, qname: str) -> None:
+        """Replace (or, with no element, insert at ``at``) a ``<cols>`` or ``<mergeCells>``."""
+        call = hooks.pop(kind, None)
+        if call is None:
+            return
+        new = call(element, prefix_of(qname))
+        if new is not None and new != element:
+            patches.append((at, end, new))
 
     empties: list[bool] = []
 
     def start(qname: str, attrs: dict[str, str]) -> None:
         nonlocal safe, row, col, prefix, in_c, c_start, c_tag_end, c_name, c_attrs
         nonlocal f_attrs, f_start, f_end, f_text, v_start, v_end, v_text, v_preserve, collect
+        nonlocal held, depth
         index = p.CurrentByteIndex
         # Where the start tag ends, and whether it is an empty element (inline: once per element).
         end = buf.index(b">", index - base) + 1
         empty = buf[end - 2] == 0x2F  # "/"
         end += base
         empties.append(empty)
-        if not in_c:
+        depth += 1
+        if not in_c and held is None:
             safe = index
         n = qname.rpartition(":")[2]
+        if depth == 2 and editing and held is None:  # a child of the worksheet
+            if n in hooks and hooks[n] is not None:
+                held = (n, index)  # replaced whole at its end
+            elif n == "sheetData":
+                hook("cols", None, index, index, qname)  # no <cols>: one goes before sheetData
+            elif n in _AFTER_MERGES:
+                hook("mergeCells", None, index, index, qname)
         if n == "ext" and attrs.get("uri") == ns.EXT_CONDITIONAL_FORMATTINGS:
             cf_extensions.append(index)
             if len(cf_extensions) > 1:  # Excel refuses it (capture cf_ext_twice): never written
@@ -504,11 +616,16 @@ def patch_cells(
                 patches.append((index, index, rows))
             if editing and remaining.next_row() == row:
                 remaining.reach_row()
-                tag = _DROP_ATTRS.sub(b"", bytes(buf[index - base : end - base]))
-                if empty:  # <row r="5"/>: the row's new cells go inside it
+                written = tag = bytes(buf[index - base : end - base])
+                if remaining.has(row):
+                    tag = _DROP_ATTRS.sub(b"", tag)
+                if row in row_attrs:
+                    tag = with_attrs(tag, row_attrs[row])
+                if empty and remaining.has(row):  # <row r="5"/>: the row's new cells go inside
                     tag = tag[:-2].rstrip() + b">" + new_cells(row, None)
                     tag += b"</" + qname.encode() + b">"
-                patches.append((index, end, tag))
+                if tag != written:
+                    patches.append((index, end, tag))
         elif n == "sheetData":
             prefix = qname.rpartition(":")[0].encode()
             prefix = prefix + b":" if prefix else b""
@@ -526,13 +643,23 @@ def patch_cells(
             collect = 1
 
     def end(qname: str) -> None:
-        nonlocal safe, in_c, f_end, v_end, collect, count
+        nonlocal safe, in_c, f_end, v_end, collect, count, held, depth
         index = p.CurrentByteIndex
         empty = empties.pop()
+        depth -= 1
         n = qname.rpartition(":")[2]
+        if held is not None:
+            if depth == 1 and n == held[0]:
+                at, held = held[1], None
+                stop = end_of(index, empty)
+                hook(n, bytes(buf[at - base : stop - base]), at, stop, qname)
+                safe = stop
+            return
         if not in_c:
             if not editing:
                 pass
+            elif depth == 0:  # the worksheet's end tag: no element after mergeCells
+                hook("mergeCells", None, index, index, qname)
             elif n == "row":
                 cells = new_cells(row, None)
                 if cells and not empty:
@@ -556,6 +683,12 @@ def patch_cells(
             shared = f_attrs is not None and f_attrs.get("t") == "shared"
             si = f_attrs.get("si") if f_attrs is not None else None
             edit = remaining.pop(row, col) if editing else None
+            if isinstance(edit, Blank):
+                ref = _letters(col).encode()
+                blank = b'<%sc r="%s%d" s="%d"/>' % (prefix, ref, row, edit.style)
+                patches.append((c_start, c_end, blank if edit.style else b""))
+                count += 1
+                return
             if isinstance(edit, Restyle):
                 cell = bytes(buf[c_start - base : c_end - base])
                 patches.append((c_start, c_end, _restyled(cell, edit.style)))
@@ -756,7 +889,7 @@ def write(
     target: str | os.PathLike[str],
     values: Mapping[str, Lookup],
     *,
-    edits: Mapping[str, Mapping[tuple[int, int], Edit | Restyle]] | None = None,
+    edits: Mapping[str, Mapping[tuple[int, int], Cell]] | None = None,
     fills: Mapping[str, Sequence[Fill]] | None = None,
     translate: Translate | None = None,
     recalculate: Mapping[str, Collection[tuple[int, int]]] | None = None,
@@ -764,6 +897,7 @@ def write(
     full_calc_on_load: bool | None = True,
     limits: ReadLimits | None = None,
     replace: Mapping[str, bytes] | None = None,
+    layouts: Mapping[str, Layout] | None = None,
 ) -> int:
     """Write ``source`` to ``target`` with new cached values, atomically; may be the same file.
 
@@ -773,21 +907,23 @@ def write(
     which Excel needs when a formula cell was removed.
     With ``full_calc_on_load`` the workbook asks Excel to recalculate when it opens the file;
     without it a request the file holds is removed, as Excel removes it when it saves. Returns
-    the number of cells changed.
+    the number of cells changed. ``layouts`` maps sheet names to their layout changes.
     """
     target = Path(target)
+    layouts = layouts or {}
     count = 0
     edits = edits or {}
     fills = fills or {}
     with Book(source, limits) as book:
         package = book.package
         recalculate = recalculate or {}
-        names = set(values) | set(edits) | set(fills) | set(recalculate)
+        names = set(values) | set(edits) | set(fills) | set(recalculate) | set(layouts)
         parts = {book.sheet(n).part: n for n in names}
         part_values = {book.sheet(n).part: values.get(n) for n in names}
         part_edits = {book.sheet(n).part: edits.get(n) for n in names}
         part_fills = {book.sheet(n).part: fills.get(n, ()) for n in names}
         part_marks = {book.sheet(n).part: frozenset(recalculate.get(n, ())) for n in names}
+        part_layouts = {book.sheet(n).part: layouts.get(n) for n in names}
         workbook_part = book.workbook_part
         edit = PackageEdit(package)
         for part, data in (replace or {}).items():  # whole parts, such as the styles
@@ -839,8 +975,9 @@ def write(
                         book.value_errors,
                         rich.vm,
                         part_marks[name],
+                        part_layouts[name],
                     )
-                if changed:
+                if changed or part_layouts[name] is not None:
                     edit.set_spooled(name, spool)  # type: ignore[arg-type]
                     count += changed
             rich.finish(edit, added_metadata)

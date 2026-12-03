@@ -199,7 +199,13 @@ Where xlio knowingly writes or reads otherwise than Excel, with the capture that
   the later ones, rewriting the `s` of the cells that use them (capture `style_apply`, case
   `restyle`); so the record goes at the file's next save in Excel. xlio keeps it because renumbering
   would rewrite every sheet that uses a later format, where the edit otherwise touches only the
-  changed cells; no cell refers to it.
+  changed cells; no cell refers to it. The same holds when a row's format replaces a cell's (capture
+  `layout_apply`, case `row style`) and for the duplicate format a merge gives its cells, once the
+  merge is undone (case `merge unmerge`).
+- **Row hints are not recomputed** (capture `layout_apply`). A row whose cells change loses its
+  `spans` hint, as `patch` drops it; a row added for its format or height carries no `spans` or
+  `x14ac:dyDescent`; a row given a fitted height keeps its `x14ac:dyDescent`, which Excel sets from
+  the row's largest font. Both attributes are optional.
 - **The font-list cut is not modeled** (capture `font_cut`): see Platforms, above.
 
 ## Test workbooks

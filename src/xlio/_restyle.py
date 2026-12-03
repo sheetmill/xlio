@@ -104,6 +104,23 @@ class StylesEdit:
         self._added[name].append(record)
         return len(records) - 1
 
+    def copy_format(self, index: int) -> int:
+        """A new cell format identical to ``index``, appended even though the list holds it.
+
+        Excel does so for the cells of a range it merges (capture ``layout_apply``, case
+        ``merge``).
+        """
+        xfs = self.records["cellXfs"]
+        record = xfs[index] if index < len(xfs) else xfs[0]
+        xfs.append(record)
+        self._added["cellXfs"].append(record)
+        return len(xfs) - 1
+
+    def first_identical(self, index: int) -> int:
+        """The first cell format identical, record for record, to ``index``."""
+        xfs = self.records["cellXfs"]
+        return xfs.index(xfs[index]) if index < len(xfs) else 0
+
     def number_format_id(self, code: str) -> int:
         """The id of ``code``: built-in, a custom one the part holds, or a new one from 164."""
         if code in BUILTIN_FORMATS:
