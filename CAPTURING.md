@@ -227,6 +227,13 @@ Where xlio knowingly writes or reads otherwise than Excel, with the capture that
 ## Test workbooks
 
 `tests/files/excel/` holds the workbooks `capture/fixtures.py` had Excel save.
+`tests/files/excel/vba_fixture.xlsm` was made once by a person in Excel for Windows, in a Windows
+virtual machine: a new workbook, 1 in A1, a standard module `Module1` holding an empty
+`Sub Fixture()` with a comment, saved as a macro-enabled workbook. It was copied to the Mac and
+adopted without being opened (`capture/fixtures.py adopt`): stripped, and scanned with its VBA
+project decompressed (`capture/vba.py`), which shows only Excel's standard references under
+system paths (`stdole2.tlb`, Office's shared folder). `tests/test_preserve.py` patches it with the
+other Excel-saved workbooks, the VBA project kept byte for byte.
 `tests/files/marker_typed.xlsx`, `iterate_cached.xlsx` and `excel_formulas.xlsx` were saved by
 Excel for Mac for xlrecalc's tests (https://github.com/sheetmill/xlrecalc/blob/main/CAPTURING.md)
 and copied from there, stripped of paths and editors.

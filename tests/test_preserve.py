@@ -3,9 +3,10 @@
 Each workbook in ``tests/files/excel/`` was saved by Excel (``capture/fixtures.py``). Between them
 they hold pictures (PNG and SVG, in cells and over them), a chart, a text box, notes, threaded
 comments, rich values, ``metadata.xml``, tables, conditional formats in both forms, validation in
-both forms, sparklines, a dynamic array, an in-cell checkbox, a form-control button and a
-calculation chain. Each is patched with a value edit (an existing constant), a formula edit and a
-text edit (cells in new rows), with and without ``full_calc_on_load``; then:
+both forms, sparklines, a dynamic array, an in-cell checkbox, a form-control button, a
+calculation chain and a VBA project (``vba_fixture.xlsm``, made in Excel for Windows). Each is
+patched with a value edit (an existing constant), a formula edit and a text edit (cells in new
+rows), with and without ``full_calc_on_load``; then:
 
 - the package holds the same parts in the same order, and every part but the edited sheet and,
   with ``full_calc_on_load``, the workbook part, is stored exactly as it was: the same
@@ -27,7 +28,7 @@ import pytest
 import xlio
 
 EXCEL = Path(__file__).parent / "files" / "excel"
-WORKBOOKS = sorted(EXCEL.glob("*.xlsx"))
+WORKBOOKS = sorted([*EXCEL.glob("*.xlsx"), *EXCEL.glob("*.xlsm")])
 FEATURES = {
     "xl/media/": "picture",
     "xl/charts/": "chart",
@@ -42,6 +43,7 @@ FEATURES = {
     "xl/calcChain.xml": "calculation chain",
     "xl/ctrlProps/": "form controls",
     "xl/featurePropertyBag/": "in-cell checkboxes",
+    "xl/vbaProject.bin": "VBA project",
 }
 
 
