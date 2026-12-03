@@ -14,7 +14,7 @@ with the font name the object model reports for the cell (Windows: ``read`` of `
 and ``read_format`` of ``font.name``; Mac: ``font_cut.applescript``).
 
 The job format is sheetmill's, version 1:
-https://github.com/sheetmill/sheetmill/blob/3adb865/docs/capture-jobs.md
+https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md
 """
 
 from __future__ import annotations

@@ -51,11 +51,11 @@ points; the Mac's saved copies (`edges`) agree with it.
 
 ## Steps that need a person
 
-Some behavior shows only to a person: Excel's repair dialog, its notice about macros, and its
-notice of default conversions for a `.csv` file, which an AppleScript open does not show (it applies the default,
-"Convert"). Such a step opens the file through Launch Services (`open -a "Microsoft Excel"`) and
-then exits; it sends Excel nothing more until you have answered the dialog and run its next step
-(answering the conversion notice while a script was querying Excel crashed Excel twice, on
+Some behavior shows only to a person: Excel's repair dialog, its notice about macros, and its notice
+of default conversions for a `.csv` file, which an AppleScript open does not show (it applies the
+default, "Convert"). Such a step opens the file through Launch Services (`open -a "Microsoft
+Excel"`) and then exits; it sends Excel nothing more until you have answered the dialog and run its
+next step (answering the conversion notice while a script was querying Excel crashed Excel twice, on
 16.115). Copy a repair report's text into the next step's `--report`; the script keeps only its
 records, without paths.
 
@@ -98,7 +98,7 @@ records, without paths.
 | `group_place` | `capture/group_place.py mac`, and its Windows job (`write`, `read`) | a group of two pictures beside a reference picture, under each anchor kind (the plain form, the group's `a:xfrm` its anchor's box; child coordinates of another origin and scale, the group's `a:xfrm` half its anchor, a child past the child extent, a zero `chExt`, a nested group, `flipH`, `flipV`, `rot` 90°, a hidden child): where each is drawn at zoom 100, measured on the screen, in a macOS virtual machine |
 | `style_apply` | `capture/style_apply.py mac` | formats applied through AppleScript to cells of a base workbook Excel saved (`tests/files/excel/style_base.xlsx`): number formats new, twice, built-in and already held; bold; font color and size; fills new and already held; a bottom border; centered; unlocked; all at once; two cells; a cell already formatted: every record of the saved `styles.xml` and the cells' `s`, in a macOS virtual machine. On Windows (`capture/style_apply.py write`, `read`; `windows/style_apply.tsv`) the same cases through the job format's `format`: every case changes the same records from the saved base as on the Mac |
 | `book_apply` | `capture/book_apply.py mac` | statements run through AppleScript on `tests/files/excel/book_base.xlsx` (sheets One, Two, Three; names for the workbook and for sheets; a print area): worksheets added at the end, the beginning, named, twice and after the first sheet; sheets moved, hidden, very hidden, shown again; the active sheet hidden; tab colors; another sheet activated; names added, changed and deleted, and 26 names Excel's rules may refuse: the saved workbook part's views, sheets and names, each sheet's `sheetPr` and `sheetViews`, new worksheet parts, the relationships, content types, app properties and part names, in a macOS virtual machine. A name referring to a formula (`=SUM(...)`) was refused through AppleScript, so what Excel writes for one is not captured. On Windows (`capture/book_apply.py write`, `read`; `windows/book_apply.tsv`) the job format makes only the activations (`view`): the same records as on the Mac but the window's place and size. It has no operation that adds, moves, hides or colors a sheet, or that adds, changes or deletes a name |
-| `layout_apply` | `capture/layout_apply.py mac` | changes applied through AppleScript to `tests/files/excel/style_base.xlsx`: a bold column or row, with cells or without; column widths; hidden columns and rows, and widths or heights of 0; a row height; a larger font left for Excel to fit its row; a merge, and a merge undone: the saved sheet's `sheetFormatPr`, `cols`, row tags, cells of A1:E6 and `mergeCells`, and `styles.xml`'s records, in a macOS virtual machine. On Windows (`capture/layout_apply.py write`, `read`; `windows/layout_apply.tsv`) the widths and heights, 0 included, through the job format's `set_size`: written as on the Mac but for the width's padding (20 characters stored as 20.7109375, against 20.83203125 on the Mac) and Calibri 11's `x14ac:dyDescent` (0.25, against 0.2). Formats, hiding and merges are Mac only: the job format has no operation for them |
+| `layout_apply` | `capture/layout_apply.py mac` | changes applied through AppleScript to `tests/files/excel/style_base.xlsx`: a bold column or row, with cells or without; column widths; hidden columns and rows, and widths or heights of 0; a row height; a larger font left for Excel to fit its row; a merge, and a merge undone: the saved sheet's `sheetFormatPr`, `cols`, row tags, cells of A1:E6 and `mergeCells`, and `styles.xml`'s records, in a macOS virtual machine. On Windows (`capture/layout_apply.py write`, `read`; `windows/layout_apply.tsv`) the widths and heights, 0 included, through the job format's `set_size`: written as on the Mac but for the width's padding (20 characters stored as 20.7109375, against 20.83203125 on the Mac) and Calibri 11's `x14ac:dyDescent` (0.25, against 0.2). Formats of whole columns and rows, hiding and merges are Mac only: at the revision of the job format cited below, `format` takes ranges of cells and no operation hides or merges |
 | `live_reads` | `capture/live_reads.py` | cases of `edges`, `attributes`, `outline` and `value_forms` read while the workbook is open, through AppleScript: font sizes (cell, run, conditional format; `GET.CELL(19)` attempted as a second read of the cell's, which failed), outline levels past 7, rows and columns with attribute values Excel never writes, a subnormal `<v>` |
 | `font_sizes` (Windows only) | `capture/font_job.py` (`write`, `read`), a job run on Excel for Windows | `edges`' workbook with its font's size rewritten (sizes near 10 and 12 between twentieths of a point, and 409 to 410): A1's `Font.Size` read through the object model while the workbook is open, and the size Excel's saved copy writes |
 | `font_doubles` (Windows only) | `capture/font_job.py` (`write`, `read` with `font_doubles`), a job run on Excel for Windows | the same workbook with its font's size written as the 17 significant digits of doubles just below a twentieth of a point, their short text, and texts of other doubles just below 10.2: A1's `Font.Size` read while the workbook is open, and the size the saved copy writes |
@@ -158,7 +158,7 @@ From sheetpeek (https://github.com/sheetmill/sheetpeek/):
 The captures kept directly in `tests/captures/` are from Excel for Mac; its folder
 `tests/captures/windows/` holds the captures from Excel for Windows, each beside the job that
 made it (`<suite>.job.json`, in sheetmill's capture-job format, version 1:
-https://github.com/sheetmill/sheetmill/blob/3adb865/docs/capture-jobs.md), its header copied
+https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md), its header copied
 from the job's result:
 
 - `csv_open` (`capture/csv_job.py write`, `read`), with its Mac twin `csv_open.tsv`
@@ -198,17 +198,19 @@ the object model still reports the font as written (`tests/test_font_cut.py`).
 
 ## Known deviations
 
-Where xlio knowingly writes or reads otherwise than Excel, with the capture that shows Excel's way:
+Where xlio knowingly writes or reads otherwise than Excel, with the capture that shows Excel's way.
+All but the last concern xlio's private editing layer (`_restyle`, `_layout` and `_sheets`, built on
+the part layer `patch` uses), which no public function reaches; `patch` writes no formats,
+layouts, sheets or names.
 
 - **A cell format left unused is kept** (capture `style_apply`, case `restyle`). When cells' formats
-  are changed (the machinery the editing package will use; `patch` writes no formats), a cell format
-  no cell uses any more stays in `styles.xml`. Excel drops such a record when it saves and renumbers
-  the later ones, rewriting the `s` of the cells that use them (capture `style_apply`, case
-  `restyle`); so the record goes at the file's next save in Excel. xlio keeps it because renumbering
-  would rewrite every sheet that uses a later format, where the edit otherwise touches only the
-  changed cells; no cell refers to it. The same holds when a row's format replaces a cell's (capture
-  `layout_apply`, case `row style`) and for the duplicate format a merge gives its cells, once the
-  merge is undone (case `merge unmerge`).
+  are changed, a cell format no cell uses any more stays in `styles.xml`. Excel drops such a record
+  when it saves and renumbers the later ones, rewriting the `s` of the cells that use them (capture
+  `style_apply`, case `restyle`); so the record goes at the file's next save in Excel. xlio keeps it
+  because renumbering would rewrite every sheet that uses a later format, where the edit otherwise
+  touches only the changed cells; no cell refers to it. The same holds when a row's format replaces
+  a cell's (capture `layout_apply`, case `row style`) and for the duplicate format a merge gives its
+  cells, once the merge is undone (case `merge unmerge`).
 - **Row hints are not recomputed** (capture `layout_apply`). A row whose cells change loses its
   `spans` hint, as `patch` drops it; a row added for its format or height carries no `spans` or
   `x14ac:dyDescent`; a row given a fitted height keeps its `x14ac:dyDescent`, which Excel sets from

@@ -1,7 +1,7 @@
 r"""Worksheets added, moved, hidden, colored and activated, and defined names, as Excel writes them.
 
-Private: the companion package's API is designed on its own. What Excel writes when it does
-these, then saves (capture ``book_apply``, Excel for Mac):
+Private: part of an editing layer no public function reaches. What Excel writes when it does these,
+then saves (capture ``book_apply``, Excel for Mac):
 
 - An added worksheet takes ``sheetId`` one past the highest and its place in ``<sheets>``; the
   ``localSheetId`` of names on later sheets and ``activeTab`` follow their sheets. Its part is

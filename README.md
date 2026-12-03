@@ -51,10 +51,10 @@ xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
 
 `patch` stores every part it does not edit exactly as it was, compressed bytes included: charts,
 shapes, pictures, notes, threaded comments, rich values, tables, extensions (conditional formats,
-validation, sparklines), controls, VBA projects and every part it does not read. In an edited sheet it changes
-the edited cells and nothing else but the rows that hold them; it computes nothing, so cached
-results of other formulas stay as Excel saved them. The exact statement, with what it refuses:
-[`docs/writing.md`](https://github.com/sheetmill/xlio/blob/main/docs/writing.md).
+validation, sparklines), controls, VBA projects and every part it does not read. In an edited sheet
+it changes the edited cells and nothing else but the rows that hold them; it computes nothing, so
+cached results of other formulas stay as Excel saved them. The exact statement, with what it
+refuses: [`docs/writing.md`](https://github.com/sheetmill/xlio/blob/main/docs/writing.md).
 
 ## Files from people you do not trust
 

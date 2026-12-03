@@ -12,13 +12,12 @@ row; a merge, and a merge undone. Recorded per case: the sheet's ``sheetFormatPr
 elements, every row's start tag, every cell of A1:E6 as written, the ``mergeCells`` element, and
 ``styles.xml``'s records and counts as in ``style_apply``.
 
-The Windows job (sheetmill's job format, version 1:
-https://github.com/sheetmill/sheetmill/blob/3adb865/docs/capture-jobs.md) runs the cases its
-``set_size`` operation can make (:data:`WINDOWS_CASES`: widths and heights, 0 included) on the
-same workbook and saves each, recording the same columns, plus the width or height Excel
-reports once it is set (kind ``set_size``). The format has no operation for formats, hiding or
-merges.
-"""
+The Windows job (sheetmill's job format, version 1, at
+https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md)
+runs the cases its ``set_size`` operation can make (:data:`WINDOWS_CASES`: widths and heights, 0
+included) on the same workbook and saves each, recording the same columns, plus the width or height
+Excel reports once it is set (kind ``set_size``). At the revision cited, the format's ``format``
+operation takes ranges of cells, and no operation hides or merges."""
 
 from __future__ import annotations
 

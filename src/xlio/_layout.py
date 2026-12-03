@@ -1,6 +1,6 @@
 """Row and column formats, widths, heights, hiding and merges, written as Excel writes them.
 
-Private: the companion package's API is designed on its own. What Excel writes when it applies
+Private: part of an editing layer no public function reaches. What Excel writes when it applies
 these, then saves (capture ``layout_apply``, Excel for Mac):
 
 - A column format is a ``<col>`` with ``style``; a column without one gets the sheet's default
