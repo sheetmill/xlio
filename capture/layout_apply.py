@@ -1,6 +1,8 @@
 """How Excel writes row and column formats, widths, heights and merges it applies, then saves.
 
-    uv run python -m capture.layout_apply mac    # tests/captures/layout_apply.tsv
+    uv run python -m capture.layout_apply mac                    # tests/captures/layout_apply.tsv
+    uv run python -m capture.layout_apply write JOB_ID OUT_DIR     # the job folder, for Windows
+    uv run python -m capture.layout_apply read JOB_DIR RESULT_DIR  # .../windows/layout_apply.tsv
 
 Each case (:data:`CASES`) opens a copy of ``tests/files/excel/style_base.xlsx`` (Excel saved it:
 A1:A3 formatted, B2:C4 numbers), applies a change through AppleScript (``style_apply.applescript``),
@@ -9,22 +11,33 @@ column or row, and a width or height of 0; a row height; a larger font left for 
 row; a merge, and a merge undone. Recorded per case: the sheet's ``sheetFormatPr`` and ``cols``
 elements, every row's start tag, every cell of A1:E6 as written, the ``mergeCells`` element, and
 ``styles.xml``'s records and counts as in ``style_apply``.
+
+The Windows job (sheetmill's job format, version 1:
+https://github.com/sheetmill/sheetmill/blob/3adb865/docs/capture-jobs.md) runs the cases its
+``set_size`` operation can make (:data:`WINDOWS_CASES`: widths and heights, 0 included) on the
+same workbook and saves each, recording the same columns, plus the width or height Excel
+reports once it is set (kind ``set_size``). The format has no operation for formats, hiding or
+merges.
 """
 
 from __future__ import annotations
 
 import datetime
+import hashlib
 import io
+import json
 import re
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
-from capture import cli
+from capture import cli, edges_probe
+from capture.csv_job import REQUIRES
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
 from capture.paths import write_capture
-from capture.probe import CAPTURES, CONTAINER, HERE, TIME_LIMIT, excel_version
+from capture.probe import CAPTURES, CONTAINER, HERE, TIME_LIMIT, control_workbook, excel_version
 from capture.style_apply import BASE
 from capture.style_apply import records as style_records
 
@@ -56,6 +69,19 @@ CASES: dict[str, list[str]] = {
     "merge unmerge": ['merge range "B2:C3" of active sheet',
                       'unmerge range "B2:C3" of active sheet'],
 }  # fmt: skip
+
+
+WINDOWS = CAPTURES / "windows"
+CONTROL = "control.xlsx"
+# The cases the job format can make: case -> the set_size step (None: open and save only).
+WINDOWS_CASES: dict[str, dict[str, object] | None] = {
+    "base": None,
+    "col width": {"columns": "B:B", "width": 20},
+    "col width two": {"columns": "D:E", "width": 15},
+    "col width zero": {"columns": "C:C", "width": 0},
+    "row height": {"rows": "3:3", "height": 30},
+    "row height zero": {"rows": "4:4", "height": 0},
+}
 
 
 def records(data: bytes) -> list[list[str]]:
@@ -113,7 +139,98 @@ def mac() -> Path:
     return path
 
 
+def _name(k: int) -> str:
+    return f"case{k:02d}.xlsx"
+
+
+def _saved(k: int) -> str:
+    return f"case{k:02d}.saved.xlsx"
+
+
+def manifest(job_id: str) -> dict[str, object]:
+    """The Windows job: each case's workbook opened, its size set, and saved as ``.xlsx``."""
+    workbooks = []
+    for k, size in enumerate(WINDOWS_CASES.values()):
+        steps: list[dict[str, object]] = [{"op": "open"}]
+        if size is not None:
+            steps.append({"op": "set_size", **size})
+        steps.append({"op": "save_as", "name": _saved(k), "format": "xlsx"})
+        workbooks.append({"file": _name(k), "steps": steps})
+    return {
+        "schema": 1,
+        "job_id": job_id,
+        "package": "xlio",
+        "purpose": "layout_apply: open a workbook Excel saved, set a column width or a row "
+        "height (0 included) and save an .xlsx copy, to read the widths and heights written",
+        "requires": REQUIRES,
+        "limits": {"job_seconds": 1800, "step_seconds": 300},
+        "on_refused_open": "record",
+        "control": CONTROL,
+        "audit": False,
+        "workbooks": workbooks,
+    }
+
+
+def write(job_id: str, out: Path) -> Path:
+    """The Windows job's folder: ``job.json`` and ``files/``."""
+    folder = out / job_id
+    (folder / "files").mkdir(parents=True)
+    (folder / "job.json").write_text(json.dumps(manifest(job_id), indent=2) + "\n")
+    (folder / "files" / CONTROL).write_bytes(control_workbook(edges_probe.fill))
+    for k in range(len(WINDOWS_CASES)):
+        (folder / "files" / _name(k)).write_bytes(BASE.read_bytes())
+    return folder
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/layout_apply.tsv`` and its manifest, from a job and its result."""
+    outcome = json.loads((result / "result.json").read_text(encoding="utf-8"))
+    if outcome.get("status") != "ok":
+        sys.exit(f"the job did not end ok: {outcome.get('status')!r}")
+    header = outcome["header"]
+    if header["manifest_sha256"] != _sha256(job / "job.json"):
+        sys.exit("the result's manifest_sha256 is not this job's manifest")
+    for name, entry in header["inputs"].items():
+        if entry["sha256"] != _sha256(job / "files" / name):
+            sys.exit(f"the result's input {name} is not this job's")
+    lines = []
+    cases = zip(WINDOWS_CASES.items(), outcome["workbooks"], strict=True)
+    for k, ((case, size), wb) in enumerate(cases):
+        failed = next((st for st in wb["steps"] if st["status"] != "ok"), None)
+        if failed is not None:
+            error = str(failed.get("result") or failed["status"])[:200]
+            lines.append("\t".join([case, "refused", "", error]))
+            continue
+        if size is not None:
+            reported = json.dumps(wb["steps"][1]["result"], sort_keys=True)
+            lines.append("\t".join([case, "set_size", "", reported]))
+        data = (result / "artifacts" / _saved(k)).read_bytes()
+        lines += ["\t".join([case, *r]) for r in records(data)]
+    text = json.dumps(header, indent=1, sort_keys=True, ensure_ascii=False)
+    head = [
+        f"# suite: {SUITE}",
+        "# generator: capture/layout_apply.py",
+        f"# method: the job beside this file ({SUITE}.job.json) opens a copy of",
+        "#   tests/files/excel/style_base.xlsx per case through the object model, sets a column",
+        "#   width or row height (set_size) and saves an .xlsx copy, read as the Mac capture is",
+        "# header (the job's result, copied whole):",
+        *("#   " + line for line in text.splitlines()),
+        "\t".join(COLUMNS),
+    ]
+    WINDOWS.mkdir(exist_ok=True)
+    out = WINDOWS / f"{SUITE}.tsv"
+    write_capture(out, head + lines)
+    (WINDOWS / f"{SUITE}.job.json").write_bytes((job / "job.json").read_bytes())
+    return out
+
+
 if __name__ == "__main__":
     cli.main(__doc__, {
         "mac": (mac, [], "run the capture in Excel for Mac"),
+        "write": (write, ["job_id", "out:path"], "write the Windows job's folder"),
+        "read": (read, ["job:path", "result:path"], "read the Windows job's result"),
     })  # fmt: skip
