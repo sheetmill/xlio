@@ -12,11 +12,12 @@ person (``x15ac:absPath``, ``cp:lastModifiedBy``), checked for home-directory pa
 
 ``adopt`` takes a workbook a person made in Excel by hand (what no script reaches: threaded
 comments, icons, pictures in cells, a VBA project) from Excel's documents folder or the capture
-folder inside it, without opening it, and keeps its extension (``.xlsx`` or ``.xlsm``). Beside
-the stripping above, it makes the threaded-comment people anonymous (``Writer``, provider
-``None``, as Excel writes a person who is not signed in), drops ``dc:creator``, and replaces each
-PART named, a PNG with a solid-color one of the same size, for an image that could identify
-someone. A bare file name is looked for in Excel's documents folder.
+folder inside it (or, made in Excel for Windows, from the Downloads folder), without opening
+it, and keeps its extension (``.xlsx`` or ``.xlsm``). Beside the stripping above, it makes the
+threaded-comment people anonymous (``Writer``, provider ``None``, as Excel writes a person who
+is not signed in), drops ``dc:creator``, and replaces each PART named, a PNG with a solid-color
+one of the same size, for an image that could identify someone. A bare file name is looked for
+in Excel's documents folder.
 
 Run it only while Excel is running and answers AppleScript, no other capture is running, and no
 test or run is feeding crafted input to the reader (CAPTURING.md).
@@ -40,6 +41,7 @@ from capture.paths import HOME_PATH, LOGIN
 from capture.probe import CONTAINER, ROOT, save_copy
 
 OUTPUT = ROOT / "tests" / "files" / "excel"
+DOWNLOADS = Path.home() / "Downloads"
 
 
 def png(width: int, height: int, rgb: tuple[int, int, int]) -> bytes:
@@ -242,12 +244,14 @@ def anonymous(data: bytes, replace: list[str]) -> bytes:
 def adopt(source: Path, name: str, replace: list[str]) -> None:
     """Strip and write a hand-made workbook (``.xlsx`` or ``.xlsm``) without opening it in Excel.
 
-    It is taken from Excel's own documents folder or the capture folder inside it.
+    It is taken from Excel's own documents folder, the capture folder inside it, or the Downloads
+    folder, where a workbook made in Excel for Windows arrives from the capture runner.
     """
     if source.parent == Path():
         source = CONTAINER.parent / source
-    if source.parent.resolve() not in (CONTAINER.resolve(), CONTAINER.parent.resolve()):
-        raise SystemExit(f"only a workbook in {CONTAINER.parent} or {CONTAINER} is adopted")
+    folders = (CONTAINER, CONTAINER.parent, DOWNLOADS)
+    if source.parent.resolve() not in {f.resolve() for f in folders}:
+        raise SystemExit(f"only a workbook in {', '.join(map(str, folders))} is adopted")
     if source.suffix.lower() not in (".xlsx", ".xlsm"):
         raise SystemExit(f"only an .xlsx or .xlsm workbook is adopted: {source.name}")
     target = OUTPUT / f"{name}{source.suffix.lower()}"
