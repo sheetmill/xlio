@@ -82,11 +82,16 @@ def build(control: bytes, case: Case) -> bytes:
 
 def save_copy(src: Path, copy: Path) -> str:
     """Excel opens ``src`` and saves ``copy``; '' or the error number Excel gave."""
-    result = subprocess.run(
-        ["gtimeout", "-k", "5", TIME_LIMIT, "osascript", str(HERE / "save_copy.applescript"),
-         str(src), str(copy)],
-        capture_output=True, text=True, check=False,
-    )  # fmt: skip
+    try:  # subprocess's own limit, so it runs in a macOS VM too (no gtimeout there)
+        result = subprocess.run(
+            ["osascript", str(HERE / "save_copy.applescript"), str(src), str(copy)],
+            capture_output=True, text=True, check=False, timeout=int(TIME_LIMIT),
+        )  # fmt: skip
+    except subprocess.TimeoutExpired:
+        subprocess.run(
+            ["osascript", str(HERE / "restore_alerts.applescript")], check=False, timeout=20
+        )
+        return "time limit"
     if result.returncode == 0:
         return ""
     found = re.search(r"\((-?\d+)\)", result.stderr)
