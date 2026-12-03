@@ -19,11 +19,8 @@ import itertools
 import os
 import posixpath
 import re
-import shutil
 import tempfile
-import time
 import xml.parsers.expat
-import zipfile
 from collections.abc import Callable, Collection, Mapping, Sequence
 from contextlib import ExitStack
 from pathlib import Path
@@ -32,10 +29,10 @@ from typing import BinaryIO, NamedTuple
 from xlio import ns
 from xlio._book import Book
 from xlio._cells import _column, unescape
+from xlio._edit import PackageEdit
 from xlio._errors import STORED, ErrorCode
 from xlio._package import PackageError, ReadLimits
-from xlio._richdata import RichErrors, at_root_end
-from xlio._zip import ZipWriter
+from xlio._richdata import RichErrors
 
 __all__ = [
     "Edit",
@@ -752,28 +749,15 @@ def write(
         part_fills = {book.sheet(n).part: fills.get(n, ()) for n in names}
         part_marks = {book.sheet(n).part: frozenset(recalculate.get(n, ())) for n in names}
         workbook_part = book.workbook_part
-        replaced: dict[str, bytes] = {}
+        edit = PackageEdit(package)
         flag = _full_calc_on_load if full_calc_on_load else _no_full_calc_on_load
         new_workbook = flag(package.read(workbook_part))
         if new_workbook is not None:
-            replaced[workbook_part] = new_workbook
-        skip: set[str] = set()
+            edit.set(workbook_part, new_workbook)
         if drop_calc_chain:
-            rels_part = posixpath.join(
-                posixpath.dirname(workbook_part),
-                "_rels",
-                posixpath.basename(workbook_part) + ".rels",
-            )
-            for rid, (typ, chain, external) in package.relationships(workbook_part).items():
-                if typ.endswith("/calcChain") and not external:
-                    skip.add(chain)
-                    rels = replaced.get(rels_part, package.read(rels_part))
-                    replaced[rels_part] = _without(rels, b"Relationship", b"Id", rid)
-                    types = package.read("[Content_Types].xml")
-                    replaced["[Content_Types].xml"] = _without(
-                        types, b"Override", b"PartName", "/" + chain
-                    )
-        added: dict[str, bytes] = {}
+            for _, typ, chain, external in edit.relationships(workbook_part):
+                if typ.endswith("/calcChain") and not external and edit.exists(chain):
+                    edit.remove(chain)
         added_metadata: str | None = None  # a metadata part this write adds for dynamic arrays
         cm = None
         if any(e.dynamic for cells in edits.values() for e in cells.values()):
@@ -784,106 +768,36 @@ def write(
                 for typ, _, _ in package.relationships(workbook_part).values()
             ):
                 cm = "1"
-                folder_part = posixpath.dirname(workbook_part)
-                meta = posixpath.join(folder_part, "metadata.xml")
-                added[meta] = METADATA
+                meta = posixpath.join(posixpath.dirname(workbook_part), "metadata.xml")
+                edit.relate(workbook_part, meta, _METADATA_TYPE)
+                edit.add(meta, METADATA, _METADATA_CONTENT)
                 added_metadata = meta
-                rels_part = posixpath.join(
-                    folder_part, "_rels", posixpath.basename(workbook_part) + ".rels"
-                )
-                rels = replaced.get(rels_part, package.read(rels_part))
-                ids = set(re.findall(rb'\bId="([^"]*)"', rels))
-                n = 1
-                while f"rId{n}".encode() in ids:
-                    n += 1
-                relationship = (
-                    f'<Relationship Id="rId{n}" Type="{_METADATA_TYPE}" Target="metadata.xml"/>'
-                ).encode()
-                replaced[rels_part] = at_root_end(rels, b"Relationships", relationship)
-                types = replaced.get("[Content_Types].xml", package.read("[Content_Types].xml"))
-                override = (
-                    f'<Override PartName="/{meta}" ContentType="{_METADATA_CONTENT}"/>'
-                ).encode()
-                replaced["[Content_Types].xml"] = at_root_end(types, b"Types", override)
             # else: a metadata part without the dynamic-array type: legacy array formulas
         # The sheets first, each into a temporary file, so the parts their errors' rich values
         # extend are final before the package is written in its own order.
-        rich = RichErrors(package, workbook_part, added[added_metadata] if added_metadata else None)
-        patched: dict[str, tuple[int, tempfile.SpooledTemporaryFile[bytes]]] = {}
-        sheet_stack = ExitStack()  # closed with the package written, below
-        for name in parts:
-            spool = sheet_stack.enter_context(
-                tempfile.SpooledTemporaryFile(max_size=_SPOOL)  # noqa: SIM115 - the stack closes it
-            )
-            with package.part(name) as stream:
-                changed = patch_cells(
-                    stream,
-                    spool.write,
-                    part_values[name],
-                    name,
-                    part_edits[name],
-                    translate,
-                    cm,
-                    part_fills[name],
-                    book.value_errors,
-                    rich.vm,
-                    part_marks[name],
-                )
-            if changed:
-                patched[name] = (changed, spool)
-        rich.finish(replaced, added, added_metadata)
-        infos = package.infos()
-        folder = target.parent
-        handle, temp = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=folder)
-        is_path = isinstance(source, (str, os.PathLike))
-        try:
-            with sheet_stack, os.fdopen(handle, "w+b") as out, ExitStack() as stack:
-                raw: BinaryIO
-                if isinstance(source, (str, os.PathLike)):
-                    raw = stack.enter_context(open(source, "rb"))
-                else:
-                    raw = source
-                zw = ZipWriter(out, package.comment)
-                for info in infos:
-                    name = info.filename
-                    if name in skip:
-                        continue
-                    if name in replaced:
-                        zw.start(info)
-                        zw.write(replaced[name])
-                        zw.finish()
-                    elif name in patched:
-                        changed, spool = patched[name]
-                        size = spool.seek(0, os.SEEK_END)
-                        spool.seek(0)
-                        zw.start(info, zip64=max(size, info.file_size) > _ZIP64_ABOVE)
-                        while chunk := spool.read(_CHUNK):
-                            zw.write(chunk)
-                        zw.finish()
-                        count += changed
-                    else:
-                        zw.copy(raw, info)
-                for name, data in added.items():
-                    zw.start(zipfile.ZipInfo(name, time.localtime()[:6]))
-                    zw.write(data)
-                    zw.finish()
-                zw.close()
-                out.flush()
-                os.fsync(out.fileno())
-            if target.exists():
-                shutil.copymode(target, temp)
-            elif is_path:
-                shutil.copymode(source, temp)  # type: ignore[arg-type]
-            else:
-                os.chmod(temp, 0o666 & ~_umask())
-            os.replace(temp, target)
-        except BaseException:
-            Path(temp).unlink(missing_ok=True)
-            raise
+        rich = RichErrors(
+            package, workbook_part, edit.read(added_metadata) if added_metadata else None
+        )
+        with ExitStack() as sheet_stack:
+            for name in parts:
+                spool = sheet_stack.enter_context(tempfile.SpooledTemporaryFile(max_size=_SPOOL))
+                with package.part(name) as stream:
+                    changed = patch_cells(
+                        stream,
+                        spool.write,
+                        part_values[name],
+                        name,
+                        part_edits[name],
+                        translate,
+                        cm,
+                        part_fills[name],
+                        book.value_errors,
+                        rich.vm,
+                        part_marks[name],
+                    )
+                if changed:
+                    edit.set_spooled(name, spool)  # type: ignore[arg-type]
+                    count += changed
+            rich.finish(edit, added_metadata)
+            edit.save(target, source)
     return count
-
-
-def _umask() -> int:
-    mask = os.umask(0)
-    os.umask(mask)
-    return mask

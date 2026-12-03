@@ -15,6 +15,7 @@ import posixpath
 import re
 import xml.etree.ElementTree as ET
 
+from xlio._edit import PackageEdit
 from xlio._errors import ErrorCode
 from xlio._package import Package, PackageError
 
@@ -162,36 +163,30 @@ class RichErrors:
             self._pairs.append(error)
         return self._vm_base + self._pairs.index(error) + 1
 
-    def finish(
-        self, replaced: dict[str, bytes], added: dict[str, bytes], metadata: str | None
-    ) -> None:
-        """Write the records handed out into the parts.
+    def finish(self, edit: PackageEdit, metadata: str | None) -> None:
+        """Write the records handed out into the parts, through ``edit``.
 
-        ``replaced`` takes the parts the package holds, ``added`` the new ones; ``metadata``
-        names a metadata part the writer already added.
+        ``metadata`` names a metadata part the writer already added.
         """
         if not self._pairs:
             return
-        rels_part = posixpath.join(
-            self._folder, "_rels", posixpath.basename(self._workbook) + ".rels"
-        )
         new_parts: dict[str, str] = {}
+        new_data: dict[str, bytes] = {}
 
         def current(kind: str) -> tuple[str, bytes | None]:
             if kind == "metadata" and metadata is not None:
-                return metadata, added[metadata]
+                return metadata, edit.read(metadata)
             part = self._existing.get(kind)
             if part is None:
                 return posixpath.join(self._folder, _PARTS[kind][1]), None
-            return part, replaced.get(part, self._package.read(part))
+            return part, edit.read(part)
 
         def put(kind: str, part: str, data: bytes, was: bytes | None) -> None:
-            if was is not None and (part in self._package.names):
-                replaced[part] = data
+            if was is not None and edit.exists(part):
+                edit.set(part, data)
             else:
-                added[part] = data
-                if not (kind == "metadata" and metadata is not None):
-                    new_parts[kind] = part
+                new_parts[kind] = part
+                new_data[part] = data
 
         # the structure: an _error one of exactly errorType and subType, or a new one
         part, data = current("structures")
@@ -256,27 +251,12 @@ class RichErrors:
         body = _append(body, b"valueMetadata", bks, len(self._pairs), before=(b"extLst",))
         put("metadata", part, body, data)
 
-        if new_parts:
-            rels = replaced.get(rels_part, self._package.read(rels_part))
-            ids = set(re.findall(rb'\bId="([^"]*)"', rels))
-            more = b""
-            n = 1
-            for kind, name in new_parts.items():
-                while f"rId{n}".encode() in ids:
-                    n += 1
-                ids.add(f"rId{n}".encode())
-                target = posixpath.relpath(name, self._folder or ".")
-                more += (f'<Relationship Id="rId{n}" Type="{_PARTS[kind][0]}" '
-                         f'Target="{target}"/>').encode()  # fmt: skip
-            replaced[rels_part] = at_root_end(rels, b"Relationships", more)
-            types_part = replaced.get(
-                "[Content_Types].xml", self._package.read("[Content_Types].xml")
-            )
-            overrides = b"".join(
-                f'<Override PartName="/{name}" ContentType="{_PARTS[kind][2]}"/>'.encode()
-                for kind, name in new_parts.items()
-            )
-            replaced["[Content_Types].xml"] = at_root_end(types_part, b"Types", overrides)
+        # Relationships first, in the order the parts were made, then the parts and their
+        # content types (the order the writer has always used).
+        for kind, name in new_parts.items():
+            edit.relate(self._workbook, name, _PARTS[kind][0])
+        for kind, name in new_parts.items():
+            edit.add(name, new_data[name], _PARTS[kind][2])
 
     @staticmethod
     def _rd_prefix(metadata: bytes) -> bytes | None:
@@ -331,13 +311,3 @@ def _append_future(data: bytes, rvbs: bytes, n: int) -> bytes:
     close = data.index(b"</" + p + b"futureMetadata>", m.end())
     head = data[: m.start()] + b"<" + p + b"futureMetadata" + attrs + b">"
     return head + data[m.end() : close] + rvbs + data[close:]
-
-
-def at_root_end(data: bytes, root: bytes, children: bytes) -> bytes:
-    """``data`` with ``children`` at the end of its root ``root`` (``<root/>`` or not)."""
-    closed = re.search(rb"<(?P<p>[\w.-]+:)?" + root + rb"\b(?P<a>[^>]*?)/>", data)
-    if closed is not None:
-        p = closed["p"] or b""
-        whole = b"<" + p + root + closed["a"] + b">" + children + b"</" + p + root + b">"
-        return data[: closed.start()] + whole + data[closed.end() :]
-    return re.sub(rb"</([\w.-]+:)?" + root + rb">", lambda m: children + m[0], data, count=1)
