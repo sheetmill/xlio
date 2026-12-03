@@ -160,7 +160,7 @@ def problems(data: bytes) -> list[str]:
 
 
 def test_every_committed_workbook_is_checked():
-    assert len(COMMITTED) == 8
+    assert len(COMMITTED) == 9
 
 
 @pytest.mark.parametrize("path", COMMITTED, ids=lambda p: str(p.relative_to(Path(__file__).parent)))
