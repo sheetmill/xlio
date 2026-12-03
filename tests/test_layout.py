@@ -288,3 +288,60 @@ def test_attributes_go_in_the_schema_order():
     assert with_attrs(b'<row r="3" ht="30" customHeight="1"/>', {"customHeight": None}) == (
         b'<row r="3" ht="30"/>'
     )
+
+
+# Windows (job beside tests/captures/windows/layout_apply.tsv): widths and heights only -------
+
+WINDOWS = Path(__file__).parent / "captures" / "windows" / "layout_apply.tsv"
+# The same changes with Windows' stored widths: characters plus 0.7109375 for Calibri 11.
+WINDOWS_CHANGES: dict[str, SheetChange] = {
+    "col width": SheetChange(columns={(2, 2): ColumnChange(width=20.7109375)}),
+    "col width two": SheetChange(columns={(4, 5): ColumnChange(width=15.7109375)}),
+    "col width zero": SheetChange(columns={(3, 3): ColumnChange(width=0)}),
+    "row height": SheetChange(rows={3: RowChange(height=30)}),
+    "row height zero": SheetChange(rows={4: RowChange(height=0)}),
+}
+
+
+def windows() -> dict[str, dict[tuple[str, str], str]]:
+    lines = [line.split("\t") for line in WINDOWS.read_text(encoding="utf-8").splitlines()]
+    header = lines.index(COLUMNS)
+    out: dict[str, dict[tuple[str, str], str]] = {}
+    for case, kind, index, xml in lines[header + 1 :]:
+        out.setdefault(case, {})[kind, index] = xml
+    return out
+
+
+def changed(case: dict[tuple[str, str], str], base: dict[tuple[str, str], str]) -> dict:
+    return {k: v for k, v in case.items() if base.get(k) != v and k[0] != "set_size"}
+
+
+def test_every_windows_case_is_paired():
+    from capture.layout_apply import WINDOWS_CASES
+
+    assert set(windows()) == set(WINDOWS_CASES) == set(WINDOWS_CHANGES) | {"base"}
+
+
+@pytest.mark.parametrize("case", list(WINDOWS_CHANGES))
+def test_relayout_changes_what_excel_for_windows_changes(case, tmp_path):
+    """Each case's records that differ from Windows' saved base are those ``relayout`` writes."""
+    win = windows()
+    out = tmp_path / "out.xlsx"
+    relayout(BASE, out, {"Data": WINDOWS_CHANGES[case]})
+    base = {(k, i): x for k, i, x in records(BASE.read_bytes())}
+    ours = {(k, i): x for k, i, x in records(out.read_bytes())}
+    theirs = changed(win[case], win["base"])  # Calibri 11's descent: 0.25 on Windows, 0.2 on Mac
+    theirs = {k: v.replace('dyDescent="0.25"', 'dyDescent="0.2"') for k, v in theirs.items()}
+    assert changed(ours, base) == theirs
+
+
+def test_windows_and_mac_write_the_same_layout_but_the_width_padding():
+    win, mac = windows(), {c: {(k, i): x for k, i, x in rows} for c, rows in captured().items()}
+    for case in WINDOWS_CHANGES:
+        w, m = changed(win[case], win["base"]), changed(mac[case], mac["base"])
+        assert set(w) == set(m), case
+        for key in w:
+            a, b = w[key], m[key]
+            if key[0] == "row":  # Windows writes Calibri 11's descent as 0.25, the Mac 0.2
+                a = a.replace('dyDescent="0.25"', 'dyDescent="0.2"')
+            assert a.replace(".7109375", ".83203125") == b, (case, key)
