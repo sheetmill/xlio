@@ -63,3 +63,12 @@ Only when asked:
 An edit can leave the cached results of other formulas wrong until something recalculates them.
 xlio does not; xlrecalc computes them and writes them back through `patch`'s `cached=`, and
 `full_calc_on_load` leaves it to Excel when the file is next opened.
+
+## Known deviations
+
+**A cell format left unused is kept.** When cells' formats are changed (the machinery the editing package will use; `patch` writes no
+formats), a cell format no cell uses any more stays in `styles.xml`. Excel drops such a record
+when it saves and renumbers the later ones, rewriting the `s` of the cells that use them (capture
+`style_apply`, case `restyle`); so the record goes at the file's next save in Excel. xlio keeps it
+because renumbering would rewrite every sheet that uses a later format, where the edit otherwise
+touches only the changed cells; no cell refers to it.

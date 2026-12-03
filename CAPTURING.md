@@ -188,6 +188,19 @@ what `font_cut` shows: with every font distinct, Excel for Mac draws and measure
 font is past entry 1,000 in the default font, and Excel for Windows one past entry 999, while
 the object model still reports the font as written (`tests/test_font_cut.py`).
 
+## Known deviations
+
+Where xlio knowingly writes or reads otherwise than Excel, with the capture that shows Excel's way:
+
+- **A cell format left unused is kept** (capture `style_apply`, case `restyle`). When cells' formats
+  are changed (the machinery the editing package will use; `patch` writes no formats), a cell format
+  no cell uses any more stays in `styles.xml`. Excel drops such a record when it saves and renumbers
+  the later ones, rewriting the `s` of the cells that use them (capture `style_apply`, case
+  `restyle`); so the record goes at the file's next save in Excel. xlio keeps it because renumbering
+  would rewrite every sheet that uses a later format, where the edit otherwise touches only the
+  changed cells; no cell refers to it.
+- **The font-list cut is not modeled** (capture `font_cut`): see Platforms, above.
+
 ## Test workbooks
 
 `tests/files/excel/` holds the workbooks `capture/fixtures.py` had Excel save.
