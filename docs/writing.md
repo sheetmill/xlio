@@ -1,0 +1,65 @@
+# What `patch` changes, keeps and refuses
+
+{func}`xlio.patch` writes cell values and formulas into an existing workbook and leaves the rest of
+the file as it was. This page states what that means exactly; `tests/test_preserve.py` checks it
+on workbooks Excel saved, and the captures named below check what Excel does with the result.
+
+## What it keeps
+
+Every part it does not edit is stored exactly as it was: the same compressed bytes, compression
+method and checksum, in the same order in the package. The test patches a value, a formula and a
+text into workbooks Excel saved that hold, between them: pictures (PNG and SVG, over cells and in
+them), a chart, a text box, notes, threaded comments and their persons, rich values and
+`metadata.xml`, tables, conditional formats in both forms (with Excel 2010's extension), data
+validation in both forms, sparklines, a dynamic array, an in-cell checkbox, a form-control button
+and the calculation chain. Parts `patch` never reads, such as a VBA project, pivot tables, slicers,
+external links or custom XML, are copied the same way, as stored bytes; no Excel-saved sample of
+those is tested yet.
+
+`patch` computes nothing. The cached results of formulas it is not given stay as Excel saved them,
+even where an edit makes them stale; `cached=` is how a caller that computes them (xlrecalc) writes
+them back, and `full_calc_on_load` asks Excel to recalculate every formula when it opens the file.
+
+## What it changes
+
+In each sheet it edits:
+
+- the edited cells: a value, a formula with the cached result given, or both; text is written
+  inline (`t="inlineStr"`), so the shared-string table is not touched;
+- a row element added for a cell in a row the sheet did not have;
+- the `spans` hint dropped from each row whose cells change, since the edit may make it wrong.
+
+Everything else in the sheet stays as written, `<dimension>` included.
+
+In the workbook part, with `full_calc_on_load=True` (the default): `fullCalcOnLoad="1"` on
+`<calcPr>`, and nothing else. With `full_calc_on_load=False` the part is kept byte for byte.
+
+Only when asked:
+
+- `drop_calc_chain=True` removes the calculation chain, its relationship and content type;
+- an error kept in a rich value (the newer errors, `ErrorCode("#VALUE!", 1)` and the like) adds
+  or extends `xl/metadata.xml` and the `xl/richData/` parts; Excel opens such files without a
+  repair and shows each error, on both platforms (capture `rich_write`);
+- `recalculate=` marks the listed formula cells (`ca="1"`, and `aca="1"` on an array formula's
+  master); Excel opens a file so marked on both platforms (capture `recalc_marks`);
+- `fills=` writes the constants an array formula spills into, and `translate=` gives the cells of
+  a shared formula whose master is edited their own formula text.
+
+## What it refuses
+
+`patch` raises before writing anything, and the target is left as it was, when:
+
+- the source is one {func}`xlio.open` refuses (not a package, encrypted, a binary workbook, a DTD,
+  past the limits given);
+- a sheet it must rewrite has two conditional-formatting extensions, which Excel refuses (capture
+  `cf_ext_twice`), or has no `sheetData`, or a part it must rewrite is not UTF-8;
+- `metadata.xml` cannot be extended for a rich-value error (another namespace bound to its
+  prefix, or a future-metadata block it cannot add to);
+- a sheet named in the edits does not exist (`KeyError`), or a value is not a
+  {data}`xlio.CellValue` (`TypeError`).
+
+## Results that go stale
+
+An edit can leave the cached results of other formulas wrong until something recalculates them.
+xlio does not; xlrecalc computes them and writes them back through `patch`'s `cached=`, and
+`full_calc_on_load` leaves it to Excel when the file is next opened.

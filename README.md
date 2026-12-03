@@ -47,6 +47,15 @@ xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
   text). `CsvOptions` says how to read a CSV file, `FixedWidthOptions` (its `Field`s) a
   fixed-width one; both are `TextOptions`.
 
+## What `patch` keeps
+
+`patch` stores every part it does not edit exactly as it was, compressed bytes included: charts,
+shapes, pictures, notes, threaded comments, rich values, tables, extensions (conditional formats,
+validation, sparklines), controls and every part it does not read. In an edited sheet it changes
+the edited cells and nothing else but the rows that hold them; it computes nothing, so cached
+results of other formulas stay as Excel saved them. The exact statement, with what it refuses:
+[`docs/writing.md`](https://github.com/sheetmill/xlio/blob/main/docs/writing.md).
+
 ## Files from people you do not trust
 
 Open them with `limits=xlio.ReadLimits.UNTRUSTED`, which bounds what reading one may cost (its

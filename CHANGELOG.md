@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The documentation states what `patch` keeps, changes and refuses (`docs/writing.md`, and a
+  section of the README): every part it does not edit stored as it was, compressed bytes
+  included, which `tests/test_preserve.py` checks on workbooks Excel saved.
+
 ## [0.7.0] - 2026-11-30
 
 A dependent pinned to `xlio==0.6.*` moves to `xlio==0.7.*` to use what is added below; the

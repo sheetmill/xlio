@@ -54,5 +54,6 @@ International's copyright notice, which is reproduced in the `NOTICE` file of th
 :maxdepth: 2
 
 api
+writing
 changelog
 ```
