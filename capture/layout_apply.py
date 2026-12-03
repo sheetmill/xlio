@@ -3,6 +3,8 @@
     uv run python -m capture.layout_apply mac                    # tests/captures/layout_apply.tsv
     uv run python -m capture.layout_apply write JOB_ID OUT_DIR     # the job folder, for Windows
     uv run python -m capture.layout_apply read JOB_DIR RESULT_DIR  # .../windows/layout_apply.tsv
+    uv run python -m capture.layout_apply ops-write JOB_ID OUT_DIR      # the second job's folder
+    uv run python -m capture.layout_apply ops-read JOB_DIR RESULT_DIR   # .../windows/layout_ops.tsv
 
 Each case (:data:`CASES`) opens a copy of ``tests/files/excel/style_base.xlsx`` (Excel saved it:
 A1:A3 formatted, B2:C4 numbers), applies a change through AppleScript (``style_apply.applescript``),
@@ -31,7 +33,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from capture import cli, edges_probe
+from capture import apply_job, cli, edges_probe
 from capture.csv_job import REQUIRES
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
@@ -138,6 +140,37 @@ def mac() -> Path:
     return path
 
 
+OPS_CASES: dict[str, list[dict[str, object]]] = {
+    "base": [],
+    "col style": [{"op": "format", "range": "B:B", "font": {"bold": True}}],
+    "col style empty": [{"op": "format", "range": "E:E", "font": {"bold": True}}],
+    "row style": [{"op": "format", "range": "3:3", "font": {"bold": True}}],
+    "row style empty": [{"op": "format", "range": "6:6", "font": {"bold": True}}],
+    "col hidden": [{"op": "hide", "columns": "C:C", "hidden": True}],
+    "row hidden": [{"op": "hide", "rows": "4:4", "hidden": True}],
+    "merge": [{"op": "merge", "range": "B2:C3"}],
+    "merge unmerge": [{"op": "merge", "range": "B2:C3"}, {"op": "unmerge", "range": "B2:C3"}],
+}
+"""The second Windows job: formats of whole columns and rows, hiding and merges."""
+
+
+def ops_write(job_id: str, out: Path) -> Path:
+    """The second Windows job's folder."""
+    purpose = ("layout_ops: open a workbook Excel saved, format whole columns or rows, hide a "
+               "column or row, merge and unmerge, and save an .xlsx copy")  # fmt: skip
+    return apply_job.write(job_id, out, purpose, OPS_CASES, BASE)
+
+
+def ops_read(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/layout_ops.tsv`` and its job."""
+    method = ["method: the job beside this file opens a copy of tests/files/excel/style_base.xlsx",
+              "  per case through the object model, formats whole columns or rows (format),",
+              "  hides (hide) or merges (merge, unmerge) and saves an .xlsx copy, read as the Mac",
+              "  capture layout_apply is read"]  # fmt: skip
+    return apply_job.read("layout_ops", "capture/layout_apply.py", method, job, result,
+                          OPS_CASES, records)  # fmt: skip
+
+
 def _name(k: int) -> str:
     return f"case{k:02d}.xlsx"
 
@@ -232,4 +265,6 @@ if __name__ == "__main__":
         "mac": (mac, [], "run the capture in Excel for Mac"),
         "write": (write, ["job_id", "out:path"], "write the Windows job's folder"),
         "read": (read, ["job:path", "result:path"], "read the Windows job's result"),
+        "ops-write": (ops_write, ["job_id", "out:path"], "write the second Windows job's folder"),
+        "ops-read": (ops_read, ["job:path", "result:path"], "read the second Windows job's result"),
     })  # fmt: skip
