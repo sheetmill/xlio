@@ -1,0 +1,800 @@
+r"""Worksheets added, moved, hidden, colored and activated, and defined names, as Excel writes them.
+
+Private: the companion package's API is designed on its own. What Excel writes when it does
+these, then saves (capture ``book_apply``, Excel for Mac):
+
+- An added worksheet takes ``sheetId`` one past the highest and its place in ``<sheets>``; the
+  ``localSheetId`` of names on later sheets and ``activeTab`` follow their sheets. Its part is
+  a dimension, one sheet view, ``sheetFormatPr``, an empty ``sheetData`` and ``pageMargins``.
+- A moved sheet keeps its ``sheetId``; ``localSheetId`` and ``activeTab`` follow their sheets.
+- A hidden sheet is ``state="hidden"`` or ``"veryHidden"`` after ``sheetId``; hiding the active
+  sheet makes the next visible one active (or the one before, past the last).
+- A tab color is ``<tabColor rgb="FFRRGGBB"/>``, the first child of ``sheetPr``.
+- The active sheet is ``activeTab`` on the first workbook view (absent for the first sheet), and
+  ``tabSelected="1"`` on its sheet view, which no other sheet keeps.
+- A defined name goes in its sorted place among those written: without regard to case or
+  accents, ``_xlnm.`` aside, names of the same text in the order of their sheets' names. Setting
+  a name the scope holds, in any case, replaces its text and takes the new case. Names Excel
+  refuses are refused (:func:`check_name`).
+- ``docProps/app.xml`` counts and lists the sheets, a very hidden one left out, and the names
+  that refer to ranges (``Sheet!Name`` for a sheet's name, ``_xlnm.`` dropped).
+
+Excel's save also renames worksheet parts by position and renumbers the workbook's
+relationships and content types; this writer keeps every part, id and order as written and adds
+what is new at the end. Excel makes an added or moved sheet active; here only :class:`Activate`
+does. Not captured, and done the conservative way: a new sheet's default name is the first
+``SheetN`` free; sheet names Excel would refuse (empty, past 31 characters, ``[]:*?/\``, an
+apostrophe at either end, a name the workbook holds in any case, ``History``) are refused; the
+last visible sheet is not hidden; ``Print_Area`` or ``Print_Titles`` for the workbook is refused
+(Excel wrote it for sheet One, first, active and referred to at once); characters in a name
+beyond those Excel was seen to take are refused; a new sheet's ``sheetFormatPr`` copies the
+first worksheet's ``baseColWidth``, ``defaultRowHeight`` and ``x14ac:dyDescent``.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import tempfile
+import unicodedata
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from typing import BinaryIO, Literal
+
+from xlio._book import Book
+from xlio._edit import PackageEdit
+from xlio._package import ReadLimits
+from xlio._write import with_attrs
+
+__all__ = [
+    "Activate",
+    "AddSheet",
+    "DeleteName",
+    "MoveSheet",
+    "SetName",
+    "SheetState",
+    "TabColor",
+    "check_name",
+    "rebook",
+]
+
+WORKSHEET = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"
+WORKSHEET_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"
+_ATTR = re.compile(r"""\s+([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+_SHEET_ORDER = ("name", "sheetId", "state", "r:id")
+_VIEW_ORDER = (
+    "visibility",
+    "minimized",
+    "showHorizontalScroll",
+    "showVerticalScroll",
+    "showSheetTabs",
+    "xWindow",
+    "yWindow",
+    "windowWidth",
+    "windowHeight",
+    "tabRatio",
+    "firstSheet",
+    "activeTab",
+    "autoFilterDateGrouping",
+)
+_SHEET_VIEW_ORDER = (
+    "windowProtection",
+    "showFormulas",
+    "showGridLines",
+    "showRowColHeaders",
+    "showZeros",
+    "rightToLeft",
+    "tabSelected",
+    "showRuler",
+    "showOutlineSymbols",
+    "defaultGridColor",
+    "showWhiteSpace",
+    "view",
+    "topLeftCell",
+    "colorId",
+    "zoomScale",
+    "zoomScaleNormal",
+    "zoomScaleSheetLayoutView",
+    "zoomScalePageLayoutView",
+    "workbookViewId",
+)
+# The workbook's children after definedNames (ECMA-376 Part 1, 18.2.27).
+_AFTER_NAMES = (
+    "calcPr",
+    "oleSize",
+    "customWorkbookViews",
+    "pivotCaches",
+    "smartTagPr",
+    "smartTagTypes",
+    "webPublishing",
+    "fileRecoveryPr",
+    "webPublishObjects",
+    "extLst",
+)
+_BUILT_IN = {"print_area": "_xlnm.Print_Area", "print_titles": "_xlnm.Print_Titles"}
+_COLUMN_LIMIT, _ROW_LIMIT = 16_384, 1_048_576
+_CHUNK = 1 << 16
+_SPOOL = 8 << 20
+
+
+# The changes ------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AddSheet:
+    """A new, empty worksheet at ``position`` (0-based; ``None``: the end)."""
+
+    name: str | None = None
+    position: int | None = None
+
+
+@dataclass(frozen=True)
+class MoveSheet:
+    """Sheet ``name`` moved to ``position`` (0-based, among the sheets as they end up)."""
+
+    name: str
+    position: int
+
+
+@dataclass(frozen=True)
+class SheetState:
+    """Sheet ``name`` shown, hidden or very hidden."""
+
+    name: str
+    state: Literal["visible", "hidden", "veryHidden"]
+
+
+@dataclass(frozen=True)
+class TabColor:
+    """Sheet ``name``'s tab colored ``RRGGBB``, or uncolored with ``None``."""
+
+    name: str
+    rgb: str | None
+
+
+@dataclass(frozen=True)
+class Activate:
+    """Sheet ``name`` made the active (and only selected) sheet."""
+
+    name: str
+
+
+@dataclass(frozen=True)
+class SetName:
+    """Name ``name`` set to ``text`` (a formula in file form, without ``=``).
+
+    ``sheet`` is the sheet whose name it is, ``None`` for the workbook's.
+    """
+
+    name: str
+    text: str
+    sheet: str | None = None
+
+
+@dataclass(frozen=True)
+class DeleteName:
+    """Name ``name`` of ``sheet`` (``None``: of the workbook) removed."""
+
+    name: str
+    sheet: str | None = None
+
+
+Change = AddSheet | MoveSheet | SheetState | TabColor | Activate | SetName | DeleteName
+
+
+# Names ------------------------------------------------------------------------------------------
+
+
+def _letters_value(letters: str) -> int:
+    n = 0
+    for ch in letters.upper():
+        n = n * 26 + ord(ch) - 64
+    return n
+
+
+def check_name(name: str) -> None:
+    r"""Refuse a defined name Excel refuses (capture ``book_apply``), or one not captured.
+
+    Raises:
+        ValueError: Empty, past 255 characters, ``TRUE`` or ``FALSE``, a cell reference in A1
+            (up to ``XFD1048576``) or R1C1 form, ``_xlnm.`` before it, a first character other
+            than a letter, ``_`` or ``\``, or a character other than letters, digits, ``_``,
+            ``.``, ``?`` and ``\``.
+    """
+    if not name or len(name) > 255:
+        raise ValueError(f"not a name Excel takes (length): {name[:40]!r}")
+    if name.upper() in ("TRUE", "FALSE") or name.lower().startswith("_xlnm."):
+        raise ValueError(f"not a name Excel takes: {name!r}")
+    first = name[0]
+    if not (first.isalpha() or first in "_\\"):
+        raise ValueError(f"not a name Excel takes (first character): {name!r}")
+    if any(not (ch.isalnum() or ch in "_.?\\") for ch in name):
+        raise ValueError(f"not a name Excel takes (character): {name!r}")
+    a1 = re.fullmatch(r"([A-Za-z]{1,3})(\d+)", name)
+    if a1 and _letters_value(a1[1]) <= _COLUMN_LIMIT and 1 <= int(a1[2]) <= _ROW_LIMIT:
+        raise ValueError(f"not a name Excel takes (a cell reference): {name!r}")
+    if re.fullmatch(r"[Rr]\d*(?:[Cc]\d*)?|[Cc]\d*", name):
+        raise ValueError(f"not a name Excel takes (an R1C1 reference): {name!r}")
+
+
+def _sort_key(text: str) -> str:
+    text = text[6:] if text.lower().startswith("_xlnm.") else text
+    plain = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in plain if not unicodedata.combining(ch)).casefold()
+
+
+_REF = r"(?:'(?:[^']|'')+'|[^'!:\s,()]+)!\$?(?:[A-Za-z]{1,3}\$?\d+|[A-Za-z]{1,3}|\d+)"
+_RANGES = re.compile(
+    rf"{_REF}(?::\$?(?:[A-Za-z]{{1,3}}\$?\d+|[A-Za-z]{{1,3}}|\d+))?"
+    rf"(?:,{_REF}(?::\$?(?:[A-Za-z]{{1,3}}\$?\d+|[A-Za-z]{{1,3}}|\d+))?)*"
+)
+
+
+# The model of the workbook part -----------------------------------------------------------------
+
+
+@dataclass(eq=False)
+class _Sheet:
+    attrs: dict[str, str]
+    raw: str | None  # the <sheet> tag as written, while unchanged
+    part: str | None
+    tab_color: str | bool | None = False  # False: unchanged
+    new: bool = False
+
+    @property
+    def name(self) -> str:
+        return self.attrs.get("name", "")
+
+    @property
+    def visible(self) -> bool:
+        return self.attrs.get("state", "visible") == "visible"
+
+
+@dataclass(eq=False)
+class _Name:
+    attrs: dict[str, str]
+    text: str  # as written (escaped)
+    sheet: _Sheet | None
+    raw: str | None  # the element as written, while unchanged
+    index: int | None = None  # localSheetId as written
+
+    @property
+    def name(self) -> str:
+        return self.attrs.get("name", "")
+
+
+def _attrs(tag: str) -> dict[str, str]:
+    head = re.match(r"<[^\s>/]+", tag)
+    assert head is not None
+    rest = tag[head.end() :]
+    return {m[1]: (m[2] if m[2] is not None else m[3]) for m in _ATTR.finditer(rest)}
+
+
+def _tag(prefix: str, name: str, attrs: dict[str, str], order: Sequence[str]) -> str:
+    keys = [k for k in order if k in attrs] + [k for k in attrs if k not in order]
+    return f"<{prefix}{name}" + "".join(f' {k}="{attrs[k]}"' for k in keys)
+
+
+def _escape(text: str) -> str:
+    return (
+        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    )
+
+
+def _unescape(text: str) -> str:
+    return (
+        text.replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", '"')
+        .replace("&apos;", "'")
+        .replace("&amp;", "&")
+    )
+
+
+def _check_sheet_name(name: str, taken: Sequence[str]) -> None:
+    if not name or len(name) > 31 or any(ch in name for ch in "[]:*?/\\"):
+        raise ValueError(f"not a sheet name Excel takes: {name!r}")
+    if name[0] == "'" or name[-1] == "'" or name.casefold() == "history":
+        raise ValueError(f"not a sheet name Excel takes: {name!r}")
+    if name.casefold() in {t.casefold() for t in taken}:
+        raise ValueError(f"the workbook holds a sheet named {name!r}")
+
+
+class _Workbook:
+    """The workbook part's sheets, views and names, changed in memory."""
+
+    def __init__(self, book: Book, text: str) -> None:
+        self.text = text
+        m = re.search(r"<([\w.-]+:)?workbook\b", text)
+        self.prefix = (m[1] or "") if m else ""
+        sheets = re.search(r"<(?:[\w.-]+:)?sheets\b[^>]*>(.*?)</(?:[\w.-]+:)?sheets>", text, re.S)
+        if sheets is None:
+            raise ValueError("the workbook part has no sheets")
+        self.sheets_span = sheets.span(1)
+        parts = {info.position: info.part for info in book.sheets}
+        self.sheets: list[_Sheet] = []
+        for k, m in enumerate(re.finditer(r"<(?:[\w.-]+:)?sheet\b[^>]*?/>", sheets[1])):
+            self.sheets.append(_Sheet(_attrs(m[0]), m[0], parts.get(k)))
+        self.rid_attr = next((k for s in self.sheets for k in s.attrs if k.endswith(":id")), "r:id")
+        view = re.search(r"<(?:[\w.-]+:)?workbookView\b[^>]*?/?>", text)
+        self.view = view
+        tab = _attrs(view[0]).get("activeTab", "0") if view else "0"
+        at = int(tab) if tab.isdigit() else 0
+        self.active: _Sheet | None = self.sheets[at] if at < len(self.sheets) else None
+        self.active_changed = False
+        names = re.search(
+            r"<(?:[\w.-]+:)?definedNames\b[^>]*?(?:/>|>(.*?)</(?:[\w.-]+:)?definedNames>)",
+            text,
+            re.S,
+        )
+        self.names_span = names.span() if names else None
+        self.names: list[_Name] = []
+        self.names_changed = False
+        pattern = r"<(?:[\w.-]+:)?definedName\b([^>]*?)(?:/>|>(.*?)</(?:[\w.-]+:)?definedName>)"
+        for m in re.finditer(pattern, (names[1] or "") if names else "", re.S):
+            attrs = _attrs("<x" + m[1] + ">")
+            local = attrs.get("localSheetId")
+            index = int(local) if local is not None and local.isdigit() else None
+            scope = self.sheets[index] if index is not None and index < len(self.sheets) else None
+            self.names.append(_Name(attrs, m[2] or "", scope, m[0], index))
+
+    # Sheets ------------------------------------------------------------------------------------
+
+    def find(self, name: str) -> _Sheet:
+        for sheet in self.sheets:
+            if sheet.name == name:
+                return sheet
+        raise ValueError(f"no sheet named {name!r}")
+
+    def add(self, change: AddSheet, part: str, rid: str) -> _Sheet:
+        taken = [s.name for s in self.sheets]
+        name = change.name
+        if name is None:
+            n = 1
+            while f"sheet{n}" in {t.casefold() for t in taken}:
+                n += 1
+            name = f"Sheet{n}"
+        _check_sheet_name(name, taken)
+        ids = [int(s.attrs["sheetId"]) for s in self.sheets if s.attrs.get("sheetId", "").isdigit()]
+        attrs = {"name": _escape(name), "sheetId": str(max([0, *ids]) + 1), self.rid_attr: rid}
+        sheet = _Sheet(attrs, None, part, new=True)
+        at = len(self.sheets) if change.position is None else change.position
+        if not 0 <= at <= len(self.sheets):
+            raise ValueError(f"no position {at} for a sheet")
+        self.sheets.insert(at, sheet)
+        return sheet
+
+    def move(self, change: MoveSheet) -> None:
+        sheet = self.find(change.name)
+        if not 0 <= change.position < len(self.sheets):
+            raise ValueError(f"no position {change.position} for a sheet")
+        self.sheets.remove(sheet)
+        self.sheets.insert(change.position, sheet)
+
+    def state(self, change: SheetState) -> None:
+        sheet = self.find(change.name)
+        if change.state != "visible" and not any(s.visible for s in self.sheets if s is not sheet):
+            raise ValueError("a workbook keeps one visible sheet")
+        attrs = dict(sheet.attrs)
+        if change.state == "visible":
+            attrs.pop("state", None)
+        else:
+            attrs["state"] = change.state
+        if attrs != sheet.attrs:
+            sheet.attrs, sheet.raw = attrs, None
+        if sheet is self.active and not sheet.visible:
+            k = self.sheets.index(sheet)
+            after = [s for s in self.sheets[k + 1 :] if s.visible]
+            before = [s for s in self.sheets[:k] if s.visible]
+            self.activate(after[0] if after else before[-1])
+
+    def activate(self, sheet: _Sheet) -> None:
+        if not sheet.visible:
+            raise ValueError(f"{sheet.name!r} is hidden")
+        if sheet is not self.active:
+            self.active, self.active_changed = sheet, True
+
+    # Names -------------------------------------------------------------------------------------
+
+    def _scope(self, sheet: str | None) -> _Sheet | None:
+        return None if sheet is None else self.find(sheet)
+
+    def set_name(self, change: SetName) -> None:
+        scope = self._scope(change.sheet)
+        name = change.name
+        if name.casefold() in _BUILT_IN:
+            if scope is None:
+                raise ValueError(f"{name} is a sheet's name: give its sheet")
+            name = _BUILT_IN[name.casefold()]
+        else:
+            check_name(name)
+        text = _escape(change.text)
+        for item in self.names:
+            if item.sheet is scope and item.name.casefold() == _escape(name).casefold():
+                item.attrs = {**item.attrs, "name": _escape(name)}
+                item.text, item.raw = text, None
+                self.names_changed = True
+                return
+        attrs = {"name": _escape(name)}
+        made = _Name(attrs, text, scope, None)
+        key = self._key(made)
+        at = next(
+            (k for k, item in enumerate(self.names) if self._key(item) > key), len(self.names)
+        )
+        self.names.insert(at, made)
+        self.names_changed = True
+
+    def _key(self, item: _Name) -> tuple[str, int, str]:
+        scope = item.sheet
+        return (
+            _sort_key(_unescape(item.name)),
+            0 if scope is None else 1,
+            "" if scope is None else _sort_key(_unescape(scope.name)),
+        )
+
+    def delete_name(self, change: DeleteName) -> None:
+        scope = self._scope(change.sheet)
+        wanted = _BUILT_IN.get(change.name.casefold(), change.name)
+        for item in self.names:
+            if item.sheet is scope and _unescape(item.name).casefold() == wanted.casefold():
+                self.names.remove(item)
+                self.names_changed = True
+                return
+        raise ValueError(f"no name {change.name!r} of {change.sheet or 'the workbook'}")
+
+    # Writing -----------------------------------------------------------------------------------
+
+    def data(self) -> bytes:
+        text = self.text
+        p = self.prefix
+        edits: list[tuple[int, int, str]] = []
+        order = list(self.sheets)
+        sheets = ""
+        for sheet in order:
+            sheets += (
+                sheet.raw
+                if sheet.raw is not None
+                else _tag(p, "sheet", sheet.attrs, _SHEET_ORDER) + "/>"
+            )
+        edits.append((*self.sheets_span, sheets))
+        position = {id(s): k for k, s in enumerate(order)}
+        names_moved = any(
+            item.sheet is not None and position[id(item.sheet)] != item.index for item in self.names
+        )
+        if self.names_changed or names_moved:
+            body = ""
+            for item in self.names:
+                if item.sheet is not None:
+                    local = str(position[id(item.sheet)])
+                    if item.raw is not None and item.index != int(local):
+                        item.raw = None
+                        item.attrs = {**item.attrs, "localSheetId": local}
+                    item.attrs = {**item.attrs, "localSheetId": local}
+                if item.raw is not None:
+                    body += item.raw
+                else:
+                    attrs = item.attrs
+                    keys = ["name", *[k for k in attrs if k != "name"]]
+                    body += (
+                        f"<{p}definedName"
+                        + "".join(f' {k}="{attrs[k]}"' for k in keys)
+                        + f">{item.text}</{p}definedName>"
+                    )
+            element = f"<{p}definedNames>{body}</{p}definedNames>" if body else ""
+            if self.names_span is not None:
+                edits.append((*self.names_span, element))
+            elif element:
+                at = next(
+                    (
+                        m.start()
+                        for n in _AFTER_NAMES
+                        if (m := re.search(rf"<(?:[\w.-]+:)?{n}\b", text))
+                    ),
+                    None,
+                )
+                if at is None:
+                    at = text.rindex("</")
+                edits.append((at, at, element))
+        active = position[id(self.active)] if self.active is not None else 0
+        old_tab = _attrs(self.view[0]).get("activeTab", "0") if self.view else "0"
+        if str(active) != old_tab:
+            if self.view is not None:
+                tag = with_attrs(
+                    self.view[0].encode(),
+                    {"activeTab": str(active) if active else None},
+                    _VIEW_ORDER,
+                ).decode()
+                edits.append((*self.view.span(), tag))
+            elif active:
+                at = text.index(f"<{p}sheets")
+                edits.append(
+                    (
+                        at,
+                        at,
+                        f'<{p}bookViews><{p}workbookView activeTab="{active}"/></{p}bookViews>',
+                    )
+                )
+        for start, end, new in sorted(edits, reverse=True):
+            text = text[:start] + new + text[end:]
+        return text.encode("utf-8")
+
+
+# Sheet parts ------------------------------------------------------------------------------------
+
+
+def _new_sheet(format_attrs: str, selected: bool) -> bytes:
+    view = (
+        '<sheetView tabSelected="1" workbookViewId="0"/>'
+        if selected
+        else ('<sheetView workbookViewId="0"/>')
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+        'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+        'mc:Ignorable="x14ac" '
+        'xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac">'
+        f'<dimension ref="A1"/><sheetViews>{view}</sheetViews>'
+        f"<sheetFormatPr{format_attrs}/><sheetData/>"
+        '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>'
+        "</worksheet>"
+    ).encode()
+
+
+def _format_attrs(head: bytes) -> str:
+    """A sheet's ``sheetFormatPr``: its ``baseColWidth``, ``defaultRowHeight``, ``dyDescent``."""
+    m = re.search(rb"<(?:[\w.-]+:)?sheetFormatPr\b[^>]*>", head)
+    attrs = _attrs(m[0].decode()) if m else {}
+    out = ""
+    for key in ("baseColWidth", "defaultRowHeight", "x14ac:dyDescent"):
+        if key in attrs:
+            out += f' {key}="{attrs[key]}"'
+    return out if "defaultRowHeight" in out else out + ' defaultRowHeight="15"'
+
+
+def _head_edit(tab_color: str | bool | None, selected: bool | None) -> Callable[[bytes], bytes]:
+    """An edit of a sheet part's head (what comes before ``sheetData``)."""
+
+    def edit(head: bytes) -> bytes:
+        root = re.search(rb"<([\w.-]+:)?worksheet\b[^>]*>", head)
+        if root is None:
+            return head
+        p = root[1] or b""
+        if tab_color is not False:
+            color = (
+                b"<" + p + b'tabColor rgb="FF' + tab_color.upper().encode() + b'"/>'
+                if isinstance(tab_color, str)
+                else b""
+            )
+            pr = re.search(rb"<(?:[\w.-]+:)?sheetPr\b[^>]*?(/?)>", head)
+            if pr is None:
+                if color:
+                    at = root.end()
+                    head = (
+                        head[:at]
+                        + b"<"
+                        + p
+                        + b"sheetPr>"
+                        + color
+                        + b"</"
+                        + p
+                        + b"sheetPr>"
+                        + head[at:]
+                    )
+            else:
+                if pr[1]:  # <sheetPr .../>
+                    open_tag = pr[0][:-2].rstrip() + b">"
+                    head = (
+                        head[: pr.start()]
+                        + open_tag
+                        + color
+                        + b"</"
+                        + p
+                        + b"sheetPr>"
+                        + head[pr.end() :]
+                    )
+                else:
+                    close = head.index(b"sheetPr>", pr.end())
+                    inner = head[pr.end() : close]
+                    inner = re.sub(rb"<(?:[\w.-]+:)?tabColor\b[^>]*?/>", b"", inner, count=1)
+                    inner = re.sub(
+                        rb"<(?:[\w.-]+:)?tabColor\b.*?</(?:[\w.-]+:)?tabColor>",
+                        b"",
+                        inner,
+                        count=1,
+                        flags=re.S,
+                    )
+                    head = head[: pr.end()] + color + inner + head[close:]
+        if selected is not None:
+            view = re.search(rb"<(?:[\w.-]+:)?sheetView\b[^>]*?/?>", head)
+            if view is not None:
+                tag = with_attrs(
+                    view[0], {"tabSelected": "1" if selected else None}, _SHEET_VIEW_ORDER
+                )
+                head = head[: view.start()] + tag + head[view.end() :]
+        return head
+
+    return edit
+
+
+def _spool_with_head(stream: BinaryIO, edit: Callable[[bytes], bytes]) -> BinaryIO:
+    """The part with its head (up to ``sheetData``) edited and the rest copied as stored."""
+    spool = tempfile.SpooledTemporaryFile(max_size=_SPOOL)  # noqa: SIM115 (closed by caller)
+    head = b""
+    while True:
+        chunk = stream.read(_CHUNK)
+        head += chunk
+        m = re.search(rb"<(?:[\w.-]+:)?sheetData\b", head)
+        if m is not None or not chunk:
+            at = m.start() if m else len(head)
+            spool.write(edit(head[:at]) + head[at:])
+            break
+    while chunk := stream.read(_CHUNK):
+        spool.write(chunk)
+    return spool  # type: ignore[return-value]
+
+
+# docProps/app.xml -------------------------------------------------------------------------------
+
+
+def _app(data: bytes, sheets: Sequence[str], names: Sequence[str]) -> bytes:
+    """``HeadingPairs`` and ``TitlesOfParts`` with the worksheets and named ranges given."""
+    text = data.decode("utf-8")
+    pairs = re.search(
+        r"<HeadingPairs>\s*<vt:vector\b[^>]*>(.*?)</vt:vector>\s*</HeadingPairs>", text, re.S
+    )
+    titles = re.search(
+        r"<TitlesOfParts>\s*<vt:vector\b[^>]*>(.*?)</vt:vector>\s*</TitlesOfParts>", text, re.S
+    )
+    if pairs is None or titles is None:
+        return data
+    groups = re.findall(
+        r"<vt:variant>\s*<vt:lpstr>(.*?)</vt:lpstr>\s*</vt:variant>\s*"
+        r"<vt:variant>\s*<vt:i4>(\d+)</vt:i4>\s*</vt:variant>",
+        pairs[1],
+        re.S,
+    )
+    items = re.findall(r"<vt:lpstr>(.*?)</vt:lpstr>|<vt:lpstr/>", titles[1], re.S)
+    lists: list[tuple[str, list[str]]] = []
+    at = 0
+    for heading, count in groups:
+        lists.append((heading, items[at : at + int(count)]))
+        at += int(count)
+    new = {"Worksheets": [_escape(s) for s in sheets], "Named Ranges": [_escape(n) for n in names]}
+    out: list[tuple[str, list[str]]] = []
+    seen = set()
+    for heading, entries in lists:
+        if heading in new:
+            seen.add(heading)
+            if new[heading]:
+                out.append((heading, new[heading]))
+        else:
+            out.append((heading, entries))
+        if heading == "Worksheets" and "Named Ranges" not in [h for h, _ in lists] and names:
+            out.append(("Named Ranges", new["Named Ranges"]))
+            seen.add("Named Ranges")
+    if "Worksheets" not in seen and sheets:
+        out.insert(0, ("Worksheets", new["Worksheets"]))
+    variants = "".join(
+        f"<vt:variant><vt:lpstr>{h}</vt:lpstr></vt:variant>"
+        f"<vt:variant><vt:i4>{len(e)}</vt:i4></vt:variant>"
+        for h, e in out
+    )
+    flat = [entry for _, entries in out for entry in entries]
+    pairs_new = (
+        f'<HeadingPairs><vt:vector size="{2 * len(out)}" baseType="variant">{variants}'
+        "</vt:vector></HeadingPairs>"
+    )
+    titles_new = (
+        f'<TitlesOfParts><vt:vector size="{len(flat)}" baseType="lpstr">'
+        + "".join(f"<vt:lpstr>{e}</vt:lpstr>" for e in flat)
+        + "</vt:vector></TitlesOfParts>"
+    )
+    if pairs_new == pairs[0] and titles_new == titles[0]:
+        return data
+    text = text[: titles.start()] + titles_new + text[titles.end() :]
+    text = text[: pairs.start()] + pairs_new + text[pairs.end() :]
+    return text.encode("utf-8")
+
+
+# The whole --------------------------------------------------------------------------------------
+
+
+def rebook(
+    source: str | os.PathLike[str],
+    target: str | os.PathLike[str],
+    changes: Sequence[Change],
+    *,
+    limits: ReadLimits | None = None,
+) -> None:
+    """Write ``source`` to ``target`` with ``changes`` made in order.
+
+    Every part they do not touch is copied as stored; a sheet part they touch (its tab color, or
+    whether it is the selected sheet) has only its head rewritten.
+    """
+    with Book(source, limits) as book:
+        package = book.package
+        edit = PackageEdit(package)
+        workbook_part = book.workbook_part
+        model = _Workbook(book, package.read(workbook_part).decode("utf-8"))
+        first = next((s.part for s in book.sheets if s.kind == "worksheet"), None)
+        formats = ' defaultRowHeight="15"'
+        if first is not None:
+            with package.part(first) as stream:
+                formats = _format_attrs(stream.read(_CHUNK * 4))
+        selected_before = model.active
+        new_parts: dict[str, _Sheet] = {}
+        app_changed = False
+        for change in changes:
+            if isinstance(change, AddSheet):
+                part = edit.free_name("xl/worksheets/sheet{}.xml")
+                edit.add(part, b"", WORKSHEET_TYPE)  # filled once every change is made
+                rid = edit.relate(workbook_part, part, WORKSHEET)
+                sheet = model.add(change, part, rid)
+                new_parts[part] = sheet
+                app_changed = True
+            elif isinstance(change, MoveSheet):
+                model.move(change)
+                app_changed = True
+            elif isinstance(change, SheetState):
+                model.state(change)
+                app_changed = True
+            elif isinstance(change, TabColor):
+                sheet = model.find(change.name)
+                if change.rgb is not None and not re.fullmatch(r"[0-9A-Fa-f]{6}", change.rgb):
+                    raise ValueError(f"not a color RRGGBB: {change.rgb!r}")
+                sheet.tab_color = change.rgb
+            elif isinstance(change, Activate):
+                model.activate(model.find(change.name))
+            elif isinstance(change, SetName):
+                model.set_name(change)
+                app_changed = True
+            elif isinstance(change, DeleteName):
+                model.delete_name(change)
+                app_changed = True
+        for part, sheet in new_parts.items():
+            data = _new_sheet(formats, sheet is model.active)
+            if sheet.tab_color not in (False, None):
+                data = _head_edit(sheet.tab_color, None)(data)
+            edit.set(part, data)
+        edit.set(workbook_part, model.data())
+        spools = []
+        for sheet in model.sheets:
+            if sheet.new or sheet.part is None:
+                continue
+            selected: bool | None = None
+            if model.active is not selected_before:
+                if sheet is model.active:
+                    selected = True
+                elif sheet is selected_before:
+                    selected = False
+            if sheet.tab_color is False and selected is None:
+                continue
+            with package.part(sheet.part) as stream:
+                spool = _spool_with_head(stream, _head_edit(sheet.tab_color, selected))
+            spools.append(spool)
+            edit.set_spooled(sheet.part, spool)
+        if app_changed and edit.exists("docProps/app.xml"):
+            shown = [
+                _unescape(s.name) for s in model.sheets if s.attrs.get("state") != "veryHidden"
+            ]
+            ranges = []
+            for item in model.names:
+                if item.attrs.get("hidden") in ("1", "true") or not _RANGES.fullmatch(
+                    _unescape(item.text)
+                ):
+                    continue
+                label = _unescape(item.name)
+                label = label[6:] if label.startswith("_xlnm.") else label
+                ranges.append(
+                    label if item.sheet is None else f"{_unescape(item.sheet.name)}!{label}"
+                )
+            app = _app(edit.read("docProps/app.xml"), shown, ranges)
+            if app != edit.read("docProps/app.xml"):
+                edit.set("docProps/app.xml", app)
+        try:
+            edit.save(target, source)
+        finally:
+            for spool in spools:
+                spool.close()

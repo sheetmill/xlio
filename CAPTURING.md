@@ -209,6 +209,15 @@ Where xlio knowingly writes or reads otherwise than Excel, with the capture that
   `spans` hint, as `patch` drops it; a row added for its format or height carries no `spans` or
   `x14ac:dyDescent`; a row given a fitted height keeps its `x14ac:dyDescent`, which Excel sets from
   the row's largest font. Both attributes are optional.
+- **Parts and relationships keep their names** (capture `book_apply`). When sheets are added or
+  moved, Excel's save renames worksheet parts by their position and renumbers the workbook's
+  relationships and content types; xlio keeps every part, id and order as written and adds what
+  is new at the end, so parts it does not change are copied as stored. An added sheet's part
+  carries no revision id (`xr:uid`). Excel also makes an added or moved sheet the active one;
+  xlio changes the active sheet only when asked.
+- **`Print_Area` for the workbook is refused** (capture `book_apply`, case `name Print_Area`).
+  Excel wrote it as the print area of sheet One, which was at once the first sheet, the active
+  one and the one the reference named; until a capture tells those apart, xlio asks for the sheet.
 - **The font-list cut is not modeled** (capture `font_cut`): see Platforms, above.
 
 ## Test workbooks
