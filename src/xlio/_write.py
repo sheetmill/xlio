@@ -171,6 +171,33 @@ class Edit(NamedTuple):
     dynamic: bool = False
 
 
+class Restyle(NamedTuple):
+    """A cell given another cell format (``s``), its content kept.
+
+    A cell the sheet lacks is added, empty, with it.
+    """
+
+    style: int
+
+
+_S_ATTR = re.compile(rb"""\s+s\s*=\s*(?:"[^"]*"|'[^']*')""")
+
+
+def _restyled(cell: bytes, style: int) -> bytes:
+    """A ``<c>`` element as written, its ``s`` set to ``style`` in place (0 drops it).
+
+    A cell without ``s`` gets it after ``r``, where Excel writes it.
+    """
+    end = cell.index(b">")
+    tag, rest = cell[:end], cell[end:]
+    value = b' s="%d"' % style if style else b""
+    if _S_ATTR.search(tag):
+        return _S_ATTR.sub(lambda m: value, tag, count=1) + rest
+    r = re.search(rb"""\sr\s*=\s*(?:"[^"]*"|'[^']*')""", tag)
+    at = r.end() if r is not None else len(tag.rstrip(b"/"))
+    return tag[:at] + value + tag[at:] + rest
+
+
 Translate = Callable[[str, int, int, int, int], str]
 """``translate(text, row, col, to_row, to_col)``: a formula moved between 0-based cells."""
 Rich = Callable[[ErrorCode], "int | None"]
@@ -282,7 +309,9 @@ class Fill(NamedTuple):
 class _Pending:
     """The cells still to write into a sheet, row by row and column by column: edits and fills."""
 
-    def __init__(self, edits: Mapping[tuple[int, int], Edit], fills: Sequence[Fill]) -> None:
+    def __init__(
+        self, edits: Mapping[tuple[int, int], Edit | Restyle], fills: Sequence[Fill]
+    ) -> None:
         self.edits = dict(edits)
         self.columns: dict[int, list[int]] = {}
         for r, c in sorted(self.edits):
@@ -314,10 +343,10 @@ class _Pending:
             f.r1 <= row <= f.r2 and self._cursor(k, row) <= f.c2 for k, f in enumerate(self.fills)
         )
 
-    def take(self, row: int, below: int | None) -> list[tuple[int, Edit]]:
+    def take(self, row: int, below: int | None) -> list[tuple[int, Edit | Restyle]]:
         """The cells of ``row`` left to write with a column below ``below`` (all for ``None``)."""
         limit = 1 << 30 if below is None else below
-        out: dict[int, Edit] = {}
+        out: dict[int, Edit | Restyle] = {}
         columns = self.columns.get(row)
         while columns and columns[0] < limit:
             c = columns.pop(0)
@@ -335,7 +364,7 @@ class _Pending:
             self._next[k] = (row, max(start, stop + 1))
         return sorted(out.items())
 
-    def pop(self, row: int, col: int) -> Edit | None:
+    def pop(self, row: int, col: int) -> Edit | Restyle | None:
         """The edit for a cell the sheet holds, if any, now written."""
         edit = self.edits.pop((row, col), None)
         if edit is not None:
@@ -358,7 +387,7 @@ def patch_cells(
     write: Callable[[bytes], object],
     lookup: Lookup | None,
     name: str = "sheet",
-    edits: Mapping[tuple[int, int], Edit] | None = None,
+    edits: Mapping[tuple[int, int], Edit | Restyle] | None = None,
     translate: Translate | None = None,
     cm: str | None = None,
     fills: Sequence[Fill] = (),
@@ -409,7 +438,12 @@ def patch_cells(
         nonlocal count
         out = bytearray()  # appended in place: a bytes += would copy all of it each time
         for c, edit in remaining.take(r, below):
-            out += _edit_xml(prefix, r, c, edit, cm=cm, rich=rich, mark=(r, c) in recalculate)
+            if isinstance(edit, Restyle):
+                out += (
+                    b"<" + prefix + b'c r="%s%d" s="%d"/>' % (_letters(c).encode(), r, edit.style)
+                )
+            else:
+                out += _edit_xml(prefix, r, c, edit, cm=cm, rich=rich, mark=(r, c) in recalculate)
             count += 1
         return bytes(out)
 
@@ -522,6 +556,11 @@ def patch_cells(
             shared = f_attrs is not None and f_attrs.get("t") == "shared"
             si = f_attrs.get("si") if f_attrs is not None else None
             edit = remaining.pop(row, col) if editing else None
+            if isinstance(edit, Restyle):
+                cell = bytes(buf[c_start - base : c_end - base])
+                patches.append((c_start, c_end, _restyled(cell, edit.style)))
+                count += 1
+                return
             if edit is not None:
                 if shared and si is not None and f_attrs is not None and f_attrs.get("ref"):
                     dissolved[si] = (row, col, "".join(f_text or ()))
@@ -717,13 +756,14 @@ def write(
     target: str | os.PathLike[str],
     values: Mapping[str, Lookup],
     *,
-    edits: Mapping[str, Mapping[tuple[int, int], Edit]] | None = None,
+    edits: Mapping[str, Mapping[tuple[int, int], Edit | Restyle]] | None = None,
     fills: Mapping[str, Sequence[Fill]] | None = None,
     translate: Translate | None = None,
     recalculate: Mapping[str, Collection[tuple[int, int]]] | None = None,
     drop_calc_chain: bool = False,
-    full_calc_on_load: bool = True,
+    full_calc_on_load: bool | None = True,
     limits: ReadLimits | None = None,
+    replace: Mapping[str, bytes] | None = None,
 ) -> int:
     """Write ``source`` to ``target`` with new cached values, atomically; may be the same file.
 
@@ -750,17 +790,22 @@ def write(
         part_marks = {book.sheet(n).part: frozenset(recalculate.get(n, ())) for n in names}
         workbook_part = book.workbook_part
         edit = PackageEdit(package)
-        flag = _full_calc_on_load if full_calc_on_load else _no_full_calc_on_load
-        new_workbook = flag(package.read(workbook_part))
-        if new_workbook is not None:
-            edit.set(workbook_part, new_workbook)
+        for part, data in (replace or {}).items():  # whole parts, such as the styles
+            edit.set(part, data)
+        if full_calc_on_load is not None:  # None: the workbook part as it is
+            flag = _full_calc_on_load if full_calc_on_load else _no_full_calc_on_load
+            new_workbook = flag(package.read(workbook_part))
+            if new_workbook is not None:
+                edit.set(workbook_part, new_workbook)
         if drop_calc_chain:
             for _, typ, chain, external in edit.relationships(workbook_part):
                 if typ.endswith("/calcChain") and not external and edit.exists(chain):
                     edit.remove(chain)
         added_metadata: str | None = None  # a metadata part this write adds for dynamic arrays
         cm = None
-        if any(e.dynamic for cells in edits.values() for e in cells.values()):
+        if any(
+            isinstance(e, Edit) and e.dynamic for cells in edits.values() for e in cells.values()
+        ):
             if book.dynamic_cm:
                 cm = str(min(book.dynamic_cm))
             elif not any(
