@@ -8,7 +8,8 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from capture.paths import HOME_PATH
+from capture import vba
+from capture.paths import HOME_PATH, LOGIN
 
 import xlio
 from tests.test_read import package
@@ -115,7 +116,7 @@ def test_a_file_saved_by_excel_keeps_every_other_part(tmp_path):
 
 # Committed workbooks ----------------------------------------------------------------------------
 
-COMMITTED = sorted(Path(__file__).parent.rglob("*.xlsx"))
+COMMITTED = sorted(p for x in ("*.xlsx", "*.xlsm") for p in Path(__file__).parent.rglob(x))
 TOOLS = {b"", b"openpyxl", b"XlsxWriter"}  # creators that name a library, not a person
 PLACEHOLDER = b"Writer"
 
@@ -131,8 +132,15 @@ def problems(data: bytes) -> list[str]:
                 for m in (b"absPath", b"lastModifiedBy", b"MSIP_Label_")
                 if m in body
             ]
-            if HOME_PATH.search(body):
-                found.append(f"{name}: a home-directory path")
+            # A VBA project's text is compressed: the scan reads it decompressed too.
+            texts = [(name, body)]
+            if body.startswith(vba.SIGNATURE):
+                texts += [(f"{name} {stream}", text) for stream, text in vba.texts(body)]
+            for where, text in texts:
+                if HOME_PATH.search(text):
+                    found.append(f"{where}: a home-directory path")
+                if LOGIN is not None and LOGIN.search(text):
+                    found.append(f"{where}: the login name")
             if name in ("docProps/custom.xml", "docMetadata/LabelInfo.xml"):
                 found.append(f"{name}: present")
             found += [

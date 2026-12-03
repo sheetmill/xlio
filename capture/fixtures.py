@@ -34,9 +34,9 @@ from pathlib import Path
 
 import xlsxwriter
 
-from capture import cli
+from capture import cli, vba
 from capture.excel import refuse_open_workbooks
-from capture.paths import HOME_PATH
+from capture.paths import HOME_PATH, LOGIN
 from capture.probe import CONTAINER, ROOT, save_copy
 
 OUTPUT = ROOT / "tests" / "files" / "excel"
@@ -188,8 +188,14 @@ def strip(data: bytes) -> bytes:
             body = re.sub(rb"<x15ac:absPath\b[^>]*/>", b"", body)
             body = re.sub(rb"<cp:lastModifiedBy>[^<]*</cp:lastModifiedBy>", b"", body)
             body = re.sub(rb"<cp:lastModifiedBy\s*/>", b"", body)
-            if HOME_PATH.search(body):
-                raise SystemExit(f"{info.filename}: a home-directory path is left")
+            texts = [("", body)]
+            if body.startswith(vba.SIGNATURE):  # a VBA project's text is compressed
+                texts += vba.texts(body)
+            for stream, text in texts:
+                if HOME_PATH.search(text):
+                    raise SystemExit(f"{info.filename} {stream}: a home-directory path is left")
+                if LOGIN is not None and LOGIN.search(text):
+                    raise SystemExit(f"{info.filename} {stream}: the login name is left")
             dst.writestr(info, body, compress_type=zipfile.ZIP_DEFLATED)
     return out.getvalue()
 
