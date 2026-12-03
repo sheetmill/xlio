@@ -22,6 +22,8 @@ import zipfile
 from pathlib import Path
 
 import pytest
+
+pytest.importorskip("xlsxwriter")  # the capture modules build their bases with it
 from capture.book_apply import CASES, COLUMNS, NAMES, records
 
 from tests.test_preserve import raw

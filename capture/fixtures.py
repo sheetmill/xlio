@@ -245,7 +245,7 @@ def adopt(source: Path, name: str, replace: list[str]) -> None:
     """Strip and write a hand-made workbook (``.xlsx`` or ``.xlsm``) without opening it in Excel.
 
     It is taken from Excel's own documents folder, the capture folder inside it, or the Downloads
-    folder, where a workbook made in Excel for Windows arrives from the capture runner.
+    folder, where a workbook made in Excel for Windows is copied to the Mac.
     """
     if source.parent == Path():
         source = CONTAINER.parent / source
