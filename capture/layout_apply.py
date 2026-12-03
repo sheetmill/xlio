@@ -4,11 +4,11 @@
 
 Each case (:data:`CASES`) opens a copy of ``tests/files/excel/style_base.xlsx`` (Excel saved it:
 A1:A3 formatted, B2:C4 numbers), applies a change through AppleScript (``style_apply.applescript``),
-and saves it: a bold column or row, with cells or without; a column width in characters; a
-hidden column or row; a row height; a larger font left for Excel to fit its row; a merge, and a
-merge undone. Recorded per case: the sheet's ``sheetFormatPr`` and ``cols`` elements, every row's
-start tag, every cell of A1:E6 as written, the ``mergeCells`` element, and ``styles.xml``'s
-records and counts as in ``style_apply``.
+and saves it: a bold column or row, with cells or without; a column width in characters; a hidden
+column or row, and a width or height of 0; a row height; a larger font left for Excel to fit its
+row; a merge, and a merge undone. Recorded per case: the sheet's ``sheetFormatPr`` and ``cols``
+elements, every row's start tag, every cell of A1:E6 as written, the ``mergeCells`` element, and
+``styles.xml``'s records and counts as in ``style_apply``.
 """
 
 from __future__ import annotations
@@ -46,9 +46,11 @@ CASES: dict[str, list[str]] = {
     "row style empty": [_set("6:6", "bold of font object of X to true")],
     "col width": [_set("B:B", "column width of X to 20")],
     "col width two": [_set("D:E", "column width of X to 15")],
-    "col hidden": [_set("C:C", "hidden of X to true")],
+    "col hidden": ['set hidden of entire column of range "C1" of active sheet to true'],
+    "col width zero": [_set("C:C", "column width of X to 0")],
     "row height": [_set("3:3", "row height of X to 30")],
-    "row hidden": [_set("4:4", "hidden of X to true")],
+    "row hidden": ['set hidden of entire row of range "A4" of active sheet to true'],
+    "row height zero": [_set("4:4", "row height of X to 0")],
     "row fit": [_set("B3", "font size of font object of X to 24")],
     "merge": ['merge range "B2:C3" of active sheet'],
     "merge unmerge": ['merge range "B2:C3" of active sheet',
