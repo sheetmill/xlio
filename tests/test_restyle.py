@@ -142,3 +142,27 @@ def test_a_cell_the_sheet_lacks_is_added_with_its_format(tmp_path):
     with xlio.open(out) as wb:
         (cell,) = [c for c in wb["Data"].cells() if (c.row, c.column) == (10, 4)]
         assert (cell.value, cell.style) == (None, 2)  # the bold format the base holds
+
+
+WINDOWS = Path(__file__).parent / "captures" / "windows" / "style_apply.tsv"
+
+
+def _changes(rows: list[list[str]], base: list[list[str]]) -> dict[tuple[str, str], str]:
+    was = {(k, i): x for k, i, x in base}
+    return {(k, i): x for k, i, x in rows if was.get((k, i)) != x}
+
+
+def test_excel_for_windows_changes_what_excel_for_mac_changes():
+    """Each case changes the same records from each platform's saved base (job ``format``)."""
+    from capture.style_apply import WINDOWS_CASES
+
+    lines = [line.split("\t") for line in WINDOWS.read_text(encoding="utf-8").splitlines()]
+    header = lines.index(COLUMNS)
+    windows: dict[str, list[list[str]]] = {}
+    for row in lines[header + 1 :]:
+        windows.setdefault(row[0], []).append(row[1:])
+    mac = captured()
+    assert set(windows) == set(WINDOWS_CASES) == set(CASES)
+    assert windows["base"] == mac["base"]
+    for case in CHANGES:
+        assert _changes(windows[case], windows["base"]) == _changes(mac[case], mac["base"]), case

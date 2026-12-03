@@ -213,3 +213,23 @@ def test_an_existing_name_moves_with_its_sheet_and_the_view_follows(tmp_path):
     assert 'activeTab="1"' in book  # Three, now second
     assert '<definedName name="Local" localSheetId="1">Three!$A$2</definedName>' in book
     assert '<definedName name="Local" localSheetId="0">Two!$A$1</definedName>' in book
+
+
+WINDOWS = Path(__file__).parent / "captures" / "windows" / "book_apply.tsv"
+
+
+def test_excel_for_windows_activates_as_excel_for_mac():
+    """The cases the job format can make (``view``): the same records but the window's place."""
+    from capture.book_apply import WINDOWS_CASES
+
+    lines = [line.split("\t") for line in WINDOWS.read_text(encoding="utf-8").splitlines()]
+    header = lines.index(COLUMNS)
+    windows: dict[str, list[list[str]]] = {}
+    for row in lines[header + 1 :]:
+        windows.setdefault(row[0], []).append(row[1:])
+    assert set(windows) == set(WINDOWS_CASES)
+    window = re.compile(r' (?:xWindow|yWindow|windowWidth|windowHeight)="[^"]*"')
+    for case, rows in windows.items():
+        ours = [[k, i, window.sub("", x)] for k, i, x in rows]
+        excel = [[k, i, window.sub("", x)] for k, i, x in captured()[case]]
+        assert ours == excel, case
