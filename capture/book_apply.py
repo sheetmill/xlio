@@ -1,6 +1,8 @@
 """How Excel writes sheets it adds, moves, hides, colors and activates, and names it defines.
 
-    uv run python -m capture.book_apply mac    # tests/captures/book_apply.tsv
+    uv run python -m capture.book_apply mac                     # tests/captures/book_apply.tsv
+    uv run python -m capture.book_apply write JOB_ID OUT_DIR     # the job folder, for Windows
+    uv run python -m capture.book_apply read JOB_DIR RESULT_DIR  # .../windows/book_apply.tsv
 
 XlsxWriter builds a base workbook (sheets ``One``, ``Two`` and ``Three``; a name ``Rate`` for the
 workbook, a name ``Local`` on ``Two`` and on ``Three``, and a print area on ``Three``); Excel opens
@@ -15,6 +17,11 @@ part's ``bookViews``, ``sheets`` and ``definedNames``; each sheet's part, ``shee
 ``sheetViews``, in the workbook's order; the whole of every worksheet part the base lacks;
 the workbook's relationships, ``[Content_Types].xml`` and ``docProps/app.xml``'s
 ``HeadingPairs`` and ``TitlesOfParts``; and the package's part names.
+
+The Windows job (``capture/apply_job.py``) runs the cases the job format can make
+(:data:`WINDOWS_CASES`: another sheet activated, through ``view``) on the same file and records
+the same columns. The format has no operation that adds, moves, hides or colors a sheet, or that
+adds, changes or deletes a name.
 """
 
 from __future__ import annotations
@@ -27,7 +34,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-from capture import cli
+from capture import apply_job, cli
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
 from capture.fixtures import OUTPUT, strip
@@ -88,6 +95,31 @@ CASES: dict[str, list[str]] = {
     "name delete sheet": [f'delete named item "Two!Local" of {WB}'],
     **{f"name {case}": [_name(name, "=One!$A$1")] for case, name in NAMES.items()},
 }  # fmt: skip
+
+
+WINDOWS_CASES: dict[str, list[dict[str, object]]] = {
+    "base": [],
+    "activate second": [{"op": "view", "sheet": "Two"}],
+    "activate third": [{"op": "view", "sheet": "Three"}],
+}
+
+
+def windows_write(job_id: str, out: Path) -> Path:
+    """The Windows job's folder."""
+    purpose = ("book_apply: open a workbook Excel saved, activate another sheet and save an "
+               ".xlsx copy")  # fmt: skip
+    return apply_job.write(job_id, out, purpose, WINDOWS_CASES, BASE)
+
+
+def windows_read(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/book_apply.tsv`` and its job."""
+    with zipfile.ZipFile(BASE) as z:
+        base = set(z.namelist())
+    method = ["method: the job beside this file opens a copy of tests/files/excel/book_base.xlsx",
+              "  per case through the object model, activates a sheet (view) and saves an .xlsx",
+              "  copy, read as the Mac capture is read"]  # fmt: skip
+    return apply_job.read(SUITE, "capture/book_apply.py", method, job, result, WINDOWS_CASES,
+                          lambda data: records(data, base))  # fmt: skip
 
 
 def base_workbook(path: Path) -> None:
@@ -197,4 +229,6 @@ def mac() -> Path:
 if __name__ == "__main__":
     cli.main(__doc__, {
         "mac": (mac, [], "run the capture in Excel for Mac"),
+        "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
+        "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
     })  # fmt: skip

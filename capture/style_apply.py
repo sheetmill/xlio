@@ -1,6 +1,8 @@
 """How Excel adds and reuses style records when a format is applied to cells, then saved.
 
-    uv run python -m capture.style_apply mac    # tests/captures/style_apply.tsv, the base fixture
+    uv run python -m capture.style_apply mac                     # tests/captures/style_apply.tsv
+    uv run python -m capture.style_apply write JOB_ID OUT_DIR     # the job folder, for Windows
+    uv run python -m capture.style_apply read JOB_DIR RESULT_DIR  # .../windows/style_apply.tsv
 
 The base is XlsxWriter's workbook (sheet ``Data``: A1 4.5 in the custom format ``#,##0.0``, A2
 text in bold, A3 1 on a yellow fill, B2:C4 numbers without a format) as Excel saves it, written
@@ -9,6 +11,9 @@ applies formats through AppleScript (``style_apply.applescript``: number format,
 border, alignment, locked), and saves it. Recorded per case: every record of ``styles.xml`` as
 Excel wrote it (``numFmt``, ``font``, ``fill``, ``border``, the cell formats ``xf``), in order,
 each list's ``count``, and the style index ``s`` of the cells the cases touch.
+
+The Windows job (``capture/apply_job.py``) makes the same changes to the same file through the
+job format's ``format`` operation (:data:`WINDOWS_CASES`) and records the same columns.
 """
 
 from __future__ import annotations
@@ -20,7 +25,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-from capture import cli
+from capture import apply_job, cli
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
 from capture.fixtures import OUTPUT, strip
@@ -71,6 +76,50 @@ CASES: dict[str, list[str]] = {
     "two cells": [_bold("B2"), _bold("C3")],
     "restyle": [_fill("A2", "{255, 0, 0}")],
 }  # fmt: skip
+
+
+RED, YELLOW = 255, 255 + 256 * 255  # the job format's colors: r + 256 g + 65536 b
+
+
+def _job(ref: str, **settings: object) -> dict[str, object]:
+    return {"op": "format", "range": ref, **settings}
+
+
+WINDOWS_CASES: dict[str, list[dict[str, object]]] = {
+    "base": [],
+    "numfmt new": [_job("B2", number_format="0.000")],
+    "numfmt twice": [_job("B2", number_format="0.000"), _job("B3", number_format="0.000")],
+    "numfmt builtin": [_job("B2", number_format="0.00%")],
+    "numfmt existing": [_job("B2", number_format="#,##0.0")],
+    "bold": [_job("B2", font={"bold": True})],
+    "font color size": [_job("B2", font={"color": RED, "size": 14})],
+    "fill red": [_job("B2", interior={"color": RED})],
+    "fill existing": [_job("B2", interior={"color": YELLOW})],
+    "border bottom": [_job("B2", borders={"bottom": {"line_style": 1, "weight": 2}})],
+    "align center": [_job("B2", align={"horizontal": -4108})],
+    "unlocked": [_job("B2", locked=False)],
+    "combined": [_job("B2", font={"bold": True}, interior={"color": RED},
+                      number_format="0.000")],
+    "two cells": [_job("B2", font={"bold": True}), _job("C3", font={"bold": True})],
+    "restyle": [_job("A2", interior={"color": RED})],
+}  # fmt: skip
+"""The Mac cases made through the job format: a thin line is weight 2 (xlThin), centered -4108."""
+
+
+def windows_write(job_id: str, out: Path) -> Path:
+    """The Windows job's folder."""
+    purpose = ("style_apply: open a workbook Excel saved, apply formats to cells (number format, "
+               "font, interior, border, alignment, locked) and save an .xlsx copy")  # fmt: skip
+    return apply_job.write(job_id, out, purpose, WINDOWS_CASES, BASE)
+
+
+def windows_read(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/style_apply.tsv`` and its job."""
+    method = ["method: the job beside this file opens a copy of tests/files/excel/style_base.xlsx",
+              "  per case through the object model, applies formats (format) and saves an .xlsx",
+              "  copy, read as the Mac capture is read"]  # fmt: skip
+    return apply_job.read(SUITE, "capture/style_apply.py", method, job, result, WINDOWS_CASES,
+                          records)  # fmt: skip
 
 
 def base_workbook(path: Path) -> None:
@@ -159,4 +208,6 @@ def mac() -> Path:
 if __name__ == "__main__":
     cli.main(__doc__, {
         "mac": (mac, [], "run the capture in Excel for Mac"),
+        "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
+        "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
     })  # fmt: skip
