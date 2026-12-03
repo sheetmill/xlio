@@ -1,4 +1,5 @@
-"""Workbooks saved by Excel for the tests: tables and filters, conditional formats, drawings, notes.
+"""Workbooks saved by Excel for the tests: tables and filters, conditional formats, drawings, notes,
+and what `patch` must preserve (dynamic arrays, sparklines, validation, controls, external links).
 
     uv run python -m capture.fixtures save [NAME ...]
     uv run python -m capture.fixtures adopt FILE NAME [PART ...]
@@ -141,11 +142,38 @@ def notes(wb: xlsxwriter.Workbook) -> None:
     ws.write_comment("B3", "A wide note", {"x_scale": 2, "y_scale": 0.5, "color": "#C6EFCE"})
 
 
+def preserve(wb: xlsxwriter.Workbook) -> None:
+    """What ``patch`` must leave alone: a dynamic array, sparklines, validation (a list from
+    another sheet among them), an in-cell checkbox and a form-control button."""
+    ws = wb.add_worksheet("Data")
+    lists = wb.add_worksheet("Lists")
+    lists.write_column("A1", ["north", "south", "east"])
+    ws.write_column("A1", [4, 1, 5, 2, 3])
+    ws.write_dynamic_array_formula("C1:C5", "=SORT(A1:A5)")
+    ws.add_sparkline("E1", {"range": "Data!A1:A5", "markers": True})
+    ws.add_sparkline("E2", {"range": "Data!A1:A5", "type": "column"})
+    ws.data_validation("B1", {"validate": "list", "source": ["a", "b", "c"]})
+    ws.data_validation("B2", {"validate": "list", "source": "=Lists!$A$1:$A$3"})
+    ws.data_validation("B3", {"validate": "integer", "criteria": "between", "minimum": 1,
+                              "maximum": 10, "input_message": "1 to 10"})  # fmt: skip
+    ws.insert_checkbox("F1", True)
+    ws.insert_button("G2", {"caption": "Press", "width": 80, "height": 30})
+
+
+def links(wb: xlsxwriter.Workbook) -> None:
+    """A formula reading another workbook, for Excel to keep as an external link."""
+    ws = wb.add_worksheet("Links")
+    ws.write_formula("A1", "=[other.xlsx]Sheet1!$A$1", None, 7)
+    ws.write("B1", 1)
+
+
 FIXTURES: dict[str, Callable[[xlsxwriter.Workbook], None]] = {
     "tables": tables,
     "conditional": conditional,
     "drawings": drawings,
     "notes": notes,
+    "preserve": preserve,
+    "links": links,
 }
 
 
