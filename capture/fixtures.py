@@ -11,10 +11,12 @@ person (``x15ac:absPath``, ``cp:lastModifiedBy``), checked for home-directory pa
 ``tests/files/excel/NAME.xlsx``. The tests read what Excel wrote; nothing here is a reading rule.
 
 ``adopt`` takes a workbook a person made in Excel by hand (what no script reaches: threaded
-comments, icons, pictures in cells) from Excel's container folder. Beside the stripping above,
-it makes the threaded-comment people anonymous (``Writer``, provider ``None``, as Excel writes a
-person who is not signed in), drops ``dc:creator``, and replaces each PART named, a PNG
-with a solid-color one of the same size, for an image that could identify someone.
+comments, icons, pictures in cells, a VBA project) from Excel's documents folder or the capture
+folder inside it, without opening it, and keeps its extension (``.xlsx`` or ``.xlsm``). Beside
+the stripping above, it makes the threaded-comment people anonymous (``Writer``, provider
+``None``, as Excel writes a person who is not signed in), drops ``dc:creator``, and replaces each
+PART named, a PNG with a solid-color one of the same size, for an image that could identify
+someone. A bare file name is looked for in Excel's documents folder.
 
 Run it only while Excel is running and answers AppleScript, no other capture is running, and no
 test or run is feeding crafted input to the reader (CAPTURING.md).
@@ -232,9 +234,17 @@ def anonymous(data: bytes, replace: list[str]) -> bytes:
 
 
 def adopt(source: Path, name: str, replace: list[str]) -> None:
-    if source.parent.resolve() != CONTAINER.resolve():
-        raise SystemExit(f"only a workbook in {CONTAINER} is adopted")
-    target = OUTPUT / f"{name}.xlsx"
+    """Strip and write a hand-made workbook (``.xlsx`` or ``.xlsm``) without opening it in Excel.
+
+    It is taken from Excel's own documents folder or the capture folder inside it.
+    """
+    if source.parent == Path():
+        source = CONTAINER.parent / source
+    if source.parent.resolve() not in (CONTAINER.resolve(), CONTAINER.parent.resolve()):
+        raise SystemExit(f"only a workbook in {CONTAINER.parent} or {CONTAINER} is adopted")
+    if source.suffix.lower() not in (".xlsx", ".xlsm"):
+        raise SystemExit(f"only an .xlsx or .xlsm workbook is adopted: {source.name}")
+    target = OUTPUT / f"{name}{source.suffix.lower()}"
     OUTPUT.mkdir(parents=True, exist_ok=True)
     target.write_bytes(strip(anonymous(source.read_bytes(), replace)))
     print(f"{source.name}: wrote {target.relative_to(ROOT)}")
