@@ -238,6 +238,11 @@ writes no formats, layouts, sheets or names.
   format, where the edit otherwise touches only the changed cells; no cell refers to it. The same
   holds when a row's format replaces a cell's (capture `layout_apply`, case `row style`) and for the
   duplicate format a merge gives its cells, once the merge is undone (case `merge unmerge`).
+- **Formats a merge needs are numbered when the edit is written**, by `xlio.edit`. Excel appends
+  the copy of the top-left cell's format a merge gives its cells when it merges (capture
+  `layout_apply`, case `merge`); `xlio.edit` appends it when the package is saved or read back, so
+  a cell format made after the merge in the same edit comes before the copy rather than after it.
+  The cells take the same formats either way; only the records' numbers differ.
 - **A string no cell refers to any more is kept** (capture `string_apply`, cases `overwrite last
   use` and `overwrite with new`). When `patch` overwrites the last cell that refers to a shared
   string, the entry stays in `sharedStrings.xml`; Excel drops it when it saves and renumbers the

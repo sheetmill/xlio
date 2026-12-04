@@ -39,6 +39,7 @@ import os
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from typing import Literal, NamedTuple
 
 import xlio
 from xlio._book import Book
@@ -173,6 +174,8 @@ class SheetChange:
     maps (row, column) to a cell's format change. ``merge`` and ``unmerge`` are ranges
     (``"B2:C3"``); ``default_width`` is the stored width a column without a ``<col>`` gets
     when only its format changes, needed when the sheet writes no ``defaultColWidth``.
+    ``steps``, if given, replaces ``merge`` and ``unmerge`` with merges and unmerges applied
+    in their order, as Excel applies them one after another.
     """
 
     cells: Mapping[tuple[int, int], StyleChange] = field(default_factory=dict)
@@ -182,6 +185,30 @@ class SheetChange:
     unmerge: Sequence[str] = ()
     sheet_format: SheetFormat | None = None
     default_width: float | None = None
+    steps: Sequence[MergeStep] = ()
+
+    def merge_steps(self) -> list[MergeStep]:
+        """The merges and unmerges in the order they apply.
+
+        ``steps`` if given, else every ``unmerge`` and then every ``merge``.
+        """
+        if self.steps:
+            return list(self.steps)
+        return [MergeStep("unmerge", r) for r in self.unmerge] + [
+            MergeStep("merge", r) for r in self.merge
+        ]
+
+
+class MergeStep(NamedTuple):
+    """One merge or unmerge, in a sequence that applies in order.
+
+    ``base`` is the top-left cell's format when the merge was asked for, if a change pending
+    with it gave the cell one; ``None`` takes the cell's format as the earlier steps leave it.
+    """
+
+    kind: Literal["merge", "unmerge"]
+    ref: str
+    base: int | None = None
 
 
 def _combine(*changes: StyleChange | None) -> StyleChange | None:
@@ -356,6 +383,75 @@ def _merges(
     return hook
 
 
+def _apply_merges(
+    name: str,
+    stored: Sequence[str],
+    steps: Sequence[MergeStep],
+    cells: dict[tuple[int, int], Cell],
+    current: Mapping[tuple[int, int], int],
+    filled: set[tuple[int, int]],
+    styles: StylesEdit,
+) -> tuple[list[str], list[str]]:
+    """Apply ``steps`` in order to ``cells``; returns the merges added and the stored ones undone.
+
+    Each step sees the cells as the steps before it left them: a merge copies the top-left
+    cell's format as it then is, and an unmerge may undo a merge an earlier step added.
+    """
+    merged = [parse_range(r) for r in stored]
+    added: list[tuple[int, int, int, int]] = []
+    removed: list[tuple[int, int, int, int]] = []
+
+    def style_of(at: tuple[int, int]) -> int:
+        cell = cells.get(at)
+        return cell.style if isinstance(cell, Restyle | Blank) else current.get(at, 0)
+
+    def empty(at: tuple[int, int]) -> bool:
+        return isinstance(cells.get(at), Blank) or at not in filled
+
+    for step in steps:
+        g = parse_range(step.ref)
+        r1, c1, r2, c2 = g
+        top = (r1, c1)
+        if step.kind == "unmerge":
+            if g not in merged:
+                raise ValueError(f"{name}: {g} is not a merged range")
+            merged.remove(g)
+            if g in added:
+                added.remove(g)
+            else:
+                removed.append(g)
+            same = styles.first_identical(style_of(top))
+            if same != style_of(top):
+                cells[top] = Restyle(same)
+            covered = {at for at in (*current, *cells) if at != top and _overlap((*at, *at), g)}
+            for at in sorted(covered):
+                if empty(at) and styles.first_identical(style_of(at)) == 0:
+                    cells[at] = Blank(0)
+            continue
+        if r1 == r2 and c1 == c2:
+            raise ValueError(f"{name}: a merge needs more than one cell")
+        if any(_overlap(g, m) for m in merged):
+            raise ValueError(f"{name}: merged ranges overlap")
+        merged.append(g)
+        added.append(g)
+        dup = styles.copy_format(step.base if step.base is not None else style_of(top))
+        for r in range(r1, r2 + 1):
+            for c in range(c1, c2 + 1):
+                cells[r, c] = Restyle(dup) if (r, c) == top else Blank(dup)
+    return [_ref(g) for g in added], [_ref(g) for g in removed]
+
+
+def _ref(g: tuple[int, int, int, int]) -> str:
+    def letters(col: int) -> str:
+        out = ""
+        while col:
+            col, rest = divmod(col - 1, 26)
+            out = chr(65 + rest) + out
+        return out
+
+    return f"{letters(g[1])}{g[0]}:{letters(g[3])}{g[2]}"
+
+
 def plan(
     sheet: xlio.Sheet, change: SheetChange, styles: StylesEdit
 ) -> tuple[dict[tuple[int, int], Cell], Layout, bool]:
@@ -367,27 +463,22 @@ def plan(
     """
     name = sheet.name
     drop_chain = False
-    merged = [parse_range(r) for r in sheet.merges]
-    gone = [parse_range(r) for r in change.unmerge]
-    for g in gone:
-        if g not in merged:
-            raise ValueError(f"{name}: {g} is not a merged range")
-    kept = [m for m in merged if m not in gone]
-    adding = [parse_range(r) for r in change.merge]
-    for k, a in enumerate(adding):
-        if a[0] == a[2] and a[1] == a[3]:
-            raise ValueError(f"{name}: a merge needs more than one cell")
-        if any(_overlap(a, b) for b in kept + adding[:k]):
-            raise ValueError(f"{name}: merged ranges overlap")
+    steps = change.merge_steps()
+    spans = [parse_range(step.ref) for step in steps]
+    merging = [g for g, step in zip(spans, steps, strict=True) if step.kind == "merge"]
     wanted_cols = sorted(change.columns.items())
     row_styles = {r: c.format for r, c in change.rows.items() if c.format is not None}
     cells: dict[tuple[int, int], Cell] = {}
     current: dict[tuple[int, int], int] = {}
+    filled: set[tuple[int, int]] = set()  # cells in a step's range that hold a value or formula
     for cell in sheet.cells():
         at = (cell.row, cell.column)
         current[at] = cell.style
-        in_range = any(_overlap((*at, *at), (*m[:2], *m[2:])) for m in adding)
-        if in_range and cell.formula is not None:
+        if any(_overlap((*at, *at), g) for g in spans) and (
+            cell.type != "none" or cell.formula is not None
+        ):
+            filled.add(at)
+        if cell.formula is not None and any(_overlap((*at, *at), g) for g in merging):
             if cell.formula.kind == "array" or (
                 cell.formula.kind == "shared" and cell.formula.ref is not None
             ):
@@ -398,28 +489,10 @@ def plan(
         style = _combine(col_change, row_styles.get(cell.row), change.cells.get(at))
         if style is not None:
             cells[at] = Restyle(styles.cell_format(cell.style, style))
-        for g in gone:  # an undone merge
-            if at == g[:2]:
-                same = styles.first_identical(cell.style)
-                if same != cell.style:
-                    cells[at] = Restyle(same)
-            elif (
-                _overlap((*at, *at), g)
-                and cell.type == "none"
-                and cell.formula is None
-                and styles.first_identical(cell.style) == 0
-            ):
-                cells[at] = Blank(0)
     for at, style in change.cells.items():  # cells the sheet lacks
         if at not in current:
             cells[at] = Restyle(styles.cell_format(0, style))
-    for r1, c1, r2, c2 in adding:
-        top = cells.get((r1, c1))
-        base = top.style if isinstance(top, Restyle) else current.get((r1, c1), 0)
-        dup = styles.copy_format(base)
-        for r in range(r1, r2 + 1):
-            for c in range(c1, c2 + 1):
-                cells[r, c] = Restyle(dup) if (r, c) == (r1, c1) else Blank(dup)
+    added, removed = _apply_merges(name, sheet.merges, steps, cells, current, filled, styles)
     rows: dict[int, dict[str, str | None]] = {}
     for r, row in change.rows.items():
         attrs: dict[str, str | None] = {}
@@ -443,7 +516,7 @@ def plan(
         if default is None and change.default_width is not None:
             default = _number(change.default_width)
         columns = _Columns(change.columns, styles, default)
-    merges = _merges(change.merge, change.unmerge) if adding or gone else None
+    merges = _merges(added, removed) if added or removed else None
     sheet_format = _sheet_format(change.sheet_format) if change.sheet_format else None
     return cells, Layout(rows, columns, merges, sheet_format), drop_chain
 

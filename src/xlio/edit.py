@@ -22,7 +22,7 @@ from typing import BinaryIO
 import xlio
 from xlio._book import Book
 from xlio._edit import PackageEdit
-from xlio._layout import ColumnChange, RowChange, SheetChange, SheetFormat, plan
+from xlio._layout import ColumnChange, MergeStep, RowChange, SheetChange, SheetFormat, plan
 from xlio._package import ReadLimits
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
@@ -111,8 +111,7 @@ class Sheet:
         self._fills: list[Fill] = []
         self._columns: dict[tuple[int, int], ColumnChange] = {}
         self._rows: dict[int, RowChange] = {}
-        self._merge: list[str] = []
-        self._unmerge: list[str] = []
+        self._steps: list[MergeStep] = []
         self._format: SheetFormat | None = None
 
     def _style_of(self, at: tuple[int, int]) -> int | None:
@@ -239,14 +238,37 @@ class Sheet:
 
         The top-left cell keeps its content; the others are emptied, and every cell of the
         range takes a copy of the top-left cell's format (capture ``layout_apply``, case
-        ``merge``). A range of one cell, one that overlaps another merge, or one over an array
-        formula is refused (``ValueError``) when the package is read back or saved.
+        ``merge``). Merges, unmerges and cell changes apply in the order they are asked for,
+        as one Excel edit after another: the copy is of the format the top-left cell has at
+        this call (a format given it earlier in the same edit included), a change made earlier
+        to another cell of the range is emptied with it, and a change made later is kept. A
+        range of one cell, one that overlaps another merge, or one over an array formula is
+        refused (``ValueError``) when the package is read back or saved.
         """
-        self._merge.append(_range_ref(first_row, first_column, last_row, last_column))
+        ref = _range_ref(first_row, first_column, last_row, last_column)
+        top = (first_row, first_column)
+        self._steps.append(MergeStep("merge", ref, self._style_of(top)))
+        for at in [*self._cells, *self._cached, *self._marks]:
+            if first_row <= at[0] <= last_row and first_column <= at[1] <= last_column:
+                old = self._cells.get(at)
+                if at == top:  # keeps its content, takes the merge's copy
+                    if isinstance(old, Edit):
+                        self._cells[at] = old._replace(style=None)
+                    else:
+                        self._cells.pop(at, None)
+                else:
+                    self._cells.pop(at, None)
+                    self._cached.pop(at, None)
+                    self._marks.discard(at)
 
     def unmerge(self, first_row: int, first_column: int, last_row: int, last_column: int) -> None:
-        """Undo the merge of exactly this range (``ValueError`` at the save if there is none)."""
-        self._unmerge.append(_range_ref(first_row, first_column, last_row, last_column))
+        """Undo the merge of exactly this range (``ValueError`` at the save if there is none).
+
+        The merge may be one stored or one made earlier in this edit.
+        """
+        self._steps.append(
+            MergeStep("unmerge", _range_ref(first_row, first_column, last_row, last_column))
+        )
 
     def set_sheet_format(self, change: SheetFormat) -> None:
         """Change the sheet's defaults: column width, base width, row height.
@@ -257,10 +279,10 @@ class Sheet:
         self._format = change
 
     def _layout(self) -> SheetChange | None:
-        if not (self._columns or self._rows or self._merge or self._unmerge or self._format):
+        if not (self._columns or self._rows or self._steps or self._format):
             return None
         return SheetChange(columns=dict(self._columns), rows=dict(self._rows),
-                           merge=list(self._merge), unmerge=list(self._unmerge),
+                           steps=list(self._steps),
                            sheet_format=self._format)  # fmt: skip
 
     @property

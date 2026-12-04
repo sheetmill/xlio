@@ -31,6 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `set_rows(first, last, RowChange(height, custom_height, hidden, format, descent))`, `merge`,
   `unmerge`, and `set_sheet_format(SheetFormat(default_column_width, base_column_width,
   default_row_height, custom_height))`. A change inside a `<col>` splits it and columns left alike share one again.
+  Merges, unmerges and cell changes apply in the order they are made, as Excel applies one edit
+  after another: a merge copies the top-left cell's format as earlier changes left it, and a merge
+  made in the same edit can be undone.
 - `convert_text(text, options, *, entry, platform, cell_format)` gives what a cell holds once a text
   is entered into it, as Excel stores it (`TextValue`: value, formula, number format, quote prefix,
   wrapping): typed into the cell, pasted into it, or opened as a field of a text file, with the

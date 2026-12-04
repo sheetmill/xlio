@@ -131,6 +131,105 @@ def test_merges_through_the_sheet_are_relayout_s(merge, unmerge, tmp_path):
     assert layout_records(ours.read_bytes()) == layout_records(theirs.read_bytes())
 
 
+def _edits(path, steps, out):
+    """Apply ``steps`` (callables taking the package) in one edit of ``path``, saved to ``out``."""
+    with xlio.edit.open(path) as package:
+        for step in steps:
+            step(package)
+        package.save(out)
+
+
+def _sheet_records(data: bytes) -> list[list[str]]:
+    from capture.layout_apply import records as layout_records
+
+    return layout_records(data)
+
+
+def _by_format(data: bytes) -> list[list[str]]:
+    """The records with each ``s`` given as the cell format it names, and the formats sorted.
+
+    The formats a layout change needs are made when the edit is written, so their numbers may
+    come in another order than one edit per step gives them (``CAPTURING.md``, "Known
+    deviations").
+    """
+    rows = _sheet_records(data)
+    xfs = {index: xml for kind, index, xml in rows if kind == "xf"}
+
+    def named(m: re.Match[str]) -> str:
+        return f" s=[{xfs[m[1]]}]"
+
+    out = [[k, i, re.sub(r' s="(\d+)"', named, x)] for k, i, x in rows if k != "xf"]
+    return out + [["xf", "", x] for x in sorted(xfs.values())]
+
+
+def _bold_b2(package):
+    sheet = package.sheet("Data")
+    sheet.set_style(2, 2, package.styles.cell_format(3, Change(bold=True)))
+
+
+def _merge(package):
+    package.sheet("Data").merge(2, 2, 3, 3)
+
+
+def _unmerge(package):
+    package.sheet("Data").unmerge(2, 2, 3, 3)
+
+
+def _text(row, column, text):
+    return lambda package: package.sheet("Data").set(row, column, text)
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        [_merge, _unmerge],  # layout_apply's "merge unmerge": both before one save
+        [_bold_b2, _merge],  # a format given the top-left cell, then the merge copies it
+        [_text(3, 3, "gone"), _merge],  # a covered cell's value, emptied by the merge
+        [_merge, _text(3, 3, "kept"), _bold_b2],  # changes after the merge are kept
+        [_merge, _unmerge, _merge],
+        [_bold_b2, _merge, _unmerge],
+    ],
+    ids=[
+        "merge unmerge",
+        "format merge",
+        "value merge",
+        "merge value format",
+        "again",
+        "format merge unmerge",
+    ],
+)
+def test_one_edit_applies_its_steps_in_order(steps, tmp_path):
+    """Merges, unmerges and cell changes in one edit write what one edit per step writes."""
+    from capture.style_apply import BASE as STYLE_BASE
+
+    ours = tmp_path / "ours.xlsx"
+    _edits(STYLE_BASE, steps, ours)
+    path = Path(STYLE_BASE)
+    for k, step in enumerate(steps):
+        path, previous = tmp_path / f"step{k}.xlsx", path
+        _edits(previous, [step], path)
+    assert _by_format(ours.read_bytes()) == _by_format(path.read_bytes())
+    if _bold_b2 not in steps[steps.index(_merge) + 1 :]:  # no format made after a merge
+        assert _sheet_records(ours.read_bytes()) == _sheet_records(path.read_bytes())
+
+
+def test_a_stored_merge_undone_and_made_again_in_one_relayout(tmp_path):
+    from capture.style_apply import BASE as STYLE_BASE
+
+    from xlio._layout import MergeStep, SheetChange, relayout
+
+    merged, ours, theirs = (tmp_path / n for n in ("merged.xlsx", "ours.xlsx", "theirs.xlsx"))
+    relayout(STYLE_BASE, merged, {"Data": SheetChange(merge=["B2:C3"])})
+    steps = [MergeStep("unmerge", "B2:C3"), MergeStep("merge", "B2:C4")]
+    relayout(merged, ours, {"Data": SheetChange(steps=steps)})
+    relayout(merged, tmp_path / "mid.xlsx", {"Data": SheetChange(unmerge=["B2:C3"])})
+    relayout(tmp_path / "mid.xlsx", theirs, {"Data": SheetChange(merge=["B2:C4"])})
+    assert _sheet_records(ours.read_bytes()) == _sheet_records(theirs.read_bytes())
+    assert '<mergeCell ref="B2:C4"/>' in _sheet_records(ours.read_bytes())[2][2]
+    with pytest.raises(ValueError, match="not a merged range"):
+        relayout(merged, ours, {"Data": SheetChange(steps=[*steps, *steps])})
+
+
 def test_what_the_sheet_refuses(tmp_path):
     with xlio.edit.open(BASE) as package:
         with pytest.raises(ValueError, match="range of columns"):
