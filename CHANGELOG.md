@@ -17,8 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   array's master writes `t` before `cm`, as Excel does.
 
 ### Added
-- `xlio.edit`, the editing layer the project's editing package builds on (it may change in any
-  minor release): `xlio.edit.open` gives a `Package` whose parts can be read, set, added,
+- `xlio.edit`, an editing layer over xlio's reading and writing (it may change in any minor
+  release): `xlio.edit.open` gives a `Package` whose parts can be read, set, added,
   removed and related, whose sheets' cells are written through `Sheet` (values, formulas,
   cached results, recalculation marks, the values an array formula fills, a cell format per
   cell; text to the shared strings), and

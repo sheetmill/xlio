@@ -1,11 +1,10 @@
 """Editing a workbook's package: parts, cells and cell formats, as Excel writes them.
 
-This is the layer the sheetmill project's editing package builds on; it may change in any minor
-release. Open a workbook with :func:`open`, change what it holds through the :class:`Package`
-(its parts as stored), its :class:`Sheet` objects (cells) and its :class:`Styles` (cell
-formats), read the edited state back with :meth:`Package.workbook`, and write it with
-:meth:`Package.save`. Nothing is written until then; every part no change touches is copied as
-stored, compressed bytes included.
+An editing layer over xlio's reading and writing; it may change in any minor release. Open a
+workbook with :func:`open`, change what it holds through the :class:`Package` (its parts as stored),
+its :class:`Sheet` objects (cells) and its :class:`Styles` (cell formats), read the edited state
+back with :meth:`Package.workbook`, and write it with :meth:`Package.save`. Nothing is written until
+then; every part no change touches is copied as stored, compressed bytes included.
 
 Cells are 1-based ``(row, column)``. Text goes to the shared strings, as Excel writes it
 (capture ``string_apply``); a cell format is an index into the workbook's cell formats, made or

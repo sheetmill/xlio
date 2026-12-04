@@ -395,7 +395,7 @@
 
 ## Editing (`xlio.edit`)
 
-The layer the sheetmill project's editing package builds on; it may change in any minor release.
+An editing layer over xlio's reading and writing; it may change in any minor release.
 
 ```{eval-rst}
 .. automodule:: xlio.edit
