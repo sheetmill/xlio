@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Excel's next save drops it. The text of `fills` is written as Excel writes the text an array
   formula fills: a formula's cached string (`t="str"`), not in the shared strings. A dynamic
   array's master writes `t` before `cm`, as Excel does.
+- `patch` keeps a sheet's `<dimension>` current, as Excel's save writes it: widened to hold the
+  cells and rows an edit adds, narrowed when an edit empties its last cells (the part is read
+  once more for that), `A1` for a sheet left empty. A row the edits leave with no cell and no
+  attribute of its own is dropped, as Excel drops it, and a row added carries the sheet's
+  `x14ac:dyDescent`, as Excel writes it on every row.
 
 ### Added
 - `xlio.edit`, an editing layer over xlio's reading and writing (it may change in any minor

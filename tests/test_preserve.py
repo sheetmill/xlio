@@ -15,8 +15,9 @@ rows), with and without ``full_calc_on_load``; then:
   identical plain entry reused or a new one appended, ``count`` and ``uniqueCount`` set, every
   other byte as it was; a workbook without shared strings gains the part, after every other,
   with its relationship and content type;
-- the edited sheet differs only in the edited cells, their rows' ``spans`` hints (dropped) and the
-  row added to hold the new one;
+- the edited sheet differs only in the edited cells, their rows' ``spans`` hints (dropped), the
+  row added to hold the new one and its ``<dimension>``, widened to hold the new cells as Excel
+  writes it (``tests/captures/windows/sheet_extent.tsv``);
 - the workbook part differs only by ``fullCalcOnLoad="1"`` on ``<calcPr>``.
 """
 
@@ -86,6 +87,22 @@ def _ref(row: int, col: int) -> str:
     return f"{letters}{row}"
 
 
+def _widened(ref: str, cells: list[tuple[int, int]]) -> str:
+    """``ref`` widened to hold ``cells``, as Excel writes a dimension (sheet_extent)."""
+    points = []
+    for part in ref.split(":"):
+        m = re.fullmatch(r"([A-Z]+)(\d+)", part)
+        assert m is not None
+        col = 0
+        for ch in m[1]:
+            col = col * 26 + ord(ch) - 64
+        points.append((int(m[2]), col))
+    points += cells
+    rows, cols = [r for r, _ in points], [c for _, c in points]
+    first, last = _ref(min(rows), min(cols)), _ref(max(rows), max(cols))
+    return first if first == last else f"{first}:{last}"
+
+
 def _without(xml: str, refs: list[str], rows: list[int]) -> str:
     """The sheet with the edited cells removed, their rows' ``spans`` hints dropped (``patch``
     drops a hint its edit may make wrong; Excel recomputes it), and the rows that held only
@@ -130,6 +147,12 @@ def test_patch_leaves_every_other_part_as_excel_saved_it(path, full_calc, tmp_pa
         new_rows = sorted({r for r, _ in edits})[-2:]
         old_sheet = a.read(sheet_part).decode()
         new_sheet = b.read(sheet_part).decode()
+        old_dim = re.search(r'<(?:\w+:)?dimension ref="([^"]*)"/>', old_sheet)
+        new_dim = re.search(r'<(?:\w+:)?dimension ref="([^"]*)"/>', new_sheet)
+        assert (old_dim is None) == (new_dim is None)
+        if old_dim is not None and new_dim is not None:
+            assert new_dim[1] == _widened(old_dim[1], list(edits))
+            new_sheet = new_sheet.replace(new_dim[0], old_dim[0], 1)
         assert _without(new_sheet, refs, new_rows) == _without(old_sheet, refs, [])
         if full_calc:
             old_book, new_book = a.read("xl/workbook.xml"), b.read("xl/workbook.xml")

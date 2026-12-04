@@ -106,6 +106,7 @@ records, without paths.
 | `font_sizes` (Windows only) | `capture/font_job.py` (`write`, `read`), a job run on Excel for Windows | `edges`' workbook with its font's size rewritten (sizes near 10 and 12 between twentieths of a point, and 409 to 410): A1's `Font.Size` read through the object model while the workbook is open, and the size Excel's saved copy writes |
 | `font_doubles` (Windows only) | `capture/font_job.py` (`write`, `read` with `font_doubles`), a job run on Excel for Windows | the same workbook with its font's size written as the 17 significant digits of doubles just below a twentieth of a point, their short text, and texts of other doubles just below 10.2: A1's `Font.Size` read while the workbook is open, and the size the saved copy writes |
 | `style_remove` (Windows only) | `capture/style_remove.py` (`write`, `read`), a job run on Excel for Windows | formats taken away from B2 of `tests/files/excel/style_base.xlsx` after being set on B2:B3 (underline, superscript, bold, italic, strikethrough, wrap, shrink, protection, a fill, a rotation, an indent, an alignment), each alignment and protection default set on a cell without a format, and an automatic color behind a solid fill: every record of the saved `styles.xml` and the cells' `s` |
+| `sheet_extent` (Windows only) | `capture/sheet_extent.py` (`bases`, `keep`, `write`, `read`), jobs run on Excel for Windows | three bases with numbers in B2:D4 and a default font of Calibri 11, Aptos Narrow 11 or Aptos Narrow 12, saved once by Excel (`tests/files/excel/extent_*.xlsx`); on them, cells added past the range, above and left of it, inside it and in a row, the last column, the last row and every cell cleared, a cell given only a format and a row only a height: the worksheet's root, `dimension`, `sheetFormatPr` and each row's tag and cells |
 | `views` | `capture/views_probe.py` | `activeCell` values Excel does not write, selections for absent panes, zoom, `activeTab` and sheet `state` out of range, head records after `sheetData`: whether Excel opens the file, and the view it saves |
 | `attributes` | `capture/attributes_probe.py` | flags that are not booleans, sizes that are not numbers, indexes past their tables, colors, rotations and font sizes out of range, page setup values, absent margins, print names: whether Excel opens the file, and what it saves |
 | `theme_bound` | `capture/theme_probe.py` | the theme color index past which Excel refuses a file, bisected |
@@ -196,7 +197,8 @@ from the job's result:
   twin `layout_apply.tsv` (`capture/layout_apply.py mac`), both read in `tests/test_layout.py`;
 - `font_sizes` and `font_doubles` (`capture/font_job.py`), without a Mac twin
   (`tests/test_font_sizes.py`);
-- `style_remove` (`capture/style_remove.py`), without a Mac twin (`tests/test_style_remove.py`).
+- `style_remove` (`capture/style_remove.py`), without a Mac twin (`tests/test_style_remove.py`);
+- `sheet_extent` (`capture/sheet_extent.py`), without a Mac twin (`tests/test_sheet_extent.py`).
 
 Where Windows is not captured, the reader follows the Mac.
 
@@ -228,9 +230,10 @@ no formats, layouts, sheets or names.
   text with a line break, also gives the cell a new cell format; `patch` writes no formats. The
   break is written as given (LF), where Excel writes CR LF; both read back as LF.
 - **Row hints are not recomputed** (capture `layout_apply`). A row whose cells change loses its
-  `spans` hint, as `patch` drops it; a row added for its format or height carries no `spans` or
-  `x14ac:dyDescent`; a row given a fitted height keeps its `x14ac:dyDescent`, which Excel sets from
-  the row's largest font. Both attributes are optional.
+  `spans` hint, as `patch` drops it, and a row added carries none; Excel writes it on every row,
+  as the span of the row's block of 16 (`windows/sheet_extent.tsv`). A row given a fitted height
+  keeps its `x14ac:dyDescent`, which Excel sets from the row's largest font. Both attributes are
+  optional.
 - **Parts and relationships keep their names** (capture `book_apply`). When sheets are added or
   moved, Excel's save renames worksheet parts by their position and renumbers the workbook's
   relationships and content types; xlio keeps every part, id and order as written and adds what

@@ -7,7 +7,8 @@ start tag, every cell of A1:E6, ``mergeCells`` and the ``styles.xml`` records an
 differences expected, each checked here:
 
 - A row whose cells change loses its ``spans`` hint, as ``patch`` drops it; Excel rewrites it.
-- A row added, empty, carries no ``spans`` or ``x14ac:dyDescent`` (both optional hints).
+- A row added, empty, carries no ``spans`` (an optional hint); its ``x14ac:dyDescent`` is the
+  sheet's, as Excel's.
 - A row whose height is fitted keeps its ``x14ac:dyDescent``; Excel sets it from the new font.
 - A cell format no cell uses any more is kept (cases ``row style`` and ``merge unmerge``); Excel
   drops it at its save and renumbers the rest. With unused formats dropped from ours, the two
@@ -77,7 +78,7 @@ def expected(case: str, excel: list[list[str]]) -> list[list[str]]:
         if kind == "row" and int(index) in EDITED_ROWS.get(case, ()):
             xml = re.sub(r' spans="[^"]*"', "", xml)
         if case == "row style empty" and kind == "row" and index == "6":
-            xml = re.sub(r' spans="[^"]*"| x14ac:dyDescent="[^"]*"', "", xml)
+            xml = re.sub(r' spans="[^"]*"', "", xml)
         if case == "row fit" and kind == "row" and index == "3":
             xml = xml.replace('x14ac:dyDescent="0.35"', 'x14ac:dyDescent="0.2"')
         out.append([kind, index, xml])

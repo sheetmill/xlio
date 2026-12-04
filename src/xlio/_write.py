@@ -22,7 +22,7 @@ import re
 import tempfile
 import xml.parsers.expat
 from collections.abc import Callable, Collection, Mapping, Sequence
-from contextlib import ExitStack
+from contextlib import AbstractContextManager, ExitStack
 from pathlib import Path
 from typing import BinaryIO, NamedTuple
 
@@ -31,6 +31,7 @@ from xlio._book import Book
 from xlio._cells import _column, unescape
 from xlio._edit import PackageEdit
 from xlio._errors import STORED, ErrorCode
+from xlio._extent import Extent
 from xlio._package import PackageError, ReadLimits
 from xlio._richdata import RichErrors
 from xlio._strings import CONTENT_TYPE as _STRINGS_TYPE
@@ -312,6 +313,7 @@ def _vm_attr(value: FileValue | None, rich: Rich | None) -> bytes:
     return b' vm="%d"' % vm if vm is not None else b""
 
 
+_REF_ATTR = re.compile(rb"""\bref\s*=\s*(?:"[^"]*"|'[^']*')""")
 _DROP_ATTRS = re.compile(rb"""\s+(?:t|cm|vm|spans)\s*=\s*(?:"[^"]*"|'[^']*')""")
 
 
@@ -510,6 +512,7 @@ def patch_cells(
     recalculate: Collection[tuple[int, int]] = (),
     layout: Layout | None = None,
     strings: SharedStrings | None = None,
+    reopen: Callable[[], AbstractContextManager[BinaryIO]] | None = None,
 ) -> int:
     """Copy a worksheet part, replacing the cached values of formula cells that changed.
 
@@ -520,7 +523,8 @@ def patch_cells(
     its rich value stands for (``Book.value_errors``): a formula cell caching ``#VALUE!`` with it
     holds that error, and given the same error it is left as it is, ``vm`` and all, as Excel
     keeps its own record. ``layout`` changes rows' attributes, ``<cols>`` and ``<mergeCells>``.
-    Returns the number of cells changed.
+    ``<dimension>`` is kept current (``_extent``); ``reopen`` opens the part again when
+    ``source`` cannot seek and an edit may narrow it. Returns the number of cells changed.
     """
     row_attrs = layout.rows if layout is not None else {}
     remaining = _Pending(edits or {}, fills, row_attrs)
@@ -531,6 +535,11 @@ def patch_cells(
         "mergeCells": layout.merges if layout is not None else None,
     }
     held: tuple[str, int] | None = None  # an element replaced whole, and where it starts
+    extent = Extent(edits or {}, fills, row_attrs) if editing else None
+    if extent is not None:
+        extent.prepare(source, reopen)
+    dropping = False  # the row being copied is dropped, emptied by the edits
+    descent = b""  # the sheet's x14ac:dyDescent, written on each row added (sheet_extent)
     depth = 0
     dissolved: dict[str, tuple[int, int, str]] = {}  # shared index -> master (row, col, text)
     buf = bytearray()
@@ -589,6 +598,7 @@ def patch_cells(
             tag = b"<" + prefix + b'row r="' + str(r).encode() + b'">'
             if r in row_attrs:
                 tag = with_attrs(tag, row_attrs[r])
+            tag = tag[:-1] + descent + b">"
             if cells:
                 out += tag + cells + b"</" + prefix + b"row>"
             elif r in row_attrs:
@@ -609,7 +619,7 @@ def patch_cells(
     def start(qname: str, attrs: dict[str, str]) -> None:
         nonlocal safe, row, col, prefix, in_c, c_start, c_tag_end, c_name, c_attrs
         nonlocal f_attrs, f_start, f_end, f_text, v_start, v_end, v_text, v_preserve, collect
-        nonlocal held, depth
+        nonlocal held, depth, descent, dropping
         index = p.CurrentByteIndex
         # Where the start tag ends, and whether it is an empty element (inline: once per element).
         end = buf.index(b">", index - base) + 1
@@ -627,6 +637,19 @@ def patch_cells(
                 hook("cols", None, index, index, qname)  # no <cols>: one goes before sheetData
             elif n in _AFTER_MERGES:
                 hook("mergeCells", None, index, index, qname)
+            elif n == "dimension" and extent is not None:
+                new_ref = extent.ref(attrs.get("ref", ""))
+                if new_ref is not None:
+                    tag = _REF_ATTR.sub(
+                        b'ref="' + new_ref.encode() + b'"',
+                        bytes(buf[index - base : end - base]),
+                        count=1,
+                    )
+                    patches.append((index, end, tag))  # fmt: skip
+            elif n == "sheetFormatPr":
+                for k, v in attrs.items():
+                    if k.endswith(":dyDescent"):
+                        descent = b" " + k.encode() + b'="' + v.encode() + b'"'
         if n == "ext" and attrs.get("uri") == ns.EXT_CONDITIONAL_FORMATTINGS:
             cf_extensions.append(index)
             if len(cf_extensions) > 1:  # Excel refuses it (capture cf_ext_twice): never written
@@ -655,6 +678,7 @@ def patch_cells(
                 raise PackageError(f"not a row number: {r[:40]!r}")
             row = int(r) if r else row + 1
             col = 0
+            dropping = extent is not None and row in extent.emptied  # as Excel (sheet_extent)
             rows = new_rows(row) if editing else b""
             if rows:
                 patches.append((index, index, rows))
@@ -668,8 +692,12 @@ def patch_cells(
                 if empty and remaining.has(row):  # <row r="5"/>: the row's new cells go inside
                     tag = tag[:-2].rstrip() + b">" + new_cells(row, None)
                     tag += b"</" + qname.encode() + b">"
+                if dropping:
+                    tag = b""
                 if tag != written:
                     patches.append((index, end, tag))
+            elif dropping:
+                patches.append((index, end, b""))
         elif n == "sheetData":
             prefix = qname.rpartition(":")[0].encode()
             prefix = prefix + b":" if prefix else b""
@@ -706,7 +734,9 @@ def patch_cells(
                 hook("mergeCells", None, index, index, qname)
             elif n == "row":
                 cells = new_cells(row, None)
-                if cells and not empty:
+                if dropping and not empty:
+                    patches.append((index, end_of(index, empty), b""))
+                elif cells and not empty:
                     patches.append((index, index, cells))
             elif n == "sheetData" and not empty:
                 rows = new_rows(None)
@@ -1074,6 +1104,7 @@ def apply(
                 part_marks[name],
                 part_layouts[name],
                 strings if touching else None,
+                lambda name=name: edit.open_part(name),  # type: ignore[misc]
             )
         if changed or part_layouts[name] is not None:
             edit.set_stream(name, spool)  # type: ignore[arg-type]

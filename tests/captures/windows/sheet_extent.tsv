@@ -1,0 +1,479 @@
+# suite: sheet_extent
+# generator: capture/sheet_extent.py
+# method: the job beside this file opens a copy of
+#   tests/files/excel/extent_<font>.xlsx per case through the object model, writes,
+#   clears or formats cells (write, format) or sets a row's height (set_size) and
+#   saves an .xlsx copy; recorded: the first worksheet's root tag, dimension,
+#   sheetFormatPr, and each row's start tag with its cells (reference, and :s for a
+#   cell format)
+# header (the job's result, copied whole):
+#   {
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 5685,
+#      "sha256": "af9513bc29cfa1198b3ab9b295ad81af15f37101637d2fceaed8413c3adf5eed"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 5679,
+#      "sha256": "6337f6ec253dd98a20aceae674115b2618f15c674b4258003c46a7b344aef51b"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 5681,
+#      "sha256": "29f5dc7ea829c08de0e76130005c7e0b137c83277a596cf3100d6b5d3737a36d"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 5685,
+#      "sha256": "af9513bc29cfa1198b3ab9b295ad81af15f37101637d2fceaed8413c3adf5eed"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 5679,
+#      "sha256": "6337f6ec253dd98a20aceae674115b2618f15c674b4258003c46a7b344aef51b"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 5681,
+#      "sha256": "29f5dc7ea829c08de0e76130005c7e0b137c83277a596cf3100d6b5d3737a36d"
+#     },
+#     "case06.xlsx": {
+#      "bytes": 5685,
+#      "sha256": "af9513bc29cfa1198b3ab9b295ad81af15f37101637d2fceaed8413c3adf5eed"
+#     },
+#     "case07.xlsx": {
+#      "bytes": 5685,
+#      "sha256": "af9513bc29cfa1198b3ab9b295ad81af15f37101637d2fceaed8413c3adf5eed"
+#     },
+#     "case08.xlsx": {
+#      "bytes": 5685,
+#      "sha256": "af9513bc29cfa1198b3ab9b295ad81af15f37101637d2fceaed8413c3adf5eed"
+#     },
+#     "case09.xlsx": {
+#      "bytes": 5685,
+#      "sha256": "af9513bc29cfa1198b3ab9b295ad81af15f37101637d2fceaed8413c3adf5eed"
+#     },
+#     "case10.xlsx": {
+#      "bytes": 5685,
+#      "sha256": "af9513bc29cfa1198b3ab9b295ad81af15f37101637d2fceaed8413c3adf5eed"
+#     },
+#     "case11.xlsx": {
+#      "bytes": 5685,
+#      "sha256": "af9513bc29cfa1198b3ab9b295ad81af15f37101637d2fceaed8413c3adf5eed"
+#     },
+#     "case12.xlsx": {
+#      "bytes": 5685,
+#      "sha256": "af9513bc29cfa1198b3ab9b295ad81af15f37101637d2fceaed8413c3adf5eed"
+#     },
+#     "case13.xlsx": {
+#      "bytes": 5685,
+#      "sha256": "af9513bc29cfa1198b3ab9b295ad81af15f37101637d2fceaed8413c3adf5eed"
+#     },
+#     "case14.xlsx": {
+#      "bytes": 5685,
+#      "sha256": "af9513bc29cfa1198b3ab9b295ad81af15f37101637d2fceaed8413c3adf5eed"
+#     },
+#     "case15.xlsx": {
+#      "bytes": 5685,
+#      "sha256": "af9513bc29cfa1198b3ab9b295ad81af15f37101637d2fceaed8413c3adf5eed"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4903,
+#      "sha256": "6ba79445b17451a003518fd28f5e43dcef4adb3e9513c0a6b2b836c85d1340aa"
+#     }
+#    },
+#    "job_id": "xlio-20261203-232927-sheet-extent",
+#    "manifest_sha256": "66752de73d696ae387ca03f730030a0855db91a19607101c1bf4b86773380176",
+#    "runner_version": "0.1.56"
+#   }
+case	kind	index	xml
+calibri11 base	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+calibri11 base	dimension		<dimension ref="B2:D4"/>
+calibri11 base	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+calibri11 base	row	<row r="2" spans="2:4" x14ac:dyDescent="0.25">	B2 C2 D2
+calibri11 base	row	<row r="3" spans="2:4" x14ac:dyDescent="0.25">	B3 C3 D3
+calibri11 base	row	<row r="4" spans="2:4" x14ac:dyDescent="0.25">	B4 C4 D4
+aptos11 base	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+aptos11 base	dimension		<dimension ref="B2:D4"/>
+aptos11 base	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+aptos11 base	row	<row r="2" spans="2:4" x14ac:dyDescent="0.25">	B2 C2 D2
+aptos11 base	row	<row r="3" spans="2:4" x14ac:dyDescent="0.25">	B3 C3 D3
+aptos11 base	row	<row r="4" spans="2:4" x14ac:dyDescent="0.25">	B4 C4 D4
+aptos12 base	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+aptos12 base	dimension		<dimension ref="B2:D4"/>
+aptos12 base	sheetFormatPr		<sheetFormatPr defaultRowHeight="15.75" x14ac:dyDescent="0.25"/>
+aptos12 base	row	<row r="2" spans="2:4" x14ac:dyDescent="0.25">	B2 C2 D2
+aptos12 base	row	<row r="3" spans="2:4" x14ac:dyDescent="0.25">	B3 C3 D3
+aptos12 base	row	<row r="4" spans="2:4" x14ac:dyDescent="0.25">	B4 C4 D4
+calibri11 add past	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+calibri11 add past	dimension		<dimension ref="B2:F7"/>
+calibri11 add past	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+calibri11 add past	row	<row r="2" spans="2:6" x14ac:dyDescent="0.25">	B2 C2 D2
+calibri11 add past	row	<row r="3" spans="2:6" x14ac:dyDescent="0.25">	B3 C3 D3
+calibri11 add past	row	<row r="4" spans="2:6" x14ac:dyDescent="0.25">	B4 C4 D4
+calibri11 add past	row	<row r="7" spans="2:6" x14ac:dyDescent="0.25">	F7
+aptos11 add past	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+aptos11 add past	dimension		<dimension ref="B2:F7"/>
+aptos11 add past	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+aptos11 add past	row	<row r="2" spans="2:6" x14ac:dyDescent="0.25">	B2 C2 D2
+aptos11 add past	row	<row r="3" spans="2:6" x14ac:dyDescent="0.25">	B3 C3 D3
+aptos11 add past	row	<row r="4" spans="2:6" x14ac:dyDescent="0.25">	B4 C4 D4
+aptos11 add past	row	<row r="7" spans="2:6" x14ac:dyDescent="0.25">	F7
+aptos12 add past	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+aptos12 add past	dimension		<dimension ref="B2:F7"/>
+aptos12 add past	sheetFormatPr		<sheetFormatPr defaultRowHeight="15.75" x14ac:dyDescent="0.25"/>
+aptos12 add past	row	<row r="2" spans="2:6" x14ac:dyDescent="0.25">	B2 C2 D2
+aptos12 add past	row	<row r="3" spans="2:6" x14ac:dyDescent="0.25">	B3 C3 D3
+aptos12 add past	row	<row r="4" spans="2:6" x14ac:dyDescent="0.25">	B4 C4 D4
+aptos12 add past	row	<row r="7" spans="2:6" x14ac:dyDescent="0.25">	F7
+add above left	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+add above left	dimension		<dimension ref="A1:D4"/>
+add above left	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+add above left	row	<row r="1" spans="1:4" x14ac:dyDescent="0.25">	A1
+add above left	row	<row r="2" spans="1:4" x14ac:dyDescent="0.25">	B2 C2 D2
+add above left	row	<row r="3" spans="1:4" x14ac:dyDescent="0.25">	B3 C3 D3
+add above left	row	<row r="4" spans="1:4" x14ac:dyDescent="0.25">	B4 C4 D4
+add inside	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+add inside	dimension		<dimension ref="B2:D4"/>
+add inside	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+add inside	row	<row r="2" spans="2:4" x14ac:dyDescent="0.25">	B2 C2 D2
+add inside	row	<row r="3" spans="2:4" x14ac:dyDescent="0.25">	B3 C3 D3
+add inside	row	<row r="4" spans="2:4" x14ac:dyDescent="0.25">	B4 C4 D4
+add in a row	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+add in a row	dimension		<dimension ref="B2:F4"/>
+add in a row	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+add in a row	row	<row r="2" spans="2:6" x14ac:dyDescent="0.25">	B2 C2 D2
+add in a row	row	<row r="3" spans="2:6" x14ac:dyDescent="0.25">	B3 C3 D3 F3
+add in a row	row	<row r="4" spans="2:6" x14ac:dyDescent="0.25">	B4 C4 D4
+add two rows	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+add two rows	dimension		<dimension ref="B2:F9"/>
+add two rows	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+add two rows	row	<row r="2" spans="2:6" x14ac:dyDescent="0.25">	B2 C2 D2
+add two rows	row	<row r="3" spans="2:6" x14ac:dyDescent="0.25">	B3 C3 D3
+add two rows	row	<row r="4" spans="2:6" x14ac:dyDescent="0.25">	B4 C4 D4
+add two rows	row	<row r="7" spans="2:6" x14ac:dyDescent="0.25">	F7
+add two rows	row	<row r="9" spans="2:6" x14ac:dyDescent="0.25">	B9
+clear last column	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+clear last column	dimension		<dimension ref="B2:C4"/>
+clear last column	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+clear last column	row	<row r="2" spans="2:3" x14ac:dyDescent="0.25">	B2 C2
+clear last column	row	<row r="3" spans="2:3" x14ac:dyDescent="0.25">	B3 C3
+clear last column	row	<row r="4" spans="2:3" x14ac:dyDescent="0.25">	B4 C4
+clear last row	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+clear last row	dimension		<dimension ref="B2:D3"/>
+clear last row	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+clear last row	row	<row r="2" spans="2:4" x14ac:dyDescent="0.25">	B2 C2 D2
+clear last row	row	<row r="3" spans="2:4" x14ac:dyDescent="0.25">	B3 C3 D3
+clear all	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+clear all	dimension		<dimension ref="A1"/>
+clear all	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+clear and add	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+clear and add	dimension		<dimension ref="F7"/>
+clear and add	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+clear and add	row	<row r="7" spans="6:6" x14ac:dyDescent="0.25">	F7
+format past	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+format past	dimension		<dimension ref="B2:F9"/>
+format past	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+format past	row	<row r="2" spans="2:6" x14ac:dyDescent="0.25">	B2 C2 D2
+format past	row	<row r="3" spans="2:6" x14ac:dyDescent="0.25">	B3 C3 D3
+format past	row	<row r="4" spans="2:6" x14ac:dyDescent="0.25">	B4 C4 D4
+format past	row	<row r="9" spans="2:6" x14ac:dyDescent="0.25">	F9:1
+height past	root		<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac xr xr2 xr3" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" xr:uid="{00000000-0001-0000-0000-000000000000}">
+height past	dimension		<dimension ref="B2:D12"/>
+height past	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+height past	row	<row r="2" spans="2:4" x14ac:dyDescent="0.25">	B2 C2 D2
+height past	row	<row r="3" spans="2:4" x14ac:dyDescent="0.25">	B3 C3 D3
+height past	row	<row r="4" spans="2:4" x14ac:dyDescent="0.25">	B4 C4 D4
+height past	row	<row r="12" spans="2:4" ht="30" customHeight="1" x14ac:dyDescent="0.25"/>	
