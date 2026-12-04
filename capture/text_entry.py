@@ -77,6 +77,9 @@ GENERAL = [
     # texts that only edit mode can hold, or that typing and pasting may take apart
     '"abc"', "'007", "=A1:A3", 'say "hi"', '"x', "abc\n", "a\n\nb", '"a\tb"',
 ]  # fmt: skip
+# The Mac's code for a built-in format, where it differs: the short date (14) shows as m/d/yy
+# there, so setting it gives the column the built-in format, as the Windows job's m/d/yyyy does.
+MAC_CODES = {"m/d/yyyy": "m/d/yy"}
 FORMATTED = {
     "text": ["123", "1/2", "=1+1", "50%", "TRUE", "#N/A", "'x"],
     "fixed2": ["1/2", "50%", "$5", "1:45", "1.005", "1/2/2026", "12/25/2026"],
@@ -325,7 +328,8 @@ def mac(route: str) -> Path:
     setup = ['tell application "Microsoft Excel"', "set display alerts to false",
              "set enable autocomplete to false", "activate", "make new workbook",
              "delay 1"]  # fmt: skip
-    setup += [f'set number format of range "{column}:{column}" of active sheet to {_quoted(code)}'
+    setup += [f'set number format of range "{column}:{column}" of active sheet to '
+              f"{_quoted(MAC_CODES.get(code, code))}"
               for column, code in TARGETS.values() if code is not None]  # fmt: skip
     started, stopped = time.monotonic(), ""
     try:
