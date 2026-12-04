@@ -26,8 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   name, size, bold, italic, underline, strike, color, superscript and subscript; pattern fills
   and their colors; border sides with colors, diagonals; alignment with indent, rotation,
   wrapping and shrinking; protection). Colors are RGB text or an `xlio.Color` (theme with tint,
-  palette, automatic). The edited state reads back as an `xlio.Workbook` and saves atomically or
-  to any stream.
+  palette, automatic). Each change is written as Excel for Mac and Excel for Windows write it,
+  rotations and palette and automatic colors as Excel for Windows does. The edited state reads
+  back as an `xlio.Workbook` and saves atomically or to any stream.
 - The documentation states what `patch` keeps, changes and refuses (`docs/writing.md`, and a
   section of the README): every part it does not edit stored as it was, compressed bytes
   included, which `tests/test_preserve.py` checks on workbooks Excel saved.

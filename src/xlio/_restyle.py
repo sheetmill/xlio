@@ -10,10 +10,12 @@ rest (case ``restyle``); this writer keeps them, since renumbering would rewrite
 Excel drops them at its next save.
 
 Every field of :class:`Change` is written as Excel writes it (captures ``style_apply`` and
-``style_more``) but the rotation, which Excel would not take through AppleScript and which is
-written in the schema's form (ECMA-376 Part 1, 18.8.1), and palette and automatic colors. Excel
-drops the theme font scheme of a font chosen by name, cuts a tint to 32767ths, writes a pattern
-without colors as an empty element, and left-aligns a cell it indents.
+``style_more``, the rotations and the palette and automatic colors on Windows alone). Excel drops
+the theme font scheme of a font chosen by name, cuts a tint to 32767ths, writes a pattern without
+colors as an empty element, left-aligns a cell it indents, and leaves out a rotation of 0. An
+automatic color is written where it goes as Excel writes it: no ``color`` in a font, the default
+``indexed="64"`` on a border, a solid fill's color as ``indexed="65"``, and no pattern color or
+color behind a pattern.
 
 Every change is a byte-level insertion into ``styles.xml``: what it does not touch, ``dxfs``,
 ``extLst`` and unknown elements included, stays as written.
@@ -100,7 +102,7 @@ class Change:
         shrink: Shrink to fit.
         indent: Indent level.
         rotation: Text rotation as the file stores it: 0 to 90 degrees up, 91 to 180 for 1 to 90
-            down, 255 for vertical text (not captured).
+            down, 255 for vertical text.
         locked: Locked (applies once the sheet is protected).
         hidden: Formula hidden (applies once the sheet is protected).
     """
@@ -159,6 +161,10 @@ def color_element(name: str, color: ColorSpec) -> str:
     if color.rgb is not None:
         return f'<{name} rgb="{color.rgb}"/>'
     raise ValueError(f"a color with nothing set: {color!r}")
+
+
+def _auto(color: ColorSpec | None) -> bool:
+    return isinstance(color, Color) and color.auto
 
 
 def _children(record: str) -> list[tuple[str, str]]:
@@ -248,7 +254,9 @@ class StylesEdit:
                 children["vertAlign"] = f'<vertAlign val="{change.vert_align}"/>'
         if change.size is not None:
             children["sz"] = f'<sz val="{_number(change.size)}"/>'
-        if change.color is not None:
+        if isinstance(change.color, Color) and change.color.auto:
+            children.pop("color", None)  # automatic: no color (capture style_more, font automatic)
+        elif change.color is not None:
             children["color"] = color_element("color", change.color)
         if change.font_name is not None:
             children["name"] = f'<name val="{_escape(change.font_name)}"/>'
@@ -268,9 +276,18 @@ class StylesEdit:
             return self._index("fills", '<fill><patternFill patternType="none"/></fill>')
         fg = re.search(r"<fgColor\b[^>]*/>", old)
         bg = re.search(r"<bgColor\b[^>]*/>", old)
-        fg_xml = color_element("fgColor", change.fill) if change.fill is not None else (
-            fg[0] if fg else "")  # fmt: skip
-        if change.fill_background is not None:
+        # An automatic color is left out, but a solid fill's own color, which Excel writes as the
+        # system's window color, indexed 65 (capture style_more, cases fill automatic, pattern
+        # color automatic, pattern background automatic).
+        if _auto(change.fill):
+            fg_xml = '<fgColor indexed="65"/>' if pattern == "solid" else ""
+        elif change.fill is not None:
+            fg_xml = color_element("fgColor", change.fill)
+        else:
+            fg_xml = fg[0] if fg else ""
+        if _auto(change.fill_background):
+            bg_xml = '<bgColor indexed="64"/>' if pattern == "solid" else ""
+        elif change.fill_background is not None:
             bg_xml = color_element("bgColor", change.fill_background)
         else:
             bg_xml = bg[0] if bg else ('<bgColor indexed="64"/>' if pattern == "solid" else "")
@@ -300,8 +317,12 @@ class StylesEdit:
             if style == "none":
                 children[name] = f"<{name}/>"
             else:
+                # The default color and the automatic one are both indexed 64 (capture
+                # style_more, case border automatic).
                 inner = (
-                    color_element("color", color) if color is not None else '<color indexed="64"/>'
+                    color_element("color", color)
+                    if color is not None and not _auto(color)
+                    else '<color indexed="64"/>'
                 )
                 children[name] = f'<{name} style="{style}">{inner}</{name}>'
         body = "".join(children.get(n, f"<{n}/>") for n in _SIDES)
@@ -343,6 +364,8 @@ class StylesEdit:
             if value is not None:
                 align[key] = value
                 attrs["applyAlignment"] = "1"  # fmt: skip
+        if align.get("textRotation") == "0":
+            del align["textRotation"]  # the default, left out (capture style_more, rotation 0)
         if change.indent and align.get("horizontal", "general") == "general":
             align["horizontal"] = "left"  # as Excel indents (capture style_more, case indent)
         if align:

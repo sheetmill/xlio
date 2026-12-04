@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261203-210929-style-more",
+  "job_id": "xlio-20261203-221827-style-more",
   "package": "xlio",
-  "purpose": "style_more: open a workbook Excel saved, apply a vertical alignment or diagonal borders to a cell and save an .xlsx copy",
+  "purpose": "style_more: open a workbook Excel saved, apply one format change (font, fill, border, alignment, rotation or protection) to a cell and save an .xlsx copy",
   "requires": {
     "excel_build_min": {
       "windows": "16.0.20527.0"
@@ -96,6 +96,810 @@
         {
           "op": "save_as",
           "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "align": {
+            "orientation": 0
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "align": {
+            "orientation": 45
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "align": {
+            "orientation": -45
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "align": {
+            "orientation": 90
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "align": {
+            "orientation": -90
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "align": {
+            "orientation": 1
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "align": {
+            "orientation": -1
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case10.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "align": {
+            "orientation": 89
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case11.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case12.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "align": {
+            "orientation": -89
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case12.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case13.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "align": {
+            "orientation": -4166
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case13.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case14.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "name": "Arial"
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case15.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "underline": -4119
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case15.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case16.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "underline": 2
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case16.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case17.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "underline": 4
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case17.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case18.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "underline": 5
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case18.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case19.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "strikethrough": true
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case19.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case20.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "superscript": true
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case20.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case21.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "subscript": true
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case21.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case22.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "theme_color": 5
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case22.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case23.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "theme_color": 5,
+            "tint": 0.4
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case23.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case24.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "theme_color": 5,
+            "tint": -0.25
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case24.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case25.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "color_index": 3
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case25.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case26.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "font": {
+            "color_index": -4105
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case26.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case27.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "interior": {
+            "pattern": 18
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case27.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case28.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "interior": {
+            "color": 65535,
+            "pattern_color": 255,
+            "pattern": -4121
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case28.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case29.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "interior": {
+            "pattern": -4105
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case29.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case30.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "interior": {
+            "pattern_color_index": -4105,
+            "pattern": -4121
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case30.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case31.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "interior": {
+            "theme_color": 5,
+            "tint": 0.6
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case31.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case32.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "interior": {
+            "color_index": 6
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case32.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case33.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "interior": {
+            "pattern_color_index": 3,
+            "pattern": -4121
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case33.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case34.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "interior": {
+            "color_index": -4105
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case34.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case35.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "interior": {
+            "color_index": -4105,
+            "pattern_color": 255,
+            "pattern": -4121
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case35.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case36.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "borders": {
+            "bottom": {
+              "line_style": 1,
+              "weight": 2,
+              "color": 255
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case36.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case37.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "borders": {
+            "bottom": {
+              "line_style": 1,
+              "weight": 2,
+              "theme_color": 5,
+              "tint": -0.25
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case37.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case38.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "borders": {
+            "bottom": {
+              "line_style": 1,
+              "weight": 2,
+              "color_index": 3
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case38.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case39.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "borders": {
+            "bottom": {
+              "line_style": 1,
+              "weight": 2,
+              "color_index": -4105
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case39.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case40.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "align": {
+            "shrink": true
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case40.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case41.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "align": {
+            "indent": 2
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case41.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case42.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "formula_hidden": true
+        },
+        {
+          "op": "save_as",
+          "name": "case42.saved.xlsx",
           "format": "xlsx"
         }
       ]
