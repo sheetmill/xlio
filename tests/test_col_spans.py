@@ -1,0 +1,109 @@
+"""Column spans, fitting and rows by format, as Excel writes them (capture ``col_spans``).
+
+Each case of the Windows capture ``tests/captures/windows/col_spans.tsv`` changes
+``tests/files/excel/spans_base.xlsx`` (one ``<col>`` over B:F) and saves it; here the same
+change goes through ``xlio.edit``'s ``Sheet.set_columns`` and ``Sheet.set_rows`` on the same file,
+and the records it changes must be Excel's, ``spans`` aside (``CAPTURING.md``, "Row hints are not
+recomputed"). The Mac capture (``tests/captures/col_spans.tsv``) changes the same records, with
+its own width padding: its widths are masked. One difference is left open: a row added for a
+larger font takes that font's descent in Excel (0.5 on Windows for Calibri 24), which
+``RowChange`` cannot give yet; xlio writes the sheet's.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("xlsxwriter")  # the capture modules build their bases with it
+from capture.col_spans import BASE, CASES, WINDOWS_CASES, records
+from capture.layout_apply import COLUMNS
+
+import xlio.edit
+from xlio.edit import Change, ColumnChange, RowChange
+
+WINDOWS = Path(__file__).parent / "captures" / "windows" / "col_spans.tsv"
+MAC = Path(__file__).parent / "captures" / "col_spans.tsv"
+BOLD = Change(bold=True)
+COLUMN = {
+    "split width": [((4, 4), ColumnChange(width=30.7109375))],
+    "split hidden": [((4, 4), ColumnChange(hidden=True))],
+    "split style": [((4, 4), ColumnChange(format=BOLD))],
+    "set back": [
+        ((4, 4), ColumnChange(width=30.7109375)),
+        ((4, 4), ColumnChange(width=20.7109375)),
+    ],
+    "neighbor": [((7, 7), ColumnChange(width=20.7109375))],
+    "fit": [((3, 3), ColumnChange(width=44.140625, best_fit=True))],  # the width Excel fitted
+}
+ROW = {
+    "row font": (10, RowChange(height=31.5, custom_height=False), Change(size=24)),
+    "row font value": (11, RowChange(height=31.5, custom_height=False), Change(size=24)),
+    "row hidden": (14, RowChange(hidden=True), None),
+}
+OPEN = {"row font", "row font value"}  # the descent of a larger font
+
+
+def table(path: Path) -> dict[str, dict[tuple[str, str], str]]:
+    lines = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()]
+    out: dict[str, dict[tuple[str, str], str]] = {}
+    for case, kind, index, xml in lines[lines.index(COLUMNS) + 1 :]:
+        out.setdefault(case, {})[kind, index] = xml
+    return out
+
+
+def changed(case: dict[tuple[str, str], str], base: dict[tuple[str, str], str]) -> dict:
+    return {k: re.sub(r' spans="[^"]*"', "", v) for k, v in case.items()
+            if base.get(k) != v and k[0] != "count"}  # fmt: skip
+
+
+def edited(tmp_path: Path, case: str) -> dict[tuple[str, str], str]:
+    out = tmp_path / "out.xlsx"
+    with xlio.edit.open(BASE) as package:
+        sheet = package.sheet("Data")
+        for (first, last), change in COLUMN.get(case, []):
+            sheet.set_columns(first, last, change)
+        if case in ROW:
+            row, change, cell = ROW[case]
+            sheet.set_rows(row, row, change)
+            if case == "row font value":
+                sheet.set(row, 1, "x")
+            if cell is not None:
+                sheet.set_style(row, 1, package.styles.cell_format(0, cell))
+        package.save(out)
+    return {(k, i): x for k, i, x in records(out.read_bytes())}
+
+
+def test_every_case_is_checked():
+    assert set(table(WINDOWS)) == set(WINDOWS_CASES) == set(COLUMN) | set(ROW) | {"base"}
+    assert set(table(MAC)) == set(CASES)
+
+
+@pytest.mark.parametrize("case", [*COLUMN, *ROW])
+def test_each_change_writes_what_excel_for_windows_writes(case, tmp_path):
+    win = table(WINDOWS)
+    base = {(k, i): x for k, i, x in records(BASE.read_bytes())}
+    ours, theirs = changed(edited(tmp_path, case), base), changed(win[case], win["base"])
+    if case in OPEN:
+        descent = re.compile(r'x14ac:dyDescent="[^"]*"')
+        assert {k: descent.sub("", v) for k, v in ours.items()} == {
+            k: descent.sub("", v) for k, v in theirs.items()
+        }
+        return
+    assert ours == theirs
+
+
+def test_the_mac_changes_the_same_records_but_its_widths_and_descent():
+    def masked(rows: dict[tuple[str, str], str]) -> dict[tuple[str, str], str]:
+        return {k: re.sub(r'(width|ht|x14ac:dyDescent)="[^"]*"', r'\1=""', v)
+                for k, v in rows.items()}  # fmt: skip
+
+    win, mac = table(WINDOWS), table(MAC)
+    # "set back" and "neighbor" join only where the widths are equal: the Mac's 20 is not the
+    # base's 20 once the Mac has measured it again (20.83203125 and 20.6640625)
+    for case in set(WINDOWS_CASES) - {"base", "set back", "neighbor"}:
+        w = masked({**changed(win[case], win["base"]), ("cols", ""): win[case]["cols", ""]})
+        m = masked({**changed(mac[case], mac["base"]), ("cols", ""): mac[case]["cols", ""]})
+        assert w == m, case

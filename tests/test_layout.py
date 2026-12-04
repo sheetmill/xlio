@@ -39,10 +39,10 @@ BASE = Path(__file__).parent / "files" / "excel" / "style_base.xlsx"
 BOLD = StyleChange(bold=True)
 # Stored widths: characters plus 0.83203125, the padding of this file's Calibri 11 (Excel for Mac).
 CHANGES: dict[str, list[SheetChange]] = {
-    "col style": [SheetChange(columns={(2, 2): ColumnChange(style=BOLD)})],
-    "col style empty": [SheetChange(columns={(5, 5): ColumnChange(style=BOLD)})],
-    "row style": [SheetChange(rows={3: RowChange(style=BOLD)})],
-    "row style empty": [SheetChange(rows={6: RowChange(style=BOLD)})],
+    "col style": [SheetChange(columns={(2, 2): ColumnChange(format=BOLD)})],
+    "col style empty": [SheetChange(columns={(5, 5): ColumnChange(format=BOLD)})],
+    "row style": [SheetChange(rows={3: RowChange(format=BOLD)})],
+    "row style empty": [SheetChange(rows={6: RowChange(format=BOLD)})],
     "col width": [SheetChange(columns={(2, 2): ColumnChange(width=20.83203125)})],
     "col width two": [SheetChange(columns={(4, 5): ColumnChange(width=15.83203125)})],
     "col hidden": [SheetChange(columns={(3, 3): ColumnChange(hidden=True)})],
@@ -212,9 +212,11 @@ def test_changed_neighbors_alike_share_a_col(tmp_path):
 
 def test_a_format_on_a_column_needs_a_default_width(tmp_path):
     with pytest.raises(ValueError, match="default_width"):
-        sheet_after(tmp_path, sheet_with(), SheetChange(columns={(2, 2): ColumnChange(style=BOLD)}))
+        sheet_after(
+            tmp_path, sheet_with(), SheetChange(columns={(2, 2): ColumnChange(format=BOLD)})
+        )
     got = sheet_after(tmp_path, sheet_with(), SheetChange(
-        columns={(2, 2): ColumnChange(style=BOLD)}, default_width=8.43))  # fmt: skip
+        columns={(2, 2): ColumnChange(format=BOLD)}, default_width=8.43))  # fmt: skip
     assert '<col min="2" max="2" width="8.43" style="2"/>' in got
 
 

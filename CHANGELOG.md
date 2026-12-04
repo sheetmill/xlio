@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   left. It kept the chain as written. A formula rewritten as another formula keeps its entry.
 
 ### Added
+- `xlio.edit.Sheet` changes columns, rows and merges as Excel writes them:
+  `set_columns(first, last, ColumnChange(width, custom_width, best_fit, hidden, format))`,
+  `set_rows(first, last, RowChange(height, custom_height, hidden, format))`, `merge` and
+  `unmerge`. A change inside a `<col>` splits it and columns left alike share one again.
 - `convert_text(text, options, *, entry, platform, cell_format)` gives what a cell holds once a text
   is entered into it, as Excel stores it (`TextValue`: value, formula, number format, quote prefix,
   wrapping): typed into the cell, pasted into it, or opened as a field of a text file, with the

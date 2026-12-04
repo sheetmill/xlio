@@ -15,20 +15,21 @@ from __future__ import annotations
 
 import io
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
 from typing import BinaryIO
 
 import xlio
 from xlio._book import Book
 from xlio._edit import PackageEdit
+from xlio._layout import ColumnChange, RowChange, SheetChange, plan
 from xlio._package import ReadLimits
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
 from xlio._restyle import Change, StylesEdit
-from xlio._write import Cell, Edit, FileValue, Fill, Restyle, apply
+from xlio._write import Cell, Edit, FileValue, Fill, Layout, Restyle, apply
 
-__all__ = ["Change", "Package", "Sheet", "Styles", "open"]
+__all__ = ["Change", "ColumnChange", "Package", "RowChange", "Sheet", "Styles", "open"]
 
 
 class Styles:
@@ -99,6 +100,10 @@ class Sheet:
         self._cached: dict[tuple[int, int], FileValue | None] = {}
         self._marks: set[tuple[int, int]] = set()
         self._fills: list[Fill] = []
+        self._columns: dict[tuple[int, int], ColumnChange] = {}
+        self._rows: dict[int, RowChange] = {}
+        self._merge: list[str] = []
+        self._unmerge: list[str] = []
 
     def _style_of(self, at: tuple[int, int]) -> int | None:
         old = self._cells.get(at)
@@ -196,10 +201,68 @@ class Sheet:
         """Mark a formula cell the sheet holds for Excel to recalculate (``ca="1"``)."""
         self._marks.add((row, column))
 
+    def set_columns(self, first: int, last: int, change: ColumnChange) -> None:
+        """Change columns ``first`` to ``last`` (1-based, inclusive): width, hiding, format.
+
+        Written as Excel writes them (captures ``layout_apply`` and ``col_spans``): a ``<col>``
+        covering more is split, and columns left alike share one again. A column the sheet has
+        no ``<col>`` for, given a format or shown, takes the sheet's default width; a sheet that
+        states none needs ``width`` given.
+        """
+        if not 1 <= first <= last <= 16_384:
+            raise ValueError(f"not a range of columns: {first} to {last}")
+        self._columns[first, last] = change
+
+    def set_rows(self, first: int, last: int, change: RowChange) -> None:
+        """Change rows ``first`` to ``last`` (1-based, inclusive): height, hiding, format.
+
+        A row the sheet lacks is added. A height Excel would fit, and the font descent a row of
+        larger text takes, are the caller's to compute.
+        """
+        if not 1 <= first <= last <= 1_048_576:
+            raise ValueError(f"not a range of rows: {first} to {last}")
+        for row in range(first, last + 1):
+            self._rows[row] = change
+
+    def merge(self, first_row: int, first_column: int, last_row: int, last_column: int) -> None:
+        """Merge a range of cells, as Excel's Merge Cells does.
+
+        The top-left cell keeps its content; the others are emptied, and every cell of the
+        range takes a copy of the top-left cell's format (capture ``layout_apply``, case
+        ``merge``). A range of one cell, one that overlaps another merge, or one over an array
+        formula is refused (``ValueError``) when the package is read back or saved.
+        """
+        self._merge.append(_range_ref(first_row, first_column, last_row, last_column))
+
+    def unmerge(self, first_row: int, first_column: int, last_row: int, last_column: int) -> None:
+        """Undo the merge of exactly this range (``ValueError`` at the save if there is none)."""
+        self._unmerge.append(_range_ref(first_row, first_column, last_row, last_column))
+
+    def _layout(self) -> SheetChange | None:
+        if not (self._columns or self._rows or self._merge or self._unmerge):
+            return None
+        return SheetChange(columns=dict(self._columns), rows=dict(self._rows),
+                           merge=list(self._merge), unmerge=list(self._unmerge))  # fmt: skip
+
     @property
     def changed(self) -> bool:
         """Whether anything is waiting to be written."""
-        return bool(self._cells or self._cached or self._marks or self._fills)
+        return bool(self._cells or self._cached or self._marks or self._fills
+                    or self._layout() is not None)  # fmt: skip
+
+
+def _range_ref(r1: int, c1: int, r2: int, c2: int) -> str:
+    if not (1 <= r1 <= r2 <= 1_048_576 and 1 <= c1 <= c2 <= 16_384):
+        raise ValueError(f"not a range of cells: rows {r1} to {r2}, columns {c1} to {c2}")
+
+    def letters(col: int) -> str:
+        out = ""
+        while col:
+            col, rest = divmod(col - 1, 26)
+            out = chr(65 + rest) + out
+        return out
+
+    return f"{letters(c1)}{r1}:{letters(c2)}{r2}"
 
 
 class Package:
@@ -319,10 +382,25 @@ class Package:
     def _applied(self, stack: ExitStack, full_calc_on_load: bool | None,
                  drop_calc_chain: bool) -> PackageEdit:  # fmt: skip
         edit = self._edit.copy()
-        replace = {}
-        if self._styles is not None and self._styles_part is not None:
-            replace[self._styles_part] = self._styles.data()
         sheets = [s for s in self._sheets.values() if s.changed]
+        edits = {s.name: dict(s._cells) for s in sheets if s._cells}
+        layouts: dict[str, Layout] = {}
+        planned = [(s, change) for s in sheets if (change := s._layout()) is not None]
+        if planned:
+            styles = self.styles._edit
+            book = xlio.Workbook(self._book)  # the sheets as stored; closed with the package
+            for s, change in planned:
+                cells, layouts[s.name], _ = plan(book[s.name], change, styles)
+                own = edits.setdefault(s.name, {})
+                for at, cell in cells.items():  # a cell this sheet also sets keeps its own
+                    mine = own.get(at)
+                    if mine is None:
+                        own[at] = cell
+                    elif isinstance(mine, Edit) and mine.style is None:
+                        own[at] = mine._replace(style=cell.style)
+        replace: dict[str, bytes | Callable[[], bytes]] = {}
+        if self._styles is not None and self._styles_part is not None:
+            replace[self._styles_part] = self._styles.data  # once the sheets are written
         values = {
             s.name: (lambda cached: lambda r, c: cached.get((r, c)))(dict(s._cached))
             for s in sheets
@@ -330,7 +408,7 @@ class Package:
         }
         apply(
             self._book, edit, stack, values,
-            edits={s.name: dict(s._cells) for s in sheets if s._cells},
+            edits=edits, layouts=layouts,
             fills={s.name: list(s._fills) for s in sheets if s._fills},
             recalculate={s.name: set(s._marks) for s in sheets if s._marks},
             full_calc_on_load=full_calc_on_load, drop_calc_chain=drop_calc_chain,
@@ -352,8 +430,8 @@ class Package:
             full_calc_on_load: ``True`` asks Excel to recalculate every formula when it opens
                 the file, ``False`` removes a request the file holds, ``None`` leaves the
                 workbook part as it is.
-            drop_calc_chain: Remove the calculation chain, which Excel needs when a formula
-                cell was removed or replaced by a constant.
+            drop_calc_chain: Remove the calculation chain; without it, the chain loses the
+                entries of formulas the edits remove, as Excel's save prunes it.
         """
         with ExitStack() as stack:
             edit = self._applied(stack, full_calc_on_load, drop_calc_chain)

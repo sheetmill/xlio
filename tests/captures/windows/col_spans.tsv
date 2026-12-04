@@ -1,0 +1,854 @@
+# suite: col_spans
+# generator: capture/col_spans.py
+# method: the job beside this file opens a copy of tests/files/excel/spans_base.xlsx
+#   per case through the object model, sets widths (set_size), hides (hide), fits
+#   (autofit), writes or formats (write, format), and saves an .xlsx copy, read as
+#   capture/layout_apply.py reads its saves
+# header (the job's result, copied whole):
+#   {
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 6050,
+#      "sha256": "d91ef3fac85771b797061be3e36b010068d1c02000cded83e91dcc59fb7f7437"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 6050,
+#      "sha256": "d91ef3fac85771b797061be3e36b010068d1c02000cded83e91dcc59fb7f7437"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 6050,
+#      "sha256": "d91ef3fac85771b797061be3e36b010068d1c02000cded83e91dcc59fb7f7437"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 6050,
+#      "sha256": "d91ef3fac85771b797061be3e36b010068d1c02000cded83e91dcc59fb7f7437"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 6050,
+#      "sha256": "d91ef3fac85771b797061be3e36b010068d1c02000cded83e91dcc59fb7f7437"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 6050,
+#      "sha256": "d91ef3fac85771b797061be3e36b010068d1c02000cded83e91dcc59fb7f7437"
+#     },
+#     "case06.xlsx": {
+#      "bytes": 6050,
+#      "sha256": "d91ef3fac85771b797061be3e36b010068d1c02000cded83e91dcc59fb7f7437"
+#     },
+#     "case07.xlsx": {
+#      "bytes": 6050,
+#      "sha256": "d91ef3fac85771b797061be3e36b010068d1c02000cded83e91dcc59fb7f7437"
+#     },
+#     "case08.xlsx": {
+#      "bytes": 6050,
+#      "sha256": "d91ef3fac85771b797061be3e36b010068d1c02000cded83e91dcc59fb7f7437"
+#     },
+#     "case09.xlsx": {
+#      "bytes": 6050,
+#      "sha256": "d91ef3fac85771b797061be3e36b010068d1c02000cded83e91dcc59fb7f7437"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4903,
+#      "sha256": "a6ba00b0b44334d2b17ddd09982a1f0e2d0eeaba698100e24fab20f9df6034e1"
+#     }
+#    },
+#    "job_id": "xlio-20261204-104457-col-spans",
+#    "manifest_sha256": "8042bbe4cd485533827bebb385b4f3a89570d65d6a2c78f8d9b880e80fe17ef7",
+#    "runner_version": "0.1.65"
+#   }
+case	kind	index	xml
+base	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+base	cols		<cols><col min="2" max="6" width="20.7109375" customWidth="1"/></cols>
+base	mergeCells		absent
+base	row	1	<row r="1" spans="1:3" x14ac:dyDescent="0.25">
+base	row	2	<row r="2" spans="1:3" x14ac:dyDescent="0.25">
+base	row	3	<row r="3" spans="1:3" x14ac:dyDescent="0.25">
+base	cell	A1	<c r="A1"><v>1</v></c>
+base	cell	B1	<c r="B1"><v>10</v></c>
+base	cell	C1	absent
+base	cell	D1	absent
+base	cell	E1	absent
+base	cell	A2	<c r="A2"><v>2</v></c>
+base	cell	B2	<c r="B2"><v>20</v></c>
+base	cell	C2	<c r="C2" t="s"><v>0</v></c>
+base	cell	D2	absent
+base	cell	E2	absent
+base	cell	A3	<c r="A3"><v>3</v></c>
+base	cell	B3	<c r="B3"><v>30</v></c>
+base	cell	C3	absent
+base	cell	D3	absent
+base	cell	E3	absent
+base	cell	A4	absent
+base	cell	B4	absent
+base	cell	C4	absent
+base	cell	D4	absent
+base	cell	E4	absent
+base	cell	A5	absent
+base	cell	B5	absent
+base	cell	C5	absent
+base	cell	D5	absent
+base	cell	E5	absent
+base	cell	A6	absent
+base	cell	B6	absent
+base	cell	C6	absent
+base	cell	D6	absent
+base	cell	E6	absent
+base	count	numFmts	absent
+base	count	fonts	1
+base	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+base	count	fills	2
+base	fill	0	<fill><patternFill patternType="none"/></fill>
+base	fill	1	<fill><patternFill patternType="gray125"/></fill>
+base	count	borders	1
+base	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+base	count	cellStyleXfs	1
+base	count	cellXfs	1
+base	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+base	count	cellStyles	1
+base	count	dxfs	0
+split width	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+split width	cols		<cols><col min="2" max="3" width="20.7109375" customWidth="1"/><col min="4" max="4" width="30.7109375" customWidth="1"/><col min="5" max="6" width="20.7109375" customWidth="1"/></cols>
+split width	mergeCells		absent
+split width	row	1	<row r="1" spans="1:3" x14ac:dyDescent="0.25">
+split width	row	2	<row r="2" spans="1:3" x14ac:dyDescent="0.25">
+split width	row	3	<row r="3" spans="1:3" x14ac:dyDescent="0.25">
+split width	cell	A1	<c r="A1"><v>1</v></c>
+split width	cell	B1	<c r="B1"><v>10</v></c>
+split width	cell	C1	absent
+split width	cell	D1	absent
+split width	cell	E1	absent
+split width	cell	A2	<c r="A2"><v>2</v></c>
+split width	cell	B2	<c r="B2"><v>20</v></c>
+split width	cell	C2	<c r="C2" t="s"><v>0</v></c>
+split width	cell	D2	absent
+split width	cell	E2	absent
+split width	cell	A3	<c r="A3"><v>3</v></c>
+split width	cell	B3	<c r="B3"><v>30</v></c>
+split width	cell	C3	absent
+split width	cell	D3	absent
+split width	cell	E3	absent
+split width	cell	A4	absent
+split width	cell	B4	absent
+split width	cell	C4	absent
+split width	cell	D4	absent
+split width	cell	E4	absent
+split width	cell	A5	absent
+split width	cell	B5	absent
+split width	cell	C5	absent
+split width	cell	D5	absent
+split width	cell	E5	absent
+split width	cell	A6	absent
+split width	cell	B6	absent
+split width	cell	C6	absent
+split width	cell	D6	absent
+split width	cell	E6	absent
+split width	count	numFmts	absent
+split width	count	fonts	1
+split width	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+split width	count	fills	2
+split width	fill	0	<fill><patternFill patternType="none"/></fill>
+split width	fill	1	<fill><patternFill patternType="gray125"/></fill>
+split width	count	borders	1
+split width	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+split width	count	cellStyleXfs	1
+split width	count	cellXfs	1
+split width	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+split width	count	cellStyles	1
+split width	count	dxfs	0
+split hidden	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+split hidden	cols		<cols><col min="2" max="3" width="20.7109375" customWidth="1"/><col min="4" max="4" width="20.7109375" hidden="1" customWidth="1"/><col min="5" max="6" width="20.7109375" customWidth="1"/></cols>
+split hidden	mergeCells		absent
+split hidden	row	1	<row r="1" spans="1:3" x14ac:dyDescent="0.25">
+split hidden	row	2	<row r="2" spans="1:3" x14ac:dyDescent="0.25">
+split hidden	row	3	<row r="3" spans="1:3" x14ac:dyDescent="0.25">
+split hidden	cell	A1	<c r="A1"><v>1</v></c>
+split hidden	cell	B1	<c r="B1"><v>10</v></c>
+split hidden	cell	C1	absent
+split hidden	cell	D1	absent
+split hidden	cell	E1	absent
+split hidden	cell	A2	<c r="A2"><v>2</v></c>
+split hidden	cell	B2	<c r="B2"><v>20</v></c>
+split hidden	cell	C2	<c r="C2" t="s"><v>0</v></c>
+split hidden	cell	D2	absent
+split hidden	cell	E2	absent
+split hidden	cell	A3	<c r="A3"><v>3</v></c>
+split hidden	cell	B3	<c r="B3"><v>30</v></c>
+split hidden	cell	C3	absent
+split hidden	cell	D3	absent
+split hidden	cell	E3	absent
+split hidden	cell	A4	absent
+split hidden	cell	B4	absent
+split hidden	cell	C4	absent
+split hidden	cell	D4	absent
+split hidden	cell	E4	absent
+split hidden	cell	A5	absent
+split hidden	cell	B5	absent
+split hidden	cell	C5	absent
+split hidden	cell	D5	absent
+split hidden	cell	E5	absent
+split hidden	cell	A6	absent
+split hidden	cell	B6	absent
+split hidden	cell	C6	absent
+split hidden	cell	D6	absent
+split hidden	cell	E6	absent
+split hidden	count	numFmts	absent
+split hidden	count	fonts	1
+split hidden	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+split hidden	count	fills	2
+split hidden	fill	0	<fill><patternFill patternType="none"/></fill>
+split hidden	fill	1	<fill><patternFill patternType="gray125"/></fill>
+split hidden	count	borders	1
+split hidden	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+split hidden	count	cellStyleXfs	1
+split hidden	count	cellXfs	1
+split hidden	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+split hidden	count	cellStyles	1
+split hidden	count	dxfs	0
+split style	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+split style	cols		<cols><col min="2" max="3" width="20.7109375" customWidth="1"/><col min="4" max="4" width="20.7109375" style="1" customWidth="1"/><col min="5" max="6" width="20.7109375" customWidth="1"/></cols>
+split style	mergeCells		absent
+split style	row	1	<row r="1" spans="1:3" x14ac:dyDescent="0.25">
+split style	row	2	<row r="2" spans="1:3" x14ac:dyDescent="0.25">
+split style	row	3	<row r="3" spans="1:3" x14ac:dyDescent="0.25">
+split style	cell	A1	<c r="A1"><v>1</v></c>
+split style	cell	B1	<c r="B1"><v>10</v></c>
+split style	cell	C1	absent
+split style	cell	D1	absent
+split style	cell	E1	absent
+split style	cell	A2	<c r="A2"><v>2</v></c>
+split style	cell	B2	<c r="B2"><v>20</v></c>
+split style	cell	C2	<c r="C2" t="s"><v>0</v></c>
+split style	cell	D2	absent
+split style	cell	E2	absent
+split style	cell	A3	<c r="A3"><v>3</v></c>
+split style	cell	B3	<c r="B3"><v>30</v></c>
+split style	cell	C3	absent
+split style	cell	D3	absent
+split style	cell	E3	absent
+split style	cell	A4	absent
+split style	cell	B4	absent
+split style	cell	C4	absent
+split style	cell	D4	absent
+split style	cell	E4	absent
+split style	cell	A5	absent
+split style	cell	B5	absent
+split style	cell	C5	absent
+split style	cell	D5	absent
+split style	cell	E5	absent
+split style	cell	A6	absent
+split style	cell	B6	absent
+split style	cell	C6	absent
+split style	cell	D6	absent
+split style	cell	E6	absent
+split style	count	numFmts	absent
+split style	count	fonts	2
+split style	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+split style	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+split style	count	fills	2
+split style	fill	0	<fill><patternFill patternType="none"/></fill>
+split style	fill	1	<fill><patternFill patternType="gray125"/></fill>
+split style	count	borders	1
+split style	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+split style	count	cellStyleXfs	1
+split style	count	cellXfs	2
+split style	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+split style	xf	1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+split style	count	cellStyles	1
+split style	count	dxfs	0
+set back	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+set back	cols		<cols><col min="2" max="6" width="20.7109375" customWidth="1"/></cols>
+set back	mergeCells		absent
+set back	row	1	<row r="1" spans="1:3" x14ac:dyDescent="0.25">
+set back	row	2	<row r="2" spans="1:3" x14ac:dyDescent="0.25">
+set back	row	3	<row r="3" spans="1:3" x14ac:dyDescent="0.25">
+set back	cell	A1	<c r="A1"><v>1</v></c>
+set back	cell	B1	<c r="B1"><v>10</v></c>
+set back	cell	C1	absent
+set back	cell	D1	absent
+set back	cell	E1	absent
+set back	cell	A2	<c r="A2"><v>2</v></c>
+set back	cell	B2	<c r="B2"><v>20</v></c>
+set back	cell	C2	<c r="C2" t="s"><v>0</v></c>
+set back	cell	D2	absent
+set back	cell	E2	absent
+set back	cell	A3	<c r="A3"><v>3</v></c>
+set back	cell	B3	<c r="B3"><v>30</v></c>
+set back	cell	C3	absent
+set back	cell	D3	absent
+set back	cell	E3	absent
+set back	cell	A4	absent
+set back	cell	B4	absent
+set back	cell	C4	absent
+set back	cell	D4	absent
+set back	cell	E4	absent
+set back	cell	A5	absent
+set back	cell	B5	absent
+set back	cell	C5	absent
+set back	cell	D5	absent
+set back	cell	E5	absent
+set back	cell	A6	absent
+set back	cell	B6	absent
+set back	cell	C6	absent
+set back	cell	D6	absent
+set back	cell	E6	absent
+set back	count	numFmts	absent
+set back	count	fonts	1
+set back	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+set back	count	fills	2
+set back	fill	0	<fill><patternFill patternType="none"/></fill>
+set back	fill	1	<fill><patternFill patternType="gray125"/></fill>
+set back	count	borders	1
+set back	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+set back	count	cellStyleXfs	1
+set back	count	cellXfs	1
+set back	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+set back	count	cellStyles	1
+set back	count	dxfs	0
+neighbor	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+neighbor	cols		<cols><col min="2" max="7" width="20.7109375" customWidth="1"/></cols>
+neighbor	mergeCells		absent
+neighbor	row	1	<row r="1" spans="1:3" x14ac:dyDescent="0.25">
+neighbor	row	2	<row r="2" spans="1:3" x14ac:dyDescent="0.25">
+neighbor	row	3	<row r="3" spans="1:3" x14ac:dyDescent="0.25">
+neighbor	cell	A1	<c r="A1"><v>1</v></c>
+neighbor	cell	B1	<c r="B1"><v>10</v></c>
+neighbor	cell	C1	absent
+neighbor	cell	D1	absent
+neighbor	cell	E1	absent
+neighbor	cell	A2	<c r="A2"><v>2</v></c>
+neighbor	cell	B2	<c r="B2"><v>20</v></c>
+neighbor	cell	C2	<c r="C2" t="s"><v>0</v></c>
+neighbor	cell	D2	absent
+neighbor	cell	E2	absent
+neighbor	cell	A3	<c r="A3"><v>3</v></c>
+neighbor	cell	B3	<c r="B3"><v>30</v></c>
+neighbor	cell	C3	absent
+neighbor	cell	D3	absent
+neighbor	cell	E3	absent
+neighbor	cell	A4	absent
+neighbor	cell	B4	absent
+neighbor	cell	C4	absent
+neighbor	cell	D4	absent
+neighbor	cell	E4	absent
+neighbor	cell	A5	absent
+neighbor	cell	B5	absent
+neighbor	cell	C5	absent
+neighbor	cell	D5	absent
+neighbor	cell	E5	absent
+neighbor	cell	A6	absent
+neighbor	cell	B6	absent
+neighbor	cell	C6	absent
+neighbor	cell	D6	absent
+neighbor	cell	E6	absent
+neighbor	count	numFmts	absent
+neighbor	count	fonts	1
+neighbor	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+neighbor	count	fills	2
+neighbor	fill	0	<fill><patternFill patternType="none"/></fill>
+neighbor	fill	1	<fill><patternFill patternType="gray125"/></fill>
+neighbor	count	borders	1
+neighbor	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+neighbor	count	cellStyleXfs	1
+neighbor	count	cellXfs	1
+neighbor	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+neighbor	count	cellStyles	1
+neighbor	count	dxfs	0
+fit	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+fit	cols		<cols><col min="2" max="2" width="20.7109375" customWidth="1"/><col min="3" max="3" width="44.140625" bestFit="1" customWidth="1"/><col min="4" max="6" width="20.7109375" customWidth="1"/></cols>
+fit	mergeCells		absent
+fit	row	1	<row r="1" spans="1:3" x14ac:dyDescent="0.25">
+fit	row	2	<row r="2" spans="1:3" x14ac:dyDescent="0.25">
+fit	row	3	<row r="3" spans="1:3" x14ac:dyDescent="0.25">
+fit	cell	A1	<c r="A1"><v>1</v></c>
+fit	cell	B1	<c r="B1"><v>10</v></c>
+fit	cell	C1	absent
+fit	cell	D1	absent
+fit	cell	E1	absent
+fit	cell	A2	<c r="A2"><v>2</v></c>
+fit	cell	B2	<c r="B2"><v>20</v></c>
+fit	cell	C2	<c r="C2" t="s"><v>0</v></c>
+fit	cell	D2	absent
+fit	cell	E2	absent
+fit	cell	A3	<c r="A3"><v>3</v></c>
+fit	cell	B3	<c r="B3"><v>30</v></c>
+fit	cell	C3	absent
+fit	cell	D3	absent
+fit	cell	E3	absent
+fit	cell	A4	absent
+fit	cell	B4	absent
+fit	cell	C4	absent
+fit	cell	D4	absent
+fit	cell	E4	absent
+fit	cell	A5	absent
+fit	cell	B5	absent
+fit	cell	C5	absent
+fit	cell	D5	absent
+fit	cell	E5	absent
+fit	cell	A6	absent
+fit	cell	B6	absent
+fit	cell	C6	absent
+fit	cell	D6	absent
+fit	cell	E6	absent
+fit	count	numFmts	absent
+fit	count	fonts	1
+fit	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+fit	count	fills	2
+fit	fill	0	<fill><patternFill patternType="none"/></fill>
+fit	fill	1	<fill><patternFill patternType="gray125"/></fill>
+fit	count	borders	1
+fit	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+fit	count	cellStyleXfs	1
+fit	count	cellXfs	1
+fit	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+fit	count	cellStyles	1
+fit	count	dxfs	0
+row font	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+row font	cols		<cols><col min="2" max="6" width="20.7109375" customWidth="1"/></cols>
+row font	mergeCells		absent
+row font	row	1	<row r="1" spans="1:3" x14ac:dyDescent="0.25">
+row font	row	2	<row r="2" spans="1:3" x14ac:dyDescent="0.25">
+row font	row	3	<row r="3" spans="1:3" x14ac:dyDescent="0.25">
+row font	row	10	<row r="10" spans="1:3" ht="31.5" x14ac:dyDescent="0.5">
+row font	cell	A1	<c r="A1"><v>1</v></c>
+row font	cell	B1	<c r="B1"><v>10</v></c>
+row font	cell	C1	absent
+row font	cell	D1	absent
+row font	cell	E1	absent
+row font	cell	A2	<c r="A2"><v>2</v></c>
+row font	cell	B2	<c r="B2"><v>20</v></c>
+row font	cell	C2	<c r="C2" t="s"><v>0</v></c>
+row font	cell	D2	absent
+row font	cell	E2	absent
+row font	cell	A3	<c r="A3"><v>3</v></c>
+row font	cell	B3	<c r="B3"><v>30</v></c>
+row font	cell	C3	absent
+row font	cell	D3	absent
+row font	cell	E3	absent
+row font	cell	A4	absent
+row font	cell	B4	absent
+row font	cell	C4	absent
+row font	cell	D4	absent
+row font	cell	E4	absent
+row font	cell	A5	absent
+row font	cell	B5	absent
+row font	cell	C5	absent
+row font	cell	D5	absent
+row font	cell	E5	absent
+row font	cell	A6	absent
+row font	cell	B6	absent
+row font	cell	C6	absent
+row font	cell	D6	absent
+row font	cell	E6	absent
+row font	count	numFmts	absent
+row font	count	fonts	2
+row font	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+row font	font	1	<font><sz val="24"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+row font	count	fills	2
+row font	fill	0	<fill><patternFill patternType="none"/></fill>
+row font	fill	1	<fill><patternFill patternType="gray125"/></fill>
+row font	count	borders	1
+row font	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+row font	count	cellStyleXfs	1
+row font	count	cellXfs	2
+row font	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+row font	xf	1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+row font	count	cellStyles	1
+row font	count	dxfs	0
+row font value	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+row font value	cols		<cols><col min="2" max="6" width="20.7109375" customWidth="1"/></cols>
+row font value	mergeCells		absent
+row font value	row	1	<row r="1" spans="1:3" x14ac:dyDescent="0.25">
+row font value	row	2	<row r="2" spans="1:3" x14ac:dyDescent="0.25">
+row font value	row	3	<row r="3" spans="1:3" x14ac:dyDescent="0.25">
+row font value	row	11	<row r="11" spans="1:3" ht="31.5" x14ac:dyDescent="0.5">
+row font value	cell	A1	<c r="A1"><v>1</v></c>
+row font value	cell	B1	<c r="B1"><v>10</v></c>
+row font value	cell	C1	absent
+row font value	cell	D1	absent
+row font value	cell	E1	absent
+row font value	cell	A2	<c r="A2"><v>2</v></c>
+row font value	cell	B2	<c r="B2"><v>20</v></c>
+row font value	cell	C2	<c r="C2" t="s"><v>0</v></c>
+row font value	cell	D2	absent
+row font value	cell	E2	absent
+row font value	cell	A3	<c r="A3"><v>3</v></c>
+row font value	cell	B3	<c r="B3"><v>30</v></c>
+row font value	cell	C3	absent
+row font value	cell	D3	absent
+row font value	cell	E3	absent
+row font value	cell	A4	absent
+row font value	cell	B4	absent
+row font value	cell	C4	absent
+row font value	cell	D4	absent
+row font value	cell	E4	absent
+row font value	cell	A5	absent
+row font value	cell	B5	absent
+row font value	cell	C5	absent
+row font value	cell	D5	absent
+row font value	cell	E5	absent
+row font value	cell	A6	absent
+row font value	cell	B6	absent
+row font value	cell	C6	absent
+row font value	cell	D6	absent
+row font value	cell	E6	absent
+row font value	count	numFmts	absent
+row font value	count	fonts	2
+row font value	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+row font value	font	1	<font><sz val="24"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+row font value	count	fills	2
+row font value	fill	0	<fill><patternFill patternType="none"/></fill>
+row font value	fill	1	<fill><patternFill patternType="gray125"/></fill>
+row font value	count	borders	1
+row font value	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+row font value	count	cellStyleXfs	1
+row font value	count	cellXfs	2
+row font value	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+row font value	xf	1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+row font value	count	cellStyles	1
+row font value	count	dxfs	0
+row hidden	sheetFormatPr		<sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"/>
+row hidden	cols		<cols><col min="2" max="6" width="20.7109375" customWidth="1"/></cols>
+row hidden	mergeCells		absent
+row hidden	row	1	<row r="1" spans="1:3" x14ac:dyDescent="0.25">
+row hidden	row	2	<row r="2" spans="1:3" x14ac:dyDescent="0.25">
+row hidden	row	3	<row r="3" spans="1:3" x14ac:dyDescent="0.25">
+row hidden	row	14	<row r="14" spans="1:3" hidden="1" x14ac:dyDescent="0.25"/>
+row hidden	cell	A1	<c r="A1"><v>1</v></c>
+row hidden	cell	B1	<c r="B1"><v>10</v></c>
+row hidden	cell	C1	absent
+row hidden	cell	D1	absent
+row hidden	cell	E1	absent
+row hidden	cell	A2	<c r="A2"><v>2</v></c>
+row hidden	cell	B2	<c r="B2"><v>20</v></c>
+row hidden	cell	C2	<c r="C2" t="s"><v>0</v></c>
+row hidden	cell	D2	absent
+row hidden	cell	E2	absent
+row hidden	cell	A3	<c r="A3"><v>3</v></c>
+row hidden	cell	B3	<c r="B3"><v>30</v></c>
+row hidden	cell	C3	absent
+row hidden	cell	D3	absent
+row hidden	cell	E3	absent
+row hidden	cell	A4	absent
+row hidden	cell	B4	absent
+row hidden	cell	C4	absent
+row hidden	cell	D4	absent
+row hidden	cell	E4	absent
+row hidden	cell	A5	absent
+row hidden	cell	B5	absent
+row hidden	cell	C5	absent
+row hidden	cell	D5	absent
+row hidden	cell	E5	absent
+row hidden	cell	A6	absent
+row hidden	cell	B6	absent
+row hidden	cell	C6	absent
+row hidden	cell	D6	absent
+row hidden	cell	E6	absent
+row hidden	count	numFmts	absent
+row hidden	count	fonts	1
+row hidden	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+row hidden	count	fills	2
+row hidden	fill	0	<fill><patternFill patternType="none"/></fill>
+row hidden	fill	1	<fill><patternFill patternType="gray125"/></fill>
+row hidden	count	borders	1
+row hidden	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+row hidden	count	cellStyleXfs	1
+row hidden	count	cellXfs	1
+row hidden	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+row hidden	count	cellStyles	1
+row hidden	count	dxfs	0

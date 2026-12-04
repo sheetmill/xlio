@@ -1,7 +1,8 @@
 """Row and column formats, widths, heights, hiding and merges, written as Excel writes them.
 
-Private: part of an editing layer no public function reaches. What Excel writes when it applies
-these, then saves (capture ``layout_apply``, Excel for Mac):
+Behind ``xlio.edit``'s ``Sheet.set_columns``, ``set_rows``, ``merge`` and ``unmerge``
+(:func:`plan`). What Excel writes when it applies these, then saves (capture ``layout_apply``,
+Excel for Mac, and its Windows twin; capture ``col_spans``, both platforms):
 
 - A column format is a ``<col>`` with ``style``; a column without one gets the sheet's default
   width (``defaultColWidth``) written as its width, without ``customWidth``. Every cell the
@@ -21,8 +22,12 @@ these, then saves (capture ``layout_apply``, Excel for Mac):
   cell format identical to its own, and removes the other cells, empty and in a format
   identical to the default one.
 
-Not captured, and done here the conservative way: a hidden column with a width of its own keeps
-it; a merge over cells the sheet lacks adds them, styled; a covered cell with content or a
+- A change to part of a ``<col>`` splits it; columns left alike in all but their numbers share
+  one again, a changed one with an unchanged neighbor included. A hidden column keeps a width
+  of its own; a fitted width carries ``bestFit``.
+
+Not captured, and done here the conservative way: a merge over cells the sheet lacks adds them,
+styled; a covered cell with content or a
 format of its own is kept when a merge is undone; a cell at a formatted row and a formatted
 column is not added. Excel drops a cell format no cell uses any more at its save (and the
 duplicate of an undone merge); this writer keeps them, as ``_restyle`` does.
@@ -53,25 +58,49 @@ _REF = re.compile(r"\$?([A-Za-z]{1,3})\$?(\d{1,7})")
 
 @dataclass(frozen=True, kw_only=True)
 class ColumnChange:
-    """A change to columns: their format, stored width (``None`` keeps it) or hiding."""
+    """A change to columns; ``None`` leaves that part of each column as it is.
 
-    style: StyleChange | None = None
+    A change to columns inside a ``<col>`` that covers more splits it, and columns left alike in
+    all but their numbers share one again, as Excel writes them (captures ``layout_apply`` and
+    ``col_spans``).
+
+    Attributes:
+        width: The width as the file stores it (characters plus the font's padding: the caller
+            converts it); 0 hides the column.
+        custom_width: Whether the width was set rather than the default (``customWidth``);
+            ``None`` with a width is true, as Excel writes one set.
+        best_fit: The width was fitted to the column's contents (``bestFit``), as Excel marks a
+            width it fits, with ``customWidth``.
+        hidden: Hidden; a hidden column keeps a width of its own.
+        format: The columns' format, merged into each one's and into each cell the columns
+            hold, each from its own; a column's empty cells get none.
+    """
+
     width: float | None = None
+    custom_width: bool | None = None
+    best_fit: bool | None = None
     hidden: bool | None = None
+    format: StyleChange | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
 class RowChange:
-    """A change to a row: its format, height in points (``None`` keeps it) or hiding.
+    """A change to rows; ``None`` leaves that part of each row as it is.
 
-    With ``custom_height`` false the height is written as Excel writes a height it fitted to the
-    row's contents: ``ht`` without ``customHeight``.
+    Attributes:
+        height: The height in points; 0 hides the row.
+        custom_height: Whether the height was set rather than fitted (``customHeight``); false
+            writes it as Excel writes a height it fits to the row's contents, which the caller
+            computes. ``None`` with a height is true.
+        hidden: Hidden.
+        format: The rows' format (``s`` with ``customFormat``), merged into each cell the rows
+            hold, each from its own; a row the sheet lacks is added, empty.
     """
 
-    style: StyleChange | None = None
     height: float | None = None
-    custom_height: bool = True
+    custom_height: bool | None = None
     hidden: bool | None = None
+    format: StyleChange | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -169,11 +198,12 @@ class _Columns:
                     self._apply(seg.attrs, change)
                     seg.raw = None
         out: list[_Segment] = []
-        for seg in segments:  # changed neighbors alike in all but their columns share a <col>
-            last = out[-1] if out else None
-            if (last is not None and seg.raw is None and last.raw is None
+        for seg in segments:  # neighbors alike in all but their columns share a <col> once one of
+            last = out[-1] if out else None  # them changes (capture col_spans, Windows)
+            if (last is not None and (seg.raw is None or last.raw is None)
                     and last.last + 1 == seg.first and last.same_format(seg)):  # fmt: skip
                 last.last = seg.last
+                last.raw = None
             else:
                 out.append(seg)
         body = b""
@@ -215,14 +245,22 @@ class _Columns:
 
     def _apply(self, attrs: dict[str, str], change: ColumnChange) -> None:
         new = not attrs
-        if change.style is not None:
-            style = self.styles.cell_format(int(attrs.get("style", "0")), change.style)
+        if change.format is not None:
+            style = self.styles.cell_format(int(attrs.get("style", "0")), change.format)
             attrs["style"] = str(style)
         if change.width is not None:
             if change.width == 0:
                 attrs.update(width="0", hidden="1", customWidth="1")
             else:
                 attrs.update(width=_number(change.width), customWidth="1")
+        if change.custom_width is False:
+            attrs.pop("customWidth", None)
+        elif change.custom_width:
+            attrs["customWidth"] = "1"
+        if change.best_fit:
+            attrs["bestFit"] = "1"
+        elif change.best_fit is False:
+            attrs.pop("bestFit", None)
         if change.hidden:
             attrs["hidden"] = "1"
             if attrs.get("customWidth") not in ("1", "true"):
@@ -255,6 +293,95 @@ def _merges(
     return hook
 
 
+def plan(
+    sheet: xlio.Sheet, change: SheetChange, styles: StylesEdit
+) -> tuple[dict[tuple[int, int], Cell], Layout, bool]:
+    """A sheet's layout change as the writer takes it.
+
+    Returns its cells' edits, its ``Layout``, and whether a merge covers a formula (``relayout``
+    then drops the calculation chain). ``sheet`` is the sheet as stored; ``styles`` gains the
+    formats the change needs.
+    """
+    name = sheet.name
+    drop_chain = False
+    merged = [parse_range(r) for r in sheet.merges]
+    gone = [parse_range(r) for r in change.unmerge]
+    for g in gone:
+        if g not in merged:
+            raise ValueError(f"{name}: {g} is not a merged range")
+    kept = [m for m in merged if m not in gone]
+    adding = [parse_range(r) for r in change.merge]
+    for k, a in enumerate(adding):
+        if a[0] == a[2] and a[1] == a[3]:
+            raise ValueError(f"{name}: a merge needs more than one cell")
+        if any(_overlap(a, b) for b in kept + adding[:k]):
+            raise ValueError(f"{name}: merged ranges overlap")
+    wanted_cols = sorted(change.columns.items())
+    row_styles = {r: c.format for r, c in change.rows.items() if c.format is not None}
+    cells: dict[tuple[int, int], Cell] = {}
+    current: dict[tuple[int, int], int] = {}
+    for cell in sheet.cells():
+        at = (cell.row, cell.column)
+        current[at] = cell.style
+        in_range = any(_overlap((*at, *at), (*m[:2], *m[2:])) for m in adding)
+        if in_range and cell.formula is not None:
+            if cell.formula.kind == "array" or (
+                cell.formula.kind == "shared" and cell.formula.ref is not None
+            ):
+                raise ValueError(f"{name}: a merge over an array or shared formula")
+            drop_chain = True
+        col_change = _combine(*(c.format for (lo, hi), c in wanted_cols
+                                if lo <= cell.column <= hi))  # fmt: skip
+        style = _combine(col_change, row_styles.get(cell.row), change.cells.get(at))
+        if style is not None:
+            cells[at] = Restyle(styles.cell_format(cell.style, style))
+        for g in gone:  # an undone merge
+            if at == g[:2]:
+                same = styles.first_identical(cell.style)
+                if same != cell.style:
+                    cells[at] = Restyle(same)
+            elif (
+                _overlap((*at, *at), g)
+                and cell.type == "none"
+                and cell.formula is None
+                and styles.first_identical(cell.style) == 0
+            ):
+                cells[at] = Blank(0)
+    for at, style in change.cells.items():  # cells the sheet lacks
+        if at not in current:
+            cells[at] = Restyle(styles.cell_format(0, style))
+    for r1, c1, r2, c2 in adding:
+        top = cells.get((r1, c1))
+        base = top.style if isinstance(top, Restyle) else current.get((r1, c1), 0)
+        dup = styles.copy_format(base)
+        for r in range(r1, r2 + 1):
+            for c in range(c1, c2 + 1):
+                cells[r, c] = Restyle(dup) if (r, c) == (r1, c1) else Blank(dup)
+    rows: dict[int, dict[str, str | None]] = {}
+    for r, row in change.rows.items():
+        attrs: dict[str, str | None] = {}
+        if row.format is not None:
+            old = sheet.rows.get(r)
+            was = (old.style or 0) if old is not None and old.custom_format else 0
+            attrs.update(s=str(styles.cell_format(was, row.format)), customFormat="1")
+        if row.height == 0 or row.hidden:
+            attrs["hidden"] = "1"
+        elif row.hidden is False:
+            attrs["hidden"] = None
+        if row.height:
+            attrs["ht"] = _number(row.height)
+            attrs["customHeight"] = None if row.custom_height is False else "1"
+        rows[r] = attrs
+    columns = None
+    if change.columns:
+        default = sheet.format.raw_default_col_width
+        if default is None and change.default_width is not None:
+            default = _number(change.default_width)
+        columns = _Columns(change.columns, styles, default)
+    merges = _merges(change.merge, change.unmerge) if adding or gone else None
+    return cells, Layout(rows, columns, merges), drop_chain
+
+
 def relayout(
     source: str | os.PathLike[str],
     target: str | os.PathLike[str],
@@ -276,84 +403,10 @@ def relayout(
     drop_chain = False
     with xlio.open(source, limits=limits) as wb:
         for name, change in sheets.items():
-            sheet = wb[name]
-            merged = [parse_range(r) for r in sheet.merges]
-            gone = [parse_range(r) for r in change.unmerge]
-            for g in gone:
-                if g not in merged:
-                    raise ValueError(f"{name}: {g} is not a merged range")
-            kept = [m for m in merged if m not in gone]
-            adding = [parse_range(r) for r in change.merge]
-            for k, a in enumerate(adding):
-                if a[0] == a[2] and a[1] == a[3]:
-                    raise ValueError(f"{name}: a merge needs more than one cell")
-                if any(_overlap(a, b) for b in kept + adding[:k]):
-                    raise ValueError(f"{name}: merged ranges overlap")
-            wanted_cols = sorted(change.columns.items())
-            row_styles = {r: c.style for r, c in change.rows.items() if c.style is not None}
-            cells: dict[tuple[int, int], Cell] = {}
-            current: dict[tuple[int, int], int] = {}
-            for cell in sheet.cells():
-                at = (cell.row, cell.column)
-                current[at] = cell.style
-                in_range = any(_overlap((*at, *at), (*m[:2], *m[2:])) for m in adding)
-                if in_range and cell.formula is not None:
-                    if cell.formula.kind == "array" or (
-                        cell.formula.kind == "shared" and cell.formula.ref is not None
-                    ):
-                        raise ValueError(f"{name}: a merge over an array or shared formula")
-                    drop_chain = True
-                col_change = _combine(*(c.style for (lo, hi), c in wanted_cols
-                                        if lo <= cell.column <= hi))  # fmt: skip
-                style = _combine(col_change, row_styles.get(cell.row), change.cells.get(at))
-                if style is not None:
-                    cells[at] = Restyle(styles.cell_format(cell.style, style))
-                for g in gone:  # an undone merge
-                    if at == g[:2]:
-                        same = styles.first_identical(cell.style)
-                        if same != cell.style:
-                            cells[at] = Restyle(same)
-                    elif (
-                        _overlap((*at, *at), g)
-                        and cell.type == "none"
-                        and cell.formula is None
-                        and styles.first_identical(cell.style) == 0
-                    ):
-                        cells[at] = Blank(0)
-            for at, style in change.cells.items():  # cells the sheet lacks
-                if at not in current:
-                    cells[at] = Restyle(styles.cell_format(0, style))
-            for r1, c1, r2, c2 in adding:
-                top = cells.get((r1, c1))
-                base = top.style if isinstance(top, Restyle) else current.get((r1, c1), 0)
-                dup = styles.copy_format(base)
-                for r in range(r1, r2 + 1):
-                    for c in range(c1, c2 + 1):
-                        cells[r, c] = Restyle(dup) if (r, c) == (r1, c1) else Blank(dup)
-            rows: dict[int, dict[str, str | None]] = {}
-            for r, row in change.rows.items():
-                attrs: dict[str, str | None] = {}
-                if row.style is not None:
-                    old = sheet.rows.get(r)
-                    was = (old.style or 0) if old is not None and old.custom_format else 0
-                    attrs.update(s=str(styles.cell_format(was, row.style)), customFormat="1")
-                if row.height == 0 or row.hidden:
-                    attrs["hidden"] = "1"
-                elif row.hidden is False:
-                    attrs["hidden"] = None
-                if row.height:
-                    attrs["ht"] = _number(row.height)
-                    attrs["customHeight"] = "1" if row.custom_height else None
-                rows[r] = attrs
-            columns = None
-            if change.columns:
-                default = sheet.format.raw_default_col_width
-                if default is None and change.default_width is not None:
-                    default = _number(change.default_width)
-                columns = _Columns(change.columns, styles, default)
-            merges = _merges(change.merge, change.unmerge) if adding or gone else None
+            cells, layout, drops = plan(wb[name], change, styles)
             edits[name] = cells
-            layouts[name] = Layout(rows, columns, merges)
+            layouts[name] = layout
+            drop_chain = drop_chain or drops
     return write(source, target, {}, edits=edits, full_calc_on_load=None, limits=limits,
-                 drop_calc_chain=drop_chain, replace={part: styles.data()},
+                 drop_calc_chain=drop_chain, replace={part: styles.data},
                  layouts=layouts)  # fmt: skip

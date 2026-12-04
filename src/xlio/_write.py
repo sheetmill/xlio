@@ -985,15 +985,16 @@ def write(
     drop_calc_chain: bool = False,
     full_calc_on_load: bool | None = True,
     limits: ReadLimits | None = None,
-    replace: Mapping[str, bytes] | None = None,
+    replace: Mapping[str, bytes | Callable[[], bytes]] | None = None,
     layouts: Mapping[str, Layout] | None = None,
 ) -> int:
     """Write ``source`` to ``target`` with new cached values, atomically; may be the same file.
 
     ``values`` maps sheet names to lookups for formula results; ``edits`` maps sheet names to
     the cells changed through the API, and ``fills`` to the ranges array formulas fill.
-    ``drop_calc_chain`` removes the calculation chain (its part, relationship and content type),
-    which Excel needs when a formula cell was removed.
+    ``drop_calc_chain`` removes the calculation chain (its part, relationship and content type);
+    without it the chain is pruned as Excel's save prunes it. ``replace`` gives whole parts, a
+    callable one made after the sheets are written (the styles a layout's columns add then).
     With ``full_calc_on_load`` the workbook asks Excel to recalculate when it opens the file;
     without it a request the file holds is removed, as Excel removes it when it saves. Returns
     the number of cells changed. ``layouts`` maps sheet names to their layout changes.
@@ -1041,7 +1042,7 @@ def apply(
     recalculate: Mapping[str, Collection[tuple[int, int]]] | None = None,
     drop_calc_chain: bool = False,
     full_calc_on_load: bool | None = True,
-    replace: Mapping[str, bytes] | None = None,
+    replace: Mapping[str, bytes | Callable[[], bytes]] | None = None,
     layouts: Mapping[str, Layout] | None = None,
 ) -> int:
     """Make :func:`write`'s changes in ``edit``, an edit of ``book``'s package; nothing is saved.
@@ -1064,7 +1065,8 @@ def apply(
     part_layouts = {book.sheet(n).part: layouts.get(n) for n in names}
     workbook_part = book.workbook_part
     for part, data in (replace or {}).items():  # whole parts, such as the styles
-        edit.set(part, data)
+        if not callable(data):
+            edit.set(part, data)
     if full_calc_on_load is not None:  # None: the workbook part as it is
         flag = _full_calc_on_load if full_calc_on_load else _no_full_calc_on_load
         new_workbook = flag(edit.read(workbook_part))
@@ -1150,6 +1152,9 @@ def apply(
         edit.add(part, strings.new_part(), _STRINGS_TYPE)
         edit.relate(workbook_part, part, _STRINGS_REL)
     rich.finish(edit, added_metadata)
+    for part, data in (replace or {}).items():  # made once the sheets are: a layout's formats
+        if callable(data):
+            edit.set(part, data())
     if any(gone.values()) and not drop_calc_chain:
         _prune_chain(edit, workbook_part, gone)
     return count
