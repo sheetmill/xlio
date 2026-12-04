@@ -1,0 +1,250 @@
+# suite: string_apply (capture/string_apply.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-03; method: the base saved by Excel (tests/files/excel/string_base.xlsx), each case's values set through AppleScript (style_apply.applescript) and the workbook saved; the shared strings, the cells and the part's links
+case	kind	index	xml
+base	part	sharedStrings.xml	True
+base	part	relationship	True
+base	part	content type	True
+base	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="5" uniqueCount="4">
+base	si	0	<si><t>alpha</t></si>
+base	si	1	<si><r><rPr><b/><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>bold</t></r><r><rPr><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>plain</t></r></si>
+base	si	2	<si><t xml:space="preserve"> spaced</t></si>
+base	si	3	<si><t>beta</t></si>
+base	cell	A1	<c r="A1" t="s"><v>0</v></c>
+base	cell	B1	absent
+base	cell	A2	<c r="A2" t="s"><v>0</v></c>
+base	cell	B2	absent
+base	cell	A3	<c r="A3" t="s"><v>1</v></c>
+base	cell	B3	absent
+base	cell	A4	<c r="A4" t="s"><v>2</v></c>
+base	cell	B4	absent
+base	cell	A5	<c r="A5"><v>1</v></c>
+base	cell	B5	absent
+base	cell	A6	<c r="A6" t="s"><v>3</v></c>
+base	cell	B6	absent
+new text	part	sharedStrings.xml	True
+new text	part	relationship	True
+new text	part	content type	True
+new text	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="5">
+new text	si	0	<si><t>alpha</t></si>
+new text	si	1	<si><r><rPr><b/><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>bold</t></r><r><rPr><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>plain</t></r></si>
+new text	si	2	<si><t xml:space="preserve"> spaced</t></si>
+new text	si	3	<si><t>beta</t></si>
+new text	si	4	<si><t>hello</t></si>
+new text	cell	A1	<c r="A1" t="s"><v>0</v></c>
+new text	cell	B1	<c r="B1" t="s"><v>4</v></c>
+new text	cell	A2	<c r="A2" t="s"><v>0</v></c>
+new text	cell	B2	absent
+new text	cell	A3	<c r="A3" t="s"><v>1</v></c>
+new text	cell	B3	absent
+new text	cell	A4	<c r="A4" t="s"><v>2</v></c>
+new text	cell	B4	absent
+new text	cell	A5	<c r="A5"><v>1</v></c>
+new text	cell	B5	absent
+new text	cell	A6	<c r="A6" t="s"><v>3</v></c>
+new text	cell	B6	absent
+new text twice	part	sharedStrings.xml	True
+new text twice	part	relationship	True
+new text twice	part	content type	True
+new text twice	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="7" uniqueCount="5">
+new text twice	si	0	<si><t>alpha</t></si>
+new text twice	si	1	<si><r><rPr><b/><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>bold</t></r><r><rPr><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>plain</t></r></si>
+new text twice	si	2	<si><t xml:space="preserve"> spaced</t></si>
+new text twice	si	3	<si><t>beta</t></si>
+new text twice	si	4	<si><t>hello</t></si>
+new text twice	cell	A1	<c r="A1" t="s"><v>0</v></c>
+new text twice	cell	B1	<c r="B1" t="s"><v>4</v></c>
+new text twice	cell	A2	<c r="A2" t="s"><v>0</v></c>
+new text twice	cell	B2	<c r="B2" t="s"><v>4</v></c>
+new text twice	cell	A3	<c r="A3" t="s"><v>1</v></c>
+new text twice	cell	B3	absent
+new text twice	cell	A4	<c r="A4" t="s"><v>2</v></c>
+new text twice	cell	B4	absent
+new text twice	cell	A5	<c r="A5"><v>1</v></c>
+new text twice	cell	B5	absent
+new text twice	cell	A6	<c r="A6" t="s"><v>3</v></c>
+new text twice	cell	B6	absent
+existing text	part	sharedStrings.xml	True
+existing text	part	relationship	True
+existing text	part	content type	True
+existing text	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="4">
+existing text	si	0	<si><t>alpha</t></si>
+existing text	si	1	<si><r><rPr><b/><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>bold</t></r><r><rPr><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>plain</t></r></si>
+existing text	si	2	<si><t xml:space="preserve"> spaced</t></si>
+existing text	si	3	<si><t>beta</t></si>
+existing text	cell	A1	<c r="A1" t="s"><v>0</v></c>
+existing text	cell	B1	<c r="B1" t="s"><v>0</v></c>
+existing text	cell	A2	<c r="A2" t="s"><v>0</v></c>
+existing text	cell	B2	absent
+existing text	cell	A3	<c r="A3" t="s"><v>1</v></c>
+existing text	cell	B3	absent
+existing text	cell	A4	<c r="A4" t="s"><v>2</v></c>
+existing text	cell	B4	absent
+existing text	cell	A5	<c r="A5"><v>1</v></c>
+existing text	cell	B5	absent
+existing text	cell	A6	<c r="A6" t="s"><v>3</v></c>
+existing text	cell	B6	absent
+existing other case	part	sharedStrings.xml	True
+existing other case	part	relationship	True
+existing other case	part	content type	True
+existing other case	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="5">
+existing other case	si	0	<si><t>alpha</t></si>
+existing other case	si	1	<si><r><rPr><b/><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>bold</t></r><r><rPr><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>plain</t></r></si>
+existing other case	si	2	<si><t xml:space="preserve"> spaced</t></si>
+existing other case	si	3	<si><t>beta</t></si>
+existing other case	si	4	<si><t>ALPHA</t></si>
+existing other case	cell	A1	<c r="A1" t="s"><v>0</v></c>
+existing other case	cell	B1	<c r="B1" t="s"><v>4</v></c>
+existing other case	cell	A2	<c r="A2" t="s"><v>0</v></c>
+existing other case	cell	B2	absent
+existing other case	cell	A3	<c r="A3" t="s"><v>1</v></c>
+existing other case	cell	B3	absent
+existing other case	cell	A4	<c r="A4" t="s"><v>2</v></c>
+existing other case	cell	B4	absent
+existing other case	cell	A5	<c r="A5"><v>1</v></c>
+existing other case	cell	B5	absent
+existing other case	cell	A6	<c r="A6" t="s"><v>3</v></c>
+existing other case	cell	B6	absent
+rich plain twin	part	sharedStrings.xml	True
+rich plain twin	part	relationship	True
+rich plain twin	part	content type	True
+rich plain twin	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="5">
+rich plain twin	si	0	<si><t>alpha</t></si>
+rich plain twin	si	1	<si><r><rPr><b/><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>bold</t></r><r><rPr><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>plain</t></r></si>
+rich plain twin	si	2	<si><t xml:space="preserve"> spaced</t></si>
+rich plain twin	si	3	<si><t>beta</t></si>
+rich plain twin	si	4	<si><t>boldplain</t></si>
+rich plain twin	cell	A1	<c r="A1" t="s"><v>0</v></c>
+rich plain twin	cell	B1	<c r="B1" t="s"><v>4</v></c>
+rich plain twin	cell	A2	<c r="A2" t="s"><v>0</v></c>
+rich plain twin	cell	B2	absent
+rich plain twin	cell	A3	<c r="A3" t="s"><v>1</v></c>
+rich plain twin	cell	B3	absent
+rich plain twin	cell	A4	<c r="A4" t="s"><v>2</v></c>
+rich plain twin	cell	B4	absent
+rich plain twin	cell	A5	<c r="A5"><v>1</v></c>
+rich plain twin	cell	B5	absent
+rich plain twin	cell	A6	<c r="A6" t="s"><v>3</v></c>
+rich plain twin	cell	B6	absent
+overwrite last use	part	sharedStrings.xml	True
+overwrite last use	part	relationship	True
+overwrite last use	part	content type	True
+overwrite last use	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="4" uniqueCount="3">
+overwrite last use	si	0	<si><t>alpha</t></si>
+overwrite last use	si	1	<si><r><rPr><b/><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>bold</t></r><r><rPr><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>plain</t></r></si>
+overwrite last use	si	2	<si><t xml:space="preserve"> spaced</t></si>
+overwrite last use	cell	A1	<c r="A1" t="s"><v>0</v></c>
+overwrite last use	cell	B1	absent
+overwrite last use	cell	A2	<c r="A2" t="s"><v>0</v></c>
+overwrite last use	cell	B2	absent
+overwrite last use	cell	A3	<c r="A3" t="s"><v>1</v></c>
+overwrite last use	cell	B3	absent
+overwrite last use	cell	A4	<c r="A4" t="s"><v>2</v></c>
+overwrite last use	cell	B4	absent
+overwrite last use	cell	A5	<c r="A5"><v>1</v></c>
+overwrite last use	cell	B5	absent
+overwrite last use	cell	A6	<c r="A6"><v>5</v></c>
+overwrite last use	cell	B6	absent
+overwrite one of two	part	sharedStrings.xml	True
+overwrite one of two	part	relationship	True
+overwrite one of two	part	content type	True
+overwrite one of two	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="4" uniqueCount="4">
+overwrite one of two	si	0	<si><t>alpha</t></si>
+overwrite one of two	si	1	<si><r><rPr><b/><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>bold</t></r><r><rPr><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>plain</t></r></si>
+overwrite one of two	si	2	<si><t xml:space="preserve"> spaced</t></si>
+overwrite one of two	si	3	<si><t>beta</t></si>
+overwrite one of two	cell	A1	<c r="A1"><v>5</v></c>
+overwrite one of two	cell	B1	absent
+overwrite one of two	cell	A2	<c r="A2" t="s"><v>0</v></c>
+overwrite one of two	cell	B2	absent
+overwrite one of two	cell	A3	<c r="A3" t="s"><v>1</v></c>
+overwrite one of two	cell	B3	absent
+overwrite one of two	cell	A4	<c r="A4" t="s"><v>2</v></c>
+overwrite one of two	cell	B4	absent
+overwrite one of two	cell	A5	<c r="A5"><v>1</v></c>
+overwrite one of two	cell	B5	absent
+overwrite one of two	cell	A6	<c r="A6" t="s"><v>3</v></c>
+overwrite one of two	cell	B6	absent
+overwrite with new	part	sharedStrings.xml	True
+overwrite with new	part	relationship	True
+overwrite with new	part	content type	True
+overwrite with new	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="5" uniqueCount="4">
+overwrite with new	si	0	<si><t>alpha</t></si>
+overwrite with new	si	1	<si><r><rPr><b/><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>bold</t></r><r><rPr><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>plain</t></r></si>
+overwrite with new	si	2	<si><t xml:space="preserve"> spaced</t></si>
+overwrite with new	si	3	<si><t>gamma</t></si>
+overwrite with new	cell	A1	<c r="A1" t="s"><v>0</v></c>
+overwrite with new	cell	B1	absent
+overwrite with new	cell	A2	<c r="A2" t="s"><v>0</v></c>
+overwrite with new	cell	B2	absent
+overwrite with new	cell	A3	<c r="A3" t="s"><v>1</v></c>
+overwrite with new	cell	B3	absent
+overwrite with new	cell	A4	<c r="A4" t="s"><v>2</v></c>
+overwrite with new	cell	B4	absent
+overwrite with new	cell	A5	<c r="A5"><v>1</v></c>
+overwrite with new	cell	B5	absent
+overwrite with new	cell	A6	<c r="A6" t="s"><v>3</v></c>
+overwrite with new	cell	B6	absent
+leading space	part	sharedStrings.xml	True
+leading space	part	relationship	True
+leading space	part	content type	True
+leading space	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="5">
+leading space	si	0	<si><t>alpha</t></si>
+leading space	si	1	<si><r><rPr><b/><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>bold</t></r><r><rPr><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>plain</t></r></si>
+leading space	si	2	<si><t xml:space="preserve"> spaced</t></si>
+leading space	si	3	<si><t>beta</t></si>
+leading space	si	4	<si><t xml:space="preserve"> x</t></si>
+leading space	cell	A1	<c r="A1" t="s"><v>0</v></c>
+leading space	cell	B1	<c r="B1" t="s"><v>4</v></c>
+leading space	cell	A2	<c r="A2" t="s"><v>0</v></c>
+leading space	cell	B2	absent
+leading space	cell	A3	<c r="A3" t="s"><v>1</v></c>
+leading space	cell	B3	absent
+leading space	cell	A4	<c r="A4" t="s"><v>2</v></c>
+leading space	cell	B4	absent
+leading space	cell	A5	<c r="A5"><v>1</v></c>
+leading space	cell	B5	absent
+leading space	cell	A6	<c r="A6" t="s"><v>3</v></c>
+leading space	cell	B6	absent
+line break	part	sharedStrings.xml	True
+line break	part	relationship	True
+line break	part	content type	True
+line break	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="5">
+line break	si	0	<si><t>alpha</t></si>
+line break	si	1	<si><r><rPr><b/><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>bold</t></r><r><rPr><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>plain</t></r></si>
+line break	si	2	<si><t xml:space="preserve"> spaced</t></si>
+line break	si	3	<si><t>beta</t></si>
+line break	si	4	<si><t>a\r\nb</t></si>
+line break	cell	A1	<c r="A1" t="s"><v>0</v></c>
+line break	cell	B1	<c r="B1" s="1" t="s"><v>4</v></c>
+line break	cell	A2	<c r="A2" t="s"><v>0</v></c>
+line break	cell	B2	absent
+line break	cell	A3	<c r="A3" t="s"><v>1</v></c>
+line break	cell	B3	absent
+line break	cell	A4	<c r="A4" t="s"><v>2</v></c>
+line break	cell	B4	absent
+line break	cell	A5	<c r="A5"><v>1</v></c>
+line break	cell	B5	absent
+line break	cell	A6	<c r="A6" t="s"><v>3</v></c>
+line break	cell	B6	absent
+escaped characters	part	sharedStrings.xml	True
+escaped characters	part	relationship	True
+escaped characters	part	content type	True
+escaped characters	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="5">
+escaped characters	si	0	<si><t>alpha</t></si>
+escaped characters	si	1	<si><r><rPr><b/><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>bold</t></r><r><rPr><sz val="11"/><color theme="1"/><rFont val="Calibri"/><family val="2"/><scheme val="minor"/></rPr><t>plain</t></r></si>
+escaped characters	si	2	<si><t xml:space="preserve"> spaced</t></si>
+escaped characters	si	3	<si><t>beta</t></si>
+escaped characters	si	4	<si><t>&lt;a&amp;b&gt;</t></si>
+escaped characters	cell	A1	<c r="A1" t="s"><v>0</v></c>
+escaped characters	cell	B1	<c r="B1" t="s"><v>4</v></c>
+escaped characters	cell	A2	<c r="A2" t="s"><v>0</v></c>
+escaped characters	cell	B2	absent
+escaped characters	cell	A3	<c r="A3" t="s"><v>1</v></c>
+escaped characters	cell	B3	absent
+escaped characters	cell	A4	<c r="A4" t="s"><v>2</v></c>
+escaped characters	cell	B4	absent
+escaped characters	cell	A5	<c r="A5"><v>1</v></c>
+escaped characters	cell	B5	absent
+escaped characters	cell	A6	<c r="A6" t="s"><v>3</v></c>
+escaped characters	cell	B6	absent
