@@ -348,3 +348,34 @@ def test_windows_and_mac_write_the_same_layout_but_the_width_padding():
             if key[0] == "row":  # Windows writes Calibri 11's descent as 0.25, the Mac 0.2
                 a = a.replace('dyDescent="0.25"', 'dyDescent="0.2"')
             assert a.replace(".7109375", ".83203125") == b, (case, key)
+
+
+# Windows, second job (beside tests/captures/windows/layout_ops.tsv): whole-line formats, hiding,
+# merges --------------------------------------------------------------------------------------
+
+OPS = Path(__file__).parent / "captures" / "windows" / "layout_ops.tsv"
+
+
+def test_windows_and_mac_change_the_same_records_for_lines_hiding_and_merges():
+    """Each case changes Windows' saved base as it changes the Mac's: those ``relayout`` writes.
+
+    Two values differ by platform, and only them: Calibri 11's descent (0.25 on Windows, 0.2 on
+    the Mac) and the width a new ``<col>`` takes, each platform's saved ``defaultColWidth``.
+    """
+    from capture.layout_apply import OPS_CASES
+
+    lines = [line.split("\t") for line in OPS.read_text(encoding="utf-8").splitlines()]
+    header = lines.index(COLUMNS)
+    win: dict[str, dict[tuple[str, str], str]] = {}
+    for case, kind, index, xml in lines[header + 1 :]:
+        win.setdefault(case, {})[kind, index] = xml
+    mac = {c: {(k, i): x for k, i, x in rows} for c, rows in captured().items()}
+    assert set(win) == set(OPS_CASES)
+    for case in set(OPS_CASES) - {"base"}:
+        w = {
+            k: v.replace('dyDescent="0.25"', 'dyDescent="0.2"').replace(
+                'width="8.85546875"', 'width="8.83203125"'
+            )
+            for k, v in changed(win[case], win["base"]).items()
+        }
+        assert w == changed(mac[case], mac["base"]), case
