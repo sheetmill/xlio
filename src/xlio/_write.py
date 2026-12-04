@@ -214,6 +214,7 @@ class Layout(NamedTuple):
     rows: Mapping[int, Mapping[str, str | None]]
     cols: Callable[[bytes | None, bytes], bytes | None] | None = None
     merges: Callable[[bytes | None, bytes], bytes | None] | None = None
+    sheet_format: Callable[[bytes | None, bytes], bytes | None] | None = None
 
 
 # A row's attributes in the schema's order (ECMA-376 Part 1, 18.3.1.73), as Excel writes them
@@ -535,6 +536,7 @@ def patch_cells(
     # a write of values alone skips what inserts cells and rows
     editing = bool(edits or fills or layout)
     hooks = {
+        "sheetFormatPr": layout.sheet_format if layout is not None else None,
         "cols": layout.cols if layout is not None else None,
         "mergeCells": layout.merges if layout is not None else None,
     }
@@ -650,6 +652,8 @@ def patch_cells(
             ac_prefix = next((k[6:] for k, v in attrs.items()
                               if k.startswith("xmlns:") and v == _AC_NS), None)  # fmt: skip
         if depth == 2 and editing and held is None:  # a child of the worksheet
+            if n in ("cols", "sheetData"):  # no <sheetFormatPr>: one goes before them
+                hook("sheetFormatPr", None, index, index, qname)
             if n in hooks and hooks[n] is not None:
                 held = (n, index)  # replaced whole at its end
             elif n == "sheetData":

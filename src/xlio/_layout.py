@@ -46,7 +46,7 @@ from xlio._package import ReadLimits
 from xlio._restyle import StyleChange, StylesEdit, _number
 from xlio._write import Blank, Cell, Layout, Restyle, write
 
-__all__ = ["ColumnChange", "RowChange", "SheetChange", "relayout"]
+__all__ = ["ColumnChange", "RowChange", "SheetChange", "SheetFormat", "plan", "relayout"]
 
 # A column's attributes in the schema's order (ECMA-376 Part 1, 18.3.1.13), as Excel writes them.
 _COL_ORDER = ("min", "max", "width", "style", "hidden", "bestFit", "customWidth", "phonetic",
@@ -110,6 +110,62 @@ class RowChange:
 
 
 @dataclass(frozen=True, kw_only=True)
+class SheetFormat:
+    """A sheet's defaults (``<sheetFormatPr>``); ``None`` leaves each as it is.
+
+    Attributes:
+        default_column_width: The width of columns without one of their own, as the file
+            stores it (the caller converts characters, as for ``ColumnChange.width``): what
+            Format > Default Width sets, the only attribute Excel changes for it (capture
+            ``sheet_format``).
+        base_column_width: The base width in characters (``baseColWidth``).
+        default_row_height: The height of rows without one of their own, in points; a sheet
+            that has no ``<sheetFormatPr>`` needs it, as the schema does.
+        custom_height: Whether the default height was set rather than fitted (``customHeight``).
+    """
+
+    default_column_width: float | None = None
+    base_column_width: int | None = None
+    default_row_height: float | None = None
+    custom_height: bool | None = None
+
+
+# CT_SheetFormatPr's attributes in the schema's order (ECMA-376 Part 1, 18.3.1.81).
+_FORMAT_ORDER = ("baseColWidth", "defaultColWidth", "defaultRowHeight", "customHeight",
+                 "zeroHeight", "thickTop", "thickBottom", "outlineLevelRow",
+                 "outlineLevelCol")  # fmt: skip
+
+
+def _sheet_format(change: SheetFormat) -> Callable[[bytes | None, bytes], bytes | None]:
+    def hook(element: bytes | None, prefix: bytes) -> bytes | None:
+        attrs: dict[str, str] = {}
+        if element is not None:
+            attrs = {a[1].decode(): (a[2] if a[2] is not None else a[3]).decode()
+                     for a in _ATTR.finditer(element[: element.index(b">")])}  # fmt: skip
+        for key, value in (
+            ("defaultColWidth", change.default_column_width),
+            ("baseColWidth", change.base_column_width),
+            ("defaultRowHeight", change.default_row_height),
+        ):
+            if value is not None:
+                attrs[key] = _number(value)
+        if change.custom_height is True:
+            attrs["customHeight"] = "1"
+        elif change.custom_height is False:
+            attrs.pop("customHeight", None)
+        if "defaultRowHeight" not in attrs:
+            raise ValueError("the sheet has no default row height: give default_row_height")
+        keys = [k for k in _FORMAT_ORDER if k in attrs] + [
+            k for k in attrs if k not in _FORMAT_ORDER
+        ]
+        body = b"".join(b' %s="%s"' % (k.encode(), attrs[k].encode()) for k in keys)
+        new = b"<" + prefix + b"sheetFormatPr" + body + b"/>"
+        return None if element is not None and new == element else new
+
+    return hook
+
+
+@dataclass(frozen=True, kw_only=True)
 class SheetChange:
     """A sheet's layout changes.
 
@@ -124,6 +180,7 @@ class SheetChange:
     rows: Mapping[int, RowChange] = field(default_factory=dict)
     merge: Sequence[str] = ()
     unmerge: Sequence[str] = ()
+    sheet_format: SheetFormat | None = None
     default_width: float | None = None
 
 
@@ -387,7 +444,8 @@ def plan(
             default = _number(change.default_width)
         columns = _Columns(change.columns, styles, default)
     merges = _merges(change.merge, change.unmerge) if adding or gone else None
-    return cells, Layout(rows, columns, merges), drop_chain
+    sheet_format = _sheet_format(change.sheet_format) if change.sheet_format else None
+    return cells, Layout(rows, columns, merges, sheet_format), drop_chain
 
 
 def relayout(

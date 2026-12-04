@@ -28,8 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `xlio.edit.Sheet` changes columns, rows and merges as Excel writes them:
   `set_columns(first, last, ColumnChange(width, custom_width, best_fit, hidden, format))`,
-  `set_rows(first, last, RowChange(height, custom_height, hidden, format, descent))`, `merge` and
-  `unmerge`. A change inside a `<col>` splits it and columns left alike share one again.
+  `set_rows(first, last, RowChange(height, custom_height, hidden, format, descent))`, `merge`,
+  `unmerge`, and `set_sheet_format(SheetFormat(default_column_width, base_column_width,
+  default_row_height, custom_height))`. A change inside a `<col>` splits it and columns left alike share one again.
 - `convert_text(text, options, *, entry, platform, cell_format)` gives what a cell holds once a text
   is entered into it, as Excel stores it (`TextValue`: value, formula, number format, quote prefix,
   wrapping): typed into the cell, pasted into it, or opened as a field of a text file, with the

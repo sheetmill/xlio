@@ -22,14 +22,23 @@ from typing import BinaryIO
 import xlio
 from xlio._book import Book
 from xlio._edit import PackageEdit
-from xlio._layout import ColumnChange, RowChange, SheetChange, plan
+from xlio._layout import ColumnChange, RowChange, SheetChange, SheetFormat, plan
 from xlio._package import ReadLimits
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
 from xlio._restyle import Change, StylesEdit
 from xlio._write import Cell, Edit, FileValue, Fill, Layout, Restyle, apply
 
-__all__ = ["Change", "ColumnChange", "Package", "RowChange", "Sheet", "Styles", "open"]
+__all__ = [
+    "Change",
+    "ColumnChange",
+    "Package",
+    "RowChange",
+    "Sheet",
+    "SheetFormat",
+    "Styles",
+    "open",
+]
 
 
 class Styles:
@@ -104,6 +113,7 @@ class Sheet:
         self._rows: dict[int, RowChange] = {}
         self._merge: list[str] = []
         self._unmerge: list[str] = []
+        self._format: SheetFormat | None = None
 
     def _style_of(self, at: tuple[int, int]) -> int | None:
         old = self._cells.get(at)
@@ -238,11 +248,20 @@ class Sheet:
         """Undo the merge of exactly this range (``ValueError`` at the save if there is none)."""
         self._unmerge.append(_range_ref(first_row, first_column, last_row, last_column))
 
+    def set_sheet_format(self, change: SheetFormat) -> None:
+        """Change the sheet's defaults: column width, base width, row height.
+
+        Written as Excel writes Format > Default Width (capture ``sheet_format``); a later
+        change replaces an earlier one.
+        """
+        self._format = change
+
     def _layout(self) -> SheetChange | None:
-        if not (self._columns or self._rows or self._merge or self._unmerge):
+        if not (self._columns or self._rows or self._merge or self._unmerge or self._format):
             return None
         return SheetChange(columns=dict(self._columns), rows=dict(self._rows),
-                           merge=list(self._merge), unmerge=list(self._unmerge))  # fmt: skip
+                           merge=list(self._merge), unmerge=list(self._unmerge),
+                           sheet_format=self._format)  # fmt: skip
 
     @property
     def changed(self) -> bool:
