@@ -96,9 +96,15 @@ def patch(
     """Write ``source`` to ``target`` with changed cells, copying everything else byte for byte.
 
     Every part that does not change is copied as stored, compressed bytes included; only the
-    worksheets with changes and, for ``full_calc_on_load``, the workbook part are rewritten, and
-    within them only the changed cells. The target is written to a temporary file and moved into
-    place, so ``target`` may be ``source``, and a failure leaves it as it was.
+    worksheets with changes, the shared strings, the calculation chain and, for
+    ``full_calc_on_load``, the workbook part are rewritten. Within a worksheet only the changed
+    cells, the rows that hold them and ``<dimension>`` change, as Excel's save writes them: a row
+    added carries the sheet's ``x14ac:dyDescent``, a row left with no cell and no attribute of its
+    own goes, and ``<dimension>`` is the range of what the sheet keeps
+    (``tests/captures/windows/sheet_extent.tsv``). The calculation chain loses the entries of
+    formulas the edits remove, and goes when none is left
+    (``tests/captures/windows/calc_chain.tsv``). The target is written to a temporary file and
+    moved into place, so ``target`` may be ``source``, and a failure leaves it as it was.
 
     Text goes to the shared strings, as Excel writes it (capture ``string_apply``): a text the part
     holds as a plain string, in the same case, is reused and any other appended, with ``count``

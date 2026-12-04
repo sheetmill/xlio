@@ -216,12 +216,13 @@ the object model still reports the font as written (`tests/test_font_cut.py`).
 ## Known deviations
 
 Where xlio knowingly writes or reads otherwise than Excel, with the capture that shows Excel's way.
-Each says whether it concerns `patch` or xlio's private editing layer (`_restyle`, `_layout` and
-`_sheets`, built on the part layer `patch` uses), which no public function reaches; `patch` writes
-no formats, layouts, sheets or names.
+Each says whether it concerns `patch`, `xlio.edit` (whose cell formats `Styles` makes through the
+private `_restyle`), or the private modules no public function reaches yet (`_layout` for layouts
+and merges, `_sheets` for sheets and names), all built on the part layer `patch` uses; `patch`
+writes no formats, layouts, sheets or names.
 
-- **A cell format left unused is kept** (capture `style_apply`, case `restyle`), by the editing
-  layer. When cells' formats are changed, a cell format no cell uses any more stays in `styles.xml`.
+- **A cell format left unused is kept** (capture `style_apply`, case `restyle`), by `xlio.edit`
+  and `_layout`. When cells' formats are changed, a cell format no cell uses any more stays in `styles.xml`.
   Excel drops such a record when it saves and renumbers the later ones, rewriting the `s` of the
   cells that use them (capture `style_apply`, case `restyle`); so the record goes at the file's next
   save in Excel. xlio keeps it because renumbering would rewrite every sheet that uses a later

@@ -25,10 +25,16 @@ them back, and `full_calc_on_load` asks Excel to recalculate every formula when 
 In each sheet it edits:
 
 - the edited cells: a value, a formula with the cached result given, or both;
-- a row element added for a cell in a row the sheet did not have;
-- the `spans` hint dropped from each row whose cells change, since the edit may make it wrong.
+- a row element added for a cell in a row the sheet did not have, with the sheet's
+  `x14ac:dyDescent` (its `<sheetFormatPr>`'s), as Excel writes it on every row;
+- a row element dropped when the edits leave it with no cell and no attribute of its own, as
+  Excel's save drops it;
+- the `spans` hint dropped from each row whose cells change, since the edit may make it wrong;
+- `<dimension>` kept current, as Excel's save writes it: widened to hold the cells added,
+  narrowed when the edits empty the last cells (the sheet is then read once more), `A1` for a
+  sheet left empty (`tests/captures/windows/sheet_extent.tsv`).
 
-Everything else in the sheet stays as written, `<dimension>` included.
+Everything else in the sheet stays as written.
 
 Text goes to the shared strings, as Excel writes it (capture `string_apply`): a text the part
 holds as a plain string, in the same case, is reused, and any other is appended; `count` and
@@ -38,6 +44,12 @@ relationship and its content type. A string no cell refers to any more is kept: 
 renumbering the rest, when it next saves the file. The text an array formula fills (`fills=`)
 is written as Excel writes it: a formula's cached string (`t="str"`, the text in `<v>`), the
 shared strings untouched (capture `spill_text`, both platforms).
+
+The calculation chain loses the entry of each cell whose formula an edit replaces with a
+constant or empties, the entry passing its `l` and `i` to the next, and goes, with its
+relationship and content type, when no entry is left, as Excel's save does
+(`tests/captures/windows/calc_chain.tsv`). A formula rewritten as another formula keeps its entry
+where it was; Excel moves it to the front as it recalculates.
 
 In the workbook part, with `full_calc_on_load=True` (the default): `fullCalcOnLoad="1"` on
 `<calcPr>`, and nothing else. With `full_calc_on_load=False` the part is kept byte for byte.

@@ -3,10 +3,10 @@
 **xlio is an internal package of the sheetmill project.** It reads xlsx files as Excel reads them
 and changes their cells without disturbing anything else. It was extracted from
 [xlrecalc](https://github.com/sheetmill/xlrecalc), whose own reader and writer it began as, to be
-shared by the sheetmill packages. It is not intended for direct use: its API may change in any minor
-release without the deprecation period the public sheetmill packages give, while patch releases only
-fix bugs and keep the API. `xlio.edit`, an editing layer over its reading and writing, may change in
-any minor release. If you depend on it anyway, pin a minor version (for example `xlio==0.7.*`).
+shared by the sheetmill packages. It is not intended for direct use: its API, its editing layer
+`xlio.edit` included, may change in any minor release without the deprecation period the public
+sheetmill packages give, while patch releases only fix bugs and keep the API. If you depend on
+xlio anyway, pin a minor version (for example `xlio==0.7.*`).
 
 It is written in pure Python with the standard library only. The reader checks a package before
 it parses anything (part count and sizes, compression methods, encryption, names used twice, a
@@ -52,8 +52,10 @@ xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
 `patch` stores every part it does not edit exactly as it was, compressed bytes included: charts,
 shapes, pictures, notes, threaded comments, rich values, tables, extensions (conditional formats,
 validation, sparklines), controls, VBA projects and every part it does not read. In an edited sheet
-it changes the edited cells and nothing else but the rows that hold them; it computes nothing, so
-cached results of other formulas stay as Excel saved them. The exact statement, with what it
+it changes the edited cells, the rows that hold them and the sheet's `<dimension>`; text goes to
+the shared strings and the calculation chain loses the entries of formulas an edit removes, as
+Excel's save does. It computes nothing, so cached results of other formulas stay as Excel saved
+them. The exact statement, with what it
 refuses: [`docs/writing.md`](https://github.com/sheetmill/xlio/blob/main/docs/writing.md).
 
 ## Files from people you do not trust

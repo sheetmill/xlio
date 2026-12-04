@@ -27,18 +27,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `xlio.edit`, an editing layer over xlio's reading and writing (it may change in any minor
-  release): `xlio.edit.open` gives a `Package` whose parts can be read, set, added,
-  removed and related, whose sheets' cells are written through `Sheet` (values, formulas,
-  cached results, recalculation marks, the values an array formula fills, a cell format per
-  cell; text to the shared strings), and
-  whose cell formats are made or found through `Styles` with a `Change` (number format, by code
-  or by a built-in format's id, as Excel writes the short date, 14; font
-  name, size, bold, italic, underline, strike, color, superscript and subscript; pattern fills
-  and their colors; border sides with colors, diagonals; alignment with indent, rotation,
-  wrapping and shrinking; protection; the quote prefix of a text entered after an apostrophe). Colors are RGB text or an `xlio.Color` (theme with tint,
-  palette, automatic). Each change is written as Excel for Mac and Excel for Windows write it,
-  rotations and palette and automatic colors as Excel for Windows does. The edited state reads
-  back as an `xlio.Workbook` and saves atomically or to any stream.
+  release): `xlio.edit.open` gives a `Package` whose parts can be read, set, added, removed and
+  related, whose sheets' cells are written through `Sheet` (values, formulas, cached results,
+  recalculation marks, the values an array formula fills, a cell format per cell; text to the shared
+  strings), and whose cell formats are made or found through `Styles` with a `Change` (number
+  format, by code or by a built-in format's id, as Excel writes the short date, 14; font name, size,
+  bold, italic, underline, strike, color, superscript and subscript; pattern fills and their colors;
+  border sides with colors, diagonals; alignment with indent, rotation, wrapping and shrinking;
+  protection; the quote prefix of a text entered after an apostrophe). Colors are RGB text or an
+  `xlio.Color` (theme with tint, palette, automatic). Each change is written as Excel for Mac and
+  Excel for Windows write it, rotations and palette and automatic colors as Excel for Windows does.
+  The edited state reads back as an `xlio.Workbook` and saves atomically or to any stream.
 - The documentation states what `patch` keeps, changes and refuses (`docs/writing.md`, and a
   section of the README): every part it does not edit stored as it was, compressed bytes
   included, which `tests/test_preserve.py` checks on workbooks Excel saved.
