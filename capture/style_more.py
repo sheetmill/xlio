@@ -13,8 +13,10 @@ pattern, and a pattern with its color and the cell's color; a diagonal border, a
 bottom border with a color; top vertical alignment; shrink to fit; an indent; a rotation up and
 down, and vertical text; a hidden formula.
 
-The Windows job (``capture/apply_job.py``) makes the cases its ``format`` operation reaches
-(:data:`WINDOWS_CASES`: vertical alignment and the diagonal borders) on the same file.
+The Windows job (``capture/apply_job.py``) makes the same changes through its ``format``
+operation, and cases the Mac capture lacks: every class of rotation (which Excel for Mac refused
+through AppleScript), the accounting underlines, a negative tint, theme colors on a fill and a
+border, and palette and automatic colors (:data:`WINDOWS_CASES`), on the same file.
 """
 
 from __future__ import annotations
@@ -70,16 +72,63 @@ CASES: dict[str, list[str]] = {
     "hidden": [f"set formula hidden of {CELL} to true"],
 }  # fmt: skip
 
+RED, YELLOW = 255, 65535  # r + 256 g + 65536 b
+ACCENT1 = 5  # XlThemeColor: xlThemeColorAccent1, the file's theme 4
+THIN = {"line_style": 1, "weight": 2}  # xlContinuous, xlThin
+
+
+def _format(**fields: object) -> list[dict[str, object]]:
+    return [{"op": "format", "range": "B2", **fields}]
+
+
 WINDOWS_CASES: dict[str, list[dict[str, object]]] = {
     "base": [],
-    "vertical top": [{"op": "format", "range": "B2", "align": {"vertical": -4160}}],
-    "diagonal up": [{"op": "format", "range": "B2",
-                     "borders": {"diagonal_up": {"line_style": 1, "weight": 2}}}],
-    "diagonal both": [{"op": "format", "range": "B2",
-                       "borders": {"diagonal_up": {"line_style": 1, "weight": 2},
-                                   "diagonal_down": {"line_style": 1, "weight": 2}}}],
+    "vertical top": _format(align={"vertical": -4160}),
+    "diagonal up": _format(borders={"diagonal_up": THIN}),
+    "diagonal both": _format(borders={"diagonal_up": THIN, "diagonal_down": THIN}),
+    "rotation 0": _format(align={"orientation": 0}),
+    "rotation up": _format(align={"orientation": 45}),
+    "rotation down": _format(align={"orientation": -45}),
+    "rotation 90": _format(align={"orientation": 90}),
+    "rotation -90": _format(align={"orientation": -90}),
+    "rotation 1": _format(align={"orientation": 1}),
+    "rotation -1": _format(align={"orientation": -1}),
+    "rotation 89": _format(align={"orientation": 89}),
+    "rotation -89": _format(align={"orientation": -89}),
+    "vertical text": _format(align={"orientation": -4166}),
+    "font name": _format(font={"name": "Arial"}),
+    "underline double": _format(font={"underline": -4119}),
+    "underline single": _format(font={"underline": 2}),
+    "underline single accounting": _format(font={"underline": 4}),
+    "underline double accounting": _format(font={"underline": 5}),
+    "strike": _format(font={"strikethrough": True}),
+    "superscript": _format(font={"superscript": True}),
+    "subscript": _format(font={"subscript": True}),
+    "theme color": _format(font={"theme_color": ACCENT1}),
+    "theme color tint": _format(font={"theme_color": ACCENT1, "tint": 0.4}),
+    "theme color shade": _format(font={"theme_color": ACCENT1, "tint": -0.25}),
+    "font palette": _format(font={"color_index": 3}),
+    "font automatic": _format(font={"color_index": -4105}),
+    "pattern": _format(interior={"pattern": 18}),
+    "pattern colors": _format(interior={"color": YELLOW, "pattern_color": RED, "pattern": -4121}),
+    "pattern automatic": _format(interior={"pattern": -4105}),
+    "pattern color automatic": _format(interior={"pattern_color_index": -4105, "pattern": -4121}),
+    "fill theme tint": _format(interior={"theme_color": ACCENT1, "tint": 0.6}),
+    "fill palette": _format(interior={"color_index": 6}),
+    "pattern color palette": _format(interior={"pattern_color_index": 3, "pattern": -4121}),
+    "border color": _format(borders={"bottom": {**THIN, "color": RED}}),
+    "border theme color": _format(borders={"bottom": {**THIN, "theme_color": ACCENT1,
+                                                      "tint": -0.25}}),
+    "border palette": _format(borders={"bottom": {**THIN, "color_index": 3}}),
+    "border automatic": _format(borders={"bottom": {**THIN, "color_index": -4105}}),
+    "shrink": _format(align={"shrink": True}),
+    "indent": _format(align={"indent": 2}),
+    "hidden": _format(formula_hidden=True),
 }  # fmt: skip
-"""The cases the job format's ``format`` reaches: top is -4160 (xlTop), a thin line weight 2."""
+"""The cases the job format's ``format`` reaches, the Mac's names where the Mac has the case:
+every rotation class (Excel for Mac refused rotations through AppleScript), and palette and
+automatic colors (``color_index``: palette 1 to 56, -4105 automatic). -4160 is xlTop, -4121
+xlPatternDown, 18 xlPatternGray8."""
 
 
 def mac() -> Path:
@@ -122,8 +171,10 @@ def mac() -> Path:
 
 def windows_write(job_id: str, out: Path) -> Path:
     """The Windows job's folder."""
-    purpose = ("style_more: open a workbook Excel saved, apply a vertical alignment or diagonal "
-               "borders to a cell and save an .xlsx copy")  # fmt: skip
+    purpose = (
+        "style_more: open a workbook Excel saved, apply one format change (font, fill, "
+        "border, alignment, rotation or protection) to a cell and save an .xlsx copy"
+    )
     return apply_job.write(job_id, out, purpose, WINDOWS_CASES, BASE)
 
 
