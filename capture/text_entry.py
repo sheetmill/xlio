@@ -94,6 +94,9 @@ NOT_TYPED = {"=", "+", "-", "@abc"}
 CURRENCY = {"€5", "£5", "¥5"}
 SAVED = ("type", "value", "formula", "number_format", "quote_prefix", "wrap", "spread")
 """What a saved copy says of an input's cell, on both platforms (:func:`saved_fields`)."""
+# Pasted only (keys of their own, after the others): a quoted field holding a line break, which
+# a paste keeps in one cell.
+PASTE_ONLY = ['"x\ny"', '"x\r\ny"']
 FIELDS = ("formula2", "value2", "shown_format", "prefix", "filled")
 """What the Windows job reads of an input's cell while the workbook is open."""
 
@@ -106,14 +109,19 @@ class Input:
     ref: str
 
 
-def inputs() -> list[Input]:
-    """Every input, its target format and its cell."""
+def inputs(route: str | None = None) -> list[Input]:
+    """Every input, its target format and its cell; the paste route's own after the rest."""
     pairs = [("general", t) for t in GENERAL]
     pairs += [(target, t) for target, texts in FORMATTED.items() for t in texts]
-    return [
+    out = [
         Input(f"i{k:03d}", target, text, f"{TARGETS[target][0]}{2 + 3 * k}")
         for k, (target, text) in enumerate(pairs)
     ]
+    if route == "paste":
+        start = 2 + 3 * len(pairs)
+        out += [Input(f"q{k:03d}", "general", text, f"A{start + 3 * k}")
+                for k, text in enumerate(PASTE_ONLY)]  # fmt: skip
+    return out
 
 
 def escape(text: str) -> str:
@@ -141,7 +149,7 @@ def manifest(route: str, job_id: str) -> dict[str, object]:
     for column, code in TARGETS.values():
         if code is not None:
             steps.append({"op": "format", "range": f"{column}:{column}", "number_format": code})
-    for item in inputs():
+    for item in inputs(route):
         if route.startswith("keys") and item.text in NOT_TYPED:
             continue
         if route.startswith("keys") and (item.text in CURRENCY) != (route == "keys_currency"):
@@ -178,7 +186,7 @@ def windows_write(route: str, job_id: str, out: Path) -> Path:
     return folder
 
 
-def rows(result: dict[str, object], saved: bytes) -> list[str]:
+def rows(result: dict[str, object], saved: bytes, route: str | None = None) -> list[str]:
     """Per input, the job's readings (:data:`FIELDS`) and the saved copy's (:data:`SAVED`)."""
     import xlio
 
@@ -187,7 +195,7 @@ def rows(result: dict[str, object], saved: bytes) -> list[str]:
     steps = {s.get("id"): s for s in workbooks[0]["steps"]}
     lines = ["\t".join(["key", "target", "input", *FIELDS, *SAVED])]
     with xlio.open(io.BytesIO(saved)) as book:
-        for item in inputs():
+        for item in inputs(route):
             step = steps.get(item.key)
             if step is None:  # not entered by this route
                 continue
@@ -230,7 +238,7 @@ def windows_read(route: str, job: Path, result: Path) -> Path:
         *("#   " + line for line in text.splitlines()),
     ]
     out = CAPTURES / "windows" / f"entry_{route}.tsv"
-    write_capture(out, head + rows(outcome, saved))
+    write_capture(out, head + rows(outcome, saved, route))
     (out.parent / f"entry_{route}.job.json").write_bytes((job / "job.json").read_bytes())
     return out
 
@@ -321,7 +329,7 @@ def mac(route: str) -> Path:
         sys.exit("the Mac routes are keys and paste")
     refuse_open_workbooks()
     version = excel_version()
-    items = [i for i in inputs() if not (route == "keys" and i.text in NOT_TYPED)]
+    items = [i for i in inputs(route) if not (route == "keys" and i.text in NOT_TYPED)]
     CONTAINER.mkdir(parents=True, exist_ok=True)
     copy = CONTAINER / f"xlio_entry_{route}.xlsx"
     copy.unlink(missing_ok=True)
