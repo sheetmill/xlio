@@ -6,13 +6,14 @@
     uv run python -m capture.text_entry mac ROUTE                  # captures/entry_<route>.tsv
 
 Routes (:data:`ROUTES`): ``keys`` types each input into its cell by keystrokes, in edit mode (a
-line break by Alt+Enter, a tab pasted while editing), ending with Enter; ``script`` assigns it as
-``Range.Formula2`` does; ``paste`` pastes it at the cell outside edit mode, where tabs and line
+line break by Alt+Enter, a tab pasted while editing), ending with Enter, but those with a currency
+sign (:data:`CURRENCY`), which ``keys_currency`` types in a job of their own; ``script`` assigns it
+as ``Range.Formula2`` does; ``paste`` pastes it at the cell outside edit mode, where tabs and line
 breaks spread it over cells. Each input (:func:`inputs`) has a row of its own with two empty rows
-below it, in a column formatted for its target (:data:`TARGETS`) with an empty column beside it,
-so a paste that spreads cannot reach another input. The job makes a new workbook, formats the
-columns, enters every input and saves a copy, which is read for what each cell stores; the job's
-own result gives each cell's ``Formula2``, value, number format and prefix character.
+below it, in a column formatted for its target (:data:`TARGETS`) with an empty column beside it, so
+a paste that spreads cannot reach another input. The job makes a new workbook, formats the columns,
+enters every input and saves a copy, which is read for what each cell stores; the job's own result
+gives each cell's ``Formula2``, value, number format and prefix character.
 
 On the Mac (``mac``, routes ``keys`` and ``paste``), Excel for Mac makes the workbook the same
 way through AppleScript; each input is typed through System Events in edit mode (a line break by
@@ -42,7 +43,7 @@ from capture.excel import refuse_open_workbooks
 from capture.paths import write_capture
 from capture.probe import CAPTURES, CONTAINER, excel_version
 
-ROUTES = ("keys", "script", "paste")
+ROUTES = ("keys", "keys_currency", "script", "paste")
 # target -> (column, number format or None)
 TARGETS = {
     "general": ("A", None),
@@ -85,6 +86,9 @@ FORMATTED = {
 # Not typed: Excel may answer these with its formula-error message box, which holds a typing job
 # until a person closes it.
 NOT_TYPED = {"=", "+", "-", "@abc"}
+# Typed on Windows in a job of their own (route keys_currency), so that one of them stopping its
+# job cannot hold the other inputs.
+CURRENCY = {"€5", "£5", "¥5"}
 SAVED = ("type", "value", "formula", "number_format", "quote_prefix", "wrap", "spread")
 """What a saved copy says of an input's cell, on both platforms (:func:`saved_fields`)."""
 FIELDS = ("formula2", "value2", "shown_format", "prefix", "filled")
@@ -135,9 +139,11 @@ def manifest(route: str, job_id: str) -> dict[str, object]:
         if code is not None:
             steps.append({"op": "format", "range": f"{column}:{column}", "number_format": code})
     for item in inputs():
-        if route == "keys" and item.text in NOT_TYPED:
+        if route.startswith("keys") and item.text in NOT_TYPED:
             continue
-        if route == "keys":
+        if route.startswith("keys") and (item.text in CURRENCY) != (route == "keys_currency"):
+            continue
+        if route.startswith("keys"):
             steps.append({"op": "type_keys", "id": item.key, "range": item.ref,
                           "text": _keys(item.text)})  # fmt: skip
         elif route == "script":
@@ -180,8 +186,10 @@ def rows(result: dict[str, object], saved: bytes) -> list[str]:
     with xlio.open(io.BytesIO(saved)) as book:
         for item in inputs():
             step = steps.get(item.key)
-            if step is None or step.get("status") != "ok":
-                status = "absent" if step is None else str(step.get("status"))
+            if step is None:  # not entered by this route
+                continue
+            if step.get("status") != "ok":
+                status = str(step.get("status"))
                 lines.append("\t".join([item.key, item.target, escape(item.text), status]))
                 continue
             grid = step["result"]["cells"]
