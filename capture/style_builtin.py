@@ -6,7 +6,8 @@
 Each case opens a copy of ``tests/files/excel/style_base.xlsx`` (the base ``capture/style_apply.py``
 had Excel save; not saved again here) in Excel for Windows, sets B2's number format through the
 job format's ``format`` to the code Excel for en-US shows for one of its built-in formats
-(:data:`CODES`: the dates and times, 14 to 22 and 45 to 47; and ECMA-376's ``mmss.0`` for 47)
+(:data:`CODES`: the dates and times, 14 to 22 and 45 to 47, the currency, number and accounting
+formats 5 to 8 and 37 to 44; and ECMA-376's ``mmss.0`` for 47)
 and saves an ``.xlsx`` copy, recording
 what ``style_apply`` records: every record of ``styles.xml`` and the cells' ``s``.
 """
@@ -23,9 +24,17 @@ CODES = {
     14: "m/d/yyyy", 15: "d-mmm-yy", 16: "d-mmm", 17: "mmm-yy", 18: "h:mm AM/PM",
     19: "h:mm:ss AM/PM", 20: "h:mm", 21: "h:mm:ss", 22: "m/d/yyyy h:mm", 45: "mm:ss",
     46: "[h]:mm:ss", 47: "mm:ss.0",
+    5: '"$"#,##0_);\\("$"#,##0\\)', 6: '"$"#,##0_);[Red]\\("$"#,##0\\)',
+    7: '"$"#,##0.00_);\\("$"#,##0.00\\)', 8: '"$"#,##0.00_);[Red]\\("$"#,##0.00\\)',
+    37: "#,##0_);(#,##0)", 38: "#,##0_);[Red](#,##0)", 39: "#,##0.00_);(#,##0.00)",
+    40: "#,##0.00_);[Red](#,##0.00)",
+    41: '_(* #,##0_);_(* \\(#,##0\\);_(* "-"_);_(@_)',
+    42: '_("$"* #,##0_);_("$"* \\(#,##0\\);_("$"* "-"_);_(@_)',
+    43: '_(* #,##0.00_);_(* \\(#,##0.00\\);_(* "-"??_);_(@_)',
+    44: '_("$"* #,##0.00_);_("$"* \\(#,##0.00\\);_("$"* "-"??_);_(@_)',
 }  # fmt: skip
-"""Excel's built-in date and time formats as Excel for en-US shows them, by id (ECMA-376 Part 1,
-18.8.30; the codes of 14 to 22 depend on the locale)."""
+"""Excel's built-in date and time formats, and its currency, number and accounting formats that
+depend on the locale, as Excel for en-US shows them, by id (ECMA-376 Part 1, 18.8.30)."""
 
 CASES: dict[str, list[dict[str, object]]] = {
     "base": [],
