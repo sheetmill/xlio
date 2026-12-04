@@ -3,6 +3,7 @@
     uv run python -m capture.text_entry cases                      # list the inputs
     uv run python -m capture.text_entry write ROUTE JOB_ID OUT_DIR  # a route's Windows job
     uv run python -m capture.text_entry read ROUTE JOB_DIR RESULT_DIR  # windows/entry_<route>.tsv
+    uv run python -m capture.text_entry mac ROUTE                  # captures/entry_<route>.tsv
 
 Routes (:data:`ROUTES`): ``keys`` types each input into its cell by keystrokes, in edit mode (a
 line break by Alt+Enter, a tab pasted while editing), ending with Enter; ``script`` assigns it as
@@ -12,6 +13,13 @@ below it, in a column formatted for its target (:data:`TARGETS`) with an empty c
 so a paste that spreads cannot reach another input. The job makes a new workbook, formats the
 columns, enters every input and saves a copy, which is read for what each cell stores; the job's
 own result gives each cell's ``Formula2``, value, number format and prefix character.
+
+On the Mac (``mac``, routes ``keys`` and ``paste``), Excel for Mac makes the workbook the same
+way through AppleScript; each input is typed through System Events in edit mode (a line break by
+Control+Option+Return, a tab or a character a US keyboard does not type pasted while editing),
+or put on the clipboard and pasted with Command+V outside edit mode, Excel frontmost and the
+screen unlocked before every input, AutoComplete off. The saved copy is read for what each cell
+stores (:data:`SAVED`), the same fields the Windows rows hold from their saved copies.
 """
 
 from __future__ import annotations
@@ -21,14 +29,18 @@ import hashlib
 import io
 import json
 import re
+import subprocess
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
 from capture import cli
 from capture.csv_job import REQUIRES
+from capture.edition import edition_line
+from capture.excel import refuse_open_workbooks
 from capture.paths import write_capture
-from capture.probe import CAPTURES
+from capture.probe import CAPTURES, CONTAINER, excel_version
 
 ROUTES = ("keys", "script", "paste")
 # target -> (column, number format or None)
@@ -73,7 +85,10 @@ FORMATTED = {
 # Not typed: Excel may answer these with its formula-error message box, which holds a typing job
 # until a person closes it.
 NOT_TYPED = {"=", "+", "-", "@abc"}
-FIELDS = ("formula2", "value", "number_format", "prefix", "type", "quote_prefix", "wrap", "spread")
+SAVED = ("type", "value", "formula", "number_format", "quote_prefix", "wrap", "spread")
+"""What a saved copy says of an input's cell, on both platforms (:func:`saved_fields`)."""
+FIELDS = ("formula2", "value2", "shown_format", "prefix", "filled")
+"""What the Windows job reads of an input's cell while the workbook is open."""
 
 
 @dataclass(frozen=True)
@@ -155,16 +170,14 @@ def windows_write(route: str, job_id: str, out: Path) -> Path:
 
 
 def rows(result: dict[str, object], saved: bytes) -> list[str]:
-    """Per input, what Excel stored: the job's own readings and the saved copy's."""
+    """Per input, the job's readings (:data:`FIELDS`) and the saved copy's (:data:`SAVED`)."""
     import xlio
 
     workbooks = result["workbooks"]
     assert isinstance(workbooks, list)
     steps = {s.get("id"): s for s in workbooks[0]["steps"]}
-    lines = ["\t".join(["key", "target", "input", *FIELDS])]
+    lines = ["\t".join(["key", "target", "input", *FIELDS, *SAVED])]
     with xlio.open(io.BytesIO(saved)) as book:
-        styles = book.styles
-        cells = {(c.row, c.column): c for c in book.sheets[0].cells()}
         for item in inputs():
             step = steps.get(item.key)
             if step is None or step.get("status") != "ok":
@@ -173,21 +186,15 @@ def rows(result: dict[str, object], saved: bytes) -> list[str]:
                 continue
             grid = step["result"]["cells"]
             first = grid[0][0]
-            spread = sum(1 for row in grid for c in row if c["value2"].get("t") != "empty")
-            cell = cells.get((int(item.ref[1:]), ord(item.ref[0]) - 64))
-            fmt = styles.cell_formats[cell.style] if cell is not None else None
             value = first["value2"]
             stored = value.get("v", value.get("repr", ""))  # a number's is its repr
             fields = [
-                escape(first["formula2"]),
-                escape(f"{value.get('t')}:{stored}"),
+                escape(first["formula2"]), escape(f"{value.get('t')}:{stored}"),
                 escape(first["number_format"]), first["prefix"],
-                "blank" if cell is None else str(cell.type),
-                "" if fmt is None else str(int(fmt.quote_prefix)),
-                "" if fmt is None or fmt.alignment is None else str(int(fmt.alignment.wrap_text)),
-                str(spread),
+                str(sum(1 for row in grid for c in row if c["value2"].get("t") != "empty")),
             ]  # fmt: skip
-            lines.append("\t".join([item.key, item.target, escape(item.text), *fields]))
+            lines.append("\t".join([item.key, item.target, escape(item.text), *fields,
+                                    *saved_fields(book, item)]))  # fmt: skip
     return lines
 
 
@@ -217,6 +224,139 @@ def windows_read(route: str, job: Path, result: Path) -> Path:
     return out
 
 
+def saved_fields(book: object, item: Input) -> list[str]:
+    """:data:`SAVED` for ``item`` from a saved copy (an open :class:`xlio.Workbook`)."""
+    import xlio
+
+    assert isinstance(book, xlio.Workbook)
+    row, col = int(item.ref[1:]), ord(item.ref[0]) - 64
+    block = f"{item.ref}:{chr(64 + col + 1)}{row + 2}"  # the input's cell, and where it spreads
+    cells = {(c.row, c.column): c for c in book.sheets[0].cells(block)}
+    cell = cells.get((row, col))
+    spread = sum(1 for x in cells.values() if x.value is not None or x.formula is not None)
+    fmt = book.styles.cell_formats[cell.style] if cell is not None else None
+    return [
+        "blank" if cell is None else str(cell.type),
+        "" if cell is None or cell.value is None else escape(repr(cell.value)),
+        "" if cell is None or cell.formula is None else escape(cell.formula.text or ""),
+        "" if fmt is None else escape(fmt.number_format or str(fmt.number_format_id)),
+        "" if fmt is None else str(int(fmt.quote_prefix)),
+        "" if fmt is None or fmt.alignment is None else str(int(fmt.alignment.wrap_text)),
+        str(spread),
+    ]
+
+
+def _osascript(script: str, language: str = "AppleScript") -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["osascript", "-l", language, "-e", script], capture_output=True,
+                          text=True, timeout=60, check=False)  # fmt: skip
+
+
+def _quoted(text: str) -> str:
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def _stopped() -> str:
+    """Why keys must not be sent now (the screen locked, Excel not frontmost), or ``""``."""
+    js = ('ObjC.import("CoreGraphics"); var d = ObjC.deepUnwrap(ObjC.castRefToObject('
+          "$.CGSessionCopyCurrentDictionary())); JSON.stringify(d || {})")  # fmt: skip
+    if json.loads(_osascript(js, "JavaScript").stdout or "{}").get("CGSSessionScreenIsLocked"):
+        return "the screen is locked"
+    front = _osascript('tell application "System Events" to get name of first process '
+                       "whose frontmost is true").stdout.strip()  # fmt: skip
+    return "" if front == "Microsoft Excel" else f"the frontmost process is {front!r}"
+
+
+def _key_lines(text: str) -> list[str]:
+    """System Events lines typing ``text`` in edit mode, then Return."""
+    lines: list[str] = []
+    for part in re.split(r"(\n)", text):
+        if part == "\n":
+            lines.append("key code 36 using {control down, option down}")
+            continue
+        for run in re.split(r"([ -~]+)", part):
+            if not run:
+                continue
+            if re.fullmatch(r"[ -~]+", run):
+                lines.append(f"keystroke {_quoted(run)}")
+            else:  # a tab or a character a US keyboard does not type: pasted while editing
+                lines += [
+                    f"set the clipboard to {_quoted(run)}",
+                    'keystroke "v" using command down',
+                ]
+            lines.append("delay 0.05")
+    return [*lines, "key code 36"]
+
+
+def _enter(route: str, item: Input) -> str:
+    """Enter ``item`` by ``route``; why the run must stop, or ``""``."""
+    _osascript(f'tell application "Microsoft Excel"\nactivate\nselect range {_quoted(item.ref)} '
+               "of active sheet\nend tell\ndelay 0.3")  # fmt: skip
+    if why := _stopped():
+        return why
+    if route == "keys":
+        lines = _key_lines(item.text)
+    else:
+        lines = [f"set the clipboard to {_quoted(item.text)}", 'keystroke "v" using command down']
+    sent = _osascript('tell application "System Events"\n' + "\n".join(lines)
+                      + "\nend tell\ndelay 0.5")  # fmt: skip
+    return sent.stderr.strip()
+
+
+def mac(route: str) -> Path:
+    """The Mac capture, one route: ``tests/captures/entry_<route>.tsv``."""
+    import xlio
+
+    if route not in ("keys", "paste"):
+        sys.exit("the Mac routes are keys and paste")
+    refuse_open_workbooks()
+    version = excel_version()
+    items = [i for i in inputs() if not (route == "keys" and i.text in NOT_TYPED)]
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    copy = CONTAINER / f"xlio_entry_{route}.xlsx"
+    copy.unlink(missing_ok=True)
+    setup = ['tell application "Microsoft Excel"', "set display alerts to false",
+             "set enable autocomplete to false", "activate", "make new workbook",
+             "delay 1"]  # fmt: skip
+    setup += [f'set number format of range "{column}:{column}" of active sheet to {_quoted(code)}'
+              for column, code in TARGETS.values() if code is not None]  # fmt: skip
+    started, stopped = time.monotonic(), ""
+    try:
+        made = _osascript("\n".join([*setup, "end tell"]))
+        if made.returncode:
+            sys.exit(made.stderr.strip())
+        for item in items:
+            if why := _enter(route, item):
+                stopped = f"{item.key}: {why}"
+                break
+        _osascript('tell application "Microsoft Excel" to save workbook as active workbook '
+                   f"filename {_quoted(str(copy))} "
+                   "file format workbook normal file format")  # fmt: skip
+    finally:
+        _osascript('tell application "Microsoft Excel"\nclose active workbook saving no\n'
+                   "set display alerts to true\nend tell")  # fmt: skip
+    if stopped:
+        sys.exit(f"stopped at {stopped}")
+    head = [
+        f"# suite: entry_{route} (capture/text_entry.py mac {route}); "
+        f"Excel {version} for Mac, en_US",
+        edition_line(),
+        f"# captured: {datetime.date.today()}; method: a new workbook, its columns formatted, "
+        f"each input entered by route {route} (System Events, AutoComplete off) in "
+        f"{time.monotonic() - started:.0f} s and the workbook saved; per input, the saved copy's "
+        "cell",
+        "\t".join(["key", "target", "input", *SAVED]),
+    ]
+    with xlio.open(copy) as book:
+        lines = [
+            "\t".join([item.key, item.target, escape(item.text), *saved_fields(book, item)])
+            for item in items
+        ]
+    copy.unlink(missing_ok=True)
+    out = CAPTURES / f"entry_{route}.tsv"
+    write_capture(out, head + lines)
+    return out
+
+
 def cases() -> None:
     for item in inputs():
         print(item.key, item.target, item.ref, json.dumps(item.text), sep="\t")
@@ -228,4 +368,5 @@ if __name__ == "__main__":
         "cases": (cases, [], "list the inputs"),
         "write": (windows_write, ["route", "job_id", "out:path"], "write a route's Windows job"),
         "read": (windows_read, ["route", "job:path", "result:path"], "read a route's result"),
+        "mac": (mac, ["route"], "run the capture of one route in Excel for Mac"),
     })  # fmt: skip
