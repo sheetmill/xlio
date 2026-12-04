@@ -39,6 +39,9 @@ _SHORT_TIME = re.compile(r"(\d{1,2}):(\d{1,2})(?: ?([AaPp]))?")
 _FRACTION = re.compile(r"(-?)(\d+)/(\d+)")
 _ARABIC = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 _ARABIC_FORMAT = "[$-2000401]0"
+# A typed or pasted amount of dollars takes the built-in currency format, by id (the saved copies of
+# captures entry_keys and entry_paste; tests/captures/windows/style_builtin.tsv for the ids' codes).
+_CURRENCY_IDS: dict[object, int] = {_text._CURRENCY: 6, _text._CURRENCY_CENTS: 8}
 
 
 def kind_of(cell_format: int | str) -> Kind:
@@ -173,6 +176,8 @@ def entered(
     if kind == "text":
         return (("str", text, None) if text else None), False
     value = _general(text, today, entry)
+    if value is not None and value[2] in _CURRENCY_IDS:  # by its built-in id, as Excel writes it
+        value = (value[0], value[1], _CURRENCY_IDS[value[2]])
     if value is None or kind == "general":
         return value, False
     if value[0] != "n":

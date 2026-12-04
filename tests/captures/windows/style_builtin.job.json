@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261204-000355-style-builtin",
+  "job_id": "xlio-20261204-140603-style-builtin",
   "package": "xlio",
   "purpose": "style_builtin: open a workbook Excel saved, give a cell a built-in date or time number format and save an .xlsx copy",
   "requires": {
@@ -255,11 +255,227 @@
         {
           "op": "format",
           "range": "B2",
-          "number_format": "mmss.0"
+          "number_format": "\"$\"#,##0_);\\(\"$\"#,##0\\)"
         },
         {
           "op": "save_as",
           "name": "case13.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case14.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "number_format": "\"$\"#,##0_);[Red]\\(\"$\"#,##0\\)"
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case15.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "number_format": "\"$\"#,##0.00_);\\(\"$\"#,##0.00\\)"
+        },
+        {
+          "op": "save_as",
+          "name": "case15.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case16.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "number_format": "\"$\"#,##0.00_);[Red]\\(\"$\"#,##0.00\\)"
+        },
+        {
+          "op": "save_as",
+          "name": "case16.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case17.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "number_format": "#,##0_);(#,##0)"
+        },
+        {
+          "op": "save_as",
+          "name": "case17.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case18.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "number_format": "#,##0_);[Red](#,##0)"
+        },
+        {
+          "op": "save_as",
+          "name": "case18.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case19.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "number_format": "#,##0.00_);(#,##0.00)"
+        },
+        {
+          "op": "save_as",
+          "name": "case19.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case20.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "number_format": "#,##0.00_);[Red](#,##0.00)"
+        },
+        {
+          "op": "save_as",
+          "name": "case20.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case21.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"_);_(@_)"
+        },
+        {
+          "op": "save_as",
+          "name": "case21.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case22.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "number_format": "_(\"$\"* #,##0_);_(\"$\"* \\(#,##0\\);_(\"$\"* \"-\"_);_(@_)"
+        },
+        {
+          "op": "save_as",
+          "name": "case22.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case23.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "number_format": "_(* #,##0.00_);_(* \\(#,##0.00\\);_(* \"-\"??_);_(@_)"
+        },
+        {
+          "op": "save_as",
+          "name": "case23.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case24.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "number_format": "_(\"$\"* #,##0.00_);_(\"$\"* \\(#,##0.00\\);_(\"$\"* \"-\"??_);_(@_)"
+        },
+        {
+          "op": "save_as",
+          "name": "case24.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case25.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "format",
+          "range": "B2",
+          "number_format": "mmss.0"
+        },
+        {
+          "op": "save_as",
+          "name": "case25.saved.xlsx",
           "format": "xlsx"
         }
       ]

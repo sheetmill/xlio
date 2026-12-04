@@ -19,6 +19,7 @@ pytest.importorskip("xlsxwriter")  # the capture modules build their bases with 
 from capture.text_entry import inputs
 
 import xlio
+from xlio._restyle import RECORDED_FORMATS
 
 CAPTURES = Path(__file__).parent / "captures"
 FILES = {
@@ -85,9 +86,10 @@ CASES = [
 def test_each_entry_is_stored_as_excel_stores_it(entry, platform, item):
     cell = CELL[item.target]
     got = xlio.convert_text(item.text, OPTIONS, entry=entry, platform=platform, cell_format=cell)
+    fmt = cell if got.number_format is None else got.number_format
+    fmt = RECORDED_FORMATS.get(fmt, fmt) if isinstance(fmt, int) else fmt  # read back as its code
     mine = None if got.value is None and got.formula is None else (
-        got.value, got.formula, cell if got.number_format is None else got.number_format,
-        got.quote_prefix,
+        got.value, got.formula, fmt, got.quote_prefix
     )  # fmt: skip
     row = rows(entry, platform)[item.key]
     assert mine == stored(row)

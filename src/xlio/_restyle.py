@@ -48,6 +48,19 @@ BUILTIN_FORMATS = {
     "#,##0 ;[Red](#,##0)": 38, "#,##0.00;(#,##0.00)": 39, "#,##0.00;[Red](#,##0.00)": 40,
     "mm:ss": 45, "[h]:mm:ss": 46, "mm:ss.0": 47, "##0.0E+0": 48, "@": 49,
 }  # fmt: skip
+# Built-in formats whose code depends on the locale, as Excel for en-US writes them: by id and,
+# for these, with a numFmt record giving the code, kept in id order before the custom ones;
+# 37 to 40 by id alone (tests/captures/windows/style_builtin.tsv).
+RECORDED_FORMATS = {
+    5: '"$"#,##0_);\\("$"#,##0\\)', 6: '"$"#,##0_);[Red]\\("$"#,##0\\)',
+    7: '"$"#,##0.00_);\\("$"#,##0.00\\)', 8: '"$"#,##0.00_);[Red]\\("$"#,##0.00\\)',
+    41: '_(* #,##0_);_(* \\(#,##0\\);_(* "-"_);_(@_)',
+    42: '_("$"* #,##0_);_("$"* \\(#,##0\\);_("$"* "-"_);_(@_)',
+    43: '_(* #,##0.00_);_(* \\(#,##0.00\\);_(* "-"??_);_(@_)',
+    44: '_("$"* #,##0.00_);_("$"* \\(#,##0.00\\);_("$"* "-"??_);_(@_)',
+}  # fmt: skip
+_BY_ID_ONLY = {"#,##0_);(#,##0)": 37, "#,##0_);[Red](#,##0)": 38, "#,##0.00_);(#,##0.00)": 39,
+               "#,##0.00_);[Red](#,##0.00)": 40}  # fmt: skip
 _LAST_BUILTIN = 81  # the last id ECMA-376 lists, East Asian formats included
 _FONT_ORDER = ("b", "i", "strike", "condense", "extend", "outline", "shadow", "u", "vertAlign",
                "sz", "color", "name", "family", "charset", "scheme")  # fmt: skip
@@ -212,6 +225,7 @@ class StylesEdit:
             self.records[name] = re.findall(rf"<{tag}\b[^>]*?/>|<{tag}\b[^>]*?>.*?</{tag}>", body,
                                             re.S)  # fmt: skip
         self._added: dict[str, list[str]] = {name: [] for name in _LISTS}
+        self._sorted: set[str] = set()  # lists written again in id order (numFmts)
 
     # Finding or adding one record ------------------------------------------------------------
 
@@ -245,6 +259,11 @@ class StylesEdit:
         """The id of ``code``: built-in, a custom one the part holds, or a new one from 164."""
         if code in BUILTIN_FORMATS:
             return BUILTIN_FORMATS[code]
+        if code in _BY_ID_ONLY:
+            return _BY_ID_ONLY[code]
+        for number, recorded in RECORDED_FORMATS.items():
+            if code == recorded:
+                return self.builtin(number)
         ids = []
         for record in self.records["numFmts"]:
             attrs = dict(_ATTR.findall(record))
@@ -254,6 +273,20 @@ class StylesEdit:
         new = max([163, *ids]) + 1
         self._index("numFmts", f'<numFmt numFmtId="{new}" formatCode="{_escape(code)}"/>')
         return new
+
+    def builtin(self, number: int) -> int:
+        """A built-in format's id, its ``numFmt`` record added where Excel writes one."""
+        code = RECORDED_FORMATS.get(number)
+        if code is not None:
+            held = {
+                int(dict(_ATTR.findall(r)).get("numFmtId", "-1")) for r in self.records["numFmts"]
+            }
+            if number not in held:
+                self._index(
+                    "numFmts", f'<numFmt numFmtId="{number}" formatCode="{_escape(code)}"/>'
+                )
+                self._sorted.add("numFmts")
+        return number
 
     def _font(self, font_id: int, change: Change) -> int:
         children = dict(_children(self.records["fonts"][font_id]))
@@ -363,7 +396,7 @@ class StylesEdit:
             attrs["numFmtId"] = str(self.number_format_id(change.number_format))
             attrs["applyNumberFormat"] = "1"
         elif change.number_format is not None:
-            attrs["numFmtId"] = str(_builtin_id(change.number_format))
+            attrs["numFmtId"] = str(self.builtin(_builtin_id(change.number_format)))
             attrs["applyNumberFormat"] = "1"
         font_fields = (change.bold, change.italic, change.size, change.color, change.font_name,
                        change.underline, change.strike, change.vert_align)  # fmt: skip
@@ -432,6 +465,8 @@ class StylesEdit:
                 continue
             total = len(self.records[name])
             m = re.search(rf"<(\w+:)?{name}\b([^>]*?)(/?)>", text)
+            if name in self._sorted:
+                added = sorted(added, key=_record_id)
             if m is None:
                 at = min(
                     (i for after in _AFTER.get(name, ()) if (i := text.find(f"<{after}")) >= 0),
@@ -453,8 +488,16 @@ class StylesEdit:
                 continue
             close = text.index(f"</{p}{name}>", m.end())
             head = f"<{p}{name}{attrs}>"
+            if name in self._sorted:  # every record again, in id order
+                body = "".join(sorted(self.records[name], key=_record_id))
+                text = text[: m.start()] + head + body + text[close:]
+                continue
             text = text[: m.start()] + head + text[m.end() : close] + "".join(added) + text[close:]
         return text.encode("utf-8")
+
+
+def _record_id(record: str) -> int:
+    return int(dict(_ATTR.findall(record)).get("numFmtId", "0"))
 
 
 def _escape(text: str) -> str:
