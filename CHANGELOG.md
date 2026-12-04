@@ -27,7 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   removed and related, whose sheets' cells are written through `Sheet` (values, formulas,
   cached results, recalculation marks, the values an array formula fills, a cell format per
   cell; text to the shared strings), and
-  whose cell formats are made or found through `Styles` with a `Change` (number format; font
+  whose cell formats are made or found through `Styles` with a `Change` (number format, by code
+  or by a built-in format's id, as Excel writes the short date, 14; font
   name, size, bold, italic, underline, strike, color, superscript and subscript; pattern fills
   and their colors; border sides with colors, diagonals; alignment with indent, rotation,
   wrapping and shrinking; protection). Colors are RGB text or an `xlio.Color` (theme with tint,

@@ -39,14 +39,16 @@ from xlio._write import Restyle, write
 
 __all__ = ["Change", "StyleChange", "StylesEdit", "color_element", "restyle"]
 
-# Built-in number formats that do not depend on the locale (ECMA-376 Part 1, 18.8.30). Excel
+# Built-in number formats that do not depend on the locale (ECMA-376 Part 1, 18.8.30, whose
+# "mmss.0" for 47 Excel takes as a custom code: tests/captures/windows/style_builtin.tsv). Excel
 # writes no numFmt for one of these (captured for 0.00%, capture style_apply).
 BUILTIN_FORMATS = {
     "General": 0, "0": 1, "0.00": 2, "#,##0": 3, "#,##0.00": 4, "0%": 9, "0.00%": 10,
     "0.00E+00": 11, "# ?/?": 12, "# ??/??": 13, "#,##0 ;(#,##0)": 37,
     "#,##0 ;[Red](#,##0)": 38, "#,##0.00;(#,##0.00)": 39, "#,##0.00;[Red](#,##0.00)": 40,
-    "mm:ss": 45, "[h]:mm:ss": 46, "mmss.0": 47, "##0.0E+0": 48, "@": 49,
+    "mm:ss": 45, "[h]:mm:ss": 46, "mm:ss.0": 47, "##0.0E+0": 48, "@": 49,
 }  # fmt: skip
+_LAST_BUILTIN = 81  # the last id ECMA-376 lists, East Asian formats included
 _FONT_ORDER = ("b", "i", "strike", "condense", "extend", "outline", "shadow", "u", "vertAlign",
                "sz", "color", "name", "family", "charset", "scheme")  # fmt: skip
 _XF_ORDER = ("numFmtId", "fontId", "fillId", "borderId", "xfId", "quotePrefix", "pivotButton",
@@ -84,7 +86,10 @@ class Change:
 
     Attributes:
         number_format: The number format code (``"0.00%"``, ``"yyyy-mm-dd"``): a built-in code
-            takes its id, any other a custom format from id 164.
+            takes its id, any other a custom format from id 164. Or a built-in format's id, 0
+            to 81 (14 is the short date, 20 to 22 times), written with no format record, as
+            Excel writes one (``tests/captures/windows/style_builtin.tsv``); the codes of 14 to
+            22 depend on the locale (ECMA-376 Part 1, 18.8.30).
         font_name: The font's name (``"Arial"``).
         size: The font size in points.
         bold: Bold.
@@ -112,7 +117,7 @@ class Change:
         hidden: Formula hidden (applies once the sheet is protected).
     """
 
-    number_format: str | None = None
+    number_format: str | int | None = None
     font_name: str | None = None
     size: float | None = None
     bold: bool | None = None
@@ -178,6 +183,13 @@ def _children(record: str) -> list[tuple[str, str]]:
     if inner is None:
         return []
     return [(m[1], m[0]) for m in re.finditer(r"<(\w+)\b[^>]*?(?:/>|>.*?</\1>)", inner[1], re.S)]
+
+
+def _builtin_id(value: object) -> int:
+    """A built-in number format's id, checked: 0 to 81 (ECMA-376 Part 1, 18.8.30)."""
+    if type(value) is not int or not 0 <= value <= _LAST_BUILTIN:
+        raise ValueError(f"not a built-in number format id (0 to {_LAST_BUILTIN}): {value!r}")
+    return value
 
 
 def _number(value: float) -> str:
@@ -343,8 +355,11 @@ class StylesEdit:
         assert head is not None
         attrs = dict(_ATTR.findall(head[1]))
         inner = dict(_children(record if not record.endswith("/>") else "<xf></xf>"))
-        if change.number_format is not None:
+        if isinstance(change.number_format, str):
             attrs["numFmtId"] = str(self.number_format_id(change.number_format))
+            attrs["applyNumberFormat"] = "1"
+        elif change.number_format is not None:
+            attrs["numFmtId"] = str(_builtin_id(change.number_format))
             attrs["applyNumberFormat"] = "1"
         font_fields = (change.bold, change.italic, change.size, change.color, change.font_name,
                        change.underline, change.strike, change.vert_align)  # fmt: skip

@@ -1,0 +1,734 @@
+# suite: style_builtin
+# generator: capture/style_builtin.py
+# method: the job beside this file opens a copy of tests/files/excel/style_base.xlsx
+#   per case through the object model, sets B2's number format (format) and saves
+#   an .xlsx copy, read as capture/style_apply.py reads its saves
+# header (the job's result, copied whole):
+#   {
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case06.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case07.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case08.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case09.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case10.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case11.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case12.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "case13.xlsx": {
+#      "bytes": 6149,
+#      "sha256": "ea23267f9589632af761584de0c62c8ebf5579cf4489f7f49d827c9f514ef98a"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4903,
+#      "sha256": "1a6363b40d320213a0d1be173e88bccecb02aaf0f91808602a71cb09764b7b9f"
+#     }
+#    },
+#    "job_id": "xlio-20261204-000355-style-builtin",
+#    "manifest_sha256": "6f2afd5a19c507d18adcc8c29eaa2df49484b24321782bab26dc11e1c24d7b4e",
+#    "runner_version": "0.1.60"
+#   }
+case	kind	index	xml
+base	count	numFmts	1
+base	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+base	count	fonts	2
+base	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+base	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+base	count	fills	3
+base	fill	0	<fill><patternFill patternType="none"/></fill>
+base	fill	1	<fill><patternFill patternType="gray125"/></fill>
+base	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+base	count	borders	1
+base	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+base	count	cellStyleXfs	1
+base	count	cellXfs	4
+base	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+base	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+base	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+base	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+base	count	cellStyles	1
+base	count	dxfs	0
+base	cell	A1	1
+base	cell	A2	2
+base	cell	A3	3
+base	cell	B2	
+base	cell	B3	
+base	cell	C3	
+id 14	count	numFmts	1
+id 14	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+id 14	count	fonts	2
+id 14	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 14	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 14	count	fills	3
+id 14	fill	0	<fill><patternFill patternType="none"/></fill>
+id 14	fill	1	<fill><patternFill patternType="gray125"/></fill>
+id 14	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+id 14	count	borders	1
+id 14	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+id 14	count	cellStyleXfs	1
+id 14	count	cellXfs	5
+id 14	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+id 14	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 14	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+id 14	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+id 14	xf	4	<xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 14	count	cellStyles	1
+id 14	count	dxfs	0
+id 14	cell	A1	1
+id 14	cell	A2	2
+id 14	cell	A3	3
+id 14	cell	B2	4
+id 14	cell	B3	
+id 14	cell	C3	
+id 15	count	numFmts	1
+id 15	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+id 15	count	fonts	2
+id 15	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 15	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 15	count	fills	3
+id 15	fill	0	<fill><patternFill patternType="none"/></fill>
+id 15	fill	1	<fill><patternFill patternType="gray125"/></fill>
+id 15	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+id 15	count	borders	1
+id 15	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+id 15	count	cellStyleXfs	1
+id 15	count	cellXfs	5
+id 15	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+id 15	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 15	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+id 15	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+id 15	xf	4	<xf numFmtId="15" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 15	count	cellStyles	1
+id 15	count	dxfs	0
+id 15	cell	A1	1
+id 15	cell	A2	2
+id 15	cell	A3	3
+id 15	cell	B2	4
+id 15	cell	B3	
+id 15	cell	C3	
+id 16	count	numFmts	1
+id 16	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+id 16	count	fonts	2
+id 16	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 16	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 16	count	fills	3
+id 16	fill	0	<fill><patternFill patternType="none"/></fill>
+id 16	fill	1	<fill><patternFill patternType="gray125"/></fill>
+id 16	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+id 16	count	borders	1
+id 16	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+id 16	count	cellStyleXfs	1
+id 16	count	cellXfs	5
+id 16	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+id 16	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 16	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+id 16	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+id 16	xf	4	<xf numFmtId="16" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 16	count	cellStyles	1
+id 16	count	dxfs	0
+id 16	cell	A1	1
+id 16	cell	A2	2
+id 16	cell	A3	3
+id 16	cell	B2	4
+id 16	cell	B3	
+id 16	cell	C3	
+id 17	count	numFmts	1
+id 17	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+id 17	count	fonts	2
+id 17	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 17	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 17	count	fills	3
+id 17	fill	0	<fill><patternFill patternType="none"/></fill>
+id 17	fill	1	<fill><patternFill patternType="gray125"/></fill>
+id 17	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+id 17	count	borders	1
+id 17	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+id 17	count	cellStyleXfs	1
+id 17	count	cellXfs	5
+id 17	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+id 17	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 17	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+id 17	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+id 17	xf	4	<xf numFmtId="17" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 17	count	cellStyles	1
+id 17	count	dxfs	0
+id 17	cell	A1	1
+id 17	cell	A2	2
+id 17	cell	A3	3
+id 17	cell	B2	4
+id 17	cell	B3	
+id 17	cell	C3	
+id 18	count	numFmts	1
+id 18	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+id 18	count	fonts	2
+id 18	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 18	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 18	count	fills	3
+id 18	fill	0	<fill><patternFill patternType="none"/></fill>
+id 18	fill	1	<fill><patternFill patternType="gray125"/></fill>
+id 18	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+id 18	count	borders	1
+id 18	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+id 18	count	cellStyleXfs	1
+id 18	count	cellXfs	5
+id 18	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+id 18	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 18	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+id 18	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+id 18	xf	4	<xf numFmtId="18" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 18	count	cellStyles	1
+id 18	count	dxfs	0
+id 18	cell	A1	1
+id 18	cell	A2	2
+id 18	cell	A3	3
+id 18	cell	B2	4
+id 18	cell	B3	
+id 18	cell	C3	
+id 19	count	numFmts	1
+id 19	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+id 19	count	fonts	2
+id 19	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 19	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 19	count	fills	3
+id 19	fill	0	<fill><patternFill patternType="none"/></fill>
+id 19	fill	1	<fill><patternFill patternType="gray125"/></fill>
+id 19	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+id 19	count	borders	1
+id 19	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+id 19	count	cellStyleXfs	1
+id 19	count	cellXfs	5
+id 19	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+id 19	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 19	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+id 19	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+id 19	xf	4	<xf numFmtId="19" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 19	count	cellStyles	1
+id 19	count	dxfs	0
+id 19	cell	A1	1
+id 19	cell	A2	2
+id 19	cell	A3	3
+id 19	cell	B2	4
+id 19	cell	B3	
+id 19	cell	C3	
+id 20	count	numFmts	1
+id 20	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+id 20	count	fonts	2
+id 20	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 20	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 20	count	fills	3
+id 20	fill	0	<fill><patternFill patternType="none"/></fill>
+id 20	fill	1	<fill><patternFill patternType="gray125"/></fill>
+id 20	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+id 20	count	borders	1
+id 20	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+id 20	count	cellStyleXfs	1
+id 20	count	cellXfs	5
+id 20	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+id 20	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 20	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+id 20	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+id 20	xf	4	<xf numFmtId="20" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 20	count	cellStyles	1
+id 20	count	dxfs	0
+id 20	cell	A1	1
+id 20	cell	A2	2
+id 20	cell	A3	3
+id 20	cell	B2	4
+id 20	cell	B3	
+id 20	cell	C3	
+id 21	count	numFmts	1
+id 21	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+id 21	count	fonts	2
+id 21	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 21	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 21	count	fills	3
+id 21	fill	0	<fill><patternFill patternType="none"/></fill>
+id 21	fill	1	<fill><patternFill patternType="gray125"/></fill>
+id 21	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+id 21	count	borders	1
+id 21	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+id 21	count	cellStyleXfs	1
+id 21	count	cellXfs	5
+id 21	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+id 21	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 21	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+id 21	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+id 21	xf	4	<xf numFmtId="21" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 21	count	cellStyles	1
+id 21	count	dxfs	0
+id 21	cell	A1	1
+id 21	cell	A2	2
+id 21	cell	A3	3
+id 21	cell	B2	4
+id 21	cell	B3	
+id 21	cell	C3	
+id 22	count	numFmts	1
+id 22	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+id 22	count	fonts	2
+id 22	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 22	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 22	count	fills	3
+id 22	fill	0	<fill><patternFill patternType="none"/></fill>
+id 22	fill	1	<fill><patternFill patternType="gray125"/></fill>
+id 22	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+id 22	count	borders	1
+id 22	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+id 22	count	cellStyleXfs	1
+id 22	count	cellXfs	5
+id 22	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+id 22	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 22	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+id 22	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+id 22	xf	4	<xf numFmtId="22" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 22	count	cellStyles	1
+id 22	count	dxfs	0
+id 22	cell	A1	1
+id 22	cell	A2	2
+id 22	cell	A3	3
+id 22	cell	B2	4
+id 22	cell	B3	
+id 22	cell	C3	
+id 45	count	numFmts	1
+id 45	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+id 45	count	fonts	2
+id 45	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 45	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 45	count	fills	3
+id 45	fill	0	<fill><patternFill patternType="none"/></fill>
+id 45	fill	1	<fill><patternFill patternType="gray125"/></fill>
+id 45	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+id 45	count	borders	1
+id 45	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+id 45	count	cellStyleXfs	1
+id 45	count	cellXfs	5
+id 45	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+id 45	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 45	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+id 45	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+id 45	xf	4	<xf numFmtId="45" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 45	count	cellStyles	1
+id 45	count	dxfs	0
+id 45	cell	A1	1
+id 45	cell	A2	2
+id 45	cell	A3	3
+id 45	cell	B2	4
+id 45	cell	B3	
+id 45	cell	C3	
+id 46	count	numFmts	1
+id 46	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+id 46	count	fonts	2
+id 46	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 46	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 46	count	fills	3
+id 46	fill	0	<fill><patternFill patternType="none"/></fill>
+id 46	fill	1	<fill><patternFill patternType="gray125"/></fill>
+id 46	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+id 46	count	borders	1
+id 46	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+id 46	count	cellStyleXfs	1
+id 46	count	cellXfs	5
+id 46	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+id 46	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 46	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+id 46	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+id 46	xf	4	<xf numFmtId="46" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 46	count	cellStyles	1
+id 46	count	dxfs	0
+id 46	cell	A1	1
+id 46	cell	A2	2
+id 46	cell	A3	3
+id 46	cell	B2	4
+id 46	cell	B3	
+id 46	cell	C3	
+id 47	count	numFmts	1
+id 47	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+id 47	count	fonts	2
+id 47	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 47	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+id 47	count	fills	3
+id 47	fill	0	<fill><patternFill patternType="none"/></fill>
+id 47	fill	1	<fill><patternFill patternType="gray125"/></fill>
+id 47	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+id 47	count	borders	1
+id 47	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+id 47	count	cellStyleXfs	1
+id 47	count	cellXfs	5
+id 47	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+id 47	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 47	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+id 47	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+id 47	xf	4	<xf numFmtId="47" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+id 47	count	cellStyles	1
+id 47	count	dxfs	0
+id 47	cell	A1	1
+id 47	cell	A2	2
+id 47	cell	A3	3
+id 47	cell	B2	4
+id 47	cell	B3	
+id 47	cell	C3	
+code mmss.0	count	numFmts	2
+code mmss.0	numFmt	0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+code mmss.0	numFmt	1	<numFmt numFmtId="165" formatCode="mmss.0"/>
+code mmss.0	count	fonts	2
+code mmss.0	font	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+code mmss.0	font	1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+code mmss.0	count	fills	3
+code mmss.0	fill	0	<fill><patternFill patternType="none"/></fill>
+code mmss.0	fill	1	<fill><patternFill patternType="gray125"/></fill>
+code mmss.0	fill	2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+code mmss.0	count	borders	1
+code mmss.0	border	0	<border><left/><right/><top/><bottom/><diagonal/></border>
+code mmss.0	count	cellStyleXfs	1
+code mmss.0	count	cellXfs	5
+code mmss.0	xf	0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+code mmss.0	xf	1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+code mmss.0	xf	2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+code mmss.0	xf	3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+code mmss.0	xf	4	<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+code mmss.0	count	cellStyles	1
+code mmss.0	count	dxfs	0
+code mmss.0	cell	A1	1
+code mmss.0	cell	A2	2
+code mmss.0	cell	A3	3
+code mmss.0	cell	B2	4
+code mmss.0	cell	B3	
+code mmss.0	cell	C3	
