@@ -5,9 +5,8 @@ Each case of the Windows capture ``tests/captures/windows/col_spans.tsv`` change
 change goes through ``xlio.edit``'s ``Sheet.set_columns`` and ``Sheet.set_rows`` on the same file,
 and the records it changes must be Excel's, ``spans`` aside (``CAPTURING.md``, "Row hints are not
 recomputed"). The Mac capture (``tests/captures/col_spans.tsv``) changes the same records, with
-its own width padding: its widths are masked. One difference is left open: a row added for a
-larger font takes that font's descent in Excel (0.5 on Windows for Calibri 24), which
-``RowChange`` cannot give yet; xlio writes the sheet's.
+its own width padding and descents: those are masked. A row added for a larger font takes the
+height and descent the caller gives, as Excel fits them (Calibri 24: 31.5 and 0.5 on Windows).
 """
 
 from __future__ import annotations
@@ -39,11 +38,14 @@ COLUMN = {
     "fit": [((3, 3), ColumnChange(width=44.140625, best_fit=True))],  # the width Excel fitted
 }
 ROW = {
-    "row font": (10, RowChange(height=31.5, custom_height=False), Change(size=24)),
-    "row font value": (11, RowChange(height=31.5, custom_height=False), Change(size=24)),
+    "row font": (10, RowChange(height=31.5, custom_height=False, descent=0.5), Change(size=24)),
+    "row font value": (
+        11,
+        RowChange(height=31.5, custom_height=False, descent=0.5),
+        Change(size=24),
+    ),
     "row hidden": (14, RowChange(hidden=True), None),
 }
-OPEN = {"row font", "row font value"}  # the descent of a larger font
 
 
 def table(path: Path) -> dict[str, dict[tuple[str, str], str]]:
@@ -86,12 +88,6 @@ def test_each_change_writes_what_excel_for_windows_writes(case, tmp_path):
     win = table(WINDOWS)
     base = {(k, i): x for k, i, x in records(BASE.read_bytes())}
     ours, theirs = changed(edited(tmp_path, case), base), changed(win[case], win["base"])
-    if case in OPEN:
-        descent = re.compile(r'x14ac:dyDescent="[^"]*"')
-        assert {k: descent.sub("", v) for k, v in ours.items()} == {
-            k: descent.sub("", v) for k, v in theirs.items()
-        }
-        return
     assert ours == theirs
 
 
@@ -146,3 +142,21 @@ def test_what_the_sheet_refuses(tmp_path):
         package.sheet("Data").merge(1, 1, 1, 1)
         with pytest.raises(ValueError, match="more than one cell"):
             package.save(tmp_path / "out.xlsx")
+
+
+def test_a_descent_needs_the_namespace_declared(tmp_path):
+    import xlsxwriter
+
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    wb = xlsxwriter.Workbook(str(base))  # declares no x14ac
+    wb.add_worksheet("Data").write_number(0, 0, 1)
+    wb.close()
+    with xlio.edit.open(base) as package:
+        package.sheet("Data").set_rows(1, 1, RowChange(height=20, descent=0.5))
+        package.sheet("Data").set_rows(3, 3, RowChange(height=20, descent=0.5))
+        package.save(out)
+    rows = [x for k, _, x in records(out.read_bytes()) if k == "row"]
+    assert rows == [
+        '<row r="1" spans="1:1" ht="20" customHeight="1">',
+        '<row r="3" ht="20" customHeight="1"/>',
+    ]

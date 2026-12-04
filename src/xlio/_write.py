@@ -313,6 +313,8 @@ def _vm_attr(value: FileValue | None, rich: Rich | None) -> bytes:
     return b' vm="%d"' % vm if vm is not None else b""
 
 
+_AC_NS = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac"
+_DESCENT = "x14ac:dyDescent"  # a row's descent, as Layout rows name it: the sheet's prefix written
 _REF_ATTR = re.compile(rb"""\bref\s*=\s*(?:"[^"]*"|'[^']*')""")
 _DROP_ATTRS = re.compile(rb"""\s+(?:t|cm|vm|spans)\s*=\s*(?:"[^"]*"|'[^']*')""")
 
@@ -542,6 +544,17 @@ def patch_cells(
         extent.prepare(source, reopen)
     dropping = False  # the row being copied is dropped, emptied by the edits
     descent = b""  # the sheet's x14ac:dyDescent, written on each row added (sheet_extent)
+    ac_prefix: str | None = None  # the prefix the sheet declares for x14ac's namespace
+
+    def row_changes(r: int) -> dict[str, str | None]:
+        """Row ``r``'s attribute changes, a descent under the sheet's own prefix (or none)."""
+        changes = dict(row_attrs[r])
+        if _DESCENT in changes:
+            value = changes.pop(_DESCENT)
+            if ac_prefix is not None:
+                changes[f"{ac_prefix}:dyDescent"] = value
+        return changes
+
     depth = 0
     dissolved: dict[str, tuple[int, int, str]] = {}  # shared index -> master (row, col, text)
     buf = bytearray()
@@ -599,8 +612,9 @@ def patch_cells(
             cells = new_cells(r, None)
             tag = b"<" + prefix + b'row r="' + str(r).encode() + b'">'
             if r in row_attrs:
-                tag = with_attrs(tag, row_attrs[r])
-            tag = tag[:-1] + descent + b">"
+                tag = with_attrs(tag, row_changes(r))
+            if b"dyDescent=" not in tag:
+                tag = tag[:-1] + descent + b">"
             if cells:
                 out += tag + cells + b"</" + prefix + b"row>"
             elif r in row_attrs:
@@ -621,7 +635,7 @@ def patch_cells(
     def start(qname: str, attrs: dict[str, str]) -> None:
         nonlocal safe, row, col, prefix, in_c, c_start, c_tag_end, c_name, c_attrs
         nonlocal f_attrs, f_start, f_end, f_text, v_start, v_end, v_text, v_preserve, collect
-        nonlocal held, depth, descent, dropping
+        nonlocal held, depth, descent, dropping, ac_prefix
         index = p.CurrentByteIndex
         # Where the start tag ends, and whether it is an empty element (inline: once per element).
         end = buf.index(b">", index - base) + 1
@@ -632,6 +646,9 @@ def patch_cells(
         if not in_c and held is None:
             safe = index
         n = qname.rpartition(":")[2]
+        if depth == 1:  # the worksheet: where x14ac's prefix is declared
+            ac_prefix = next((k[6:] for k, v in attrs.items()
+                              if k.startswith("xmlns:") and v == _AC_NS), None)  # fmt: skip
         if depth == 2 and editing and held is None:  # a child of the worksheet
             if n in hooks and hooks[n] is not None:
                 held = (n, index)  # replaced whole at its end
@@ -690,7 +707,7 @@ def patch_cells(
                 if remaining.has(row):
                     tag = _DROP_ATTRS.sub(b"", tag)
                 if row in row_attrs:
-                    tag = with_attrs(tag, row_attrs[row])
+                    tag = with_attrs(tag, row_changes(row))
                 if empty and remaining.has(row):  # <row r="5"/>: the row's new cells go inside
                     tag = tag[:-2].rstrip() + b">" + new_cells(row, None)
                     tag += b"</" + qname.encode() + b">"

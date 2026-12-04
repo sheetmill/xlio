@@ -95,12 +95,18 @@ class RowChange:
         hidden: Hidden.
         format: The rows' format (``s`` with ``customFormat``), merged into each cell the rows
             hold, each from its own; a row the sheet lacks is added, empty.
+        descent: The descent of the row's largest font (``x14ac:dyDescent``), which Excel
+            writes with a height it fits: the caller computes it, as the height (capture
+            ``col_spans``: 0.5 on Windows, 0.35 on the Mac, for Calibri 24). ``None`` keeps the
+            row's, or gives a row added the sheet's. Not written in a sheet that does not
+            declare the namespace.
     """
 
     height: float | None = None
     custom_height: bool | None = None
     hidden: bool | None = None
     format: StyleChange | None = None
+    descent: float | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -371,6 +377,8 @@ def plan(
         if row.height:
             attrs["ht"] = _number(row.height)
             attrs["customHeight"] = None if row.custom_height is False else "1"
+        if row.descent is not None:
+            attrs["x14ac:dyDescent"] = _number(row.descent)
         rows[r] = attrs
     columns = None
     if change.columns:
