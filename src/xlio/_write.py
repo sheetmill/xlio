@@ -949,105 +949,133 @@ def write(
     """
     target = Path(target)
     layouts = layouts or {}
+    with Book(source, limits) as book, ExitStack() as stack:
+        edit = PackageEdit(book.package)
+        count = apply(
+            book, edit, stack, values, edits=edits, fills=fills, translate=translate,
+            recalculate=recalculate, drop_calc_chain=drop_calc_chain,
+            full_calc_on_load=full_calc_on_load, replace=replace, layouts=layouts,
+        )  # fmt: skip
+        edit.save(target, source)
+    return count
+
+
+def apply(
+    book: Book,
+    edit: PackageEdit,
+    stack: ExitStack,
+    values: Mapping[str, Lookup],
+    *,
+    edits: Mapping[str, Mapping[tuple[int, int], Cell]] | None = None,
+    fills: Mapping[str, Sequence[Fill]] | None = None,
+    translate: Translate | None = None,
+    recalculate: Mapping[str, Collection[tuple[int, int]]] | None = None,
+    drop_calc_chain: bool = False,
+    full_calc_on_load: bool | None = True,
+    replace: Mapping[str, bytes] | None = None,
+    layouts: Mapping[str, Layout] | None = None,
+) -> int:
+    """Make :func:`write`'s changes in ``edit``, an edit of ``book``'s package; nothing is saved.
+
+    Sheets and the shared strings are read as ``edit`` holds them and rewritten into temporary
+    files ``stack`` keeps open until the package is saved. Returns the number of cells changed.
+    """
     count = 0
     edits = edits or {}
     fills = fills or {}
-    with Book(source, limits) as book:
-        package = book.package
-        recalculate = recalculate or {}
-        names = set(values) | set(edits) | set(fills) | set(recalculate) | set(layouts)
-        parts = {book.sheet(n).part: n for n in names}
-        part_values = {book.sheet(n).part: values.get(n) for n in names}
-        part_edits = {book.sheet(n).part: edits.get(n) for n in names}
-        part_fills = {book.sheet(n).part: fills.get(n, ()) for n in names}
-        part_marks = {book.sheet(n).part: frozenset(recalculate.get(n, ())) for n in names}
-        part_layouts = {book.sheet(n).part: layouts.get(n) for n in names}
-        workbook_part = book.workbook_part
-        edit = PackageEdit(package)
-        for part, data in (replace or {}).items():  # whole parts, such as the styles
-            edit.set(part, data)
-        if full_calc_on_load is not None:  # None: the workbook part as it is
-            flag = _full_calc_on_load if full_calc_on_load else _no_full_calc_on_load
-            new_workbook = flag(package.read(workbook_part))
-            if new_workbook is not None:
-                edit.set(workbook_part, new_workbook)
-        if drop_calc_chain:
-            for _, typ, chain, external in edit.relationships(workbook_part):
-                if typ.endswith("/calcChain") and not external and edit.exists(chain):
-                    edit.remove(chain)
-        added_metadata: str | None = None  # a metadata part this write adds for dynamic arrays
-        cm = None
-        if any(
-            isinstance(e, Edit) and e.dynamic for cells in edits.values() for e in cells.values()
+    layouts = layouts or {}
+    package = book.package
+    recalculate = recalculate or {}
+    names = set(values) | set(edits) | set(fills) | set(recalculate) | set(layouts)
+    parts = {book.sheet(n).part: n for n in names}
+    part_values = {book.sheet(n).part: values.get(n) for n in names}
+    part_edits = {book.sheet(n).part: edits.get(n) for n in names}
+    part_fills = {book.sheet(n).part: fills.get(n, ()) for n in names}
+    part_marks = {book.sheet(n).part: frozenset(recalculate.get(n, ())) for n in names}
+    part_layouts = {book.sheet(n).part: layouts.get(n) for n in names}
+    workbook_part = book.workbook_part
+    for part, data in (replace or {}).items():  # whole parts, such as the styles
+        edit.set(part, data)
+    if full_calc_on_load is not None:  # None: the workbook part as it is
+        flag = _full_calc_on_load if full_calc_on_load else _no_full_calc_on_load
+        new_workbook = flag(edit.read(workbook_part))
+        if new_workbook is not None:
+            edit.set(workbook_part, new_workbook)
+    if drop_calc_chain:
+        for _, typ, chain, external in edit.relationships(workbook_part):
+            if typ.endswith("/calcChain") and not external and edit.exists(chain):
+                edit.remove(chain)
+    added_metadata: str | None = None  # a metadata part this write adds for dynamic arrays
+    cm = None
+    if any(isinstance(e, Edit) and e.dynamic for cells in edits.values() for e in cells.values()):
+        if book.dynamic_cm:
+            cm = str(min(book.dynamic_cm))
+        elif not any(
+            typ.endswith("/sheetMetadata")
+            for typ, _, _ in package.relationships(workbook_part).values()
         ):
-            if book.dynamic_cm:
-                cm = str(min(book.dynamic_cm))
-            elif not any(
-                typ.endswith("/sheetMetadata")
-                for typ, _, _ in package.relationships(workbook_part).values()
-            ):
-                cm = "1"
-                meta = posixpath.join(posixpath.dirname(workbook_part), "metadata.xml")
-                edit.relate(workbook_part, meta, _METADATA_TYPE)
-                edit.add(meta, METADATA, _METADATA_CONTENT)
-                added_metadata = meta
-            # else: a metadata part without the dynamic-array type: legacy array formulas
-        # The sheets first, each into a temporary file, so the parts their errors' rich values
-        # extend are final before the package is written in its own order.
-        rich = RichErrors(
-            package, workbook_part, edit.read(added_metadata) if added_metadata else None
-        )
-        # Text goes to the shared strings, as Excel writes it (capture string_apply).
-        wanted = {
-            e.value[1]
-            for cells in edits.values()
-            for e in cells.values()
-            if isinstance(e, Edit) and e.formula is None and e.value is not None
-            and e.value[0] == "str" and not e.inline and isinstance(e.value[1], str)
-        }  # fmt: skip
-        strings_part = book.strings_part
-        stored = strings_part is not None and strings_part in package.names
+            cm = "1"
+            meta = posixpath.join(posixpath.dirname(workbook_part), "metadata.xml")
+            edit.relate(workbook_part, meta, _METADATA_TYPE)
+            edit.add(meta, METADATA, _METADATA_CONTENT)
+            added_metadata = meta
+        # else: a metadata part without the dynamic-array type: legacy array formulas
+    # The sheets first, each into a temporary file, so the parts their errors' rich values
+    # extend are final before the package is written in its own order.
+    rich = RichErrors(package, workbook_part, edit.read(added_metadata) if added_metadata else None)
+    # Text goes to the shared strings, as Excel writes it (capture string_apply).
+    wanted = {
+        e.value[1]
+        for cells in edits.values()
+        for e in cells.values()
+        if isinstance(e, Edit) and e.formula is None and e.value is not None
+        and e.value[0] == "str" and not e.inline and isinstance(e.value[1], str)
+    }  # fmt: skip
+    strings_part = next(
+        (t for _, typ, t, ext in edit.relationships(workbook_part)
+         if typ.endswith("/sharedStrings") and not ext),
+        None,
+    )  # fmt: skip
+    stored = strings_part is not None and edit.exists(strings_part)
 
-        def open_strings() -> BinaryIO:
-            assert strings_part is not None
-            return package.part(strings_part)
+    def open_strings() -> BinaryIO:
+        assert strings_part is not None
+        return edit.open_part(strings_part)  # type: ignore[return-value]
 
-        strings = SharedStrings(open_strings if stored else None, wanted, text_escape)
-        touching = bool(edits or fills)
-        with ExitStack() as sheet_stack:
-            for name in parts:
-                spool = sheet_stack.enter_context(tempfile.SpooledTemporaryFile(max_size=_SPOOL))
-                with package.part(name) as stream:
-                    changed = patch_cells(
-                        stream,
-                        spool.write,
-                        part_values[name],
-                        name,
-                        part_edits[name],
-                        translate,
-                        cm,
-                        part_fills[name],
-                        book.value_errors,
-                        rich.vm,
-                        part_marks[name],
-                        part_layouts[name],
-                        strings if touching else None,
-                    )
-                if changed or part_layouts[name] is not None:
-                    edit.set_spooled(name, spool)  # type: ignore[arg-type]
-                    count += changed
-            if strings.changed and stored and strings_part is not None:
-                strings_out = sheet_stack.enter_context(_strings_spool())
-                strings.write_part(strings_out)
-                edit.set_spooled(strings_part, strings_out)
-            elif strings.references and strings_part is not None:  # related, but not stored
-                edit.add(strings_part, strings.new_part(), _STRINGS_TYPE)
-            elif strings.references:  # the workbook had no shared strings: they are made
-                part = posixpath.join(posixpath.dirname(workbook_part), "sharedStrings.xml")
-                if edit.exists(part):
-                    part = edit.free_name(part.removesuffix(".xml") + "{}.xml")
-                edit.add(part, strings.new_part(), _STRINGS_TYPE)
-                edit.relate(workbook_part, part, _STRINGS_REL)
-            rich.finish(edit, added_metadata)
-            edit.save(target, source)
+    strings = SharedStrings(open_strings if stored else None, wanted, text_escape)
+    touching = bool(edits or fills)
+    for name in parts:
+        spool = stack.enter_context(tempfile.SpooledTemporaryFile(max_size=_SPOOL))  # noqa: SIM115
+        with edit.open_part(name) as stream:
+            changed = patch_cells(
+                stream,
+                spool.write,
+                part_values[name],
+                name,
+                part_edits[name],
+                translate,
+                cm,
+                part_fills[name],
+                book.value_errors,
+                rich.vm,
+                part_marks[name],
+                part_layouts[name],
+                strings if touching else None,
+            )
+        if changed or part_layouts[name] is not None:
+            edit.set_stream(name, spool)  # type: ignore[arg-type]
+            count += changed
+    if strings.changed and stored and strings_part is not None:
+        strings_out = stack.enter_context(_strings_spool())
+        strings.write_part(strings_out)
+        edit.set_stream(strings_part, strings_out)
+    elif strings.references and strings_part is not None:  # related, but not stored
+        edit.add(strings_part, strings.new_part(), _STRINGS_TYPE)
+    elif strings.references:  # the workbook had no shared strings: they are made
+        part = posixpath.join(posixpath.dirname(workbook_part), "sharedStrings.xml")
+        if edit.exists(part):
+            part = edit.free_name(part.removesuffix(".xml") + "{}.xml")
+        edit.add(part, strings.new_part(), _STRINGS_TYPE)
+        edit.relate(workbook_part, part, _STRINGS_REL)
+    rich.finish(edit, added_metadata)
     return count

@@ -15,6 +15,7 @@ and whitespace, stays as written.
 
 from __future__ import annotations
 
+import io
 import os
 import posixpath
 import re
@@ -22,7 +23,7 @@ import shutil
 import tempfile
 import time
 import zipfile
-from contextlib import ExitStack
+from contextlib import AbstractContextManager, ExitStack, nullcontext
 from pathlib import Path
 from typing import BinaryIO
 
@@ -112,6 +113,41 @@ class PackageEdit:
         if name in self._replaced:
             return self._replaced[name]
         return self._package.read(name)
+
+    def open_part(self, name: str) -> AbstractContextManager[BinaryIO]:
+        """A part as edited so far, for streaming: ``with edit.open_part(name) as stream``.
+
+        Raises:
+            KeyError: The edited package does not hold ``name``.
+        """
+        if name in self._removed:
+            raise KeyError(name)
+        if name in self._added:
+            return io.BytesIO(self._added[name])
+        if name in self._replaced:
+            return io.BytesIO(self._replaced[name])
+        if name in self._spooled:
+            spool = self._spooled[name]
+            spool.seek(0)
+            return nullcontext(spool)  # the edit keeps it open
+        return self._package.part(name)
+
+    def set_stream(self, name: str, spool: BinaryIO) -> None:
+        """Replace a part with the contents of ``spool``, kept open by the caller until saved."""
+        if name in self._package.names and name not in self._removed and name not in self._added:
+            self.set_spooled(name, spool)
+        else:
+            spool.seek(0)
+            self.set(name, spool.read())
+
+    def copy(self) -> PackageEdit:
+        """Another edit holding the same changes, changed from here on without this one."""
+        other = PackageEdit(self._package)
+        other._replaced = dict(self._replaced)
+        other._spooled = dict(self._spooled)  # read only, never written again
+        other._added = dict(self._added)
+        other._removed = set(self._removed)
+        return other
 
     def is_new(self, name: str) -> bool:
         """Whether ``name`` was added by this edit."""
@@ -250,36 +286,8 @@ class PackageEdit:
         target = Path(target)
         handle, temp = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=target.parent)
         try:
-            with os.fdopen(handle, "w+b") as out, ExitStack() as stack:
-                raw: BinaryIO
-                if isinstance(source, (str, os.PathLike)):
-                    raw = stack.enter_context(open(source, "rb"))
-                else:
-                    raw = source
-                zw = ZipWriter(out, self._package.comment)
-                for info in self._package.infos():
-                    name = info.filename
-                    if name in self._removed:
-                        continue
-                    if name in self._replaced:
-                        zw.start(info)
-                        zw.write(self._replaced[name])
-                        zw.finish()
-                    elif name in self._spooled:
-                        spool = self._spooled[name]
-                        size = spool.seek(0, os.SEEK_END)
-                        spool.seek(0)
-                        zw.start(info, zip64=max(size, info.file_size) > _ZIP64_ABOVE)
-                        while chunk := spool.read(_CHUNK):
-                            zw.write(chunk)
-                        zw.finish()
-                    else:
-                        zw.copy(raw, info)
-                for name, data in self._added.items():
-                    zw.start(zipfile.ZipInfo(name, time.localtime()[:6]))
-                    zw.write(data)
-                    zw.finish()
-                zw.close()
+            with os.fdopen(handle, "w+b") as out:
+                self.save_to(out, source)
                 out.flush()
                 os.fsync(out.fileno())
             if target.exists():
@@ -292,6 +300,39 @@ class PackageEdit:
         except BaseException:
             Path(temp).unlink(missing_ok=True)
             raise
+
+    def save_to(self, out: BinaryIO, source: str | os.PathLike[str] | BinaryIO) -> None:
+        """Write the edited package to the binary stream ``out``; ``source`` as for :meth:`save`."""
+        with ExitStack() as stack:
+            raw: BinaryIO
+            if isinstance(source, (str, os.PathLike)):
+                raw = stack.enter_context(open(source, "rb"))
+            else:
+                raw = source
+            zw = ZipWriter(out, self._package.comment)
+            for info in self._package.infos():
+                name = info.filename
+                if name in self._removed:
+                    continue
+                if name in self._replaced:
+                    zw.start(info)
+                    zw.write(self._replaced[name])
+                    zw.finish()
+                elif name in self._spooled:
+                    spool = self._spooled[name]
+                    size = spool.seek(0, os.SEEK_END)
+                    spool.seek(0)
+                    zw.start(info, zip64=max(size, info.file_size) > _ZIP64_ABOVE)
+                    while chunk := spool.read(_CHUNK):
+                        zw.write(chunk)
+                    zw.finish()
+                else:
+                    zw.copy(raw, info)
+            for name, data in self._added.items():
+                zw.start(zipfile.ZipInfo(name, time.localtime()[:6]))
+                zw.write(data)
+                zw.finish()
+            zw.close()
 
     # Internals ---------------------------------------------------------------------------------
 
