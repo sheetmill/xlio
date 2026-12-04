@@ -241,7 +241,7 @@ class PackageEdit:
             data = self.read(rels)
         else:
             data = (
-                b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
                 b'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
                 b'relationships"/>'
             )

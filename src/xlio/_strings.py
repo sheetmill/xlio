@@ -132,7 +132,7 @@ class SharedStrings:
         """The part for a workbook that had none."""
         unique = len(self._added)
         return (
-            b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+            b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
             + f'<sst xmlns="{_MAIN}" count="{self.references}" uniqueCount="{unique}">'.encode()
             + self._new_entries()
             + b"</sst>"

@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   included, which `tests/test_preserve.py` checks on workbooks Excel saved.
 
 ### Fixed
+- A part xlio makes (the shared strings, `metadata.xml`, the rich-data parts, a relationships
+  part) has CR LF after its XML declaration, as every part Excel saves has; it had LF.
 - `patch` given no `translate` refuses, with a `PackageError` naming the cell, a shared formula's
   master replaced while a cell of its group keeps it; it stopped on an assertion.
 

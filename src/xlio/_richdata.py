@@ -44,7 +44,7 @@ _RELS = "http://schemas.microsoft.com/office/2017/06/relationships/"
 _SHEET_METADATA = (
     "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata"
 )
-_HEAD = b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+_HEAD = b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
 _RICH_TYPE = (
     b'<metadataType name="XLRICHVALUE" minSupportedVersion="120000" copy="1" pasteAll="1" '
     b'pasteValues="1" merge="1" splitFirst="1" rowColShift="1" clearFormats="1" '

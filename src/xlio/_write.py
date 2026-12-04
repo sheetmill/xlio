@@ -978,7 +978,7 @@ def _without(data: bytes, element: bytes, attribute: bytes, value: str) -> bytes
 # by xlrecalc: https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/arrays.tsv):
 # cell metadata 1 is a dynamic array.
 METADATA = (
-    b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
     b'<metadata xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
     b'xmlns:xda="http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray">'
     b'<metadataTypes count="1"><metadataType name="XLDAPR" minSupportedVersion="120000" copy="1" '
