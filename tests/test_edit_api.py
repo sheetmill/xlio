@@ -162,7 +162,7 @@ def test_font_changes(tmp_path):
     assert (font.name, font.size, font.underline, font.strike) == ("Arial", 12.5, "double", True)
     assert font.vert_align == "superscript"
     assert font.color is not None
-    assert (font.color.theme, font.color.tint) == (4, -0.25)
+    assert (font.color.theme, font.color.tint) == (4, -8191 / 32767)  # cut as Excel cuts it
 
 
 def test_fill_changes(tmp_path):

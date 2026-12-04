@@ -9,11 +9,11 @@ Excel's order. Excel also drops records no cell uses any more when it saves, ren
 rest (case ``restyle``); this writer keeps them, since renumbering would rewrite every sheet, and
 Excel drops them at its next save.
 
-Captured are number formats, bold, a font color and size, solid fills, a thin bottom border,
-centered text and unlocked cells; the other fields of :class:`Change` (font name, underline,
-strike, superscript, theme and palette colors, patterns and their backgrounds, colored and
-diagonal borders, indent, rotation, shrinking, hidden) are written in the schema's form and order
-(ECMA-376 Part 1, 18.8), not yet compared with Excel's saved copy.
+Every field of :class:`Change` is written as Excel writes it (captures ``style_apply`` and
+``style_more``) but the rotation, which Excel would not take through AppleScript and which is
+written in the schema's form (ECMA-376 Part 1, 18.8.1), and palette and automatic colors. Excel
+drops the theme font scheme of a font chosen by name, cuts a tint to 32767ths, writes a pattern
+without colors as an empty element, and left-aligns a cell it indents.
 
 Every change is a byte-level insertion into ``styles.xml``: what it does not touch, ``dxfs``,
 ``extLst`` and unknown elements included, stays as written.
@@ -99,8 +99,8 @@ class Change:
         wrap: Wrap text.
         shrink: Shrink to fit.
         indent: Indent level.
-        rotation: Text rotation: degrees from -90 to 90 as Excel stores them (0 to 180), or 255
-            for vertical text.
+        rotation: Text rotation as the file stores it: 0 to 90 degrees up, 91 to 180 for 1 to 90
+            down, 255 for vertical text (not captured).
         locked: Locked (applies once the sheet is protected).
         hidden: Formula hidden (applies once the sheet is protected).
     """
@@ -133,6 +133,15 @@ class Change:
 StyleChange = Change  # the name the editing layer's modules use
 
 
+def tint_text(tint: float) -> str:
+    """A tint as Excel writes it: cut toward zero to 32767ths, 17 significant digits.
+
+    Excel stores a tint of 0.4 as ``0.39997558519241921``, 13106/32767 (capture ``style_more``,
+    case ``theme color tint``).
+    """
+    return format(int(tint * 32767) / 32767, ".17g")
+
+
 def color_element(name: str, color: ColorSpec) -> str:
     """``<name .../>`` for a color, as Excel writes one (``rgb`` in ``AARRGGBB``)."""
     if isinstance(color, str):
@@ -143,7 +152,7 @@ def color_element(name: str, color: ColorSpec) -> str:
     if color.auto:
         return f'<{name} auto="1"/>'
     if color.theme is not None:
-        tint = f' tint="{_number(color.tint)}"' if color.tint else ""
+        tint = f' tint="{tint_text(color.tint)}"' if color.tint else ""
         return f'<{name} theme="{color.theme}"{tint}/>'
     if color.indexed is not None:
         return f'<{name} indexed="{color.indexed}"/>'
@@ -243,6 +252,8 @@ class StylesEdit:
             children["color"] = color_element("color", change.color)
         if change.font_name is not None:
             children["name"] = f'<name val="{_escape(change.font_name)}"/>'
+            children.pop("scheme", None)  # a font chosen by name leaves the theme's (capture
+            # style_more, case font name)
         body = "".join(children[n] for n in _FONT_ORDER if n in children)
         body += "".join(v for n, v in children.items() if n not in _FONT_ORDER)
         return self._index("fonts", f"<font>{body}</font>")
@@ -263,10 +274,13 @@ class StylesEdit:
             bg_xml = color_element("bgColor", change.fill_background)
         else:
             bg_xml = bg[0] if bg else ('<bgColor indexed="64"/>' if pattern == "solid" else "")
-        return self._index(
-            "fills",
-            f'<fill><patternFill patternType="{pattern}">{fg_xml}{bg_xml}</patternFill></fill>',
-        )
+        colors = fg_xml + bg_xml
+        body = (
+            f'<patternFill patternType="{pattern}">{colors}</patternFill>'
+            if colors
+            else f'<patternFill patternType="{pattern}"/>'
+        )  # capture style_more, pattern
+        return self._index("fills", f"<fill>{body}</fill>")
 
     def _border(self, border_id: int, change: Change) -> int:
         record = self.records["borders"][border_id]
@@ -329,6 +343,8 @@ class StylesEdit:
             if value is not None:
                 align[key] = value
                 attrs["applyAlignment"] = "1"  # fmt: skip
+        if change.indent and align.get("horizontal", "general") == "general":
+            align["horizontal"] = "left"  # as Excel indents (capture style_more, case indent)
         if align:
             keys = [k for k in _ALIGN_ORDER if k in align] + [
                 k for k in align if k not in _ALIGN_ORDER
