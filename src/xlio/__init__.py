@@ -37,6 +37,7 @@ from xlio._drawing import (
     Vml,
     VmlShape,
 )
+from xlio._entry import TextValue, convert_text
 from xlio._formulas import FormulaCell
 from xlio._package import LimitError, PackageError, ReadLimits
 from xlio._patch import ArrayFill, CachedValues, CellEdit, CellValue, Translate, patch
@@ -99,7 +100,15 @@ from xlio._tables import (
     TableStyles,
     Top10,
 )
-from xlio._text import CsvOptions, Field, FixedWidthOptions, TextOptions, read_csv, read_fixed_width
+from xlio._text import (
+    CsvOptions,
+    Field,
+    FixedWidthOptions,
+    TextOptions,
+    ValueOptions,
+    read_csv,
+    read_fixed_width,
+)
 from xlio._theme import ColorScheme, SchemeColor, SchemeFonts, Theme
 from xlio._types import CellRef, Color, Unparsed
 from xlio._workbook import (
@@ -227,12 +236,14 @@ __all__ = [
     "TableStyleInfo",
     "TableStyles",
     "TextOptions",
+    "TextValue",
     "Theme",
     "ThreadedComment",
     "Top10",
     "Translate",
     "Underline",
     "Unparsed",
+    "ValueOptions",
     "Vml",
     "VmlShape",
     "Workbook",
@@ -240,6 +251,7 @@ __all__ = [
     "WorkbookProperties",
     "__version__",
     "check",
+    "convert_text",
     "edit",
     "ns",
     "open",

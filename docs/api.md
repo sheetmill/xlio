@@ -372,6 +372,12 @@
 
 .. autoclass:: xlio.TextOptions
 
+.. autoclass:: xlio.ValueOptions
+
+.. autofunction:: xlio.convert_text
+
+.. autoclass:: xlio.TextValue
+
 .. autofunction:: xlio.read_fixed_width
 
 .. autoclass:: xlio.FixedWidthOptions

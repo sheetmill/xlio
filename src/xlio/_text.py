@@ -23,7 +23,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from decimal import ROUND_DOWN, Decimal
 from pathlib import Path
-from typing import TYPE_CHECKING, BinaryIO, Literal
+from typing import TYPE_CHECKING, BinaryIO, Literal, cast
 from xml.sax.saxutils import escape
 
 from xlio._errors import USUAL
@@ -32,25 +32,17 @@ from xlio._package import LimitError, ReadLimits
 if TYPE_CHECKING:
     from xlio._workbook import Workbook
 
-__all__ = ["CsvOptions", "TextOptions", "read_csv"]
+__all__ = ["CsvOptions", "TextOptions", "ValueOptions", "read_csv"]
 
 Conversions = Literal["excel", "keep", "none"]
 Formulas = Literal["formula", "text"]
 
 
 @dataclass(frozen=True, kw_only=True)
-class TextOptions:
-    """How a text file is read; every default is what Excel does with File > Open.
+class ValueOptions:
+    """How a text becomes a cell's value, for :func:`convert_text` and the text files' readers.
 
     Attributes:
-        encoding: The file's encoding. ``None`` is Excel's detection: a UTF-8 or a UTF-16
-            little-endian byte order mark, else ``fallback_encoding`` (so a UTF-8 file without
-            a mark reads as Mac Roman on the Mac and as Windows-1252 on Windows, as Excel shows
-            it).
-        fallback_encoding: The encoding of a file without a byte order mark, when ``encoding``
-            is ``None``; ``None`` is the platform's code page, as Excel reads it: Mac Roman on
-            the Mac, Windows-1252 on Windows (whose five undefined bytes read as the code
-            points of the same value; captures ``text`` and ``csv_open``).
         conversions: ``"excel"``, Excel's conversions (numbers, dates, times, percentages,
             currency, booleans, errors); ``"keep"``, the conversions Excel makes when its notice
             of default conversions is answered "Don't Convert" (exponent forms, leading zeros,
@@ -63,15 +55,34 @@ class TextOptions:
             them (a spreadsheet, a CSV export: "CSV injection") asks for ``"text"``.
         today: The date a date without a year takes its year from (``1/2``); ``None`` is the
             clock's.
+    """
+
+    conversions: Conversions = "excel"
+    formulas: Formulas = "formula"
+    today: datetime.date | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class TextOptions(ValueOptions):
+    """How a text file is read; every default is what Excel does with File > Open.
+
+    The conversion of each field is a :class:`ValueOptions`'; besides it:
+
+    Attributes:
+        encoding: The file's encoding. ``None`` is Excel's detection: a UTF-8 or a UTF-16
+            little-endian byte order mark, else ``fallback_encoding`` (so a UTF-8 file without
+            a mark reads as Mac Roman on the Mac and as Windows-1252 on Windows, as Excel shows
+            it).
+        fallback_encoding: The encoding of a file without a byte order mark, when ``encoding``
+            is ``None``; ``None`` is the platform's code page, as Excel reads it: Mac Roman on
+            the Mac, Windows-1252 on Windows (whose five undefined bytes read as the code
+            points of the same value; captures ``text`` and ``csv_open``).
         sheet_name: The sheet's name; ``None`` takes the file's name as Excel does (its stem,
             brackets as parentheses, cut to 31 characters), or ``Sheet1`` for a stream.
     """
 
     encoding: str | None = None
     fallback_encoding: str | None = None
-    conversions: Conversions = "excel"
-    formulas: Formulas = "formula"
-    today: datetime.date | None = None
     sheet_name: str | None = None
 
 
@@ -378,7 +389,7 @@ def _formula(field: str) -> str | None:
     return body
 
 
-def convert(field: str, options: TextOptions, today: datetime.date) -> Value | None:
+def convert(field: str, options: ValueOptions, today: datetime.date) -> Value | None:
     """A field as Excel holds it: (kind, value, number format), or ``None`` for no cell.
 
     Kinds: ``n`` (a float), ``str``, ``b`` (a bool), ``e`` (an error's text) and ``f`` (a
@@ -624,7 +635,10 @@ def read_csv(
     text = _decode(data, options, which)
     del data
     today = options.today or datetime.date.today()
-    rows = ([convert(f, options, today) for f in row] for row in _lines(text, options))
+    from xlio._entry import entered  # every field as convert_text converts it, opened
+
+    rows = ([cast("Value | None", entered(f, options, today, "opened", which, 0)[0])
+             for f in row] for row in _lines(text, options))  # fmt: skip
     return _built(_package(rows, name, which), limits)
 
 

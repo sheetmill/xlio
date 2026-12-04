@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   left. It kept the chain as written. A formula rewritten as another formula keeps its entry.
 
 ### Added
+- `convert_text(text, options, *, entry, platform, cell_format)` gives what a cell holds once a
+  text is entered into it, as Excel stores it (`TextValue`: value, formula, number format, quote
+  prefix): typed into the cell, pasted into it, or opened as a field of a text file, with the
+  cell's number format beforehand taking part, on Excel for Windows or Mac. `read_csv` converts
+  each field through it. `ValueOptions` holds the conversion options; `TextOptions` extends it.
 - `xlio.edit`, an editing layer over xlio's reading and writing (it may change in any minor
   release): `xlio.edit.open` gives a `Package` whose parts can be read, set, added, removed and
   related, whose sheets' cells are written through `Sheet` (values, formulas, cached results,
