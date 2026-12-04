@@ -12,10 +12,11 @@ Excel drops them at its next save.
 Every field of :class:`Change` is written as Excel writes it (captures ``style_apply`` and
 ``style_more``, the rotations and the palette and automatic colors on Windows alone). Excel drops
 the theme font scheme of a font chosen by name, cuts a tint to 32767ths, writes a pattern without
-colors as an empty element, left-aligns a cell it indents, and leaves out a rotation of 0. An
-automatic color is written where it goes as Excel writes it: no ``color`` in a font, the default
-``indexed="64"`` on a border, a solid fill's color as ``indexed="65"``, and no pattern color or
-color behind a pattern.
+colors as an empty element, left-aligns a cell it indents (and keeps it so when the indent goes),
+and leaves out an alignment or protection value set to its default
+(``tests/captures/windows/style_remove.tsv``). An automatic color is written where it goes as
+Excel writes it: no ``color`` in a font, the default ``indexed="64"`` on a border, a solid fill's
+color as ``indexed="65"``, and no pattern color or color behind a pattern.
 
 Every change is a byte-level insertion into ``styles.xml``: what it does not touch, ``dxfs``,
 ``extLst`` and unknown elements included, stays as written.
@@ -55,6 +56,10 @@ _SIDES = ("left", "right", "top", "bottom", "diagonal")
 # CT_CellAlignment's attributes in the schema's order (ECMA-376 Part 1, 18.8.1).
 _ALIGN_ORDER = ("horizontal", "vertical", "textRotation", "wrapText", "indent", "relativeIndent",
                 "justifyLastLine", "shrinkToFit", "readingOrder")  # fmt: skip
+# Alignment and protection values Excel leaves out as the defaults they are, even when set: the
+# element goes when nothing is left, the apply flag stays (tests/captures/windows/style_remove.tsv).
+_DEFAULTS = {"horizontal": "general", "vertical": "bottom", "textRotation": "0", "wrapText": "0",
+             "indent": "0", "shrinkToFit": "0", "locked": "1", "hidden": "0"}  # fmt: skip
 _LISTS = {"numFmts": "numFmt", "fonts": "font", "fills": "fill", "borders": "border",
           "cellXfs": "xf"}  # fmt: skip
 # Where a list Excel writes goes when the part lacks it: before the first of these.
@@ -363,25 +368,31 @@ class StylesEdit:
         ):
             if value is not None:
                 align[key] = value
-                attrs["applyAlignment"] = "1"  # fmt: skip
-        if align.get("textRotation") == "0":
-            del align["textRotation"]  # the default, left out (capture style_more, rotation 0)
+                attrs["applyAlignment"] = "1"
+                if _DEFAULTS.get(key) == value:
+                    del align[key]  # fmt: skip
         if change.indent and align.get("horizontal", "general") == "general":
             align["horizontal"] = "left"  # as Excel indents (capture style_more, case indent)
-        if align:
+        if not align:
+            inner.pop("alignment", None)
+        else:
             keys = [k for k in _ALIGN_ORDER if k in align] + [
                 k for k in align if k not in _ALIGN_ORDER
             ]
             inner["alignment"] = "<alignment" + "".join(f' {k}="{align[k]}"' for k in keys) + "/>"
         if change.locked is not None or change.hidden is not None:
             protection = dict(_ATTR.findall(inner.get("protection", "")))
-            if change.locked is not None:
-                protection["locked"] = str(int(change.locked))
-            if change.hidden is not None:
-                protection["hidden"] = str(int(change.hidden))
-            inner["protection"] = (
-                "<protection" + "".join(f' {k}="{v}"' for k, v in protection.items()) + "/>"
-            )
+            for key, on in (("locked", change.locked), ("hidden", change.hidden)):
+                if on is not None:
+                    protection[key] = str(int(on))
+                    if _DEFAULTS[key] == protection[key]:
+                        del protection[key]
+            if protection:
+                inner["protection"] = (
+                    "<protection" + "".join(f' {k}="{v}"' for k, v in protection.items()) + "/>"
+                )
+            else:
+                inner.pop("protection", None)
             attrs["applyProtection"] = "1"
         ordered = [k for k in _XF_ORDER if k in attrs] + [k for k in attrs if k not in _XF_ORDER]
         start = "<xf" + "".join(f' {k}="{attrs[k]}"' for k in ordered)

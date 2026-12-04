@@ -105,6 +105,7 @@ records, without paths.
 | `live_reads` | `capture/live_reads.py` | cases of `edges`, `attributes`, `outline` and `value_forms` read while the workbook is open, through AppleScript: font sizes (cell, run, conditional format; `GET.CELL(19)` attempted as a second read of the cell's, which failed), outline levels past 7, rows and columns with attribute values Excel never writes, a subnormal `<v>` |
 | `font_sizes` (Windows only) | `capture/font_job.py` (`write`, `read`), a job run on Excel for Windows | `edges`' workbook with its font's size rewritten (sizes near 10 and 12 between twentieths of a point, and 409 to 410): A1's `Font.Size` read through the object model while the workbook is open, and the size Excel's saved copy writes |
 | `font_doubles` (Windows only) | `capture/font_job.py` (`write`, `read` with `font_doubles`), a job run on Excel for Windows | the same workbook with its font's size written as the 17 significant digits of doubles just below a twentieth of a point, their short text, and texts of other doubles just below 10.2: A1's `Font.Size` read while the workbook is open, and the size the saved copy writes |
+| `style_remove` (Windows only) | `capture/style_remove.py` (`write`, `read`), a job run on Excel for Windows | formats taken away from B2 of `tests/files/excel/style_base.xlsx` after being set on B2:B3 (underline, superscript, bold, italic, strikethrough, wrap, shrink, protection, a fill, a rotation, an indent, an alignment), each alignment and protection default set on a cell without a format, and an automatic color behind a solid fill: every record of the saved `styles.xml` and the cells' `s` |
 | `views` | `capture/views_probe.py` | `activeCell` values Excel does not write, selections for absent panes, zoom, `activeTab` and sheet `state` out of range, head records after `sheetData`: whether Excel opens the file, and the view it saves |
 | `attributes` | `capture/attributes_probe.py` | flags that are not booleans, sizes that are not numbers, indexes past their tables, colors, rotations and font sizes out of range, page setup values, absent margins, print names: whether Excel opens the file, and what it saves |
 | `theme_bound` | `capture/theme_probe.py` | the theme color index past which Excel refuses a file, bisected |
@@ -194,7 +195,8 @@ from the job's result:
 - `layout_apply` (`capture/layout_apply.py write`, `read`), widths and heights only, with its Mac
   twin `layout_apply.tsv` (`capture/layout_apply.py mac`), both read in `tests/test_layout.py`;
 - `font_sizes` and `font_doubles` (`capture/font_job.py`), without a Mac twin
-  (`tests/test_font_sizes.py`).
+  (`tests/test_font_sizes.py`);
+- `style_remove` (`capture/style_remove.py`), without a Mac twin (`tests/test_style_remove.py`).
 
 Where Windows is not captured, the reader follows the Mac.
 
