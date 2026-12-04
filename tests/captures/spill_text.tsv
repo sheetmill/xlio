@@ -1,0 +1,24 @@
+# suite: spill_text (capture/spill_text.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-03; method: XlsxWriter's workbook (capture/spill_text.py, workbook) opened by Excel, its formulas computed, and saved as a copy; the saved cells of C1:O4 and the shared strings
+case	kind	index	xml
+spill	cell	C1	<c r="C1" t="str" cm="1"><f t="array" ref="C1:D2">IF(TRUE,{"x","y";"z","w"})</f><v>x</v></c>
+spill	cell	D1	<c r="D1" t="str"><v>y</v></c>
+spill	cell	F1	<c r="F1" t="str" cm="1"><f t="array" ref="F1:F3">"t"&amp;_xlfn.SEQUENCE(3)</f><v>t1</v></c>
+spill	cell	H1	<c r="H1" t="str" cm="1"><f t="array" ref="H1:I2">IF(TRUE,{"a",1;TRUE,#N/A})</f><v>a</v></c>
+spill	cell	I1	<c r="I1"><v>1</v></c>
+spill	cell	K1	<c r="K1" t="str"><f t="array" ref="K1:K3">"u"&amp;ROW(K1:K3)</f><v>u1</v></c>
+spill	cell	M1	<c r="M1" t="str" cm="1"><f t="array" ref="M1:M3">IF(TRUE,{"alpha";"beta";"gamma"})</f><v>alpha</v></c>
+spill	cell	C2	<c r="C2" t="str"><v>z</v></c>
+spill	cell	D2	<c r="D2" t="str"><v>w</v></c>
+spill	cell	F2	<c r="F2" t="str"><v>t2</v></c>
+spill	cell	H2	<c r="H2" t="b"><v>1</v></c>
+spill	cell	I2	<c r="I2" t="e"><v>#N/A</v></c>
+spill	cell	K2	<c r="K2" t="str"><v>u2</v></c>
+spill	cell	M2	<c r="M2" t="str"><v>beta</v></c>
+spill	cell	F3	<c r="F3" t="str"><v>t3</v></c>
+spill	cell	K3	<c r="K3" t="str"><v>u3</v></c>
+spill	cell	M3	<c r="M3" t="str"><v>gamma</v></c>
+spill	sst		<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="2" uniqueCount="2">
+spill	si	0	<si><t>alpha</t></si>
+spill	si	1	<si><t>beta</t></si>

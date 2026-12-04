@@ -35,8 +35,9 @@ holds as a plain string, in the same case, is reused, and any other is appended;
 `uniqueCount` follow. The part is copied as stored but for those, so its entries, rich text and
 phonetic runs included, keep their bytes; a workbook without shared strings gains the part, its
 relationship and its content type. A string no cell refers to any more is kept: Excel drops it,
-renumbering the rest, when it next saves the file. The constants an array formula fills
-(`fills=`) are still written in their cells (`t="inlineStr"`).
+renumbering the rest, when it next saves the file. The text an array formula fills (`fills=`)
+is written as Excel writes it: a formula's cached string (`t="str"`, the text in `<v>`), the
+shared strings untouched (capture `spill_text`, both platforms).
 
 In the workbook part, with `full_calc_on_load=True` (the default): `fullCalcOnLoad="1"` on
 `<calcPr>`, and nothing else. With `full_calc_on_load=False` the part is kept byte for byte.

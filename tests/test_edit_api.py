@@ -222,7 +222,7 @@ def test_a_fill_writes_its_range_with_the_cells_set_apart_taking_precedence(tmp_
         package.save(out)
     got = cells(out)
     assert (got[1, 2].formula.ref, got[1, 2].value) == ("B1:C3", 1.0)  # the master, not the fill
-    assert (got[2, 2].type, got[2, 2].value) == ("inlineStr", "two")
+    assert (got[2, 2].type, got[2, 2].value) == ("str", "two")  # a cached string, as Excel
     assert got[3, 2].value is True
     assert (1, 3) not in got
     assert (got[2, 3].value, got[3, 3].value) == (5.0, 60.0)

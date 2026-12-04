@@ -174,7 +174,8 @@ class Edit(NamedTuple):
     array_ref: str | None = None
     dynamic: bool = False
     inline: bool = False
-    """Text written in the cell (``t="inlineStr"``), not to the shared strings: a fill's."""
+    """A fill's value: text is written as a formula's cached string (``t="str"``), as Excel
+    writes the text an array formula fills (capture ``spill_text``), not to the shared strings."""
     style: int | None = None
     """The cell format (``s``) the cell takes; ``None`` keeps the cell's own."""
 
@@ -348,10 +349,12 @@ def _edit_xml(
     vm = _vm_attr(value, rich)
     if edit.formula is not None:
         f_attrs = b""
+        t = b"" if value is None or value[0] == "n" else b' t="' + value[0].encode() + b'"'
+        meta = b""
         if edit.array_ref is not None:
             f_attrs = b' t="array" ref="' + edit.array_ref.encode() + b'"'
             if edit.dynamic and cm is not None:
-                attrs += b' cm="' + cm.encode() + b'"'
+                meta = b' cm="' + cm.encode() + b'"'  # after t, as Excel writes it (spill_text)
             if mark:
                 f_attrs += b' aca="1"'
         if mark:
@@ -359,14 +362,16 @@ def _edit_xml(
         body = text_escape(edit.formula).encode("utf-8")
         f = b"<" + p + b"f" + f_attrs + b">" + body + b"</" + p + b"f>"
         if value is None:
-            return b"<" + p + b"c" + attrs + b">" + f + b"</" + p + b"c>"
-        t = b"" if value[0] == "n" else b' t="' + value[0].encode() + b'"'
+            return b"<" + p + b"c" + attrs + meta + b">" + f + b"</" + p + b"c>"
         v = _value_element(p, value)
-        return b"<" + p + b"c" + attrs + t + vm + b">" + f + v + b"</" + p + b"c>"
+        return b"<" + p + b"c" + attrs + t + meta + vm + b">" + f + v + b"</" + p + b"c>"
     if value is None:
         return b"<" + p + b"c" + attrs + b"/>" if b" s=" in attrs else b""
     kind, data = value
-    if kind == "str" and strings is not None and not edit.inline:
+    if kind == "str" and edit.inline:  # a fill's text: a formula's cached string (spill_text)
+        assert isinstance(data, str)
+        return b"<" + p + b"c" + attrs + b' t="str">' + _value_element(p, value) + b"</" + p + b"c>"
+    if kind == "str" and strings is not None:
         assert isinstance(data, str)
         index = str(strings.index(data)).encode()
         return (

@@ -12,7 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`t="inlineStr"`): a text the part holds as a plain string, in the same case, is reused and any
   other appended, with `count` and `uniqueCount` set; a workbook without shared strings gains
   the part. Existing entries keep their bytes; an entry no cell refers to any more is kept until
-  Excel's next save drops it. The constants of `fills` are still written in their cells.
+  Excel's next save drops it. The text of `fills` is written as Excel writes the text an array
+  formula fills: a formula's cached string (`t="str"`), not in the shared strings. A dynamic
+  array's master writes `t` before `cm`, as Excel does.
 
 ### Added
 - `xlio.edit`, the editing layer the project's editing package builds on (it may change in any

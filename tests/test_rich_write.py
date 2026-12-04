@@ -129,7 +129,7 @@ def test_a_dynamic_array_and_a_rich_error_share_one_metadata_part(tmp_path):
     assert b'<cellMetadata count="1"><bk><rc t="1" v="0"/></bk></cellMetadata>' in meta
     assert b'<valueMetadata count="1"><bk><rc t="2" v="0"/></bk></valueMetadata>' in meta
     assert meta.index(b"<cellMetadata") < meta.index(b"<valueMetadata")
-    assert re.search(rb'<c r="B1" cm="1" t="e" vm="1">', parts["xl/worksheets/sheet1.xml"])
+    assert re.search(rb'<c r="B1" t="e" cm="1" vm="1">', parts["xl/worksheets/sheet1.xml"])
     assert values(parts)[1, 2] == E.SPILL
 
 
@@ -169,6 +169,6 @@ def test_an_edited_dynamic_anchor_is_marked(tmp_path):
              (1, 3): xlio.CellEdit("B1", E.SPILL)}  # fmt: skip
     parts = written(tmp_path, package(ROWS), cells, recalculate={"Data": {(1, 2), (1, 3)}})
     sheet = parts["xl/worksheets/sheet1.xml"].decode()
-    assert re.search(r'<c r="B1" cm="1" t="e" vm="1"><f t="array" ref="B1:B1" aca="1" ca="1">',
+    assert re.search(r'<c r="B1" t="e" cm="1" vm="1"><f t="array" ref="B1:B1" aca="1" ca="1">',
                      sheet)  # fmt: skip
     assert '<c r="C1" t="e" vm="1"><f ca="1">B1</f>' in sheet

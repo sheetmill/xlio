@@ -163,12 +163,12 @@ class Sheet:
     def set_fill(self, fill: ArrayFill) -> None:
         """Write the values an array formula fills: a dynamic array's spilled cells, say.
 
-        Each cell of the range takes ``fill.value_at(row, column)`` when it is written, so the
-        range is never held at once: a number, a boolean or an error as a value, text in the
-        cell (``t="inlineStr"``, as :func:`xlio.patch` writes a fill), ``None`` an empty cell
-        that keeps its format. A cell this sheet also gets through :meth:`set`,
-        :meth:`set_formula` or :meth:`clear` takes that instead (the array's master cell, for
-        one).
+        Each cell of the range takes ``fill.value_at(row, column)`` when it is written, so the range
+        is never held at once: a number, a boolean or an error as a value, text as a formula's
+        cached string (``t="str"``, the text in ``<v>``, the shared strings untouched), as Excel
+        writes the text an array formula fills (capture ``spill_text``, both platforms), ``None`` an
+        empty cell that keeps its format. A cell this sheet also gets through :meth:`set`,
+        :meth:`set_formula` or :meth:`clear` takes that instead (the array's master cell, for one).
         """
         self._fills.append(_array_fill(fill))
 

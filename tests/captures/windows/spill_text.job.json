@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261203-215403-spill-text",
+  "package": "xlio",
+  "purpose": "spill_text: open a workbook whose array formulas fill text, let Excel compute them, and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

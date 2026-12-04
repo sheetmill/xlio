@@ -104,8 +104,9 @@ def patch(
     holds as a plain string, in the same case, is reused and any other appended, with ``count``
     and ``uniqueCount`` set; the part is otherwise copied as stored, and made, with its
     relationship and content type, for a workbook without one. A string no cell refers to any
-    more is kept, until Excel's next save drops it. The constants of ``fills`` are written in
-    their cells (``t="inlineStr"``).
+    more is kept, until Excel's next save drops it. The text of ``fills`` is written as Excel
+    writes the text an array formula fills: a formula's cached string (``t="str"``, the text in
+    ``<v>``), the shared strings untouched (capture ``spill_text``, both platforms).
 
     An error is written as Excel writes it: the seven classic errors, ``#GETTING_DATA`` and
     ``ErrorCode("#BUSY!", 0)`` as their text, every other as ``#VALUE!`` with a rich value of
