@@ -18,7 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit`, the editing layer the project's editing package builds on (it may change in any
   minor release): `xlio.edit.open` gives a `Package` whose parts can be read, set, added,
   removed and related, whose sheets' cells are written through `Sheet` (values, formulas,
-  cached results, recalculation marks, a cell format per cell; text to the shared strings), and
+  cached results, recalculation marks, the values an array formula fills, a cell format per
+  cell; text to the shared strings), and
   whose cell formats are made or found through `Styles` with a `Change` (number format; font
   name, size, bold, italic, underline, strike, color, superscript and subscript; pattern fills
   and their colors; border sides with colors, diagonals; alignment with indent, rotation,
@@ -28,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The documentation states what `patch` keeps, changes and refuses (`docs/writing.md`, and a
   section of the README): every part it does not edit stored as it was, compressed bytes
   included, which `tests/test_preserve.py` checks on workbooks Excel saved.
+
+### Fixed
+- `patch` given no `translate` refuses, with a `PackageError` naming the cell, a shared formula's
+  master replaced while a cell of its group keeps it; it stopped on an assertion.
 
 ## [0.7.0] - 2026-11-30
 

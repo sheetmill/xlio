@@ -24,9 +24,10 @@ import xlio
 from xlio._book import Book
 from xlio._edit import PackageEdit
 from xlio._package import ReadLimits
-from xlio._patch import CellValue, _file_value
+from xlio._patch import ArrayFill, CellValue, _file_value
+from xlio._patch import _fill as _array_fill
 from xlio._restyle import Change, StylesEdit
-from xlio._write import Cell, Edit, FileValue, Restyle, apply
+from xlio._write import Cell, Edit, FileValue, Fill, Restyle, apply
 
 __all__ = ["Change", "Package", "Sheet", "Styles", "open"]
 
@@ -82,6 +83,12 @@ class Sheet:
     Excel writes them: each changed cell in place, a row or cell the sheet lacks inserted in
     order, every other byte of the sheet as stored. A later change to a cell replaces an earlier
     one, except that a format set apart from the value is kept with it.
+
+    A shared formula's cells are written as given: replacing the master of a shared-formula
+    group (the cell holding its ``ref``) needs every other cell of the group written too, since
+    this layer moves no formula text between cells; a group whose master is replaced while one
+    of its cells keeps it is refused (:class:`xlio.PackageError`) when the package is read back
+    or saved.
     """
 
     def __init__(self, name: str, part: str) -> None:
@@ -92,6 +99,7 @@ class Sheet:
         self._cells: dict[tuple[int, int], Cell] = {}
         self._cached: dict[tuple[int, int], FileValue | None] = {}
         self._marks: set[tuple[int, int]] = set()
+        self._fills: list[Fill] = []
 
     def _style_of(self, at: tuple[int, int]) -> int | None:
         old = self._cells.get(at)
@@ -152,6 +160,18 @@ class Sheet:
         if recalculate:
             self._marks.add(at)
 
+    def set_fill(self, fill: ArrayFill) -> None:
+        """Write the values an array formula fills: a dynamic array's spilled cells, say.
+
+        Each cell of the range takes ``fill.value_at(row, column)`` when it is written, so the
+        range is never held at once: a number, a boolean or an error as a value, text in the
+        cell (``t="inlineStr"``, as :func:`xlio.patch` writes a fill), ``None`` an empty cell
+        that keeps its format. A cell this sheet also gets through :meth:`set`,
+        :meth:`set_formula` or :meth:`clear` takes that instead (the array's master cell, for
+        one).
+        """
+        self._fills.append(_array_fill(fill))
+
     def set_style(self, row: int, column: int, style: int) -> None:
         """Give a cell a cell format (its ``s``; 0 for none), keeping its content.
 
@@ -180,7 +200,7 @@ class Sheet:
     @property
     def changed(self) -> bool:
         """Whether anything is waiting to be written."""
-        return bool(self._cells or self._cached or self._marks)
+        return bool(self._cells or self._cached or self._marks or self._fills)
 
 
 class Package:
@@ -312,6 +332,7 @@ class Package:
         apply(
             self._book, edit, stack, values,
             edits={s.name: dict(s._cells) for s in sheets if s._cells},
+            fills={s.name: list(s._fills) for s in sheets if s._fills},
             recalculate={s.name: set(s._marks) for s in sheets if s._marks},
             full_calc_on_load=full_calc_on_load, drop_calc_chain=drop_calc_chain,
             replace=replace,

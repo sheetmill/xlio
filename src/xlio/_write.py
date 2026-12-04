@@ -750,7 +750,11 @@ def patch_cells(
                 return
             new_f = None
             if shared and si in dissolved and not (f_attrs or {}).get("ref"):
-                assert translate is not None
+                if translate is None:
+                    raise PackageError(
+                        f"{name}: the master of shared formula {si} is replaced while "
+                        f"{_letters(col)}{row} keeps it: write every cell of the group"
+                    )
                 assert si is not None
                 r0, c0, text = dissolved[si]
                 moved = translate(text, r0 - 1, c0 - 1, row - 1, col - 1)

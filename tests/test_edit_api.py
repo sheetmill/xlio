@@ -205,3 +205,86 @@ def test_alignment_and_protection_changes(tmp_path):
 def test_a_color_that_is_not_one_is_refused():
     with xlio.edit.open(STYLES) as package, pytest.raises(ValueError, match="color"):
         package.styles.cell_format(0, Change(color="red"))
+
+
+# Values an array formula fills, and shared formulas -------------------------------------------
+
+
+def test_a_fill_writes_its_range_with_the_cells_set_apart_taking_precedence(tmp_path):
+    out = tmp_path / "out.xlsx"
+    values = {(1, 2): 1.0, (2, 2): "two", (3, 2): True, (1, 3): None, (2, 3): 5.0, (3, 3): 6.0}
+    with xlio.edit.open(STRINGS) as package:
+        sheet = package.sheet("Data")
+        sheet.set_formula(1, 2, "SEQUENCE(3,2)", value=1.0, array_ref="B1:C3", dynamic=True)
+        sheet.set_fill(xlio.ArrayFill(1, 2, 3, 3, lambda r, c: values[r, c]))
+        sheet.set(3, 3, 60.0)  # set apart: taken instead of the fill's 6
+        sheet.set_fill(xlio.ArrayFill(7, 1, 8, 1, lambda r, c: float(r)))  # rows the sheet lacks
+        package.save(out)
+    got = cells(out)
+    assert (got[1, 2].formula.ref, got[1, 2].value) == ("B1:C3", 1.0)  # the master, not the fill
+    assert (got[2, 2].type, got[2, 2].value) == ("inlineStr", "two")
+    assert got[3, 2].value is True
+    assert (1, 3) not in got
+    assert (got[2, 3].value, got[3, 3].value) == (5.0, 60.0)
+    assert (got[7, 1].value, got[8, 1].value) == (7.0, 8.0)
+    assert (got[1, 1].value, got[6, 1].value) == ("alpha", "beta")  # the cells around it kept
+
+
+def test_a_fill_over_cells_the_sheet_holds_replaces_their_values(tmp_path):
+    out = tmp_path / "out.xlsx"
+    with xlio.edit.open(STRINGS) as package:
+        package.sheet("Data").set_fill(xlio.ArrayFill(1, 1, 2, 1, lambda r, c: 10.0 * r))
+        package.save(out)
+    got = cells(out)
+    assert (got[1, 1].value, got[2, 1].value) == (10.0, 20.0)
+    with zipfile.ZipFile(out) as z:  # alpha's two references are gone
+        assert b'count="3"' in z.read("xl/sharedStrings.xml")
+
+
+SHARED = (
+    b'<row r="1"><c r="A1"><v>1</v></c><c r="B1"><f t="shared" ref="B1:B3" si="0">A1*2</f>'
+    b'<v>2</v></c></row><row r="2"><c r="A2"><v>2</v></c><c r="B2"><f t="shared" si="0"/>'
+    b'<v>4</v></c></row><row r="3"><c r="A3"><v>3</v></c><c r="B3"><f t="shared" si="0"/>'
+    b"<v>6</v></c></row>"
+)
+
+
+def with_shared(tmp_path: Path) -> Path:
+    path = tmp_path / "shared.xlsx"
+    with zipfile.ZipFile(STRINGS) as src, zipfile.ZipFile(path, "w") as dst:
+        for info in src.infolist():
+            data = src.read(info)
+            if info.filename == "xl/worksheets/sheet1.xml":
+                start = data.index(b"<sheetData>") + len(b"<sheetData>")
+                data = data[:start] + SHARED + data[data.index(b"</sheetData>") :]
+            dst.writestr(info, data)
+    return path
+
+
+def test_a_shared_group_written_whole_needs_no_formula_moved(tmp_path):
+    out = tmp_path / "out.xlsx"
+    with xlio.edit.open(with_shared(tmp_path)) as package:
+        sheet = package.sheet("Data")
+        for row in (1, 2, 3):
+            sheet.set_formula(row, 2, f"A{row}*3", value=3.0 * row)
+        package.save(out)
+    got = cells(out)
+    assert [(got[r, 2].formula.text, got[r, 2].formula.kind) for r in (1, 2, 3)] == [
+        ("A1*3", "normal"), ("A2*3", "normal"), ("A3*3", "normal"),
+    ]  # fmt: skip
+
+
+def test_a_shared_group_left_without_its_master_is_refused(tmp_path):
+    with xlio.edit.open(with_shared(tmp_path)) as package:
+        package.sheet("Data").set_formula(1, 2, "A1*3", value=3.0)
+        with pytest.raises(xlio.PackageError, match="every cell of the group"):
+            package.save(tmp_path / "out.xlsx")
+
+
+def test_a_shared_dependent_written_alone_keeps_the_group(tmp_path):
+    out = tmp_path / "out.xlsx"
+    with xlio.edit.open(with_shared(tmp_path)) as package:
+        package.sheet("Data").set(3, 2, 9.0)  # a dependent replaced: the master stays
+        package.save(out)
+    got = cells(out)
+    assert (got[1, 2].formula.ref, got[2, 2].formula.si, got[3, 2].value) == ("B1:B3", 0, 9.0)
