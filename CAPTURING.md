@@ -240,6 +240,12 @@ writes no formats, layouts, sheets or names.
 - **A line break gets no cell format** (capture `string_apply`, case `line break`). Excel, given a
   text with a line break, also gives the cell a new cell format; `patch` writes no formats. The
   break is written as given (LF), where Excel writes CR LF; both read back as LF.
+- **A formula rewritten as another formula keeps its place in the calculation chain**
+  (`windows/calc_chain.tsv`, case `formula again`), by `patch` and `xlio.edit`. Excel's save
+  moves the rewritten cell's entry to the front of the chain with `l="1"`, takes `l` from the entry
+  that had it and `s` from a cell that depends on the rewritten one: an order that comes from its
+  own calculation, which no file holds. xlio keeps every entry as written; the cells' values and
+  formulas are the same either way.
 - **Row hints are not recomputed** (capture `layout_apply`). A row whose cells change loses its
   `spans` hint, as `patch` drops it, and a row added carries none; Excel writes it on every row,
   as the span of the row's block of 16 (`windows/sheet_extent.tsv`). A row given a fitted height

@@ -3,8 +3,8 @@
 Each typed or pasted input of the captures (``tests/captures/entry_{keys,paste}.tsv``, Excel for
 Mac; ``tests/captures/windows/entry_{keys,keys_currency,paste}.tsv``, Excel for Windows) goes
 through ``convert_text`` with its column's format, and the value, formula, number format and
-quote prefix must be the saved cell's. Not compared: a paste Excel spread over several cells
-(``convert_text`` takes one field), and on the Mac the inputs ``UNSETTLED`` lists.
+quote prefix must be the saved cell's, and its wrapping. Not compared: a paste Excel spread over
+several cells (``convert_text`` takes one field), and on the Mac the inputs ``UNSETTLED`` lists.
 """
 
 from __future__ import annotations
@@ -90,7 +90,9 @@ def test_each_entry_is_stored_as_excel_stores_it(entry, platform, item):
         got.value, got.formula, cell if got.number_format is None else got.number_format,
         got.quote_prefix,
     )  # fmt: skip
-    assert mine == stored(rows(entry, platform)[item.key])
+    row = rows(entry, platform)[item.key]
+    assert mine == stored(row)
+    assert got.wrap == (row["wrap"] == "1")
 
 
 OPENED = [
@@ -103,7 +105,7 @@ OPENED = [
 
 @pytest.mark.parametrize(("text", "expected"), OPENED)
 def test_opened_is_read_csv_s_conversion(text, expected):
-    assert tuple(xlio.convert_text(text, OPTIONS, entry="opened")) == expected
+    assert tuple(xlio.convert_text(text, OPTIONS, entry="opened")) == (*expected, False)
 
 
 def test_what_is_refused():

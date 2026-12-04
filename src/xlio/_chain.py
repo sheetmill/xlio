@@ -6,7 +6,7 @@ entry is left the part goes with its relationship and content type. An entry tha
 its ``l`` (a new dependency level) to the next entry, as Excel's does; and its ``i`` (the sheet)
 when the next entry does not state its own, since an entry without one is on the sheet before it.
 A formula rewritten as another formula keeps its entry where it was: Excel moves it to the front
-when it recalculates, which this writer does not.
+when it recalculates, which this writer does not (``CAPTURING.md``, "Known deviations").
 """
 
 from __future__ import annotations
