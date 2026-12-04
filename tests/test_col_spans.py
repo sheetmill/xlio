@@ -107,3 +107,42 @@ def test_the_mac_changes_the_same_records_but_its_widths_and_descent():
         w = masked({**changed(win[case], win["base"]), ("cols", ""): win[case]["cols", ""]})
         m = masked({**changed(mac[case], mac["base"]), ("cols", ""): mac[case]["cols", ""]})
         assert w == m, case
+
+
+@pytest.mark.parametrize(
+    ("merge", "unmerge"), [(["B2:C3"], []), (["B2:C3"], ["B2:C3"])], ids=["merge", "unmerge"]
+)
+def test_merges_through_the_sheet_are_relayout_s(merge, unmerge, tmp_path):
+    """``Sheet.merge`` and ``unmerge`` write what ``relayout`` writes (capture ``layout_apply``)."""
+    from capture.layout_apply import records as layout_records
+    from capture.style_apply import BASE as STYLE_BASE
+
+    from xlio._layout import SheetChange, relayout
+
+    ours, theirs = tmp_path / "ours.xlsx", tmp_path / "theirs.xlsx"
+    first = tmp_path / "first.xlsx"
+    with xlio.edit.open(STYLE_BASE) as package:
+        package.sheet("Data").merge(2, 2, 3, 3)
+        package.save(first if unmerge else ours)
+    if unmerge:
+        with xlio.edit.open(first) as package:
+            package.sheet("Data").unmerge(2, 2, 3, 3)
+            package.save(ours)
+        relayout(STYLE_BASE, first, {"Data": SheetChange(merge=merge)})
+        relayout(first, theirs, {"Data": SheetChange(unmerge=unmerge)})
+    else:
+        relayout(STYLE_BASE, theirs, {"Data": SheetChange(merge=merge)})
+    assert layout_records(ours.read_bytes()) == layout_records(theirs.read_bytes())
+
+
+def test_what_the_sheet_refuses(tmp_path):
+    with xlio.edit.open(BASE) as package:
+        with pytest.raises(ValueError, match="range of columns"):
+            package.sheet("Data").set_columns(3, 2, ColumnChange(width=10))
+        with pytest.raises(ValueError, match="range of rows"):
+            package.sheet("Data").set_rows(0, 1, RowChange(height=10))
+        with pytest.raises(ValueError, match="range of cells"):
+            package.sheet("Data").merge(3, 1, 2, 2)
+        package.sheet("Data").merge(1, 1, 1, 1)
+        with pytest.raises(ValueError, match="more than one cell"):
+            package.save(tmp_path / "out.xlsx")
