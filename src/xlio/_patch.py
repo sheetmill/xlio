@@ -100,6 +100,13 @@ def patch(
     within them only the changed cells. The target is written to a temporary file and moved into
     place, so ``target`` may be ``source``, and a failure leaves it as it was.
 
+    Text goes to the shared strings, as Excel writes it (capture ``string_apply``): a text the part
+    holds as a plain string, in the same case, is reused and any other appended, with ``count``
+    and ``uniqueCount`` set; the part is otherwise copied as stored, and made, with its
+    relationship and content type, for a workbook without one. A string no cell refers to any
+    more is kept, until Excel's next save drops it. The constants of ``fills`` are written in
+    their cells (``t="inlineStr"``).
+
     An error is written as Excel writes it: the seven classic errors, ``#GETTING_DATA`` and
     ``ErrorCode("#BUSY!", 0)`` as their text, every other as ``#VALUE!`` with a rich value of
     structure ``_error`` behind the cell's ``vm``, whose ``errorType`` and ``subType`` read back

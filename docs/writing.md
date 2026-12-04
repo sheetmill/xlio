@@ -24,12 +24,19 @@ them back, and `full_calc_on_load` asks Excel to recalculate every formula when 
 
 In each sheet it edits:
 
-- the edited cells: a value, a formula with the cached result given, or both; text is written
-  inline (`t="inlineStr"`), so the shared-string table is not touched;
+- the edited cells: a value, a formula with the cached result given, or both;
 - a row element added for a cell in a row the sheet did not have;
 - the `spans` hint dropped from each row whose cells change, since the edit may make it wrong.
 
 Everything else in the sheet stays as written, `<dimension>` included.
+
+Text goes to the shared strings, as Excel writes it (capture `string_apply`): a text the part
+holds as a plain string, in the same case, is reused, and any other is appended; `count` and
+`uniqueCount` follow. The part is copied as stored but for those, so its entries, rich text and
+phonetic runs included, keep their bytes; a workbook without shared strings gains the part, its
+relationship and its content type. A string no cell refers to any more is kept: Excel drops it,
+renumbering the rest, when it next saves the file. The constants an array formula fills
+(`fills=`) are still written in their cells (`t="inlineStr"`).
 
 In the workbook part, with `full_calc_on_load=True` (the default): `fullCalcOnLoad="1"` on
 `<calcPr>`, and nothing else. With `full_calc_on_load=False` the part is kept byte for byte.

@@ -317,6 +317,11 @@ class Book:
         return out
 
     @property
+    def strings_part(self) -> str | None:
+        """The shared-strings part, or ``None`` when the workbook has none."""
+        return self._strings_part
+
+    @property
     def shared_strings(self) -> list[str]:
         """The shared string table, read once."""
         if self._strings is None:

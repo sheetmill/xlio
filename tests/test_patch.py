@@ -66,7 +66,7 @@ def test_cell_edits_and_fills(tmp_path):
     xlio.patch(src, out, cells={"Data": edits}, fills={"Data": [fill]})
     cells = read(out)
     assert cells[1, 1].value == 7.0
-    assert (cells[2, 1].type, cells[2, 1].value) == ("inlineStr", " padded ")
+    assert (cells[2, 1].type, cells[2, 1].value) == ("s", " padded ")  # a shared string
     assert (cells[2, 2].formula.text, cells[2, 2].value) == ("A1*2", 14.0)
     assert (cells[3, 1].formula.kind, cells[3, 1].formula.ref) == ("array", "A3:A4")
     assert cells[4, 1].value == 2.0

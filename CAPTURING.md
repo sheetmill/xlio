@@ -200,18 +200,25 @@ the object model still reports the font as written (`tests/test_font_cut.py`).
 ## Known deviations
 
 Where xlio knowingly writes or reads otherwise than Excel, with the capture that shows Excel's way.
-All but the last concern xlio's private editing layer (`_restyle`, `_layout` and `_sheets`, built on
-the part layer `patch` uses), which no public function reaches; `patch` writes no formats,
-layouts, sheets or names.
+Each says whether it concerns `patch` or xlio's private editing layer (`_restyle`, `_layout` and
+`_sheets`, built on the part layer `patch` uses), which no public function reaches; `patch` writes
+no formats, layouts, sheets or names.
 
-- **A cell format left unused is kept** (capture `style_apply`, case `restyle`). When cells' formats
-  are changed, a cell format no cell uses any more stays in `styles.xml`. Excel drops such a record
-  when it saves and renumbers the later ones, rewriting the `s` of the cells that use them (capture
-  `style_apply`, case `restyle`); so the record goes at the file's next save in Excel. xlio keeps it
-  because renumbering would rewrite every sheet that uses a later format, where the edit otherwise
-  touches only the changed cells; no cell refers to it. The same holds when a row's format replaces
-  a cell's (capture `layout_apply`, case `row style`) and for the duplicate format a merge gives its
-  cells, once the merge is undone (case `merge unmerge`).
+- **A cell format left unused is kept** (capture `style_apply`, case `restyle`), by the editing
+  layer. When cells' formats are changed, a cell format no cell uses any more stays in `styles.xml`.
+  Excel drops such a record when it saves and renumbers the later ones, rewriting the `s` of the
+  cells that use them (capture `style_apply`, case `restyle`); so the record goes at the file's next
+  save in Excel. xlio keeps it because renumbering would rewrite every sheet that uses a later
+  format, where the edit otherwise touches only the changed cells; no cell refers to it. The same
+  holds when a row's format replaces a cell's (capture `layout_apply`, case `row style`) and for the
+  duplicate format a merge gives its cells, once the merge is undone (case `merge unmerge`).
+- **A string no cell refers to any more is kept** (capture `string_apply`, cases `overwrite last
+  use` and `overwrite with new`). When `patch` overwrites the last cell that refers to a shared
+  string, the entry stays in `sharedStrings.xml`; Excel drops it when it saves and renumbers the
+  later ones. Renumbering would rewrite every sheet; no cell refers to the entry.
+- **A line break gets no cell format** (capture `string_apply`, case `line break`). Excel, given a
+  text with a line break, also gives the cell a new cell format; `patch` writes no formats. The
+  break is written as given (LF), where Excel writes CR LF; both read back as LF.
 - **Row hints are not recomputed** (capture `layout_apply`). A row whose cells change loses its
   `spans` hint, as `patch` drops it; a row added for its format or height carries no `spans` or
   `x14ac:dyDescent`; a row given a fitted height keeps its `x14ac:dyDescent`, which Excel sets from

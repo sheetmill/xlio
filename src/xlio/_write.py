@@ -33,6 +33,10 @@ from xlio._edit import PackageEdit
 from xlio._errors import STORED, ErrorCode
 from xlio._package import PackageError, ReadLimits
 from xlio._richdata import RichErrors
+from xlio._strings import CONTENT_TYPE as _STRINGS_TYPE
+from xlio._strings import SHARED_STRINGS as _STRINGS_REL
+from xlio._strings import SharedStrings
+from xlio._strings import spool as _strings_spool
 
 __all__ = [
     "Edit",
@@ -169,6 +173,8 @@ class Edit(NamedTuple):
     value: FileValue | None
     array_ref: str | None = None
     dynamic: bool = False
+    inline: bool = False
+    """Text written in the cell (``t="inlineStr"``), not to the shared strings: a fill's."""
 
 
 class Restyle(NamedTuple):
@@ -323,6 +329,7 @@ def _edit_xml(
     cm: str | None = None,
     rich: Rich | None = None,
     mark: bool = False,
+    strings: SharedStrings | None = None,
 ) -> bytes:
     """A ``<c>`` element for an edited cell; ``attrs`` are the original ones to keep (``s``).
 
@@ -355,6 +362,24 @@ def _edit_xml(
     if value is None:
         return b"<" + p + b"c" + attrs + b"/>" if b" s=" in attrs else b""
     kind, data = value
+    if kind == "str" and strings is not None and not edit.inline:
+        assert isinstance(data, str)
+        index = str(strings.index(data)).encode()
+        return (
+            b"<"
+            + p
+            + b"c"
+            + attrs
+            + b' t="s"><'
+            + p
+            + b"v>"
+            + index
+            + b"</"
+            + p
+            + b"v></"
+            + p
+            + b"c>"
+        )
     if kind == "str":
         assert isinstance(data, str)
         text = text_escape(data)
@@ -440,7 +465,7 @@ class _Pending:
             stop = min(f.c2, limit - 1)
             for c in range(start, stop + 1):
                 if c not in out and (row, c) not in self.edits:
-                    out[c] = Edit(None, f.value_at(row, c))
+                    out[c] = Edit(None, f.value_at(row, c), inline=True)
             self._next[k] = (row, max(start, stop + 1))
         return sorted(out.items())
 
@@ -454,7 +479,7 @@ class _Pending:
         for k, f in enumerate(self.fills):
             if f.r1 <= row <= f.r2 and f.c1 <= col <= f.c2:
                 if edit is None and self._cursor(k, row) <= col:
-                    edit = Edit(None, f.value_at(row, col))
+                    edit = Edit(None, f.value_at(row, col), inline=True)
                 self._next[k] = (row, max(self._cursor(k, row), col + 1))
         return edit
 
@@ -475,6 +500,7 @@ def patch_cells(
     rich: Rich | None = None,
     recalculate: Collection[tuple[int, int]] = (),
     layout: Layout | None = None,
+    strings: SharedStrings | None = None,
 ) -> int:
     """Copy a worksheet part, replacing the cached values of formula cells that changed.
 
@@ -533,7 +559,16 @@ def patch_cells(
                     ref = _letters(c).encode()
                     out += b"<" + prefix + b'c r="%s%d" s="%d"/>' % (ref, r, edit.style)
             else:
-                out += _edit_xml(prefix, r, c, edit, cm=cm, rich=rich, mark=(r, c) in recalculate)
+                out += _edit_xml(
+                    prefix,
+                    r,
+                    c,
+                    edit,
+                    cm=cm,
+                    rich=rich,
+                    mark=(r, c) in recalculate,
+                    strings=strings,
+                )
             count += 1
         return bytes(out)
 
@@ -683,6 +718,8 @@ def patch_cells(
             shared = f_attrs is not None and f_attrs.get("t") == "shared"
             si = f_attrs.get("si") if f_attrs is not None else None
             edit = remaining.pop(row, col) if editing else None
+            if strings is not None and isinstance(edit, (Edit, Blank)) and c_attrs.get("t") == "s":
+                strings.released += 1  # the cell no longer refers to the shared strings
             if isinstance(edit, Blank):
                 ref = _letters(col).encode()
                 blank = b'<%sc r="%s%d" s="%d"/>' % (prefix, ref, row, edit.style)
@@ -702,8 +739,9 @@ def patch_cells(
                 attrs = attrs.rstrip(b"/").rstrip()
                 marked = (row, col) in recalculate
                 patches.append(
-                    (c_start, c_end, _edit_xml(prefix, row, col, edit, attrs, cm, rich, marked))
-                )
+                    (c_start, c_end,
+                     _edit_xml(prefix, row, col, edit, attrs, cm, rich, marked, strings))
+                )  # fmt: skip
                 count += 1
                 return
             new_f = None
@@ -959,6 +997,23 @@ def write(
         rich = RichErrors(
             package, workbook_part, edit.read(added_metadata) if added_metadata else None
         )
+        # Text goes to the shared strings, as Excel writes it (capture string_apply).
+        wanted = {
+            e.value[1]
+            for cells in edits.values()
+            for e in cells.values()
+            if isinstance(e, Edit) and e.formula is None and e.value is not None
+            and e.value[0] == "str" and not e.inline and isinstance(e.value[1], str)
+        }  # fmt: skip
+        strings_part = book.strings_part
+        stored = strings_part is not None and strings_part in package.names
+
+        def open_strings() -> BinaryIO:
+            assert strings_part is not None
+            return package.part(strings_part)
+
+        strings = SharedStrings(open_strings if stored else None, wanted, text_escape)
+        touching = bool(edits or fills)
         with ExitStack() as sheet_stack:
             for name in parts:
                 spool = sheet_stack.enter_context(tempfile.SpooledTemporaryFile(max_size=_SPOOL))
@@ -976,10 +1031,23 @@ def write(
                         rich.vm,
                         part_marks[name],
                         part_layouts[name],
+                        strings if touching else None,
                     )
                 if changed or part_layouts[name] is not None:
                     edit.set_spooled(name, spool)  # type: ignore[arg-type]
                     count += changed
+            if strings.changed and stored and strings_part is not None:
+                strings_out = sheet_stack.enter_context(_strings_spool())
+                strings.write_part(strings_out)
+                edit.set_spooled(strings_part, strings_out)
+            elif strings.references and strings_part is not None:  # related, but not stored
+                edit.add(strings_part, strings.new_part(), _STRINGS_TYPE)
+            elif strings.references:  # the workbook had no shared strings: they are made
+                part = posixpath.join(posixpath.dirname(workbook_part), "sharedStrings.xml")
+                if edit.exists(part):
+                    part = edit.free_name(part.removesuffix(".xml") + "{}.xml")
+                edit.add(part, strings.new_part(), _STRINGS_TYPE)
+                edit.relate(workbook_part, part, _STRINGS_REL)
             rich.finish(edit, added_metadata)
             edit.save(target, source)
     return count

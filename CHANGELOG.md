@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `patch` writes text to the shared strings, as Excel writes it, not in the cell
+  (`t="inlineStr"`): a text the part holds as a plain string, in the same case, is reused and any
+  other appended, with `count` and `uniqueCount` set; a workbook without shared strings gains
+  the part. Existing entries keep their bytes; an entry no cell refers to any more is kept until
+  Excel's next save drops it. The constants of `fills` are still written in their cells.
+
 ### Added
 - The documentation states what `patch` keeps, changes and refuses (`docs/writing.md`, and a
   section of the README): every part it does not edit stored as it was, compressed bytes

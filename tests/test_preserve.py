@@ -8,9 +8,13 @@ calculation chain and a VBA project (``vba_fixture.xlsm``, made in Excel for Win
 patched with a value edit (an existing constant), a formula edit and a text edit (cells in new
 rows), with and without ``full_calc_on_load``; then:
 
-- the package holds the same parts in the same order, and every part but the edited sheet and,
-  with ``full_calc_on_load``, the workbook part, is stored exactly as it was: the same
-  compressed bytes, method and checksum;
+- the package holds the same parts in the same order, and every part but the edited sheet, the
+  shared strings and, with ``full_calc_on_load``, the workbook part, is stored exactly as it was:
+  the same compressed bytes, method and checksum;
+- the text goes to the shared strings, as Excel writes it (capture ``string_apply``): an
+  identical plain entry reused or a new one appended, ``count`` and ``uniqueCount`` set, every
+  other byte as it was; a workbook without shared strings gains the part, after every other,
+  with its relationship and content type;
 - the edited sheet differs only in the edited cells, their rows' ``spans`` hints (dropped) and the
   row added to hold the new one;
 - the workbook part differs only by ``fullCalcOnLoad="1"`` on ``<calcPr>``.
@@ -59,7 +63,7 @@ def raw(path: Path, info: zipfile.ZipInfo) -> bytes:
 
 def _edits(path: Path) -> tuple[str, str, dict[tuple[int, int], xlio.CellEdit]]:
     """The first sheet, its part, and the edits: an existing constant, a formula and a text in new
-    rows (text is written inline, so the shared strings stay as they are)."""
+    rows (the text goes to the shared strings)."""
     with xlio.open(path) as wb:
         sheet = wb.sheets[0]
         constant = next(
@@ -104,8 +108,17 @@ def test_patch_leaves_every_other_part_as_excel_saved_it(path, full_calc, tmp_pa
     assert changed == len(edits)
     with zipfile.ZipFile(path) as a, zipfile.ZipFile(out) as b:
         before, after = a.infolist(), b.infolist()
-        assert [i.filename for i in before] == [i.filename for i in after]
+        names = [i.filename for i in before]
+        strings = next((n for n in names if n.endswith("sharedStrings.xml")), None)
+        if strings is None:  # the part is made, with its relationship and content type
+            assert [i.filename for i in after] == [*names, "xl/sharedStrings.xml"]
+            after = after[:-1]
+            _check_made_strings(a, b)
+        else:
+            assert [i.filename for i in after] == names
+            _check_strings(a.read(strings), b.read(strings), "text")
         edited = {sheet_part} | ({"xl/workbook.xml"} if full_calc else set())
+        edited |= {strings} if strings else {"xl/_rels/workbook.xml.rels", "[Content_Types].xml"}
         for x, y in zip(before, after, strict=True):
             if x.filename in edited:
                 continue
@@ -122,6 +135,37 @@ def test_patch_leaves_every_other_part_as_excel_saved_it(path, full_calc, tmp_pa
             old_book, new_book = a.read("xl/workbook.xml"), b.read("xl/workbook.xml")
             assert new_book.replace(b' fullCalcOnLoad="1"', b"") == old_book
             assert b'fullCalcOnLoad="1"' in new_book
+
+
+def _check_strings(old: bytes, new: bytes, text: str) -> None:
+    """``new`` is ``old`` with one more reference to ``text``, a plain entry reused or appended."""
+    head = re.search(rb"<sst\b[^>]*>", old)
+    assert head is not None
+    count = int(re.search(rb'count="(\d+)"', head[0])[1])  # type: ignore[index]
+    unique = int(re.search(rb'uniqueCount="(\d+)"', head[0])[1])  # type: ignore[index]
+    held = re.search(rb"<si><t>" + re.escape(text.encode()) + rb"</t></si>", old) is not None
+    tag = head[0].replace(b'count="%d"' % count, b'count="%d"' % (count + 1))
+    if not held:
+        tag = tag.replace(b'uniqueCount="%d"' % unique, b'uniqueCount="%d"' % (unique + 1))
+    expected = old.replace(head[0], tag, 1)
+    if not held:
+        expected = expected.replace(b"</sst>", b"<si><t>" + text.encode() + b"</t></si></sst>")
+    assert new == expected
+
+
+def _check_made_strings(a: zipfile.ZipFile, b: zipfile.ZipFile) -> None:
+    """The made part holds the text once; the relationship and content type are added."""
+    assert b.read("xl/sharedStrings.xml").endswith(
+        b'count="1" uniqueCount="1"><si><t>text</t></si></sst>'
+    )
+    rels = b.read("xl/_rels/workbook.xml.rels")
+    added = re.search(rb'<Relationship Id="rId\d+" Type="[^"]*/sharedStrings" '
+                      rb'Target="sharedStrings.xml"/>', rels)  # fmt: skip
+    assert added is not None
+    assert rels.replace(added[0], b"") == a.read("xl/_rels/workbook.xml.rels")
+    override = (b'<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.'
+                b'openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>')  # fmt: skip
+    assert b.read("[Content_Types].xml").replace(override, b"") == a.read("[Content_Types].xml")
 
 
 def test_the_workbooks_cover_every_feature_named():
