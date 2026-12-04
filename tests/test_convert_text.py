@@ -73,7 +73,7 @@ def stored(row: dict[str, str]) -> tuple[object, ...] | None:
 CASES = [
     pytest.param(entry, platform, item, id=f"{entry}-{platform}-{item.key}")
     for entry, platform in FILES
-    for item in inputs()
+    for item in inputs("paste" if entry == "pasted" else None)
     if item.key in rows(entry, platform)
     and rows(entry, platform)[item.key]["spread"] == "1"
     and not (

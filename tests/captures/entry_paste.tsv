@@ -1,6 +1,6 @@
 # suite: entry_paste (capture/text_entry.py mac paste); Excel 16.115 for Mac, en_US
 # edition: Microsoft 365 Subscription, update channel Current
-# captured: 2026-12-04; method: a new workbook, its columns formatted, each input entered by route paste (System Events, AutoComplete off) in 172 s and the workbook saved; per input, the saved copy's cell
+# captured: 2026-12-04; method: a new workbook, its columns formatted, each input entered by route paste (System Events, AutoComplete off) in 174 s and the workbook saved; per input, the saved copy's cell
 key	target	input	type	value	formula	number_format	quote_prefix	wrap	spread
 i000	general	123	n	123.0		0	0		1
 i001	general	-123	n	-123.0		0	0		1
@@ -157,3 +157,5 @@ i151	percent	0.5	n	0.5		9	0		1
 i152	percent	5%	n	0.05		9	0		1
 i153	percent	1/2	n	46024.0		16	0		1
 i154	percent	50.5	n	50.5		9	0		1
+q000	general	"x\ny"	s	'x\\ny'		0	0	1	1
+q001	general	"x\r\ny"	s	'x\\r\\ny'		0	0	1	1

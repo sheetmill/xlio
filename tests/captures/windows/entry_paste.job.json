@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261204-095027-entry-paste",
+  "job_id": "xlio-20261204-140839-entry-paste",
   "package": "xlio",
   "purpose": "text entry, route paste: texts entered into cells of a new workbook",
   "requires": {
@@ -969,6 +969,18 @@
           "id": "i154",
           "range": "I464",
           "text": "50.5"
+        },
+        {
+          "op": "paste_text",
+          "id": "q000",
+          "range": "A467",
+          "text": "\"x\ny\""
+        },
+        {
+          "op": "paste_text",
+          "id": "q001",
+          "range": "A470",
+          "text": "\"x\r\ny\""
         },
         {
           "op": "save_as",

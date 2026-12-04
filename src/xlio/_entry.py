@@ -213,9 +213,10 @@ class TextValue(NamedTuple):
             as :class:`xlio.edit.Change` takes it; ``None`` where the cell keeps its own.
         quote_prefix: The text was typed after an apostrophe, which marks the cell
             (``Change.quote_prefix``).
-        wrap: The text was typed with a line break, which turns the cell's wrapping on
-            (``Change.wrap``), as Excel does on both platforms. A field opened or pasted is one
-            line: a pasted line break starts another cell.
+        wrap: The text holds a line break, typed, or pasted inside quotes (kept as written, CR
+            LF included), which turns the cell's wrapping on (``Change.wrap``), as Excel does on
+            both platforms. A line break pasted outside quotes starts another cell, so a pasted
+            field holds none; an opened field leaves wrapping off.
     """
 
     value: float | str | bool | ErrorCode | None
@@ -276,5 +277,5 @@ def convert_text(
         return TextValue(None, str(data), fmt, prefix)
     if kind == "e":
         return TextValue(ErrorCode(str(data)), None, fmt, prefix)
-    wrap = entry == "typed" and isinstance(data, str) and "\n" in data
+    wrap = entry != "opened" and isinstance(data, str) and ("\n" in data or "\r" in data)
     return TextValue(data, None, fmt, prefix, wrap)  # type: ignore[arg-type]

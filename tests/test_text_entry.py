@@ -48,7 +48,7 @@ def saved(row: dict[str, str]) -> tuple[str, ...]:
 @pytest.mark.parametrize("route", list(WINDOWS))
 def test_each_windows_route_holds_every_input_it_enters(route):
     rows = load(*(CAPTURES / "windows" / name for name in WINDOWS[route]))
-    keys = {i.key for i in inputs() if not (route == "keys" and i.text in NOT_TYPED)}
+    keys = {i.key for i in inputs(route) if not (route == "keys" and i.text in NOT_TYPED)}
     assert set(rows) == keys
     assert all(len(row) == 3 + 5 + len(SAVED) for row in rows.values())
 
@@ -58,7 +58,7 @@ def test_the_platforms_store_the_same_but_where_listed(route):
     mac = load(CAPTURES / f"entry_{route}.tsv")
     windows = load(*(CAPTURES / "windows" / name for name in WINDOWS[route]))
     assert set(mac) == set(windows)
-    by_key = {i.key: i for i in inputs()}
+    by_key = {i.key: i for i in inputs(route)}
     differ = set()
     for key in mac:
         if saved(mac[key]) != saved(windows[key]):

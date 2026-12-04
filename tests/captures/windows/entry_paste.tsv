@@ -275,9 +275,9 @@
 #    },
 #    "format": 1,
 #    "inputs": {},
-#    "job_id": "xlio-20261204-095027-entry-paste",
-#    "manifest_sha256": "bd9ba7dea0e51eb15b376c0b9eb2d9a7ad2801110cdd9a65d7807e39a70ad339",
-#    "runner_version": "0.1.64"
+#    "job_id": "xlio-20261204-140839-entry-paste",
+#    "manifest_sha256": "29307d471128e8ea625ec96b5e5c1fbb83dae841568e439f32eb01721e89e754",
+#    "runner_version": "0.1.66"
 #   }
 key	target	input	formula2	value2	shown_format	prefix	filled	type	value	formula	number_format	quote_prefix	wrap	spread
 i000	general	123	123	number:123.0	General		1	n	123.0		0	0		1
@@ -435,3 +435,5 @@ i151	percent	0.5	0.5	number:0.5	0%		1	n	0.5		9	0		1
 i152	percent	5%	0.05	number:0.05	0%		1	n	0.05		9	0		1
 i153	percent	1/2	46024	number:46024.0	d-mmm		1	n	46024.0		16	0		1
 i154	percent	50.5	50.5	number:50.5	0%		1	n	50.5		9	0		1
+q000	general	"x\ny"	x\ny	text:x\ny	General		1	s	'x\\ny'		0	0	1	1
+q001	general	"x\r\ny"	x\r\ny	text:x\r\ny	General		1	s	'x\\r\\ny'		0	0	1	1
