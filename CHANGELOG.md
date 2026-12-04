@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   once more for that), `A1` for a sheet left empty. A row the edits leave with no cell and no
   attribute of its own is dropped, as Excel drops it, and a row added carries the sheet's
   `x14ac:dyDescent`, as Excel writes it on every row.
+- `patch` (and `xlio.edit`) prune the calculation chain as Excel's save does: the entry of each
+  cell whose formula an edit replaces with a constant or empties goes, passing its `l` and `i`
+  to the next entry, and the part goes, with its relationship and content type, when no entry is
+  left. It kept the chain as written. A formula rewritten as another formula keeps its entry.
 
 ### Added
 - `xlio.edit`, an editing layer over xlio's reading and writing (it may change in any minor

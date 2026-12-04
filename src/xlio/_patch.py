@@ -132,8 +132,10 @@ def patch(
         full_calc_on_load: Ask Excel to recalculate every formula when it opens the file
             (``calcPr fullCalcOnLoad``), since changed values leave dependent cached results
             stale. ``False`` removes a request the file holds, as Excel's own saves do.
-        drop_calc_chain: Remove the calculation chain, which Excel needs when a formula cell
-            was removed or replaced by a constant.
+        drop_calc_chain: Remove the calculation chain (its part, relationship and content
+            type). Without it, the chain loses the entry of each cell whose formula an edit
+            replaces with a constant or empties, and goes when no entry is left, as Excel's save
+            does (``tests/captures/windows/calc_chain.tsv``).
         limits: What reading the source may cost.
 
     Returns:

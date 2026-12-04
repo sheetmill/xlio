@@ -108,6 +108,7 @@ records, without paths.
 | `style_remove` (Windows only) | `capture/style_remove.py` (`write`, `read`), a job run on Excel for Windows | formats taken away from B2 of `tests/files/excel/style_base.xlsx` after being set on B2:B3 (underline, superscript, bold, italic, strikethrough, wrap, shrink, protection, a fill, a rotation, an indent, an alignment), each alignment and protection default set on a cell without a format, and an automatic color behind a solid fill: every record of the saved `styles.xml` and the cells' `s` |
 | `sheet_extent` (Windows only) | `capture/sheet_extent.py` (`bases`, `keep`, `write`, `read`), jobs run on Excel for Windows | three bases with numbers in B2:D4 and a default font of Calibri 11, Aptos Narrow 11 or Aptos Narrow 12, saved once by Excel (`tests/files/excel/extent_*.xlsx`); on them, cells added past the range, above and left of it, inside it and in a row, the last column, the last row and every cell cleared, a cell given only a format and a row only a height: the worksheet's root, `dimension`, `sheetFormatPr` and each row's tag and cells |
 | `style_builtin` (Windows only) | `capture/style_builtin.py` (`write`, `read`), a job run on Excel for Windows | B2 of `tests/files/excel/style_base.xlsx` given each built-in date and time format (ids 14 to 22 and 45 to 47) by the code Excel for en-US shows for it, and ECMA-376's code for 47 (`mmss.0`, which Excel takes as a custom code): every record of the saved `styles.xml` and the cells' `s` |
+| `calc_chain` (Windows only) | `capture/calc_chain.py` (`bases`, `keep`, `write`, `read`), jobs run on Excel for Windows | a base with formulas on two sheets saved once by Excel with its calculation chain (`tests/files/excel/chain_base.xlsx`); on it, a formula overwritten by a number, cleared, rewritten as another formula, the first formula of the second sheet, every formula of that sheet and every formula removed: each entry of `calcChain.xml` in order, or its absence, and whether the relationships and content types name it |
 | `views` | `capture/views_probe.py` | `activeCell` values Excel does not write, selections for absent panes, zoom, `activeTab` and sheet `state` out of range, head records after `sheetData`: whether Excel opens the file, and the view it saves |
 | `attributes` | `capture/attributes_probe.py` | flags that are not booleans, sizes that are not numbers, indexes past their tables, colors, rotations and font sizes out of range, page setup values, absent margins, print names: whether Excel opens the file, and what it saves |
 | `theme_bound` | `capture/theme_probe.py` | the theme color index past which Excel refuses a file, bisected |
@@ -200,7 +201,8 @@ from the job's result:
   (`tests/test_font_sizes.py`);
 - `style_remove` (`capture/style_remove.py`), without a Mac twin (`tests/test_style_remove.py`);
 - `sheet_extent` (`capture/sheet_extent.py`), without a Mac twin (`tests/test_sheet_extent.py`);
-- `style_builtin` (`capture/style_builtin.py`), without a Mac twin (`tests/test_style_builtin.py`).
+- `style_builtin` (`capture/style_builtin.py`), without a Mac twin (`tests/test_style_builtin.py`);
+- `calc_chain` (`capture/calc_chain.py`), without a Mac twin (`tests/test_calc_chain.py`).
 
 Where Windows is not captured, the reader follows the Mac.
 

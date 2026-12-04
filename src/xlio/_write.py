@@ -26,7 +26,7 @@ from contextlib import AbstractContextManager, ExitStack
 from pathlib import Path
 from typing import BinaryIO, NamedTuple
 
-from xlio import ns
+from xlio import _chain, ns
 from xlio._book import Book
 from xlio._cells import _column, unescape
 from xlio._edit import PackageEdit
@@ -513,6 +513,7 @@ def patch_cells(
     layout: Layout | None = None,
     strings: SharedStrings | None = None,
     reopen: Callable[[], AbstractContextManager[BinaryIO]] | None = None,
+    formulas_gone: set[tuple[int, int]] | None = None,
 ) -> int:
     """Copy a worksheet part, replacing the cached values of formula cells that changed.
 
@@ -524,7 +525,8 @@ def patch_cells(
     holds that error, and given the same error it is left as it is, ``vm`` and all, as Excel
     keeps its own record. ``layout`` changes rows' attributes, ``<cols>`` and ``<mergeCells>``.
     ``<dimension>`` is kept current (``_extent``); ``reopen`` opens the part again when
-    ``source`` cannot seek and an edit may narrow it. Returns the number of cells changed.
+    ``source`` cannot seek and an edit may narrow it. ``formulas_gone`` receives each cell whose
+    formula an edit replaces with a constant or empties. Returns the number of cells changed.
     """
     row_attrs = layout.rows if layout is not None else {}
     remaining = _Pending(edits or {}, fills, row_attrs)
@@ -759,6 +761,12 @@ def patch_cells(
             edit = remaining.pop(row, col) if editing else None
             if strings is not None and isinstance(edit, (Edit, Blank)) and c_attrs.get("t") == "s":
                 strings.released += 1  # the cell no longer refers to the shared strings
+            if (
+                formulas_gone is not None
+                and f_attrs is not None
+                and (isinstance(edit, Blank) or (isinstance(edit, Edit) and edit.formula is None))
+            ):
+                formulas_gone.add((row, col))
             if isinstance(edit, Blank):
                 ref = _letters(col).encode()
                 blank = b'<%sc r="%s%d" s="%d"/>' % (prefix, ref, row, edit.style)
@@ -1003,6 +1011,24 @@ def write(
     return count
 
 
+def _prune_chain(
+    edit: PackageEdit, workbook_part: str, gone: Mapping[str, set[tuple[int, int]]]
+) -> None:
+    """The calculation chain without the entries of cells that lost their formula (``_chain``)."""
+    rels = edit.relationships(workbook_part)
+    chain = next((t for _, typ, t, ext in rels if typ.endswith("/calcChain") and not ext), None)
+    if chain is None or not edit.exists(chain):
+        return
+    ids = _chain.sheet_ids(edit.read(workbook_part), {rid: t for rid, _, t, ext in rels if not ext})
+    pruned = _chain.prune(
+        edit.read(chain), {ids[part]: cells for part, cells in gone.items() if part in ids}
+    )
+    if pruned is None:
+        edit.remove(chain)
+    else:
+        edit.set(chain, pruned)
+
+
 def apply(
     book: Book,
     edit: PackageEdit,
@@ -1087,6 +1113,7 @@ def apply(
 
     strings = SharedStrings(open_strings if stored else None, wanted, text_escape)
     touching = bool(edits or fills)
+    gone: dict[str, set[tuple[int, int]]] = {}
     for name in parts:
         spool = stack.enter_context(tempfile.SpooledTemporaryFile(max_size=_SPOOL))  # noqa: SIM115
         with edit.open_part(name) as stream:
@@ -1105,6 +1132,7 @@ def apply(
                 part_layouts[name],
                 strings if touching else None,
                 lambda name=name: edit.open_part(name),  # type: ignore[misc]
+                gone.setdefault(name, set()),
             )
         if changed or part_layouts[name] is not None:
             edit.set_stream(name, spool)  # type: ignore[arg-type]
@@ -1122,4 +1150,6 @@ def apply(
         edit.add(part, strings.new_part(), _STRINGS_TYPE)
         edit.relate(workbook_part, part, _STRINGS_REL)
     rich.finish(edit, added_metadata)
+    if any(gone.values()) and not drop_calc_chain:
+        _prune_chain(edit, workbook_part, gone)
     return count
