@@ -1,0 +1,155 @@
+# suite: entry_keys (capture/text_entry.py mac keys); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-04; method: a new workbook, its columns formatted, each input entered by route keys (System Events, AutoComplete off) in 175 s and the workbook saved; per input, the saved copy's cell
+key	target	input	type	value	formula	number_format	quote_prefix	wrap	spread
+i000	general	123	n	123.0		0	0		1
+i001	general	-123	n	-123.0		0	0		1
+i002	general	(123)	n	-123.0		0	0		1
+i003	general	+5	n	5.0		0	0		1
+i004	general	007	n	7.0		0	0		1
+i005	general	  42  	n	42.0		0	0		1
+i006	general	0.1	n	0.1		0	0		1
+i007	general	.5	n	0.5		0	0		1
+i008	general	5.	n	5.0		0	0		1
+i009	general	1,234	n	1234.0		3	0		1
+i010	general	1,234.5	n	1234.5		4	0		1
+i011	general	1,23	s	'1,23'		0	0		1
+i012	general	1,2345	n	12345.0		3	0		1
+i013	general	12,34,56	s	'12,34,56'		0	0		1
+i014	general	-1,234	n	-1234.0		3	0		1
+i015	general	1,234-	s	'1,234-'		0	0		1
+i016	general	5-	s	'5-'		0	0		1
+i017	general	(1,234.50)	n	-1234.5		4	0		1
+i018	general	1.5E3	n	1500.0		11	0		1
+i019	general	1.5e-3	n	0.0015		11	0		1
+i020	general	1e5	n	100000.0		11	0		1
+i021	general	1E+05	n	100000.0		11	0		1
+i022	general	1234567890123456789	n	1.23456789012345e+18		0	0		1
+i023	general	1 2	s	'1 2'		0	0		1
+i024	general	1.2.3	s	'1.2.3'		0	0		1
+i025	general	1_000	s	'1_000'		0	0		1
+i026	general	0x1F	s	'0x1F'		0	0		1
+i027	general	$1,234.50	n	1234.5		"$"#,##0.00_);[Red]\\("$"#,##0.00\\)	0		1
+i028	general	-$5	n	-5.0		"$"#,##0_);[Red]\\("$"#,##0\\)	0		1
+i029	general	($5)	n	-5.0		"$"#,##0_);[Red]\\("$"#,##0\\)	0		1
+i030	general	$-5	n	-5.0		"$"#,##0_);[Red]\\("$"#,##0\\)	0		1
+i031	general	€5	n	5.0		0	0		1
+i032	general	£5	n	5.0		0	0		1
+i033	general	¥5	n	5.0		0	0		1
+i034	general	5$	s	'5$'		0	0		1
+i035	general	50%	n	0.5		9	0		1
+i036	general	12.5%	n	0.125		10	0		1
+i037	general	%50	n	0.5		9	0		1
+i038	general	50 %	n	0.5		9	0		1
+i039	general	-50%	n	-0.5		9	0		1
+i040	general	1,000%	n	10.0		9	0		1
+i041	general	1/2	n	46024.0		16	0		1
+i042	general	0 1/2	n	0.5		12	0		1
+i043	general	1 1/2	n	1.5		12	0		1
+i044	general	3/4	n	46085.0		16	0		1
+i045	general	10/3	n	46298.0		16	0		1
+i046	general	1 10/3	n	4.333333333333334		12	0		1
+i047	general	-1 1/2	n	-1.5		12	0		1
+i048	general	1 1/0	s	'1 1/0'		0	0		1
+i049	general	1/2/2026	n	46024.0		14	0		1
+i050	general	1/2/26	n	46024.0		14	0		1
+i051	general	1/2/29	n	47120.0		14	0		1
+i052	general	1/2/30	n	47485.0		14	0		1
+i053	general	2026-01-02	n	46024.0		14	0		1
+i054	general	2026/1/2	n	46024.0		14	0		1
+i055	general	1-2-2026	n	46024.0		14	0		1
+i056	general	1.2.2026	s	'1.2.2026'		0	0		1
+i057	general	13/1/2026	s	'13/1/2026'		0	0		1
+i058	general	2/30/2026	s	'2/30/2026'		0	0		1
+i059	general	Jan 2	n	46024.0		16	0		1
+i060	general	2-Jan	n	46024.0		16	0		1
+i061	general	2-Jan-2026	n	46024.0		15	0		1
+i062	general	January 2, 2026	n	46024.0		15	0		1
+i063	general	Jan-26	n	46048.0		16	0		1
+i064	general	January 2026	n	46023.0		17	0		1
+i065	general	Jan	s	'Jan'		0	0		1
+i066	general	2026	n	2026.0		0	0		1
+i067	general	2-1	n	46054.0		16	0		1
+i068	general	1/1/1900	n	1.0		14	0		1
+i069	general	2/29/1900	n	60.0		14	0		1
+i070	general	12/31/1899	s	'12/31/1899'		0	0		1
+i071	general	12/31/9999	n	2958465.0		14	0		1
+i072	general	13:45	n	0.5729166666666666		20	0		1
+i073	general	1:45 PM	n	0.5729166666666666		18	0		1
+i074	general	1:45 pm	n	0.5729166666666666		18	0		1
+i075	general	1:45 p	n	0.5729166666666666		18	0		1
+i076	general	1:45:30	n	0.07326388888888889		21	0		1
+i077	general	1:45:30.5	n	0.07326967592592593		47	0		1
+i078	general	25:00	n	1.0416666666666667		46	0		1
+i079	general	12:00 AM	n	0.0		18	0		1
+i080	general	0:30	n	0.020833333333333332		20	0		1
+i081	general	1:2	n	0.043055555555555555		20	0		1
+i082	general	1/2/2026 13:45	n	46024.572916666664		22	0		1
+i083	general	1/2/2026 1:45 PM	n	46024.572916666664		22	0		1
+i084	general	1:2:3:4	s	'1:2:3:4'		0	0		1
+i085	general	TRUE	b	True		0	0		1
+i086	general	true	b	True		0	0		1
+i087	general	False	b	False		0	0		1
+i088	general	TRUE 	s	'TRUE '		0	0		1
+i089	general	#N/A	e	ErrorCode.NA		0	0		1
+i090	general	#DIV/0!	e	ErrorCode.DIV0		0	0		1
+i091	general	#VALUE!	e	ErrorCode.VALUE		0	0		1
+i092	general	#REF!	e	ErrorCode.REF		0	0		1
+i093	general	#NAME?	e	ErrorCode.NAME		0	0		1
+i094	general	#NUM!	e	ErrorCode.NUM		0	0		1
+i095	general	#NULL!	e	ErrorCode.NULL		0	0		1
+i096	general	#GETTING_DATA	e	ErrorCode.NA		0	0		1
+i097	general	#SPILL!	e	ErrorCode.SPILL		0	0		1
+i098	general	#CALC!	e	ErrorCode.CALC		0	0		1
+i099	general	#n/a	e	ErrorCode.NA		0	0		1
+i100	general	abc	s	'abc'		0	0		1
+i101	general	'123	s	'123'		0	1		1
+i102	general	'=A1	s	'=A1'		0	1		1
+i103	general	''x	s	"'x"		0	1		1
+i104	general	 abc	s	' abc'		0	0		1
+i105	general	12abc	s	'12abc'		0	0		1
+i106	general	$	s	'$'		0	0		1
+i110	general	Inf	s	'Inf'		0	0		1
+i111	general	NaN	s	'NaN'		0	0		1
+i112	general	1/0	n	36526.0		17	0		1
+i113	general	a\nb	s	'a\\nb'		0	0	1	1
+i114	general	a\tb	s	'a\\tb'		0	0		1
+i115	general	=1+1	n	2.0	1+1	0	0		1
+i116	general	=SUM(1,2)	n	3.0	SUM(1,2)	0	0		1
+i117	general	+1+1	n	2.0	1+1	0	0		1
+i118	general	-1+1	n	0.0	-1+1	0	0		1
+i120	general	=A1&"x"	str	'x'	A1&"x"	0	0		1
+i121	general	١٢٣	n	123.0		[$-2000401]0	0		1
+i122	general	"abc"	s	'"abc"'		0	0		1
+i123	general	'007	s	'007'		0	1		1
+i124	general	=A1:A3	n	0.0	A1:A3	0	0		3
+i125	general	say "hi"	s	'say "hi"'		0	0		1
+i126	general	"x	s	'"x'		0	0		1
+i127	general	abc\n	s	'abc\\n'		0	0	1	1
+i128	general	a\n\nb	s	'a\\n\\nb'		0	0	1	1
+i129	general	"a\tb"	s	'"a\\tb"'		0	0		1
+i130	text	123	s	'123'		49	0		1
+i131	text	1/2	s	'1/2'		49	0		1
+i132	text	=1+1	s	'=1+1'		49	0		1
+i133	text	50%	s	'50%'		49	0		1
+i134	text	TRUE	s	'TRUE'		49	0		1
+i135	text	#N/A	s	'#N/A'		49	0		1
+i136	text	'x	s	'x'		49	1		1
+i137	fixed2	1/2	n	0.5		2	0		1
+i138	fixed2	50%	n	0.5		2	0		1
+i139	fixed2	$5	n	5.0		2	0		1
+i140	fixed2	1:45	n	0.07291666666666667		2	0		1
+i141	fixed2	1.005	n	1.005		2	0		1
+i142	fixed2	1/2/2026	n	46024.0		2	0		1
+i143	fixed2	12/25/2026	n	46381.0		2	0		1
+i144	date	45000	n	45000.0		m/d/yyyy	0		1
+i145	date	13:45	n	0.5729166666666666		m/d/yyyy	0		1
+i146	date	1/2	n	46024.0		m/d/yyyy	0		1
+i147	date	50%	n	0.5		m/d/yyyy	0		1
+i148	date	1/2/2026 13:45	n	46024.572916666664		m/d/yyyy	0		1
+i149	date	12/25/2026 13:45	n	46381.572916666664		m/d/yyyy	0		1
+i150	percent	50	n	0.5		9	0		1
+i151	percent	0.5	n	0.005		9	0		1
+i152	percent	5%	s	'5%%'		9	0		1
+i153	percent	1/2	n	0.005		9	0		1
+i154	percent	50.5	n	0.505		9	0		1

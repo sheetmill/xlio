@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261204-095736-entry-keys-currency",
+  "package": "xlio",
+  "purpose": "text entry, route keys_currency: texts entered into cells of a new workbook",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "audit": false,
+  "workbooks": [
+    {
+      "steps": [
+        {
+          "op": "new_workbook"
+        },
+        {
+          "op": "format",
+          "range": "C:C",
+          "number_format": "@"
+        },
+        {
+          "op": "format",
+          "range": "E:E",
+          "number_format": "0.00"
+        },
+        {
+          "op": "format",
+          "range": "G:G",
+          "number_format": "m/d/yyyy"
+        },
+        {
+          "op": "format",
+          "range": "I:I",
+          "number_format": "0%"
+        },
+        {
+          "op": "type_keys",
+          "id": "i031",
+          "range": "A95",
+          "text": [
+            "\u20ac5",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i032",
+          "range": "A98",
+          "text": [
+            "\u00a35",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i033",
+          "range": "A101",
+          "text": [
+            "\u00a55",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "entry_keys_currency.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

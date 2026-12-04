@@ -1,0 +1,1701 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261204-095736-entry-keys",
+  "package": "xlio",
+  "purpose": "text entry, route keys: texts entered into cells of a new workbook",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "audit": false,
+  "workbooks": [
+    {
+      "steps": [
+        {
+          "op": "new_workbook"
+        },
+        {
+          "op": "format",
+          "range": "C:C",
+          "number_format": "@"
+        },
+        {
+          "op": "format",
+          "range": "E:E",
+          "number_format": "0.00"
+        },
+        {
+          "op": "format",
+          "range": "G:G",
+          "number_format": "m/d/yyyy"
+        },
+        {
+          "op": "format",
+          "range": "I:I",
+          "number_format": "0%"
+        },
+        {
+          "op": "type_keys",
+          "id": "i000",
+          "range": "A2",
+          "text": [
+            "123",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i001",
+          "range": "A5",
+          "text": [
+            "-123",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i002",
+          "range": "A8",
+          "text": [
+            "(123)",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i003",
+          "range": "A11",
+          "text": [
+            "+5",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i004",
+          "range": "A14",
+          "text": [
+            "007",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i005",
+          "range": "A17",
+          "text": [
+            "  42  ",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i006",
+          "range": "A20",
+          "text": [
+            "0.1",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i007",
+          "range": "A23",
+          "text": [
+            ".5",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i008",
+          "range": "A26",
+          "text": [
+            "5.",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i009",
+          "range": "A29",
+          "text": [
+            "1,234",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i010",
+          "range": "A32",
+          "text": [
+            "1,234.5",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i011",
+          "range": "A35",
+          "text": [
+            "1,23",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i012",
+          "range": "A38",
+          "text": [
+            "1,2345",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i013",
+          "range": "A41",
+          "text": [
+            "12,34,56",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i014",
+          "range": "A44",
+          "text": [
+            "-1,234",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i015",
+          "range": "A47",
+          "text": [
+            "1,234-",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i016",
+          "range": "A50",
+          "text": [
+            "5-",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i017",
+          "range": "A53",
+          "text": [
+            "(1,234.50)",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i018",
+          "range": "A56",
+          "text": [
+            "1.5E3",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i019",
+          "range": "A59",
+          "text": [
+            "1.5e-3",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i020",
+          "range": "A62",
+          "text": [
+            "1e5",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i021",
+          "range": "A65",
+          "text": [
+            "1E+05",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i022",
+          "range": "A68",
+          "text": [
+            "1234567890123456789",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i023",
+          "range": "A71",
+          "text": [
+            "1 2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i024",
+          "range": "A74",
+          "text": [
+            "1.2.3",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i025",
+          "range": "A77",
+          "text": [
+            "1_000",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i026",
+          "range": "A80",
+          "text": [
+            "0x1F",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i027",
+          "range": "A83",
+          "text": [
+            "$1,234.50",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i028",
+          "range": "A86",
+          "text": [
+            "-$5",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i029",
+          "range": "A89",
+          "text": [
+            "($5)",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i030",
+          "range": "A92",
+          "text": [
+            "$-5",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i034",
+          "range": "A104",
+          "text": [
+            "5$",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i035",
+          "range": "A107",
+          "text": [
+            "50%",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i036",
+          "range": "A110",
+          "text": [
+            "12.5%",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i037",
+          "range": "A113",
+          "text": [
+            "%50",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i038",
+          "range": "A116",
+          "text": [
+            "50 %",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i039",
+          "range": "A119",
+          "text": [
+            "-50%",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i040",
+          "range": "A122",
+          "text": [
+            "1,000%",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i041",
+          "range": "A125",
+          "text": [
+            "1/2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i042",
+          "range": "A128",
+          "text": [
+            "0 1/2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i043",
+          "range": "A131",
+          "text": [
+            "1 1/2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i044",
+          "range": "A134",
+          "text": [
+            "3/4",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i045",
+          "range": "A137",
+          "text": [
+            "10/3",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i046",
+          "range": "A140",
+          "text": [
+            "1 10/3",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i047",
+          "range": "A143",
+          "text": [
+            "-1 1/2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i048",
+          "range": "A146",
+          "text": [
+            "1 1/0",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i049",
+          "range": "A149",
+          "text": [
+            "1/2/2026",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i050",
+          "range": "A152",
+          "text": [
+            "1/2/26",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i051",
+          "range": "A155",
+          "text": [
+            "1/2/29",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i052",
+          "range": "A158",
+          "text": [
+            "1/2/30",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i053",
+          "range": "A161",
+          "text": [
+            "2026-01-02",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i054",
+          "range": "A164",
+          "text": [
+            "2026/1/2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i055",
+          "range": "A167",
+          "text": [
+            "1-2-2026",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i056",
+          "range": "A170",
+          "text": [
+            "1.2.2026",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i057",
+          "range": "A173",
+          "text": [
+            "13/1/2026",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i058",
+          "range": "A176",
+          "text": [
+            "2/30/2026",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i059",
+          "range": "A179",
+          "text": [
+            "Jan 2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i060",
+          "range": "A182",
+          "text": [
+            "2-Jan",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i061",
+          "range": "A185",
+          "text": [
+            "2-Jan-2026",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i062",
+          "range": "A188",
+          "text": [
+            "January 2, 2026",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i063",
+          "range": "A191",
+          "text": [
+            "Jan-26",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i064",
+          "range": "A194",
+          "text": [
+            "January 2026",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i065",
+          "range": "A197",
+          "text": [
+            "Jan",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i066",
+          "range": "A200",
+          "text": [
+            "2026",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i067",
+          "range": "A203",
+          "text": [
+            "2-1",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i068",
+          "range": "A206",
+          "text": [
+            "1/1/1900",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i069",
+          "range": "A209",
+          "text": [
+            "2/29/1900",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i070",
+          "range": "A212",
+          "text": [
+            "12/31/1899",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i071",
+          "range": "A215",
+          "text": [
+            "12/31/9999",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i072",
+          "range": "A218",
+          "text": [
+            "13:45",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i073",
+          "range": "A221",
+          "text": [
+            "1:45 PM",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i074",
+          "range": "A224",
+          "text": [
+            "1:45 pm",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i075",
+          "range": "A227",
+          "text": [
+            "1:45 p",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i076",
+          "range": "A230",
+          "text": [
+            "1:45:30",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i077",
+          "range": "A233",
+          "text": [
+            "1:45:30.5",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i078",
+          "range": "A236",
+          "text": [
+            "25:00",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i079",
+          "range": "A239",
+          "text": [
+            "12:00 AM",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i080",
+          "range": "A242",
+          "text": [
+            "0:30",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i081",
+          "range": "A245",
+          "text": [
+            "1:2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i082",
+          "range": "A248",
+          "text": [
+            "1/2/2026 13:45",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i083",
+          "range": "A251",
+          "text": [
+            "1/2/2026 1:45 PM",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i084",
+          "range": "A254",
+          "text": [
+            "1:2:3:4",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i085",
+          "range": "A257",
+          "text": [
+            "TRUE",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i086",
+          "range": "A260",
+          "text": [
+            "true",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i087",
+          "range": "A263",
+          "text": [
+            "False",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i088",
+          "range": "A266",
+          "text": [
+            "TRUE ",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i089",
+          "range": "A269",
+          "text": [
+            "#N/A",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i090",
+          "range": "A272",
+          "text": [
+            "#DIV/0!",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i091",
+          "range": "A275",
+          "text": [
+            "#VALUE!",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i092",
+          "range": "A278",
+          "text": [
+            "#REF!",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i093",
+          "range": "A281",
+          "text": [
+            "#NAME?",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i094",
+          "range": "A284",
+          "text": [
+            "#NUM!",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i095",
+          "range": "A287",
+          "text": [
+            "#NULL!",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i096",
+          "range": "A290",
+          "text": [
+            "#GETTING_DATA",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i097",
+          "range": "A293",
+          "text": [
+            "#SPILL!",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i098",
+          "range": "A296",
+          "text": [
+            "#CALC!",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i099",
+          "range": "A299",
+          "text": [
+            "#n/a",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i100",
+          "range": "A302",
+          "text": [
+            "abc",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i101",
+          "range": "A305",
+          "text": [
+            "'123",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i102",
+          "range": "A308",
+          "text": [
+            "'=A1",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i103",
+          "range": "A311",
+          "text": [
+            "''x",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i104",
+          "range": "A314",
+          "text": [
+            " abc",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i105",
+          "range": "A317",
+          "text": [
+            "12abc",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i106",
+          "range": "A320",
+          "text": [
+            "$",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i110",
+          "range": "A332",
+          "text": [
+            "Inf",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i111",
+          "range": "A335",
+          "text": [
+            "NaN",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i112",
+          "range": "A338",
+          "text": [
+            "1/0",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i113",
+          "range": "A341",
+          "text": [
+            "a",
+            {
+              "key": "alt_enter"
+            },
+            "b",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i114",
+          "range": "A344",
+          "text": [
+            "a",
+            {
+              "paste": "\t"
+            },
+            "b",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i115",
+          "range": "A347",
+          "text": [
+            "=1+1",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i116",
+          "range": "A350",
+          "text": [
+            "=SUM(1,2)",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i117",
+          "range": "A353",
+          "text": [
+            "+1+1",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i118",
+          "range": "A356",
+          "text": [
+            "-1+1",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i120",
+          "range": "A362",
+          "text": [
+            "=A1&\"x\"",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i121",
+          "range": "A365",
+          "text": [
+            "\u0661\u0662\u0663",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i122",
+          "range": "A368",
+          "text": [
+            "\"abc\"",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i123",
+          "range": "A371",
+          "text": [
+            "'007",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i124",
+          "range": "A374",
+          "text": [
+            "=A1:A3",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i125",
+          "range": "A377",
+          "text": [
+            "say \"hi\"",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i126",
+          "range": "A380",
+          "text": [
+            "\"x",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i127",
+          "range": "A383",
+          "text": [
+            "abc",
+            {
+              "key": "alt_enter"
+            },
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i128",
+          "range": "A386",
+          "text": [
+            "a",
+            {
+              "key": "alt_enter"
+            },
+            {
+              "key": "alt_enter"
+            },
+            "b",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i129",
+          "range": "A389",
+          "text": [
+            "\"a",
+            {
+              "paste": "\t"
+            },
+            "b\"",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i130",
+          "range": "C392",
+          "text": [
+            "123",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i131",
+          "range": "C395",
+          "text": [
+            "1/2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i132",
+          "range": "C398",
+          "text": [
+            "=1+1",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i133",
+          "range": "C401",
+          "text": [
+            "50%",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i134",
+          "range": "C404",
+          "text": [
+            "TRUE",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i135",
+          "range": "C407",
+          "text": [
+            "#N/A",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i136",
+          "range": "C410",
+          "text": [
+            "'x",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i137",
+          "range": "E413",
+          "text": [
+            "1/2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i138",
+          "range": "E416",
+          "text": [
+            "50%",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i139",
+          "range": "E419",
+          "text": [
+            "$5",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i140",
+          "range": "E422",
+          "text": [
+            "1:45",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i141",
+          "range": "E425",
+          "text": [
+            "1.005",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i142",
+          "range": "E428",
+          "text": [
+            "1/2/2026",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i143",
+          "range": "E431",
+          "text": [
+            "12/25/2026",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i144",
+          "range": "G434",
+          "text": [
+            "45000",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i145",
+          "range": "G437",
+          "text": [
+            "13:45",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i146",
+          "range": "G440",
+          "text": [
+            "1/2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i147",
+          "range": "G443",
+          "text": [
+            "50%",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i148",
+          "range": "G446",
+          "text": [
+            "1/2/2026 13:45",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i149",
+          "range": "G449",
+          "text": [
+            "12/25/2026 13:45",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i150",
+          "range": "I452",
+          "text": [
+            "50",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i151",
+          "range": "I455",
+          "text": [
+            "0.5",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i152",
+          "range": "I458",
+          "text": [
+            "5%",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i153",
+          "range": "I461",
+          "text": [
+            "1/2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "id": "i154",
+          "range": "I464",
+          "text": [
+            "50.5",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "entry_keys.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}
