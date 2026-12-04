@@ -115,6 +115,9 @@ class Change:
             down, 255 for vertical text.
         locked: Locked (applies once the sheet is protected).
         hidden: Formula hidden (applies once the sheet is protected).
+        quote_prefix: The cell's text was entered after an apostrophe (``'=A1``), so Excel
+            keeps it text when it is edited again: ``quotePrefix="1"``, with no ``apply`` flag,
+            as Excel writes it (``tests/captures/windows/quote_prefix.tsv``).
     """
 
     number_format: str | int | None = None
@@ -140,6 +143,7 @@ class Change:
     rotation: int | None = None
     locked: bool | None = None
     hidden: bool | None = None
+    quote_prefix: bool | None = None
 
 
 StyleChange = Change  # the name the editing layer's modules use
@@ -395,6 +399,10 @@ class StylesEdit:
                 k for k in align if k not in _ALIGN_ORDER
             ]
             inner["alignment"] = "<alignment" + "".join(f' {k}="{align[k]}"' for k in keys) + "/>"
+        if change.quote_prefix is True:
+            attrs["quotePrefix"] = "1"
+        elif change.quote_prefix is False:
+            attrs.pop("quotePrefix", None)
         if change.locked is not None or change.hidden is not None:
             protection = dict(_ATTR.findall(inner.get("protection", "")))
             for key, on in (("locked", change.locked), ("hidden", change.hidden)):

@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or by a built-in format's id, as Excel writes the short date, 14; font
   name, size, bold, italic, underline, strike, color, superscript and subscript; pattern fills
   and their colors; border sides with colors, diagonals; alignment with indent, rotation,
-  wrapping and shrinking; protection). Colors are RGB text or an `xlio.Color` (theme with tint,
+  wrapping and shrinking; protection; the quote prefix of a text entered after an apostrophe). Colors are RGB text or an `xlio.Color` (theme with tint,
   palette, automatic). Each change is written as Excel for Mac and Excel for Windows write it,
   rotations and palette and automatic colors as Excel for Windows does. The edited state reads
   back as an `xlio.Workbook` and saves atomically or to any stream.
