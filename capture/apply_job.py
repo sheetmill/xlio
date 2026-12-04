@@ -56,14 +56,20 @@ def manifest(job_id: str, purpose: str, cases: Steps) -> dict[str, object]:
     }
 
 
-def write(job_id: str, out: Path, purpose: str, cases: Steps, base: Path) -> Path:
-    """The job's folder: ``job.json`` and ``files/``, a copy of ``base`` per case."""
+def write(
+    job_id: str, out: Path, purpose: str, cases: Steps, base: Path | Mapping[str, Path]
+) -> Path:
+    """The job's folder: ``job.json`` and ``files/``, a copy of ``base`` per case.
+
+    ``base`` may instead map each case to its own base workbook.
+    """
     folder = out / job_id
     (folder / "files").mkdir(parents=True)
     (folder / "job.json").write_text(json.dumps(manifest(job_id, purpose, cases), indent=2) + "\n")
     (folder / "files" / CONTROL).write_bytes(control_workbook(edges_probe.fill))
-    for k in range(len(cases)):
-        (folder / "files" / _name(k)).write_bytes(base.read_bytes())
+    for k, case in enumerate(cases):
+        path = base if isinstance(base, Path) else base[case]
+        (folder / "files" / _name(k)).write_bytes(path.read_bytes())
     return folder
 
 
