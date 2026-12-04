@@ -1,6 +1,6 @@
 # suite: entry_keys (capture/text_entry.py mac keys); Excel 16.115 for Mac, en_US
 # edition: Microsoft 365 Subscription, update channel Current
-# captured: 2026-12-04; method: a new workbook, its columns formatted, each input entered by route keys (System Events, AutoComplete off) in 175 s and the workbook saved; per input, the saved copy's cell
+# captured: 2026-12-04; method: a new workbook, its columns formatted, each input entered by route keys (System Events, AutoComplete off) in 174 s and the workbook saved; per input, the saved copy's cell
 key	target	input	type	value	formula	number_format	quote_prefix	wrap	spread
 i000	general	123	n	123.0		0	0		1
 i001	general	-123	n	-123.0		0	0		1
@@ -142,12 +142,12 @@ i140	fixed2	1:45	n	0.07291666666666667		2	0		1
 i141	fixed2	1.005	n	1.005		2	0		1
 i142	fixed2	1/2/2026	n	46024.0		2	0		1
 i143	fixed2	12/25/2026	n	46381.0		2	0		1
-i144	date	45000	n	45000.0		m/d/yyyy	0		1
-i145	date	13:45	n	0.5729166666666666		m/d/yyyy	0		1
-i146	date	1/2	n	46024.0		m/d/yyyy	0		1
-i147	date	50%	n	0.5		m/d/yyyy	0		1
-i148	date	1/2/2026 13:45	n	46024.572916666664		m/d/yyyy	0		1
-i149	date	12/25/2026 13:45	n	46381.572916666664		m/d/yyyy	0		1
+i144	date	45000	n	45000.0		14	0		1
+i145	date	13:45	n	0.5729166666666666		20	0		1
+i146	date	1/2	n	46024.0		14	0		1
+i147	date	50%	n	0.5		9	0		1
+i148	date	1/2/2026 13:45	n	46024.572916666664		14	0		1
+i149	date	12/25/2026 13:45	n	46381.572916666664		14	0		1
 i150	percent	50	n	0.5		9	0		1
 i151	percent	0.5	n	0.005		9	0		1
 i152	percent	5%	s	'5%%'		9	0		1

@@ -243,8 +243,7 @@ def convert_text(
             percentage, the text ``5%%``.
         cell_format: The cell's number format beforehand, a built-in format's id or a code: a
             Text cell keeps any text as text, a date, number or percentage keeps its format but
-            for a time or a percentage entered into a date (as Excel for Windows stores it,
-            the date being the built-in short date, 14), a typed number in a percentage is
+            for a time or a percentage entered into a date, a typed number in a percentage is
             divided by 100, and ``1/2`` there or in a number is a fraction. ``"opened"`` takes
             General only.
 

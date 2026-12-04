@@ -23,12 +23,11 @@ WINDOWS = {
     "paste": ["entry_paste.tsv"],
 }
 # Typed or pasted inputs the platforms store differently. The currency signs were pasted while
-# editing on the Mac (a US keyboard does not type them), typed on Windows. The date column holds
-# m/d/yyyy as a format of its own on the Mac and as the built-in short date (14) on Windows, so
-# whether the time and the percentage keep the date's format there is the platform or the column.
+# editing on the Mac (a US keyboard does not type them), typed on Windows; 5% typed into a
+# percentage is Excel for Mac's own.
 PLATFORM = {
-    "keys": {"€5", "£5", "¥5", ("date", "13:45"), ("date", "50%"), ("percent", "5%")},
-    "paste": {("date", "13:45"), ("date", "50%")},
+    "keys": {"€5", "£5", "¥5", ("percent", "5%")},
+    "paste": set(),
 }
 
 
@@ -42,8 +41,8 @@ def load(*paths: Path) -> dict[str, dict[str, str]]:
 
 
 def saved(row: dict[str, str]) -> tuple[str, ...]:
-    """The saved copy's fields, the short date written by id on both platforms."""
-    return tuple("14" if k == "number_format" and row[k] == "m/d/yyyy" else row[k] for k in SAVED)
+    """The saved copy's fields."""
+    return tuple(row[k] for k in SAVED)
 
 
 @pytest.mark.parametrize("route", list(WINDOWS))

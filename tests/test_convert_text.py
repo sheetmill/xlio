@@ -29,10 +29,9 @@ FILES = {
 }
 CELL = {"general": 0, "text": 49, "fixed2": 2, "date": 14, "percent": 9}
 OPTIONS = xlio.ValueOptions(today=datetime.date(2026, 12, 4))  # the captures' day
-# On the Mac the currency signs were pasted while editing (a US keyboard does not type them),
-# and the date column holds m/d/yyyy as a code of its own, not the built-in 14 that Windows's
-# and convert_text's cell_format name: what those rows show is the method or the column.
-UNSETTLED = {"€5", "£5", "¥5", ("date", "13:45"), ("date", "50%")}
+# On the Mac the currency signs were pasted while editing (a US keyboard does not type them):
+# what those rows show is the method.
+UNSETTLED = {"€5", "£5", "¥5"}
 
 
 def unescape(text: str) -> str:
@@ -59,7 +58,7 @@ def rows(entry: str, platform: str) -> dict[str, dict[str, str]]:
 def stored(row: dict[str, str]) -> tuple[object, ...] | None:
     """(value, formula, number format, quote prefix) of a saved cell."""
     code = unescape(row["number_format"])
-    fmt: int | str = 14 if code == "m/d/yyyy" else int(code) if code.isdigit() else code
+    fmt: int | str = int(code) if code.isdigit() else code
     if row["type"] == "blank":
         return None
     if row["formula"]:
