@@ -392,3 +392,25 @@
 
 .. autoexception:: xlio.LimitError
 ```
+
+## Editing (`xlio.edit`)
+
+The layer the sheetmill project's editing package builds on; it may change in any minor release.
+
+```{eval-rst}
+.. automodule:: xlio.edit
+
+.. autofunction:: xlio.edit.open
+
+.. autoclass:: xlio.edit.Package
+   :members:
+
+.. autoclass:: xlio.edit.Sheet
+   :members:
+
+.. autoclass:: xlio.edit.Styles
+   :members:
+
+.. autoclass:: xlio.edit.Change
+   :members:
+```

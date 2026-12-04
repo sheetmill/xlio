@@ -1,0 +1,405 @@
+"""Editing a workbook's package: parts, cells and cell formats, as Excel writes them.
+
+This is the layer the sheetmill project's editing package builds on; it may change in any minor
+release. Open a workbook with :func:`open`, change what it holds through the :class:`Package`
+(its parts as stored), its :class:`Sheet` objects (cells) and its :class:`Styles` (cell
+formats), read the edited state back with :meth:`Package.workbook`, and write it with
+:meth:`Package.save`. Nothing is written until then; every part no change touches is copied as
+stored, compressed bytes included.
+
+Cells are 1-based ``(row, column)``. Text goes to the shared strings, as Excel writes it
+(capture ``string_apply``); a cell format is an index into the workbook's cell formats, made or
+found with :meth:`Styles.cell_format`.
+"""
+
+from __future__ import annotations
+
+import io
+import os
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager
+from typing import BinaryIO
+
+import xlio
+from xlio._book import Book
+from xlio._edit import PackageEdit
+from xlio._package import ReadLimits
+from xlio._patch import CellValue, _file_value
+from xlio._restyle import Change, StylesEdit
+from xlio._write import Cell, Edit, FileValue, Restyle, apply
+
+__all__ = ["Change", "Package", "Sheet", "Styles", "open"]
+
+
+class Styles:
+    """The workbook's cell formats, as an edit changes them (``xl/styles.xml``).
+
+    A record the part holds is reused, record for record, as Excel reuses it; anything new is
+    appended to its list, and the counts follow. A cell format no cell uses any more is kept:
+    Excel drops it, renumbering the rest, when it next saves the file.
+    """
+
+    def __init__(self, data: bytes) -> None:
+        self._edit = StylesEdit(data)
+
+    def cell_format(self, base: int, change: Change) -> int:
+        """The index of the cell format of a cell in format ``base`` with ``change`` made.
+
+        Args:
+            base: The cell's format now (its ``s``; 0 for a cell without one).
+            change: What to change; parts left ``None`` stay as in ``base``.
+
+        Returns:
+            The index to give the cell (:meth:`Sheet.set_style`).
+        """
+        return self._edit.cell_format(base, change)
+
+    def number_format_id(self, code: str) -> int:
+        """The id of a number format code: built-in, one the part holds, or a new one from 164."""
+        return self._edit.number_format_id(code)
+
+    def copy_format(self, index: int) -> int:
+        """A new cell format identical to ``index``, appended even though the list holds it.
+
+        Excel gives the cells of a range it merges such a copy of the top-left cell's format
+        (capture ``layout_apply``, case ``merge``).
+        """
+        return self._edit.copy_format(index)
+
+    def first_identical(self, index: int) -> int:
+        """The first cell format identical, record for record, to ``index``."""
+        return self._edit.first_identical(index)
+
+    def data(self) -> bytes:
+        """The part as edited."""
+        return self._edit.data()
+
+
+class Sheet:
+    """A worksheet's cells, as an edit changes them.
+
+    Changes are kept until the package is read back or saved, then written into the sheet as
+    Excel writes them: each changed cell in place, a row or cell the sheet lacks inserted in
+    order, every other byte of the sheet as stored. A later change to a cell replaces an earlier
+    one, except that a format set apart from the value is kept with it.
+    """
+
+    def __init__(self, name: str, part: str) -> None:
+        self.name = name
+        """The sheet's name."""
+        self.part = part
+        """The sheet's part (``xl/worksheets/sheet1.xml``)."""
+        self._cells: dict[tuple[int, int], Cell] = {}
+        self._cached: dict[tuple[int, int], FileValue | None] = {}
+        self._marks: set[tuple[int, int]] = set()
+
+    def _style_of(self, at: tuple[int, int]) -> int | None:
+        old = self._cells.get(at)
+        if isinstance(old, Restyle):
+            return old.style
+        if isinstance(old, Edit):
+            return old.style
+        return None
+
+    def set(
+        self, row: int, column: int, value: CellValue | None, *, style: int | None = None
+    ) -> None:
+        """Give a cell a constant (``None``: no value), dropping any formula it has.
+
+        Args:
+            row: The row, 1-based.
+            column: The column, 1-based.
+            value: A number (``int`` is taken as a number), text, a boolean or an
+                :class:`xlio.ErrorCode`. Text goes to the shared strings; an error is written
+                as Excel writes it (a newer error as ``#VALUE!`` with a rich value).
+            style: The cell format to give the cell; ``None`` keeps the one it has.
+        """
+        at = (row, column)
+        if style is None:
+            style = self._style_of(at)
+        self._cells[at] = Edit(None, _file_value(value), style=style)
+
+    def set_formula(
+        self,
+        row: int,
+        column: int,
+        formula: str,
+        *,
+        value: CellValue | None = None,
+        array_ref: str | None = None,
+        dynamic: bool = False,
+        style: int | None = None,
+        recalculate: bool = False,
+    ) -> None:
+        """Give a cell a formula, in file form (no leading ``=``), and its cached result.
+
+        Args:
+            row: The row, 1-based.
+            column: The column, 1-based.
+            formula: The formula as the file stores it.
+            value: Its cached result; ``None`` writes none.
+            array_ref: The range of an array formula whose master this cell is (``"B1:B5"``).
+            dynamic: With ``array_ref``, a dynamic array (marked with the dynamic-array cell
+                metadata, which the workbook gains if it has none).
+            style: The cell format to give the cell; ``None`` keeps the one it has.
+            recalculate: Mark the formula for Excel to recalculate (``ca="1"``, and ``aca="1"``
+                on an array's master).
+        """
+        at = (row, column)
+        if style is None:
+            style = self._style_of(at)
+        self._cells[at] = Edit(formula, _file_value(value), array_ref, dynamic, style=style)
+        if recalculate:
+            self._marks.add(at)
+
+    def set_style(self, row: int, column: int, style: int) -> None:
+        """Give a cell a cell format (its ``s``; 0 for none), keeping its content.
+
+        A cell the sheet lacks is added, empty, with the format.
+        """
+        at = (row, column)
+        old = self._cells.get(at)
+        self._cells[at] = old._replace(style=style) if isinstance(old, Edit) else Restyle(style)
+
+    def clear(self, row: int, column: int) -> None:
+        """Empty a cell, keeping its format (a cell with none is removed)."""
+        self.set(row, column, None)
+
+    def set_cached(self, row: int, column: int, value: CellValue | None) -> None:
+        """Replace the cached result of a formula cell the sheet holds; ``None`` keeps it.
+
+        Excel's own record of an error held in a rich value is kept while the error is the
+        same.
+        """
+        self._cached[row, column] = _file_value(value)
+
+    def mark_recalculate(self, row: int, column: int) -> None:
+        """Mark a formula cell the sheet holds for Excel to recalculate (``ca="1"``)."""
+        self._marks.add((row, column))
+
+    @property
+    def changed(self) -> bool:
+        """Whether anything is waiting to be written."""
+        return bool(self._cells or self._cached or self._marks)
+
+
+class Package:
+    """A workbook's package as an edit changes it (from :func:`open`).
+
+    Parts are named as the package stores them (``xl/worksheets/sheet1.xml``, no leading
+    ``/``). Part changes (:meth:`set`, :meth:`add`, :meth:`remove`, :meth:`relate`) take effect
+    at once; the sheets' cell changes and the styles are applied when the package is read back
+    (:meth:`workbook`, :meth:`save_to`) or saved, after every part change.
+    """
+
+    def __init__(
+        self, source: str | os.PathLike[str] | BinaryIO, limits: ReadLimits | None
+    ) -> None:
+        self._source = source
+        self._limits = limits
+        self._book = Book(source, limits)
+        self._edit = PackageEdit(self._book.package)
+        self._sheets: dict[str, Sheet] = {}
+        self._styles: Styles | None = None
+        self._styles_part: str | None = None
+
+    # The workbook --------------------------------------------------------------------------
+
+    @property
+    def workbook_part(self) -> str:
+        """The workbook part (``xl/workbook.xml``)."""
+        return self._book.workbook_part
+
+    @property
+    def sheet_names(self) -> list[str]:
+        """The sheets that hold cells (worksheets and macro sheets), in the workbook's order."""
+        return [s.name for s in self._book.sheets if s.kind in ("worksheet", "xlMacrosheet",
+                                                                 "xlIntlMacrosheet")]  # fmt: skip
+
+    def sheet(self, name: str) -> Sheet:
+        """The sheet named ``name``, to change its cells.
+
+        Raises:
+            KeyError: The workbook has no such sheet holding cells.
+        """
+        if name not in self._sheets:
+            self._sheets[name] = Sheet(name, self._book.sheet(name).part)
+        return self._sheets[name]
+
+    @property
+    def styles(self) -> Styles:
+        """The workbook's cell formats, to make or find the formats cells take.
+
+        Raises:
+            KeyError: The workbook has no styles part.
+        """
+        if self._styles is None:
+            rels = self._edit.relationships(self.workbook_part)
+            part = next((t for _, typ, t, ext in rels if typ.endswith("/styles") and not ext), None)
+            if part is None:
+                raise KeyError("the workbook has no styles part")
+            self._styles_part = part
+            self._styles = Styles(self._edit.read(part))
+        return self._styles
+
+    # Parts ---------------------------------------------------------------------------------
+
+    def exists(self, name: str) -> bool:
+        """Whether the edited package holds part ``name``."""
+        return self._edit.exists(name)
+
+    def read(self, name: str) -> bytes:
+        """A part as the part changes left it (not the sheets' pending cell changes).
+
+        Raises:
+            KeyError: The edited package does not hold ``name``.
+        """
+        return self._edit.read(name)
+
+    def set(self, name: str, data: bytes) -> None:
+        """Replace a part the edited package holds."""
+        self._edit.set(name, data)
+
+    def add(self, name: str, data: bytes, content_type: str | None) -> None:
+        """Add a part, with an ``Override`` for its content type.
+
+        ``content_type`` ``None`` leaves it to a ``Default`` for its extension
+        (:meth:`ensure_default`).
+
+        Raises:
+            ValueError: The edited package already holds ``name``.
+        """
+        self._edit.add(name, data, content_type)
+
+    def remove(self, name: str) -> None:
+        """Remove a part, with its ``Override``, the relationships to it and its own rels part."""
+        self._edit.remove(name)
+
+    def relate(self, source: str, target: str, kind: str, *, external: bool = False) -> str:
+        """Relate part ``source`` (``""``: the package) to ``target``; returns the new id.
+
+        ``kind`` is the relationship type; the id is the lowest free ``rIdN``, and the
+        relationships part is made if ``source`` has none. An ``external`` target is a URL.
+        """
+        return self._edit.relate(source, target, kind, external=external)
+
+    def relationships(self, source: str) -> list[tuple[str, str, str, bool]]:
+        """``source``'s relationships as edited: (id, type, target part or URL, external)."""
+        return self._edit.relationships(source)
+
+    def free_name(self, pattern: str) -> str:
+        """The first name ``pattern.format(n)``, n = 1, 2, ..., that no part has."""
+        return self._edit.free_name(pattern)
+
+    def ensure_default(self, extension: str, content_type: str) -> None:
+        """A ``Default`` content type for ``extension``, unless one is there."""
+        self._edit.ensure_default(extension, content_type)
+
+    # Reading back and saving ---------------------------------------------------------------
+
+    def _applied(self, stack: ExitStack, full_calc_on_load: bool | None,
+                 drop_calc_chain: bool) -> PackageEdit:  # fmt: skip
+        edit = self._edit.copy()
+        replace = {}
+        if self._styles is not None and self._styles_part is not None:
+            replace[self._styles_part] = self._styles.data()
+        sheets = [s for s in self._sheets.values() if s.changed]
+        values = {
+            s.name: (lambda cached: lambda r, c: cached.get((r, c)))(dict(s._cached))
+            for s in sheets
+            if s._cached
+        }
+        apply(
+            self._book, edit, stack, values,
+            edits={s.name: dict(s._cells) for s in sheets if s._cells},
+            recalculate={s.name: set(s._marks) for s in sheets if s._marks},
+            full_calc_on_load=full_calc_on_load, drop_calc_chain=drop_calc_chain,
+            replace=replace,
+        )  # fmt: skip
+        return edit
+
+    def save_to(
+        self,
+        out: BinaryIO,
+        *,
+        full_calc_on_load: bool | None = None,
+        drop_calc_chain: bool = False,
+    ) -> None:
+        """Write the edited package to the binary stream ``out`` (to hand it on without a file).
+
+        Args:
+            out: Where the package goes, written from its current position.
+            full_calc_on_load: ``True`` asks Excel to recalculate every formula when it opens
+                the file, ``False`` removes a request the file holds, ``None`` leaves the
+                workbook part as it is.
+            drop_calc_chain: Remove the calculation chain, which Excel needs when a formula
+                cell was removed or replaced by a constant.
+        """
+        with ExitStack() as stack:
+            edit = self._applied(stack, full_calc_on_load, drop_calc_chain)
+            edit.save_to(out, self._source)
+
+    def save(
+        self,
+        target: str | os.PathLike[str] | None = None,
+        *,
+        full_calc_on_load: bool | None = None,
+        drop_calc_chain: bool = False,
+    ) -> None:
+        """Write the edited package to ``target`` (``None``: the source path), atomically.
+
+        The file is written to a temporary file beside it and moved into place, so a failure
+        leaves it as it was. Arguments after ``target`` as for :meth:`save_to`.
+
+        Raises:
+            ValueError: No ``target`` given for a package opened from a stream.
+        """
+        if target is None:
+            if not isinstance(self._source, (str, os.PathLike)):
+                raise ValueError("a package opened from a stream needs a target")
+            target = self._source
+        with ExitStack() as stack:
+            edit = self._applied(stack, full_calc_on_load, drop_calc_chain)
+            edit.save(target, self._source)
+
+    def workbook(self) -> xlio.Workbook:
+        """The edited state, read as :func:`xlio.open` reads a file; close it when done.
+
+        Every change so far is in it, the sheets' pending cell changes and the styles included;
+        the package keeps them pending until it is saved.
+        """
+        buffer = io.BytesIO()
+        self.save_to(buffer)
+        buffer.seek(0)
+        return xlio.open(buffer, limits=self._limits)
+
+    # Closing -------------------------------------------------------------------------------
+
+    def close(self) -> None:
+        """Release the source file; nothing is saved."""
+        self._book.close()
+
+    def __enter__(self) -> Package:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+
+@contextmanager
+def open(  # noqa: A001 (as xlio.open)
+    source: str | os.PathLike[str] | BinaryIO, *, limits: ReadLimits | None = None
+) -> Iterator[Package]:
+    """Open a workbook for editing: ``with xlio.edit.open(path) as package: ...``.
+
+    The source is read as :func:`xlio.open` reads it, under ``limits``. Leaving the block
+    releases it without saving; save with :meth:`Package.save` inside the block.
+
+    Raises:
+        xlio.PackageError: The source is refused.
+    """
+    package = Package(source, limits)
+    try:
+        yield package
+    finally:
+        package.close()

@@ -9,6 +9,12 @@ Excel's order. Excel also drops records no cell uses any more when it saves, ren
 rest (case ``restyle``); this writer keeps them, since renumbering would rewrite every sheet, and
 Excel drops them at its next save.
 
+Captured are number formats, bold, a font color and size, solid fills, a thin bottom border,
+centered text and unlocked cells; the other fields of :class:`Change` (font name, underline,
+strike, superscript, theme and palette colors, patterns and their backgrounds, colored and
+diagonal borders, indent, rotation, shrinking, hidden) are written in the schema's form and order
+(ECMA-376 Part 1, 18.8), not yet compared with Excel's saved copy.
+
 Every change is a byte-level insertion into ``styles.xml``: what it does not touch, ``dxfs``,
 ``extLst`` and unknown elements included, stays as written.
 """
@@ -19,13 +25,16 @@ import os
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Literal
 
 import xlio
 from xlio._book import Book
 from xlio._package import ReadLimits
+from xlio._styles import BorderStyle, PatternType, Underline
+from xlio._types import Color
 from xlio._write import Restyle, write
 
-__all__ = ["StyleChange", "StylesEdit", "restyle"]
+__all__ = ["Change", "StyleChange", "StylesEdit", "color_element", "restyle"]
 
 # Built-in number formats that do not depend on the locale (ECMA-376 Part 1, 18.8.30). Excel
 # writes no numFmt for one of these (captured for 0.00%, capture style_apply).
@@ -40,6 +49,10 @@ _FONT_ORDER = ("b", "i", "strike", "condense", "extend", "outline", "shadow", "u
 _XF_ORDER = ("numFmtId", "fontId", "fillId", "borderId", "xfId", "quotePrefix", "pivotButton",
              "applyNumberFormat", "applyFont", "applyFill", "applyBorder", "applyAlignment",
              "applyProtection")  # fmt: skip
+_SIDES = ("left", "right", "top", "bottom", "diagonal")
+# CT_CellAlignment's attributes in the schema's order (ECMA-376 Part 1, 18.8.1).
+_ALIGN_ORDER = ("horizontal", "vertical", "textRotation", "wrapText", "indent", "relativeIndent",
+                "justifyLastLine", "shrinkToFit", "readingOrder")  # fmt: skip
 _LISTS = {"numFmts": "numFmt", "fonts": "font", "fills": "fill", "borders": "border",
           "cellXfs": "xf"}  # fmt: skip
 # Where a list Excel writes goes when the part lacks it: before the first of these.
@@ -47,25 +60,96 @@ _AFTER = {"numFmts": ("fonts", "fills", "borders", "cellStyleXfs", "cellXfs")}
 _ATTR = re.compile(r'([\w:]+)="([^"]*)"')
 
 
-@dataclass(frozen=True, kw_only=True)
-class StyleChange:
-    """What to change in a cell's format; ``None`` leaves that part as it is.
+ColorSpec = str | Color
+"""A color: ``"RRGGBB"`` (or ``"#RRGGBB"``, ``"AARRGGBB"``), or an :class:`xlio.Color`: a theme
+color with its tint, a palette index, or automatic."""
+SideSpec = BorderStyle | tuple[BorderStyle, ColorSpec | None]
+"""A border side: a line style, or a line style and its color (``None``: the default color)."""
 
-    Colors are ``RRGGBB``; ``borders`` maps a side (``left``, ``right``, ``top``, ``bottom``) to
-    a line style (``thin``, ``medium``, ...).
+
+@dataclass(frozen=True, kw_only=True)
+class Change:
+    """What to change in cells' formats; ``None`` leaves that part of each cell's format as it is.
+
+    A change is merged into each cell's own format, as Excel's Format Cells dialog merges it: a
+    font, fill or border the workbook holds, record for record, is reused, and so is an
+    identical cell format; anything else is appended (capture ``style_apply``).
+
+    Attributes:
+        number_format: The number format code (``"0.00%"``, ``"yyyy-mm-dd"``): a built-in code
+            takes its id, any other a custom format from id 164.
+        font_name: The font's name (``"Arial"``).
+        size: The font size in points.
+        bold: Bold.
+        italic: Italic.
+        underline: The underline (``"single"``, ``"double"``, ...; ``"none"`` removes it).
+        strike: Struck through.
+        color: The font color.
+        vert_align: ``"superscript"``, ``"subscript"``, or ``"baseline"`` (neither).
+        fill: The fill's color: the pattern's color, a solid fill when the cell has none.
+        fill_pattern: The fill's pattern (``"solid"``, ``"gray125"``, ...); ``"none"`` removes
+            the fill.
+        fill_background: The color behind the pattern.
+        borders: Sides (``left``, ``right``, ``top``, ``bottom``, ``diagonal``) to their line
+            style (``"thin"``; ``"none"`` removes the line), or a line style and color.
+        diagonal_up: The diagonal line from bottom left to top right is drawn.
+        diagonal_down: The diagonal line from top left to bottom right is drawn.
+        horizontal: Horizontal alignment (``"center"``, ``"left"``, ...).
+        vertical: Vertical alignment (``"top"``, ``"center"``, ...).
+        wrap: Wrap text.
+        shrink: Shrink to fit.
+        indent: Indent level.
+        rotation: Text rotation: degrees from -90 to 90 as Excel stores them (0 to 180), or 255
+            for vertical text.
+        locked: Locked (applies once the sheet is protected).
+        hidden: Formula hidden (applies once the sheet is protected).
     """
 
     number_format: str | None = None
+    font_name: str | None = None
+    size: float | None = None
     bold: bool | None = None
     italic: bool | None = None
-    size: float | None = None
-    color: str | None = None
-    fill: str | None = None
-    borders: Mapping[str, str] | None = None
+    underline: Underline | None = None
+    strike: bool | None = None
+    color: ColorSpec | None = None
+    vert_align: Literal["superscript", "subscript", "baseline"] | None = None
+    fill: ColorSpec | None = None
+    fill_pattern: PatternType | None = None
+    fill_background: ColorSpec | None = None
+    borders: Mapping[str, SideSpec] | None = None
+    diagonal_up: bool | None = None
+    diagonal_down: bool | None = None
     horizontal: str | None = None
     vertical: str | None = None
     wrap: bool | None = None
+    shrink: bool | None = None
+    indent: int | None = None
+    rotation: int | None = None
     locked: bool | None = None
+    hidden: bool | None = None
+
+
+StyleChange = Change  # the name the editing layer's modules use
+
+
+def color_element(name: str, color: ColorSpec) -> str:
+    """``<name .../>`` for a color, as Excel writes one (``rgb`` in ``AARRGGBB``)."""
+    if isinstance(color, str):
+        text = color.lstrip("#").upper()
+        if not re.fullmatch(r"[0-9A-F]{6}|[0-9A-F]{8}", text):
+            raise ValueError(f"not a color RRGGBB: {color!r}")
+        return f'<{name} rgb="{text if len(text) == 8 else "FF" + text}"/>'
+    if color.auto:
+        return f'<{name} auto="1"/>'
+    if color.theme is not None:
+        tint = f' tint="{_number(color.tint)}"' if color.tint else ""
+        return f'<{name} theme="{color.theme}"{tint}/>'
+    if color.indexed is not None:
+        return f'<{name} indexed="{color.indexed}"/>'
+    if color.rgb is not None:
+        return f'<{name} rgb="{color.rgb}"/>'
+    raise ValueError(f"a color with nothing set: {color!r}")
 
 
 def _children(record: str) -> list[tuple[str, str]]:
@@ -135,36 +219,83 @@ class StylesEdit:
         self._index("numFmts", f'<numFmt numFmtId="{new}" formatCode="{_escape(code)}"/>')
         return new
 
-    def _font(self, font_id: int, change: StyleChange) -> int:
+    def _font(self, font_id: int, change: Change) -> int:
         children = dict(_children(self.records["fonts"][font_id]))
-        for name, on in (("b", change.bold), ("i", change.italic)):
+        for name, on in (("b", change.bold), ("i", change.italic), ("strike", change.strike)):
             if on is True:
                 children[name] = f"<{name}/>"
             elif on is False:
                 children.pop(name, None)
+        if change.underline is not None:
+            if change.underline == "none":
+                children.pop("u", None)
+            else:
+                value = "" if change.underline == "single" else f' val="{change.underline}"'
+                children["u"] = f"<u{value}/>"
+        if change.vert_align is not None:
+            if change.vert_align == "baseline":
+                children.pop("vertAlign", None)
+            else:
+                children["vertAlign"] = f'<vertAlign val="{change.vert_align}"/>'
         if change.size is not None:
             children["sz"] = f'<sz val="{_number(change.size)}"/>'
         if change.color is not None:
-            children["color"] = f'<color rgb="FF{change.color.upper()}"/>'
+            children["color"] = color_element("color", change.color)
+        if change.font_name is not None:
+            children["name"] = f'<name val="{_escape(change.font_name)}"/>'
         body = "".join(children[n] for n in _FONT_ORDER if n in children)
         body += "".join(v for n, v in children.items() if n not in _FONT_ORDER)
         return self._index("fonts", f"<font>{body}</font>")
 
-    def _fill(self, rgb: str) -> int:
-        record = (f'<fill><patternFill patternType="solid"><fgColor rgb="FF{rgb.upper()}"/>'
-                  '<bgColor indexed="64"/></patternFill></fill>')  # fmt: skip
-        return self._index("fills", record)
+    def _fill(self, fill_id: int, change: Change) -> int:
+        old = self.records["fills"][fill_id] if fill_id < len(self.records["fills"]) else ""
+        pattern_m = re.search(r'patternType="([^"]*)"', old)
+        pattern = change.fill_pattern or (pattern_m[1] if pattern_m else "none")
+        if change.fill_pattern is None and change.fill is not None and pattern == "none":
+            pattern = "solid"
+        if pattern == "none":
+            return self._index("fills", '<fill><patternFill patternType="none"/></fill>')
+        fg = re.search(r"<fgColor\b[^>]*/>", old)
+        bg = re.search(r"<bgColor\b[^>]*/>", old)
+        fg_xml = color_element("fgColor", change.fill) if change.fill is not None else (
+            fg[0] if fg else "")  # fmt: skip
+        if change.fill_background is not None:
+            bg_xml = color_element("bgColor", change.fill_background)
+        else:
+            bg_xml = bg[0] if bg else ('<bgColor indexed="64"/>' if pattern == "solid" else "")
+        return self._index(
+            "fills",
+            f'<fill><patternFill patternType="{pattern}">{fg_xml}{bg_xml}</patternFill></fill>',
+        )
 
-    def _border(self, border_id: int, sides: Mapping[str, str]) -> int:
-        children = _children(self.records["borders"][border_id])
-        out = []
-        for name, element in children:
-            if name in sides:
-                element = f'<{name} style="{sides[name]}"><color indexed="64"/></{name}>'
-            out.append(element)
-        return self._index("borders", f"<border>{''.join(out)}</border>")
+    def _border(self, border_id: int, change: Change) -> int:
+        record = self.records["borders"][border_id]
+        head = re.match(r"<border\b([^>]*?)/?>", record)
+        attrs = dict(_ATTR.findall(head[1])) if head else {}
+        for key, on in (("diagonalUp", change.diagonal_up), ("diagonalDown", change.diagonal_down)):
+            if on is True:
+                attrs[key] = "1"
+            elif on is False:
+                attrs.pop(key, None)
+        sides = change.borders or {}
+        children = dict(_children(record if not record.endswith("/>") else "<border></border>"))
+        for name, spec in sides.items():
+            if name not in _SIDES:
+                raise ValueError(f"not a border side: {name!r}")
+            style, color = (spec, None) if isinstance(spec, str) else spec
+            if style == "none":
+                children[name] = f"<{name}/>"
+            else:
+                inner = (
+                    color_element("color", color) if color is not None else '<color indexed="64"/>'
+                )
+                children[name] = f'<{name} style="{style}">{inner}</{name}>'
+        body = "".join(children.get(n, f"<{n}/>") for n in _SIDES)
+        body += "".join(v for n, v in children.items() if n not in _SIDES)
+        start = "<border" + "".join(f' {k}="{v}"' for k, v in attrs.items()) + ">"
+        return self._index("borders", f"{start}{body}</border>")
 
-    def cell_format(self, base: int, change: StyleChange) -> int:
+    def cell_format(self, base: int, change: Change) -> int:
         """The cell format (``xf`` index) of a cell in format ``base`` with ``change`` made."""
         record = self.records["cellXfs"][base] if base < len(self.records["cellXfs"]) else None
         record = record or self.records["cellXfs"][0]
@@ -175,30 +306,40 @@ class StylesEdit:
         if change.number_format is not None:
             attrs["numFmtId"] = str(self.number_format_id(change.number_format))
             attrs["applyNumberFormat"] = "1"
-        if any(v is not None for v in (change.bold, change.italic, change.size, change.color)):
+        font_fields = (change.bold, change.italic, change.size, change.color, change.font_name,
+                       change.underline, change.strike, change.vert_align)  # fmt: skip
+        if any(v is not None for v in font_fields):
             attrs["fontId"] = str(self._font(int(attrs.get("fontId", "0")), change))
             attrs["applyFont"] = "1"
-        if change.fill is not None:
-            attrs["fillId"] = str(self._fill(change.fill))
+        if any(v is not None for v in (change.fill, change.fill_pattern, change.fill_background)):
+            attrs["fillId"] = str(self._fill(int(attrs.get("fillId", "0")), change))
             attrs["applyFill"] = "1"
-        if change.borders:
-            attrs["borderId"] = str(self._border(int(attrs.get("borderId", "0")), change.borders))
+        if change.borders or change.diagonal_up is not None or change.diagonal_down is not None:
+            attrs["borderId"] = str(self._border(int(attrs.get("borderId", "0")), change))
             attrs["applyBorder"] = "1"
         align = dict(_ATTR.findall(inner.get("alignment", "")))
         for key, value in (
             ("horizontal", change.horizontal),
             ("vertical", change.vertical),
+            ("textRotation", None if change.rotation is None else str(change.rotation)),
             ("wrapText", None if change.wrap is None else str(int(change.wrap))),
+            ("indent", None if change.indent is None else str(change.indent)),
+            ("shrinkToFit", None if change.shrink is None else str(int(change.shrink))),
         ):
             if value is not None:
                 align[key] = value
                 attrs["applyAlignment"] = "1"  # fmt: skip
         if align:
-            inner["alignment"] = "<alignment" + "".join(f' {k}="{v}"' for k, v in align.items())
-            inner["alignment"] += "/>"
-        if change.locked is not None:
+            keys = [k for k in _ALIGN_ORDER if k in align] + [
+                k for k in align if k not in _ALIGN_ORDER
+            ]
+            inner["alignment"] = "<alignment" + "".join(f' {k}="{align[k]}"' for k in keys) + "/>"
+        if change.locked is not None or change.hidden is not None:
             protection = dict(_ATTR.findall(inner.get("protection", "")))
-            protection["locked"] = str(int(change.locked))
+            if change.locked is not None:
+                protection["locked"] = str(int(change.locked))
+            if change.hidden is not None:
+                protection["hidden"] = str(int(change.hidden))
             inner["protection"] = (
                 "<protection" + "".join(f' {k}="{v}"' for k, v in protection.items()) + "/>"
             )

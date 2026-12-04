@@ -175,6 +175,8 @@ class Edit(NamedTuple):
     dynamic: bool = False
     inline: bool = False
     """Text written in the cell (``t="inlineStr"``), not to the shared strings: a fill's."""
+    style: int | None = None
+    """The cell format (``s``) the cell takes; ``None`` keeps the cell's own."""
 
 
 class Restyle(NamedTuple):
@@ -340,6 +342,8 @@ def _edit_xml(
     ref = f"{_letters(col)}{row}".encode()
     if not attrs:
         attrs = b' r="' + ref + b'"'
+    if edit.style is not None:  # set in place, or after r
+        attrs = _restyled(b"<c" + attrs + b">", edit.style)[2:-1]
     value = edit.value
     vm = _vm_attr(value, rich)
     if edit.formula is not None:

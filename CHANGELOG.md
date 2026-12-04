@@ -15,6 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Excel's next save drops it. The constants of `fills` are still written in their cells.
 
 ### Added
+- `xlio.edit`, the editing layer the project's editing package builds on (it may change in any
+  minor release): `xlio.edit.open` gives a `Package` whose parts can be read, set, added,
+  removed and related, whose sheets' cells are written through `Sheet` (values, formulas,
+  cached results, recalculation marks, a cell format per cell; text to the shared strings), and
+  whose cell formats are made or found through `Styles` with a `Change` (number format; font
+  name, size, bold, italic, underline, strike, color, superscript and subscript; pattern fills
+  and their colors; border sides with colors, diagonals; alignment with indent, rotation,
+  wrapping and shrinking; protection). Colors are RGB text or an `xlio.Color` (theme with tint,
+  palette, automatic). The edited state reads back as an `xlio.Workbook` and saves atomically or
+  to any stream.
 - The documentation states what `patch` keeps, changes and refuses (`docs/writing.md`, and a
   section of the README): every part it does not edit stored as it was, compressed bytes
   included, which `tests/test_preserve.py` checks on workbooks Excel saved.

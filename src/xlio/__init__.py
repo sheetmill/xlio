@@ -240,6 +240,7 @@ __all__ = [
     "WorkbookProperties",
     "__version__",
     "check",
+    "edit",
     "ns",
     "open",
     "patch",
@@ -247,3 +248,5 @@ __all__ = [
     "read_csv",
     "read_fixed_width",
 ]
+
+from xlio import edit
