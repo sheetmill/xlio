@@ -6,7 +6,9 @@ A person's route, by keystrokes (``table_ui.applescript``; System Events needs A
 select the range, Command-T, leave or make "My table has headers" unchecked, Return, save. Two
 cases on a base XlsxWriter builds (sheet ``Data``): ``numbers``, A1:C3 all numbers (the dialog
 opens unchecked); ``text first``, a first row of texts above numbers in A1:C3 (the dialog opens
-checked and the script unchecks it). Recorded per case: the checkbox as the dialog opened, every
+checked and the script unchecks it); ``default Medium2`` and ``default Light3``, ``text first``
+with the workbook's default table style (``tableStyles defaultTableStyle``, which XlsxWriter sets
+to ``TableStyleMedium9``) set otherwise. Recorded per case: the checkbox as the dialog opened, every
 cell of A1:C6, the sheet's ``tableParts``, its dimension, and each table part whole.
 """
 
@@ -17,6 +19,7 @@ import io
 import re
 import subprocess
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 from capture import cli
@@ -52,7 +55,29 @@ def _text_first(path: Path) -> None:
     wb.close()
 
 
-CASES = {"numbers": (_numbers, "A1:C3"), "text first": (_text_first, "A1:C3")}
+def _default(style: str) -> Callable[[Path], None]:
+    """``_text_first`` with the workbook's default table style set to ``style``."""
+
+    def make(path: Path) -> None:
+        _text_first(path)
+        with zipfile.ZipFile(path) as z:
+            parts = {n: z.read(n) for n in z.namelist()}
+        styles = parts["xl/styles.xml"].decode()
+        styles = re.sub(r'defaultTableStyle="[^"]*"', f'defaultTableStyle="{style}"', styles)
+        parts["xl/styles.xml"] = styles.encode()
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+            for n, data in parts.items():
+                z.writestr(n, data)
+
+    return make
+
+
+CASES = {
+    "numbers": (_numbers, "A1:C3"),
+    "text first": (_text_first, "A1:C3"),
+    "default Medium2": (_default("TableStyleMedium2"), "A1:C3"),
+    "default Light3": (_default("TableStyleLight3"), "A1:C3"),
+}
 
 
 def records(data: bytes) -> list[list[str]]:
