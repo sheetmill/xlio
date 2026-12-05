@@ -40,8 +40,8 @@ recalculation open in Excel on both platforms without a repair.
 - `xlio.edit` opens a workbook for editing: cells and their formats (`Change`), columns, rows,
   merges and a sheet's defaults, sheets and defined names (`Workbook`), the hyperlinks, notes and
   conditional formats of a range cleared, and hyperlinks, tables, conditional formats and data
-  validation added, each written as Excel writes it; every part an edit does not touch is copied as
-  stored.
+  validation added, notes and threaded comments, each written as Excel writes it; every part an edit
+  does not touch is copied as stored.
 - `read_csv` and `read_fixed_width` read CSV and fixed-width text into a one-sheet workbook as
   Excel opens such a file: each field converted as Excel converts it (numbers, dates, errors,
   text). `CsvOptions` says how to read a CSV file, `FixedWidthOptions` (its `Field`s) a

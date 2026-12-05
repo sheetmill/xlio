@@ -5,10 +5,11 @@ workbook with :func:`open`, change what it holds through the :class:`Package` (i
 its :class:`Sheet` objects (cells; columns and rows with :class:`ColumnChange` and
 :class:`RowChange`; merges; the sheet's defaults with :class:`SheetFormat`; its tab color; the
 hyperlinks, notes and conditional formats of a range cleared; hyperlinks, tables, conditional
-formats and data validation added), its :class:`Styles` (cell formats, described by :class:`Change`)
-and its :class:`Workbook` (sheets added, moved, hidden and selected; defined names), read the edited
-state back with :meth:`Package.workbook`, and write it with :meth:`Package.save`. Nothing is written
-until then; every part no change touches is copied as stored, compressed bytes included.
+formats and data validation added; notes and threaded comments), its :class:`Styles` (cell formats,
+described by :class:`Change`) and its :class:`Workbook` (sheets added, moved, hidden and selected;
+defined names), read the edited state back with :meth:`Package.workbook`, and write it with
+:meth:`Package.save`. Nothing is written until then; every part no change touches is copied as
+stored, compressed bytes included.
 
 Cells are 1-based ``(row, column)``. Text goes to the shared strings, as Excel writes it
 (capture ``string_apply``); a cell format is an index into the workbook's cell formats, made or
@@ -17,6 +18,7 @@ found with :meth:`Styles.cell_format`.
 
 from __future__ import annotations
 
+import datetime
 import io
 import os
 import re
@@ -47,7 +49,7 @@ from xlio._layout import (
 )
 from xlio._links import LinkStep
 from xlio._links import prepare as prepare_links
-from xlio._notes_write import NoteStep
+from xlio._notes_write import NoteBox, NoteStep
 from xlio._notes_write import prepare as prepare_notes
 from xlio._package import ReadLimits
 from xlio._patch import ArrayFill, CellValue, _file_value
@@ -88,6 +90,7 @@ __all__ = [
     "Areas",
     "Change",
     "ColumnChange",
+    "NoteBox",
     "Package",
     "RowChange",
     "Sheet",
@@ -499,6 +502,70 @@ class Sheet:
         """
         boxes = self._areas(areas, "conditional format")
         self._formats.append(FormatStep(boxes, rule))
+
+    def set_note(self, row: int, column: int, text: str, *, author: str = "", box: NoteBox) -> None:
+        """Put a note on a cell, replacing any note the cell has, as Excel's ``AddComment`` does.
+
+        Written as Excel writes a note it adds on the edit's platform (:func:`open`'s
+        ``platform``; capture ``add_parts``, both platforms): in the sheet's comments part (made
+        where it has none), ``author`` listed once, the authors in the order of their first note,
+        the note in cell order, its text one bold run in the platform's note font (Windows Tahoma
+        9, Mac Tahoma 10); a hidden box in the sheet's VML part (made where it has none), after
+        the others, at ``box``; the sheet's ``<legacyDrawing>``, relationships and content types
+        where it has none. Only ``text`` is written: the bold "Author:" line Excel's own command
+        starts a note with is text a person may keep or delete.
+
+        Args:
+            row: The cell's row, 1-based.
+            column: The cell's column, 1-based.
+            text: The note's text.
+            author: The note's author, as listed in the comments part.
+            box: Where the note's box is drawn, measured by the caller.
+
+        Raises:
+            ValueError: A cell off the grid, or one that has a threaded comment set in this edit.
+                At the save: a part not as Excel writes it.
+        """
+        self._note(NoteStep(row, column, text, author, box))
+
+    def add_comment(
+        self,
+        row: int,
+        column: int,
+        text: str,
+        *,
+        author: str,
+        replies: Sequence[tuple[str, str]] = (),
+        when: datetime.datetime | None = None,
+        box: NoteBox,
+    ) -> None:
+        """Start a threaded comment on a cell, with its replies, as Excel writes one.
+
+        Written as Excel writes a threaded comment (capture ``add_parts``, Windows): the sheet's
+        threaded comments part (made where it has none) in cell order, the comment and each
+        reply with ``dT``, the author's person and an id; the workbook's persons part lists each
+        author once by name (``displayName`` and ``userId`` the name, ``providerId="None"``, a
+        random id), a person of that name already listed reused; and the placeholder note Excel
+        writes beside it, author ``tc={id}``, with Excel's notice and the texts, its box at
+        ``box`` (a note's, as :meth:`set_note` draws it). Replies are not captured: each is a
+        threaded comment with the first's ``parentId``, and a ``Reply:`` line in the notice.
+
+        Args:
+            row: The cell's row, 1-based.
+            column: The cell's column, 1-based.
+            text: The comment's text.
+            author: Its author's name.
+            replies: The replies, each ``(author, text)``, in order.
+            when: When it was written (``dT``, in UTC to hundredths of a second; a naive time
+                is taken as UTC); ``None``: the clock at the save.
+            box: Where the placeholder note's box is drawn, measured by the caller.
+
+        Raises:
+            ValueError: A cell off the grid, or one given a note or a threaded comment in this
+                edit. At the save: a cell that has a note or a threaded comment.
+        """
+        thread = (tuple((a, t) for a, t in replies), when)
+        self._note(NoteStep(row, column, text, author, box, thread))
 
     def _note(self, step: NoteStep) -> None:
         """Add a note (or a thread's placeholder); a note replaces any the cell has."""

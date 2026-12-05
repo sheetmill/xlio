@@ -77,11 +77,22 @@ _PERSON = re.compile(rb"<(" + _P + rb")person\b([^>]*?)/?>", re.S)
 
 @dataclass(frozen=True)
 class NoteBox:
-    """Where a note's box is, as the caller measures it.
+    """Where a note's box is drawn, as the caller measures it from the sheet's columns and rows.
 
-    ``anchor``: the 8 numbers of ``x:Anchor`` (left column, its offset, top row, its offset,
-    right column, offset, bottom row, offset; 0-based, offsets in pixels); ``left``, ``top``,
-    ``width``, ``height``: the box's position and size in points (the VML ``style``).
+    Excel writes both forms of the place in the note's VML shape: ``x:Anchor`` and the shape's
+    ``style``. xlio computes neither: they depend on the columns' widths and the rows' heights in
+    pixels on the edit's platform (Windows: A1's note at ``(1, 15, 0, 2, 3, 31, 4, 1)``, 59.25,
+    1.5, 108, 59.25 on a sheet of default sizes; Mac: ``(1, 15, 0, 2, 3, 13, 4, 11)``, 68, 2, 104,
+    69; captures ``add_parts`` and ``note_anchor``).
+
+    Attributes:
+        anchor: The 8 numbers of ``x:Anchor``: the left column and its offset, the top row and its
+            offset, the right column and its offset, the bottom row and its offset; columns and
+            rows 0-based, offsets in pixels.
+        left: The box's left edge, in points from the sheet's left.
+        top: The box's top edge, in points from the sheet's top.
+        width: The box's width, in points.
+        height: The box's height, in points.
     """
 
     anchor: tuple[int, int, int, int, int, int, int, int]
@@ -89,6 +100,15 @@ class NoteBox:
     top: float
     width: float
     height: float
+
+    def __post_init__(self) -> None:
+        import math
+
+        if len(self.anchor) != 8 or any(type(x) is not int or x < 0 for x in self.anchor):
+            raise ValueError("a note's anchor is 8 whole numbers, none negative")
+        sizes = (self.left, self.top, self.width, self.height)
+        if any(not math.isfinite(x) or x < 0 for x in sizes):
+            raise ValueError("a note box's position and size are finite and not negative")
 
 
 @dataclass(frozen=True)

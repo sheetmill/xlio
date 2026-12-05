@@ -1,4 +1,4 @@
-"""Notes and threaded comments added by the private writer (``xlio._notes_write``).
+"""Notes and threaded comments added through ``xlio.edit.Sheet.set_note`` and ``add_comment``.
 
 Capture ``add_parts`` holds what Excel wrote for notes its scripting added (both platforms: one
 note, two in reverse cell order, one beside notes a workbook has) and for threaded comments
@@ -20,7 +20,8 @@ from capture import add_parts, clear_ops
 
 import xlio
 import xlio.edit
-from xlio._notes_write import NoteBox, NoteStep
+from xlio._notes_write import NoteStep
+from xlio.edit import NoteBox
 
 CAPTURES = Path(__file__).parent / "captures"
 PLATFORMS = {"mac": CAPTURES / "add_parts.tsv", "windows": CAPTURES / "windows" / "add_parts.tsv"}
@@ -51,7 +52,12 @@ def _written(tmp_path: Path, base: Path, platform: str, steps: list[NoteStep]) -
     with xlio.edit.open(base, platform=platform) as package:  # type: ignore[arg-type]
         sheet = package.sheet("Data")
         for step in steps:
-            sheet._note(step)
+            if step.thread is None:
+                sheet.set_note(step.row, step.column, step.text, author=step.author, box=step.box)
+            else:
+                replies, when = step.thread
+                sheet.add_comment(step.row, step.column, step.text, author=step.author,
+                                  replies=replies, when=when, box=step.box)  # fmt: skip
         package.save(out)
     with zipfile.ZipFile(out) as z:
         names = z.namelist()
@@ -154,11 +160,11 @@ def test_a_note_replaces_the_cell_s_and_a_thread_refuses_one(tmp_path):
     add_parts._plain(base)
     box = NoteBox((1, 15, 0, 2, 3, 31, 4, 1), 59.25, 1.5, 108, 59.25)
     with xlio.edit.open(base) as package:
-        package.sheet("Data")._note(NoteStep(1, 1, "old", "Ann", box))
+        package.sheet("Data").set_note(1, 1, "old", author="Ann", box=box)
         package.save(first)
     with xlio.edit.open(first) as package:
         sheet = package.sheet("Data")
-        sheet._note(NoteStep(1, 1, "new", "Bob", box))
+        sheet.set_note(1, 1, "new", author="Bob", box=box)
         package.save(out)
     with xlio.open(out) as wb:
         notes = wb["Data"].comments
@@ -169,7 +175,7 @@ def test_a_note_replaces_the_cell_s_and_a_thread_refuses_one(tmp_path):
     assert vml.count("<v:shape ") == 1
     assert "z-index:1;" in vml
     with xlio.edit.open(out) as package:
-        package.sheet("Data")._note(NoteStep(1, 1, "t", "Ann", box, ((), None)))
+        package.sheet("Data").add_comment(1, 1, "t", author="Ann", box=box)
         with pytest.raises(ValueError, match="has a note"):
             package.save(tmp_path / "again.xlsx")
 
@@ -180,8 +186,8 @@ def test_replies_follow_their_comment(tmp_path):
     add_parts._plain(base)
     box = NoteBox((1, 15, 0, 2, 3, 31, 4, 1), 59.25, 1.5, 108, 59.25)
     with xlio.edit.open(base) as package:
-        package.sheet("Data")._note(
-            NoteStep(1, 1, "first", "Ann", box, ((("Bob", "second"), ("Ann", "third")), None))
+        package.sheet("Data").add_comment(
+            1, 1, "first", author="Ann", replies=[("Bob", "second"), ("Ann", "third")], box=box
         )
         package.save(out)
     with xlio.open(out) as wb:
@@ -195,3 +201,23 @@ def test_replies_follow_their_comment(tmp_path):
         comments = z.read("xl/comments1.xml").decode()
     assert comments.endswith("first\r\nReply:\r\n    second\r\nReply:\r\n    third</t></text>"
                              "</comment></commentList></comments>")  # fmt: skip
+
+
+def test_a_box_is_checked():
+    with pytest.raises(ValueError, match="8 whole numbers"):
+        NoteBox((1, 15, 0, 2), 0, 0, 1, 1)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="finite"):
+        NoteBox((1, 15, 0, 2, 3, 31, 4, 1), float("nan"), 0, 1, 1)
+
+
+def test_a_cell_takes_one_thread(tmp_path):
+    base = tmp_path / "plain.xlsx"
+    add_parts._plain(base)
+    box = NoteBox((1, 15, 0, 2, 3, 31, 4, 1), 59.25, 1.5, 108, 59.25)
+    with xlio.edit.open(base) as package:
+        sheet = package.sheet("Data")
+        sheet.add_comment(1, 1, "a", author="Ann", box=box)
+        with pytest.raises(ValueError, match="one threaded comment"):
+            sheet.set_note(1, 1, "b", box=box)
+        with pytest.raises(ValueError, match="one threaded comment"):
+            sheet.add_comment(1, 1, "c", author="Ann", box=box)

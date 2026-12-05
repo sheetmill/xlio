@@ -62,6 +62,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   extension alone written there. A rule goes after the sheet's, in priority and in place, or
   joins the format whose ranges are the same, as Excel for Windows adds one; the formats of rules
   added in one edit are numbered last rule first, as Excel numbers them.
+- `xlio.edit.Sheet.set_note(row, column, text, *, author="", box)` and `add_comment(row, column,
+  text, *, author, replies=(), when=None, box)` write a note and a threaded comment as Excel writes
+  them (notes on both platforms, by the edit's platform; threads with their persons and
+  placeholder note); `box` is an `xlio.edit.NoteBox` (the note box's anchor and its position and
+  size in points), measured by the caller.
 - `Sheet.data_validations`: a sheet's data validation rules (`DataValidation`), those of
   `dataValidations` and of the Excel 2010 extension; `dataValidations` is no longer listed in
   `unparsed`.
