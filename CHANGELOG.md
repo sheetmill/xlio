@@ -101,6 +101,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A part xlio makes (the shared strings, `metadata.xml`, the rich-data parts, a relationships
   part) has CR LF after its XML declaration, as every part Excel saves has; it had LF.
+- `xlio.edit` titles a name scoped to a sheet in `docProps/app.xml` with the sheet's name as Excel
+  writes it (`'Other sheet'!Local`, a quote doubled, a cell reference or a leading digit quoted);
+  it wrote the sheet's name plain.
 - `xlio.edit.Package.add` of a part removed earlier in the same edit replaces it; the saved
   package named the part twice.
 - `patch` given no `translate` refuses, with a `PackageError` naming the cell, a shared formula's

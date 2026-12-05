@@ -425,3 +425,19 @@ def test_a_removed_table_leaves_its_sheet_s_table_parts(tmp_path):
         package.save(out)
     with xlio.open(out) as wb:
         assert wb["Data"].tables == ()
+
+
+def test_a_sheet_level_name_s_title_quotes_its_sheet_as_excel_does(tmp_path):
+    """Capture ``name_titles`` (both platforms): the titles Excel writes for those names."""
+    from capture import name_titles
+
+    base, out = tmp_path / "titles.xlsx", tmp_path / "out.xlsx"
+    name_titles.base(base)
+    with xlio.edit.open(base) as package:
+        package.book.set_name("Added", "Data!$A$1")
+        package.save(out)
+    ours = {r[2] for r in name_titles.records(out.read_bytes())}
+    path = Path(__file__).parent / "captures" / "name_titles.tsv"
+    rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()]
+    excel = {r[3] for r in rows if r[:2] == ["saved", "title"]}
+    assert ours == excel | {"Added"}
