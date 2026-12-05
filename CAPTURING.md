@@ -225,6 +225,9 @@ from the job's result:
   the job format's `add_note` and `add_threaded_comment`, and hyperlinks, tables, conditional
   formats and validation as Excel saves them, with its Mac twin `add_parts.tsv`
   (`capture/add_parts.py mac`; notes through AppleScript, no threads);
+- `note_anchor` (`capture/note_anchor.py write`, `read`): notes added at cells across the sheet,
+  where their boxes go, with its Mac twin `note_anchor.tsv` (`capture/note_anchor.py mac`), which
+  also adds hyperlinks through AppleScript;
 - `book_ops` (`capture/book_ops.py write`, `read`): sheets added, moved, hidden, colored and
   selected together, and names, through the job format's sheet and name operations, with its Mac
   twin `book_ops.tsv` (`capture/book_ops.py mac`; selecting several sheets is Windows only), both

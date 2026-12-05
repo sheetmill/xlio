@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261205-110232-note-anchor",
+  "package": "xlio",
+  "purpose": "note_anchor: open a workbook, add notes across the sheet and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!A1",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!B2",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!C3",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!D5",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!H10",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!Z40",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!B1",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!A3",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!XFD1",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!A1048576",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!XFD1048576",
+          "text": "note"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!A1",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!B2",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!C3",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!D5",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!H10",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!Z40",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!B1",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!A3",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!XFD1",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!A1048576",
+          "text": "note"
+        },
+        {
+          "op": "add_note",
+          "range": "Data!XFD1048576",
+          "text": "note"
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

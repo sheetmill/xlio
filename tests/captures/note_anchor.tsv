@@ -1,0 +1,46 @@
+# suite: note_anchor (capture/note_anchor.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-05; method: each case's base built by capture/note_anchor.py, notes or hyperlinks added through AppleScript (style_apply.applescript) and the workbook saved
+case	kind	index	xml
+notes plain	note	0,0	1, 15, 0, 2, 3, 13, 4, 11 | z 1
+notes plain	note	1,1	2, 15, 0, 5, 4, 13, 4, 14 | z 2
+notes plain	note	2,2	3, 15, 1, 5, 5, 13, 5, 14 | z 3
+notes plain	note	4,3	4, 15, 3, 5, 6, 13, 7, 14 | z 4
+notes plain	note	9,7	8, 15, 8, 5, 10, 13, 12, 14 | z 5
+notes plain	note	39,25	26, 15, 38, 5, 28, 13, 42, 14 | z 6
+notes plain	note	0,1	2, 15, 0, 2, 4, 13, 4, 11 | z 7
+notes plain	note	2,0	1, 15, 1, 5, 3, 13, 5, 14 | z 8
+notes plain	note	0,16383	16380, 40, 0, 2, 16382, 38, 4, 11 | z 9
+notes plain	note	1048575,0	1, 15, 1048570, 14, 3, 13, 1048575, 8 | z 10
+notes plain	note	1048575,16383	16380, 40, 1048570, 14, 16382, 38, 1048575, 8 | z 11
+notes plain	cell	A1	<c r="A1" t="s"><v>0</v></c>
+notes plain	sheet	hyperlinks	absent
+notes plain	styles	cellXfs	<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>
+notes plain	styles	cellStyleXfs	<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+notes plain	styles	cellStyles	<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+notes sized	note	0,0	1, 15, 0, 2, 1, 119, 3, 2 | z 1
+notes sized	note	1,1	2, 15, 0, 5, 4, 13, 3, 5 | z 2
+notes sized	note	2,2	3, 15, 1, 5, 5, 13, 4, 5 | z 3
+notes sized	note	4,3	4, 15, 3, 5, 6, 13, 7, 14 | z 4
+notes sized	note	9,7	8, 15, 8, 5, 10, 13, 12, 14 | z 5
+notes sized	note	39,25	26, 15, 38, 5, 28, 13, 42, 14 | z 6
+notes sized	note	0,1	2, 15, 0, 2, 4, 13, 3, 2 | z 7
+notes sized	note	2,0	1, 15, 1, 5, 1, 119, 4, 5 | z 8
+notes sized	note	0,16383	16380, 40, 0, 2, 16382, 38, 3, 2 | z 9
+notes sized	note	1048575,0	1, 15, 1048570, 14, 1, 119, 1048575, 8 | z 10
+notes sized	note	1048575,16383	16380, 40, 1048570, 14, 16382, 38, 1048575, 8 | z 11
+notes sized	cell	A1	<c r="A1" t="s"><v>0</v></c>
+notes sized	sheet	hyperlinks	absent
+notes sized	styles	cellXfs	<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>
+notes sized	styles	cellStyleXfs	<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+notes sized	styles	cellStyles	<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+link of range	cell	A1	<c r="A1" s="1" t="s"><v>0</v></c>
+link of range	sheet	hyperlinks	<hyperlinks><hyperlink ref="A1" r:id="rId1" display="https://example.com/a" xr:uid="{B4653BE8-2615-EC41-929C-D486F01FC8A1}"/></hyperlinks>
+link of range	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/></cellXfs>
+link of range	styles	cellStyleXfs	<cellStyleXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/></cellStyleXfs>
+link of range	styles	cellStyles	<cellStyles count="2"><cellStyle name="Hyperlink" xfId="1" builtinId="8"/><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+link add	cell	A1	<c r="A1" s="1" t="s"><v>0</v></c>
+link add	sheet	hyperlinks	<hyperlinks><hyperlink ref="A1" r:id="rId1" display="https://example.com/a" xr:uid="{80D5A157-C28C-5647-8C80-FE923D8038B3}"/></hyperlinks>
+link add	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/></cellXfs>
+link add	styles	cellStyleXfs	<cellStyleXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/></cellStyleXfs>
+link add	styles	cellStyles	<cellStyles count="2"><cellStyle name="Hyperlink" xfId="1" builtinId="8"/><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
