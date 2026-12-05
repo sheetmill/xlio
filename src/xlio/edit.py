@@ -450,8 +450,12 @@ class Sheet:
         (``TableStyleMedium2`` with row stripes by default; a table Excel's object model adds
         without a style gets ``TableStyleMedium9``, ``tests/captures/windows/add_ops.tsv``; a style
         without a name writes its flags only, as Excel does for no style; ``None`` writes none);
-        ``header`` and ``totals`` say whether the range's first and last rows are the header and
-        totals rows.
+        The range's first row is the header row, which ``header`` must say (``True``): Excel
+        makes no table without one. Asked for a table without headers, it inserts a header row
+        above the range, shifting the cells below down, and writes ``Column1``, ``Column2``, ...
+        in it (capture ``table_ui``, Excel for Mac's Create Table dialog): cell edits that are the
+        caller's, before a table with a header. ``totals`` says whether the range's last row is
+        the totals row.
 
         Written as Excel saves a table (capture ``add_parts``, both platforms): a part
         ``xl/tables/tableN.xml`` (its id one past the workbook's highest, random revision ids,
@@ -460,12 +464,14 @@ class Sheet:
         first ``TableN`` the workbook does not hold.
 
         Raises:
-            ValueError: A range off the grid; columns that do not fit the range's width or
-                repeat a name (in any case); no data row; a name Excel refuses, or one the
-                workbook holds as a table or a defined name. At the save: a range that overlaps
-                a table or a merge.
+            ValueError: ``header=False``; a range off the grid; columns that do not fit the
+                range's width or repeat a name (in any case); no data row; a name Excel
+                refuses, or one the workbook holds as a table or a defined name. At the save:
+                a range that overlaps a table or a merge.
         """
         _range_ref(first_row, first_column, last_row, last_column)
+        if not header:
+            raise ValueError("a table has a header row: insert one above the range first")
         step = TableStep((first_row, first_column, last_row, last_column), tuple(columns),
                          name, style, header, totals)  # fmt: skip
         check_columns(step)

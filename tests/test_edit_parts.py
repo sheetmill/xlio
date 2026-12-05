@@ -249,3 +249,9 @@ def test_the_reader_reads_what_excel_saved():
     assert read[3].operator == "lessThanOrEqual"
     assert not read[3].show_error_message
     assert read[4].formula1 == "Lists!$A$1:$A$2"
+
+
+def test_a_table_without_a_header_row_is_refused(tmp_path):
+    """Capture ``table_ui``: Excel inserts a header row instead, a cell edit for the caller."""
+    with xlio.edit.open(_base(tmp_path)) as package, pytest.raises(ValueError, match="header"):
+        package.sheet("Data").add_table(1, 1, 3, 2, columns=_columns("A", "B"), header=False)

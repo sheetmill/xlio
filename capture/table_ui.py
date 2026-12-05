@@ -144,4 +144,6 @@ def mac() -> Path:
 
 
 if __name__ == "__main__":
-    cli.main(__doc__, {"mac": (mac, [], "run the capture in Excel for Mac")})
+    cli.main(__doc__, {
+        "mac": (mac, [], "run the capture in Excel for Mac"),
+    })  # fmt: skip
