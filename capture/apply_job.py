@@ -85,8 +85,13 @@ def read(
     result: Path,
     cases: Steps,
     records: Callable[[bytes], list[list[str]]],
+    *,
+    case_records: Callable[[str, bytes], list[list[str]]] | None = None,
 ) -> Path:
-    """``tests/captures/windows/<suite>.tsv`` and its job, from a job and its result."""
+    """``tests/captures/windows/<suite>.tsv`` and its job, from a job and its result.
+
+    ``case_records``, if given, reads each saved copy instead of ``records``, told its case.
+    """
     outcome = json.loads((result / "result.json").read_text(encoding="utf-8"))
     if outcome.get("status") != "ok":
         sys.exit(f"the job did not end ok: {outcome.get('status')!r}")
@@ -104,7 +109,8 @@ def read(
             lines.append("\t".join([case, "refused", "", error.replace("\n", " ")]))
             continue
         data = (result / "artifacts" / _saved(k)).read_bytes()
-        lines += ["\t".join([case, *r]) for r in records(data)]
+        rows = case_records(case, data) if case_records is not None else records(data)
+        lines += ["\t".join([case, *r]) for r in rows]
     text = json.dumps(header, indent=1, sort_keys=True, ensure_ascii=False)
     head = [
         f"# suite: {suite}",
