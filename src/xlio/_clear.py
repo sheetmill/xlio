@@ -3,7 +3,8 @@
 Behind ``xlio.edit``'s ``Sheet.clear_hyperlinks``, ``clear_notes`` and
 ``clear_conditional_formats``, as Excel's Clear menu does them (Clear Hyperlinks, Clear Comments,
 Clear Formats), then saves (``tests/captures/windows/clear_ops.tsv`` and ``clear_cuts.tsv``,
-Excel for Windows):
+Excel for Windows; captures ``clear_ops``, ``clear_cuts`` and ``clear_threads``, their Mac twins,
+which write the same, links aside):
 
 - A hyperlink any cell of the range touches goes whole, a link over several cells included; its
   external relationship goes when no other link uses it, the ``<hyperlinks>`` element when it

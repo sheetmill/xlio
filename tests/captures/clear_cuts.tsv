@@ -1,0 +1,41 @@
+# suite: clear_cuts (capture/clear_cuts.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-04; method: each case's base built by capture/clear_cuts.py, the case's ranges' formats cleared in turn through AppleScript (style_apply.applescript) and the workbook saved
+case	kind	index	xml
+cell column middle	sqref	0	E1 E3:E5
+bar column middle	sqref	0	E3:E5 E1
+bar column middle	x14	0	E3:E5 E1
+cell column wide	sqref	0	E1 E3:E5
+bar column wide	sqref	0	E3:E5 E1
+bar column wide	x14	0	E3:E5 E1
+cell column low	sqref	0	E1:E3 E5
+cell row middle	sqref	0	A1:B1 D1:E1
+cell row tall	sqref	0	A1:B1 D1:E1
+cell block middle	sqref	0	A1:C1 A3:C3 A2 C2
+bar block middle	sqref	0	A1:C1 A3:C3 A2 C2
+bar block middle	x14	0	A1:C1 A3:C3 A2 C2
+cell block corner br	sqref	0	A1:C2 A3:B3
+cell block corner bl	sqref	0	A1:C2 B3:C3
+cell block corner tr	sqref	0	A2:C3 A1:B1
+cell block two rows	sqref	0	A1:C1 A4:C5 A2:A3 C2:C3
+cell block left edge	sqref	0	A1:C1 A3:C3 B2:C2
+cell block across	sqref	0	A1:C1 A3:C3
+cell block down	sqref	0	A1:A3 C1:C3
+cell big middle	sqref	0	A1:E1 A5:E5 A2:A4 E2:E4
+cell two areas	sqref	0	A1 C1 C3 A3
+cell two areas first	sqref	0	A1 C1:C3 A3
+cell three areas	sqref	0	A1 C1 E1 E3 C3 A3
+cell twice	sqref	0	B1:C1 A3:C3 A2 C2
+cell twice apart	sqref	0	A1:E1 A3:E3 A2 C2:E2 A5:E5 A4:C4 E4
+cell areas stacked	sqref	0	A1 A3 C3 C1
+bar row middle	sqref	0	C1:E1 A1
+bar row middle	x14	0	C1:E1 A1
+bar block left	sqref	0	A1:C1 A3:C5 B2:C2
+bar block left	x14	0	A1:C1 A3:C5 B2:C2
+bar column low	sqref	0	E1:E3 E5
+bar column low	x14	0	E1:E3 E5
+bar two areas	sqref	0	C1 A1 C3:C5 A3
+bar two areas	x14	0	C1 A1 C3:C5 A3
+bar 2007 column middle	sqref	0	E3:E5 E1
+scale column middle	sqref	0	E3:E5 E1
+cell row left	sqref	0	A1 C1:E1

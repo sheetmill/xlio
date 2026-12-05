@@ -213,7 +213,11 @@ from the job's result:
 - `clear_ops` (`capture/clear_ops.py write`, `read`): hyperlinks, notes, threaded comments and
   conditional formats of a range cleared through the job format's `clear`, with `add_note` and
   `add_threaded_comment`; and `clear_cuts` (`capture/clear_cuts.py`): how a partial clear cuts a
-  conditional format's ranges; both read in `tests/test_clear.py`;
+  conditional format's ranges; with their Mac twins `clear_ops.tsv` and `clear_cuts.tsv`
+  (`capture/clear_ops.py mac`, `capture/clear_cuts.py mac`; links are Windows only, since the
+  Mac's AppleScript `clear hyperlinks` takes no range) and `clear_threads.tsv` (`capture/clear_ops.py
+  mac-threads`, on `tests/files/excel/clear_thread_base.xlsx`, the Windows save of `thread base`), all
+  read in `tests/test_clear.py`;
 - `book_ops` (`capture/book_ops.py write`, `read`): sheets added, moved, hidden, colored and
   selected together, and names, through the job format's sheet and name operations, with its Mac
   twin `book_ops.tsv` (`capture/book_ops.py mac`; selecting several sheets is Windows only), both

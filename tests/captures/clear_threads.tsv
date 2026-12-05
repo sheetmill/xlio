@@ -1,0 +1,205 @@
+# suite: clear_threads (capture/clear_ops.py mac-threads); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-04; method: the Windows case thread base as Excel for Windows saved it, its account anonymous, the case's range cleared through AppleScript (style_apply.applescript) and the workbook saved; read as capture/clear_ops.py reads its saves
+case	kind	index	xml
+thread base	sheet	hyperlinks 0	absent
+thread base	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+thread base	sheet	conditionalFormatting 0	absent
+thread base	sheet	extLst 0	absent
+thread base	cell	A1	<c r="A1"><v>1</v></c>
+thread base	cell	B1	absent
+thread base	cell	C1	absent
+thread base	cell	D1	absent
+thread base	cell	E1	absent
+thread base	cell	F1	absent
+thread base	cell	G1	absent
+thread base	cell	H1	absent
+thread base	cell	I1	absent
+thread base	cell	A2	absent
+thread base	cell	B2	absent
+thread base	cell	C2	absent
+thread base	cell	D2	absent
+thread base	cell	E2	absent
+thread base	cell	F2	absent
+thread base	cell	G2	absent
+thread base	cell	H2	absent
+thread base	cell	I2	absent
+thread base	cell	A3	absent
+thread base	cell	B3	absent
+thread base	cell	C3	absent
+thread base	cell	D3	absent
+thread base	cell	E3	absent
+thread base	cell	F3	absent
+thread base	cell	G3	absent
+thread base	cell	H3	absent
+thread base	cell	I3	absent
+thread base	cell	A4	absent
+thread base	cell	B4	absent
+thread base	cell	C4	absent
+thread base	cell	D4	absent
+thread base	cell	E4	absent
+thread base	cell	F4	absent
+thread base	cell	G4	absent
+thread base	cell	H4	absent
+thread base	cell	I4	absent
+thread base	cell	A5	absent
+thread base	cell	B5	absent
+thread base	cell	C5	absent
+thread base	cell	D5	absent
+thread base	cell	E5	absent
+thread base	cell	F5	absent
+thread base	cell	G5	absent
+thread base	cell	H5	absent
+thread base	cell	I5	absent
+thread base	cell	A6	absent
+thread base	cell	B6	absent
+thread base	cell	C6	absent
+thread base	cell	D6	absent
+thread base	cell	E6	absent
+thread base	cell	F6	absent
+thread base	cell	G6	absent
+thread base	cell	H6	absent
+thread base	cell	I6	absent
+thread base	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>tc={2EC4DBBE-2FB8-4206-88BD-CAD79D9D6ABB}</author><author>tc={60D50D94-ACAB-4E1A-8833-6F045163E976}</author></authors><commentList><comment ref="A1" authorId="0" shapeId="0" xr:uid="{2EC4DBBE-2FB8-4206-88BD-CAD79D9D6ABB}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    first thread</t></text></comment><comment ref="B2" authorId="1" shapeId="0" xr:uid="{60D50D94-ACAB-4E1A-8833-6F045163E976}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    second thread</t></text></comment></commentList></comments>
+thread base	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:68pt;margin-top:2pt;width:281pt;height:299pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 2, 6, 31, 20, 1</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>0</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1026" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:121pt;margin-top:10pt;width:281pt;height:299pt;z-index:2;\r\n  visibility:hidden' fillcolor="infoBackground" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 15, 0, 10, 7, 31, 20, 9</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>1</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+thread base	part	threadedComment	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><threadedComment ref="A1" dT="2026-12-05T01:15:05.32" personId="{DD4E2428-AC9F-4183-A5B2-388B009F7E28}" id="{2EC4DBBE-2FB8-4206-88BD-CAD79D9D6ABB}"><text>first thread</text></threadedComment><threadedComment ref="B2" dT="2026-12-05T01:15:05.34" personId="{DD4E2428-AC9F-4183-A5B2-388B009F7E28}" id="{60D50D94-ACAB-4E1A-8833-6F045163E976}"><text>second thread</text></threadedComment></ThreadedComments>
+thread base	part	persons	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><person displayName="Author" id="{DD4E2428-AC9F-4183-A5B2-388B009F7E28}" userId="Author" providerId="None"/></personList>
+thread base	count	dxfs	0
+thread base	count	cellXfs	1
+thread base	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+thread base	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/xl/threadedComments/threadedComment1.xml" ContentType="application/vnd.ms-excel.threadedcomments+xml"/><Override PartName="/xl/persons/person.xml" ContentType="application/vnd.ms-excel.person+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+thread base	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/persons/person.xml xl/styles.xml xl/theme/theme1.xml xl/threadedComments/threadedComment1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+thread one	sheet	hyperlinks 0	absent
+thread one	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+thread one	sheet	conditionalFormatting 0	absent
+thread one	sheet	extLst 0	absent
+thread one	cell	A1	<c r="A1"><v>1</v></c>
+thread one	cell	B1	absent
+thread one	cell	C1	absent
+thread one	cell	D1	absent
+thread one	cell	E1	absent
+thread one	cell	F1	absent
+thread one	cell	G1	absent
+thread one	cell	H1	absent
+thread one	cell	I1	absent
+thread one	cell	A2	absent
+thread one	cell	B2	absent
+thread one	cell	C2	absent
+thread one	cell	D2	absent
+thread one	cell	E2	absent
+thread one	cell	F2	absent
+thread one	cell	G2	absent
+thread one	cell	H2	absent
+thread one	cell	I2	absent
+thread one	cell	A3	absent
+thread one	cell	B3	absent
+thread one	cell	C3	absent
+thread one	cell	D3	absent
+thread one	cell	E3	absent
+thread one	cell	F3	absent
+thread one	cell	G3	absent
+thread one	cell	H3	absent
+thread one	cell	I3	absent
+thread one	cell	A4	absent
+thread one	cell	B4	absent
+thread one	cell	C4	absent
+thread one	cell	D4	absent
+thread one	cell	E4	absent
+thread one	cell	F4	absent
+thread one	cell	G4	absent
+thread one	cell	H4	absent
+thread one	cell	I4	absent
+thread one	cell	A5	absent
+thread one	cell	B5	absent
+thread one	cell	C5	absent
+thread one	cell	D5	absent
+thread one	cell	E5	absent
+thread one	cell	F5	absent
+thread one	cell	G5	absent
+thread one	cell	H5	absent
+thread one	cell	I5	absent
+thread one	cell	A6	absent
+thread one	cell	B6	absent
+thread one	cell	C6	absent
+thread one	cell	D6	absent
+thread one	cell	E6	absent
+thread one	cell	F6	absent
+thread one	cell	G6	absent
+thread one	cell	H6	absent
+thread one	cell	I6	absent
+thread one	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>tc={60D50D94-ACAB-4E1A-8833-6F045163E976}</author></authors><commentList><comment ref="B2" authorId="0" shapeId="0" xr:uid="{60D50D94-ACAB-4E1A-8833-6F045163E976}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    second thread</t></text></comment></commentList></comments>
+thread one	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1026" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:121pt;margin-top:10pt;width:281pt;height:299pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 15, 0, 10, 7, 31, 20, 9</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>1</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+thread one	part	threadedComment	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><threadedComment ref="B2" dT="2026-12-05T01:15:05.34" personId="{DD4E2428-AC9F-4183-A5B2-388B009F7E28}" id="{60D50D94-ACAB-4E1A-8833-6F045163E976}"><text>second thread</text></threadedComment></ThreadedComments>
+thread one	part	persons	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><person displayName="Author" id="{DD4E2428-AC9F-4183-A5B2-388B009F7E28}" userId="Author" providerId="None"/></personList>
+thread one	count	dxfs	0
+thread one	count	cellXfs	1
+thread one	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+thread one	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/xl/threadedComments/threadedComment1.xml" ContentType="application/vnd.ms-excel.threadedcomments+xml"/><Override PartName="/xl/persons/person.xml" ContentType="application/vnd.ms-excel.person+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+thread one	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/persons/person.xml xl/styles.xml xl/theme/theme1.xml xl/threadedComments/threadedComment1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+thread all	sheet	hyperlinks 0	absent
+thread all	sheet	legacyDrawing 0	absent
+thread all	sheet	conditionalFormatting 0	absent
+thread all	sheet	extLst 0	absent
+thread all	cell	A1	<c r="A1"><v>1</v></c>
+thread all	cell	B1	absent
+thread all	cell	C1	absent
+thread all	cell	D1	absent
+thread all	cell	E1	absent
+thread all	cell	F1	absent
+thread all	cell	G1	absent
+thread all	cell	H1	absent
+thread all	cell	I1	absent
+thread all	cell	A2	absent
+thread all	cell	B2	absent
+thread all	cell	C2	absent
+thread all	cell	D2	absent
+thread all	cell	E2	absent
+thread all	cell	F2	absent
+thread all	cell	G2	absent
+thread all	cell	H2	absent
+thread all	cell	I2	absent
+thread all	cell	A3	absent
+thread all	cell	B3	absent
+thread all	cell	C3	absent
+thread all	cell	D3	absent
+thread all	cell	E3	absent
+thread all	cell	F3	absent
+thread all	cell	G3	absent
+thread all	cell	H3	absent
+thread all	cell	I3	absent
+thread all	cell	A4	absent
+thread all	cell	B4	absent
+thread all	cell	C4	absent
+thread all	cell	D4	absent
+thread all	cell	E4	absent
+thread all	cell	F4	absent
+thread all	cell	G4	absent
+thread all	cell	H4	absent
+thread all	cell	I4	absent
+thread all	cell	A5	absent
+thread all	cell	B5	absent
+thread all	cell	C5	absent
+thread all	cell	D5	absent
+thread all	cell	E5	absent
+thread all	cell	F5	absent
+thread all	cell	G5	absent
+thread all	cell	H5	absent
+thread all	cell	I5	absent
+thread all	cell	A6	absent
+thread all	cell	B6	absent
+thread all	cell	C6	absent
+thread all	cell	D6	absent
+thread all	cell	E6	absent
+thread all	cell	F6	absent
+thread all	cell	G6	absent
+thread all	cell	H6	absent
+thread all	cell	I6	absent
+thread all	part	comments	absent
+thread all	part	vmlDrawing	absent
+thread all	part	threadedComment	absent
+thread all	part	persons	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>
+thread all	count	dxfs	0
+thread all	count	cellXfs	1
+thread all	rels		absent
+thread all	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/persons/person.xml" ContentType="application/vnd.ms-excel.person+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+thread all	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/persons/person.xml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml

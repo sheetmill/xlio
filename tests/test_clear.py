@@ -54,7 +54,7 @@ def _clear(base: Path, out: Path, cleared: list[tuple[str, str]]) -> None:
 
 def _cuts_cases() -> list[tuple[str, str]]:
     return [(platform, case) for platform, path in CUTS.items() if path.exists()
-            for case in table(path)]  # fmt: skip
+            for case, rows in table(path).items() if rows[0][0] != "refused"]  # fmt: skip
 
 
 @pytest.mark.parametrize(("platform", "case"), _cuts_cases())
@@ -103,7 +103,16 @@ def summary(rows: list[list[str]]) -> dict[str, object]:
 
 def _ops_cases() -> list[tuple[str, str]]:
     return [(platform, case) for platform, path in OPS.items() if path.exists()
-            for case in table(path) if case in clear_ops.CLEARS]  # fmt: skip
+            for case, rows in table(path).items()
+            if case in clear_ops.CLEARS and rows[0][0] != "refused"]  # fmt: skip
+
+
+def test_the_mac_cannot_clear_links_through_applescript():
+    """Excel's AppleScript ``clear hyperlinks`` takes no range (-1708): links are Windows only."""
+    if not OPS["mac"].exists():
+        pytest.skip("no Mac capture")
+    refused = {c for c, rows in table(OPS["mac"]).items() if rows[0][0] == "refused"}
+    assert refused == {c for c in clear_ops.CLEARS if c.startswith("link ") and c != "link base"}
 
 
 @pytest.mark.parametrize(("platform", "case"), _ops_cases())
@@ -160,3 +169,33 @@ def clear_cuts_base() -> io.BytesIO:
         path = Path(d) / "b.xlsx"
         clear_cuts.build(path, "cell", "A1:C3")
         return io.BytesIO(path.read_bytes())
+
+
+THREAD_BASE = Path(__file__).parent / "files" / "excel" / "clear_thread_base.xlsx"
+THREAD_BOXES = {"thread one": (1, 1, 1, 1), "thread all": (1, 1, 2, 2)}
+
+
+def _thread_cases() -> list[tuple[str, str]]:
+    out = []
+    if OPS["windows"].exists():
+        out += [("windows", c) for c in THREAD_BOXES if c in table(OPS["windows"])]
+    if THREADS.exists():
+        out += [("mac", c) for c in THREAD_BOXES if c in table(THREADS)]
+    return out
+
+
+@pytest.mark.parametrize(("platform", "case"), _thread_cases())
+def test_threads_are_cleared_with_their_notes(platform, case, tmp_path):
+    """On the Windows save of ``thread base``: the Mac cleared that same file; Windows added the
+    threads again in each case, so its notes' authors (``tc={id}``) differ and only their cells
+    are compared."""
+    out = tmp_path / "out.xlsx"
+    with xlio.edit.open(THREAD_BASE) as package:
+        package.sheet("Data").clear_notes(*THREAD_BOXES[case])
+        package.save(out)
+    ours = summary(clear_ops.records(out.read_bytes()))
+    excel = summary(table(OPS["windows"] if platform == "windows" else THREADS)[case])
+    if platform == "windows":
+        ours["notes"] = [ref for ref, _ in ours["notes"]]
+        excel["notes"] = [ref for ref, _ in excel["notes"]]
+    assert ours == excel

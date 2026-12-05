@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 from capture import vba
+from capture.identity import allowed, identities
 from capture.paths import HOME_PATH, LOGIN
 
 import xlio
@@ -157,7 +158,7 @@ def problems(data: bytes) -> list[str]:
                 found += [
                     f"{name}: a person other than the placeholder"
                     for p in re.findall(rb"<person\b[^>]*>", body)
-                    if b'displayName="Writer"' not in p or b'providerId="None"' not in p
+                    if not all(allowed(f, v) for f, v in identities(p.decode()))
                 ]
             found += [
                 f"{name}: author {a!r}"
@@ -168,7 +169,7 @@ def problems(data: bytes) -> list[str]:
 
 
 def test_every_committed_workbook_is_checked():
-    assert len(COMMITTED) == 18
+    assert len(COMMITTED) == 19
 
 
 @pytest.mark.parametrize("path", COMMITTED, ids=lambda p: str(p.relative_to(Path(__file__).parent)))
