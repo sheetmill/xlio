@@ -4,10 +4,11 @@ Behind ``xlio.edit.Sheet.add_table``. What Excel saves (capture ``add_parts``, b
 part ``xl/tables/tableN.xml`` related to the sheet and listed in the content types; its root
 declares the revision namespaces, ``id`` (one past the workbook's highest), ``xr:uid``, ``name`` and
 ``displayName``, ``ref``, then ``totalsRowCount="1"`` or ``totalsRowShown="0"``; an ``autoFilter``
-over the header and data rows; ``tableColumns`` (ids 1..n, each with an ``xr3:uid``, its name and
-totals-row label or function); ``tableStyleInfo``; and the sheet's ``<tableParts>`` lists it. Ids
-are random, as Excel makes them when a table is added. The header cells' texts are the caller's
-(``columns``), as the column names must be; formulas in file form, never parsed.
+over the header and data rows, with the table's ``xr:uid`` (``tests/captures/windows/add_ops.tsv``:
+a table Excel adds); ``tableColumns`` (ids 1..n, each with an ``xr3:uid``, its name and totals-row
+label or function); ``tableStyleInfo``; and the sheet's ``<tableParts>`` lists it. Ids are random,
+as Excel makes them when a table is added. The header cells' texts are the caller's (``columns``),
+as the column names must be; formulas in file form, never parsed.
 """
 
 from __future__ import annotations
@@ -59,13 +60,14 @@ def _text(text: str) -> str:
 def table_xml(table_id: int, name: str, step: TableStep) -> bytes:
     """The table part Excel writes for ``step``."""
     r1, c1, r2, c2 = step.box
+    uid = _uid()  # the table's, its autoFilter's too (tests/captures/windows/add_ops.tsv)
     head = (
         '<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
         'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
         'mc:Ignorable="xr xr3" '
         'xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" '
         'xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" '
-        f'id="{table_id}" xr:uid="{_uid()}" name="{_esc(name)}" displayName="{_esc(name)}" '
+        f'id="{table_id}" xr:uid="{uid}" name="{_esc(name)}" displayName="{_esc(name)}" '
         f'ref="{ref_of(step.box)}"'
     )
     if not step.header:
@@ -74,7 +76,7 @@ def table_xml(table_id: int, name: str, step: TableStep) -> bytes:
     body = ""
     if step.header:
         last = r2 - 1 if step.totals else r2
-        body += f'<autoFilter ref="{ref_of((r1, c1, last, c2))}" xr:uid="{_uid()}"/>'
+        body += f'<autoFilter ref="{ref_of((r1, c1, last, c2))}" xr:uid="{uid}"/>'
     body += f'<tableColumns count="{len(step.columns)}">'
     for k, column in enumerate(step.columns, 1):
         attrs = f' id="{k}" xr3:uid="{_uid()}" name="{_esc(column.name)}"'

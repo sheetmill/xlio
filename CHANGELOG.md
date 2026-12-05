@@ -56,8 +56,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Sheet.add_conditional_format(areas, rule)` writes the reader's `Rule` as Excel saves
   a conditional format on both platforms: the format a new differential format of the workbook
   (each rule its own), a data bar's Excel 2010 twin joined by a random id, a rule of the
-  extension alone written there; the rule added comes first in priority and in place, the
-  sheet's other rules moving down.
+  extension alone written there. A rule goes after the sheet's, in priority and in place, or
+  joins the format whose ranges are the same, as Excel for Windows adds one; the formats of rules
+  added in one edit are numbered last rule first, as Excel numbers them.
 - `Sheet.data_validations`: a sheet's data validation rules (`DataValidation`), those of
   `dataValidations` and of the Excel 2010 extension; `dataValidations` is no longer listed in
   `unparsed`.

@@ -76,3 +76,24 @@ def test_validation_is_added_where_the_sheet_has_none(tmp_path):
                      r"<xm:sqref>D1:D5</xm:sqref>.*</extLst></worksheet>", sheet)  # fmt: skip
     with xlio.open(out) as wb:
         assert list(wb["Data"].cells("A1"))
+
+
+@pytest.mark.parametrize(
+    ("case", "box", "rule"),
+    [("dv list", (2, 1, 6, 1), DataValidation("list", formula1='"Open,Closed"')),
+     ("dv whole", (2, 2, 6, 2), DataValidation("whole", formula1="0", formula2="10",
+                                               error_style="warning", prompt_title="Count",
+                                               prompt="0 to 10")),
+     ("dv elsewhere", (2, 3, 6, 3), DataValidation("list", formula1="Lists!$A$1:$A$2",
+                                                   extension=True))],
+)  # fmt: skip
+def test_validation_excel_adds(case, box, rule):
+    """Capture ``add_ops`` (Windows): validation Excel adds is saved in the same form."""
+    path = CAPTURES / "windows" / "add_ops.tsv"
+    rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()]
+    found = {r[2]: r[3] for r in rows if r[:2] == [case, "sheet"]}
+    if rule.extension:
+        assert _uids(x14_element(rule, [box], True)) in _uids(found["extLst 0"])
+    else:
+        ours = f'<dataValidations count="1">{base_element("", rule, [box], True)}</dataValidations>'
+        assert _uids(ours) == _uids(found["dataValidations"])

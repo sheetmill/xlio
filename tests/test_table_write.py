@@ -101,3 +101,21 @@ def test_tables_do_not_overlap(tmp_path):
     assert _add(out, tmp_path / "again.xlsx", [TableStep((1, 3, 3, 3), [_column("C")])]) == [
         "Table2"
     ]
+
+
+@pytest.mark.parametrize(
+    ("case", "name", "style"),
+    [("table", "Table1", TableStyleInfo("TableStyleMedium9", False, False, True, False)),
+     ("table named", "Sales", TableStyleInfo(None, False, False, True, False))],
+)  # fmt: skip
+def test_a_table_excel_adds(case, name, style):
+    """Capture ``add_ops`` (Windows): its autoFilter takes the table's own revision id."""
+    path = CAPTURES / "windows" / "add_ops.tsv"
+    rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()]
+    excel = next(r[3] for r in rows if r[:3] == [case, "part", "xl/tables/table1.xml"])
+    step = TableStep((1, 1, 6, 3), [_column(n) for n in ("One", "Two", "Three")], style=style)
+    ours = table_xml(1, name, step).decode().replace("\r\n", "\\r\\n")
+    assert _uids(ours) == _uids(excel)
+    ids = re.findall(r'xr:uid="(\{[^}]*\})"', ours)
+    assert len(ids) == 2
+    assert ids[0] == ids[1]

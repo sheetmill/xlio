@@ -3,8 +3,10 @@
 Capture ``add_parts`` (both platforms) holds what Excel saved for eight rules, one of each kind
 (cell value, formula, color scale, data bar with its Excel 2010 twin, icon set, top N, text,
 duplicates): the ``conditionalFormatting`` elements, the sheet's extension and the workbook's
-``dxfs``. The rules read from those records and added to a plain sheet, last first, are written
-as Excel saved them, but for the random ids that join a data bar to its twin.
+``dxfs``. The rules read from those records and added to a plain sheet in turn are written as
+Excel saved them, but for the random ids that join a data bar to its twin. Capture ``add_ops``
+(Windows) holds where Excel puts the rules it adds through its object model: two in turn, on two
+ranges and on one.
 """
 
 from __future__ import annotations
@@ -69,7 +71,7 @@ def _written(tmp_path: Path, rules: list[tuple[str, Rule]]) -> tuple[str, str]:
     note_anchor._plain(base)
     with xlio.edit.open(base) as package:
         sheet = package.sheet("Data")
-        for sqref, rule in reversed(rules):
+        for sqref, rule in rules:
             sheet.add_conditional_format(_areas(sqref), rule)
         package.save(out)
     with zipfile.ZipFile(out) as z:
@@ -104,7 +106,7 @@ def test_the_rules_read_back_as_written(tmp_path):
     note_anchor._plain(base)
     with xlio.edit.open(base) as package:
         sheet = package.sheet("Data")
-        for sqref, rule in reversed(rules):
+        for sqref, rule in rules:
             sheet.add_conditional_format(_areas(sqref), rule)
         package.save(out)
     with xlio.open(out) as wb:
@@ -118,11 +120,56 @@ def test_the_rules_read_back_as_written(tmp_path):
     assert [(s, key(r)) for s, r in read] == [(s, key(r)) for s, r in rules]
 
 
-def test_a_rule_added_comes_first(tmp_path):
+OPS = CAPTURES / "windows" / "add_ops.tsv"
+RED = xlio.DifferentialFormat(
+    font=xlio.Font(color=xlio.Color(rgb="FF9C0006")),
+    fill=xlio.PatternFill(background=xlio.Color(rgb="FFFFC7CE")),
+)
+
+
+def _ops(case: str) -> tuple[str, str]:
+    rows = [line.split("\t") for line in OPS.read_text(encoding="utf-8").splitlines()]
+    found = {(r[1], r[2]): r[3] for r in rows if len(r) > 3 and r[0] == case}
+    blocks = "".join(v for (kind, index), v in sorted(found.items())
+                     if kind == "sheet" and index.startswith("conditionalFormatting")
+                     and v != "absent")  # fmt: skip
+    return blocks, found["styles", "dxfs"]
+
+
+@pytest.mark.parametrize(
+    ("case", "steps"),
+    [
+        ("cf two", [((2, 1, 6, 1), Rule("cellIs", formulas=("5",), dxf=RED, stop_if_true=True,
+                                        operator="greaterThan")),
+                    ((2, 2, 6, 2), Rule("expression", formulas=("$B2>3",), dxf=RED,
+                                        stop_if_true=True))]),
+        ("cf two same range", [((2, 1, 6, 1), Rule("duplicateValues", dxf=RED)),
+                               ((2, 1, 6, 1), Rule("top10", dxf=RED, rank=2))]),
+    ],
+)  # fmt: skip
+def test_rules_go_where_excel_puts_them(tmp_path, case, steps):
+    base, out = tmp_path / "plain.xlsx", tmp_path / "out.xlsx"
+    note_anchor._plain(base)
+    with xlio.edit.open(base) as package:
+        sheet = package.sheet("Data")
+        for box, rule in steps:
+            sheet.add_conditional_format([box], rule)
+        package.save(out)
+    with zipfile.ZipFile(out) as z:
+        sheet_xml = z.read("xl/worksheets/sheet1.xml").decode()
+        styles = z.read("xl/styles.xml").decode()
+    blocks, dxfs = _ops(case)
+    written = "".join(re.findall(r"<conditionalFormatting\b.*?</conditionalFormatting>", sheet_xml))
+    assert written == blocks
+    written_dxfs = re.search(r"<dxfs\b.*?</dxfs>", styles)
+    assert written_dxfs is not None
+    assert written_dxfs[0] == dxfs
+
+
+def test_a_rule_added_goes_after_the_sheet_s(tmp_path):
     base, first, out = tmp_path / "plain.xlsx", tmp_path / "first.xlsx", tmp_path / "out.xlsx"
     note_anchor._plain(base)
-    red = xlio.DifferentialFormat(font=xlio.Font(color=xlio.Color(rgb="FF9C0006")))
-    over = Rule("cellIs", formulas=("5",), dxf=red, operator="greaterThan")
+    over = Rule("cellIs", formulas=("5",), dxf=RED, operator="greaterThan")
     with xlio.edit.open(base) as package:
         package.sheet("Data").add_conditional_format([(1, 1, 6, 1)], over)
         package.save(first)
@@ -135,15 +182,16 @@ def test_a_rule_added_comes_first(tmp_path):
     with xlio.edit.open(first) as package:
         sheet = package.sheet("Data")
         sheet.add_conditional_format([(1, 2, 6, 2), (8, 2, 9, 2)], scale)
-        sheet.add_conditional_format([(1, 3, 6, 3)], over)
+        sheet.add_conditional_format([(1, 1, 6, 1)], over)
         package.save(out)
     with xlio.open(out) as wb:
         formats = wb["Data"].conditional_formats
         dxfs = wb.styles.differential_formats
-    assert [(f.sqref, f.rules[0].type, f.rules[0].priority, f.rules[0].dxf_id)
-            for f in formats] == [("C1:C6", "cellIs", 1, 1), ("B1:B6 B8:B9", "colorScale", 2, None),
-                                  ("A1:A6", "cellIs", 3, 0)]  # fmt: skip
-    assert dxfs[0] == dxfs[1] == red
+    assert [(f.sqref, [(r.type, r.priority, r.dxf_id) for r in f.rules]) for f in formats] == [
+        ("A1:A6", [("cellIs", 1, 0), ("cellIs", 3, 1)]),
+        ("B1:B6 B8:B9", [("colorScale", 2, None)]),
+    ]
+    assert dxfs[0] == dxfs[1] == RED
 
 
 def test_a_format_cleared_later_in_the_edit_is_cut(tmp_path):

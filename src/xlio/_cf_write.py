@@ -13,11 +13,12 @@ What Excel saves (capture ``add_parts``, both platforms, its eight kinds of rule
   ``xm:sqref``;
 - priorities 1, 2, ... across the sheet, and the formats in priority order.
 
-Priority, where a format goes and the ``dxf`` numbers follow one rule: a rule added comes first,
-in priority and in place (the formats and extension entries the sheet holds after it, their
-priorities moved down), and its ``dxf`` is the next one. Adding the capture's eight rules, the
-last first, gives Excel's saved form, ``dxf`` numbers included. Where Excel itself puts a rule it
-adds is still to be captured.
+Where a rule goes is as Excel for Windows adds one through its object model
+(``tests/captures/windows/add_ops.tsv``): after the sheet's rules, in priority (the next number) and
+in place (after the last ``<conditionalFormatting>``, or inside the one whose ranges are the same),
+its twin after the extension's entries. Excel numbers the differential formats it saves last rule
+first; the new rules' formats are appended so, the last rule's first: on a workbook without formats
+of its own, that gives Excel's numbers (both captures); the formats a workbook holds keep theirs.
 
 A rule's ``priority``, ``dxf_id``, ``id`` and ``source`` are not written (the writer makes
 them); a rule from the extension alone (``extension``) is written in the extension, with its
@@ -57,7 +58,6 @@ AFTER = ("dataValidations", "hyperlinks", "printOptions", "pageMargins", "pageSe
          "ignoredErrors", "smartTags", "drawing", "legacyDrawing", "legacyDrawingHF", "drawingHF",
          "picture", "oleObjects", "controls", "webPublishItems", "tableParts",
          "extLst")  # fmt: skip
-_PRIORITY = re.compile(rb'(<(?:[\w.-]+:)?cfRule\b[^>]*?\bpriority=")(\d+)(")')
 
 
 @dataclass
@@ -359,62 +359,105 @@ def _sqref(areas: Sequence[Box]) -> str:
     return " ".join(ref_of(a) for a in areas)
 
 
-def _bump(element: bytes, by: int) -> bytes:
-    return _PRIORITY.sub(lambda m: m[1] + str(int(m[2]) + by).encode() + m[3], element)
+def _boxes(sqref: bytes) -> list[Box] | None:
+    from xlio._clear import parse_box
+
+    boxes = [parse_box(r) for r in sqref.decode().split()]
+    return None if any(b is None for b in boxes) else [b for b in boxes if b is not None]
 
 
 def prepare(
-    steps: Sequence[FormatStep], add_dxf: Callable[[str], int],
+    steps: Sequence[FormatStep],
+    add_dxf: Callable[[str], int],
     number_format_id: Callable[[str], int],
+    *,
+    last_priority: int,
+    stored: int,
 ) -> tuple[
     dict[str, Callable[[bytes, bytes], bytes | None]],
     dict[str, tuple[Sequence[str], Callable[[bytes], bytes]]],
-]:  # fmt: skip
-    """The hooks and inserts that add ``steps``' rules, the last first.
+]:
+    """The hooks and inserts that add ``steps``' rules after the sheet's, in turn.
 
-    ``add_dxf`` appends a ``<dxf>`` to the workbook's and gives its index; a step that has its
-    index already (a package read back, then saved) keeps it.
+    ``last_priority`` is the sheet's lowest priority (its highest number, 0 for none); ``stored``
+    the number of ``<conditionalFormatting>`` elements it holds, the new formats going after the
+    last. ``add_dxf`` appends a ``<dxf>`` to the workbook's and gives its index; a step that has
+    its index already (a package read back, then saved) keeps it.
     """
     for step in steps:
         _check(step.rule)
         if not step.areas:
             raise ValueError("a conditional format needs a range")
-    for step in steps:
+    for step in reversed(steps):  # the last rule's format first, as Excel numbers them
         if step.rule.dxf is not None and not step.rule.extension and step.dxf_id is None:
             step.dxf_id = add_dxf(dxf_record(step.rule.dxf, number_format_id))
-    order = list(reversed(steps))  # the last added comes first
-    count = len(order)
-    base = [(k + 1, s) for k, s in enumerate(order) if not s.rule.extension]
+    numbered = [(last_priority + k + 1, s) for k, s in enumerate(steps)]
+    base = [(n, s) for n, s in numbered if not s.rule.extension]
     twins = {id(s): _uid() for _, s in base if s.rule.x14 is not None}
-    x14_items = [(k + 1, s) for k, s in enumerate(order) if s.rule.extension or id(s) in twins]
-    done = {"base": False, "x14": False}
+    x14_items = [(n, s) for n, s in numbered if s.rule.extension or id(s) in twins]
+    # Rules over the same areas share one element, as Excel keeps them
+    # (tests/captures/windows/add_ops.tsv).
+    groups: list[tuple[list[Box], list[tuple[int, FormatStep]]]] = []
+    for n, s in base:
+        group = next((g for g in groups if g[0] == s.areas), None)
+        if group is None:
+            groups.append((list(s.areas), [(n, s)]))
+        else:
+            group[1].append((n, s))
+    state = {"seen": 0, "tail": False}
+    joined: set[int] = set()
 
-    def made(prefix: bytes) -> bytes:
-        if done["base"]:
+    def rules(p: str, items: Sequence[tuple[int, FormatStep]]) -> str:
+        return "".join(base_rule(p, s.rule, s.dxf_id, n, twins.get(id(s))) for n, s in items)
+
+    def tail(prefix: bytes) -> bytes:
+        if state["tail"]:
             return b""
-        done["base"] = True
+        state["tail"] = True
         p = prefix.decode()
         return "".join(
-            f'<{p}conditionalFormatting sqref="{_sqref(s.areas)}">'
-            f"{base_rule(p, s.rule, s.dxf_id, k, twins.get(id(s)))}</{p}conditionalFormatting>"
-            for k, s in base
+            f'<{p}conditionalFormatting sqref="{_sqref(areas)}">{rules(p, items)}'
+            f"</{p}conditionalFormatting>"
+            for k, (areas, items) in enumerate(groups)
+            if k not in joined
         ).encode()
 
     def hook(element: bytes, prefix: bytes) -> bytes | None:
-        return made(prefix) + _bump(element, count)
+        state["seen"] += 1
+        out = element
+        head = re.match(rb"<[^>]*?\bsqref=\"([^\"]*)\"[^>]*?(/?)>", element)
+        boxes = _boxes(head[1]) if head is not None else None
+        k = next((k for k, g in enumerate(groups) if boxes is not None and g[0] == boxes
+                  and k not in joined), None)  # fmt: skip
+        if k is not None and head is not None:
+            joined.add(k)
+            more = rules(prefix.decode(), groups[k][1]).encode()
+            if head[2]:  # <conditionalFormatting .../>
+                close = b"</" + prefix + b"conditionalFormatting>"
+                out = element[: head.end() - 2] + b">" + more + close
+            else:
+                close_at = element.rindex(b"</")
+                out = element[:close_at] + more + element[close_at:]
+        if state["seen"] >= stored:
+            out += tail(prefix)
+        return out if out != element else None
+
+    def insert(prefix: bytes) -> bytes:
+        state["seen"] += 1
+        return tail(prefix) if state["seen"] >= stored else b""
 
     hooks: dict[str, Callable[[bytes, bytes], bytes | None]] = {"conditionalFormatting": hook}
     inserts: dict[str, tuple[Sequence[str], Callable[[bytes], bytes]]] = {
-        "conditionalFormatting": (AFTER, made)
+        "conditionalFormatting": (AFTER, insert)
     }
 
     def x14_made(prefix: bytes) -> bytes:
         p = prefix.decode()
         out = ""
-        for k, s in x14_items:
+        for n, s in x14_items:
             if s.rule.extension:
                 dxf = dxf_record(s.rule.dxf, number_format_id) if s.rule.dxf is not None else None
-                rule = x14_rule(s.rule, _uid(), k, dxf, p)
+                rule = x14_rule(s.rule, _uid(), n, dxf, p)
             else:
                 assert s.rule.x14 is not None
                 rule = x14_rule(s.rule.x14, twins[id(s)], None, None, p)
@@ -426,28 +469,27 @@ def prepare(
     uri = ns.EXT_CONDITIONAL_FORMATTINGS
 
     def ext_hook(element: bytes, prefix: bytes) -> bytes | None:
+        if not x14_items:
+            return None
         span = entry_span(element, uri)
         if span is None:
-            if not x14_items:
-                return None
             entry = (f'<{prefix.decode()}ext uri="{uri}" xmlns:x14="{X14}">'
                      "<x14:conditionalFormattings>").encode() + x14_made(prefix) + (
                 b"</x14:conditionalFormattings></" + prefix + b"ext>")  # fmt: skip
             return add_entry(element, prefix, uri, entry)
         start, end = span
-        entry = _bump(element[start:end], count)
-        if x14_items:
-            if f'xmlns:x14="{X14}"'.encode() not in entry:
-                raise ValueError("the sheet's format extension names its namespace otherwise")
-            block = re.search(rb"<x14:conditionalFormattings\b[^>]*?(/?)>", entry)
-            if block is None:
-                raise ValueError("the sheet's format extension is not as Excel writes it")
-            if block[1]:
-                entry = (entry[: block.start()] + b"<x14:conditionalFormattings>"
-                         + x14_made(prefix) + b"</x14:conditionalFormattings>"
-                         + entry[block.end() :])  # fmt: skip
-            else:
-                entry = entry[: block.end()] + x14_made(prefix) + entry[block.end() :]
+        entry = element[start:end]
+        if f'xmlns:x14="{X14}"'.encode() not in entry:
+            raise ValueError("the sheet's format extension names its namespace otherwise")
+        block = re.search(rb"<x14:conditionalFormattings\b[^>]*?(/?)>", entry)
+        close = entry.rfind(b"</x14:conditionalFormattings>")
+        if block is None or (not block[1] and close < 0):
+            raise ValueError("the sheet's format extension is not as Excel writes it")
+        if block[1]:
+            entry = (entry[: block.start()] + b"<x14:conditionalFormattings>" + x14_made(prefix)
+                     + b"</x14:conditionalFormattings>" + entry[block.end() :])  # fmt: skip
+        else:
+            entry = entry[:close] + x14_made(prefix) + entry[close:]
         return element[:start] + entry + element[end:]
 
     def ext_insert(prefix: bytes) -> bytes:

@@ -409,8 +409,9 @@ class Sheet:
         place where the sheet has none, with a random revision id where the sheet declares the
         revision namespace. Every link the range touches goes first, as
         :meth:`clear_hyperlinks` takes it, and a later link on the same cells replaces an
-        earlier one. The cells keep their formats: Excel's Insert Link also gives them the
-        Hyperlink cell style, which is the caller's (:class:`Styles`).
+        earlier one. The cells keep their formats: Excel also gives them the Hyperlink cell style
+        (capture ``note_anchor`` and ``tests/captures/windows/add_ops.tsv``), which is the caller's
+        (:class:`Styles`).
 
         Raises:
             ValueError: A range off the grid, or a link with both a target and a location, or
@@ -442,15 +443,18 @@ class Sheet:
         ``name`` (which the header cells must hold: their values are the caller's to set),
         ``calculated_formula``, and with ``totals`` their ``totals_row_label``,
         ``totals_row_function`` and ``totals_row_formula`` are written; ids are made. Formulas
-        are in file form, without ``=``, never parsed. ``style`` is the table style (Excel's
-        default, ``TableStyleMedium2`` with row stripes; ``None`` writes none); ``header`` and
-        ``totals`` say whether the range's first and last rows are the header and totals rows.
+        are in file form, without ``=``, never parsed. ``style`` is the table style
+        (``TableStyleMedium2`` with row stripes by default; a table Excel's object model adds
+        without a style gets ``TableStyleMedium9``, ``tests/captures/windows/add_ops.tsv``; a style
+        without a name writes its flags only, as Excel does for no style; ``None`` writes none);
+        ``header`` and ``totals`` say whether the range's first and last rows are the header and
+        totals rows.
 
         Written as Excel saves a table (capture ``add_parts``, both platforms): a part
         ``xl/tables/tableN.xml`` (its id one past the workbook's highest, random revision ids,
-        an autofilter over the header and data rows), its relationship and content type, and the
-        sheet's ``<tableParts>``. Without ``name``, the first ``TableN`` the workbook does not
-        hold.
+        an autofilter over the header and data rows with the table's revision id), its
+        relationship and content type, and the sheet's ``<tableParts>``. Without ``name``, the
+        first ``TableN`` the workbook does not hold.
 
         Raises:
             ValueError: A range off the grid; columns that do not fit the range's width or
@@ -482,10 +486,10 @@ class Sheet:
         random id. A rule of the extension alone (``extension``) is written there only, its
         format inline.
 
-        The rule added comes first: priority 1, before the sheet's formats, whose priorities
-        move down by one, and its format the next in the workbook's list; so rules added last
-        to first are saved as Excel saves them, in order. (Where Excel puts a rule it adds is
-        still to be captured.)
+        A rule added goes after the sheet's, as Excel for Windows adds one through its object model
+        (``tests/captures/windows/add_ops.tsv``): the next priority, after the sheet's formats, or
+        inside the one whose ranges are the same; its format appended to the workbook's, the formats
+        of rules added in one edit numbered last rule first, as Excel numbers them.
 
         Raises:
             ValueError: No areas, or an area off the grid. At the save: a rule without a type,
@@ -886,7 +890,12 @@ class Package:
             stages.append((prepare_clears(edit, sheet, s.part, s._clears), {}))
         if s._formats:
             styles = self.styles._edit
-            stages.append(prepare_formats(s._formats, styles.add_dxf, styles.number_format_id))
+            priorities = [r.priority or 0 for f in sheet.conditional_formats for r in f.rules]
+            stages.append(prepare_formats(
+                s._formats, styles.add_dxf, styles.number_format_id,
+                last_priority=max(priorities, default=0),
+                stored=len(sheet._structure.conditional_formats),
+            ))  # fmt: skip
         if s._notes:
             stages.append(prepare_notes(edit, s.part, self.workbook_part, s._notes,
                                         self.platform))  # fmt: skip

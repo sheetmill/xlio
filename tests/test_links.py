@@ -20,7 +20,7 @@ from capture import clear_ops, note_anchor
 import xlio
 from xlio._book import Book
 from xlio._edit import PackageEdit
-from xlio._links import LinkStep, prepare
+from xlio._links import LinkStep, _element, prepare
 from xlio._write import Layout, apply
 
 
@@ -103,3 +103,20 @@ def test_a_link_replaces_those_it_touches_and_joins_the_rest(tmp_path):
 def test_a_link_needs_one_place():
     with pytest.raises(ValueError, match="target or a location"):
         prepare(None, None, "", [LinkStep((1, 1, 1, 1))], declares_xr=False)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("case", "step", "rid"),
+    [("link place", LinkStep((2, 2, 2, 2), location="Lists!A1", tooltip="back",
+                             display="Lists!A1"), None),
+     ("link range", LinkStep((2, 1, 3, 2), target="https://example.com/b",
+                             display="https://example.com/b"), "rId1")],
+)  # fmt: skip
+def test_a_link_excel_adds(case, step, rid):
+    """Capture ``add_ops`` (Windows): the link Excel adds, given the display it shows."""
+    path = Path(__file__).parent / "captures" / "windows" / "add_ops.tsv"
+    rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()]
+    excel = next(r[3] for r in rows if r[:3] == [case, "sheet", "hyperlinks 0"])
+    ours = b"<hyperlinks>" + _element(b"", step, rid, True) + b"</hyperlinks>"
+    uid = re.compile(r'xr:uid="\{[0-9A-F-]{36}\}"')
+    assert uid.sub("", ours.decode()) == uid.sub("", excel)
