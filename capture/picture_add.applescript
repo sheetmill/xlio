@@ -1,7 +1,7 @@
 -- Open a workbook (argument 1), insert pictures into its active sheet, save it as argument 2 and
 -- close it. Argument 3 is the route: "script" (make new picture, file embedded, at the cell's
--- top-left corner, at the picture's own size) or "ui" (as a person does: the cell selected,
--- Insert > Pictures > Picture from File..., the file dialog's Go to Folder (Command-Shift-G) with
+-- top-left corner, its size left to Excel) or "ui" (as a person does: the cell selected,
+-- Insert > Picture > Picture from File..., the file dialog's Go to Folder (Command-Shift-G) with
 -- the path typed, Return, then Insert). Argument 4 is the cell; the rest are the images' paths, in
 -- order. Needs Accessibility for System Events on the "ui" route. Alerts are off while it runs and
 -- restored on every exit path. Touches no other open workbook.
@@ -32,17 +32,19 @@ on run argv
 			if route is "script" then
 				tell application "Microsoft Excel"
 					set c to range xlCell of active sheet
-					make new picture at active sheet with properties {file name:img, link to file:false, save with document:true, left position:(left position of c), top:(top of c), width:-1, height:-1}
+					make new picture at active sheet with properties {file name:img, link to file:false, save with document:true, left position:(left position of c), top:(top of c)}
 				end tell
 			else
 				tell application "Microsoft Excel" to select range xlCell of active sheet
 				delay 1
 				tell application "System Events" to tell process "Microsoft Excel"
 					set frontmost to true
+					set sub to menu 1 of menu item "Picture" of menu "Insert" of menu bar 1
 					try
-						click menu item "Picture from File..." of menu 1 of menu item "Pictures" of menu "Insert" of menu bar 1
+						click menu item "Picture from File..." of sub
 					on error
-						error "Insert menu: " & ((name of menu items of menu "Insert" of menu bar 1) as text)
+						set AppleScript's text item delimiters to " | "
+						error "Insert > Picture: " & ((name of menu items of sub) as text)
 					end try
 					delay 2
 					keystroke "g" using {command down, shift down}
