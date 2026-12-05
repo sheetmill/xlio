@@ -4,7 +4,7 @@
 #   capture/clear_ops.py), adds threaded comments or a note where the case says,
 #   clears a range through the Clear menu's commands and saves an .xlsx
 #   copy; the account named as the comments' author is recorded as Author
-#   (anonymous in capture/clear_ops.py)
+#   (capture/identity.py)
 # header (the job's result, copied whole):
 #   {
 #    "environment": {
