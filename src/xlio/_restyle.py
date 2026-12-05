@@ -18,8 +18,9 @@ and leaves out an alignment or protection value set to its default
 Excel writes it: no ``color`` in a font, the default ``indexed="64"`` on a border, a solid fill's
 color as ``indexed="65"``, and no pattern color or color behind a pattern.
 
-Every change is a byte-level insertion into ``styles.xml``: what it does not touch, ``dxfs``,
-``extLst`` and unknown elements included, stays as written.
+Every change is a byte-level insertion into ``styles.xml``: what it does not touch, the
+differential formats it holds (a conditional format's are appended), ``extLst`` and unknown
+elements included, stays as written.
 """
 
 from __future__ import annotations
@@ -76,9 +77,10 @@ _ALIGN_ORDER = ("horizontal", "vertical", "textRotation", "wrapText", "indent", 
 _DEFAULTS = {"horizontal": "general", "vertical": "bottom", "textRotation": "0", "wrapText": "0",
              "indent": "0", "shrinkToFit": "0", "locked": "1", "hidden": "0"}  # fmt: skip
 _LISTS = {"numFmts": "numFmt", "fonts": "font", "fills": "fill", "borders": "border",
-          "cellXfs": "xf"}  # fmt: skip
+          "cellXfs": "xf", "dxfs": "dxf"}  # fmt: skip
 # Where a list Excel writes goes when the part lacks it: before the first of these.
-_AFTER = {"numFmts": ("fonts", "fills", "borders", "cellStyleXfs", "cellXfs")}
+_AFTER = {"numFmts": ("fonts", "fills", "borders", "cellStyleXfs", "cellXfs"),
+          "dxfs": ("tableStyles", "colors", "extLst")}  # fmt: skip
 _ATTR = re.compile(r'([\w:]+)="([^"]*)"')
 
 
@@ -237,6 +239,15 @@ class StylesEdit:
         records.append(record)
         self._added[name].append(record)
         return len(records) - 1
+
+    def add_dxf(self, record: str) -> int:
+        """Append a differential format, identical to one the list holds or not; its index.
+
+        Excel gives each conditional format's rule its own (capture ``add_parts``).
+        """
+        self.records["dxfs"].append(record)
+        self._added["dxfs"].append(record)
+        return len(self.records["dxfs"]) - 1
 
     def copy_format(self, index: int) -> int:
         """A new cell format identical to ``index``, appended even though the list holds it.

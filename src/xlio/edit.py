@@ -4,12 +4,11 @@ An editing layer over xlio's reading and writing; it may change in any minor rel
 workbook with :func:`open`, change what it holds through the :class:`Package` (its parts as stored),
 its :class:`Sheet` objects (cells; columns and rows with :class:`ColumnChange` and
 :class:`RowChange`; merges; the sheet's defaults with :class:`SheetFormat`; its tab color; the
-hyperlinks, notes and conditional formats of a range cleared; hyperlinks, tables and data validation
-added), its :class:`Styles` (cell formats,
-described by :class:`Change`) and its :class:`Workbook` (sheets added, moved, hidden and
-selected; defined names), read the edited state back with :meth:`Package.workbook`, and write it
-with :meth:`Package.save`. Nothing is written until then; every part no change touches is copied
-as stored, compressed bytes included.
+hyperlinks, notes and conditional formats of a range cleared; hyperlinks, tables, conditional
+formats and data validation added), its :class:`Styles` (cell formats, described by :class:`Change`)
+and its :class:`Workbook` (sheets added, moved, hidden and selected; defined names), read the edited
+state back with :meth:`Package.workbook`, and write it with :meth:`Package.save`. Nothing is written
+until then; every part no change touches is copied as stored, compressed bytes included.
 
 Cells are 1-based ``(row, column)``. Text goes to the shared strings, as Excel writes it
 (capture ``string_apply``); a cell format is an index into the workbook's cell formats, made or
@@ -29,8 +28,11 @@ from typing import BinaryIO, Literal
 
 import xlio
 from xlio._book import Book
-from xlio._clear import ClearStep, _touched, ref_of
+from xlio._cf_write import FormatStep
+from xlio._cf_write import prepare as prepare_formats
+from xlio._clear import ClearStep, _touched, cut, ref_of
 from xlio._clear import prepare as prepare_clears
+from xlio._conditional import Rule
 from xlio._datavalidation import DataValidation
 from xlio._edit import PackageEdit
 from xlio._hooks import Stage, combine
@@ -171,6 +173,7 @@ class Sheet:
         self._links: list[LinkStep] = []
         self._tables: list[TableStep] = []
         self._validations: list[tuple[list[tuple[int, int, int, int]], DataValidation]] = []
+        self._formats: list[FormatStep] = []
         self._table_name: Callable[[str | None], str] | None = None
 
     def _style_of(self, at: tuple[int, int]) -> int | None:
@@ -334,6 +337,11 @@ class Sheet:
         box = (r1, c1, r2, c2)
         if kind == "hyperlinks":  # a link set earlier in this edit goes too
             self._links = [k for k in self._links if not _touched(ref_of(k.box), [box])]
+        if kind == "conditional_formats":  # so are the ranges of a format added earlier
+            for step in self._formats:
+                visual = step.rule.type in ("dataBar", "colorScale", "iconSet")
+                step.areas = cut(step.areas, box, visual=visual)
+            self._formats = [f for f in self._formats if f.areas]
         self._clears.append(ClearStep(kind, box))
 
     def clear_hyperlinks(
@@ -454,6 +462,43 @@ class Sheet:
         self._tables.append(TableStep(step.box, step.columns, chosen, style, header, totals))
         return chosen
 
+    def add_conditional_format(self, areas: Areas, rule: Rule) -> None:
+        """Format the cells of ``areas`` by a rule, as Excel saves a conditional format.
+
+        ``rule`` is the reader's type: one read from a sheet writes into another. Its type,
+        formulas (file form, without ``=``, never parsed), format (``dxf``), ``stop_if_true``,
+        operator, text, time period, rank, percent, bottom, averages and its color scale, data
+        bar or icon set are written; its ``priority``, ``dxf_id`` and ``id`` are made. Written
+        as Excel saves the eight kinds of rule of capture ``add_parts`` (both platforms): a
+        ``<conditionalFormatting>`` of ``areas`` in its schema place, the format as a new
+        differential format of the workbook (each rule its own), and for a rule with an Excel
+        2010 twin (``x14``, as a data bar has) the twin in the sheet's extension, joined by a
+        random id. A rule of the extension alone (``extension``) is written there only, its
+        format inline.
+
+        The rule added comes first: priority 1, before the sheet's formats, whose priorities
+        move down by one, and its format the next in the workbook's list; so rules added last
+        to first are saved as Excel saves them, in order. (Where Excel puts a rule it adds is
+        still to be captured.)
+
+        Raises:
+            ValueError: No areas, or an area off the grid. At the save: a rule without a type,
+                a color scale, data bar or icon set rule without its own or with a format, a
+                twin of another type, or an extension the sheet writes otherwise than Excel.
+        """
+        boxes = self._areas(areas, "conditional format")
+        self._formats.append(FormatStep(boxes, rule))
+
+    def _areas(self, areas: Areas, what: str) -> list[tuple[int, int, int, int]]:
+        boxes = [tuple(a) for a in areas]
+        if not boxes:
+            raise ValueError(f"a {what} needs a range")
+        for box in boxes:
+            if len(box) != 4:
+                raise ValueError("an area is (first_row, first_column, last_row, last_column)")
+            _range_ref(*box)
+        return [(b[0], b[1], b[2], b[3]) for b in boxes]
+
     def add_data_validation(self, areas: Areas, validation: DataValidation) -> None:
         """Validate the cells of ``areas`` by a rule.
 
@@ -469,16 +514,10 @@ class Sheet:
         Raises:
             ValueError: No areas, an area off the grid, or a rule without a type.
         """
-        boxes = [tuple(a) for a in areas]
-        if not boxes:
-            raise ValueError("a validation needs a range")
-        for box in boxes:
-            if len(box) != 4:
-                raise ValueError("an area is (first_row, first_column, last_row, last_column)")
-            _range_ref(*box)
+        boxes = self._areas(areas, "validation")
         if validation.type is None:
             raise ValueError("a validation needs a type")
-        self._validations.append(([(b[0], b[1], b[2], b[3]) for b in boxes], validation))
+        self._validations.append((boxes, validation))
 
     def set_tab_color(self, color: ColorSpec | None) -> None:
         """Color the sheet's tab, or remove its color with ``None``.
@@ -518,7 +557,8 @@ class Sheet:
 
     @property
     def _parts_changed(self) -> bool:
-        return bool(self._clears or self._links or self._tables or self._validations)
+        return bool(self._clears or self._links or self._tables or self._validations
+                    or self._formats)  # fmt: skip
 
 
 def _without_table_part(data: bytes, rid: str) -> bytes:
@@ -821,14 +861,16 @@ class Package:
         )  # fmt: skip
         return edit, source
 
-    @staticmethod
     def _stages(
-        edit: PackageEdit, sheet: xlio.Sheet, s: Sheet, taken: _Names, ids: list[int]
+        self, edit: PackageEdit, sheet: xlio.Sheet, s: Sheet, taken: _Names, ids: list[int]
     ) -> list[Stage]:
         """Each writer's hooks and inserts for ``s``, in the order they run."""
         stages: list[Stage] = []
         if s._clears:
             stages.append((prepare_clears(edit, sheet, s.part, s._clears), {}))
+        if s._formats:
+            styles = self.styles._edit
+            stages.append(prepare_formats(s._formats, styles.add_dxf, styles.number_format_id))
         xr = _declares_revision(edit, s.part)
         if s._validations:
             stages.append(prepare_validations(s._validations, xr))

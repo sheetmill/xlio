@@ -53,6 +53,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   schema place, with random revision ids; `xlio.edit.Areas` is several rectangles. The link and
   the validation are the reader's `Hyperlink` (whose `ref` now defaults to `""`) and the new
   `DataValidation`; a table's columns are `TableColumn`s and its style a `TableStyleInfo`.
+- `xlio.edit.Sheet.add_conditional_format(areas, rule)` writes the reader's `Rule` as Excel saves
+  a conditional format on both platforms: the format a new differential format of the workbook
+  (each rule its own), a data bar's Excel 2010 twin joined by a random id, a rule of the
+  extension alone written there; the rule added comes first in priority and in place, the
+  sheet's other rules moving down.
 - `Sheet.data_validations`: a sheet's data validation rules (`DataValidation`), those of
   `dataValidations` and of the Excel 2010 extension; `dataValidations` is no longer listed in
   `unparsed`.
