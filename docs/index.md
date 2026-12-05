@@ -3,10 +3,10 @@
 **xlio is an internal package of the sheetmill project.** It reads xlsx files as Excel reads
 them and changes their cells without disturbing anything else. It was extracted from
 [xlrecalc](https://github.com/sheetmill/xlrecalc), whose own reader and writer it began as, to be
-shared by the sheetmill packages. It is not intended for direct use: its API may change in any
-minor release without the deprecation period the public sheetmill packages give, while patch
-releases only fix bugs and keep the API. If you depend on it anyway, pin a minor version (for
-example `xlio==0.7.*`).
+shared by the sheetmill packages. It is not intended for direct use: its API, its editing layer
+`xlio.edit` included, may change in any minor release without the deprecation period the public
+sheetmill packages give, while patch releases only fix bugs and keep the API. If you depend on it
+anyway, pin a minor version (for example `xlio==0.7.*`).
 
 It is written in pure Python with the standard library only; this documentation covers its
 public names.
@@ -31,14 +31,23 @@ recalculation open in Excel on both platforms without a repair.
   charts' frames, group shapes with their members, each with its box in its group's), notes and
   threaded comments, and every element it does not model, listed. `check` tells whether Excel
   would open a file without a repair.
-- `patch` changes cells, cached results and array fills and copies everything else byte for
-  byte; it writes each error as Excel writes it (the newer ones as `#VALUE!` with a rich value),
-  can mark formula cells for Excel to recalculate (`recalculate=`) and can ask Excel to
-  recalculate every formula on opening.
+- `patch` changes cells, cached results and array fills, as Excel's save writes them: text goes to
+  the shared strings, each error is written as Excel writes it (the newer ones as `#VALUE!` with a
+  rich value), an edited sheet's `<dimension>` is kept current and rows its edits empty are
+  dropped, and the calculation chain loses the entries of formulas an edit removes. It can mark
+  formula cells for Excel to recalculate (`recalculate=`) and ask Excel to recalculate every
+  formula on opening; every other part is copied byte for byte.
+- `xlio.edit` opens a workbook for editing: cells and their formats (`Change`), columns, rows,
+  merges and a sheet's defaults, sheets and defined names (`Workbook`), and the hyperlinks, notes
+  and conditional formats of a range cleared, each written as Excel writes it; every part an edit
+  does not touch is copied as stored.
 - `read_csv` and `read_fixed_width` read CSV and fixed-width text into a one-sheet workbook as
   Excel opens such a file: each field converted as Excel converts it (numbers, dates, errors,
   text). `CsvOptions` says how to read a CSV file, `FixedWidthOptions` (its `Field`s) a
   fixed-width one; both are `TextOptions`.
+- `convert_text` gives what a cell holds once a text is entered into it, as Excel stores it:
+  typed into the cell, pasted into it, or opened as a field of a text file, on Excel for Windows
+  or Mac.
 
 Python 3.11 or later. The source is at <https://github.com/sheetmill/xlio>.
 

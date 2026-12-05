@@ -93,7 +93,7 @@ def patch(
     drop_calc_chain: bool = False,
     limits: ReadLimits | None = None,
 ) -> int:
-    """Write ``source`` to ``target`` with changed cells, copying everything else byte for byte.
+    """Write ``source`` to ``target`` with changed cells; every part not changed stays as stored.
 
     Every part that does not change is copied as stored, compressed bytes included; only the
     worksheets with changes, the shared strings, the calculation chain and, for

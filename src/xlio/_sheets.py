@@ -1,34 +1,44 @@
-r"""Worksheets added, moved, hidden, colored and activated, and defined names, as Excel writes them.
+r"""Worksheets added, moved, hidden, colored, activated and selected, and defined names.
 
-Private: part of an editing layer no public function reaches. What Excel writes when it does these,
-then saves (capture ``book_apply``, Excel for Mac):
+Behind ``xlio.edit``'s ``Workbook`` and ``Sheet.set_tab_color`` (:class:`BookEdit`; and
+:func:`rebook`, file to file). What Excel writes when it does these, then saves (captures
+``book_apply`` and ``book_ops``, Excel for Mac, and ``book_ops``' Windows twin; ``name_comment``,
+Excel for Windows):
 
 - An added worksheet takes ``sheetId`` one past the highest and its place in ``<sheets>``; the
-  ``localSheetId`` of names on later sheets and ``activeTab`` follow their sheets. Its part is
-  a dimension, one sheet view, ``sheetFormatPr``, an empty ``sheetData`` and ``pageMargins``.
+  ``localSheetId`` of names on later sheets and ``activeTab`` follow their sheets. Its part
+  declares the revision namespaces, with a revision id of its own, and holds a dimension, one
+  sheet view, ``sheetFormatPr``, an empty ``sheetData`` and ``pageMargins``. A default name is
+  the first ``SheetN`` no sheet has; with no place given, it goes before the active sheet.
 - A moved sheet keeps its ``sheetId``; ``localSheetId`` and ``activeTab`` follow their sheets.
 - A hidden sheet is ``state="hidden"`` or ``"veryHidden"`` after ``sheetId``; hiding the active
-  sheet makes the next visible one active (or the one before, past the last).
-- A tab color is ``<tabColor rgb="FFRRGGBB"/>``, the first child of ``sheetPr``.
+  sheet makes the next visible one active (or the one before, past the last), and on Windows,
+  when it was the first tab shown, scrolls the tabs to it (``firstSheet``). The last visible
+  sheet is not hidden.
+- A tab color is ``<tabColor>``, the first child of ``sheetPr``: ``rgb="FFRRGGBB"``, or a theme
+  color with its tint; removing it removes ``sheetPr`` when nothing else is left in it.
 - The active sheet is ``activeTab`` on the first workbook view (absent for the first sheet), and
-  ``tabSelected="1"`` on its sheet view, which no other sheet keeps.
+  ``tabSelected="1"`` on its sheet view, which no other sheet keeps. Sheets selected together
+  each have ``tabSelected``; when they leave the active sheet out, the first of them as given
+  becomes active.
 - A defined name goes in its sorted place among those written: without regard to case or
   accents, ``_xlnm.`` aside, names of the same text in the order of their sheets' names. Setting
-  a name the scope holds, in any case, replaces its text and takes the new case. Names Excel
-  refuses are refused (:func:`check_name`).
+  a name the scope holds, in any case, replaces its text and takes the new case, keeping its
+  comment unless given one; a comment follows ``name``, a line break in it ``_x000a_``. Names
+  Excel refuses are refused (:func:`check_name`).
 - ``docProps/app.xml`` counts and lists the sheets, a very hidden one left out, and the names
   that refer to ranges (``Sheet!Name`` for a sheet's name, ``_xlnm.`` dropped).
 
 Excel's save also renames worksheet parts by position and renumbers the workbook's
 relationships and content types; this writer keeps every part, id and order as written and adds
 what is new at the end. Excel makes an added or moved sheet active; here only :class:`Activate`
-does. Not captured, and done the conservative way: a new sheet's default name is the first
-``SheetN`` free; sheet names Excel would refuse (empty, past 31 characters, ``[]:*?/\``, an
-apostrophe at either end, a name the workbook holds in any case, ``History``) are refused; the
-last visible sheet is not hidden; ``Print_Area`` or ``Print_Titles`` for the workbook is refused
-(Excel wrote it for sheet One, first, active and referred to at once); characters in a name
-beyond those Excel was seen to take are refused; a new sheet's ``sheetFormatPr`` copies the
-first worksheet's ``baseColWidth``, ``defaultRowHeight`` and ``x14ac:dyDescent``.
+does. A new sheet's ``sheetFormatPr`` is the caller's (Excel writes its own platform's); given
+none, it copies the first worksheet whose default height is not set by hand. Not captured, and
+done the conservative way: sheet names Excel would refuse (empty, past 31 characters,
+``[]:*?/\``, an apostrophe at either end, a name the workbook holds in any case, ``History``)
+are refused; ``Print_Area`` or ``Print_Titles`` for the workbook is refused (Excel wrote it for
+sheet One, first, active and referred to at once); characters in a name beyond those Excel was
+seen to take are refused.
 """
 
 from __future__ import annotations

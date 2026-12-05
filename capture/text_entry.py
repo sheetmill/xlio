@@ -11,7 +11,10 @@ sign (:data:`CURRENCY`), which ``keys_currency`` types in a job of their own; ``
 as ``Range.Formula2`` does; ``paste`` pastes it at the cell outside edit mode, where tabs and line
 breaks spread it over cells. Each input (:func:`inputs`) has a row of its own with two empty rows
 below it, in a column formatted for its target (:data:`TARGETS`) with an empty column beside it, so
-a paste that spreads cannot reach another input. The job makes a new workbook, formats the columns,
+a paste that spreads cannot reach another input. The job (sheetmill's job format, version 1, as
+listed at
+https://github.com/sheetmill/sheetmill/blob/e4ac2a5850112adce2003c8aae9dd7113ca253f5/docs/capture-jobs.md)
+makes a new workbook, formats the columns,
 enters every input and saves a copy, which is read for what each cell stores; the job's own result
 gives each cell's ``Formula2``, value, number format and prefix character.
 

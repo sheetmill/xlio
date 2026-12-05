@@ -1,10 +1,14 @@
-"""Editing a workbook's package: parts, cells and cell formats, as Excel writes them.
+"""Editing a workbook: parts, cells, formats, layout, sheets and names, as Excel writes them.
 
 An editing layer over xlio's reading and writing; it may change in any minor release. Open a
 workbook with :func:`open`, change what it holds through the :class:`Package` (its parts as stored),
-its :class:`Sheet` objects (cells) and its :class:`Styles` (cell formats), read the edited state
-back with :meth:`Package.workbook`, and write it with :meth:`Package.save`. Nothing is written until
-then; every part no change touches is copied as stored, compressed bytes included.
+its :class:`Sheet` objects (cells; columns and rows with :class:`ColumnChange` and
+:class:`RowChange`; merges; the sheet's defaults with :class:`SheetFormat`; its tab color; the
+hyperlinks, notes and conditional formats of a range cleared), its :class:`Styles` (cell formats,
+described by :class:`Change`) and its :class:`Workbook` (sheets added, moved, hidden and
+selected; defined names), read the edited state back with :meth:`Package.workbook`, and write it
+with :meth:`Package.save`. Nothing is written until then; every part no change touches is copied
+as stored, compressed bytes included.
 
 Cells are 1-based ``(row, column)``. Text goes to the shared strings, as Excel writes it
 (capture ``string_apply``); a cell format is an index into the workbook's cell formats, made or
@@ -862,9 +866,9 @@ def open(  # noqa: A001 (as xlio.open)
         platform: Which Excel's rules the edit follows where the platforms write differently:
             ``"windows"``, ``"mac"``, or an object whose ``name`` is one of them (such as
             ``xlformat.Platform.MAC``); ``None`` (the default) is ``"windows"``. One platform
-            for the whole edit. So far it decides one thing: hiding the active sheet when it is
-            the first tab shown also scrolls the tabs on Windows (``firstSheet``), not on the
-            Mac (capture ``book_ops``).
+            for the whole edit. It decides whether hiding the active sheet when it is the first
+            tab shown also scrolls the tabs (``firstSheet``), as Excel for Windows does and
+            Excel for Mac does not (capture ``book_ops``).
 
     Raises:
         xlio.PackageError: The source is refused.

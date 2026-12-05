@@ -11,7 +11,7 @@ xlio anyway, pin a minor version (for example `xlio==0.7.*`).
 It is written in pure Python with the standard library only. The reader checks a package before
 it parses anything (part count and sizes, compression methods, encryption, names used twice, a
 DTD in any part) and refuses what Excel refuses; the writer copies every part it does not change
-byte for byte and rewrites only the cells it is given.
+byte for byte and rewrites only what an edit changes.
 
 Which Excel it follows: `read_csv` reads a CSV file as Excel for Windows opens it, unless it is
 given `platform="mac"`, which reads it as Excel for Mac does; `read_fixed_width` reads fixed-width
@@ -38,25 +38,33 @@ xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
   charts' frames, group shapes with their members, each with its box in its group's), notes and
   threaded comments, and every element it does not model, listed. `check` tells whether Excel
   would open a file without a repair.
-- `patch` changes cells, cached results and array fills and copies everything else byte for
-  byte; it writes each error as Excel writes it (the newer ones as `#VALUE!` with a rich value),
-  can mark formula cells for Excel to recalculate (`recalculate=`) and can ask Excel to
-  recalculate every formula on opening.
+- `patch` changes cells, cached results and array fills, as Excel's save writes them: text goes to
+  the shared strings, each error is written as Excel writes it (the newer ones as `#VALUE!` with a
+  rich value), an edited sheet's `<dimension>` is kept current and rows its edits empty are
+  dropped, and the calculation chain loses the entries of formulas an edit removes. It can mark
+  formula cells for Excel to recalculate (`recalculate=`) and ask Excel to recalculate every
+  formula on opening; every other part is copied byte for byte.
+- `xlio.edit` opens a workbook for editing: cells and their formats (`Change`), columns, rows,
+  merges and a sheet's defaults, sheets and defined names (`Workbook`), and the hyperlinks, notes
+  and conditional formats of a range cleared, each written as Excel writes it; every part an edit
+  does not touch is copied as stored.
 - `read_csv` and `read_fixed_width` read CSV and fixed-width text into a one-sheet workbook as
   Excel opens such a file: each field converted as Excel converts it (numbers, dates, errors,
   text). `CsvOptions` says how to read a CSV file, `FixedWidthOptions` (its `Field`s) a
   fixed-width one; both are `TextOptions`.
+- `convert_text` gives what a cell holds once a text is entered into it, as Excel stores it:
+  typed into the cell, pasted into it, or opened as a field of a text file, on Excel for Windows
+  or Mac.
 
 ## What `patch` keeps
 
 `patch` stores every part it does not edit exactly as it was, compressed bytes included: charts,
 shapes, pictures, notes, threaded comments, rich values, tables, extensions (conditional formats,
 validation, sparklines), controls, VBA projects and every part it does not read. In an edited sheet
-it changes the edited cells, the rows that hold them and the sheet's `<dimension>`; text goes to
-the shared strings and the calculation chain loses the entries of formulas an edit removes, as
-Excel's save does. It computes nothing, so cached results of other formulas stay as Excel saved
-them. The exact statement, with what it
-refuses: [`docs/writing.md`](https://github.com/sheetmill/xlio/blob/main/docs/writing.md).
+it changes the edited cells, the rows that hold them (dropping a row its edits empty) and the
+sheet's `<dimension>`; text goes to the shared strings and the calculation chain loses the entries
+of formulas an edit removes, as Excel's save does. It computes nothing, so cached results of other
+formulas stay as Excel saved them. The exact statement, with what it refuses: [`docs/writing.md`](https://github.com/sheetmill/xlio/blob/main/docs/writing.md).
 
 ## Files from people you do not trust
 

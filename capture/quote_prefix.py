@@ -5,7 +5,9 @@
 
 Each case opens a copy of ``tests/files/excel/style_base.xlsx`` (the base ``capture/style_apply.py``
 had Excel save; not saved again here) in Excel for Windows, assigns texts with a leading
-apostrophe through the job format's ``set_text`` and saves an ``.xlsx`` copy, recording what
+apostrophe through the job format's ``set_text`` (version 1, as listed at
+https://github.com/sheetmill/sheetmill/blob/e4ac2a5850112adce2003c8aae9dd7113ca253f5/docs/capture-jobs.md)
+and saves an ``.xlsx`` copy, recording what
 ``style_apply`` records: every record of ``styles.xml`` and the cells' ``s``.
 """
 
