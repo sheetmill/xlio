@@ -74,7 +74,11 @@ def test_a_committed_workbook_names_no_account(path):
 
 
 def _git(key: str) -> str:
-    run = subprocess.run(["git", "config", key], capture_output=True, text=True, check=False)
+    """Git's setting ``key``; empty where git is missing (a container without it)."""
+    try:
+        run = subprocess.run(["git", "config", key], capture_output=True, text=True, check=False)
+    except OSError:
+        return ""
     return run.stdout.strip()
 
 
