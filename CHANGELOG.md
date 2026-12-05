@@ -51,12 +51,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   format's ranges are cut as Excel cuts them.
 - `xlio.edit.Sheet.set_hyperlink(first_row, first_column, last_row, last_column, link)`,
   `add_table(first_row, first_column, last_row, last_column, *, columns, name, style, header,
-  totals)` (returning the table's name; `header=False` is refused, since Excel then inserts a header
-  row, a cell edit for the caller) and `add_data_validation(areas, validation)` write a
-  hyperlink, a table and a validation as Excel saves them on both platforms, each made in its
-  schema place, with random revision ids; `xlio.edit.Areas` is several rectangles. The link and
-  the validation are the reader's `Hyperlink` (whose `ref` now defaults to `""`) and the new
-  `DataValidation`; a table's columns are `TableColumn`s and its style a `TableStyleInfo`.
+  totals)` (returning the table's name; its style by default the workbook's default table style, as
+  Excel gives one; `header=False` is refused, since Excel then inserts a header row, a cell edit for
+  the caller) and `add_data_validation(areas, validation)` write a hyperlink, a table and a
+  validation as Excel saves them on both platforms, each made in its schema place, with random
+  revision ids; `xlio.edit.Areas` is several rectangles. The link and the validation are the
+  reader's `Hyperlink` (whose `ref` now defaults to `""`) and the new `DataValidation`; a table's
+  columns are `TableColumn`s and its style a `TableStyleInfo`.
 - `xlio.edit.Sheet.add_conditional_format(areas, rule)` writes the reader's `Rule` as Excel saves
   a conditional format on both platforms: the format a new differential format of the workbook
   (each rule its own), a data bar's Excel 2010 twin joined by a random id, a rule of the

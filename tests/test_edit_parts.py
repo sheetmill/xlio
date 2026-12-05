@@ -132,7 +132,9 @@ def test_tables_are_named_in_turn_across_sheets(tmp_path):
         tables = [(t.name, t.id, t.ref) for s in wb.sheets for t in s.tables]
         styles = {t.style for s in wb.sheets for t in s.tables}
     assert tables == [("Table1", 1, "A1:B2"), ("Table3", 2, "A1:B2")]
-    assert styles == {xlio.TableStyleInfo("TableStyleMedium2", False, False, True, False)}
+    # XlsxWriter's workbooks name TableStyleMedium9 their default, which Excel takes too
+    # (capture table_ui and tests/captures/windows/add_ops.tsv).
+    assert styles == {xlio.TableStyleInfo("TableStyleMedium9", False, False, True, False)}
 
 
 def test_a_table_over_a_merge_is_refused_at_the_save(tmp_path):
@@ -255,3 +257,27 @@ def test_a_table_without_a_header_row_is_refused(tmp_path):
     """Capture ``table_ui``: Excel inserts a header row instead, a cell edit for the caller."""
     with xlio.edit.open(_base(tmp_path)) as package, pytest.raises(ValueError, match="header"):
         package.sheet("Data").add_table(1, 1, 3, 2, columns=_columns("A", "B"), header=False)
+
+
+@pytest.mark.parametrize("default", ["TableStyleLight3", "TableStyleMedium2"])
+def test_a_table_takes_the_workbook_s_default_style(tmp_path, default):
+    """Capture ``table_ui``: the style is the workbook's ``defaultTableStyle``."""
+    base, out = _base(tmp_path), tmp_path / "out.xlsx"
+    with zipfile.ZipFile(base) as z:
+        parts = {n: z.read(n) for n in z.namelist()}
+    styles = parts["xl/styles.xml"].decode()
+    parts["xl/styles.xml"] = re.sub(r'defaultTableStyle="[^"]*"', f'defaultTableStyle="{default}"',
+                                    styles).encode()  # fmt: skip
+    with zipfile.ZipFile(base, "w") as z:
+        for n, data in parts.items():
+            z.writestr(n, data)
+    with xlio.edit.open(base) as package:
+        package.sheet("Data").add_table(1, 1, 2, 1, columns=_columns("link"))
+        package.sheet("Data").add_table(4, 1, 5, 1, columns=_columns("x"),
+                                        style=xlio.TableStyleInfo("TableStyleDark1"))  # fmt: skip
+        package.save(out)
+    with xlio.open(out) as wb:
+        assert [t.style for t in wb["Data"].tables] == [
+            xlio.TableStyleInfo(default, False, False, True, False),
+            xlio.TableStyleInfo("TableStyleDark1"),
+        ]

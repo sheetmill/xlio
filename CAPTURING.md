@@ -279,6 +279,12 @@ all built on the part layer `patch` uses; `patch` writes no formats, layouts, sh
   (other rules', tables') where they are. On a workbook without formats of its own the numbers are
   Excel's; otherwise only the numbers differ, every rule keeping its format. Renumbering would
   rewrite every sheet and table that refers to one.
+- **Sheet-level names' titles in `docProps/app.xml` keep the names' order** (capture
+  `name_titles`, both platforms), by `xlio.edit`. Excel lists the titles of names scoped to a sheet
+  sorted by the sheet's name in a Windows-style collation (punctuation before digits before
+  letters, case ignored, an accented letter beside its base: `_under`, `'1st'`, `a.b`, `'A1'`,
+  `Data`, ...); `xlio.edit` lists them in the workbook's order of its names. The titles are
+  metadata nothing shows; their text is Excel's.
 - **A string no cell refers to any more is kept** (capture `string_apply`, cases `overwrite last
   use` and `overwrite with new`). When `patch` overwrites the last cell that refers to a shared
   string, the entry stays in `sharedStrings.xml`; Excel drops it when it saves and renumbers the

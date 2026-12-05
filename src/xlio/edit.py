@@ -70,7 +70,7 @@ from xlio._sheets import (
 )
 from xlio._sheets import _Sheet as _SheetEntry
 from xlio._structure import Hyperlink
-from xlio._table_write import MEDIUM2, TableStep, check_columns, free_name, taken_names
+from xlio._table_write import TableStep, check_columns, free_name, taken_names
 from xlio._table_write import prepare as prepare_tables
 from xlio._tables import TableColumn, TableStyleInfo
 from xlio._text import _which
@@ -181,6 +181,7 @@ class Sheet:
         self._formats: list[FormatStep] = []
         self._notes: list[NoteStep] = []
         self._table_name: Callable[[str | None], str] | None = None
+        self._default_style: Callable[[], str | None] | None = None
 
     def _style_of(self, at: tuple[int, int]) -> int | None:
         old = self._cells.get(at)
@@ -436,7 +437,7 @@ class Sheet:
         *,
         columns: Sequence[TableColumn],
         name: str | None = None,
-        style: TableStyleInfo | None = MEDIUM2,
+        style: TableStyleInfo | None = None,
         header: bool = True,
         totals: bool = False,
     ) -> str:
@@ -446,10 +447,13 @@ class Sheet:
         ``name`` (which the header cells must hold: their values are the caller's to set),
         ``calculated_formula``, and with ``totals`` their ``totals_row_label``,
         ``totals_row_function`` and ``totals_row_formula`` are written; ids are made. Formulas
-        are in file form, without ``=``, never parsed. ``style`` is the table style
-        (``TableStyleMedium2`` with row stripes by default; a table Excel's object model adds
-        without a style gets ``TableStyleMedium9``, ``tests/captures/windows/add_ops.tsv``; a style
-        without a name writes its flags only, as Excel does for no style; ``None`` writes none);
+        are in file form, without ``=``, never parsed. ``style`` is the table style; ``None``
+        gives the workbook's default table style (``tableStyles defaultTableStyle``) with row
+        stripes, as Excel's Create Table dialog and its object model both do (capture
+        ``table_ui``, the dialog on the Mac, and ``tests/captures/windows/add_ops.tsv``):
+        ``TableStyleMedium2`` in a workbook Excel made, ``TableStyleMedium9`` in one XlsxWriter
+        made; a workbook naming none gets ``TableStyleMedium2`` (not captured). A style without a
+        name writes its flags only, as Excel does for a table without a style.
         The range's first row is the header row, which ``header`` must say (``True``): Excel
         makes no table without one. Asked for a table without headers, it inserts a header row
         above the range, shifting the cells below down, and writes ``Column1``, ``Column2``, ...
@@ -478,6 +482,9 @@ class Sheet:
         if self._table_name is None:
             raise ValueError("a sheet not from a package")
         chosen = self._table_name(name)
+        if style is None:
+            found = self._default_style() if self._default_style is not None else None
+            style = TableStyleInfo(found or "TableStyleMedium2", False, False, True, False)
         self._tables.append(TableStep(step.box, step.columns, chosen, style, header, totals))
         return chosen
 
@@ -772,6 +779,7 @@ class Package:
             sheet = Sheet(name, part)
             sheet._book = self._books
             sheet._table_name = self._table_name
+            sheet._default_style = self._default_table_style
             self._sheets[name] = sheet
         return self._sheets[name]
 
@@ -781,6 +789,12 @@ class Package:
         if self._book_edit is not None:  # the defined names as the edit has them
             names = [n.name for n in self._book_edit.model.names]
         return taken_names(reading, edit, names)
+
+    def _default_table_style(self) -> str | None:
+        """The workbook's default table style (``tableStyles defaultTableStyle``), or ``None``."""
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        return self._reading.styles.table_styles.default_table_style
 
     def _table_name(self, name: str | None) -> str:
         if self._reading is None:
