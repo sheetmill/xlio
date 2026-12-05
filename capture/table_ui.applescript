@@ -35,7 +35,7 @@ on run argv
 				repeat 20 times
 					delay 0.5
 					try
-						set found to (first checkbox of (entire contents of front window) whose name contains "headers")
+						set found to checkbox "My table has headers" of window "Create Table"
 						exit repeat
 					end try
 				end repeat
@@ -48,7 +48,7 @@ on run argv
 				else
 					set opened to "unchecked"
 				end if
-				keystroke return
+				click button "OK" of window "Create Table"
 			end tell
 		end tell
 		delay 1
