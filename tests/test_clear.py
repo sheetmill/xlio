@@ -26,9 +26,10 @@ from capture import clear_cuts, clear_ops
 import xlio.edit
 from xlio._clear import cut, parse_box
 
-HERE = Path(__file__).parent / "captures" / "windows"
-OPS = HERE / "clear_ops.tsv"
-CUTS = HERE / "clear_cuts.tsv"
+CAPTURES = Path(__file__).parent / "captures"
+OPS = {"windows": CAPTURES / "windows" / "clear_ops.tsv", "mac": CAPTURES / "clear_ops.tsv"}
+CUTS = {"windows": CAPTURES / "windows" / "clear_cuts.tsv", "mac": CAPTURES / "clear_cuts.tsv"}
+THREADS = CAPTURES / "clear_threads.tsv"  # the Mac's, on the Windows save of "thread base"
 WHAT = {"hyperlinks": "clear_hyperlinks", "notes": "clear_notes",
         "formats": "clear_conditional_formats"}  # fmt: skip
 
@@ -51,17 +52,18 @@ def _clear(base: Path, out: Path, cleared: list[tuple[str, str]]) -> None:
         package.save(out)
 
 
-def _cuts_cases() -> list[str]:
-    return list(table(CUTS)) if CUTS.exists() else []
+def _cuts_cases() -> list[tuple[str, str]]:
+    return [(platform, case) for platform, path in CUTS.items() if path.exists()
+            for case in table(path)]  # fmt: skip
 
 
-@pytest.mark.parametrize("case", _cuts_cases())
-def test_conditional_formats_are_cut_as_excel_cuts_them(case, tmp_path):
+@pytest.mark.parametrize(("platform", "case"), _cuts_cases())
+def test_conditional_formats_are_cut_as_excel_cuts_them(platform, case, tmp_path):
     kind, ranges, cleared = clear_cuts.CUTS[case]
     base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
     clear_cuts.build(base, kind, ranges)
     _clear(base, out, [(r, "formats") for r in cleared])
-    excel = table(CUTS)[case]
+    excel = table(CUTS[platform])[case]
     assert clear_cuts.records(out.read_bytes()) == excel
 
 
@@ -99,19 +101,18 @@ def summary(rows: list[list[str]]) -> dict[str, object]:
     }
 
 
-def _ops_cases() -> list[str]:
-    if not OPS.exists():
-        return []
-    return [c for c in table(OPS) if c in clear_ops.CLEARS]
+def _ops_cases() -> list[tuple[str, str]]:
+    return [(platform, case) for platform, path in OPS.items() if path.exists()
+            for case in table(path) if case in clear_ops.CLEARS]  # fmt: skip
 
 
-@pytest.mark.parametrize("case", _ops_cases())
-def test_links_notes_and_formats_are_cleared_as_excel_clears_them(case, tmp_path):
+@pytest.mark.parametrize(("platform", "case"), _ops_cases())
+def test_links_notes_and_formats_are_cleared_as_excel_clears_them(platform, case, tmp_path):
     out = tmp_path / "out.xlsx"
     base = clear_ops.bases(tmp_path)[case]
     cleared = clear_ops.CLEARS[case]
     _clear(base, out, [] if cleared is None else [cleared])
-    excel = summary(table(OPS)[case])
+    excel = summary(table(OPS[platform])[case])
     ours = summary(clear_ops.records(out.read_bytes()))
     assert ours == excel
 
