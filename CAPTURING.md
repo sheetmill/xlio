@@ -170,7 +170,11 @@ From sheetpeek (https://github.com/sheetmill/sheetpeek/):
 The captures kept directly in `tests/captures/` are from Excel for Mac; its folder
 `tests/captures/windows/` holds the captures from Excel for Windows, each beside the job that
 made it (`<suite>.job.json`, in sheetmill's capture-job format, version 1:
-https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md), its header copied
+https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md;
+the operations added to the page since are cited by the version that lists them, in each script:
+https://github.com/sheetmill/sheetmill/blob/e4ac2a5850112adce2003c8aae9dd7113ca253f5/docs/capture-jobs.md
+and
+https://github.com/sheetmill/sheetmill/blob/ec7b5d6c5340e650e10b064d7b3a250b889bc862/docs/capture-jobs.md), its header copied
 from the job's result:
 
 - `csv_open` (`capture/csv_job.py write`, `read`), with its Mac twin `csv_open.tsv`
@@ -203,6 +207,9 @@ from the job's result:
   (`capture/spill_text.py mac`), both read in `tests/test_spill_text.py`;
 - `book_apply` (`capture/book_apply.py write`, `read`), the activations only, with its Mac twin
   `book_apply.tsv` (`capture/book_apply.py mac`), both read in `tests/test_sheets.py`;
+- `sheet_format` (`capture/sheet_format.py write`, `read`): a sheet's standard width set through
+  the job format's `standard_width`, with its Mac twin `sheet_format.tsv`
+  (`capture/sheet_format.py mac`), both read in `tests/test_sheet_format.py`;
 - `book_ops` (`capture/book_ops.py write`, `read`): sheets added, moved, hidden, colored and
   selected together, and names, through the job format's sheet and name operations, with its Mac
   twin `book_ops.tsv` (`capture/book_ops.py mac`; selecting several sheets is Windows only), both

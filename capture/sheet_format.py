@@ -8,7 +8,9 @@ Each case opens a copy of a base Excel saved, sets the sheet's standard width (t
 of columns without one of their own, in characters of the standard font) and saves it: 12.5,
 10.7 and 0 on ``tests/files/excel/extent_calibri11.xlsx`` (no ``<col>``), and 12.5 on
 ``tests/files/excel/spans_base.xlsx`` (columns B:F with a width of their own). On Windows through
-the job format's ``standard_width`` (:data:`WINDOWS_CASES`), on the Mac through AppleScript's
+the job format's ``standard_width`` (version 1, as listed at
+https://github.com/sheetmill/sheetmill/blob/ec7b5d6c5340e650e10b064d7b3a250b889bc862/docs/capture-jobs.md)
+(:data:`WINDOWS_CASES`), on the Mac through AppleScript's
 ``standard width`` (:data:`CASES`, ``style_apply.applescript``). Recorded per case: what
 ``capture/layout_apply.py`` records (``sheetFormatPr``, ``cols``, rows, cells and style records).
 """

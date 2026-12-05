@@ -120,8 +120,9 @@ class SheetFormat:
     Attributes:
         default_column_width: The width of columns without one of their own, as the file
             stores it (the caller converts characters, as for ``ColumnChange.width``): what
-            Format > Default Width sets, the only attribute Excel changes for it (capture
-            ``sheet_format``).
+            Format > Default Width sets, the only attribute Excel changes for it, on both
+            platforms (capture ``sheet_format``, and ``tests/captures/windows/sheet_format.tsv``,
+            whose sheets, as Excel for Windows writes them, carry no ``baseColWidth``).
         base_column_width: The base width in characters (``baseColWidth``).
         default_row_height: The height of rows without one of their own, in points; a sheet
             that has no ``<sheetFormatPr>`` needs it, as the schema does.
