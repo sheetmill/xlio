@@ -1,0 +1,96 @@
+# suite: table_ui (capture/table_ui.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-05; method: each case's base built by capture/table_ui.py, a table made through the Create Table dialog by keystrokes (table_ui.applescript) with My table has headers unchecked, and the workbook saved
+case	kind	index	xml
+numbers	dialog	headers	unchecked
+numbers	cell	A1	<c r="A1" t="s"><v>0</v></c>
+numbers	cell	B1	<c r="B1" t="s"><v>1</v></c>
+numbers	cell	C1	<c r="C1" t="s"><v>2</v></c>
+numbers	cell	A2	<c r="A2"><v>1</v></c>
+numbers	cell	B2	<c r="B2"><v>2</v></c>
+numbers	cell	C2	<c r="C2"><v>3</v></c>
+numbers	cell	A3	<c r="A3"><v>4</v></c>
+numbers	cell	B3	<c r="B3"><v>5</v></c>
+numbers	cell	C3	<c r="C3"><v>6</v></c>
+numbers	cell	A4	<c r="A4"><v>7</v></c>
+numbers	cell	B4	<c r="B4"><v>8</v></c>
+numbers	cell	C4	<c r="C4"><v>9</v></c>
+numbers	cell	A5	absent
+numbers	cell	B5	absent
+numbers	cell	C5	absent
+numbers	cell	A6	absent
+numbers	cell	B6	absent
+numbers	cell	C6	absent
+numbers	sheet	dimension	<dimension ref="A1:C4"/>
+numbers	sheet	tableParts	<tableParts count="1"><tablePart r:id="rId1"/></tableParts>
+numbers	part	sharedStrings	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="3" uniqueCount="3"><si><t>Column1</t></si><si><t>Column2</t></si><si><t>Column3</t></si></sst>
+numbers	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{49272B0F-6269-D54D-B306-082C08220B8A}" name="Table1" displayName="Table1" ref="A1:C4" totalsRowShown="0"><autoFilter ref="A1:C4" xr:uid="{49272B0F-6269-D54D-B306-082C08220B8A}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{D657807E-7A59-3144-AC09-44EF81687D9C}" name="Column1"/><tableColumn id="2" xr3:uid="{61BC1832-BBB8-4744-BDF1-6922813273CD}" name="Column2"/><tableColumn id="3" xr3:uid="{B3E71457-789F-6943-9FCB-311175BF412B}" name="Column3"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+text first	dialog	headers	checked
+text first	cell	A1	<c r="A1" t="s"><v>3</v></c>
+text first	cell	B1	<c r="B1" t="s"><v>4</v></c>
+text first	cell	C1	<c r="C1" t="s"><v>5</v></c>
+text first	cell	A2	<c r="A2" t="s"><v>0</v></c>
+text first	cell	B2	<c r="B2" t="s"><v>1</v></c>
+text first	cell	C2	<c r="C2" t="s"><v>2</v></c>
+text first	cell	A3	<c r="A3"><v>3</v></c>
+text first	cell	B3	<c r="B3"><v>4</v></c>
+text first	cell	C3	<c r="C3"><v>5</v></c>
+text first	cell	A4	<c r="A4"><v>6</v></c>
+text first	cell	B4	<c r="B4"><v>7</v></c>
+text first	cell	C4	<c r="C4"><v>8</v></c>
+text first	cell	A5	absent
+text first	cell	B5	absent
+text first	cell	C5	absent
+text first	cell	A6	absent
+text first	cell	B6	absent
+text first	cell	C6	absent
+text first	sheet	dimension	<dimension ref="A1:C4"/>
+text first	sheet	tableParts	<tableParts count="1"><tablePart r:id="rId1"/></tableParts>
+text first	part	sharedStrings	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="6"><si><t>One</t></si><si><t>Two</t></si><si><t>Three</t></si><si><t>Column1</t></si><si><t>Column2</t></si><si><t>Column3</t></si></sst>
+text first	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{4D0AF957-4839-124F-87B9-7D895D400A5F}" name="Table1" displayName="Table1" ref="A1:C4" totalsRowShown="0"><autoFilter ref="A1:C4" xr:uid="{4D0AF957-4839-124F-87B9-7D895D400A5F}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{485F1099-C04D-E843-86CD-BC32415059B9}" name="Column1"/><tableColumn id="2" xr3:uid="{A053ABAA-FDF4-8441-857F-E885A0F55FC1}" name="Column2"/><tableColumn id="3" xr3:uid="{EF7F3F17-655D-8342-9CDB-C4157846FADC}" name="Column3"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+default Medium2	dialog	headers	checked
+default Medium2	cell	A1	<c r="A1" t="s"><v>3</v></c>
+default Medium2	cell	B1	<c r="B1" t="s"><v>4</v></c>
+default Medium2	cell	C1	<c r="C1" t="s"><v>5</v></c>
+default Medium2	cell	A2	<c r="A2" t="s"><v>0</v></c>
+default Medium2	cell	B2	<c r="B2" t="s"><v>1</v></c>
+default Medium2	cell	C2	<c r="C2" t="s"><v>2</v></c>
+default Medium2	cell	A3	<c r="A3"><v>3</v></c>
+default Medium2	cell	B3	<c r="B3"><v>4</v></c>
+default Medium2	cell	C3	<c r="C3"><v>5</v></c>
+default Medium2	cell	A4	<c r="A4"><v>6</v></c>
+default Medium2	cell	B4	<c r="B4"><v>7</v></c>
+default Medium2	cell	C4	<c r="C4"><v>8</v></c>
+default Medium2	cell	A5	absent
+default Medium2	cell	B5	absent
+default Medium2	cell	C5	absent
+default Medium2	cell	A6	absent
+default Medium2	cell	B6	absent
+default Medium2	cell	C6	absent
+default Medium2	sheet	dimension	<dimension ref="A1:C4"/>
+default Medium2	sheet	tableParts	<tableParts count="1"><tablePart r:id="rId1"/></tableParts>
+default Medium2	part	sharedStrings	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="6"><si><t>One</t></si><si><t>Two</t></si><si><t>Three</t></si><si><t>Column1</t></si><si><t>Column2</t></si><si><t>Column3</t></si></sst>
+default Medium2	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{78F9B51F-048E-FE4F-98DF-8CD9C64DECDF}" name="Table1" displayName="Table1" ref="A1:C4" totalsRowShown="0"><autoFilter ref="A1:C4" xr:uid="{78F9B51F-048E-FE4F-98DF-8CD9C64DECDF}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{0F10E474-7403-4E49-8C96-55B5E963BE11}" name="Column1"/><tableColumn id="2" xr3:uid="{71035441-C981-D249-B757-7DA441783EEA}" name="Column2"/><tableColumn id="3" xr3:uid="{C9D14101-4A73-3D47-A156-F01470081914}" name="Column3"/></tableColumns><tableStyleInfo name="TableStyleMedium2" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+default Light3	dialog	headers	checked
+default Light3	cell	A1	<c r="A1" t="s"><v>3</v></c>
+default Light3	cell	B1	<c r="B1" t="s"><v>4</v></c>
+default Light3	cell	C1	<c r="C1" t="s"><v>5</v></c>
+default Light3	cell	A2	<c r="A2" t="s"><v>0</v></c>
+default Light3	cell	B2	<c r="B2" t="s"><v>1</v></c>
+default Light3	cell	C2	<c r="C2" t="s"><v>2</v></c>
+default Light3	cell	A3	<c r="A3"><v>3</v></c>
+default Light3	cell	B3	<c r="B3"><v>4</v></c>
+default Light3	cell	C3	<c r="C3"><v>5</v></c>
+default Light3	cell	A4	<c r="A4"><v>6</v></c>
+default Light3	cell	B4	<c r="B4"><v>7</v></c>
+default Light3	cell	C4	<c r="C4"><v>8</v></c>
+default Light3	cell	A5	absent
+default Light3	cell	B5	absent
+default Light3	cell	C5	absent
+default Light3	cell	A6	absent
+default Light3	cell	B6	absent
+default Light3	cell	C6	absent
+default Light3	sheet	dimension	<dimension ref="A1:C4"/>
+default Light3	sheet	tableParts	<tableParts count="1"><tablePart r:id="rId1"/></tableParts>
+default Light3	part	sharedStrings	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="6"><si><t>One</t></si><si><t>Two</t></si><si><t>Three</t></si><si><t>Column1</t></si><si><t>Column2</t></si><si><t>Column3</t></si></sst>
+default Light3	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{89977E44-CA95-1D4C-809E-EBF4633D91C3}" name="Table1" displayName="Table1" ref="A1:C4" totalsRowShown="0"><autoFilter ref="A1:C4" xr:uid="{89977E44-CA95-1D4C-809E-EBF4633D91C3}"/><tableColumns count="3"><tableColumn id="1" xr3:uid="{1A15888D-E60C-FE4D-A6F3-8823F167E66C}" name="Column1"/><tableColumn id="2" xr3:uid="{CC6DF379-CAFC-1645-BBE4-CEDC05E60D1E}" name="Column2"/><tableColumn id="3" xr3:uid="{5EA05B6E-34F0-8648-8157-C13CE8185A67}" name="Column3"/></tableColumns><tableStyleInfo name="TableStyleLight3" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
