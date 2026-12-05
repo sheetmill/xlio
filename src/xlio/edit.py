@@ -554,7 +554,8 @@ class Sheet:
         scripting does. Windows is still to be captured.
 
         Args:
-            image: The image's bytes: PNG, GIF, JPEG or TIFF, which Excel keeps as they are.
+            image: The image's bytes: PNG, GIF, JPEG, TIFF, EMF or WMF, which Excel keeps as
+                they are (captures ``picture_add`` and ``picture_types``).
             box: Where the picture is and its size, measured by the caller.
             name: The picture's name; ``None``: Excel's, ``Picture N``.
             description: Its alternative text (``descr``); ``None`` writes none, as Excel does.
@@ -562,7 +563,7 @@ class Sheet:
 
         Raises:
             ValueError: An image of another type: BMP and WebP (Excel stores them as PNG, which
-                xlio cannot make), SVG, EMF and WMF (not built). At the save: a drawing part
+                xlio cannot make), SVG (not built). At the save: a drawing part
                 not as Excel writes it.
         """
         kind = image_type(image)

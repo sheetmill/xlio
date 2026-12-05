@@ -9,6 +9,7 @@ types and media are Excel's too. A JPEG and a TIFF are compared by their parts' 
 
 from __future__ import annotations
 
+import hashlib
 import re
 import struct
 import zipfile
@@ -18,7 +19,7 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("xlsxwriter")
-from capture import picture_add
+from capture import picture_add, picture_types
 
 import xlio
 import xlio.edit
@@ -169,9 +170,45 @@ def _png_with_dpi(dpi: int) -> bytes:
 
 
 def test_image_size():
-    assert image_size(picture_add.png()) == (40, 20, 0.0, 0.0)
+    assert image_size(picture_add.png()) == (40, 20, None, None)
     width, height, x, y = image_size(_png_with_dpi(144))
     assert (width, height, round(x), round(y)) == (40, 20, 144, 144)
-    assert image_size(picture_add.gif()) == (30, 10, 0.0, 0.0)
+    assert image_size(picture_add.gif()) == (30, 10, None, None)
     assert image_size(JPEG) == (40, 20, 72.0, 72.0)
-    assert image_size(TIFF) == (40, 20, 0.0, 0.0)
+    assert image_size(TIFF) == (40, 20, None, None)
+    assert image_size(picture_types.wmf()) == (40, 20, 96.0, 96.0)
+    width, height, x, y = image_size(picture_types.emf())
+    assert (width, height) == (40, 20)
+    assert x is not None
+    assert round(x) == 96
+    with pytest.raises(ValueError, match="placeable"):
+        image_size(picture_types.wmf()[22:])
+
+
+TYPES = Path(__file__).parent / "captures" / "picture_types.tsv"
+
+
+@pytest.mark.parametrize(("case", "make"), [("script emf", picture_types.emf),
+                                             ("script wmf", picture_types.wmf)])  # fmt: skip
+def test_emf_and_wmf_are_written_as_excel_writes_them(tmp_path, case, make):
+    """Capture ``picture_types``: kept byte for byte, ``image/x-emf`` and ``image/x-wmf``."""
+    rows = [line.split("\t") for line in TYPES.read_text("utf-8").splitlines()]
+    excel = {(r[1], r[2]): r[3].replace("\\r\\n", "\r\n") for r in rows if r[0] == case}
+    inputs = {r[2]: r[3] for r in rows if r[:2] == ["inputs", "media"]}
+    image = make()
+    kind = case.split()[1]
+    assert inputs[kind] == f"{len(image)} {hashlib.sha256(image).hexdigest()}"
+    drawing = excel["part", "xl/drawings/drawing1.xml"]
+    ((box, locked),) = _boxes(drawing)
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    picture_add._base(base)
+    with xlio.edit.open(base, platform="mac") as package:
+        package.sheet("Data").add_picture(image, box=box, lock_aspect=locked)
+        package.save(out)
+    parts = _parts(out)
+    assert GUID.sub("{}", parts["xl/drawings/drawing1.xml"].decode()) == GUID.sub("{}", drawing)
+    (name,) = [k for kind_, k in excel if kind_ == "media"]
+    assert parts[name] == image
+    assert excel["media", name] == f"{len(image)} {hashlib.sha256(image).hexdigest()}"
+    for default in re.findall(r"<Default [^>]*/>", excel["types", ""]):
+        assert default in parts["[Content_Types].xml"].decode()

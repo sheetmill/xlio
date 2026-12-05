@@ -6,17 +6,18 @@ Insert > Picture dialog and by script (captures ``picture_add`` and ``picture_ty
 - the sheet's ``<drawing r:id>`` and its relationship to ``xl/drawings/drawingN.xml``
   (``drawing+xml``), made where the sheet has none; a ``Default`` content type per image extension;
 - in the drawing part (root ``xdr:wsDr`` declaring ``xdr`` and ``a``), per picture the anchor the
-  caller gives (Excel's dialog writes ``twoCellAnchor editAs="oneCell"``), then ``xdr:pic``:
-  ``cNvPr id`` and ``name="Picture N"`` (the first picture id 3 and "Picture 2", the second id 5
-  and "Picture 4": the id two past the highest, the name's number one less), ``descr`` where given,
-  an ``a16:creationId`` (a random GUID); ``a:picLocks``, ``noChangeAspect="1"`` as the dialog
-  writes it (bare as the script does); ``a:blip r:embed`` with ``a14:useLocalDpi val="0"``,
-  ``a:stretch/a:fillRect``; ``a:xfrm`` (offset and size, beside the anchor),
-  ``a:prstGeom prst="rect"``; ``xdr:clientData``;
+  caller gives (Excel's dialog writes ``twoCellAnchor editAs="oneCell"``), then ``xdr:pic``: ``cNvPr
+  id`` and ``name="Picture N"`` (the first picture id 3 and "Picture 2", the second id 5 and
+  "Picture 4": the id two past the highest, the name's number one less), ``descr`` where given, an
+  ``a16:creationId`` (a random GUID); ``a:picLocks``, ``noChangeAspect="1"`` as the dialog writes it
+  (bare as the script does); ``a:blip r:embed`` with ``a14:useLocalDpi val="0"`` (bare for an EMF or
+  WMF), ``a:stretch/a:fillRect``; ``a:xfrm`` (offset and size, beside the anchor), ``a:prstGeom
+  prst="rect"``; ``xdr:clientData``;
 - the image once in ``xl/media/imageN.ext``, kept as it is: one part for the same bytes twice.
 
-Types taken: PNG, GIF, JPEG (``.jpg``) and TIFF, which Excel keeps as they are. BMP and WebP are
-refused (Excel stores them as PNG, which xlio cannot make); SVG, EMF and WMF are not built yet.
+Types taken: PNG, GIF, JPEG (``.jpg``), TIFF, EMF and WMF, which Excel keeps as they are (EMF and
+WMF: capture ``picture_types``). BMP and WebP are refused (Excel stores them as PNG, which xlio
+cannot make); SVG is not built.
 Not captured, done as stated: a picture beside a drawing that has other objects (ids from the
 highest there); an image a drawing already relates to (its relationship reused).
 """
@@ -45,7 +46,11 @@ DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
 AFTER = ("legacyDrawing", "legacyDrawingHF", "drawingHF", "picture", "oleObjects", "controls",
          "webPublishItems", "tableParts", "extLst")  # fmt: skip
 TYPES = {"png": ("png", "image/png"), "gif": ("gif", "image/gif"),
-         "jpeg": ("jpg", "image/jpeg"), "tiff": ("tiff", "image/tiff")}  # fmt: skip
+         "jpeg": ("jpg", "image/jpeg"), "tiff": ("tiff", "image/tiff"),
+         "emf": ("emf", "image/x-emf"), "wmf": ("wmf", "image/x-wmf")}  # fmt: skip
+
+
+Size = tuple[int, int, float | None, float | None]
 
 
 @dataclass(frozen=True)
@@ -106,11 +111,11 @@ class PictureStep:
 
 
 def image_type(image: bytes) -> str:
-    """``png``, ``gif``, ``jpeg`` or ``tiff`` from an image's first bytes.
+    """``png``, ``gif``, ``jpeg``, ``tiff``, ``emf`` or ``wmf`` from an image's first bytes.
 
     Raises:
-        ValueError: Another type: BMP and WebP (Excel stores them as PNG), SVG, EMF, WMF and the
-            rest (not built).
+        ValueError: Another type: BMP and WebP (Excel stores them as PNG), SVG (not built) and the
+            rest.
     """
     if image.startswith(b"\x89PNG\r\n\x1a\n"):
         return "png"
@@ -120,16 +125,22 @@ def image_type(image: bytes) -> str:
         return "jpeg"
     if image[:4] in (b"II*\x00", b"MM\x00*"):
         return "tiff"
+    if image[:4] == b"\x01\x00\x00\x00" and image[40:44] == b" EMF":
+        return "emf"
+    if image[:4] == b"\xd7\xcd\xc6\x9a" or (
+        image[:2] in (b"\x01\x00", b"\x02\x00") and image[2:4] == b"\x09\x00"
+    ):
+        return "wmf"
     if image.startswith(b"BM"):
         raise ValueError("a BMP picture: Excel stores it as PNG; give it as PNG")
     if image[:4] == b"RIFF" and image[8:12] == b"WEBP":
         raise ValueError("a WebP picture: Excel stores it as PNG; give it as PNG")
-    raise ValueError("not a picture xlio writes (PNG, GIF, JPEG or TIFF)")
+    raise ValueError("not a picture xlio writes (PNG, GIF, JPEG, TIFF, EMF or WMF)")
 
 
-def _png_size(image: bytes) -> tuple[int, int, float, float]:
+def _png_size(image: bytes) -> Size:
     width, height = struct.unpack(">II", image[16:24])
-    dpi = (0.0, 0.0)
+    dpi: tuple[float | None, float | None] = (None, None)
     at = 8
     while at + 8 <= len(image):
         length, kind = struct.unpack(">I4s", image[at : at + 8])
@@ -144,8 +155,8 @@ def _png_size(image: bytes) -> tuple[int, int, float, float]:
     return width, height, dpi[0], dpi[1]
 
 
-def _jpeg_size(image: bytes) -> tuple[int, int, float, float]:
-    dpi = (0.0, 0.0)
+def _jpeg_size(image: bytes) -> Size:
+    dpi: tuple[float | None, float | None] = (None, None)
     at = 2
     while at + 4 <= len(image):
         if image[at] != 0xFF:
@@ -170,7 +181,7 @@ def _jpeg_size(image: bytes) -> tuple[int, int, float, float]:
     raise ValueError("a JPEG without a frame header")
 
 
-def _tiff_size(image: bytes) -> tuple[int, int, float, float]:
+def _tiff_size(image: bytes) -> Size:
     end = "<" if image[:2] == b"II" else ">"
     (first,) = struct.unpack(end + "I", image[4:8])
     (count,) = struct.unpack(end + "H", image[first : first + 2])
@@ -187,19 +198,42 @@ def _tiff_size(image: bytes) -> tuple[int, int, float, float]:
             num, den = struct.unpack(end + "II", image[where : where + 8])
             tags[tag] = num / den if den else 0.0
     unit = tags.get(296, 2)
-    scale = 1.0 if unit == 2 else 2.54 if unit == 3 else 0.0
-    return (int(tags.get(256, 0)), int(tags.get(257, 0)), tags.get(282, 0.0) * scale,
-            tags.get(283, 0.0) * scale)  # fmt: skip
+    scale = 1.0 if unit == 2 else 2.54 if unit == 3 else None
+
+    def dpi(tag: int) -> float | None:
+        value = tags.get(tag)
+        return value * scale if value and scale is not None else None
+
+    return int(tags.get(256, 0)), int(tags.get(257, 0)), dpi(282), dpi(283)
 
 
-def image_size(image: bytes) -> tuple[int, int, float, float]:
+def _emf_size(image: bytes) -> Size:
+    """The bounds in device pixels, and the device's resolution from its size in millimeters."""
+    left, top, right, bottom = struct.unpack("<4i", image[8:24])
+    dx, dy, mx, my = struct.unpack("<4i", image[72:88])
+    return (right - left + 1, bottom - top + 1, dx / mx * 25.4 if mx > 0 else None,
+            dy / my * 25.4 if my > 0 else None)  # fmt: skip
+
+
+def _wmf_size(image: bytes) -> Size:
+    """A placeable WMF's bounds in its units, and its units an inch."""
+    if image[:4] != b"\xd7\xcd\xc6\x9a":
+        raise ValueError("a WMF without a placeable header gives no size")
+    left, top, right, bottom, inch = struct.unpack("<hhhhH", image[6:16])
+    return abs(right - left), abs(bottom - top), float(inch) or None, float(inch) or None
+
+
+def image_size(image: bytes) -> Size:
     """An image's width and height in pixels and its resolution across and down, in dpi.
 
     Read from a PNG's ``IHDR`` and ``pHYs``, a GIF's screen descriptor, a JPEG's frame header and
-    ``JFIF`` density, a TIFF's first directory. A resolution the image does not give is ``0.0``.
+    ``JFIF`` density, a TIFF's first directory; an EMF's bounds in device pixels and its
+    device's resolution; a placeable WMF's bounds in its own units and those units an inch. A
+    resolution the image does not give is ``None``.
 
     Raises:
-        ValueError: Not a PNG, GIF, JPEG or TIFF, or one whose header is cut short.
+        ValueError: Not a PNG, GIF, JPEG, TIFF, EMF or WMF, one whose header is cut short, or a
+            WMF without a placeable header (which gives no size).
     """
     kind = image_type(image)
     try:
@@ -207,9 +241,13 @@ def image_size(image: bytes) -> tuple[int, int, float, float]:
             return _png_size(image)
         if kind == "gif":
             width, height = struct.unpack("<HH", image[6:10])
-            return width, height, 0.0, 0.0
+            return width, height, None, None
         if kind == "jpeg":
             return _jpeg_size(image)
+        if kind == "emf":
+            return _emf_size(image)
+        if kind == "wmf":
+            return _wmf_size(image)
         return _tiff_size(image)
     except struct.error as error:
         raise ValueError(f"a {kind} image cut short") from error
@@ -234,6 +272,16 @@ def _marker(name: str, m: Marker) -> str:
     return f"<xdr:{name}>{col}{row}</xdr:{name}>"
 
 
+def _blip(kind: str, rid: str) -> str:
+    """The blip: a raster image's with ``a14:useLocalDpi``, a metafile's bare (picture_types)."""
+    if kind in ("emf", "wmf"):
+        return f'<a:blip xmlns:r="{REL}" r:embed="{rid}"/>'
+    return (f'<a:blip xmlns:r="{REL}" r:embed="{rid}"><a:extLst>'
+            '<a:ext uri="{28A0092B-C50C-407E-A947-70E740481C1C}"><a14:useLocalDpi '
+            'xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" val="0"/></a:ext>'
+            "</a:extLst></a:blip>")  # fmt: skip
+
+
 def anchor_xml(step: PictureStep, rid: str) -> str:
     """The anchor element Excel writes for ``step``'s picture, its image related as ``rid``."""
     b = step.box
@@ -245,10 +293,8 @@ def anchor_xml(step: PictureStep, rid: str) -> str:
         '<a:extLst><a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}">'
         '<a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" '
         f'id="{_uid()}"/></a:ext></a:extLst></xdr:cNvPr><xdr:cNvPicPr>{locks}</xdr:cNvPicPr>'
-        f'</xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="{REL}" r:embed="{rid}"><a:extLst>'
-        '<a:ext uri="{28A0092B-C50C-407E-A947-70E740481C1C}"><a14:useLocalDpi '
-        'xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" val="0"/></a:ext>'
-        "</a:extLst></a:blip><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr>"
+        f"</xdr:nvPicPr><xdr:blipFill>{_blip(step.kind, rid)}<a:stretch><a:fillRect/></a:stretch>"
+        "</xdr:blipFill><xdr:spPr>"
         f'<a:xfrm><a:off x="{b.left}" y="{b.top}"/><a:ext cx="{b.width}" cy="{b.height}"/>'
         '</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>'
         "<xdr:clientData/>"
