@@ -47,6 +47,8 @@ from xlio._layout import (
 )
 from xlio._links import LinkStep
 from xlio._links import prepare as prepare_links
+from xlio._notes_write import NoteStep
+from xlio._notes_write import prepare as prepare_notes
 from xlio._package import ReadLimits
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
@@ -174,6 +176,7 @@ class Sheet:
         self._tables: list[TableStep] = []
         self._validations: list[tuple[list[tuple[int, int, int, int]], DataValidation]] = []
         self._formats: list[FormatStep] = []
+        self._notes: list[NoteStep] = []
         self._table_name: Callable[[str | None], str] | None = None
 
     def _style_of(self, at: tuple[int, int]) -> int | None:
@@ -337,6 +340,9 @@ class Sheet:
         box = (r1, c1, r2, c2)
         if kind == "hyperlinks":  # a link set earlier in this edit goes too
             self._links = [k for k in self._links if not _touched(ref_of(k.box), [box])]
+        if kind == "notes":  # a note added earlier in this edit goes too
+            self._notes = [n for n in self._notes
+                           if not _touched(ref_of((n.row, n.column) * 2), [box])]  # fmt: skip
         if kind == "conditional_formats":  # so are the ranges of a format added earlier
             for step in self._formats:
                 visual = step.rule.type in ("dataBar", "colorScale", "iconSet")
@@ -489,6 +495,16 @@ class Sheet:
         boxes = self._areas(areas, "conditional format")
         self._formats.append(FormatStep(boxes, rule))
 
+    def _note(self, step: NoteStep) -> None:
+        """Add a note (or a thread's placeholder); a note replaces any the cell has."""
+        _range_ref(step.row, step.column, step.row, step.column)
+        same = [n for n in self._notes if (n.row, n.column) == (step.row, step.column)]
+        if same and (step.thread is not None or any(n.thread is not None for n in same)):
+            raise ValueError("a cell takes one threaded comment, and no note beside it")
+        if step.thread is None:
+            self._clear("notes", step.row, step.column, step.row, step.column)
+        self._notes.append(step)
+
     def _areas(self, areas: Areas, what: str) -> list[tuple[int, int, int, int]]:
         boxes = [tuple(a) for a in areas]
         if not boxes:
@@ -558,7 +574,7 @@ class Sheet:
     @property
     def _parts_changed(self) -> bool:
         return bool(self._clears or self._links or self._tables or self._validations
-                    or self._formats)  # fmt: skip
+                    or self._formats or self._notes)  # fmt: skip
 
 
 def _without_table_part(data: bytes, rid: str) -> bytes:
@@ -871,6 +887,9 @@ class Package:
         if s._formats:
             styles = self.styles._edit
             stages.append(prepare_formats(s._formats, styles.add_dxf, styles.number_format_id))
+        if s._notes:
+            stages.append(prepare_notes(edit, s.part, self.workbook_part, s._notes,
+                                        self.platform))  # fmt: skip
         xr = _declares_revision(edit, s.part)
         if s._validations:
             stages.append(prepare_validations(s._validations, xr))
