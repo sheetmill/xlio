@@ -5,11 +5,12 @@
     uv run python -m capture.clear_cuts mac                      # tests/captures/clear_cuts.tsv
 
 Each case's base, built by XlsxWriter, holds one sheet ``Data`` with numbers in A1:H8 and one
-conditional format (a cell-value rule, or a data bar with its Excel 2010 half) over the case's
-range, which may have several areas; the case clears one range's formats, or two in turn
-(:data:`CUTS`): on Windows through the job format's ``clear`` (``what``: ``formats``), on the
-Mac through AppleScript's ``clear range formats``. Recorded per case: the ``sqref`` of every
-``conditionalFormatting`` and every ``xm:sqref`` of the extension list, in order.
+conditional format (a cell-value rule, a data bar with its Excel 2010 half or without one, or a
+color scale) over the case's range, which may have several areas; the case clears one range's
+formats, or two in turn (:data:`CUTS`): on Windows through the job format's ``clear``
+(``what``: ``formats``), on the Mac through AppleScript's ``clear range formats``. Recorded per
+case: the ``sqref`` of every ``conditionalFormatting`` and every ``xm:sqref`` of the extension
+list, in order.
 """
 
 from __future__ import annotations
@@ -55,6 +56,13 @@ CUTS: dict[str, tuple[str, str, list[str]]] = {
     "cell twice": ("cell", "A1:C3", ["B2", "A1"]),
     "cell twice apart": ("cell", "A1:E5", ["B2", "D4"]),
     "cell areas stacked": ("cell", "A1:C1 A3:C3", ["B1:B3"]),
+    "bar row middle": ("bar", "A1:E1", ["B1"]),
+    "bar block left": ("bar", "A1:C5", ["A2"]),
+    "bar column low": ("bar", "E1:E5", ["E4"]),
+    "bar two areas": ("bar", "A1:A3 C1:C5", ["A2:C2"]),
+    "bar 2007 column middle": ("bar2007", "E1:E5", ["E2"]),
+    "scale column middle": ("scale", "E1:E5", ["E2"]),
+    "cell row left": ("cell", "A1:E1", ["B1"]),
 }
 
 
@@ -68,6 +76,10 @@ def build(path: Path, kind: str, ranges: str) -> None:
     first = ranges.split()[0]
     if kind == "bar":
         rule: dict[str, object] = {"type": "data_bar", "data_bar_2010": True}
+    elif kind == "bar2007":
+        rule = {"type": "data_bar", "data_bar_2010": False}
+    elif kind == "scale":
+        rule = {"type": "2_color_scale"}
     else:
         rule = {"type": "cell", "criteria": ">", "value": 5,
                 "format": wb.add_format({"bg_color": "#FFC7CE"})}  # fmt: skip
