@@ -333,7 +333,7 @@ def test_a_name_s_comment_is_written_after_its_name(tmp_path):
         package.save(out)
     with zipfile.ZipFile(out) as z:
         book = z.read("xl/workbook.xml").decode()
-    assert ('<definedName name="Total" comment="Sum of &quot;two&quot;&#10;lines">'
+    assert ('<definedName name="Total" comment="Sum of &quot;two&quot;_x000a_lines">'
             "Two!$A$1:$A$3</definedName>") in book  # fmt: skip
     assert (
         '<definedName name="Local" comment="here" localSheetId="1">Two!$A$2</definedName>' in book
@@ -344,6 +344,32 @@ def test_a_name_s_comment_is_written_after_its_name(tmp_path):
         package.save(tmp_path / "again.xlsx")
     with zipfile.ZipFile(tmp_path / "again.xlsx") as z:
         assert (
-            'comment="Sum of &quot;two&quot;&#10;lines">Two!$A$1<'
+            'comment="Sum of &quot;two&quot;_x000a_lines">Two!$A$1<'
             in z.read("xl/workbook.xml").decode()
         )
+
+
+NAME_COMMENT = Path(__file__).parent / "captures" / "windows" / "name_comment.tsv"
+
+
+def _name_comment_cases() -> list[str]:
+    from capture.name_comment import WINDOWS_CASES
+
+    return list(WINDOWS_CASES) if NAME_COMMENT.exists() else []
+
+
+@pytest.mark.parametrize("case", _name_comment_cases())
+def test_a_name_s_comment_is_written_as_excel_for_windows_writes_it(case, tmp_path):
+    from capture.name_comment import WINDOWS_CASES
+
+    out = tmp_path / "out.xlsx"
+    with xlio.edit.open(BASE) as package:
+        for step in WINDOWS_CASES[case]:
+            package.book.set_name(str(step["name"]), str(step["refers_to"])[1:],
+                                  sheet=step.get("sheet"), comment=step.get("comment"))  # type: ignore[arg-type]  # fmt: skip
+        package.save(out)
+    excel = {(k, i): x for k, i, x in table(NAME_COMMENT)[case]}
+    with zipfile.ZipFile(BASE) as z:
+        parts = set(z.namelist())
+    ours = {(k, i): x for k, i, x in records(out.read_bytes(), parts)}
+    assert ours["workbook", "definedNames"] == excel["workbook", "definedNames"]

@@ -218,6 +218,9 @@ from the job's result:
   Mac's AppleScript `clear hyperlinks` takes no range) and `clear_threads.tsv` (`capture/clear_ops.py
   mac-threads`, on `tests/files/excel/clear_thread_base.xlsx`, the Windows save of `thread base`), all
   read in `tests/test_clear.py`;
+- `name_comment` (`capture/name_comment.py`): defined names given comments through the job
+  format's `defined_name`, without a Mac twin (Excel's AppleScript has no name comment), read in
+  `tests/test_book_ops.py`;
 - `book_ops` (`capture/book_ops.py write`, `read`): sheets added, moved, hidden, colored and
   selected together, and names, through the job format's sheet and name operations, with its Mac
   twin `book_ops.tsv` (`capture/book_ops.py mac`; selecting several sheets is Windows only), both

@@ -312,8 +312,14 @@ def _escape(text: str) -> str:
 
 
 def _attr_text(text: str) -> str:
-    """``text`` as an attribute's value: escaped, its line breaks and tabs kept as references."""
-    return _escape(text).replace("\r", "&#13;").replace("\n", "&#10;").replace("\t", "&#9;")
+    """``text`` as an attribute's value, as Excel writes a name's comment.
+
+    Escaped, a line break written ``_x000a_`` (``tests/captures/windows/name_comment.tsv``); a
+    carriage return and a tab in the same form, and an underscore that would read as such an
+    escape written ``_x005F_``, as the schema's string escapes have it (not captured).
+    """
+    text = re.sub(r"_(x[0-9A-Fa-f]{4}_)", r"_x005F_\1", text)
+    return _escape(text).replace("\r", "_x000d_").replace("\n", "_x000a_").replace("\t", "_x0009_")
 
 
 def _unescape(text: str) -> str:

@@ -821,9 +821,9 @@ class Workbook:
                 ``"0.05"``.
             sheet: The sheet whose name it is; ``None`` for the workbook's.
             comment: The name's comment (Name Manager's Comment); ``None`` keeps the comment a
-                name has, or gives a new name none. Written as the schema has it (a
-                ``comment`` attribute after ``name``): not captured, since neither Excel's
-                AppleScript nor the job format of the Windows captures sets a name's comment.
+                name has, as Excel's ``Names.Add`` keeps it, or gives a new name none. Written
+                as Excel for Windows writes it: a ``comment`` attribute after ``name``, a line
+                break as ``_x000a_`` (``tests/captures/windows/name_comment.tsv``).
 
         Raises:
             KeyError: A sheet the workbook lacks.
