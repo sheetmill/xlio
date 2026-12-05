@@ -70,6 +70,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   them (notes on both platforms, by the edit's platform; threads with their persons and
   placeholder note); `box` is an `xlio.edit.NoteBox` (the note box's anchor and its position and
   size in points), measured by the caller.
+- `xlio.edit.Sheet.add_picture(image, *, box, name=None, description=None, lock_aspect=True)` puts a
+  PNG, GIF, JPEG or TIFF picture over the cells as Excel for Mac inserts one (its dialog and its
+  scripting): the drawing part, the image stored once as it is, Excel's ids and names, the aspect
+  ratio locked as the dialog locks it; `box` is an `xlio.edit.PictureBox` (the anchor and the
+  picture's position and size in EMUs), measured by the caller. BMP and WebP are refused (Excel
+  stores them as PNG). `xlio.edit.image_size(image)` gives an image's pixels and resolution.
 - `Sheet.data_validations`: a sheet's data validation rules (`DataValidation`), those of
   `dataValidations` and of the Excel 2010 extension; `dataValidations` is no longer listed in
   `unparsed`.

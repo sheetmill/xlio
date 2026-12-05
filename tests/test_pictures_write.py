@@ -1,0 +1,177 @@
+"""Pictures added through ``xlio.edit.Sheet.add_picture``, and ``xlio.edit.image_size``.
+
+Capture ``picture_add`` (Excel for Mac) holds what Excel wrote for pictures it inserted by its
+Insert > Picture dialog and by script. Given each picture's place as Excel measured it, the drawing
+part xlio writes equals Excel's but for the random ``a16:creationId``; the relationships, content
+types and media are Excel's too. A JPEG and a TIFF are compared by their parts' names and types
+(their bytes came from ``sips``, which runs on macOS only).
+"""
+
+from __future__ import annotations
+
+import re
+import struct
+import zipfile
+import zlib
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("xlsxwriter")
+from capture import picture_add
+
+import xlio
+import xlio.edit
+from xlio import Anchor, Marker
+from xlio.edit import PictureBox, image_size
+
+CAPTURE = Path(__file__).parent / "captures" / "picture_add.tsv"
+GUID = re.compile(r"\{[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}\}")
+JPEG = (b"\xff\xd8\xff\xe0" + struct.pack(">H", 16) + b"JFIF\x00\x01\x01\x01"
+        + struct.pack(">HH", 72, 72) + b"\x00\x00"
+        + b"\xff\xc0" + struct.pack(">HBHHB", 11, 8, 20, 40, 1) + b"\x01\x11\x00"
+        + b"\xff\xd9")  # fmt: skip
+TIFF = (b"II*\x00" + struct.pack("<I", 8) + struct.pack("<H", 2)
+        + struct.pack("<HHII", 256, 3, 1, 40) + struct.pack("<HHII", 257, 3, 1, 20)
+        + struct.pack("<I", 0))  # fmt: skip
+
+
+def _records(case: str) -> dict[tuple[str, str], str]:
+    rows = [line.split("\t") for line in CAPTURE.read_text("utf-8").splitlines()]
+    return {(r[1], r[2]): r[3].replace("\\r\\n", "\r\n") for r in rows if r[0] == case}
+
+
+def _boxes(drawing: str) -> list[tuple[PictureBox, bool]]:
+    """Each picture's box as Excel wrote it, and whether its aspect is locked."""
+    out = []
+    for anchor in re.findall(r"<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>", drawing, re.S):
+        edit_as = re.search(r'editAs="(\w+)"', anchor)
+        corners = []
+        for name in ("from", "to"):
+            pattern = (rf"<xdr:{name}><xdr:col>(\d+)</xdr:col><xdr:colOff>(\d+)</xdr:colOff>"
+                       r"<xdr:row>(\d+)</xdr:row><xdr:rowOff>(\d+)</xdr:rowOff>")  # fmt: skip
+            m = re.search(pattern, anchor)
+            assert m is not None
+            corners.append(Marker(*(int(x) for x in m.groups())))
+        off = re.search(r'<a:off x="(\d+)" y="(\d+)"/><a:ext cx="(\d+)" cy="(\d+)"/>', anchor)
+        assert off is not None
+        left, top, width, height = (int(x) for x in off.groups())
+        kind = edit_as[1] if edit_as else None
+        box = PictureBox(Anchor("twoCell", corners[0], corners[1], edit_as=kind),  # type: ignore[arg-type]
+                         left, top, width, height)  # fmt: skip
+        out.append((box, 'noChangeAspect="1"' in anchor))
+    return out
+
+
+def _parts(path: Path) -> dict[str, bytes]:
+    with zipfile.ZipFile(path) as z:
+        return {n: z.read(n) for n in z.namelist()}
+
+
+CASES = {"ui png": "png", "script png": "png", "script png twice": "png",
+         "script png at D5": "png", "script gif": "gif"}  # fmt: skip
+
+
+@pytest.mark.parametrize("case", list(CASES))
+def test_a_picture_is_written_as_excel_writes_it(tmp_path, case):
+    excel = _records(case)
+    drawing = excel["part", "xl/drawings/drawing1.xml"]
+    image = picture_add.png() if CASES[case] == "png" else picture_add.gif()
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    picture_add._base(base)
+    with xlio.edit.open(base, platform="mac") as package:
+        sheet = package.sheet("Data")
+        ids = [sheet.add_picture(image, box=box, lock_aspect=locked)
+               for box, locked in _boxes(drawing)]  # fmt: skip
+        package.save(out)
+    parts = _parts(out)
+    ours = parts["xl/drawings/drawing1.xml"].decode()
+    assert GUID.sub("{}", ours) == GUID.sub("{}", drawing)
+    assert ids == [int(i) for i in re.findall(r'cNvPr id="(\d+)"', drawing)]
+    assert (
+        parts["xl/drawings/_rels/drawing1.xml.rels"].decode()
+        == excel["part", "xl/drawings/_rels/drawing1.xml.rels"]
+    )
+    media = {n for n in parts if n.startswith("xl/media/")}
+    assert media == {k for kind, k in excel if kind == "media"}
+    sheet_xml = parts["xl/worksheets/sheet1.xml"].decode()
+    assert excel["sheet", "drawing"] in sheet_xml
+    types = parts["[Content_Types].xml"].decode()
+    for default in re.findall(r"<Default [^>]*/>", excel["types", ""]):
+        assert default in types
+    assert '<Override PartName="/xl/drawings/drawing1.xml"' in types
+
+
+@pytest.mark.parametrize(("case", "image"), [("script jpeg", JPEG), ("script tiff", TIFF)])
+def test_jpeg_and_tiff_are_kept_as_they_are(tmp_path, case, image):
+    excel = _records(case)
+    ((box, locked),) = _boxes(excel["part", "xl/drawings/drawing1.xml"])
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    picture_add._base(base)
+    with xlio.edit.open(base) as package:
+        package.sheet("Data").add_picture(image, box=box, lock_aspect=locked)
+        package.save(out)
+    parts = _parts(out)
+    (name,) = [k for kind, k in excel if kind == "media"]
+    assert parts[name] == image
+    extension = name.rsplit(".", 1)[1]
+    default = re.search(rf'<Default Extension="{extension}" ContentType="[^"]*"/>',
+                        excel["types", ""])  # fmt: skip
+    assert default is not None
+    assert default[0] in parts["[Content_Types].xml"].decode()
+
+
+def test_a_picture_reads_back(tmp_path):
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    picture_add._base(base)
+    box = PictureBox(Anchor("oneCell", Marker(2, 0, 3, 0), ext=(254000, 127000)),
+                     2000000, 600000, 254000, 127000)  # fmt: skip
+    with xlio.edit.open(base) as package:
+        package.sheet("Data").add_picture(picture_add.png(), box=box, description="A blue box")
+        package.save(out)
+    with xlio.open(out) as wb:
+        drawing = wb["Data"].drawing
+    assert drawing is not None
+    (picture,) = drawing.objects
+    assert picture.anchor.kind == "oneCell"
+    assert picture.anchor.ext == (254000, 127000)
+    assert (picture.id, picture.name, picture.description) == (3, "Picture 2", "A blue box")
+    assert picture.picture is not None
+    assert picture.picture.embed_part == "xl/media/image1.png"
+
+
+@pytest.mark.parametrize(
+    ("image", "message"),
+    [(picture_add.bmp(), "BMP"), (b"RIFF\x1e\x00\x00\x00WEBPVP8L", "WebP"),
+     (b"<svg xmlns='http://www.w3.org/2000/svg'/>", "not a picture")],
+)  # fmt: skip
+def test_other_types_are_refused(tmp_path, image, message):
+    base = tmp_path / "base.xlsx"
+    picture_add._base(base)
+    box = PictureBox(Anchor("absolute", pos=(0, 0), ext=(10, 10)), 0, 0, 10, 10)
+    with xlio.edit.open(base) as package, pytest.raises(ValueError, match=message):
+        package.sheet("Data").add_picture(image, box=box)
+
+
+def test_a_box_is_checked():
+    with pytest.raises(ValueError, match="without its places"):
+        PictureBox(Anchor("twoCell", Marker(0, 0, 0, 0)), 0, 0, 1, 1)
+    with pytest.raises(ValueError, match="whole EMUs"):
+        PictureBox(Anchor("absolute", pos=(0, 0), ext=(1, 1)), -1, 0, 1, 1)
+
+
+def _png_with_dpi(dpi: int) -> bytes:
+    data = picture_add.png()
+    per_meter = round(dpi / 0.0254)
+    body = b"pHYs" + struct.pack(">IIB", per_meter, per_meter, 1)
+    chunk = struct.pack(">I", 9) + body + struct.pack(">I", zlib.crc32(body))
+    return data[:33] + chunk + data[33:]
+
+
+def test_image_size():
+    assert image_size(picture_add.png()) == (40, 20, 0.0, 0.0)
+    width, height, x, y = image_size(_png_with_dpi(144))
+    assert (width, height, round(x), round(y)) == (40, 20, 144, 144)
+    assert image_size(picture_add.gif()) == (30, 10, 0.0, 0.0)
+    assert image_size(JPEG) == (40, 20, 72.0, 72.0)
+    assert image_size(TIFF) == (40, 20, 0.0, 0.0)

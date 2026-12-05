@@ -5,10 +5,10 @@ workbook with :func:`open`, change what it holds through the :class:`Package` (i
 its :class:`Sheet` objects (cells; columns and rows with :class:`ColumnChange` and
 :class:`RowChange`; merges; the sheet's defaults with :class:`SheetFormat`; its tab color; the
 hyperlinks, notes and conditional formats of a range cleared; hyperlinks, tables, conditional
-formats and data validation added; notes and threaded comments), its :class:`Styles` (cell formats,
-described by :class:`Change`) and its :class:`Workbook` (sheets added, moved, hidden and selected;
-defined names), read the edited state back with :meth:`Package.workbook`, and write it with
-:meth:`Package.save`. Nothing is written until then; every part no change touches is copied as
+formats and data validation added; notes, threaded comments and pictures), its :class:`Styles` (cell
+formats, described by :class:`Change`) and its :class:`Workbook` (sheets added, moved, hidden and
+selected; defined names), read the edited state back with :meth:`Package.workbook`, and write it
+with :meth:`Package.save`. Nothing is written until then; every part no change touches is copied as
 stored, compressed bytes included.
 
 Cells are 1-based ``(row, column)``. Text goes to the shared strings, as Excel writes it
@@ -54,6 +54,8 @@ from xlio._notes_write import prepare as prepare_notes
 from xlio._package import ReadLimits
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
+from xlio._pictures_write import PictureBox, PictureStep, image_size, image_type
+from xlio._pictures_write import prepare as prepare_pictures
 from xlio._restyle import Change, ColorSpec, StylesEdit
 from xlio._sheets import (
     Activate,
@@ -92,11 +94,13 @@ __all__ = [
     "ColumnChange",
     "NoteBox",
     "Package",
+    "PictureBox",
     "RowChange",
     "Sheet",
     "SheetFormat",
     "Styles",
     "Workbook",
+    "image_size",
     "open",
 ]
 
@@ -180,6 +184,8 @@ class Sheet:
         self._validations: list[tuple[list[tuple[int, int, int, int]], DataValidation]] = []
         self._formats: list[FormatStep] = []
         self._notes: list[NoteStep] = []
+        self._pictures: list[PictureStep] = []
+        self._drawing_ids: Callable[[], int] | None = None
         self._table_name: Callable[[str | None], str] | None = None
         self._default_style: Callable[[], str | None] | None = None
 
@@ -527,6 +533,48 @@ class Sheet:
             raise ValueError("rules added in one edit take one position")
         self._formats.append(FormatStep(boxes, rule, first=first))
 
+    def add_picture(
+        self,
+        image: bytes,
+        *,
+        box: PictureBox,
+        name: str | None = None,
+        description: str | None = None,
+        lock_aspect: bool = True,
+    ) -> int:
+        """Put a picture over the sheet's cells; returns its id (``cNvPr id``).
+
+        Written as Excel for Mac writes a picture it inserts (captures ``picture_add`` and
+        ``picture_types``, its Insert > Picture dialog and its scripting alike): the sheet's
+        drawing part (made, with ``<drawing>``, where it has none) gains the anchor ``box``
+        gives, the picture (``Picture N``, its id two past the drawing's highest, a random
+        ``a16:creationId``) and its position and size; the image is stored once as it is, a
+        second picture of the same bytes sharing it. ``lock_aspect`` locks the aspect ratio
+        (``noChangeAspect``), as the dialog does; ``False`` writes the lock bare, as Excel's
+        scripting does. Windows is still to be captured.
+
+        Args:
+            image: The image's bytes: PNG, GIF, JPEG or TIFF, which Excel keeps as they are.
+            box: Where the picture is and its size, measured by the caller.
+            name: The picture's name; ``None``: Excel's, ``Picture N``.
+            description: Its alternative text (``descr``); ``None`` writes none, as Excel does.
+            lock_aspect: Lock the aspect ratio, as Excel's dialog does.
+
+        Raises:
+            ValueError: An image of another type: BMP and WebP (Excel stores them as PNG, which
+                xlio cannot make), SVG, EMF and WMF (not built). At the save: a drawing part
+                not as Excel writes it.
+        """
+        kind = image_type(image)
+        if self._drawing_ids is None:
+            raise ValueError("a sheet not from a package")
+        highest = max([self._drawing_ids(), *(p.id for p in self._pictures)])
+        picture_id = max(highest, 1) + 2
+        chosen = name if name is not None else f"Picture {picture_id - 1}"
+        self._pictures.append(PictureStep(bytes(image), kind, box, picture_id, chosen,
+                                          description, lock_aspect))  # fmt: skip
+        return picture_id
+
     def set_note(self, row: int, column: int, text: str, *, author: str = "", box: NoteBox) -> None:
         """Put a note on a cell, replacing any note the cell has, as Excel's ``AddComment`` does.
 
@@ -670,7 +718,7 @@ class Sheet:
     @property
     def _parts_changed(self) -> bool:
         return bool(self._clears or self._links or self._tables or self._validations
-                    or self._formats or self._notes)  # fmt: skip
+                    or self._formats or self._notes or self._pictures)  # fmt: skip
 
 
 def _without_table_part(data: bytes, rid: str) -> bytes:
@@ -791,6 +839,7 @@ class Package:
             sheet._book = self._books
             sheet._table_name = self._table_name
             sheet._default_style = self._default_table_style
+            sheet._drawing_ids = lambda: self._highest_drawing_id(name)
             self._sheets[name] = sheet
         return self._sheets[name]
 
@@ -800,6 +849,26 @@ class Package:
         if self._book_edit is not None:  # the defined names as the edit has them
             names = [n.name for n in self._book_edit.model.names]
         return taken_names(reading, edit, names)
+
+    def _highest_drawing_id(self, name: str) -> int:
+        """The highest object id in the stored sheet's drawing (0 without one)."""
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        if name not in [s.name for s in self._reading.sheets]:
+            return 0
+        drawing = self._reading[name].drawing
+        if drawing is None:
+            return 0
+
+        def ids(objects: Sequence[xlio.DrawingObject]) -> list[int]:
+            out = []
+            for o in objects:
+                if o.id is not None:
+                    out.append(o.id)
+                out += ids(o.children)
+            return out
+
+        return max(ids(drawing.objects), default=0)
 
     def _default_table_style(self) -> str | None:
         """The workbook's default table style (``tableStyles defaultTableStyle``), or ``None``."""
@@ -995,6 +1064,8 @@ class Package:
                 last_priority=max(priorities, default=0),
                 stored=len(sheet._structure.conditional_formats),
             ))  # fmt: skip
+        if s._pictures:
+            stages.append(prepare_pictures(edit, s.part, s._pictures))
         if s._notes:
             stages.append(prepare_notes(edit, s.part, self.workbook_part, s._notes,
                                         self.platform))  # fmt: skip

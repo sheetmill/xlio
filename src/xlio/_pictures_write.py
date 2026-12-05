@@ -1,0 +1,333 @@
+"""Pictures added to a sheet, as Excel writes them, and an image's size read from its bytes.
+
+Behind ``xlio.edit.Sheet.add_picture``. What Excel for Mac writes for a picture it inserts, by its
+Insert > Picture dialog and by script (captures ``picture_add`` and ``picture_types``):
+
+- the sheet's ``<drawing r:id>`` and its relationship to ``xl/drawings/drawingN.xml``
+  (``drawing+xml``), made where the sheet has none; a ``Default`` content type per image extension;
+- in the drawing part (root ``xdr:wsDr`` declaring ``xdr`` and ``a``), per picture the anchor the
+  caller gives (Excel's dialog writes ``twoCellAnchor editAs="oneCell"``), then ``xdr:pic``:
+  ``cNvPr id`` and ``name="Picture N"`` (the first picture id 3 and "Picture 2", the second id 5
+  and "Picture 4": the id two past the highest, the name's number one less), ``descr`` where given,
+  an ``a16:creationId`` (a random GUID); ``a:picLocks``, ``noChangeAspect="1"`` as the dialog
+  writes it (bare as the script does); ``a:blip r:embed`` with ``a14:useLocalDpi val="0"``,
+  ``a:stretch/a:fillRect``; ``a:xfrm`` (offset and size, beside the anchor),
+  ``a:prstGeom prst="rect"``; ``xdr:clientData``;
+- the image once in ``xl/media/imageN.ext``, kept as it is: one part for the same bytes twice.
+
+Types taken: PNG, GIF, JPEG (``.jpg``) and TIFF, which Excel keeps as they are. BMP and WebP are
+refused (Excel stores them as PNG, which xlio cannot make); SVG, EMF and WMF are not built yet.
+Not captured, done as stated: a picture beside a drawing that has other objects (ids from the
+highest there); an image a drawing already relates to (its relationship reused).
+"""
+
+from __future__ import annotations
+
+import re
+import struct
+import uuid
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+
+from xlio._drawing import Anchor, Marker
+from xlio._edit import PackageEdit
+
+__all__ = ["PictureBox", "PictureStep", "image_size", "image_type", "prepare"]
+
+XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
+A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+DRAWING = REL + "/drawing"
+IMAGE = REL + "/image"
+DRAWING_TYPE = "application/vnd.openxmlformats-officedocument.drawing+xml"
+DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
+# The worksheet's children after drawing (ECMA-376 Part 1, 18.3.1.99).
+AFTER = ("legacyDrawing", "legacyDrawingHF", "drawingHF", "picture", "oleObjects", "controls",
+         "webPublishItems", "tableParts", "extLst")  # fmt: skip
+TYPES = {"png": ("png", "image/png"), "gif": ("gif", "image/gif"),
+         "jpeg": ("jpg", "image/jpeg"), "tiff": ("tiff", "image/tiff")}  # fmt: skip
+
+
+@dataclass(frozen=True)
+class PictureBox:
+    """Where a picture is, as the caller measures it from the sheet's columns and rows, in EMUs.
+
+    Excel writes both forms of the place: the anchor and the picture's own ``a:xfrm``. xlio
+    computes neither: they depend on the columns' widths and the rows' heights on the edit's
+    platform, and the picture's size on its pixels and resolution (:func:`image_size`). Excel's
+    Insert > Picture dialog anchors a picture with two cells, ``edit_as="oneCell"`` (capture
+    ``picture_add``).
+
+    Attributes:
+        anchor: The anchor, the reader's type: ``"twoCell"`` with ``from_``, ``to`` and
+            optionally ``edit_as``; ``"oneCell"`` with ``from_`` and ``ext``; ``"absolute"`` with
+            ``pos`` and ``ext``. Markers 0-based, offsets in EMUs.
+        left: The picture's left edge, in EMUs from the sheet's left (``a:off x``).
+        top: Its top edge, in EMUs from the sheet's top (``a:off y``).
+        width: Its width in EMUs (``a:ext cx``).
+        height: Its height in EMUs (``a:ext cy``).
+    """
+
+    anchor: Anchor
+    left: int
+    top: int
+    width: int
+    height: int
+
+    def __post_init__(self) -> None:
+        numbers = (self.left, self.top, self.width, self.height)
+        if any(type(n) is not int or n < 0 for n in numbers):
+            raise ValueError("a picture box's position and size are whole EMUs, none negative")
+        a = self.anchor
+        need = {"twoCell": a.from_ is not None and a.to is not None,
+                "oneCell": a.from_ is not None and a.ext is not None,
+                "absolute": a.pos is not None and a.ext is not None}  # fmt: skip
+        if not need.get(a.kind, False):
+            raise ValueError(f"a {a.kind} anchor without its places")
+        for marker in (a.from_, a.to):
+            if marker is not None and any(
+                type(n) is not int or n < 0
+                for n in (marker.column, marker.column_offset, marker.row, marker.row_offset)
+            ):
+                raise ValueError("an anchor's cells and offsets are whole numbers, none negative")
+
+
+@dataclass(frozen=True)
+class PictureStep:
+    """A picture: its bytes and type, where, its id and name, alt text, aspect lock."""
+
+    image: bytes
+    kind: str
+    box: PictureBox
+    id: int
+    name: str
+    description: str | None
+    lock_aspect: bool
+
+
+def image_type(image: bytes) -> str:
+    """``png``, ``gif``, ``jpeg`` or ``tiff`` from an image's first bytes.
+
+    Raises:
+        ValueError: Another type: BMP and WebP (Excel stores them as PNG), SVG, EMF, WMF and the
+            rest (not built).
+    """
+    if image.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if image[:6] in (b"GIF87a", b"GIF89a"):
+        return "gif"
+    if image.startswith(b"\xff\xd8\xff"):
+        return "jpeg"
+    if image[:4] in (b"II*\x00", b"MM\x00*"):
+        return "tiff"
+    if image.startswith(b"BM"):
+        raise ValueError("a BMP picture: Excel stores it as PNG; give it as PNG")
+    if image[:4] == b"RIFF" and image[8:12] == b"WEBP":
+        raise ValueError("a WebP picture: Excel stores it as PNG; give it as PNG")
+    raise ValueError("not a picture xlio writes (PNG, GIF, JPEG or TIFF)")
+
+
+def _png_size(image: bytes) -> tuple[int, int, float, float]:
+    width, height = struct.unpack(">II", image[16:24])
+    dpi = (0.0, 0.0)
+    at = 8
+    while at + 8 <= len(image):
+        length, kind = struct.unpack(">I4s", image[at : at + 8])
+        if kind == b"pHYs" and length == 9:
+            x, y, unit = struct.unpack(">IIB", image[at + 8 : at + 17])
+            if unit == 1:
+                dpi = (x * 0.0254, y * 0.0254)
+            break
+        if kind in (b"IDAT", b"IEND"):
+            break
+        at += 12 + length
+    return width, height, dpi[0], dpi[1]
+
+
+def _jpeg_size(image: bytes) -> tuple[int, int, float, float]:
+    dpi = (0.0, 0.0)
+    at = 2
+    while at + 4 <= len(image):
+        if image[at] != 0xFF:
+            at += 1
+            continue
+        marker = image[at + 1]
+        if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+            at += 2
+            continue
+        (length,) = struct.unpack(">H", image[at + 2 : at + 4])
+        body = image[at + 4 : at + 2 + length]
+        if marker == 0xE0 and body.startswith(b"JFIF\x00") and len(body) >= 12:
+            unit, x, y = struct.unpack(">BHH", body[7:12])
+            if unit == 1:
+                dpi = (float(x), float(y))
+            elif unit == 2:
+                dpi = (x * 2.54, y * 2.54)
+        if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            height, width = struct.unpack(">HH", body[1:5])
+            return width, height, dpi[0], dpi[1]
+        at += 2 + length
+    raise ValueError("a JPEG without a frame header")
+
+
+def _tiff_size(image: bytes) -> tuple[int, int, float, float]:
+    end = "<" if image[:2] == b"II" else ">"
+    (first,) = struct.unpack(end + "I", image[4:8])
+    (count,) = struct.unpack(end + "H", image[first : first + 2])
+    tags: dict[int, float] = {}
+    for k in range(count):
+        at = first + 2 + 12 * k
+        tag, kind, _, value = struct.unpack(end + "HHI4s", image[at : at + 12])
+        if kind == 3:
+            tags[tag] = struct.unpack(end + "H", value[:2])[0]
+        elif kind == 4:
+            tags[tag] = struct.unpack(end + "I", value)[0]
+        elif kind == 5:
+            (where,) = struct.unpack(end + "I", value)
+            num, den = struct.unpack(end + "II", image[where : where + 8])
+            tags[tag] = num / den if den else 0.0
+    unit = tags.get(296, 2)
+    scale = 1.0 if unit == 2 else 2.54 if unit == 3 else 0.0
+    return (int(tags.get(256, 0)), int(tags.get(257, 0)), tags.get(282, 0.0) * scale,
+            tags.get(283, 0.0) * scale)  # fmt: skip
+
+
+def image_size(image: bytes) -> tuple[int, int, float, float]:
+    """An image's width and height in pixels and its resolution across and down, in dpi.
+
+    Read from a PNG's ``IHDR`` and ``pHYs``, a GIF's screen descriptor, a JPEG's frame header and
+    ``JFIF`` density, a TIFF's first directory. A resolution the image does not give is ``0.0``.
+
+    Raises:
+        ValueError: Not a PNG, GIF, JPEG or TIFF, or one whose header is cut short.
+    """
+    kind = image_type(image)
+    try:
+        if kind == "png":
+            return _png_size(image)
+        if kind == "gif":
+            width, height = struct.unpack("<HH", image[6:10])
+            return width, height, 0.0, 0.0
+        if kind == "jpeg":
+            return _jpeg_size(image)
+        return _tiff_size(image)
+    except struct.error as error:
+        raise ValueError(f"a {kind} image cut short") from error
+
+
+# The drawing part ------------------------------------------------------------------------------
+
+
+def _uid() -> str:
+    return "{" + str(uuid.uuid4()).upper() + "}"
+
+
+def _attr_esc(text: str) -> str:
+    return (
+        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    )
+
+
+def _marker(name: str, m: Marker) -> str:
+    col = f"<xdr:col>{m.column}</xdr:col><xdr:colOff>{m.column_offset}</xdr:colOff>"
+    row = f"<xdr:row>{m.row}</xdr:row><xdr:rowOff>{m.row_offset}</xdr:rowOff>"
+    return f"<xdr:{name}>{col}{row}</xdr:{name}>"
+
+
+def anchor_xml(step: PictureStep, rid: str) -> str:
+    """The anchor element Excel writes for ``step``'s picture, its image related as ``rid``."""
+    b = step.box
+    a = b.anchor
+    descr = f' descr="{_attr_esc(step.description)}"' if step.description is not None else ""
+    locks = '<a:picLocks noChangeAspect="1"/>' if step.lock_aspect else "<a:picLocks/>"
+    pic = (
+        f'<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="{step.id}" name="{_attr_esc(step.name)}"{descr}>'
+        '<a:extLst><a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}">'
+        '<a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" '
+        f'id="{_uid()}"/></a:ext></a:extLst></xdr:cNvPr><xdr:cNvPicPr>{locks}</xdr:cNvPicPr>'
+        f'</xdr:nvPicPr><xdr:blipFill><a:blip xmlns:r="{REL}" r:embed="{rid}"><a:extLst>'
+        '<a:ext uri="{28A0092B-C50C-407E-A947-70E740481C1C}"><a14:useLocalDpi '
+        'xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" val="0"/></a:ext>'
+        "</a:extLst></a:blip><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr>"
+        f'<a:xfrm><a:off x="{b.left}" y="{b.top}"/><a:ext cx="{b.width}" cy="{b.height}"/>'
+        '</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>'
+        "<xdr:clientData/>"
+    )
+    if a.kind == "twoCell":
+        assert a.from_ is not None
+        assert a.to is not None
+        edit_as = f' editAs="{a.edit_as}"' if a.edit_as is not None else ""
+        return (f"<xdr:twoCellAnchor{edit_as}>{_marker('from', a.from_)}{_marker('to', a.to)}"
+                f"{pic}</xdr:twoCellAnchor>")  # fmt: skip
+    assert a.ext is not None
+    ext = f'<xdr:ext cx="{a.ext[0]}" cy="{a.ext[1]}"/>'
+    if a.kind == "oneCell":
+        assert a.from_ is not None
+        return f"<xdr:oneCellAnchor>{_marker('from', a.from_)}{ext}{pic}</xdr:oneCellAnchor>"
+    assert a.pos is not None
+    pos = f'<xdr:pos x="{a.pos[0]}" y="{a.pos[1]}"/>'
+    return f"<xdr:absoluteAnchor>{pos}{ext}{pic}</xdr:absoluteAnchor>"
+
+
+def _new_drawing() -> bytes:
+    return f'{DECLARATION}<xdr:wsDr xmlns:xdr="{XDR}" xmlns:a="{A}"></xdr:wsDr>'.encode()
+
+
+def drawing_of(edit: PackageEdit, part: str) -> str | None:
+    """The sheet's drawing part, or ``None``."""
+    return next((t for _, typ, t, ext in edit.relationships(part) if typ == DRAWING and not ext
+                 and edit.exists(t)), None)  # fmt: skip
+
+
+def prepare(
+    edit: PackageEdit, part: str, steps: Sequence[PictureStep]
+) -> tuple[
+    dict[str, Callable[[bytes, bytes], bytes | None]],
+    dict[str, tuple[Sequence[str], Callable[[bytes], bytes]]],
+]:
+    """Add ``steps``' pictures to the parts beside sheet ``part``; the sheet's hooks and inserts.
+
+    Raises:
+        ValueError: The sheet's drawing part is not one xlio can add to.
+    """
+    drawing = drawing_of(edit, part)
+    rid = None
+    if drawing is None:
+        drawing = edit.free_name("xl/drawings/drawing{}.xml")
+        edit.add(drawing, _new_drawing(), DRAWING_TYPE)
+        rid = edit.relate(part, drawing, DRAWING)
+    text = edit.read(drawing)
+    root = re.search(rb"<((?:[\w.-]+:)?)wsDr\b[^>]*?(/?)>", text)
+    if root is None:
+        raise ValueError("the sheet's drawing has no root as Excel writes it")
+    if f'xmlns:xdr="{XDR}"'.encode() not in root[0] or f'xmlns:a="{A}"'.encode() not in root[0]:
+        raise ValueError("the sheet's drawing names its namespaces otherwise than Excel")
+    related = {t: r for r, typ, t, ext in edit.relationships(drawing) if typ == IMAGE and not ext}
+    media = {n: edit.read(n) for n in edit._names() if n.startswith("xl/media/") and edit.exists(n)}
+    added = ""
+    for step in steps:
+        extension, content_type = TYPES[step.kind]
+        target = next((n for n, data in media.items() if data == step.image), None)
+        if target is None:
+            target = edit.free_name(f"xl/media/image{{}}.{extension}")
+            edit.ensure_default(extension, content_type)
+            edit.add(target, step.image, None)
+            media[target] = step.image
+        if target not in related:
+            related[target] = edit.relate(drawing, target, IMAGE)
+        added += anchor_xml(step, related[target])
+    if root[2]:  # <xdr:wsDr .../>
+        text = text[: root.end() - 2] + b">" + added.encode() + b"</" + root[1] + b"wsDr>" + (
+            text[root.end() :])  # fmt: skip
+    else:
+        close = text.rindex(b"</" + root[1] + b"wsDr>")
+        text = text[:close] + added.encode() + text[close:]
+    edit.set(drawing, text)
+    if rid is None:
+        return {}, {}
+    made = rid
+
+    def insert(prefix: bytes) -> bytes:
+        return b"<" + prefix + b'drawing r:id="' + made.encode() + b'"/>'
+
+    return {}, {"drawing": (AFTER, insert)}
