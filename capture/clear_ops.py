@@ -231,6 +231,32 @@ def records(data: bytes) -> list[list[str]]:
     return out
 
 
+def anonymous(rows: list[list[str]]) -> list[list[str]]:
+    """``rows`` with the account Excel wrote as the comments' author made ``Author``.
+
+    Excel names the person who adds a note or a threaded comment: its persons part's
+    ``displayName``, ``userId`` and ``providerId``, and a note's author. Those are the
+    capturing machine's account, not Excel's behavior: a note author other than the bases' own
+    (``Ann``, ``Bob``) or a threaded comment's placeholder (``tc=...``) becomes ``Author``, and
+    the persons part reads as :func:`threads_base` writes it.
+    """
+
+    def author(m: re.Match[str]) -> str:
+        keep = m[1] in ("Ann", "Bob") or m[1].startswith("tc=")
+        return m[0] if keep else "<author>Author</author>"
+
+    out = []
+    for kind, index, xml in rows:
+        if kind == "part" and index == "comments":
+            xml = re.sub(r"<author>(.*?)</author>", author, xml)
+        if kind == "part" and index == "persons":
+            xml = re.sub(r'displayName="[^"]*"', 'displayName="Author"', xml)
+            xml = re.sub(r'userId="[^"]*"', 'userId="Author"', xml)
+            xml = re.sub(r'providerId="[^"]*"', 'providerId="None"', xml)
+        out.append([kind, index, xml])
+    return out
+
+
 def windows_write(job_id: str, out: Path) -> Path:
     """The Windows job's folder."""
     purpose = ("clear_ops: open a workbook, add notes or threaded comments where a case "
@@ -245,9 +271,10 @@ def windows_read(job: Path, result: Path) -> Path:
     method = ["method: the job beside this file opens a copy of each case's base (built by",
               "  capture/clear_ops.py), adds threaded comments or a note where the case says,",
               "  clears a range through the Clear menu's commands and saves an .xlsx",
-              "  copy"]  # fmt: skip
+              "  copy; the account named as the comments' author is recorded as Author",
+              "  (anonymous in capture/clear_ops.py)"]  # fmt: skip
     return apply_job.read(SUITE, "capture/clear_ops.py", method, job, result, WINDOWS_CASES,
-                          records)  # fmt: skip
+                          lambda data: anonymous(records(data)))  # fmt: skip
 
 
 def _run(cases: Mapping[str, list[str]], built: Mapping[str, Path], tag: str) -> list[str]:
