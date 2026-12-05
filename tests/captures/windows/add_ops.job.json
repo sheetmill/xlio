@@ -1,0 +1,386 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261205-120619-add-ops",
+  "package": "xlio",
+  "purpose": "add_ops: open a workbook, add a hyperlink, table, conditional format or data validation through the object model and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_hyperlink",
+          "range": "Data!A1",
+          "address": "https://example.com/a",
+          "text_to_display": "https://example.com/a"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_hyperlink",
+          "range": "Data!B2",
+          "sub_address": "Lists!A1",
+          "screen_tip": "back"
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_hyperlink",
+          "range": "Data!A2:B3",
+          "address": "https://example.com/b"
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_table",
+          "range": "Data!A1:C6",
+          "has_headers": true
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_table",
+          "range": "Data!A1:C6",
+          "has_headers": true,
+          "name": "Sales",
+          "style": ""
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Data!A2:A6",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "=5",
+          "format": {
+            "font": {
+              "color": 393372
+            },
+            "interior": {
+              "color": 13551615
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Data!A2:A6",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "=5",
+          "format": {
+            "font": {
+              "color": 393372
+            },
+            "interior": {
+              "color": 13551615
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Data!B2:B6",
+          "type": "expression",
+          "formula1": "=$B2>3",
+          "format": {
+            "font": {
+              "color": 393372
+            },
+            "interior": {
+              "color": 13551615
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Data!A2:A6",
+          "type": "duplicate_values",
+          "format": {
+            "font": {
+              "color": 393372
+            },
+            "interior": {
+              "color": 13551615
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Data!A2:A6",
+          "type": "top10",
+          "rank": 2,
+          "format": {
+            "font": {
+              "color": 393372
+            },
+            "interior": {
+              "color": 13551615
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Data!C2:C6",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 7039480
+            },
+            {
+              "type": "percentile",
+              "value": 50,
+              "color": 8711167
+            },
+            {
+              "type": "max",
+              "color": 8109667
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Data!C2:C6",
+          "type": "data_bar",
+          "color": 13012579
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Data!C2:C6",
+          "type": "icon_set",
+          "icons": "3TrafficLights1"
+        },
+        {
+          "op": "save_as",
+          "name": "case10.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Data!A1:C1",
+          "type": "text",
+          "text": "x",
+          "text_operator": "contains",
+          "format": {
+            "font": {
+              "color": 393372
+            },
+            "interior": {
+              "color": 13551615
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case11.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case12.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_data_validation",
+          "range": "Data!A2:A6",
+          "type": "list",
+          "formula1": "Open,Closed"
+        },
+        {
+          "op": "save_as",
+          "name": "case12.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case13.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_data_validation",
+          "range": "Data!B2:B6",
+          "type": "whole",
+          "operator": "between",
+          "formula1": "0",
+          "formula2": "10",
+          "alert_style": "warning",
+          "input_title": "Count",
+          "input_message": "0 to 10"
+        },
+        {
+          "op": "save_as",
+          "name": "case13.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case14.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_data_validation",
+          "range": "Data!C2:C6",
+          "type": "list",
+          "formula1": "=Lists!$A$1:$A$2"
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}
