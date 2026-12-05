@@ -219,6 +219,10 @@ class Layout(NamedTuple):
     """Hooks by a worksheet child's name, called on every such element as written (with the
     namespace prefix): the element to write in its place (``b""`` for none, ``None`` to leave
     it)."""
+    inserts: Mapping[str, tuple[Collection[str], Callable[[bytes], bytes]]] | None = None
+    """Worksheet children to add where the sheet has none: by name, the children that follow it
+    in the schema and the element to write (given the namespace prefix), written before the
+    first of those, or at the worksheet's end."""
 
 
 # A row's attributes in the schema's order (ECMA-376 Part 1, 18.3.1.73), as Excel writes them
@@ -546,6 +550,7 @@ def patch_cells(
     }
     held: tuple[str, int] | None = None  # an element replaced whole, and where it starts
     elements = (layout.elements if layout is not None else None) or {}
+    inserts = dict((layout.inserts if layout is not None else None) or {})
     extent = Extent(edits or {}, fills, row_attrs) if editing else None
     if extent is not None:
         extent.prepare(source, reopen)
@@ -661,6 +666,12 @@ def patch_cells(
         if depth == 1:  # the worksheet: where x14ac's prefix is declared
             ac_prefix = next((k[6:] for k, v in attrs.items()
                               if k.startswith("xmlns:") and v == _AC_NS), None)  # fmt: skip
+        if depth == 2 and editing and held is None and inserts:  # an element to add, if absent
+            inserts.pop(n, None)
+            for added, (following, make) in list(inserts.items()):
+                if n in following:
+                    patches.append((index, index, make(prefix_of(qname))))
+                    del inserts[added]
         if depth == 2 and editing and held is None:  # a child of the worksheet
             if n in ("cols", "sheetData"):  # no <sheetFormatPr>: one goes before them
                 hook("sheetFormatPr", None, index, index, qname)
@@ -771,6 +782,9 @@ def patch_cells(
                 pass
             elif depth == 0:  # the worksheet's end tag: no element after mergeCells
                 hook("mergeCells", None, index, index, qname)
+                for _, make in inserts.values():
+                    patches.append((index, index, make(prefix_of(qname))))
+                inserts.clear()
             elif n == "row":
                 cells = new_cells(row, None)
                 if dropping and not empty:
