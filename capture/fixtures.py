@@ -37,6 +37,7 @@ import xlsxwriter
 
 from capture import cli, vba
 from capture.excel import refuse_open_workbooks
+from capture.identity import anonymous_package
 from capture.paths import HOME_PATH, LOGIN
 from capture.probe import CONTAINER, ROOT, save_copy
 
@@ -182,7 +183,10 @@ FIXTURES: dict[str, Callable[[xlsxwriter.Workbook], None]] = {
 
 
 def strip(data: bytes) -> bytes:
-    """Excel's copy without ``x15ac:absPath`` and ``cp:lastModifiedBy``; stops if a path is left."""
+    """Excel's copy without ``x15ac:absPath`` and ``cp:lastModifiedBy``; stops if a path is left.
+
+    Every other account it names is recorded as anonymous (``capture/identity.py``).
+    """
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
         for info in src.infolist():
@@ -199,7 +203,7 @@ def strip(data: bytes) -> bytes:
                 if LOGIN is not None and LOGIN.search(text):
                     raise SystemExit(f"{info.filename} {stream}: the login name is left")
             dst.writestr(info, body, compress_type=zipfile.ZIP_DEFLATED)
-    return out.getvalue()
+    return anonymous_package(out.getvalue())
 
 
 SVG = (

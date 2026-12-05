@@ -23,9 +23,9 @@ and ``add_threaded_comment`` for the thread cases, on a workbook without comment
 on the Mac through AppleScript's ``clear hyperlinks``, ``clear Excel comments`` and
 ``clear range formats`` (:data:`CASES`). Excel's AppleScript cannot add a threaded comment: the
 Mac's thread cases (``mac-threads``) open the Windows case ``thread base`` as Excel for Windows
-saved it, its person renamed ``Author``. Recorded per case: the sheet's ``hyperlinks``,
-``legacyDrawing``, ``conditionalFormatting`` elements and ``extLst``; each cell of A1:I6 as
-written; the comments, VML, threaded comments and persons parts whole; the sheet's
+saved it, its account anonymous (``capture/identity.py``). Recorded per case: the sheet's
+``hyperlinks``, ``legacyDrawing``, ``conditionalFormatting`` elements and ``extLst``; each cell
+of A1:I6 as written; the comments, VML, threaded comments and persons parts whole; the sheet's
 relationships; the content types; the style records' counts; the package's part names.
 """
 
@@ -43,6 +43,7 @@ from pathlib import Path
 from capture import apply_job, cli
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
+from capture.identity import anonymous_package
 from capture.paths import write_capture
 from capture.probe import CAPTURES, CONTAINER, HERE, TIME_LIMIT, excel_version
 
@@ -231,32 +232,6 @@ def records(data: bytes) -> list[list[str]]:
     return out
 
 
-def anonymous(rows: list[list[str]]) -> list[list[str]]:
-    """``rows`` with the account Excel wrote as the comments' author made ``Author``.
-
-    Excel names the person who adds a note or a threaded comment: its persons part's
-    ``displayName``, ``userId`` and ``providerId``, and a note's author. Those are the
-    capturing machine's account, not Excel's behavior: a note author other than the bases' own
-    (``Ann``, ``Bob``) or a threaded comment's placeholder (``tc=...``) becomes ``Author``, and
-    the persons part reads as :func:`threads_base` writes it.
-    """
-
-    def author(m: re.Match[str]) -> str:
-        keep = m[1] in ("Ann", "Bob") or m[1].startswith("tc=")
-        return m[0] if keep else "<author>Author</author>"
-
-    out = []
-    for kind, index, xml in rows:
-        if kind == "part" and index == "comments":
-            xml = re.sub(r"<author>(.*?)</author>", author, xml)
-        if kind == "part" and index == "persons":
-            xml = re.sub(r'displayName="[^"]*"', 'displayName="Author"', xml)
-            xml = re.sub(r'userId="[^"]*"', 'userId="Author"', xml)
-            xml = re.sub(r'providerId="[^"]*"', 'providerId="None"', xml)
-        out.append([kind, index, xml])
-    return out
-
-
 def windows_write(job_id: str, out: Path) -> Path:
     """The Windows job's folder."""
     purpose = ("clear_ops: open a workbook, add notes or threaded comments where a case "
@@ -272,9 +247,9 @@ def windows_read(job: Path, result: Path) -> Path:
               "  capture/clear_ops.py), adds threaded comments or a note where the case says,",
               "  clears a range through the Clear menu's commands and saves an .xlsx",
               "  copy; the account named as the comments' author is recorded as Author",
-              "  (anonymous in capture/clear_ops.py)"]  # fmt: skip
+              "  (capture/identity.py)"]  # fmt: skip
     return apply_job.read(SUITE, "capture/clear_ops.py", method, job, result, WINDOWS_CASES,
-                          lambda data: anonymous(records(data)))  # fmt: skip
+                          records)  # fmt: skip
 
 
 def _run(cases: Mapping[str, list[str]], built: Mapping[str, Path], tag: str) -> list[str]:
@@ -332,16 +307,8 @@ def mac() -> Path:
 
 
 def threads_base(saved: Path, out: Path) -> Path:
-    """The Windows case ``thread base`` as saved, its person named ``Author``, as ``out``."""
-    with zipfile.ZipFile(saved) as z:
-        items = [(i, z.read(i.filename)) for i in z.infolist()]
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for info, data in items:
-            if info.filename.startswith("xl/persons/"):
-                text = re.sub(r'displayName="[^"]*"', 'displayName="Author"', data.decode())
-                text = re.sub(r'userId="[^"]*"', 'userId="Author"', text)
-                data = re.sub(r'providerId="[^"]*"', 'providerId="None"', text).encode()
-            z.writestr(info, data)
+    """The Windows case ``thread base`` as saved, its account anonymous, as ``out``."""
+    out.write_bytes(anonymous_package(Path(saved).read_bytes()))
     return out
 
 
@@ -356,7 +323,7 @@ def mac_threads(saved: Path) -> Path:
     finally:
         base.unlink(missing_ok=True)
     return _write_mac("clear_threads", "mac-threads", "the Windows case thread base as Excel "
-                      "for Windows saved it, its person named Author", lines, version)  # fmt: skip
+                      "for Windows saved it, its account anonymous", lines, version)  # fmt: skip
 
 
 if __name__ == "__main__":

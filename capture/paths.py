@@ -36,7 +36,14 @@ as UTF-16)."""
 
 
 def write_capture(path: Path, lines: list[str]) -> None:
-    """Write a capture's lines as a TSV, refusing any line that holds a path."""
+    """Write a capture's lines as a TSV, refusing any line that holds a path.
+
+    Every account a line names (a workbook's creator or last editor, a note's author, a
+    threaded comment's person) is recorded as anonymous (``capture/identity.py``).
+    """
+    from capture.identity import anonymous
+
+    lines = [anonymous(line) for line in lines]
     for number, line in enumerate(lines, 1):
         if HOME_PATH.search(line.encode("utf-8")):
             raise SystemExit(f"{path.name}, line {number}, holds a path: not written; {line!r}")

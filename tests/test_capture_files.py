@@ -36,3 +36,80 @@ def test_a_probe_does_not_write_a_row_with_a_path(tmp_path, planted):
     assert not out.exists()
     write_capture(out, ["# suite: x", "case\toutcome", "a\topened"])
     assert out.read_text(encoding="utf-8").endswith("a\topened\n")
+
+
+# Accounts ---------------------------------------------------------------------------------------
+
+import re  # noqa: E402
+import subprocess  # noqa: E402
+import zipfile  # noqa: E402
+
+from capture.identity import ANONYMOUS, allowed, anonymous, identities  # noqa: E402
+from capture.paths import LOGIN  # noqa: E402
+
+ROOT = Path(__file__).parents[1]
+EVERY_CAPTURE = sorted((ROOT / "tests" / "captures").rglob("*.tsv"))
+WORKBOOKS = sorted(p for p in (ROOT / "tests" / "files").rglob("*") if p.suffix in
+                   (".xlsx", ".xlsm", ".xltx", ".xltm"))  # fmt: skip
+
+
+def _xml_parts(path: Path) -> list[tuple[str, str]]:
+    with zipfile.ZipFile(path) as z:
+        return [(n, z.read(n).decode("utf-8", "replace")) for n in z.namelist()
+                if n.endswith((".xml", ".vml"))]  # fmt: skip
+
+
+@pytest.mark.parametrize("path", EVERY_CAPTURE, ids=[p.name for p in EVERY_CAPTURE])
+def test_a_capture_names_no_account(path):
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        for field, value in identities(line):
+            assert allowed(field, value), (path.name, number, field)
+
+
+@pytest.mark.parametrize("path", WORKBOOKS, ids=[p.name for p in WORKBOOKS])
+def test_a_committed_workbook_names_no_account(path):
+    for part, text in _xml_parts(path):
+        for field, value in identities(text):
+            assert allowed(field, value), (path.name, part, field)
+
+
+def _git(key: str) -> str:
+    run = subprocess.run(["git", "config", key], capture_output=True, text=True, check=False)
+    return run.stdout.strip()
+
+
+def test_the_account_running_this_is_in_no_capture_or_workbook():
+    names = [n for n in (_git("user.name"), _git("user.email")) if len(n) >= 3]
+    if not names and LOGIN is None:
+        pytest.skip("no account to look for")
+    pattern = re.compile("|".join(re.escape(n) for n in names) or "(?!)", re.IGNORECASE)
+    for path in EVERY_CAPTURE:
+        text = path.read_text(encoding="utf-8")
+        assert pattern.search(text) is None, path.name
+    for path in WORKBOOKS:
+        for part, text in _xml_parts(path):
+            assert pattern.search(text) is None, (path.name, part)
+
+
+def test_every_account_field_is_made_anonymous():
+    planted = (
+        "<cp:coreProperties><dc:creator>Pat Doe</dc:creator>"
+        "<cp:lastModifiedBy>Pat Doe</cp:lastModifiedBy></cp:coreProperties>"
+        "<authors><author>Pat Doe</author><author>Ann</author><author>tc={1-2}</author></authors>"
+        '<personList><person displayName="Pat Doe" id="{9}" userId="abc123" '
+        'providerId="Windows Live"/></personList>'
+    )
+    out = anonymous(planted)
+    for account in ("Pat Doe", "abc123", "Windows Live"):
+        assert account not in out
+    assert out.count(ANONYMOUS) == 5
+    assert "<author>Ann</author>" in out
+    assert "<author>tc={1-2}</author>" in out
+    assert all(allowed(f, v) for f, v in identities(out))
+    assert not all(allowed(f, v) for f, v in identities(planted))
+
+
+def test_write_capture_records_accounts_as_anonymous(tmp_path):
+    out = tmp_path / "x.tsv"
+    write_capture(out, ["case\tkind\tindex\txml", 'a\tpart\tpersons\t<person displayName="Pat"/>'])
+    assert 'displayName="Author"' in out.read_text(encoding="utf-8")
