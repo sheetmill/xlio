@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and `remove_name`; `Sheet.set_tab_color` colors a sheet's tab. A call Excel refuses raises at
   once and changes nothing; positions count as `xlio.Sheet.index` does. `create_sheet` takes the
   new sheet's defaults as `sheet_format=` (a `SheetFormat`, the fields given only).
+- `xlio.edit.Sheet.clear_hyperlinks`, `clear_notes` and `clear_conditional_formats` take a range's
+  hyperlinks, notes and threaded comments, and conditional formats away, as Excel's Clear menu
+  does: the parts, relationships and elements they leave empty go too, and a conditional
+  format's ranges are cut as Excel cuts them.
 - `xlio.edit.open(..., platform=)`: which Excel's rules an edit follows where the platforms write
   differently (`"windows"` by default): hiding the active first sheet scrolls the tabs
   (`firstSheet`) on Windows only.

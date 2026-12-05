@@ -19,10 +19,12 @@ import shutil
 import tempfile
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
-from typing import BinaryIO
+from typing import BinaryIO, Literal
 
 import xlio
 from xlio._book import Book
+from xlio._clear import ClearStep
+from xlio._clear import prepare as prepare_clears
 from xlio._edit import PackageEdit
 from xlio._layout import (
     ColumnChange,
@@ -55,6 +57,7 @@ from xlio._workbook import SheetState as SheetStateValue
 from xlio._write import Cell, Edit, FileValue, Fill, Layout, Restyle, apply
 
 _Source = str | os.PathLike[str] | BinaryIO
+ClearKind = Literal["hyperlinks", "notes", "conditional_formats"]
 
 __all__ = [
     "Change",
@@ -141,6 +144,7 @@ class Sheet:
         self._rows: dict[int, RowChange] = {}
         self._steps: list[MergeStep] = []
         self._book: Callable[[], BookEdit] | None = None
+        self._clears: list[ClearStep] = []
         self._format: SheetFormat | None = None
 
     def _style_of(self, at: tuple[int, int]) -> int | None:
@@ -299,6 +303,56 @@ class Sheet:
             MergeStep("unmerge", _range_ref(first_row, first_column, last_row, last_column))
         )
 
+    def _clear(self, kind: ClearKind, r1: int, c1: int, r2: int, c2: int) -> None:
+        _range_ref(r1, c1, r2, c2)  # refuses a range off the grid
+        self._clears.append(ClearStep(kind, (r1, c1, r2, c2)))
+
+    def clear_hyperlinks(
+        self, first_row: int, first_column: int, last_row: int, last_column: int
+    ) -> None:
+        """Remove the hyperlinks of a range, as Excel's Clear Hyperlinks does.
+
+        A link any cell of the range touches goes whole, one over several cells included; its
+        external relationship goes when no other link uses it, and ``<hyperlinks>`` when it
+        empties (``tests/captures/windows/clear_ops.tsv``). The cells keep their values and
+        formats (the Hyperlink style included).
+
+        Raises:
+            ValueError: A range off the grid.
+        """
+        self._clear("hyperlinks", first_row, first_column, last_row, last_column)
+
+    def clear_notes(
+        self, first_row: int, first_column: int, last_row: int, last_column: int
+    ) -> None:
+        """Remove the notes and threaded comments of a range, as Excel's Clear Comments does.
+
+        A note goes with its box (its VML shape), a threaded comment with its replies. An
+        author no note names any more goes. With no note left, the comments part goes, and the
+        VML part with ``<legacyDrawing>`` when it holds no other shape; with no threaded comment
+        left, its part goes; the workbook's persons stay
+        (``tests/captures/windows/clear_ops.tsv``).
+
+        Raises:
+            ValueError: A range off the grid.
+        """
+        self._clear("notes", first_row, first_column, last_row, last_column)
+
+    def clear_conditional_formats(
+        self, first_row: int, first_column: int, last_row: int, last_column: int
+    ) -> None:
+        """Take a range out of every conditional format, as Excel's Clear Formats does.
+
+        Each format's ranges lose the range's cells, cut and ordered as Excel cuts them; one
+        whose ranges empty goes with its rules, and an Excel 2010 format in the extension list
+        likewise (``tests/captures/windows/clear_ops.tsv`` and ``clear_cuts.tsv``). The cells'
+        own formats stay: Clear Formats also removes those, which is :meth:`set_style`'s.
+
+        Raises:
+            ValueError: A range off the grid.
+        """
+        self._clear("conditional_formats", first_row, first_column, last_row, last_column)
+
     def set_tab_color(self, color: ColorSpec | None) -> None:
         """Color the sheet's tab, or remove its color with ``None``.
 
@@ -332,7 +386,7 @@ class Sheet:
     @property
     def changed(self) -> bool:
         """Whether anything is waiting to be written."""
-        return bool(self._cells or self._cached or self._marks or self._fills
+        return bool(self._cells or self._cached or self._marks or self._fills or self._clears
                     or self._layout() is not None)  # fmt: skip
 
 
@@ -526,6 +580,15 @@ class Package:
                         own[at] = cell
                     elif isinstance(mine, Edit) and mine.style is None:
                         own[at] = mine._replace(style=cell.style)
+        cleared = [s for s in sheets if s._clears]
+        if cleared:
+            reading = xlio.Workbook(stored)
+            for s in cleared:
+                hooks = prepare_clears(edit, reading[s.name], s.part, s._clears)
+                if hooks:
+                    layout = layouts.get(s.name) or Layout(rows={})
+                    layouts[s.name] = layout._replace(elements=hooks)
+                    edits.setdefault(s.name, {})
         replace: dict[str, bytes | Callable[[], bytes]] = {}
         if self._styles is not None and self._styles_part is not None:
             replace[self._styles_part] = self._styles.data  # once the sheets are written

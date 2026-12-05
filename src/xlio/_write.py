@@ -215,6 +215,10 @@ class Layout(NamedTuple):
     cols: Callable[[bytes | None, bytes], bytes | None] | None = None
     merges: Callable[[bytes | None, bytes], bytes | None] | None = None
     sheet_format: Callable[[bytes | None, bytes], bytes | None] | None = None
+    elements: Mapping[str, Callable[[bytes, bytes], bytes | None]] | None = None
+    """Hooks by a worksheet child's name, called on every such element as written (with the
+    namespace prefix): the element to write in its place (``b""`` for none, ``None`` to leave
+    it)."""
 
 
 # A row's attributes in the schema's order (ECMA-376 Part 1, 18.3.1.73), as Excel writes them
@@ -541,6 +545,7 @@ def patch_cells(
         "mergeCells": layout.merges if layout is not None else None,
     }
     held: tuple[str, int] | None = None  # an element replaced whole, and where it starts
+    elements = (layout.elements if layout is not None else None) or {}
     extent = Extent(edits or {}, fills, row_attrs) if editing else None
     if extent is not None:
         extent.prepare(source, reopen)
@@ -659,7 +664,7 @@ def patch_cells(
         if depth == 2 and editing and held is None:  # a child of the worksheet
             if n in ("cols", "sheetData"):  # no <sheetFormatPr>: one goes before them
                 hook("sheetFormatPr", None, index, index, qname)
-            if n in hooks and hooks[n] is not None:
+            if (n in hooks and hooks[n] is not None) or n in elements:
                 held = (n, index)  # replaced whole at its end
             elif n == "sheetData":
                 hook("cols", None, index, index, qname)  # no <cols>: one goes before sheetData
@@ -752,7 +757,13 @@ def patch_cells(
             if depth == 1 and n == held[0]:
                 at, held = held[1], None
                 stop = end_of(index, empty)
-                hook(n, bytes(buf[at - base : stop - base]), at, stop, qname)
+                whole = bytes(buf[at - base : stop - base])
+                if n in elements and n not in hooks:
+                    rewritten = elements[n](whole, prefix_of(qname))
+                    if rewritten is not None and rewritten != whole:
+                        patches.append((at, stop, rewritten))
+                else:
+                    hook(n, whole, at, stop, qname)
                 safe = stop
             return
         if not in_c:
