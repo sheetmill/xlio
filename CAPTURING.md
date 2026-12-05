@@ -268,8 +268,7 @@ all built on the part layer `patch` uses; `patch` writes no formats, layouts, sh
 - **Parts and relationships keep their names** (captures `book_apply`, `book_ops`), by `xlio.edit`. When sheets are added or
   moved, Excel's save renames worksheet parts by their position and renumbers the workbook's
   relationships and content types; xlio keeps every part, id and order as written and adds what
-  is new at the end, so parts it does not change are copied as stored. An added sheet's part
-  carries no revision id (`xr:uid`). Excel also makes an added or moved sheet the active one;
+  is new at the end, so parts it does not change are copied as stored. Excel also makes an added or moved sheet the active one;
   xlio changes the active sheet only when asked.
 - **`Print_Area` for the workbook is refused** (capture `book_apply`, case `name Print_Area`).
   Excel wrote it as the print area of sheet One, which was at once the first sheet, the active

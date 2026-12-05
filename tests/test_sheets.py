@@ -10,7 +10,7 @@ each checked here:
   and content types; ``rebook`` keeps what is written and adds at the end. Parts and ``r:id`` are
   compared through the sheets they belong to, relationships and content types as counts.
 - Excel makes an added or moved sheet active; ``rebook`` only on :class:`Activate`, given here.
-- An added sheet's part carries no revision id (``xr:uid``) or the namespaces only it uses.
+- An added sheet's revision id (``xr:uid``) is a fresh one: its form is compared.
 - ``Print_Area`` for the workbook is refused (case ``name Print_Area``).
 - A tab color is written as RGB only (case ``tab color index`` not made).
 """
@@ -101,9 +101,7 @@ def normal(rows: list[list[str]]) -> dict[tuple[str, str], object]:
             out[kind, index] = xml.split(" | ", 1)[1]
         elif kind == "part":
             if index in parts:  # an added sheet's part, under its sheet's name
-                xml = re.sub(r' xr:uid="[^"]*"| xmlns:xr\d?="[^"]*"', "", xml)
-                out["new", parts[index]] = xml.replace('mc:Ignorable="x14ac xr xr2 xr3"',
-                                                       'mc:Ignorable="x14ac"')  # fmt: skip
+                out["new", parts[index]] = re.sub(r' xr:uid="\{[0-9A-F-]{36}\}"', " xr:uid", xml)
         elif kind == "rels":
             out[kind, index] = sorted(re.findall(r'Type="[^"]*/([^"/]*)"', xml))
         elif kind == "types":

@@ -37,6 +37,7 @@ import os
 import re
 import tempfile
 import unicodedata
+import uuid
 from collections.abc import Callable, Sequence
 from contextlib import ExitStack
 from dataclasses import dataclass
@@ -568,6 +569,7 @@ class _Workbook:
 
 
 def _new_sheet(format_attrs: str, selected: bool) -> bytes:
+    """A new worksheet's part, as Excel writes one (capture ``book_ops``): a fresh ``xr:uid``."""
     view = (
         '<sheetView tabSelected="1" workbookViewId="0"/>'
         if selected
@@ -578,8 +580,12 @@ def _new_sheet(format_attrs: str, selected: bool) -> bytes:
         '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
         'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
         'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
-        'mc:Ignorable="x14ac" '
-        'xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac">'
+        'mc:Ignorable="x14ac xr xr2 xr3" '
+        'xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" '
+        'xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" '
+        'xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" '
+        'xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" '
+        f'xr:uid="{{{str(uuid.uuid4()).upper()}}}">'
         f'<dimension ref="A1"/><sheetViews>{view}</sheetViews>'
         f"<sheetFormatPr{format_attrs}/><sheetData/>"
         '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>'
