@@ -7,7 +7,8 @@ by System Events, and AppleScript's ``make new picture``) with images made here,
 an SVG (text), an EMF and a WMF (a rectangle each, written record by record), and a lossless WebP
 (made by ``cwebp`` from ``picture_add``'s PNG, kept here as bytes). Cases: each type by the
 script route; SVG and WebP by the dialog too. Recorded per case as ``picture_add`` records (the
-drawing part whole shows an SVG's ``asvg:svgBlip`` and fallback), and each input's size and hash.
+drawing part whole shows an SVG's ``asvg:svgBlip`` and fallback), each SVG part's text whole and
+each PNG part's size in pixels and bytes (base64), and each input's size and hash.
 """
 
 from __future__ import annotations
@@ -15,9 +16,11 @@ from __future__ import annotations
 import base64
 import datetime
 import hashlib
+import io
 import re
 import struct
 import subprocess
+import zipfile
 from pathlib import Path
 
 from capture import cli, picture_add
@@ -80,6 +83,20 @@ def images(folder: Path) -> dict[str, Path]:
     return made
 
 
+def records(data: bytes) -> list[list[str]]:
+    """``picture_add.records``; each SVG part's text whole and each PNG's size and bytes."""
+    out = picture_add.records(data)
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for name in sorted(n for n in z.namelist() if n.startswith("xl/media/")):
+            part = z.read(name)
+            if name.endswith(".svg"):
+                out.append(["svg", name, _one_line(part.decode("utf-8", "replace"))])
+            elif name.endswith(".png"):
+                width, height = struct.unpack(">II", part[16:24])
+                out.append(["png", name, f"{width}x{height} {base64.b64encode(part).decode()}"])
+    return out
+
+
 def mac() -> Path:
     """The Mac capture: ``tests/captures/picture_types.tsv``."""
     refuse_open_workbooks()
@@ -106,7 +123,7 @@ def mac() -> Path:
                     error = _one_line(said[1] if said else run.stderr)[:300]
                     lines.append("\t".join([case, "refused", "", error]))
                 else:
-                    lines += ["\t".join([case, *r]) for r in picture_add.records(out.read_bytes())]
+                    lines += ["\t".join([case, *r]) for r in records(out.read_bytes())]
             finally:
                 src.unlink(missing_ok=True)
                 out.unlink(missing_ok=True)
