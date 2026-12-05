@@ -17,7 +17,9 @@ XlsxWriter builds three bases, each with one sheet ``Data``:
 
 Each case opens a copy of its base and clears a range, as Excel's Clear menu does: Clear
 Hyperlinks, Clear Comments (notes and threaded comments) or Clear Formats; on Windows through the
-job format's ``clear`` (``what``: ``hyperlinks``, ``notes``, ``formats``), with ``add_note``
+job format's (version 1, as listed at
+https://github.com/sheetmill/sheetmill/blob/ec7b5d6c5340e650e10b064d7b3a250b889bc862/docs/capture-jobs.md)
+``clear`` (``what``: ``hyperlinks``, ``notes``, ``formats``), with ``add_note``
 and ``add_threaded_comment`` for the thread cases, on a workbook without comments
 (:data:`WINDOWS_CASES`);
 on the Mac through AppleScript's ``clear hyperlinks``, ``clear Excel comments`` and

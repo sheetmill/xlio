@@ -7,7 +7,10 @@
 Each case's base, built by XlsxWriter, holds one sheet ``Data`` with numbers in A1:H8 and one
 conditional format (a cell-value rule, a data bar with its Excel 2010 half or without one, or a
 color scale) over the case's range, which may have several areas; the case clears one range's
-formats, or two in turn (:data:`CUTS`): on Windows through the job format's ``clear``
+formats, or two in turn (:data:`CUTS`): on Windows through the job format's (version 1, as
+listed at
+https://github.com/sheetmill/sheetmill/blob/ec7b5d6c5340e650e10b064d7b3a250b889bc862/docs/capture-jobs.md)
+``clear``
 (``what``: ``formats``), on the Mac through AppleScript's ``clear range formats``. Recorded per
 case: the ``sqref`` of every ``conditionalFormatting`` and every ``xm:sqref`` of the extension
 list, in order.
