@@ -272,6 +272,13 @@ all built on the part layer `patch` uses; `patch` writes no formats, layouts, sh
   `layout_apply`, case `merge`); `xlio.edit` appends it when the package is saved or read back, so
   a cell format made after the merge in the same edit comes before the copy rather than after it.
   The cells take the same formats either way; only the records' numbers differ.
+- **A conditional format's differential formats are appended, the workbook's kept as numbered**
+  (captures `add_parts`, both platforms, and `windows/add_ops.tsv`), by `xlio.edit`. Excel numbers
+  the whole `dxfs` list again when it saves, its rules' formats last rule first; `xlio.edit`
+  appends the formats of the rules it adds, last rule first, and leaves those the workbook holds
+  (other rules', tables') where they are. On a workbook without formats of its own the numbers are
+  Excel's; otherwise only the numbers differ, every rule keeping its format. Renumbering would
+  rewrite every sheet and table that refers to one.
 - **A string no cell refers to any more is kept** (capture `string_apply`, cases `overwrite last
   use` and `overwrite with new`). When `patch` overwrites the last cell that refers to a shared
   string, the entry stays in `sharedStrings.xml`; Excel drops it when it saves and renumbers the

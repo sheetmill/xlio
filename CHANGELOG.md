@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to the next entry, and the part goes, with its relationship and content type, when no entry is
   left. It kept the chain as written. A formula rewritten as another formula keeps its entry.
 
+- `Sheet.unparsed` no longer lists a sheet's `dataValidations`: they are read, as
+  `Sheet.data_validations`. A consumer that read them from `unparsed` reads them there.
+
 ### Added
 - `xlio.edit.Sheet` changes columns, rows and merges as Excel writes them:
   `set_columns(first, last, ColumnChange(width, custom_width, best_fit, hidden, format))`,

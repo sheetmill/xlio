@@ -13,7 +13,8 @@ What Excel saves (capture ``add_parts``, both platforms, its eight kinds of rule
   ``xm:sqref``;
 - priorities 1, 2, ... across the sheet, and the formats in priority order.
 
-Where a rule goes is as Excel for Windows adds one through its object model
+Where a rule goes is as Excel for Windows adds one through its object model (where its New Rule
+dialog puts one is not yet captured, so the dialog's place is unverified)
 (``tests/captures/windows/add_ops.tsv``): after the sheet's rules, in priority (the next number) and
 in place (after the last ``<conditionalFormatting>``, or inside the one whose ranges are the same),
 its twin after the extension's entries. Excel numbers the differential formats it saves last rule

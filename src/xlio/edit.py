@@ -489,7 +489,8 @@ class Sheet:
         A rule added goes after the sheet's, as Excel for Windows adds one through its object model
         (``tests/captures/windows/add_ops.tsv``): the next priority, after the sheet's formats, or
         inside the one whose ranges are the same; its format appended to the workbook's, the formats
-        of rules added in one edit numbered last rule first, as Excel numbers them.
+        of rules added in one edit numbered last rule first, as Excel numbers them. Where Excel's
+        New Rule dialog puts a rule is not yet captured: this place is unverified for it.
 
         Raises:
             ValueError: No areas, or an area off the grid. At the save: a rule without a type,
