@@ -48,7 +48,7 @@ import re
 import tempfile
 import unicodedata
 import uuid
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import ExitStack
 from dataclasses import dataclass
 from typing import BinaryIO, Literal
@@ -354,7 +354,13 @@ def _check_sheet_name(name: str, taken: Sequence[str]) -> None:
 class _Workbook:
     """The workbook part's sheets, views and names, changed in memory."""
 
-    def __init__(self, book: Book, text: str, platform: Platform = "windows") -> None:
+    def __init__(
+        self,
+        book: Book,
+        text: str,
+        platform: Platform = "windows",
+        parts: Mapping[str, str] | None = None,
+    ) -> None:
         self.text = text
         self.platform = platform
         m = re.search(r"<([\w.-]+:)?workbook\b", text)
@@ -363,10 +369,14 @@ class _Workbook:
         if sheets is None:
             raise ValueError("the workbook part has no sheets")
         self.sheets_span = sheets.span(1)
-        parts = {info.position: info.part for info in book.sheets}
+        by_place = {info.position: info.part for info in book.sheets}
         self.sheets: list[_Sheet] = []
         for k, m in enumerate(re.finditer(r"<(?:[\w.-]+:)?sheet\b[^>]*?/>", sheets[1])):
-            self.sheets.append(_Sheet(_attrs(m[0]), m[0], parts.get(k)))
+            attrs = _attrs(m[0])
+            rid = next((v for a, v in attrs.items() if a.endswith(":id")), None)
+            # by relationship id when the caller resolves them (the part as edited), else by place
+            part = parts.get(rid or "") if parts is not None else by_place.get(k)
+            self.sheets.append(_Sheet(attrs, m[0], part))
         self.rid_attr = next((k for s in self.sheets for k in s.attrs if k.endswith(":id")), "r:id")
         view = re.search(r"<(?:[\w.-]+:)?workbookView\b[^>]*?/?>", text)
         self.view = view
@@ -803,8 +813,10 @@ class BookEdit:
         self._edit = edit
         self.workbook_part = book.workbook_part
         text = edit.read(self.workbook_part).decode("utf-8")
-        self.model = _Workbook(book, text, platform)
-        self._kinds = {info.part: info.kind for info in book.sheets}
+        rels = edit.relationships(self.workbook_part)
+        self._kinds = {t: kind.rsplit("/", 1)[-1] for _, kind, t, ext in rels if not ext}
+        by_rid = {rid: t for rid, _, t, ext in rels if not ext}
+        self.model = _Workbook(book, text, platform, by_rid)
         self._formats: str | None = None
         self.changed = False
         self.added = False
@@ -886,6 +898,11 @@ class BookEdit:
         self.changed = True
         return part
 
+    def refresh_app(self, edit: PackageEdit) -> None:
+        """Make ``docProps/app.xml`` list the sheets and names the workbook part holds."""
+        self._app = True
+        self._write_app(edit)
+
     def finish(self, edit: PackageEdit, stack: ExitStack) -> None:
         """Write the changes into ``edit`` (this edit or a copy of it).
 
@@ -913,6 +930,10 @@ class BookEdit:
                 spool = _spool_with_head(stream, _head_edit(sheet.tab_color, selected))
             stack.callback(spool.close)
             edit.set_spooled(sheet.part, spool)
+        self._write_app(edit)
+
+    def _write_app(self, edit: PackageEdit) -> None:
+        model = self.model
         if self._app and edit.exists("docProps/app.xml"):
             shown = [s.name for s in model.sheets if s.attrs.get("state") != "veryHidden"]
             ranges = []

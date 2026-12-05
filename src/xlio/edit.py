@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import io
 import os
+import re
 import shutil
 import tempfile
 from collections.abc import Callable, Iterator, Sequence
@@ -394,6 +395,26 @@ class Sheet:
                     or self._layout() is not None)  # fmt: skip
 
 
+def _without_table_part(data: bytes, rid: str) -> bytes:
+    """A sheet part without the ``<tablePart>`` of relationship ``rid``.
+
+    ``<tableParts>`` is recounted, or goes when it empties.
+    """
+    one = re.compile(
+        rb"<(?:[\w.-]+:)?tablePart\b[^>]*?\bid=\"" + re.escape(rid.encode()) + rb"\"[^>]*/>"
+    )
+    data = one.sub(b"", data, count=1)
+    block = re.compile(rb"<((?:[\w.-]+:)?)tableParts\b[^>]*?(?:/>|>(.*?)</\1tableParts>)", re.S)
+
+    def recount(m: re.Match[bytes]) -> bytes:
+        n = len(re.findall(rb"<(?:[\w.-]+:)?tablePart\b", m[2] or b""))
+        if not n:
+            return b""
+        return re.sub(rb'\bcount="\d+"', b'count="%d"' % n, m[0], count=1)
+
+    return block.sub(recount, data, count=1)
+
+
 def _range_ref(r1: int, c1: int, r2: int, c2: int) -> str:
     if not (1 <= r1 <= r2 <= 1_048_576 and 1 <= c1 <= c2 <= 16_384):
         raise ValueError(f"not a range of cells: rows {r1} to {r2}, columns {c1} to {c2}")
@@ -432,6 +453,7 @@ class Package:
         self._styles: Styles | None = None
         self._styles_part: str | None = None
         self._book_edit: BookEdit | None = None
+        self._workbook_set = False
         self.platform: Platform = platform
         """The platform whose rules the edit follows (``"windows"`` or ``"mac"``)."""
 
@@ -453,8 +475,8 @@ class Package:
         return self._book_edit
 
     def _sheet_list(self) -> list[tuple[str, str, str]]:
-        if self._book_edit is not None:
-            return self._book_edit.sheets()
+        if self._book_edit is not None or self._workbook_set:
+            return self._books().sheets()
         return [(s.name, s.part, s.kind) for s in self._book.sheets]
 
     @property
@@ -514,7 +536,22 @@ class Package:
         return self._edit.read(name)
 
     def set(self, name: str, data: bytes) -> None:
-        """Replace a part the edited package holds."""
+        """Replace a part the edited package holds.
+
+        Replacing the workbook part (sheets renamed or removed, say) is reflected at once in
+        :attr:`sheet_names`, :meth:`sheet` and :attr:`book`, and ``docProps/app.xml`` lists the
+        sheets and names it holds when the package is saved.
+
+        Raises:
+            ValueError: The workbook part, while changes made through :attr:`book` are pending.
+        """
+        if name == self.workbook_part:
+            if self._book_edit is not None and self._book_edit.changed:
+                raise ValueError("the workbook part is set after changes through book: save first")
+            self._edit.set(name, data)
+            self._book_edit = None
+            self._workbook_set = True
+            return
         self._edit.set(name, data)
 
     def add(self, name: str, data: bytes, content_type: str | None) -> None:
@@ -529,8 +566,19 @@ class Package:
         self._edit.add(name, data, content_type)
 
     def remove(self, name: str) -> None:
-        """Remove a part, with its ``Override``, the relationships to it and its own rels part."""
+        """Remove a part, with its ``Override``, the relationships to it and its own rels part.
+
+        A table's part also leaves its sheet's ``<tableParts>``, which goes when it empties.
+        """
+        sources = [
+            (part, rid)
+            for _, part, _ in self._sheet_list()
+            for rid, kind, target, ext in self._edit.relationships(part)
+            if target == name and not ext and kind.endswith("/table")
+        ]
         self._edit.remove(name)
+        for part, rid in sources:
+            self._edit.set(part, _without_table_part(self._edit.read(part), rid))
 
     def relate(self, source: str, target: str, kind: str, *, external: bool = False) -> str:
         """Relate part ``source`` (``""``: the package) to ``target``; returns the new id.
@@ -560,14 +608,17 @@ class Package:
         edit = self._edit.copy()
         source: _Source = self._source
         stored = self._book
+        if self._workbook_set and not (self._book_edit is not None and self._book_edit.changed):
+            BookEdit(self._book, edit, self.platform).refresh_app(edit)
         if self._book_edit is not None and self._book_edit.changed:
             self._book_edit.finish(edit, stack)
-            if self._book_edit.added:  # the cells' writer finds a sheet in the stored workbook
-                temp = stack.enter_context(tempfile.TemporaryFile())  # noqa: SIM115
-                edit.save_to(temp, self._source)
-                temp.seek(0)
-                stored = stack.enter_context(Book(temp, self._limits))
-                edit, source = PackageEdit(stored.package), temp
+        added = self._book_edit is not None and self._book_edit.added
+        if added or self._workbook_set:  # the cells' writer finds a sheet in the stored workbook
+            temp = stack.enter_context(tempfile.TemporaryFile())  # noqa: SIM115
+            edit.save_to(temp, self._source)
+            temp.seek(0)
+            stored = stack.enter_context(Book(temp, self._limits))
+            edit, source = PackageEdit(stored.package), temp
         sheets = [s for s in self._sheets.values() if s.changed]
         edits = {s.name: dict(s._cells) for s in sheets if s._cells}
         layouts: dict[str, Layout] = {}

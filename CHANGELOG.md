@@ -46,6 +46,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hyperlinks, notes and threaded comments, and conditional formats away, as Excel's Clear menu
   does: the parts, relationships and elements they leave empty go too, and a conditional
   format's ranges are cut as Excel cuts them.
+- `xlio.edit.Package.set` of the workbook part is followed at once by the sheet list, `sheet` and
+  `book`, and `docProps/app.xml` lists the sheets and names it holds at the save; `remove` of a
+  table's part also takes it out of its sheet's `<tableParts>`.
 - `xlio.edit.open(..., platform=)`: which Excel's rules an edit follows where the platforms write
   differently (`"windows"` by default): hiding the active first sheet scrolls the tabs
   (`firstSheet`) on Windows only.

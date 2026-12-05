@@ -373,3 +373,55 @@ def test_a_name_s_comment_is_written_as_excel_for_windows_writes_it(case, tmp_pa
         parts = set(z.namelist())
     ours = {(k, i): x for k, i, x in records(out.read_bytes(), parts)}
     assert ours["workbook", "definedNames"] == excel["workbook", "definedNames"]
+
+
+def _app_titles(path: Path) -> list[str]:
+    with zipfile.ZipFile(path) as z:
+        app = z.read("docProps/app.xml").decode()
+    titles = re.search(r"<TitlesOfParts>.*?</TitlesOfParts>", app, re.S)
+    assert titles is not None
+    return re.findall(r"<vt:lpstr>([^<]*)</vt:lpstr>", titles[0])
+
+
+def test_a_workbook_part_set_by_the_caller_is_followed(tmp_path):
+    out = tmp_path / "out.xlsx"
+    with xlio.edit.open(BASE) as package:
+        book = package.read(package.workbook_part).decode()
+        book = book.replace('name="Two"', 'name="Second"')  # renamed, as a mover writes it
+        book = re.sub(r'<sheet name="Three"[^>]*/>', "", book)  # and Three deleted
+        package.set(package.workbook_part, book.encode())
+        assert package.sheet_names == ["One", "Second"]
+        package.sheet("Second").set(1, 2, 5)
+        package.save(out)
+    with xlio.open(out) as wb:
+        assert [s.name for s in wb.sheets] == ["One", "Second"]
+        assert [c.value for c in wb["Second"].cells("B1")] == [5]
+    titles = _app_titles(out)
+    assert "Second" in titles
+    assert "Two" not in titles
+    assert "Three" not in titles
+
+
+def test_setting_the_workbook_part_after_book_changes_is_refused():
+    with xlio.edit.open(BASE) as package:
+        package.book.set_name("Total", "One!$A$1")
+        with pytest.raises(ValueError, match="book"):
+            package.set(package.workbook_part, package.read(package.workbook_part))
+
+
+def test_a_removed_table_leaves_its_sheet_s_table_parts(tmp_path):
+    from capture.add_parts import _table
+
+    base, out = tmp_path / "tables.xlsx", tmp_path / "out.xlsx"
+    _table(base)  # two tables on Data
+    with xlio.edit.open(base) as package:
+        part = package.sheet("Data").part
+        tables = [t for _, kind, t, _ in package.relationships(part) if kind.endswith("/table")]
+        package.remove(tables[0])
+        one = package.read(part)
+        assert b'<tableParts count="1">' in one
+        package.remove(tables[1])
+        assert b"tablePart" not in package.read(part)
+        package.save(out)
+    with xlio.open(out) as wb:
+        assert wb["Data"].tables == ()
