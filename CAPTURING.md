@@ -221,6 +221,10 @@ from the job's result:
 - `name_comment` (`capture/name_comment.py`): defined names given comments through the job
   format's `defined_name`, without a Mac twin (Excel's AppleScript has no name comment), read in
   `tests/test_book_ops.py`;
+- `add_parts` (`capture/add_parts.py write`, `read`): notes and threaded comments added through
+  the job format's `add_note` and `add_threaded_comment`, and hyperlinks, tables, conditional
+  formats and validation as Excel saves them, with its Mac twin `add_parts.tsv`
+  (`capture/add_parts.py mac`; notes through AppleScript, no threads);
 - `book_ops` (`capture/book_ops.py write`, `read`): sheets added, moved, hidden, colored and
   selected together, and names, through the job format's sheet and name operations, with its Mac
   twin `book_ops.tsv` (`capture/book_ops.py mac`; selecting several sheets is Windows only), both
