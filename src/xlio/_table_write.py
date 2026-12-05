@@ -1,21 +1,20 @@
 """Tables added to a sheet, as Excel saves them.
 
-Private, behind the writer ``xlio.edit``'s ``Sheet`` will offer (no public name yet). What
-Excel saves (capture ``add_parts``, both platforms): a part ``xl/tables/tableN.xml`` related to the
-sheet and listed in the content types; its root declares the revision namespaces, ``id`` (one
-past the workbook's highest), ``xr:uid``, ``name`` and ``displayName``, ``ref``, then
-``totalsRowCount="1"`` or ``totalsRowShown="0"``; an ``autoFilter`` over the header and data rows;
-``tableColumns`` (ids 1..n, each with an ``xr3:uid``, its name and totals-row label or function);
-``tableStyleInfo``; and the sheet's ``<tableParts>`` lists it. Ids are random, as Excel makes them
-when a table is added. The header cells' texts are the caller's (``columns``), as the column
-names must be; formulas in file form, never parsed.
+Behind ``xlio.edit.Sheet.add_table``. What Excel saves (capture ``add_parts``, both platforms): a
+part ``xl/tables/tableN.xml`` related to the sheet and listed in the content types; its root
+declares the revision namespaces, ``id`` (one past the workbook's highest), ``xr:uid``, ``name`` and
+``displayName``, ``ref``, then ``totalsRowCount="1"`` or ``totalsRowShown="0"``; an ``autoFilter``
+over the header and data rows; ``tableColumns`` (ids 1..n, each with an ``xr3:uid``, its name and
+totals-row label or function); ``tableStyleInfo``; and the sheet's ``<tableParts>`` lists it. Ids
+are random, as Excel makes them when a table is added. The header cells' texts are the caller's
+(``columns``), as the column names must be; formulas in file form, never parsed.
 """
 
 from __future__ import annotations
 
 import re
 import uuid
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 import xlio
@@ -24,7 +23,7 @@ from xlio._edit import PackageEdit
 from xlio._sheets import check_name
 from xlio._tables import TableColumn, TableStyleInfo
 
-__all__ = ["TABLE", "TableStep", "prepare"]
+__all__ = ["TABLE", "TableStep", "check_columns", "free_name", "prepare", "taken_names"]
 
 TABLE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/table"
 TABLE_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"
@@ -113,8 +112,46 @@ def _meets(a: Box, b: Box) -> bool:
     return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
 
 
+def taken_names(
+    book: xlio.Workbook, edit: PackageEdit, names: Iterable[str] | None = None
+) -> tuple[set[str], list[int]]:
+    """The table and defined names in use (case folded), and the tables' ids.
+
+    ``book``'s tables whose parts ``edit`` still holds, and ``names`` (the defined names, as an
+    edit has them) or else ``book``'s defined names.
+    """
+    tables = [t for s in book.sheets for t in s.tables if edit.exists(t.part)]
+    defined = names if names is not None else (n.name for n in book.defined_names)
+    taken = {t.name.casefold() for t in tables} | {n.casefold() for n in defined}
+    return taken, [t.id for t in tables if t.id is not None]
+
+
+def free_name(taken: set[str]) -> str:
+    """The first ``TableN`` not in ``taken`` (case folded)."""
+    n = 1
+    while f"table{n}" in taken:
+        n += 1
+    return f"Table{n}"
+
+
+def check_columns(step: TableStep) -> None:
+    """Refuse columns that do not fit ``step``'s width or repeat a name, or no data row."""
+    r1, c1, r2, c2 = step.box
+    if len(step.columns) != c2 - c1 + 1:
+        raise ValueError("a table needs one column per column of its range")
+    if len({c.name.casefold() for c in step.columns}) != len(step.columns):
+        raise ValueError("a table's column names must differ, in any case")
+    if r2 - r1 + 1 < int(step.header) + int(step.totals) + 1:
+        raise ValueError("a table needs a data row")
+
+
 def prepare(
-    edit: PackageEdit, book: xlio.Workbook, sheet: xlio.Sheet, part: str, steps: Sequence[TableStep]
+    edit: PackageEdit,
+    sheet: xlio.Sheet,
+    part: str,
+    steps: Sequence[TableStep],
+    taken: set[str],
+    ids: list[int],
 ) -> tuple[
     list[str],
     dict[str, Callable[[bytes, bytes], bytes | None]],
@@ -122,34 +159,23 @@ def prepare(
 ]:
     """Add ``steps``' table parts to ``edit``; returns their names, the hooks and the inserts.
 
+    ``taken`` and ``ids`` (from :func:`taken_names`) gain each table's name and id, so that the
+    tables of several sheets are numbered in turn.
+
     Raises:
         ValueError: A table that overlaps another or a merge, columns that do not fit its width or
             repeat a name (in any case), or a name Excel refuses or the workbook holds.
     """
     from xlio._clear import parse_box
 
-    taken = {t.name.casefold() for s in book.sheets for t in s.tables}
-    taken |= {n.name.casefold() for n in book.defined_names}
-    ids = [t.id for s in book.sheets for t in s.tables if t.id is not None]
-    boxes = [b for t in sheet.tables if (b := parse_box(t.ref)) is not None]
+    boxes = [b for t in sheet.tables if edit.exists(t.part) and (b := parse_box(t.ref)) is not None]
     boxes += [b for m in sheet.merges if (b := parse_box(m)) is not None]
     names, rids = [], []
     for step in steps:
-        r1, c1, r2, c2 = step.box
-        if len(step.columns) != c2 - c1 + 1:
-            raise ValueError("a table needs one column per column of its range")
-        if len({c.name.casefold() for c in step.columns}) != len(step.columns):
-            raise ValueError("a table's column names must differ, in any case")
-        if r2 - r1 + 1 < int(step.header) + int(step.totals) + 1:
-            raise ValueError("a table needs a data row")
+        check_columns(step)
         if any(_meets(step.box, b) for b in boxes):
             raise ValueError(f"{ref_of(step.box)} overlaps a table or a merge")
-        name = step.name
-        if name is None:
-            n = 1
-            while f"table{n}" in taken:
-                n += 1
-            name = f"Table{n}"
+        name = step.name if step.name is not None else free_name(taken)
         check_name(name)
         if name.casefold() in taken:
             raise ValueError(f"the workbook holds a name or table {name!r}")

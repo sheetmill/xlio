@@ -264,6 +264,13 @@
 .. autodata:: xlio.CfvoType
 ```
 
+## Data validation
+
+```{eval-rst}
+.. autoclass:: xlio.DataValidation
+   :members:
+```
+
 ## Drawings, notes and comments
 
 ```{eval-rst}
@@ -431,4 +438,6 @@ An editing layer over xlio's reading and writing; it may change in any minor rel
 
 .. autoclass:: xlio.edit.SheetFormat
    :members:
+
+.. autodata:: xlio.edit.Areas
 ```

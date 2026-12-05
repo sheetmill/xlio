@@ -82,6 +82,7 @@ _MODELED = frozenset(
         "sortState",
         "tableParts",
         "conditionalFormatting",
+        "dataValidations",
         "extLst",
         "drawing",
         "legacyDrawing",
@@ -567,7 +568,8 @@ class Hyperlink:
     """A hyperlink on a cell or range (``hyperlink``).
 
     Attributes:
-        ref: The cell or range it covers.
+        ref: The cell or range it covers (``""`` by default, for a link made to set on a range
+            with ``xlio.edit.Sheet.set_hyperlink``, which ignores it).
         target: The external target (a URL or file path) its relationship gives, or ``None``
             for a link inside the workbook or a relationship that is missing.
         location: A place in the workbook (``Sheet2!A1``, a defined name), or ``None``.
@@ -577,7 +579,7 @@ class Hyperlink:
         source: The element as written.
     """
 
-    ref: str
+    ref: str = ""
     target: str | None = None
     location: str | None = None
     tooltip: str | None = None
@@ -603,6 +605,7 @@ class Structure:
     sort_state: SortState | None = None
     table_ids: tuple[str, ...] = ()
     conditional_formats: tuple[ET.Element, ...] = ()
+    data_validations: tuple[ET.Element, ...] = ()
     extensions: tuple[Extension, ...] = ()
     drawing_id: str | None = None
     legacy_drawing_id: str | None = None
@@ -737,6 +740,7 @@ def _records(
     autofilter = sort_state = None
     table_ids: list[str] = []
     formats: list[ET.Element] = []
+    validations: list[ET.Element] = []
     ids: dict[str, str | None] = {}
     row_breaks: tuple[PageBreak, ...] = ()
     column_breaks: tuple[PageBreak, ...] = ()
@@ -803,6 +807,8 @@ def _records(
             ids.setdefault(name, _rel_id(child))
         elif name == "conditionalFormatting":
             formats.append(child)
+        elif name == "dataValidations":
+            validations.append(child)
         elif name == "extLst":
             for ext in child:
                 if local(ext.tag) == "ext":
@@ -855,6 +861,7 @@ def _records(
         sort_state,
         tuple(table_ids),
         tuple(formats),
+        tuple(validations),
         tuple(extensions),
         ids.get("drawing"),
         ids.get("legacyDrawing"),

@@ -20,7 +20,7 @@ from capture import note_anchor
 import xlio
 from xlio._book import Book
 from xlio._edit import PackageEdit
-from xlio._table_write import TableStep, prepare, table_xml
+from xlio._table_write import TableStep, prepare, table_xml, taken_names
 from xlio._tables import TableColumn, TableStyleInfo
 from xlio._write import Layout, apply
 
@@ -53,7 +53,7 @@ def _add(base: Path, out: Path, steps: list[TableStep]) -> list[str]:
         edit = PackageEdit(book.package)
         part = book.sheet("Data").part
         with xlio.open(base) as wb:
-            names, hooks, inserts = prepare(edit, wb, wb["Data"], part, steps)
+            names, hooks, inserts = prepare(edit, wb["Data"], part, steps, *taken_names(wb, edit))
         layout = Layout(rows={}, elements=hooks, inserts=inserts)
         apply(book, edit, stack, {}, edits={"Data": {}}, layouts={"Data": layout},
               full_calc_on_load=None)  # fmt: skip

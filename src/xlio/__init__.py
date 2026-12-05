@@ -21,6 +21,7 @@ from xlio._conditional import (
     IconSet,
     Rule,
 )
+from xlio._datavalidation import DataValidation
 from xlio._drawing import (
     Alternate,
     Anchor,
@@ -162,6 +163,7 @@ __all__ = [
     "CsvOptions",
     "CustomFilter",
     "DataBar",
+    "DataValidation",
     "DateGroup",
     "DefinedName",
     "DifferentialFormat",

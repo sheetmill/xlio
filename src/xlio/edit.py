@@ -4,7 +4,8 @@ An editing layer over xlio's reading and writing; it may change in any minor rel
 workbook with :func:`open`, change what it holds through the :class:`Package` (its parts as stored),
 its :class:`Sheet` objects (cells; columns and rows with :class:`ColumnChange` and
 :class:`RowChange`; merges; the sheet's defaults with :class:`SheetFormat`; its tab color; the
-hyperlinks, notes and conditional formats of a range cleared), its :class:`Styles` (cell formats,
+hyperlinks, notes and conditional formats of a range cleared; hyperlinks, tables and data validation
+added), its :class:`Styles` (cell formats,
 described by :class:`Change`) and its :class:`Workbook` (sheets added, moved, hidden and
 selected; defined names), read the edited state back with :meth:`Package.workbook`, and write it
 with :meth:`Package.save`. Nothing is written until then; every part no change touches is copied
@@ -28,9 +29,11 @@ from typing import BinaryIO, Literal
 
 import xlio
 from xlio._book import Book
-from xlio._clear import ClearStep
+from xlio._clear import ClearStep, _touched, ref_of
 from xlio._clear import prepare as prepare_clears
+from xlio._datavalidation import DataValidation
 from xlio._edit import PackageEdit
+from xlio._hooks import Stage, combine
 from xlio._layout import (
     ColumnChange,
     MergeStep,
@@ -40,6 +43,8 @@ from xlio._layout import (
     new_format,
     plan,
 )
+from xlio._links import LinkStep
+from xlio._links import prepare as prepare_links
 from xlio._package import ReadLimits
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
@@ -55,16 +60,28 @@ from xlio._sheets import (
     SetName,
     SheetState,
     TabColor,
+    check_name,
 )
 from xlio._sheets import _Sheet as _SheetEntry
+from xlio._structure import Hyperlink
+from xlio._table_write import MEDIUM2, TableStep, check_columns, free_name, taken_names
+from xlio._table_write import prepare as prepare_tables
+from xlio._tables import TableColumn, TableStyleInfo
 from xlio._text import _which
+from xlio._validation import prepare as prepare_validations
 from xlio._workbook import SheetState as SheetStateValue
 from xlio._write import Cell, Edit, FileValue, Fill, Layout, Restyle, apply
 
 _Source = str | os.PathLike[str] | BinaryIO
 ClearKind = Literal["hyperlinks", "notes", "conditional_formats"]
+Areas = Sequence[tuple[int, int, int, int]]
+"""Several rectangles of a sheet, each ``(first_row, first_column, last_row, last_column)``,
+1-based, in the order they are written (a conditional format's or a validation's ranges)."""
+_Names = set[str]  # inside Package, "set" is its method
+_REVISION = b'xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"'
 
 __all__ = [
+    "Areas",
     "Change",
     "ColumnChange",
     "Package",
@@ -151,6 +168,10 @@ class Sheet:
         self._book: Callable[[], BookEdit] | None = None
         self._clears: list[ClearStep] = []
         self._format: SheetFormat | None = None
+        self._links: list[LinkStep] = []
+        self._tables: list[TableStep] = []
+        self._validations: list[tuple[list[tuple[int, int, int, int]], DataValidation]] = []
+        self._table_name: Callable[[str | None], str] | None = None
 
     def _style_of(self, at: tuple[int, int]) -> int | None:
         old = self._cells.get(at)
@@ -310,7 +331,10 @@ class Sheet:
 
     def _clear(self, kind: ClearKind, r1: int, c1: int, r2: int, c2: int) -> None:
         _range_ref(r1, c1, r2, c2)  # refuses a range off the grid
-        self._clears.append(ClearStep(kind, (r1, c1, r2, c2)))
+        box = (r1, c1, r2, c2)
+        if kind == "hyperlinks":  # a link set earlier in this edit goes too
+            self._links = [k for k in self._links if not _touched(ref_of(k.box), [box])]
+        self._clears.append(ClearStep(kind, box))
 
     def clear_hyperlinks(
         self, first_row: int, first_column: int, last_row: int, last_column: int
@@ -358,6 +382,104 @@ class Sheet:
         """
         self._clear("conditional_formats", first_row, first_column, last_row, last_column)
 
+    def set_hyperlink(
+        self, first_row: int, first_column: int, last_row: int, last_column: int, link: Hyperlink
+    ) -> None:
+        """Put a hyperlink on a range (one cell: the same row and column twice).
+
+        The link's ``target`` (a URL or path, related to the sheet as an external target) or
+        ``location`` (a place in the workbook, ``Sheet2!A1`` or a name), its ``tooltip`` and its
+        ``display`` are written; its ``ref`` and ``relationship_id`` are not (the range is the
+        place, the relationship is made). Written as Excel saves a link (captures ``add_parts``
+        and ``note_anchor``, both platforms): a ``<hyperlink>`` in ``<hyperlinks>``, made in its
+        place where the sheet has none, with a random revision id where the sheet declares the
+        revision namespace. Every link the range touches goes first, as
+        :meth:`clear_hyperlinks` takes it, and a later link on the same cells replaces an
+        earlier one. The cells keep their formats: Excel's Insert Link also gives them the
+        Hyperlink cell style, which is the caller's (:class:`Styles`).
+
+        Raises:
+            ValueError: A range off the grid, or a link with both a target and a location, or
+                neither.
+        """
+        _range_ref(first_row, first_column, last_row, last_column)
+        if (link.target is None) == (link.location is None):
+            raise ValueError("a link needs a target or a location, not both")
+        self._links.append(LinkStep((first_row, first_column, last_row, last_column),
+                                    link.target, link.location, link.tooltip,
+                                    link.display))  # fmt: skip
+
+    def add_table(
+        self,
+        first_row: int,
+        first_column: int,
+        last_row: int,
+        last_column: int,
+        *,
+        columns: Sequence[TableColumn],
+        name: str | None = None,
+        style: TableStyleInfo | None = MEDIUM2,
+        header: bool = True,
+        totals: bool = False,
+    ) -> str:
+        """Make a table of a range, as Excel saves one it adds; returns the table's name.
+
+        ``columns`` name the table's columns, one per column of the range, in order: their
+        ``name`` (which the header cells must hold: their values are the caller's to set),
+        ``calculated_formula``, and with ``totals`` their ``totals_row_label``,
+        ``totals_row_function`` and ``totals_row_formula`` are written; ids are made. Formulas
+        are in file form, without ``=``, never parsed. ``style`` is the table style (Excel's
+        default, ``TableStyleMedium2`` with row stripes; ``None`` writes none); ``header`` and
+        ``totals`` say whether the range's first and last rows are the header and totals rows.
+
+        Written as Excel saves a table (capture ``add_parts``, both platforms): a part
+        ``xl/tables/tableN.xml`` (its id one past the workbook's highest, random revision ids,
+        an autofilter over the header and data rows), its relationship and content type, and the
+        sheet's ``<tableParts>``. Without ``name``, the first ``TableN`` the workbook does not
+        hold.
+
+        Raises:
+            ValueError: A range off the grid; columns that do not fit the range's width or
+                repeat a name (in any case); no data row; a name Excel refuses, or one the
+                workbook holds as a table or a defined name. At the save: a range that overlaps
+                a table or a merge.
+        """
+        _range_ref(first_row, first_column, last_row, last_column)
+        step = TableStep((first_row, first_column, last_row, last_column), tuple(columns),
+                         name, style, header, totals)  # fmt: skip
+        check_columns(step)
+        if self._table_name is None:
+            raise ValueError("a sheet not from a package")
+        chosen = self._table_name(name)
+        self._tables.append(TableStep(step.box, step.columns, chosen, style, header, totals))
+        return chosen
+
+    def add_data_validation(self, areas: Areas, validation: DataValidation) -> None:
+        """Validate the cells of ``areas`` by a rule.
+
+        The rule's fields are written as given, its ``sqref`` aside (``areas`` are its ranges,
+        in order). Formulas are in file form, without ``=``, never parsed; a list of values is
+        a quoted text (``'"Open,Closed"'``). Written as Excel saves a validation (capture
+        ``add_parts``, both platforms): a ``<dataValidation>`` in ``<dataValidations>``, made in
+        its place where the sheet has none, attributes in the schema's order with their
+        defaults left out, a random revision id where the sheet declares the revision
+        namespace; with ``extension``, in the Excel 2010 extension (``xm:f``, ``xm:sqref``), as
+        Excel writes a rule whose formula refers to another sheet, which the caller knows.
+
+        Raises:
+            ValueError: No areas, an area off the grid, or a rule without a type.
+        """
+        boxes = [tuple(a) for a in areas]
+        if not boxes:
+            raise ValueError("a validation needs a range")
+        for box in boxes:
+            if len(box) != 4:
+                raise ValueError("an area is (first_row, first_column, last_row, last_column)")
+            _range_ref(*box)
+        if validation.type is None:
+            raise ValueError("a validation needs a type")
+        self._validations.append(([(b[0], b[1], b[2], b[3]) for b in boxes], validation))
+
     def set_tab_color(self, color: ColorSpec | None) -> None:
         """Color the sheet's tab, or remove its color with ``None``.
 
@@ -392,7 +514,11 @@ class Sheet:
     def changed(self) -> bool:
         """Whether anything is waiting to be written."""
         return bool(self._cells or self._cached or self._marks or self._fills or self._clears
-                    or self._layout() is not None)  # fmt: skip
+                    or self._parts_changed or self._layout() is not None)  # fmt: skip
+
+    @property
+    def _parts_changed(self) -> bool:
+        return bool(self._clears or self._links or self._tables or self._validations)
 
 
 def _without_table_part(data: bytes, rid: str) -> bytes:
@@ -413,6 +539,14 @@ def _without_table_part(data: bytes, rid: str) -> bytes:
         return re.sub(rb'\bcount="\d+"', b'count="%d"' % n, m[0], count=1)
 
     return block.sub(recount, data, count=1)
+
+
+def _declares_revision(edit: PackageEdit, part: str) -> bool:
+    """Whether the sheet's root declares the revision namespace (``xr``)."""
+    with edit.open_part(part) as stream:
+        head = stream.read(1 << 16)
+    root = re.search(rb"<(?:[\w.-]+:)?worksheet\b[^>]*>", head)
+    return root is not None and _REVISION in root[0]
 
 
 def _range_ref(r1: int, c1: int, r2: int, c2: int) -> str:
@@ -454,6 +588,7 @@ class Package:
         self._styles_part: str | None = None
         self._book_edit: BookEdit | None = None
         self._workbook_set = False
+        self._reading: xlio.Workbook | None = None
         self.platform: Platform = platform
         """The platform whose rules the edit follows (``"windows"`` or ``"mac"``)."""
 
@@ -502,8 +637,28 @@ class Package:
                 raise KeyError(f"no sheet holding cells named {name!r}")
             sheet = Sheet(name, part)
             sheet._book = self._books
+            sheet._table_name = self._table_name
             self._sheets[name] = sheet
         return self._sheets[name]
+
+    def _taken(self, reading: xlio.Workbook, edit: PackageEdit) -> tuple[_Names, list[int]]:
+        """The table and defined names in use (case folded), and the tables' ids."""
+        names = None
+        if self._book_edit is not None:  # the defined names as the edit has them
+            names = [n.name for n in self._book_edit.model.names]
+        return taken_names(reading, edit, names)
+
+    def _table_name(self, name: str | None) -> str:
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        taken, _ = self._taken(self._reading, self._edit)
+        taken |= {t.name.casefold() for s in self._sheets.values() for t in s._tables if t.name}
+        if name is None:
+            return free_name(taken)
+        check_name(name)
+        if name.casefold() in taken:
+            raise ValueError(f"the workbook holds a name or table {name!r}")
+        return name
 
     @property
     def styles(self) -> Styles:
@@ -635,14 +790,18 @@ class Package:
                         own[at] = cell
                     elif isinstance(mine, Edit) and mine.style is None:
                         own[at] = mine._replace(style=cell.style)
-        cleared = [s for s in sheets if s._clears]
-        if cleared:
+        parted = [s for s in sheets if s._parts_changed]
+        if parted:
             reading = xlio.Workbook(stored)
-            for s in cleared:
-                hooks = prepare_clears(edit, reading[s.name], s.part, s._clears)
-                if hooks:
+            taken, ids = self._taken(reading, edit)
+            for s in parted:
+                stages = self._stages(edit, reading[s.name], s, taken, ids)
+                if stages:
                     layout = layouts.get(s.name) or Layout(rows={})
-                    layouts[s.name] = layout._replace(elements=hooks)
+                    if layout.elements or layout.inserts:
+                        stages.insert(0, (layout.elements or {}, layout.inserts or {}))
+                    hooks, inserts = combine(stages)
+                    layouts[s.name] = layout._replace(elements=hooks, inserts=inserts)
                     edits.setdefault(s.name, {})
         replace: dict[str, bytes | Callable[[], bytes]] = {}
         if self._styles is not None and self._styles_part is not None:
@@ -661,6 +820,24 @@ class Package:
             replace=replace,
         )  # fmt: skip
         return edit, source
+
+    @staticmethod
+    def _stages(
+        edit: PackageEdit, sheet: xlio.Sheet, s: Sheet, taken: _Names, ids: list[int]
+    ) -> list[Stage]:
+        """Each writer's hooks and inserts for ``s``, in the order they run."""
+        stages: list[Stage] = []
+        if s._clears:
+            stages.append((prepare_clears(edit, sheet, s.part, s._clears), {}))
+        xr = _declares_revision(edit, s.part)
+        if s._validations:
+            stages.append(prepare_validations(s._validations, xr))
+        if s._links:
+            stages.append(prepare_links(edit, sheet, s.part, s._links, xr))
+        if s._tables:
+            _, hooks, inserts = prepare_tables(edit, sheet, s.part, s._tables, taken, ids)
+            stages.append((hooks, inserts))
+        return stages
 
     def save_to(
         self,

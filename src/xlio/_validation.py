@@ -1,13 +1,13 @@
 """Data validation added to a sheet, as Excel saves it.
 
-Private, behind the writer ``xlio.edit``'s ``Sheet`` will offer (no public name yet; the type
-is to become public, and read). What Excel saves (capture ``add_parts``, both platforms): each
-validation a ``<dataValidation>`` in ``<dataValidations count>``, attributes in the schema's
-order with their defaults left out, ``sqref``, a revision id (``xr:uid``) where the sheet declares
-its namespace, ``<formula1>`` and ``<formula2>``; a validation whose formula refers to another
-sheet goes, in the same form, to the ``x14:dataValidations`` extension, its formulas in ``xm:f``
-and its ranges in ``xm:sqref``. Which formula refers elsewhere is the caller's to say
-(``extension``); formulas in file form, never parsed.
+Behind ``xlio.edit.Sheet.add_data_validation``. What Excel saves (capture ``add_parts``, both
+platforms): each validation a ``<dataValidation>`` in ``<dataValidations count>``, attributes in
+the schema's order with their defaults left out, ``sqref``, a revision id (``xr:uid``) where the
+sheet declares its namespace, ``<formula1>`` and ``<formula2>``; a validation whose formula refers
+to another sheet goes, in the same form, to the ``x14:dataValidations`` extension, its formulas in
+``xm:f`` and its ranges in ``xm:sqref``. Which formula refers elsewhere is the caller's to say
+(``extension``); formulas in file form, never parsed. A sheet's validations already in the
+extension keep their place, the new ones after them.
 """
 
 from __future__ import annotations
@@ -15,14 +15,14 @@ from __future__ import annotations
 import re
 import uuid
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
-from typing import Literal
 
 from xlio._clear import Box, ref_of
+from xlio._datavalidation import EXT_DATA_VALIDATIONS, DataValidation
+from xlio._extlist import add_entry, entry_span
 
-__all__ = ["DataValidation", "prepare"]
+__all__ = ["prepare"]
 
-EXT_URI = "{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}"
+EXT_URI = EXT_DATA_VALIDATIONS
 X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
 XM = "http://schemas.microsoft.com/office/excel/2006/main"
 # The worksheet's children after dataValidations (ECMA-376 Part 1, 18.3.1.99).
@@ -30,34 +30,6 @@ AFTER = ("hyperlinks", "printOptions", "pageMargins", "pageSetup", "headerFooter
          "colBreaks", "customProperties", "cellWatches", "ignoredErrors", "smartTags", "drawing",
          "legacyDrawing", "legacyDrawingHF", "drawingHF", "picture", "oleObjects", "controls",
          "webPublishItems", "tableParts", "extLst")  # fmt: skip
-
-
-@dataclass(frozen=True)
-class DataValidation:
-    """A validation rule, in the file's spellings (``CT_DataValidation``).
-
-    ``show_drop_down`` has the file's sense: true hides a list's arrow. ``extension``: written in
-    the Excel 2010 extension, as Excel writes a formula that refers to another sheet.
-    """
-
-    type: Literal["none", "whole", "decimal", "list", "date", "time", "textLength", "custom"]
-    operator: (
-        Literal["between", "notBetween", "equal", "notEqual", "lessThan", "lessThanOrEqual",
-                "greaterThan", "greaterThanOrEqual"] | None
-    ) = None  # fmt: skip
-    formula1: str | None = None
-    formula2: str | None = None
-    allow_blank: bool = True
-    show_drop_down: bool = False
-    show_input_message: bool = True
-    show_error_message: bool = True
-    error_style: Literal["stop", "warning", "information"] = "stop"
-    ime_mode: str | None = None
-    error_title: str | None = None
-    error: str | None = None
-    prompt_title: str | None = None
-    prompt: str | None = None
-    extension: bool = False
 
 
 def _esc(text: str) -> str:
@@ -72,9 +44,11 @@ def _text(text: str) -> str:
 
 
 def _attrs(v: DataValidation, sqref: str | None, uid: bool) -> str:
+    if v.type is None:
+        raise ValueError("a validation needs a type")
     out = [("type", v.type if v.type != "none" else None),
            ("errorStyle", v.error_style if v.error_style != "stop" else None),
-           ("imeMode", v.ime_mode),
+           ("imeMode", v.ime_mode if v.ime_mode != "noControl" else None),
            ("operator", v.operator if v.operator not in (None, "between") else None),
            ("allowBlank", "1" if v.allow_blank else None),
            ("showDropDown", "1" if v.show_drop_down else None),
@@ -144,19 +118,43 @@ def prepare(
         hooks["dataValidations"] = hook
         inserts["dataValidations"] = (AFTER, insert)
     if ext:
-        body = "".join(x14_element(v, a, declares_xr) for a, v in ext)
-        whole = (f'<ext uri="{EXT_URI}" xmlns:x14="{X14}"><x14:dataValidations count="{len(ext)}" '
-                 f'xmlns:xm="{XM}">{body}</x14:dataValidations></ext>')  # fmt: skip
+        body = "".join(x14_element(v, a, declares_xr) for a, v in ext).encode()
 
         def ext_hook(element: bytes, prefix: bytes) -> bytes | None:
-            if EXT_URI.encode() in element:
-                raise ValueError("the sheet holds validations in its extension already: not merged")
-            close = element.rindex(b"</")
-            return element[:close] + whole.encode() + element[close:]
+            span = entry_span(element, EXT_URI)
+            if span is None:
+                whole = (
+                    (
+                        f'<{prefix.decode()}ext uri="{EXT_URI}" xmlns:x14="{X14}">'
+                        f'<x14:dataValidations count="{len(ext)}" xmlns:xm="{XM}">'
+                    ).encode()
+                    + body
+                    + (b"</x14:dataValidations></" + prefix + b"ext>")
+                )
+                return add_entry(element, prefix, EXT_URI, whole)
+            start, end = span
+            entry = element[start:end]
+            named = (f'xmlns:x14="{X14}"'.encode(), f'xmlns:xm="{XM}"'.encode())
+            if any(n not in entry for n in named):
+                raise ValueError("the sheet's validation extension names its namespaces otherwise")
+            block = re.search(rb"<x14:dataValidations\b[^>]*?(/>|>)", entry)
+            close = entry.rfind(b"</x14:dataValidations>")
+            if block is None or block[1] == b"/>" or close < 0:
+                raise ValueError("the sheet's validation extension is not as Excel writes it")
+            inner = entry[block.end() : close] + body
+            n = len(re.findall(rb"<x14:dataValidation\b", inner))
+            opening, counted = re.subn(rb'\scount="\d*"', b' count="%d"' % n, block[0], count=1)
+            if not counted:
+                opening = block[0].replace(
+                    b"<x14:dataValidations", b'<x14:dataValidations count="%d"' % n, 1
+                )
+            grown = entry[: block.start()] + opening + inner + entry[close:]
+            return element[:start] + grown + element[end:]
 
         def ext_insert(prefix: bytes) -> bytes:
-            p = prefix.decode()
-            return f"<{p}extLst>{whole}</{p}extLst>".encode()
+            out = ext_hook(b"", prefix)
+            assert out is not None
+            return out
 
         hooks["extLst"] = ext_hook
         inserts["extLst"] = ((), ext_insert)

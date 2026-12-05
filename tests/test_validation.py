@@ -19,8 +19,9 @@ from capture import note_anchor
 
 import xlio
 from xlio._book import Book
+from xlio._datavalidation import DataValidation
 from xlio._edit import PackageEdit
-from xlio._validation import DataValidation, base_element, prepare, x14_element
+from xlio._validation import base_element, prepare, x14_element
 from xlio._write import Layout, apply
 
 CAPTURES = Path(__file__).parent / "captures"

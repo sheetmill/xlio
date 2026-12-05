@@ -190,8 +190,11 @@ class PackageEdit:
         """
         if self.exists(name):
             raise ValueError(f"{name}: the package already holds it")
-        self._removed.discard(name)
-        self._added[name] = data
+        if name in self._removed:  # removed earlier in this edit: the stored part replaced
+            self._removed.discard(name)
+            self._replaced[name] = data
+        else:
+            self._added[name] = data
         if content_type is not None:
             override = f'<Override PartName="/{name}" ContentType="{content_type}"/>'.encode()
             self._edit_types(lambda t: at_root_end(t, b"Types", override))

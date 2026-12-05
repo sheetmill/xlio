@@ -25,6 +25,7 @@ from xlio._comments import (
     read_threaded,
 )
 from xlio._conditional import ConditionalFormat, Extension, read_conditional_formats
+from xlio._datavalidation import DataValidation, read_data_validations
 from xlio._drawing import Drawing, Vml, read_drawing, read_vml
 from xlio._errors import STORED, ErrorCode
 from xlio._formulas import FormulaCell
@@ -566,6 +567,18 @@ class Sheet:
             self._structure.conditional_formats,
             self._structure.extensions,
             self._workbook.styles.differential_formats,
+        )
+
+    @functools.cached_property
+    def data_validations(self) -> tuple[DataValidation, ...]:
+        """The sheet's data validation rules, in file order.
+
+        Those in ``dataValidations`` come first, then those in the Excel 2010 extension (rules
+        whose formulas refer to another sheet), read under its URI only as written.
+        """
+        return read_data_validations(
+            self._structure.data_validations,
+            [(e.uri, e.element) for e in self._structure.extensions],
         )
 
     @property

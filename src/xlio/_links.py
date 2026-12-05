@@ -1,10 +1,10 @@
 """Hyperlinks set on a range, as Excel writes them.
 
-Private, behind the writer ``xlio.edit``'s ``Sheet`` will offer (no public name yet). What
-Excel writes (``tests/captures/windows/clear_ops.tsv``, ``add_parts`` and ``note_anchor``, their
-saves of links): one ``<hyperlink>`` per link in ``<hyperlinks>``, attributes in the schema's order
-(``ref``, ``r:id``, ``location``, ``tooltip``, ``display``) and a revision id (``xr:uid``) where
-the sheet declares its namespace; an external target is a relationship of the sheet with
+Behind ``xlio.edit.Sheet.set_hyperlink``. What Excel writes
+(``tests/captures/windows/clear_ops.tsv``, ``add_parts`` and ``note_anchor``, their saves of links):
+one ``<hyperlink>`` per link in ``<hyperlinks>``, attributes in the schema's order (``ref``,
+``r:id``, ``location``, ``tooltip``, ``display``) and a revision id (``xr:uid``) where the sheet
+declares its namespace; an external target is a relationship of the sheet with
 ``TargetMode="External"``. A link replaces every link its range touches, as clearing them would
 (``_clear``). The cell's style is the caller's.
 """

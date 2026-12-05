@@ -46,6 +46,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hyperlinks, notes and threaded comments, and conditional formats away, as Excel's Clear menu
   does: the parts, relationships and elements they leave empty go too, and a conditional
   format's ranges are cut as Excel cuts them.
+- `xlio.edit.Sheet.set_hyperlink(first_row, first_column, last_row, last_column, link)`,
+  `add_table(first_row, first_column, last_row, last_column, *, columns, name, style, header,
+  totals)` (returning the table's name) and `add_data_validation(areas, validation)` write a
+  hyperlink, a table and a validation as Excel saves them on both platforms, each made in its
+  schema place, with random revision ids; `xlio.edit.Areas` is several rectangles. The link and
+  the validation are the reader's `Hyperlink` (whose `ref` now defaults to `""`) and the new
+  `DataValidation`; a table's columns are `TableColumn`s and its style a `TableStyleInfo`.
+- `Sheet.data_validations`: a sheet's data validation rules (`DataValidation`), those of
+  `dataValidations` and of the Excel 2010 extension; `dataValidations` is no longer listed in
+  `unparsed`.
 - `xlio.edit.Package.set` of the workbook part is followed at once by the sheet list, `sheet` and
   `book`, and `docProps/app.xml` lists the sheets and names it holds at the save; `remove` of a
   table's part also takes it out of its sheet's `<tableParts>`.
@@ -77,6 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A part xlio makes (the shared strings, `metadata.xml`, the rich-data parts, a relationships
   part) has CR LF after its XML declaration, as every part Excel saves has; it had LF.
+- `xlio.edit.Package.add` of a part removed earlier in the same edit replaces it; the saved
+  package named the part twice.
 - `patch` given no `translate` refuses, with a `PackageError` naming the cell, a shared formula's
   master replaced while a cell of its group keeps it; it stopped on an assertion.
 
