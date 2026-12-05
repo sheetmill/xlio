@@ -502,11 +502,12 @@ class Sheet:
         random id. A rule of the extension alone (``extension``) is written there only, its
         format inline.
 
-        A rule added goes after the sheet's, as Excel for Windows adds one through its object model
-        (``tests/captures/windows/add_ops.tsv``): the next priority, after the sheet's formats, or
-        inside the one whose ranges are the same; its format appended to the workbook's, the formats
-        of rules added in one edit numbered last rule first, as Excel numbers them. Where Excel's
-        New Rule dialog puts a rule is not yet captured: this place is unverified for it.
+        A rule added takes priority 1, the sheet's rules (and those added before it) moving down
+        one, and goes after the sheet's formats in place, or at the end of the one whose ranges are
+        the same, as Excel's New Rule dialog adds one (``tests/captures/windows/cf_ui.tsv``; Excel's
+        object model gives it the next priority after the sheet's instead,
+        ``tests/captures/windows/add_ops.tsv``). Its format is appended to the workbook's, the
+        formats of rules added in one edit last rule first.
 
         Raises:
             ValueError: No areas, or an area off the grid. At the save: a rule without a type,
@@ -515,6 +516,16 @@ class Sheet:
         """
         boxes = self._areas(areas, "conditional format")
         self._formats.append(FormatStep(boxes, rule))
+
+    def _add_conditional_format_last(self, areas: Areas, rule: Rule) -> None:
+        """As :meth:`add_conditional_format`, the priority Excel's object model gives.
+
+        The rule takes the next priority after the sheet's
+        (``tests/captures/windows/add_ops.tsv``). Private until the argument is named.
+        """
+        self._formats.append(
+            FormatStep(self._areas(areas, "conditional format"), rule, first=False)
+        )
 
     def set_note(self, row: int, column: int, text: str, *, author: str = "", box: NoteBox) -> None:
         """Put a note on a cell, replacing any note the cell has, as Excel's ``AddComment`` does.

@@ -6,7 +6,8 @@ duplicates): the ``conditionalFormatting`` elements, the sheet's extension and t
 ``dxfs``. The rules read from those records and added to a plain sheet in turn are written as
 Excel saved them, but for the random ids that join a data bar to its twin. Capture ``add_ops``
 (Windows) holds where Excel puts the rules it adds through its object model: two in turn, on two
-ranges and on one.
+ranges and on one; ``tests/captures/windows/cf_ui.tsv`` holds where Excel's New Rule dialog puts
+one (the default route): priority 1, after the sheet's formats in place.
 """
 
 from __future__ import annotations
@@ -72,7 +73,7 @@ def _written(tmp_path: Path, rules: list[tuple[str, Rule]]) -> tuple[str, str]:
     with xlio.edit.open(base) as package:
         sheet = package.sheet("Data")
         for sqref, rule in rules:
-            sheet.add_conditional_format(_areas(sqref), rule)
+            sheet._add_conditional_format_last(_areas(sqref), rule)
         package.save(out)
     with zipfile.ZipFile(out) as z:
         return z.read("xl/worksheets/sheet1.xml").decode(), z.read("xl/styles.xml").decode()
@@ -107,7 +108,7 @@ def test_the_rules_read_back_as_written(tmp_path):
     with xlio.edit.open(base) as package:
         sheet = package.sheet("Data")
         for sqref, rule in rules:
-            sheet.add_conditional_format(_areas(sqref), rule)
+            sheet._add_conditional_format_last(_areas(sqref), rule)
         package.save(out)
     with xlio.open(out) as wb:
         read = [(f.sqref, r) for f in wb["Data"].conditional_formats for r in f.rules]
@@ -153,7 +154,7 @@ def test_rules_go_where_excel_puts_them(tmp_path, case, steps):
     with xlio.edit.open(base) as package:
         sheet = package.sheet("Data")
         for box, rule in steps:
-            sheet.add_conditional_format([box], rule)
+            sheet._add_conditional_format_last([box], rule)
         package.save(out)
     with zipfile.ZipFile(out) as z:
         sheet_xml = z.read("xl/worksheets/sheet1.xml").decode()
@@ -171,7 +172,7 @@ def test_a_rule_added_goes_after_the_sheet_s(tmp_path):
     note_anchor._plain(base)
     over = Rule("cellIs", formulas=("5",), dxf=RED, operator="greaterThan")
     with xlio.edit.open(base) as package:
-        package.sheet("Data").add_conditional_format([(1, 1, 6, 1)], over)
+        package.sheet("Data")._add_conditional_format_last([(1, 1, 6, 1)], over)
         package.save(first)
     scale = Rule(
         "colorScale",
@@ -181,8 +182,8 @@ def test_a_rule_added_goes_after_the_sheet_s(tmp_path):
     )
     with xlio.edit.open(first) as package:
         sheet = package.sheet("Data")
-        sheet.add_conditional_format([(1, 2, 6, 2), (8, 2, 9, 2)], scale)
-        sheet.add_conditional_format([(1, 1, 6, 1)], over)
+        sheet._add_conditional_format_last([(1, 2, 6, 2), (8, 2, 9, 2)], scale)
+        sheet._add_conditional_format_last([(1, 1, 6, 1)], over)
         package.save(out)
     with xlio.open(out) as wb:
         formats = wb["Data"].conditional_formats
@@ -245,3 +246,37 @@ def test_a_rule_of_the_extension_alone_is_written_there(tmp_path):
     (got,) = read.rules
     assert (got.type, got.priority, got.formulas, got.operator, got.dxf) == (
         "cellIs", 1, ("Lists!$A$1",), "equal", red)  # fmt: skip
+
+
+UI = CAPTURES / "windows" / "cf_ui.tsv"
+
+
+@pytest.mark.parametrize(
+    ("case", "boxes"),
+    [("one beside", [(1, 2, 6, 2)]), ("two beside", [(1, 2, 6, 2), (1, 3, 6, 3)]),
+     ("same range", [(1, 1, 6, 1)])],
+)  # fmt: skip
+def test_rules_go_where_the_new_rule_dialog_puts_them(tmp_path, case, boxes):
+    from capture import cf_ui
+
+    rows = [line.split("\t") for line in UI.read_text(encoding="utf-8").splitlines()]
+    found = {(r[1], r[2]): r[3] for r in rows if len(r) > 3 and r[0] == case}
+    blocks = "".join(v for (kind, index), v in sorted(found.items())
+                     if kind == "sheet" and index.startswith("conditionalFormatting")
+                     and v != "absent")  # fmt: skip
+    scale = re.search(r"<cfRule type=\"colorScale\".*?</cfRule>", blocks)
+    assert scale is not None
+    (rule,) = read_conditional_formats(
+        [_element(f'<conditionalFormatting sqref="B1">{scale[0]}</conditionalFormatting>')], [], []
+    )[0].rules
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    cf_ui._base(base)
+    with xlio.edit.open(base) as package:
+        sheet = package.sheet("Data")
+        for box in boxes:
+            sheet.add_conditional_format([box], rule)
+        package.save(out)
+    with zipfile.ZipFile(out) as z:
+        sheet_xml = z.read("xl/worksheets/sheet1.xml").decode()
+    written = "".join(re.findall(r"<conditionalFormatting\b.*?</conditionalFormatting>", sheet_xml))
+    assert written == blocks

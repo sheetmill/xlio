@@ -13,13 +13,14 @@ What Excel saves (capture ``add_parts``, both platforms, its eight kinds of rule
   ``xm:sqref``;
 - priorities 1, 2, ... across the sheet, and the formats in priority order.
 
-Where a rule goes is as Excel for Windows adds one through its object model (where its New Rule
-dialog puts one is not yet captured, so the dialog's place is unverified)
-(``tests/captures/windows/add_ops.tsv``): after the sheet's rules, in priority (the next number) and
-in place (after the last ``<conditionalFormatting>``, or inside the one whose ranges are the same),
-its twin after the extension's entries. Excel numbers the differential formats it saves last rule
+Where a rule goes is as Excel's New Rule dialog puts one (``tests/captures/windows/cf_ui.tsv``):
+priority 1, the sheet's rules moving down, and in place after the last ``<conditionalFormatting>``,
+or at the end of the one whose ranges are the same. Excel's object model gives it the next priority
+instead (``tests/captures/windows/add_ops.tsv``), in the same place; a step's ``first`` chooses. Its
+twin goes after the extension's entries. Excel numbers the differential formats it saves last rule
 first; the new rules' formats are appended so, the last rule's first: on a workbook without formats
-of its own, that gives Excel's numbers (both captures); the formats a workbook holds keep theirs.
+of its own, that gives Excel's numbers (captures ``add_parts`` and ``add_ops``); the formats a
+workbook holds keep theirs.
 
 A rule's ``priority``, ``dxf_id``, ``id`` and ``source`` are not written (the writer makes
 them); a rule from the extension alone (``extension``) is written in the extension, with its
@@ -68,6 +69,7 @@ class FormatStep:
     areas: list[Box]
     rule: Rule
     dxf_id: int | None = field(default=None)
+    first: bool = True  # the New Rule dialog's priority; False: the object model's
 
 
 def _esc(text: str) -> str:
@@ -360,6 +362,14 @@ def _sqref(areas: Sequence[Box]) -> str:
     return " ".join(ref_of(a) for a in areas)
 
 
+_PRIORITY = re.compile(rb'(<(?:[\w.-]+:)?cfRule\b[^>]*?\bpriority=")(\d+)(")')
+
+
+def _bump(element: bytes, by: int) -> bytes:
+    """Every rule's priority in ``element`` moved down by ``by``."""
+    return _PRIORITY.sub(lambda m: m[1] + str(int(m[2]) + by).encode() + m[3], element)
+
+
 def _boxes(sqref: bytes) -> list[Box] | None:
     from xlio._clear import parse_box
 
@@ -380,10 +390,13 @@ def prepare(
 ]:
     """The hooks and inserts that add ``steps``' rules after the sheet's, in turn.
 
-    ``last_priority`` is the sheet's lowest priority (its highest number, 0 for none); ``stored``
-    the number of ``<conditionalFormatting>`` elements it holds, the new formats going after the
-    last. ``add_dxf`` appends a ``<dxf>`` to the workbook's and gives its index; a step that has
-    its index already (a package read back, then saved) keeps it.
+    Each step's ``first`` (all alike): each rule added takes priority 1, the sheet's rules and those
+    added before it moving down, as Excel's New Rule dialog adds one; otherwise each takes the next
+    priority after the sheet's, as its object model does. ``last_priority`` is the sheet's lowest
+    priority (its highest number, 0 for none); ``stored`` the number of ``<conditionalFormatting>``
+    elements it holds, the new formats going after the last. ``add_dxf`` appends a ``<dxf>`` to the
+    workbook's and gives its index; a step that has its index already (a package read back, then
+    saved) keeps it.
     """
     for step in steps:
         _check(step.rule)
@@ -392,7 +405,14 @@ def prepare(
     for step in reversed(steps):  # the last rule's format first, as Excel numbers them
         if step.rule.dxf is not None and not step.rule.extension and step.dxf_id is None:
             step.dxf_id = add_dxf(dxf_record(step.rule.dxf, number_format_id))
-    numbered = [(last_priority + k + 1, s) for k, s in enumerate(steps)]
+    count = len(steps)
+    first = all(s.first for s in steps)
+    if any(s.first for s in steps) and not first:
+        raise ValueError("rules added by both routes in one edit")
+    if first:
+        numbered = [(count - k, s) for k, s in enumerate(steps)]
+    else:
+        numbered = [(last_priority + k + 1, s) for k, s in enumerate(steps)]
     base = [(n, s) for n, s in numbered if not s.rule.extension]
     twins = {id(s): _uid() for _, s in base if s.rule.x14 is not None}
     x14_items = [(n, s) for n, s in numbered if s.rule.extension or id(s) in twins]
@@ -425,7 +445,7 @@ def prepare(
 
     def hook(element: bytes, prefix: bytes) -> bytes | None:
         state["seen"] += 1
-        out = element
+        out = element = _bump(element, count) if first else element
         head = re.match(rb"<[^>]*?\bsqref=\"([^\"]*)\"[^>]*?(/?)>", element)
         boxes = _boxes(head[1]) if head is not None else None
         k = next((k for k, g in enumerate(groups) if boxes is not None and g[0] == boxes
@@ -441,7 +461,7 @@ def prepare(
                 out = element[:close_at] + more + element[close_at:]
         if state["seen"] >= stored:
             out += tail(prefix)
-        return out if out != element else None
+        return out
 
     def insert(prefix: bytes) -> bytes:
         state["seen"] += 1
@@ -470,9 +490,13 @@ def prepare(
     uri = ns.EXT_CONDITIONAL_FORMATTINGS
 
     def ext_hook(element: bytes, prefix: bytes) -> bytes | None:
-        if not x14_items:
-            return None
         span = entry_span(element, uri)
+        if span is not None and first:  # the extension's own rules move down too
+            start, end = span
+            element = element[:start] + _bump(element[start:end], count) + element[end:]
+            span = entry_span(element, uri)
+        if not x14_items:
+            return element if first else None
         if span is None:
             entry = (f'<{prefix.decode()}ext uri="{uri}" xmlns:x14="{X14}">'
                      "<x14:conditionalFormattings>").encode() + x14_made(prefix) + (

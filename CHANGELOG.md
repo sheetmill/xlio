@@ -58,12 +58,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   revision ids; `xlio.edit.Areas` is several rectangles. The link and the validation are the
   reader's `Hyperlink` (whose `ref` now defaults to `""`) and the new `DataValidation`; a table's
   columns are `TableColumn`s and its style a `TableStyleInfo`.
-- `xlio.edit.Sheet.add_conditional_format(areas, rule)` writes the reader's `Rule` as Excel saves
-  a conditional format on both platforms: the format a new differential format of the workbook
-  (each rule its own), a data bar's Excel 2010 twin joined by a random id, a rule of the
-  extension alone written there. A rule goes after the sheet's, in priority and in place, or
-  joins the format whose ranges are the same, as Excel for Windows adds one; the formats of rules
-  added in one edit are numbered last rule first, as Excel numbers them.
+- `xlio.edit.Sheet.add_conditional_format(areas, rule)` writes the reader's `Rule` as Excel saves a
+  conditional format on both platforms: the format a new differential format of the workbook (each
+  rule its own), a data bar's Excel 2010 twin joined by a random id, a rule of the extension alone
+  written there. A rule added takes priority 1 and goes after the sheet's formats, or at the end of
+  the one whose ranges are the same, as Excel's New Rule dialog adds one; the formats of rules added
+  in one edit are numbered last rule first, as Excel numbers them.
 - `xlio.edit.Sheet.set_note(row, column, text, *, author="", box)` and `add_comment(row, column,
   text, *, author, replies=(), when=None, box)` write a note and a threaded comment as Excel writes
   them (notes on both platforms, by the edit's platform; threads with their persons and
