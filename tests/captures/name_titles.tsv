@@ -1,0 +1,24 @@
+# suite: name_titles (capture/name_titles.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-05; method: the base built by capture/name_titles.py, opened and saved through AppleScript (style_apply.applescript)
+case	kind	index	xml
+saved	title	0	Data
+saved	title	1	Other sheet
+saved	title	2	O'Neil
+saved	title	3	1st
+saved	title	4	A1
+saved	title	5	R2C3
+saved	title	6	Tab-x
+saved	title	7	Ünïcode
+saved	title	8	_under
+saved	title	9	a.b
+saved	title	10	_under!Local
+saved	title	11	'1st'!Local
+saved	title	12	a.b!Local
+saved	title	13	'A1'!Local
+saved	title	14	Data!Local
+saved	title	15	'O''Neil'!Local
+saved	title	16	'Other sheet'!Local
+saved	title	17	'R2C3'!Local
+saved	title	18	'Tab-x'!Local
+saved	title	19	Ünïcode!Local
