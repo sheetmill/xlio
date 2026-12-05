@@ -1,6 +1,6 @@
 -- Open a workbook (argument 1), insert pictures into its active sheet, save it as argument 2 and
 -- close it. Argument 3 is the route: "script" (make new picture, file embedded, at the cell's
--- top-left corner, then scaled to 100% of its original size, as Shapes.AddPicture's -1 sizes give) or "ui" (as a person does: the cell selected,
+-- top-left corner, at the size Excel gives it: scaling it refuses, -50) or "ui" (as a person does: the cell selected,
 -- Insert > Picture > Place over Cells > Picture from File..., the file dialog's Go to Folder (Command-Shift-G) with
 -- the path typed, Return, then Insert). Argument 4 is the cell; the rest are the images' paths, in
 -- order. Needs Accessibility for System Events on the "ui" route. Alerts are off while it runs and
@@ -32,9 +32,7 @@ on run argv
 			if route is "script" then
 				tell application "Microsoft Excel"
 					set c to range xlCell of active sheet
-					set pic to make new picture at active sheet with properties {file name:img, link to file:false, save with document:true, left position:(left position of c), top:(top of c)}
-					scale height pic factor 1.0 relative to original size true
-					scale width pic factor 1.0 relative to original size true
+					make new picture at active sheet with properties {file name:img, link to file:false, save with document:true, left position:(left position of c), top:(top of c)}
 				end tell
 			else
 				tell application "Microsoft Excel" to select range xlCell of active sheet

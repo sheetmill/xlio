@@ -5,8 +5,9 @@
 Images made here (PNG 40 x 20 px, GIF 30 x 10, BMP 20 x 10, each one color) and by macOS's ``sips``
 from the PNG (JPEG, TIFF), saved in Excel's container. A plain base (sheet ``Data``, XlsxWriter).
 Routes (``picture_add.applescript``): ``ui``, as a person inserts one (Insert > Picture > Place over
-Cells > Picture from File..., by System Events); ``script``, Excel's AppleScript ``make new picture`` (embedded,
-at the cell's corner, then scaled to 100% of its original size), Excel for Mac's counterpart of ``Shapes.AddPicture``.
+Cells > Picture from File..., by System Events); ``script``, Excel's AppleScript ``make new
+picture`` (embedded, at the cell's corner), Excel for Mac's counterpart of ``Shapes.AddPicture``, at
+the size Excel gives it (Excel refuses to scale it to its own size, -50).
 Cases: each route with the PNG at B2; the script route with the PNG twice at B2 and at D5; and with
 each other type. Recorded per case: the sheet's ``<drawing>``, the drawing part whole, its
 relationships, the content types, and each media part's name, size and SHA-256.
