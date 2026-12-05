@@ -118,6 +118,10 @@ _AFTER_NAMES = (
     "webPublishObjects",
     "extLst",
 )
+# CT_DefinedName's attributes in the schema's order (ECMA-376 Part 1, 18.2.5).
+_NAME_ORDER = ("name", "comment", "customMenu", "description", "help", "statusBar", "localSheetId",
+               "hidden", "function", "vbProcedure", "xlm", "functionGroupId", "shortcutKey",
+               "publishToServer", "workbookParameter")  # fmt: skip
 _BUILT_IN = {"print_area": "_xlnm.Print_Area", "print_titles": "_xlnm.Print_Titles"}
 _COLUMN_LIMIT, _ROW_LIMIT = 16_384, 1_048_576
 _CHUNK = 1 << 16
@@ -185,12 +189,14 @@ class SelectSheets:
 class SetName:
     """Name ``name`` set to ``text`` (a formula in file form, without ``=``).
 
-    ``sheet`` is the sheet whose name it is, ``None`` for the workbook's.
+    ``sheet`` is the sheet whose name it is, ``None`` for the workbook's; ``comment`` the name's
+    comment (``None`` keeps a name's own, or gives a new one none).
     """
 
     name: str
     text: str
     sheet: str | None = None
+    comment: str | None = None
 
 
 @dataclass(frozen=True)
@@ -303,6 +309,11 @@ def _escape(text: str) -> str:
     return (
         text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
     )
+
+
+def _attr_text(text: str) -> str:
+    """``text`` as an attribute's value: escaped, its line breaks and tabs kept as references."""
+    return _escape(text).replace("\r", "&#13;").replace("\n", "&#10;").replace("\t", "&#9;")
 
 
 def _unescape(text: str) -> str:
@@ -457,13 +468,14 @@ class _Workbook:
         else:
             check_name(name)
         text = _escape(change.text)
+        comment = {} if change.comment is None else {"comment": _attr_text(change.comment)}
         for item in self.names:
             if item.sheet is scope and item.name.casefold() == _escape(name).casefold():
-                item.attrs = {**item.attrs, "name": _escape(name)}
+                item.attrs = {**item.attrs, "name": _escape(name), **comment}
                 item.text, item.raw = text, None
                 self.names_changed = True
                 return
-        attrs = {"name": _escape(name)}
+        attrs = {"name": _escape(name), **comment}
         made = _Name(attrs, text, scope, None)
         key = self._key(made)
         at = next(
@@ -522,7 +534,8 @@ class _Workbook:
                     body += item.raw
                 else:
                     attrs = item.attrs
-                    keys = ["name", *[k for k in attrs if k != "name"]]
+                    keys = [k for k in _NAME_ORDER if k in attrs]
+                    keys += [k for k in attrs if k not in _NAME_ORDER]
                     body += (
                         f"<{p}definedName"
                         + "".join(f' {k}="{attrs[k]}"' for k in keys)

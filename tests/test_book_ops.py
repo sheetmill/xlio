@@ -322,3 +322,28 @@ def test_platform_is_windows_mac_or_so_named():
         assert package.platform == "mac"
     with pytest.raises(ValueError, match="platform"), xlio.edit.open(BASE, platform="linux"):
         pass
+
+
+def test_a_name_s_comment_is_written_after_its_name(tmp_path):
+    out = tmp_path / "out.xlsx"
+    with xlio.edit.open(BASE) as package:
+        package.book.set_name("Total", "Two!$A$1:$A$3", comment='Sum of "two"\nlines')
+        package.book.set_name("Local", "Two!$A$2", sheet="Two", comment="here")
+        package.book.set_name("Rate", "One!$B$1")  # no comment given: none written
+        package.save(out)
+    with zipfile.ZipFile(out) as z:
+        book = z.read("xl/workbook.xml").decode()
+    assert ('<definedName name="Total" comment="Sum of &quot;two&quot;&#10;lines">'
+            "Two!$A$1:$A$3</definedName>") in book  # fmt: skip
+    assert (
+        '<definedName name="Local" comment="here" localSheetId="1">Two!$A$2</definedName>' in book
+    )
+    assert '<definedName name="Rate">One!$B$1</definedName>' in book
+    with xlio.edit.open(out) as package:
+        package.book.set_name("Total", "Two!$A$1")  # a comment kept when none is given
+        package.save(tmp_path / "again.xlsx")
+    with zipfile.ZipFile(tmp_path / "again.xlsx") as z:
+        assert (
+            'comment="Sum of &quot;two&quot;&#10;lines">Two!$A$1<'
+            in z.read("xl/workbook.xml").decode()
+        )

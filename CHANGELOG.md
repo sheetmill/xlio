@@ -37,7 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Package.book`, a `Workbook` that adds, moves, hides, shows and selects sheets and sets
   and removes defined names, as Excel writes them on both platforms: `create_sheet(name=None, *,
   position=None)` (an empty worksheet whose `Sheet` takes cells in the same edit), `move_sheet`,
-  `set_sheet_state`, `set_active_sheet`, `select_sheets`, `set_name(name, formula, *, sheet=None)`
+  `set_sheet_state`, `set_active_sheet`, `select_sheets`, `set_name(name, formula, *, sheet=None,
+  comment=None)`
   and `remove_name`; `Sheet.set_tab_color` colors a sheet's tab. A call Excel refuses raises at
   once and changes nothing; positions count as `xlio.Sheet.index` does. `create_sheet` takes the
   new sheet's defaults as `sheet_format=` (a `SheetFormat`, the fields given only).

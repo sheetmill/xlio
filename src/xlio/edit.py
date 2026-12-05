@@ -746,7 +746,9 @@ class Workbook:
             raise ValueError("give a list of sheet names, not one name")
         self._edit.apply(SelectSheets(tuple(names)))
 
-    def set_name(self, name: str, formula: str, *, sheet: str | None = None) -> None:
+    def set_name(
+        self, name: str, formula: str, *, sheet: str | None = None, comment: str | None = None
+    ) -> None:
         """Define a name, or change the formula of one defined, as Excel's ``Names.Add`` does.
 
         Args:
@@ -755,6 +757,10 @@ class Workbook:
             formula: What it refers to, in file form, without ``=``: ``"Sheet1!$A$1"``,
                 ``"0.05"``.
             sheet: The sheet whose name it is; ``None`` for the workbook's.
+            comment: The name's comment (Name Manager's Comment); ``None`` keeps the comment a
+                name has, or gives a new name none. Written as the schema has it (a
+                ``comment`` attribute after ``name``): not captured, since neither Excel's
+                AppleScript nor the job format of the Windows captures sets a name's comment.
 
         Raises:
             KeyError: A sheet the workbook lacks.
@@ -764,7 +770,7 @@ class Workbook:
         """
         if formula.startswith("="):
             raise ValueError("give the formula as the file stores it, without '='")
-        self._edit.apply(SetName(name, formula, sheet))
+        self._edit.apply(SetName(name, formula, sheet, comment))
 
     def remove_name(self, name: str, *, sheet: str | None = None) -> None:
         """Remove a defined name of ``sheet`` (``None``: of the workbook), in any case.
