@@ -488,7 +488,9 @@ class Sheet:
         self._tables.append(TableStep(step.box, step.columns, chosen, style, header, totals))
         return chosen
 
-    def add_conditional_format(self, areas: Areas, rule: Rule) -> None:
+    def add_conditional_format(
+        self, areas: Areas, rule: Rule, *, position: Literal["first", "last"] = "first"
+    ) -> None:
         """Format the cells of ``areas`` by a rule, as Excel saves a conditional format.
 
         ``rule`` is the reader's type: one read from a sheet writes into another. Its type,
@@ -502,30 +504,28 @@ class Sheet:
         random id. A rule of the extension alone (``extension``) is written there only, its
         format inline.
 
-        A rule added takes priority 1, the sheet's rules (and those added before it) moving down
-        one, and goes after the sheet's formats in place, or at the end of the one whose ranges are
-        the same, as Excel's New Rule dialog adds one (``tests/captures/windows/cf_ui.tsv``; Excel's
-        object model gives it the next priority after the sheet's instead,
-        ``tests/captures/windows/add_ops.tsv``). Its format is appended to the workbook's, the
-        formats of rules added in one edit last rule first.
+        ``position`` is where the rule comes among the sheet's rules. ``"first"``, as Excel's New
+        Rule dialog adds one, on both platforms (capture ``cf_ui``): priority 1, the sheet's rules
+        (and those added before it) moving down one. ``"last"``, as Excel's object model adds one
+        (``tests/captures/windows/add_ops.tsv``): the next priority after the sheet's. Either way
+        the rule goes after the sheet's formats in the file, or at the end of the one whose ranges
+        are the same; its format is appended to the workbook's, the formats of rules added in one
+        edit last rule first. Rules added in one edit take one position.
 
         Raises:
-            ValueError: No areas, or an area off the grid. At the save: a rule without a type,
+            ValueError: No areas, an area off the grid, or a position not ``"first"`` or
+                ``"last"``, or not the one of rules added earlier in the edit. At the save: a
+                rule without a type,
                 a color scale, data bar or icon set rule without its own or with a format, a
                 twin of another type, or an extension the sheet writes otherwise than Excel.
         """
         boxes = self._areas(areas, "conditional format")
-        self._formats.append(FormatStep(boxes, rule))
-
-    def _add_conditional_format_last(self, areas: Areas, rule: Rule) -> None:
-        """As :meth:`add_conditional_format`, the priority Excel's object model gives.
-
-        The rule takes the next priority after the sheet's
-        (``tests/captures/windows/add_ops.tsv``). Private until the argument is named.
-        """
-        self._formats.append(
-            FormatStep(self._areas(areas, "conditional format"), rule, first=False)
-        )
+        if position not in ("first", "last"):
+            raise ValueError(f"not a position: {position!r}")
+        first = position == "first"
+        if any(f.first != first for f in self._formats):
+            raise ValueError("rules added in one edit take one position")
+        self._formats.append(FormatStep(boxes, rule, first=first))
 
     def set_note(self, row: int, column: int, text: str, *, author: str = "", box: NoteBox) -> None:
         """Put a note on a cell, replacing any note the cell has, as Excel's ``AddComment`` does.

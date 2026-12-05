@@ -73,7 +73,7 @@ def _written(tmp_path: Path, rules: list[tuple[str, Rule]]) -> tuple[str, str]:
     with xlio.edit.open(base) as package:
         sheet = package.sheet("Data")
         for sqref, rule in rules:
-            sheet._add_conditional_format_last(_areas(sqref), rule)
+            sheet.add_conditional_format(_areas(sqref), rule, position="last")
         package.save(out)
     with zipfile.ZipFile(out) as z:
         return z.read("xl/worksheets/sheet1.xml").decode(), z.read("xl/styles.xml").decode()
@@ -108,7 +108,7 @@ def test_the_rules_read_back_as_written(tmp_path):
     with xlio.edit.open(base) as package:
         sheet = package.sheet("Data")
         for sqref, rule in rules:
-            sheet._add_conditional_format_last(_areas(sqref), rule)
+            sheet.add_conditional_format(_areas(sqref), rule, position="last")
         package.save(out)
     with xlio.open(out) as wb:
         read = [(f.sqref, r) for f in wb["Data"].conditional_formats for r in f.rules]
@@ -154,7 +154,7 @@ def test_rules_go_where_excel_puts_them(tmp_path, case, steps):
     with xlio.edit.open(base) as package:
         sheet = package.sheet("Data")
         for box, rule in steps:
-            sheet._add_conditional_format_last([box], rule)
+            sheet.add_conditional_format([box], rule, position="last")
         package.save(out)
     with zipfile.ZipFile(out) as z:
         sheet_xml = z.read("xl/worksheets/sheet1.xml").decode()
@@ -172,7 +172,7 @@ def test_a_rule_added_goes_after_the_sheet_s(tmp_path):
     note_anchor._plain(base)
     over = Rule("cellIs", formulas=("5",), dxf=RED, operator="greaterThan")
     with xlio.edit.open(base) as package:
-        package.sheet("Data")._add_conditional_format_last([(1, 1, 6, 1)], over)
+        package.sheet("Data").add_conditional_format([(1, 1, 6, 1)], over, position="last")
         package.save(first)
     scale = Rule(
         "colorScale",
@@ -182,8 +182,8 @@ def test_a_rule_added_goes_after_the_sheet_s(tmp_path):
     )
     with xlio.edit.open(first) as package:
         sheet = package.sheet("Data")
-        sheet._add_conditional_format_last([(1, 2, 6, 2), (8, 2, 9, 2)], scale)
-        sheet._add_conditional_format_last([(1, 1, 6, 1)], over)
+        sheet.add_conditional_format([(1, 2, 6, 2), (8, 2, 9, 2)], scale, position="last")
+        sheet.add_conditional_format([(1, 1, 6, 1)], over, position="last")
         package.save(out)
     with xlio.open(out) as wb:
         formats = wb["Data"].conditional_formats
@@ -284,3 +284,16 @@ def test_rules_go_where_the_new_rule_dialog_puts_them(tmp_path, platform, case, 
     if platform == "mac":
         blocks, written = (re.sub(r' dxfId="\d+"', "", x) for x in (blocks, written))
     assert written == blocks
+
+
+def test_a_position_is_checked(tmp_path):
+    base = tmp_path / "plain.xlsx"
+    note_anchor._plain(base)
+    rule = Rule("expression", formulas=("TRUE",), dxf=RED)
+    with xlio.edit.open(base) as package:
+        sheet = package.sheet("Data")
+        with pytest.raises(ValueError, match="not a position"):
+            sheet.add_conditional_format([(1, 1, 1, 1)], rule, position="top")  # type: ignore[arg-type]
+        sheet.add_conditional_format([(1, 1, 1, 1)], rule)
+        with pytest.raises(ValueError, match="one position"):
+            sheet.add_conditional_format([(2, 1, 2, 1)], rule, position="last")
