@@ -53,6 +53,10 @@ def _esc(text: str) -> str:
     )
 
 
+def _text(text: str) -> str:
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 def table_xml(table_id: int, name: str, step: TableStep) -> bytes:
     """The table part Excel writes for ``step``."""
     r1, c1, r2, c2 = step.box
@@ -81,10 +85,10 @@ def table_xml(table_id: int, name: str, step: TableStep) -> bytes:
             attrs += f' totalsRowFunction="{column.totals_row_function}"'
         inner = ""
         if column.calculated_formula is not None:
-            formula = _esc(column.calculated_formula)
+            formula = _text(column.calculated_formula)
             inner += f"<calculatedColumnFormula>{formula}</calculatedColumnFormula>"
         if step.totals and column.totals_row_formula is not None:
-            inner += f"<totalsRowFormula>{_esc(column.totals_row_formula)}</totalsRowFormula>"
+            inner += f"<totalsRowFormula>{_text(column.totals_row_formula)}</totalsRowFormula>"
         body += f"<tableColumn{attrs}>{inner}</tableColumn>" if inner else f"<tableColumn{attrs}/>"
     body += "</tableColumns>"
     if step.style is not None:
