@@ -13,7 +13,9 @@ which write the same, links aside):
   replies (its placeholder note is one of the notes). An author no note names any more goes,
   the others renumbered. With no note left, the comments part goes, and the VML part with the
   sheet's ``<legacyDrawing>`` when it holds no other shape; with no threaded comment left, the
-  threaded-comments part goes. The workbook's persons part stays.
+  threaded-comments part goes. The workbook's persons part stays. The boxes left keep their
+  order, their ``z-index`` numbered 1, 2, ... (a VML part with other shapes beside the notes is
+  not captured: they are numbered with them).
 - A conditional format's ranges lose the cells cleared: each area the range touches is cut into
   the rows above it, the rows below, then the columns left and right of it within its rows; the
   first piece takes the area's place, the others go together where the list ended before the
@@ -302,6 +304,10 @@ def _notes(edit: PackageEdit, part: str, boxes: Sequence[Box], hooks: dict[str, 
             return shape
 
         new = _SHAPE.sub(keep, text)
+        if new != text:  # the boxes left numbered 1, 2, ... in order, as Excel's save numbers them
+            order = iter(range(1, len(text) + 1))
+            new = re.sub(rb"(?<=[;\"\s])z-index:\s*-?\d+",
+                         lambda m: b"z-index:%d" % next(order), new)  # fmt: skip
         if not _SHAPE.search(new):
             edit.remove(vml)
             hooks["legacyDrawing"] = lambda element, prefix: b""

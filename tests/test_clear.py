@@ -92,6 +92,7 @@ def summary(rows: list[list[str]]) -> dict[str, object]:
         "links": sorted(links),
         "notes": sorted(notes),
         "boxes": boxes,
+        "z": re.findall(r"z-index:(-?\d+)", vml),
         "threads": re.findall(r'<threadedComment ref="([^"]*)"', got["part", "threadedComment"]),
         "cf": cfs,
         "x14": x14,
