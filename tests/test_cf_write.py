@@ -248,18 +248,20 @@ def test_a_rule_of_the_extension_alone_is_written_there(tmp_path):
         "cellIs", 1, ("Lists!$A$1",), "equal", red)  # fmt: skip
 
 
-UI = CAPTURES / "windows" / "cf_ui.tsv"
+UI = {"windows": CAPTURES / "windows" / "cf_ui.tsv", "mac": CAPTURES / "cf_ui.tsv"}
 
 
+@pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize(
     ("case", "boxes"),
     [("one beside", [(1, 2, 6, 2)]), ("two beside", [(1, 2, 6, 2), (1, 3, 6, 3)]),
      ("same range", [(1, 1, 6, 1)])],
 )  # fmt: skip
-def test_rules_go_where_the_new_rule_dialog_puts_them(tmp_path, case, boxes):
+def test_rules_go_where_the_new_rule_dialog_puts_them(tmp_path, platform, case, boxes):
+    """Both platforms alike; the Mac's save also numbers the stored rule's format anew."""
     from capture import cf_ui
 
-    rows = [line.split("\t") for line in UI.read_text(encoding="utf-8").splitlines()]
+    rows = [line.split("\t") for line in UI[platform].read_text(encoding="utf-8").splitlines()]
     found = {(r[1], r[2]): r[3] for r in rows if len(r) > 3 and r[0] == case}
     blocks = "".join(v for (kind, index), v in sorted(found.items())
                      if kind == "sheet" and index.startswith("conditionalFormatting")
@@ -279,4 +281,6 @@ def test_rules_go_where_the_new_rule_dialog_puts_them(tmp_path, case, boxes):
     with zipfile.ZipFile(out) as z:
         sheet_xml = z.read("xl/worksheets/sheet1.xml").decode()
     written = "".join(re.findall(r"<conditionalFormatting\b.*?</conditionalFormatting>", sheet_xml))
+    if platform == "mac":
+        blocks, written = (re.sub(r' dxfId="\d+"', "", x) for x in (blocks, written))
     assert written == blocks
