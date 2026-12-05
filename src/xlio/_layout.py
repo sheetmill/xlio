@@ -114,6 +114,9 @@ class RowChange:
 class SheetFormat:
     """A sheet's defaults (``<sheetFormatPr>``); ``None`` leaves each as it is.
 
+    For a sheet added (``Workbook.create_sheet``), the element holds only the fields given:
+    ``None`` leaves an attribute out, and ``default_row_height`` is needed.
+
     Attributes:
         default_column_width: The width of columns without one of their own, as the file
             stores it (the caller converts characters, as for ``ColumnChange.width``): what
@@ -123,12 +126,36 @@ class SheetFormat:
         default_row_height: The height of rows without one of their own, in points; a sheet
             that has no ``<sheetFormatPr>`` needs it, as the schema does.
         custom_height: Whether the default height was set rather than fitted (``customHeight``).
+        descent: The descent of the standard font (``x14ac:dyDescent``), which Excel computes
+            from the Normal style's font on each platform (Calibri 11: 0.25 on Windows, 0.2 on
+            the Mac; capture ``book_ops``): the caller measures it. Written only where the sheet
+            declares the namespace.
     """
 
     default_column_width: float | None = None
     base_column_width: int | None = None
     default_row_height: float | None = None
     custom_height: bool | None = None
+    descent: float | None = None
+
+
+def new_format(change: SheetFormat) -> str:
+    """A new sheet's ``sheetFormatPr`` attributes from ``change``, the fields given only."""
+    if change.default_row_height is None:
+        raise ValueError("a new sheet's format needs default_row_height")
+    out = ""
+    for key, value in (
+        ("baseColWidth", change.base_column_width),
+        ("defaultColWidth", change.default_column_width),
+        ("defaultRowHeight", change.default_row_height),
+    ):
+        if value is not None:
+            out += f' {key}="{_number(value)}"'
+    if change.custom_height:
+        out += ' customHeight="1"'
+    if change.descent is not None:
+        out += f' x14ac:dyDescent="{_number(change.descent)}"'
+    return out
 
 
 # CT_SheetFormatPr's attributes in the schema's order (ECMA-376 Part 1, 18.3.1.81).
@@ -150,6 +177,9 @@ def _sheet_format(change: SheetFormat) -> Callable[[bytes | None, bytes], bytes 
         ):
             if value is not None:
                 attrs[key] = _number(value)
+        if change.descent is not None:
+            key = next((k for k in attrs if k.endswith(":dyDescent")), "x14ac:dyDescent")
+            attrs[key] = _number(change.descent)  # the sheet's prefix: see _write's hook
         if change.custom_height is True:
             attrs["customHeight"] = "1"
         elif change.custom_height is False:

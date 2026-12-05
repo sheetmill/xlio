@@ -629,6 +629,11 @@ def patch_cells(
         if call is None:
             return
         new = call(element, prefix_of(qname))
+        if kind == "sheetFormatPr" and new is not None:  # a descent under the sheet's prefix
+            ac = (ac_prefix or "").encode()
+            new = re.sub(rb' x14ac:dyDescent="[^"]*"',
+                          lambda m: m[0].replace(b"x14ac", ac) if ac else b"",
+                          new)  # fmt: skip
         if new is not None and new != element:
             patches.append((at, end, new))
 

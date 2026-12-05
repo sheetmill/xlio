@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `set_columns(first, last, ColumnChange(width, custom_width, best_fit, hidden, format))`,
   `set_rows(first, last, RowChange(height, custom_height, hidden, format, descent))`, `merge`,
   `unmerge`, and `set_sheet_format(SheetFormat(default_column_width, base_column_width,
-  default_row_height, custom_height))`. A change inside a `<col>` splits it and columns left alike share one again.
+  default_row_height, custom_height, descent))`. A change inside a `<col>` splits it and columns left alike share one again.
   Merges, unmerges and cell changes apply in the order they are made, as Excel applies one edit
   after another: a merge copies the top-left cell's format as earlier changes left it, and a merge
   made in the same edit can be undone.
@@ -39,7 +39,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   position=None)` (an empty worksheet whose `Sheet` takes cells in the same edit), `move_sheet`,
   `set_sheet_state`, `set_active_sheet`, `select_sheets`, `set_name(name, formula, *, sheet=None)`
   and `remove_name`; `Sheet.set_tab_color` colors a sheet's tab. A call Excel refuses raises at
-  once and changes nothing; positions count as `xlio.Sheet.index` does.
+  once and changes nothing; positions count as `xlio.Sheet.index` does. `create_sheet` takes the
+  new sheet's defaults as `sheet_format=` (a `SheetFormat`, the fields given only).
+- `xlio.edit.open(..., platform=)`: which Excel's rules an edit follows where the platforms write
+  differently (`"windows"` by default): hiding the active first sheet scrolls the tabs
+  (`firstSheet`) on Windows only.
 - `convert_text(text, options, *, entry, platform, cell_format)` gives what a cell holds once a text
   is entered into it, as Excel stores it (`TextValue`: value, formula, number format, quote prefix,
   wrapping): typed into the cell, pasted into it, or opened as a field of a text file, with the

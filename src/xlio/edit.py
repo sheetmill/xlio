@@ -24,7 +24,15 @@ from typing import BinaryIO
 import xlio
 from xlio._book import Book
 from xlio._edit import PackageEdit
-from xlio._layout import ColumnChange, MergeStep, RowChange, SheetChange, SheetFormat, plan
+from xlio._layout import (
+    ColumnChange,
+    MergeStep,
+    RowChange,
+    SheetChange,
+    SheetFormat,
+    new_format,
+    plan,
+)
 from xlio._package import ReadLimits
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
@@ -35,12 +43,14 @@ from xlio._sheets import (
     BookEdit,
     DeleteName,
     MoveSheet,
+    Platform,
     SelectSheets,
     SetName,
     SheetState,
     TabColor,
 )
 from xlio._sheets import _Sheet as _SheetEntry
+from xlio._text import _which
 from xlio._workbook import SheetState as SheetStateValue
 from xlio._write import Cell, Edit, FileValue, Fill, Layout, Restyle, apply
 
@@ -350,7 +360,11 @@ class Package:
     """
 
     def __init__(
-        self, source: str | os.PathLike[str] | BinaryIO, limits: ReadLimits | None
+        self,
+        source: str | os.PathLike[str] | BinaryIO,
+        limits: ReadLimits | None,
+        *,
+        platform: Platform = "windows",
     ) -> None:
         self._source = source
         self._limits = limits
@@ -360,6 +374,8 @@ class Package:
         self._styles: Styles | None = None
         self._styles_part: str | None = None
         self._book_edit: BookEdit | None = None
+        self.platform: Platform = platform
+        """The platform whose rules the edit follows (``"windows"`` or ``"mac"``)."""
 
     # The workbook --------------------------------------------------------------------------
 
@@ -375,7 +391,7 @@ class Package:
 
     def _books(self) -> BookEdit:
         if self._book_edit is None:
-            self._book_edit = BookEdit(self._book, self._edit)
+            self._book_edit = BookEdit(self._book, self._edit, self.platform)
         return self._book_edit
 
     def _sheet_list(self) -> list[tuple[str, str, str]]:
@@ -626,7 +642,13 @@ class Workbook:
     def _listed(self) -> list[_SheetEntry]:
         return [s for s in self._edit.model.sheets if s.part is not None]
 
-    def create_sheet(self, name: str | None = None, *, position: int | None = None) -> Sheet:
+    def create_sheet(
+        self,
+        name: str | None = None,
+        *,
+        position: int | None = None,
+        sheet_format: SheetFormat | None = None,
+    ) -> Sheet:
         r"""Add an empty worksheet; returns its :class:`Sheet`, to write its cells.
 
         Args:
@@ -634,15 +656,22 @@ class Workbook:
                 (``Sheet2`` beside ``Sheet1`` and ``Sheet3``; capture ``book_ops``).
             position: Where it goes; ``None`` puts it before the active sheet, where Excel's
                 ``Worksheets.Add`` puts it (both platforms).
+            sheet_format: The sheet's defaults (``sheetFormatPr``), the fields given only: Excel
+                writes its platform's own, measured from the Normal style's font (Calibri 11:
+                ``SheetFormat(default_row_height=15, descent=0.25)`` on Windows,
+                ``SheetFormat(base_column_width=10, default_row_height=15, descent=0.2)`` on
+                the Mac; capture ``book_ops``), which the caller measures. ``None`` copies the
+                default row height, base width and descent of the first worksheet whose
+                default height is not set by hand: what the Excel that last saved the file
+                would write, which may be the other platform's.
 
         The sheet is neither active nor selected. Its part is the one Excel writes for a new
-        sheet: no cells, one sheet view, the default row height (and base width and descent)
-        of the first worksheet whose default height is not set by hand, Excel's page margins.
+        sheet: no cells, one sheet view, the defaults, Excel's page margins.
 
         Raises:
             ValueError: A name Excel refuses (empty, past 31 characters, ``[]:*?/\\``, an
-                apostrophe at either end, ``History``, or one a sheet has, in any case), or a
-                position past the end.
+                apostrophe at either end, ``History``, or one a sheet has, in any case), a
+                position past the end, or a ``sheet_format`` without ``default_row_height``.
         """
         model = self._edit.model
         if position is None:
@@ -656,7 +685,9 @@ class Workbook:
                 if position < len(listed)
                 else len(model.sheets)
             )
-        part = self._edit.apply(AddSheet(name, at))
+        if sheet_format is not None:
+            new_format(sheet_format)  # refused before anything is made
+        part = self._edit.apply(AddSheet(name, at, sheet_format))
         made = next(n for n, p, _ in self._edit.sheets() if p == part)
         return self._package.sheet(made)
 
@@ -746,17 +777,31 @@ class Workbook:
 
 @contextmanager
 def open(  # noqa: A001 (as xlio.open)
-    source: str | os.PathLike[str] | BinaryIO, *, limits: ReadLimits | None = None
+    source: str | os.PathLike[str] | BinaryIO,
+    *,
+    limits: ReadLimits | None = None,
+    platform: object = None,
 ) -> Iterator[Package]:
     """Open a workbook for editing: ``with xlio.edit.open(path) as package: ...``.
 
     The source is read as :func:`xlio.open` reads it, under ``limits``. Leaving the block
     releases it without saving; save with :meth:`Package.save` inside the block.
 
+    Args:
+        source: A path, or a binary file open for reading.
+        limits: What reading may cost.
+        platform: Which Excel's rules the edit follows where the platforms write differently:
+            ``"windows"``, ``"mac"``, or an object whose ``name`` is one of them (such as
+            ``xlformat.Platform.MAC``); ``None`` (the default) is ``"windows"``. One platform
+            for the whole edit. So far it decides one thing: hiding the active sheet when it is
+            the first tab shown also scrolls the tabs on Windows (``firstSheet``), not on the
+            Mac (capture ``book_ops``).
+
     Raises:
         xlio.PackageError: The source is refused.
+        ValueError: ``platform`` is not ``None``, ``"mac"`` or ``"windows"``, nor has such a name.
     """
-    package = Package(source, limits)
+    package = Package(source, limits, platform=_which(platform))
     try:
         yield package
     finally:

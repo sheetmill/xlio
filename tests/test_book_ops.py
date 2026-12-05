@@ -6,12 +6,10 @@ through :attr:`xlio.edit.Package.book` on the same base, and the records must be
 the differences ``tests/test_sheets.py`` lists for ``rebook`` and these:
 
 - The window's size and place (``workbookView``) are the machine's: only ``activeTab`` and
-  ``firstSheet`` are compared. Excel for Windows also scrolls the tabs to the first visible
-  sheet when the first is hidden (``firstSheet``, case ``hide active``); xlio does not.
+  ``firstSheet`` are compared.
 - Excel makes an added or moved sheet active; the edits here ask for it.
-- An added sheet's ``sheetFormatPr`` is the platform's own default (Windows: no
-  ``baseColWidth``, descent 0.25; Mac: ``baseColWidth="10"``, descent 0.2); xlio takes the
-  file's (:meth:`xlio.edit.Workbook.create_sheet`): its default height is compared.
+- An added sheet's defaults are the platform's own, which the caller gives
+  (``create_sheet(sheet_format=...)``); the package is opened with the capture's ``platform``.
 """
 
 from __future__ import annotations
@@ -45,9 +43,15 @@ def table(path: Path) -> dict[str, list[list[str]]]:
     return out
 
 
+FORMATS = {  # Calibri 11, the bases' Normal font
+    "windows": xlio.edit.SheetFormat(default_row_height=15, descent=0.25),
+    "mac": xlio.edit.SheetFormat(base_column_width=10, default_row_height=15, descent=0.2),
+}
+
+
 def _add(name: str | None = "Extra", position: int | None = None) -> Edit:
     def edit(p: xlio.edit.Package) -> None:
-        made = p.book.create_sheet(name, position=position)
+        made = p.book.create_sheet(name, position=position, sheet_format=FORMATS[p.platform])
         p.book.set_active_sheet(made.name)
 
     return edit
@@ -144,10 +148,6 @@ def _view(xml: str) -> dict[str, str]:
 def compared(rows: list[list[str]]) -> dict[tuple[str, str], object]:
     out = normal(rows)
     out["workbook", "bookViews"] = _view(str(out["workbook", "bookViews"]))
-    for key, xml in out.items():
-        if key[0] == "new":
-            height = re.search(r'<sheetFormatPr\b[^>]*?(defaultRowHeight="[^"]*")', str(xml))
-            out[key] = re.sub(r"<sheetFormatPr\b[^>]*/>", height[1] if height else "", str(xml))
     return out
 
 
@@ -181,21 +181,19 @@ def test_the_workbook_writes_what_excel_writes(platform, case, tmp_path):
     base = _base(case, tmp_path)
     out = tmp_path / "out.xlsx"
     if rows[0][0] == "refused":
-        with xlio.edit.open(base) as package:
+        with xlio.edit.open(base, platform=platform) as package:
             for edit in edits[:-1]:
                 edit(package)
             with pytest.raises(ValueError, match=r"visible sheet|not a name Excel takes"):
                 edits[-1](package)
         return
-    with xlio.edit.open(base) as package:
+    with xlio.edit.open(base, platform=platform) as package:
         for edit in edits:
             edit(package)
         package.save(out)
     with zipfile.ZipFile(base) as z:
         parts = set(z.namelist())
     excel, ours = compared(rows), compared(records(out.read_bytes(), parts))
-    if case == "hide active" and platform == "windows":
-        excel["workbook", "bookViews"] = {"activeTab": "1"}  # firstSheet: see the docstring
     if {k for k in excel if k[0] == "new"} != {k for k in ours if k[0] == "new"}:
         # Excel renamed the parts by position: its record of a part the base lacks is an old
         # sheet's, and the added sheet's part is not recorded.
@@ -263,3 +261,64 @@ def test_a_refused_edit_raises_at_once_and_changes_nothing(edit, error, tmp_path
         for name in ("xl/workbook.xml", "docProps/app.xml", "xl/worksheets/sheet1.xml"):
             assert a.read(name) == b.read(name), name
         assert len(a.namelist()) == len(b.namelist())
+
+
+def _format_of(path: Path, part: str) -> str:
+    with zipfile.ZipFile(path) as z:
+        found = re.search(r"<sheetFormatPr\b[^>]*/>", z.read(part).decode())
+    assert found is not None
+    return found[0]
+
+
+def test_without_a_format_a_sheet_copies_one_whose_height_is_not_set_by_hand(tmp_path):
+    base, out = tmp_path / "wide.xlsx", tmp_path / "out.xlsx"
+    BUILT["wide"](base)  # One: rows 24 high, set by hand; Two: the default
+    with xlio.edit.open(base) as package:
+        part = package.book.create_sheet("New").part
+        package.save(out)
+    assert _format_of(base, "xl/worksheets/sheet2.xml") == '<sheetFormatPr defaultRowHeight="15"/>'
+    assert _format_of(out, part) == '<sheetFormatPr defaultRowHeight="15"/>'
+
+
+def test_a_new_sheet_format_needs_its_height_and_writes_only_what_is_given(tmp_path):
+    out = tmp_path / "out.xlsx"
+    with xlio.edit.open(BASE) as package:
+        with pytest.raises(ValueError, match="default_row_height"):
+            package.book.create_sheet("New", sheet_format=xlio.edit.SheetFormat(descent=0.25))
+        assert package.sheet_names == ["One", "Two", "Three"]
+        fmt = xlio.edit.SheetFormat(default_row_height=16, custom_height=True, descent=0.3)
+        part = package.book.create_sheet("New", sheet_format=fmt).part
+        package.save(out)
+    assert _format_of(out, part) == (
+        '<sheetFormatPr defaultRowHeight="16" customHeight="1" x14ac:dyDescent="0.3"/>'
+    )
+
+
+def test_a_descent_goes_under_the_sheet_s_prefix_or_nowhere(tmp_path):
+    import xlsxwriter
+
+    plain, out = tmp_path / "plain.xlsx", tmp_path / "out.xlsx"
+    wb = xlsxwriter.Workbook(str(plain))  # declares no x14ac
+    wb.add_worksheet("Data").write_number(0, 0, 1)
+    wb.close()
+    change = xlio.edit.SheetFormat(default_row_height=16, descent=0.3)
+    with xlio.edit.open(plain) as package:
+        package.sheet("Data").set_sheet_format(change)
+        package.save(out)
+    assert _format_of(out, "xl/worksheets/sheet1.xml") == '<sheetFormatPr defaultRowHeight="16"/>'
+    with xlio.edit.open(BASE) as package:
+        package.sheet("One").set_sheet_format(change)
+        package.save(out)
+    assert 'x14ac:dyDescent="0.3"' in _format_of(out, "xl/worksheets/sheet1.xml")
+
+
+def test_platform_is_windows_mac_or_so_named():
+    class Named:
+        name = "mac"
+
+    with xlio.edit.open(BASE) as package:
+        assert package.platform == "windows"
+    with xlio.edit.open(BASE, platform=Named()) as package:
+        assert package.platform == "mac"
+    with pytest.raises(ValueError, match="platform"), xlio.edit.open(BASE, platform="linux"):
+        pass

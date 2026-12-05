@@ -130,7 +130,7 @@ def test_rebook_writes_what_excel_writes(case, tmp_path):
         with pytest.raises(ValueError, match="not a name Excel takes"):
             rebook(BASE, out, CHANGES[case])
         return
-    rebook(BASE, out, CHANGES[case])
+    rebook(BASE, out, CHANGES[case], platform="mac")  # the capture is Excel for Mac's
     with zipfile.ZipFile(BASE) as z:
         base = set(z.namelist())
     excel = normal(rows)

@@ -44,6 +44,7 @@ from typing import BinaryIO, Literal
 
 from xlio._book import Book
 from xlio._edit import PackageEdit
+from xlio._layout import SheetFormat, new_format
 from xlio._package import ReadLimits
 from xlio._restyle import ColorSpec, color_element
 from xlio._write import with_attrs
@@ -62,6 +63,7 @@ __all__ = [
     "rebook",
 ]
 
+Platform = Literal["mac", "windows"]
 WORKSHEET = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"
 WORKSHEET_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"
 _ATTR = re.compile(r"""\s+([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
@@ -126,10 +128,14 @@ _SPOOL = 8 << 20
 
 @dataclass(frozen=True)
 class AddSheet:
-    """A new, empty worksheet at ``position`` (0-based; ``None``: the end)."""
+    """A new, empty worksheet at ``position`` (0-based; ``None``: the end).
+
+    ``sheet_format`` gives its ``sheetFormatPr``; ``None`` copies an existing worksheet's.
+    """
 
     name: str | None = None
     position: int | None = None
+    sheet_format: SheetFormat | None = None
 
 
 @dataclass(frozen=True)
@@ -320,8 +326,9 @@ def _check_sheet_name(name: str, taken: Sequence[str]) -> None:
 class _Workbook:
     """The workbook part's sheets, views and names, changed in memory."""
 
-    def __init__(self, book: Book, text: str) -> None:
+    def __init__(self, book: Book, text: str, platform: Platform = "windows") -> None:
         self.text = text
+        self.platform = platform
         m = re.search(r"<([\w.-]+:)?workbook\b", text)
         self.prefix = (m[1] or "") if m else ""
         sheets = re.search(r"<(?:[\w.-]+:)?sheets\b[^>]*>(.*?)</(?:[\w.-]+:)?sheets>", text, re.S)
@@ -340,6 +347,9 @@ class _Workbook:
         self.active: _Sheet | None = self.sheets[at] if at < len(self.sheets) else None
         self.active_changed = False
         self.group: list[_Sheet] | None = None  # the selected sheets, once changed
+        first = _attrs(view[0]).get("firstSheet", "0") if view else "0"
+        self.first_at = int(first) if first.isdigit() else 0  # the first tab shown, as written
+        self.first_shown: _Sheet | None = None  # the first tab shown, once changed
         names = re.search(
             r"<(?:[\w.-]+:)?definedNames\b[^>]*?(?:/>|>(.*?)</(?:[\w.-]+:)?definedNames>)",
             text,
@@ -405,6 +415,12 @@ class _Workbook:
             after = [s for s in self.sheets[k + 1 :] if s.visible]
             before = [s for s in self.sheets[:k] if s.visible]
             self.activate(after[0] if after else before[-1])
+            shown = self.first_shown
+            at = self.sheets.index(shown) if shown is not None else self.first_at
+            if self.platform == "windows" and k == at:
+                # Excel for Windows scrolls the tabs to the sheet it activates (capture book_ops,
+                # case "hide active"); the Mac leaves firstSheet alone.
+                self.first_shown = self.active
 
     def activate(self, sheet: _Sheet) -> None:
         if not sheet.visible:
@@ -527,24 +543,22 @@ class _Workbook:
                     at = text.rindex("</")
                 edits.append((at, at, element))
         active = position[id(self.active)] if self.active is not None else 0
-        old_tab = _attrs(self.view[0]).get("activeTab", "0") if self.view else "0"
-        if str(active) != old_tab:
-            if self.view is not None:
-                tag = with_attrs(
-                    self.view[0].encode(),
-                    {"activeTab": str(active) if active else None},
-                    _VIEW_ORDER,
-                ).decode()
-                edits.append((*self.view.span(), tag))
-            elif active:
-                at = text.index(f"<{p}sheets")
-                edits.append(
-                    (
-                        at,
-                        at,
-                        f'<{p}bookViews><{p}workbookView activeTab="{active}"/></{p}bookViews>',
-                    )
-                )
+        old = _attrs(self.view[0]) if self.view else {}
+        changes: dict[str, str | None] = {}
+        if str(active) != old.get("activeTab", "0"):
+            changes["activeTab"] = str(active) if active else None
+        if self.first_shown is not None:
+            first = position[id(self.first_shown)]
+            if str(first) != old.get("firstSheet", "0"):
+                changes["firstSheet"] = str(first) if first else None
+        if changes and self.view is not None:
+            tag = with_attrs(self.view[0].encode(), changes, _VIEW_ORDER).decode()
+            edits.append((*self.view.span(), tag))
+        elif any(v is not None for v in changes.values()):
+            at = text.index(f"<{p}sheets")
+            body = "".join(f' {k}="{changes[k]}"' for k in _VIEW_ORDER
+                           if changes.get(k) is not None)  # fmt: skip
+            edits.append((at, at, f"<{p}bookViews><{p}workbookView{body}/></{p}bookViews>"))
         for start, end, new in sorted(edits, reverse=True):
             text = text[:start] + new + text[end:]
         return text.encode("utf-8")
@@ -749,11 +763,12 @@ class BookEdit:
     sheets whose tab color or selection changed, and ``docProps/app.xml`` into an edit.
     """
 
-    def __init__(self, book: Book, edit: PackageEdit) -> None:
+    def __init__(self, book: Book, edit: PackageEdit, platform: Platform = "windows") -> None:
         self._book = book
         self._edit = edit
         self.workbook_part = book.workbook_part
-        self.model = _Workbook(book, edit.read(self.workbook_part).decode("utf-8"))
+        text = edit.read(self.workbook_part).decode("utf-8")
+        self.model = _Workbook(book, text, platform)
         self._kinds = {info.part: info.kind for info in book.sheets}
         self._formats: str | None = None
         self.changed = False
@@ -803,7 +818,12 @@ class BookEdit:
             if change.position is not None and not 0 <= change.position <= len(model.sheets):
                 raise ValueError(f"no position {change.position} for a sheet")
             part = self._edit.free_name("xl/worksheets/sheet{}.xml")
-            self._edit.add(part, _new_sheet(self._new_formats(), False), WORKSHEET_TYPE)
+            formats = (
+                new_format(change.sheet_format)
+                if change.sheet_format is not None
+                else self._new_formats()
+            )
+            self._edit.add(part, _new_sheet(formats, False), WORKSHEET_TYPE)
             rid = self._edit.relate(self.workbook_part, part, WORKSHEET)
             model.add(change, part, rid)
             self.added = self._app = True
@@ -891,6 +911,7 @@ def rebook(
     changes: Sequence[Change],
     *,
     limits: ReadLimits | None = None,
+    platform: Platform = "windows",
 ) -> None:
     """Write ``source`` to ``target`` with ``changes`` made in order.
 
@@ -899,7 +920,7 @@ def rebook(
     """
     with Book(source, limits) as book, ExitStack() as stack:
         edit = PackageEdit(book.package)
-        book_edit = BookEdit(book, edit)
+        book_edit = BookEdit(book, edit, platform)
         for change in changes:
             book_edit.apply(change)
         book_edit.finish(edit, stack)
