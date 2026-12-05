@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import io
 import os
-from collections.abc import Callable, Iterator
+import shutil
+import tempfile
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
 from typing import BinaryIO
 
@@ -26,8 +28,23 @@ from xlio._layout import ColumnChange, MergeStep, RowChange, SheetChange, SheetF
 from xlio._package import ReadLimits
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
-from xlio._restyle import Change, StylesEdit
+from xlio._restyle import Change, ColorSpec, StylesEdit
+from xlio._sheets import (
+    Activate,
+    AddSheet,
+    BookEdit,
+    DeleteName,
+    MoveSheet,
+    SelectSheets,
+    SetName,
+    SheetState,
+    TabColor,
+)
+from xlio._sheets import _Sheet as _SheetEntry
+from xlio._workbook import SheetState as SheetStateValue
 from xlio._write import Cell, Edit, FileValue, Fill, Layout, Restyle, apply
+
+_Source = str | os.PathLike[str] | BinaryIO
 
 __all__ = [
     "Change",
@@ -37,6 +54,7 @@ __all__ = [
     "Sheet",
     "SheetFormat",
     "Styles",
+    "Workbook",
     "open",
 ]
 
@@ -112,6 +130,7 @@ class Sheet:
         self._columns: dict[tuple[int, int], ColumnChange] = {}
         self._rows: dict[int, RowChange] = {}
         self._steps: list[MergeStep] = []
+        self._book: Callable[[], BookEdit] | None = None
         self._format: SheetFormat | None = None
 
     def _style_of(self, at: tuple[int, int]) -> int | None:
@@ -270,6 +289,21 @@ class Sheet:
             MergeStep("unmerge", _range_ref(first_row, first_column, last_row, last_column))
         )
 
+    def set_tab_color(self, color: ColorSpec | None) -> None:
+        """Color the sheet's tab, or remove its color with ``None``.
+
+        ``color`` is ``"RRGGBB"`` or an :class:`xlio.Color` (a theme color with its tint, say),
+        written as Excel writes a tab color (captures ``book_apply`` and ``book_ops``, both
+        platforms): ``<tabColor>`` first in ``<sheetPr>``, which goes when it holds nothing
+        else.
+
+        Raises:
+            ValueError: ``color`` is not a color.
+        """
+        if self._book is None:
+            raise ValueError("a sheet not from a package")
+        self._book().apply(TabColor(self.name, color))
+
     def set_sheet_format(self, change: SheetFormat) -> None:
         """Change the sheet's defaults: column width, base width, row height.
 
@@ -325,6 +359,7 @@ class Package:
         self._sheets: dict[str, Sheet] = {}
         self._styles: Styles | None = None
         self._styles_part: str | None = None
+        self._book_edit: BookEdit | None = None
 
     # The workbook --------------------------------------------------------------------------
 
@@ -334,19 +369,44 @@ class Package:
         return self._book.workbook_part
 
     @property
+    def book(self) -> Workbook:
+        """The workbook's sheets and names, to add, move, hide and select sheets and set names."""
+        return Workbook(self)
+
+    def _books(self) -> BookEdit:
+        if self._book_edit is None:
+            self._book_edit = BookEdit(self._book, self._edit)
+        return self._book_edit
+
+    def _sheet_list(self) -> list[tuple[str, str, str]]:
+        if self._book_edit is not None:
+            return self._book_edit.sheets()
+        return [(s.name, s.part, s.kind) for s in self._book.sheets]
+
+    @property
     def sheet_names(self) -> list[str]:
-        """The sheets that hold cells (worksheets and macro sheets), in the workbook's order."""
-        return [s.name for s in self._book.sheets if s.kind in ("worksheet", "xlMacrosheet",
-                                                                 "xlIntlMacrosheet")]  # fmt: skip
+        """The sheets that hold cells (worksheets and macro sheets), in the workbook's order.
+
+        Sheets added or moved through :attr:`book` are listed where they now are.
+        """
+        return [name for name, _, kind in self._sheet_list()
+                if kind in ("worksheet", "xlMacrosheet", "xlIntlMacrosheet")]  # fmt: skip
 
     def sheet(self, name: str) -> Sheet:
-        """The sheet named ``name``, to change its cells.
+        """The sheet named ``name``, to change its cells (one added through :attr:`book` too).
 
         Raises:
             KeyError: The workbook has no such sheet holding cells.
         """
         if name not in self._sheets:
-            self._sheets[name] = Sheet(name, self._book.sheet(name).part)
+            part = next((p for n, p, kind in self._sheet_list() if n == name
+                         and kind in ("worksheet", "xlMacrosheet", "xlIntlMacrosheet")),
+                        None)  # fmt: skip
+            if part is None:
+                raise KeyError(f"no sheet holding cells named {name!r}")
+            sheet = Sheet(name, part)
+            sheet._book = self._books
+            self._sheets[name] = sheet
         return self._sheets[name]
 
     @property
@@ -421,15 +481,26 @@ class Package:
     # Reading back and saving ---------------------------------------------------------------
 
     def _applied(self, stack: ExitStack, full_calc_on_load: bool | None,
-                 drop_calc_chain: bool) -> PackageEdit:  # fmt: skip
+                 drop_calc_chain: bool) -> tuple[PackageEdit, _Source]:  # fmt: skip
+        """The edit with every change made, and the package its stored bytes come from."""
         edit = self._edit.copy()
+        source: _Source = self._source
+        stored = self._book
+        if self._book_edit is not None and self._book_edit.changed:
+            self._book_edit.finish(edit, stack)
+            if self._book_edit.added:  # the cells' writer finds a sheet in the stored workbook
+                temp = stack.enter_context(tempfile.TemporaryFile())  # noqa: SIM115
+                edit.save_to(temp, self._source)
+                temp.seek(0)
+                stored = stack.enter_context(Book(temp, self._limits))
+                edit, source = PackageEdit(stored.package), temp
         sheets = [s for s in self._sheets.values() if s.changed]
         edits = {s.name: dict(s._cells) for s in sheets if s._cells}
         layouts: dict[str, Layout] = {}
         planned = [(s, change) for s in sheets if (change := s._layout()) is not None]
         if planned:
             styles = self.styles._edit
-            book = xlio.Workbook(self._book)  # the sheets as stored; closed with the package
+            book = xlio.Workbook(stored)  # the sheets as stored; closed with the package
             for s, change in planned:
                 cells, layouts[s.name], _ = plan(book[s.name], change, styles)
                 own = edits.setdefault(s.name, {})
@@ -448,14 +519,14 @@ class Package:
             if s._cached
         }
         apply(
-            self._book, edit, stack, values,
+            stored, edit, stack, values,
             edits=edits, layouts=layouts,
             fills={s.name: list(s._fills) for s in sheets if s._fills},
             recalculate={s.name: set(s._marks) for s in sheets if s._marks},
             full_calc_on_load=full_calc_on_load, drop_calc_chain=drop_calc_chain,
             replace=replace,
         )  # fmt: skip
-        return edit
+        return edit, source
 
     def save_to(
         self,
@@ -475,8 +546,8 @@ class Package:
                 entries of formulas the edits remove, as Excel's save prunes it.
         """
         with ExitStack() as stack:
-            edit = self._applied(stack, full_calc_on_load, drop_calc_chain)
-            edit.save_to(out, self._source)
+            edit, source = self._applied(stack, full_calc_on_load, drop_calc_chain)
+            edit.save_to(out, source)
 
     def save(
         self,
@@ -498,8 +569,11 @@ class Package:
                 raise ValueError("a package opened from a stream needs a target")
             target = self._source
         with ExitStack() as stack:
-            edit = self._applied(stack, full_calc_on_load, drop_calc_chain)
-            edit.save(target, self._source)
+            new = not os.path.exists(target)
+            edit, source = self._applied(stack, full_calc_on_load, drop_calc_chain)
+            edit.save(target, source)
+            if new and source is not self._source and isinstance(self._source, (str, os.PathLike)):
+                shutil.copymode(self._source, target)  # the source file's mode, as a save keeps
 
     def workbook(self) -> xlio.Workbook:
         """The edited state, read as :func:`xlio.open` reads a file; close it when done.
@@ -523,6 +597,151 @@ class Package:
 
     def __exit__(self, *exc: object) -> None:
         self.close()
+
+
+class Workbook:
+    """The workbook's sheets and names as an edit changes them (from :attr:`Package.book`).
+
+    Written as Excel writes them (captures ``book_apply`` and ``book_ops``, Excel for Mac and for
+    Windows): ``sheetId``, sheet-level names' ``localSheetId`` and the active tab follow their
+    sheets, names keep Excel's order, and ``docProps/app.xml`` lists the sheets and the names
+    that refer to ranges. Each call is one edit, checked when it is made: one Excel refuses
+    raises ``ValueError`` (``KeyError`` for a sheet or name the workbook lacks) and changes
+    nothing. Excel makes a sheet it adds or moves the active one; these calls change the active
+    sheet only where a call asks for it.
+
+    A sheet's ``position`` counts as :attr:`xlio.Sheet.index` does: 0-based, among the sheets
+    :attr:`xlio.Workbook.sheets` lists (chart sheets included). Parts and relationships keep
+    their names, and an added sheet's part goes at the end of the package (``CAPTURING.md``,
+    "Parts and relationships keep their names").
+    """
+
+    def __init__(self, package: Package) -> None:
+        self._package = package
+
+    @property
+    def _edit(self) -> BookEdit:
+        return self._package._books()
+
+    def _listed(self) -> list[_SheetEntry]:
+        return [s for s in self._edit.model.sheets if s.part is not None]
+
+    def create_sheet(self, name: str | None = None, *, position: int | None = None) -> Sheet:
+        r"""Add an empty worksheet; returns its :class:`Sheet`, to write its cells.
+
+        Args:
+            name: The sheet's name; ``None`` takes Excel's: the first ``SheetN`` no sheet has
+                (``Sheet2`` beside ``Sheet1`` and ``Sheet3``; capture ``book_ops``).
+            position: Where it goes; ``None`` puts it before the active sheet, where Excel's
+                ``Worksheets.Add`` puts it (both platforms).
+
+        The sheet is neither active nor selected. Its part is the one Excel writes for a new
+        sheet: no cells, one sheet view, the default row height (and base width and descent)
+        of the first worksheet whose default height is not set by hand, Excel's page margins.
+
+        Raises:
+            ValueError: A name Excel refuses (empty, past 31 characters, ``[]:*?/\\``, an
+                apostrophe at either end, ``History``, or one a sheet has, in any case), or a
+                position past the end.
+        """
+        model = self._edit.model
+        if position is None:
+            at = model.sheets.index(model.active) if model.active is not None else 0
+        else:
+            listed = self._listed()
+            if not 0 <= position <= len(listed):
+                raise ValueError(f"no position {position} for a sheet")
+            at = (
+                model.sheets.index(listed[position])
+                if position < len(listed)
+                else len(model.sheets)
+            )
+        part = self._edit.apply(AddSheet(name, at))
+        made = next(n for n, p, _ in self._edit.sheets() if p == part)
+        return self._package.sheet(made)
+
+    def move_sheet(self, name: str, position: int) -> None:
+        """Move sheet ``name`` to ``position``, counted among the sheets as they end up.
+
+        Raises:
+            KeyError: No sheet is named ``name``.
+            ValueError: A position past the end.
+        """
+        model = self._edit.model
+        sheet = model.find(name)
+        others = [s for s in self._listed() if s is not sheet]
+        if not 0 <= position <= len(others):
+            raise ValueError(f"no position {position} for a sheet")
+        rest = [s for s in model.sheets if s is not sheet]
+        at = rest.index(others[position]) if position < len(others) else len(rest)
+        self._edit.apply(MoveSheet(name, at))
+
+    def set_sheet_state(self, name: str, state: SheetStateValue) -> None:
+        """Show sheet ``name``, or hide it (``"hidden"`` or ``"veryHidden"``).
+
+        Hiding the active sheet makes the next visible sheet active, or the one before it past
+        the last (capture ``book_ops``, both platforms). A sheet hidden while selected with
+        others stays selected, as Excel for Windows keeps it.
+
+        Raises:
+            KeyError: No sheet is named ``name``.
+            ValueError: Hiding the last visible sheet, which Excel refuses.
+        """
+        if state not in ("visible", "hidden", "veryHidden"):
+            raise ValueError(f"not a sheet state: {state!r}")
+        self._edit.apply(SheetState(name, state))
+
+    def set_active_sheet(self, name: str) -> None:
+        """Make sheet ``name`` the active sheet, and the only one selected.
+
+        Raises:
+            KeyError: No sheet is named ``name``.
+            ValueError: The sheet is hidden.
+        """
+        self._edit.apply(Activate(name))
+
+    def select_sheets(self, names: Sequence[str]) -> None:
+        """Select sheets ``names`` together, as Excel's ``Sheets(Array(...)).Select`` does.
+
+        The active sheet stays active if it is among them; otherwise the first of them as given
+        becomes active (``["Three", "Two"]`` makes ``Three`` active; capture ``book_ops``, Excel
+        for Windows).
+
+        Raises:
+            KeyError: A sheet the workbook lacks.
+            ValueError: No sheet, one given twice, or a hidden one.
+        """
+        if isinstance(names, str):
+            raise ValueError("give a list of sheet names, not one name")
+        self._edit.apply(SelectSheets(tuple(names)))
+
+    def set_name(self, name: str, formula: str, *, sheet: str | None = None) -> None:
+        """Define a name, or change the formula of one defined, as Excel's ``Names.Add`` does.
+
+        Args:
+            name: The name. One the scope holds in another case is replaced, and takes this
+                case (captured). ``Print_Area`` and ``Print_Titles`` need ``sheet``.
+            formula: What it refers to, in file form, without ``=``: ``"Sheet1!$A$1"``,
+                ``"0.05"``.
+            sheet: The sheet whose name it is; ``None`` for the workbook's.
+
+        Raises:
+            KeyError: A sheet the workbook lacks.
+            ValueError: A name Excel refuses (one that reads as a cell, ``R``, ``C``, ``TRUE``,
+                one starting with a digit or holding a space, among others; capture
+                ``book_ops``, both platforms), or a formula starting with ``=``.
+        """
+        if formula.startswith("="):
+            raise ValueError("give the formula as the file stores it, without '='")
+        self._edit.apply(SetName(name, formula, sheet))
+
+    def remove_name(self, name: str, *, sheet: str | None = None) -> None:
+        """Remove a defined name of ``sheet`` (``None``: of the workbook), in any case.
+
+        Raises:
+            KeyError: The scope holds no such name, or a sheet the workbook lacks.
+        """
+        self._edit.apply(DeleteName(name, sheet))
 
 
 @contextmanager

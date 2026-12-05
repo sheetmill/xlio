@@ -414,6 +414,9 @@ An editing layer over xlio's reading and writing; it may change in any minor rel
 .. autoclass:: xlio.edit.Sheet
    :members:
 
+.. autoclass:: xlio.edit.Workbook
+   :members:
+
 .. autoclass:: xlio.edit.Styles
    :members:
 

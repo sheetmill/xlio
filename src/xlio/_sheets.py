@@ -38,19 +38,23 @@ import re
 import tempfile
 import unicodedata
 from collections.abc import Callable, Sequence
+from contextlib import ExitStack
 from dataclasses import dataclass
 from typing import BinaryIO, Literal
 
 from xlio._book import Book
 from xlio._edit import PackageEdit
 from xlio._package import ReadLimits
+from xlio._restyle import ColorSpec, color_element
 from xlio._write import with_attrs
 
 __all__ = [
     "Activate",
     "AddSheet",
+    "BookEdit",
     "DeleteName",
     "MoveSheet",
+    "SelectSheets",
     "SetName",
     "SheetState",
     "TabColor",
@@ -146,10 +150,10 @@ class SheetState:
 
 @dataclass(frozen=True)
 class TabColor:
-    """Sheet ``name``'s tab colored ``RRGGBB``, or uncolored with ``None``."""
+    """Sheet ``name``'s tab colored (``"RRGGBB"`` or an ``xlio.Color``); ``None`` uncolors it."""
 
     name: str
-    rgb: str | None
+    color: ColorSpec | None
 
 
 @dataclass(frozen=True)
@@ -157,6 +161,17 @@ class Activate:
     """Sheet ``name`` made the active (and only selected) sheet."""
 
     name: str
+
+
+@dataclass(frozen=True)
+class SelectSheets:
+    """Sheets ``names`` selected together.
+
+    The active sheet stays active if it is among them, else the first of them as given becomes
+    active.
+    """
+
+    names: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -179,7 +194,9 @@ class DeleteName:
     sheet: str | None = None
 
 
-Change = AddSheet | MoveSheet | SheetState | TabColor | Activate | SetName | DeleteName
+Change = (
+    AddSheet | MoveSheet | SheetState | TabColor | Activate | SelectSheets | SetName | DeleteName
+)
 
 
 # Names ------------------------------------------------------------------------------------------
@@ -238,12 +255,12 @@ class _Sheet:
     attrs: dict[str, str]
     raw: str | None  # the <sheet> tag as written, while unchanged
     part: str | None
-    tab_color: str | bool | None = False  # False: unchanged
+    tab_color: ColorSpec | bool | None = False  # False: unchanged
     new: bool = False
 
     @property
     def name(self) -> str:
-        return self.attrs.get("name", "")
+        return _unescape(self.attrs.get("name", ""))
 
     @property
     def visible(self) -> bool:
@@ -322,6 +339,7 @@ class _Workbook:
         at = int(tab) if tab.isdigit() else 0
         self.active: _Sheet | None = self.sheets[at] if at < len(self.sheets) else None
         self.active_changed = False
+        self.group: list[_Sheet] | None = None  # the selected sheets, once changed
         names = re.search(
             r"<(?:[\w.-]+:)?definedNames\b[^>]*?(?:/>|>(.*?)</(?:[\w.-]+:)?definedNames>)",
             text,
@@ -344,7 +362,7 @@ class _Workbook:
         for sheet in self.sheets:
             if sheet.name == name:
                 return sheet
-        raise ValueError(f"no sheet named {name!r}")
+        raise KeyError(f"no sheet named {name!r}")
 
     def add(self, change: AddSheet, part: str, rid: str) -> _Sheet:
         taken = [s.name for s in self.sheets]
@@ -393,6 +411,19 @@ class _Workbook:
             raise ValueError(f"{sheet.name!r} is hidden")
         if sheet is not self.active:
             self.active, self.active_changed = sheet, True
+        self.group = [sheet]
+
+    def select(self, change: SelectSheets) -> None:
+        group = [self.find(n) for n in change.names]
+        if not group or len({id(s) for s in group}) != len(group):
+            raise ValueError("select at least one sheet, each once")
+        hidden = [s.name for s in group if not s.visible]
+        if hidden:
+            raise ValueError(f"{hidden[0]!r} is hidden")
+        if self.active not in group:
+            self.active, self.active_changed = group[0], True
+        group.sort(key=self.sheets.index)
+        self.group = group
 
     # Names -------------------------------------------------------------------------------------
 
@@ -440,7 +471,7 @@ class _Workbook:
                 self.names.remove(item)
                 self.names_changed = True
                 return
-        raise ValueError(f"no name {change.name!r} of {change.sheet or 'the workbook'}")
+        raise KeyError(f"no name {change.name!r} of {change.sheet or 'the workbook'}")
 
     # Writing -----------------------------------------------------------------------------------
 
@@ -553,7 +584,9 @@ def _format_attrs(head: bytes) -> str:
     return out if "defaultRowHeight" in out else out + ' defaultRowHeight="15"'
 
 
-def _head_edit(tab_color: str | bool | None, selected: bool | None) -> Callable[[bytes], bytes]:
+def _head_edit(
+    tab_color: ColorSpec | bool | None, selected: bool | None
+) -> Callable[[bytes], bytes]:
     """An edit of a sheet part's head (what comes before ``sheetData``)."""
 
     def edit(head: bytes) -> bytes:
@@ -563,9 +596,9 @@ def _head_edit(tab_color: str | bool | None, selected: bool | None) -> Callable[
         p = root[1] or b""
         if tab_color is not False:
             color = (
-                b"<" + p + b'tabColor rgb="FF' + tab_color.upper().encode() + b'"/>'
-                if isinstance(tab_color, str)
-                else b""
+                b""
+                if tab_color is None or tab_color is True
+                else color_element(p.decode() + "tabColor", tab_color).encode()
             )
             pr = re.search(rb"<(?:[\w.-]+:)?sheetPr\b[^>]*?(/?)>", head)
             if pr is None:
@@ -583,7 +616,9 @@ def _head_edit(tab_color: str | bool | None, selected: bool | None) -> Callable[
                         + head[at:]
                     )
             else:
-                if pr[1]:  # <sheetPr .../>
+                if pr[1] and not color:  # <sheetPr .../>, no color to remove
+                    pass
+                elif pr[1]:  # <sheetPr .../>
                     open_tag = pr[0][:-2].rstrip() + b">"
                     head = (
                         head[: pr.start()]
@@ -605,7 +640,12 @@ def _head_edit(tab_color: str | bool | None, selected: bool | None) -> Callable[
                         count=1,
                         flags=re.S,
                     )
-                    head = head[: pr.end()] + color + inner + head[close:]
+                    end = close + len(b"sheetPr>")
+                    bare = re.fullmatch(rb"<(?:[\w.-]+:)?sheetPr\s*>", pr[0]) is not None
+                    if not color and bare and re.fullmatch(rb"\s*</(?:[\w.-]+:)?", inner):
+                        head = head[: pr.start()] + head[end:]  # Excel drops it, emptied
+                    else:
+                        head = head[: pr.end()] + color + inner + head[close:]
         if selected is not None:
             view = re.search(rb"<(?:[\w.-]+:)?sheetView\b[^>]*?/?>", head)
             if view is not None:
@@ -701,6 +741,150 @@ def _app(data: bytes, sheets: Sequence[str], names: Sequence[str]) -> bytes:
 # The whole --------------------------------------------------------------------------------------
 
 
+class BookEdit:
+    """The workbook part's sheets, views and names as an edit changes them, change by change.
+
+    Each change is checked and made in memory at once (an added sheet's part and relationship
+    go into ``edit`` then, unselected); :meth:`finish` writes the workbook part, the heads of the
+    sheets whose tab color or selection changed, and ``docProps/app.xml`` into an edit.
+    """
+
+    def __init__(self, book: Book, edit: PackageEdit) -> None:
+        self._book = book
+        self._edit = edit
+        self.workbook_part = book.workbook_part
+        self.model = _Workbook(book, edit.read(self.workbook_part).decode("utf-8"))
+        self._kinds = {info.part: info.kind for info in book.sheets}
+        self._formats: str | None = None
+        self.changed = False
+        self.added = False
+        self._app = False
+
+    def sheets(self) -> list[tuple[str, str, str]]:
+        """(name, part, kind) of every sheet with a part, in the workbook's order."""
+        return [
+            (s.name, s.part, "worksheet" if s.new else self._kinds.get(s.part, "other"))
+            for s in self.model.sheets
+            if s.part is not None
+        ]
+
+    def _new_formats(self) -> str:
+        """An added sheet's ``sheetFormatPr`` attributes.
+
+        Those of the first worksheet whose default height is not set by hand, else the first
+        worksheet's.
+        """
+        if self._formats is None:
+            found: list[str] = []
+            for info in self._book.sheets:
+                if info.kind != "worksheet":
+                    continue
+                with self._book.package.part(info.part) as stream:
+                    head = stream.read(_CHUNK * 4)
+                m = re.search(rb"<(?:[\w.-]+:)?sheetFormatPr\b[^>]*>", head)
+                found.append(_format_attrs(head))
+                if m is None or b'customHeight="1"' not in m[0]:
+                    found.insert(0, found.pop())
+                    break
+            self._formats = found[0] if found else ' defaultRowHeight="15"'
+        return self._formats
+
+    def apply(self, change: Change) -> str | None:
+        """Make ``change``; returns an added sheet's part.
+
+        Refusals raise ``ValueError``, a sheet the workbook lacks ``KeyError``, and leave
+        everything as it was.
+        """
+        model = self.model
+        part = None
+        if isinstance(change, AddSheet):
+            if change.name is not None:
+                _check_sheet_name(change.name, [s.name for s in model.sheets])
+            if change.position is not None and not 0 <= change.position <= len(model.sheets):
+                raise ValueError(f"no position {change.position} for a sheet")
+            part = self._edit.free_name("xl/worksheets/sheet{}.xml")
+            self._edit.add(part, _new_sheet(self._new_formats(), False), WORKSHEET_TYPE)
+            rid = self._edit.relate(self.workbook_part, part, WORKSHEET)
+            model.add(change, part, rid)
+            self.added = self._app = True
+        elif isinstance(change, MoveSheet):
+            model.move(change)
+            self._app = True
+        elif isinstance(change, SheetState):
+            model.state(change)
+            self._app = True
+        elif isinstance(change, TabColor):
+            sheet = model.find(change.name)
+            if change.color is not None:
+                color_element("tabColor", change.color)  # refuses what is not a color
+            sheet.tab_color = change.color
+        elif isinstance(change, Activate):
+            model.activate(model.find(change.name))
+        elif isinstance(change, SelectSheets):
+            model.select(change)
+        elif isinstance(change, SetName):
+            model.set_name(change)
+            self._app = True
+        elif isinstance(change, DeleteName):
+            model.delete_name(change)
+            self._app = True
+        self.changed = True
+        return part
+
+    def finish(self, edit: PackageEdit, stack: ExitStack) -> None:
+        """Write the changes into ``edit`` (this edit or a copy of it).
+
+        ``stack`` keeps the sheets' rewritten parts open until the edit is saved.
+        """
+        if not self.changed:
+            return
+        model = self.model
+        edit.set(self.workbook_part, model.data())
+        wanted = None if model.group is None else {id(s) for s in model.group}
+        for sheet in model.sheets:
+            if sheet.part is None:
+                continue
+            selected = None if wanted is None else id(sheet) in wanted
+            if selected is not None:
+                with edit.open_part(sheet.part) as stream:
+                    if _is_selected(stream) == selected:
+                        selected = None
+            if sheet.tab_color is False and selected is None:
+                continue
+            if edit.is_new(sheet.part):  # a sheet added here: small, rewritten whole
+                edit.set(sheet.part, _head_edit(sheet.tab_color, selected)(edit.read(sheet.part)))
+                continue
+            with edit.open_part(sheet.part) as stream:
+                spool = _spool_with_head(stream, _head_edit(sheet.tab_color, selected))
+            stack.callback(spool.close)
+            edit.set_spooled(sheet.part, spool)
+        if self._app and edit.exists("docProps/app.xml"):
+            shown = [s.name for s in model.sheets if s.attrs.get("state") != "veryHidden"]
+            ranges = []
+            for item in model.names:
+                if item.attrs.get("hidden") in ("1", "true") or not _RANGES.fullmatch(
+                    _unescape(item.text)
+                ):
+                    continue
+                label = _unescape(item.name)
+                label = label[6:] if label.startswith("_xlnm.") else label
+                ranges.append(label if item.sheet is None else f"{item.sheet.name}!{label}")
+            app = _app(edit.read("docProps/app.xml"), shown, ranges)
+            if app != edit.read("docProps/app.xml"):
+                edit.set("docProps/app.xml", app)
+
+
+def _is_selected(stream: BinaryIO) -> bool:
+    """Whether a sheet part's first sheet view is selected (``tabSelected``)."""
+    head = b""
+    while chunk := stream.read(_CHUNK):
+        head += chunk
+        if re.search(rb"<(?:[\w.-]+:)?(?:sheetData|sheetFormatPr|cols)\b", head):
+            break
+    view = re.search(rb"<(?:[\w.-]+:)?sheetView\b[^>]*>", head)
+    return view is not None and re.search(rb'\btabSelected="(?:1|true)"', view[0]) is not None
+
+
 def rebook(
     source: str | os.PathLike[str],
     target: str | os.PathLike[str],
@@ -711,90 +895,12 @@ def rebook(
     """Write ``source`` to ``target`` with ``changes`` made in order.
 
     Every part they do not touch is copied as stored; a sheet part they touch (its tab color, or
-    whether it is the selected sheet) has only its head rewritten.
+    whether it is selected) has only its head rewritten.
     """
-    with Book(source, limits) as book:
-        package = book.package
-        edit = PackageEdit(package)
-        workbook_part = book.workbook_part
-        model = _Workbook(book, package.read(workbook_part).decode("utf-8"))
-        first = next((s.part for s in book.sheets if s.kind == "worksheet"), None)
-        formats = ' defaultRowHeight="15"'
-        if first is not None:
-            with package.part(first) as stream:
-                formats = _format_attrs(stream.read(_CHUNK * 4))
-        selected_before = model.active
-        new_parts: dict[str, _Sheet] = {}
-        app_changed = False
+    with Book(source, limits) as book, ExitStack() as stack:
+        edit = PackageEdit(book.package)
+        book_edit = BookEdit(book, edit)
         for change in changes:
-            if isinstance(change, AddSheet):
-                part = edit.free_name("xl/worksheets/sheet{}.xml")
-                edit.add(part, b"", WORKSHEET_TYPE)  # filled once every change is made
-                rid = edit.relate(workbook_part, part, WORKSHEET)
-                sheet = model.add(change, part, rid)
-                new_parts[part] = sheet
-                app_changed = True
-            elif isinstance(change, MoveSheet):
-                model.move(change)
-                app_changed = True
-            elif isinstance(change, SheetState):
-                model.state(change)
-                app_changed = True
-            elif isinstance(change, TabColor):
-                sheet = model.find(change.name)
-                if change.rgb is not None and not re.fullmatch(r"[0-9A-Fa-f]{6}", change.rgb):
-                    raise ValueError(f"not a color RRGGBB: {change.rgb!r}")
-                sheet.tab_color = change.rgb
-            elif isinstance(change, Activate):
-                model.activate(model.find(change.name))
-            elif isinstance(change, SetName):
-                model.set_name(change)
-                app_changed = True
-            elif isinstance(change, DeleteName):
-                model.delete_name(change)
-                app_changed = True
-        for part, sheet in new_parts.items():
-            data = _new_sheet(formats, sheet is model.active)
-            if sheet.tab_color not in (False, None):
-                data = _head_edit(sheet.tab_color, None)(data)
-            edit.set(part, data)
-        edit.set(workbook_part, model.data())
-        spools = []
-        for sheet in model.sheets:
-            if sheet.new or sheet.part is None:
-                continue
-            selected: bool | None = None
-            if model.active is not selected_before:
-                if sheet is model.active:
-                    selected = True
-                elif sheet is selected_before:
-                    selected = False
-            if sheet.tab_color is False and selected is None:
-                continue
-            with package.part(sheet.part) as stream:
-                spool = _spool_with_head(stream, _head_edit(sheet.tab_color, selected))
-            spools.append(spool)
-            edit.set_spooled(sheet.part, spool)
-        if app_changed and edit.exists("docProps/app.xml"):
-            shown = [
-                _unescape(s.name) for s in model.sheets if s.attrs.get("state") != "veryHidden"
-            ]
-            ranges = []
-            for item in model.names:
-                if item.attrs.get("hidden") in ("1", "true") or not _RANGES.fullmatch(
-                    _unescape(item.text)
-                ):
-                    continue
-                label = _unescape(item.name)
-                label = label[6:] if label.startswith("_xlnm.") else label
-                ranges.append(
-                    label if item.sheet is None else f"{_unescape(item.sheet.name)}!{label}"
-                )
-            app = _app(edit.read("docProps/app.xml"), shown, ranges)
-            if app != edit.read("docProps/app.xml"):
-                edit.set("docProps/app.xml", app)
-        try:
-            edit.save(target, source)
-        finally:
-            for spool in spools:
-                spool.close()
+            book_edit.apply(change)
+        book_edit.finish(edit, stack)
+        edit.save(target, source)

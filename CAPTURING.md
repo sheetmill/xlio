@@ -98,6 +98,7 @@ records, without paths.
 | `group_place` | `capture/group_place.py mac`, and its Windows job (`write`, `read`) | a group of two pictures beside a reference picture, under each anchor kind (the plain form, the group's `a:xfrm` its anchor's box; child coordinates of another origin and scale, the group's `a:xfrm` half its anchor, a child past the child extent, a zero `chExt`, a nested group, `flipH`, `flipV`, `rot` 90°, a hidden child): where each is drawn at zoom 100, measured on the screen, in a macOS virtual machine |
 | `style_apply` | `capture/style_apply.py mac` | formats applied through AppleScript to cells of a base workbook Excel saved (`tests/files/excel/style_base.xlsx`): number formats new, twice, built-in and already held; bold; font color and size; fills new and already held; a bottom border; centered; unlocked; all at once; two cells; a cell already formatted: every record of the saved `styles.xml` and the cells' `s`, in a macOS virtual machine. On Windows (`capture/style_apply.py write`, `read`; `windows/style_apply.tsv`) the same cases through the job format's `format`: every case changes the same records from the saved base as on the Mac |
 | `book_apply` | `capture/book_apply.py mac` | statements run through AppleScript on `tests/files/excel/book_base.xlsx` (sheets One, Two, Three; names for the workbook and for sheets; a print area): worksheets added at the end, the beginning, named, twice and after the first sheet; sheets moved, hidden, very hidden, shown again; the active sheet hidden; tab colors; another sheet activated; names added, changed and deleted, and 26 names Excel's rules may refuse: the saved workbook part's views, sheets and names, each sheet's `sheetPr` and `sheetViews`, new worksheet parts, the relationships, content types, app properties and part names, in a macOS virtual machine. A name referring to a formula (`=SUM(...)`) was refused through AppleScript, so what Excel writes for one is not captured. On Windows (`capture/book_apply.py write`, `read`; `windows/book_apply.tsv`) the job format makes only the activations (`view`): the same records as on the Mac but the window's place and size. It has no operation that adds, moves, hides or colors a sheet, or that adds, changes or deletes a name |
+| `book_ops` | `capture/book_ops.py mac` | the Mac twin of the Windows job `book_ops`, statements run through AppleScript on `tests/files/excel/book_base.xlsx` and on two bases the script builds (a first sheet with taller default rows; sheets `Sheet1` and `Sheet3`): worksheets added at a place and with none, after the active sheet, with a default name; sheets moved, the active one and another; hidden, very hidden, shown, the last visible one; tab colors set, removed and themed; names added, changed, deleted and refused: recorded as for `book_apply`, in a macOS virtual machine |
 | `string_apply` | `capture/string_apply.py mac` | values set through AppleScript on `tests/files/excel/string_base.xlsx` (a text twice, a rich text, a text with a leading space, a number, another text): new text once and twice, a text the part holds in its case and in another, the rich text's plain twin, the last use and one of two uses of a string overwritten by a number, a string overwritten by a new text, leading space, a line break, characters XML escapes: the saved shared strings (`count`, `uniqueCount`, each `<si>`), the cells and the part's links, in a macOS virtual machine. Not on Windows: the job format's `write` was not used here |
 | `style_more` | `capture/style_more.py mac` | the rest of the Format Cells changes, on B2 of `tests/files/excel/style_base.xlsx` (not saved again): a font name, double and single underline, strikethrough, superscript and subscript, a theme color with and without a tint, patterns with and without colors, diagonal borders, a colored border, top alignment, shrink to fit, an indent, a hidden formula: the saved `styles.xml`'s records and the cells' `s`, in a macOS virtual machine. Excel refused the rotations (45, -45 and vertical text) through AppleScript. On Windows (`capture/style_more.py write`, `read`; `windows/style_more.tsv`) the same cases, the same records as on the Mac, and besides them: rotations of 0, ±1, ±45, ±89, ±90 degrees and vertical text, the accounting underlines, a negative tint, theme colors on a fill and a border, and palette and automatic colors on a font, a fill, a pattern and a border |
 | `entry_keys`, `entry_paste` | `capture/text_entry.py mac keys`, `mac paste` | some 155 texts (numbers, currency, percentages, fractions, dates, times, logicals, errors, formulas, texts with an apostrophe, a line break or quotes) entered into a new workbook in Excel for Mac, each in a column formatted General, Text, `0.00`, the built-in short date (set as `m/d/yy`, the code it shows on the Mac) or `0%`: typed by keystrokes in edit mode, or pasted outside it, through System Events in a macOS virtual machine; per input, the saved copy's cell (type, value, formula, number format, quote prefix, wrapping, cells filled). On Windows (`capture/text_entry.py write`, `read`; `windows/entry_keys.tsv`, `entry_keys_currency.tsv`, `entry_script.tsv`, `entry_paste.tsv`) the same inputs typed, assigned as `Range.Formula2` and pasted, with the job's own readings of each cell; the platforms agree but for the inputs `tests/test_text_entry.py` lists |
@@ -202,6 +203,10 @@ from the job's result:
   (`capture/spill_text.py mac`), both read in `tests/test_spill_text.py`;
 - `book_apply` (`capture/book_apply.py write`, `read`), the activations only, with its Mac twin
   `book_apply.tsv` (`capture/book_apply.py mac`), both read in `tests/test_sheets.py`;
+- `book_ops` (`capture/book_ops.py write`, `read`): sheets added, moved, hidden, colored and
+  selected together, and names, through the job format's sheet and name operations, with its Mac
+  twin `book_ops.tsv` (`capture/book_ops.py mac`; selecting several sheets is Windows only), both
+  read in `tests/test_book_ops.py`;
 - `col_spans` (`capture/col_spans.py write`, `read`), with its Mac twin `col_spans.tsv`
   (`capture/col_spans.py mac`), both read in `tests/test_col_spans.py`;
 - `layout_apply` (`capture/layout_apply.py write`, `read`), widths and heights, and `layout_ops`
@@ -225,10 +230,9 @@ the object model still reports the font as written (`tests/test_font_cut.py`).
 ## Known deviations
 
 Where xlio knowingly writes or reads otherwise than Excel, with the capture that shows Excel's way.
-Each says whether it concerns `patch`, `xlio.edit` (whose cell formats `Styles` makes through the
-private `_restyle`), or the private modules no public function reaches yet (`_layout` for layouts
-and merges, `_sheets` for sheets and names), all built on the part layer `patch` uses; `patch`
-writes no formats, layouts, sheets or names.
+Each says whether it concerns `patch` or `xlio.edit` (whose cell formats `Styles` makes through
+the private `_restyle`, layouts and merges through `_layout`, sheets and names through `_sheets`),
+all built on the part layer `patch` uses; `patch` writes no formats, layouts, sheets or names.
 
 - **A cell format left unused is kept** (capture `style_apply`, case `restyle`), by `xlio.edit`
   and `_layout`. When cells' formats are changed, a cell format no cell uses any more stays in `styles.xml`.
@@ -261,7 +265,7 @@ writes no formats, layouts, sheets or names.
   as the span of the row's block of 16 (`windows/sheet_extent.tsv`). A row given a fitted height
   keeps its `x14ac:dyDescent`, which Excel sets from the row's largest font. Both attributes are
   optional.
-- **Parts and relationships keep their names** (capture `book_apply`). When sheets are added or
+- **Parts and relationships keep their names** (captures `book_apply`, `book_ops`), by `xlio.edit`. When sheets are added or
   moved, Excel's save renames worksheet parts by their position and renumbers the workbook's
   relationships and content types; xlio keeps every part, id and order as written and adds what
   is new at the end, so parts it does not change are copied as stored. An added sheet's part

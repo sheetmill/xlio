@@ -34,6 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Merges, unmerges and cell changes apply in the order they are made, as Excel applies one edit
   after another: a merge copies the top-left cell's format as earlier changes left it, and a merge
   made in the same edit can be undone.
+- `xlio.edit.Package.book`, a `Workbook` that adds, moves, hides, shows and selects sheets and sets
+  and removes defined names, as Excel writes them on both platforms: `create_sheet(name=None, *,
+  position=None)` (an empty worksheet whose `Sheet` takes cells in the same edit), `move_sheet`,
+  `set_sheet_state`, `set_active_sheet`, `select_sheets`, `set_name(name, formula, *, sheet=None)`
+  and `remove_name`; `Sheet.set_tab_color` colors a sheet's tab. A call Excel refuses raises at
+  once and changes nothing; positions count as `xlio.Sheet.index` does.
 - `convert_text(text, options, *, entry, platform, cell_format)` gives what a cell holds once a text
   is entered into it, as Excel stores it (`TextValue`: value, formula, number format, quote prefix,
   wrapping): typed into the cell, pasted into it, or opened as a field of a text file, with the

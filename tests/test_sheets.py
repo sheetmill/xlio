@@ -117,7 +117,7 @@ def normal(rows: list[list[str]]) -> dict[tuple[str, str], object]:
 
 def test_every_case_is_made_or_listed():
     assert set(captured()) == set(CASES)
-    # A name referring to a formula was refused through AppleScript: not captured.
+    # "Sum3" is refused because it reads as a cell (column SUM, row 3), on both platforms.
     assert captured()["name add formula"][0][0] == "refused"
     assert set(CHANGES) | NOT_MADE | {"base", "name add formula"} == set(CASES)
 
@@ -187,12 +187,17 @@ def test_an_added_sheet_is_related_and_typed(tmp_path):
     ([SheetState("One", "hidden"), SheetState("Two", "hidden"), SheetState("Three", "hidden")],
      "one visible sheet"),
     ([SheetState("Two", "hidden"), Activate("Two")], "hidden"),
-    ([DeleteName("Nothing")], "no name"),
     ([MoveSheet("One", 3)], "position"),
     ([TabColor("One", "red")], "color"),
 ])  # fmt: skip
 def test_refused(changes, message, tmp_path):
     with pytest.raises(ValueError, match=message):
+        rebook(BASE, tmp_path / "out.xlsx", changes)
+
+
+@pytest.mark.parametrize("changes", [[DeleteName("Nothing")], [TabColor("Four", "FF0000")]])
+def test_what_the_workbook_lacks(changes, tmp_path):
+    with pytest.raises(KeyError, match="no "):
         rebook(BASE, tmp_path / "out.xlsx", changes)
 
 
