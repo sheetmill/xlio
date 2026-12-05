@@ -1,0 +1,550 @@
+# suite: cf_ui
+# generator: capture/cf_ui.py
+# method: the job beside this file opens a copy of the base (built by
+#   capture/cf_ui.py) per case, adds rules through the New Rule dialog by
+#   keystrokes and saves an .xlsx copy
+# header (the job's result, copied whole):
+#   {
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_points": [
+#        -5.0,
+#        -6.0,
+#        1932.0,
+#        1056.0
+#       ],
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 5178,
+#      "sha256": "78932f697bccd65b00e8c08e91647174bab27a5a5b2b60fea808ed2ea4fb7daf"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 5178,
+#      "sha256": "78932f697bccd65b00e8c08e91647174bab27a5a5b2b60fea808ed2ea4fb7daf"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 5178,
+#      "sha256": "78932f697bccd65b00e8c08e91647174bab27a5a5b2b60fea808ed2ea4fb7daf"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4902,
+#      "sha256": "f7305c79849fad0f5881c826a15b2810804c86375e38f1ffd8fe7a7466fbdc5b"
+#     }
+#    },
+#    "job_id": "xlio-20261205-142140-cf-ui",
+#    "manifest_sha256": "10f4a5c816ffbe80620fd2ed635b62a91a9efd9b346039c7d0715cb8dab7c8d5",
+#    "runner_version": "0.1.76"
+#   }
+case	kind	index	xml
+one beside	sheet	hyperlinks 0	absent
+one beside	sheet	legacyDrawing 0	absent
+one beside	sheet	conditionalFormatting 0	<conditionalFormatting sqref="A1:A6"><cfRule type="cellIs" dxfId="0" priority="2" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting>
+one beside	sheet	conditionalFormatting 1	<conditionalFormatting sqref="B1:B6"><cfRule type="colorScale" priority="1"><colorScale><cfvo type="min"/><cfvo type="max"/><color rgb="FFFF7128"/><color rgb="FFFFEF9C"/></colorScale></cfRule></conditionalFormatting>
+one beside	sheet	extLst 0	absent
+one beside	cell	A1	<c r="A1"><v>0</v></c>
+one beside	cell	B1	<c r="B1"><v>1</v></c>
+one beside	cell	C1	<c r="C1"><v>2</v></c>
+one beside	cell	D1	absent
+one beside	cell	E1	absent
+one beside	cell	F1	absent
+one beside	cell	G1	absent
+one beside	cell	H1	absent
+one beside	cell	I1	absent
+one beside	cell	A2	<c r="A2"><v>3</v></c>
+one beside	cell	B2	<c r="B2"><v>4</v></c>
+one beside	cell	C2	<c r="C2"><v>5</v></c>
+one beside	cell	D2	absent
+one beside	cell	E2	absent
+one beside	cell	F2	absent
+one beside	cell	G2	absent
+one beside	cell	H2	absent
+one beside	cell	I2	absent
+one beside	cell	A3	<c r="A3"><v>6</v></c>
+one beside	cell	B3	<c r="B3"><v>7</v></c>
+one beside	cell	C3	<c r="C3"><v>8</v></c>
+one beside	cell	D3	absent
+one beside	cell	E3	absent
+one beside	cell	F3	absent
+one beside	cell	G3	absent
+one beside	cell	H3	absent
+one beside	cell	I3	absent
+one beside	cell	A4	<c r="A4"><v>9</v></c>
+one beside	cell	B4	<c r="B4"><v>10</v></c>
+one beside	cell	C4	<c r="C4"><v>11</v></c>
+one beside	cell	D4	absent
+one beside	cell	E4	absent
+one beside	cell	F4	absent
+one beside	cell	G4	absent
+one beside	cell	H4	absent
+one beside	cell	I4	absent
+one beside	cell	A5	<c r="A5"><v>12</v></c>
+one beside	cell	B5	<c r="B5"><v>13</v></c>
+one beside	cell	C5	<c r="C5"><v>14</v></c>
+one beside	cell	D5	absent
+one beside	cell	E5	absent
+one beside	cell	F5	absent
+one beside	cell	G5	absent
+one beside	cell	H5	absent
+one beside	cell	I5	absent
+one beside	cell	A6	<c r="A6"><v>15</v></c>
+one beside	cell	B6	<c r="B6"><v>16</v></c>
+one beside	cell	C6	<c r="C6"><v>17</v></c>
+one beside	cell	D6	absent
+one beside	cell	E6	absent
+one beside	cell	F6	absent
+one beside	cell	G6	absent
+one beside	cell	H6	absent
+one beside	cell	I6	absent
+one beside	part	comments	absent
+one beside	part	vmlDrawing	absent
+one beside	part	threadedComment	absent
+one beside	part	persons	absent
+one beside	count	dxfs	1
+one beside	count	cellXfs	1
+one beside	rels		absent
+one beside	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+one beside	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+one beside	sheet	tableParts	absent
+one beside	sheet	dataValidations	absent
+one beside	styles	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+two beside	sheet	hyperlinks 0	absent
+two beside	sheet	legacyDrawing 0	absent
+two beside	sheet	conditionalFormatting 0	<conditionalFormatting sqref="A1:A6"><cfRule type="cellIs" dxfId="0" priority="3" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting>
+two beside	sheet	conditionalFormatting 1	<conditionalFormatting sqref="B1:B6"><cfRule type="colorScale" priority="2"><colorScale><cfvo type="min"/><cfvo type="max"/><color rgb="FFFF7128"/><color rgb="FFFFEF9C"/></colorScale></cfRule></conditionalFormatting>
+two beside	sheet	conditionalFormatting 2	<conditionalFormatting sqref="C1:C6"><cfRule type="colorScale" priority="1"><colorScale><cfvo type="min"/><cfvo type="max"/><color rgb="FFFF7128"/><color rgb="FFFFEF9C"/></colorScale></cfRule></conditionalFormatting>
+two beside	sheet	extLst 0	absent
+two beside	cell	A1	<c r="A1"><v>0</v></c>
+two beside	cell	B1	<c r="B1"><v>1</v></c>
+two beside	cell	C1	<c r="C1"><v>2</v></c>
+two beside	cell	D1	absent
+two beside	cell	E1	absent
+two beside	cell	F1	absent
+two beside	cell	G1	absent
+two beside	cell	H1	absent
+two beside	cell	I1	absent
+two beside	cell	A2	<c r="A2"><v>3</v></c>
+two beside	cell	B2	<c r="B2"><v>4</v></c>
+two beside	cell	C2	<c r="C2"><v>5</v></c>
+two beside	cell	D2	absent
+two beside	cell	E2	absent
+two beside	cell	F2	absent
+two beside	cell	G2	absent
+two beside	cell	H2	absent
+two beside	cell	I2	absent
+two beside	cell	A3	<c r="A3"><v>6</v></c>
+two beside	cell	B3	<c r="B3"><v>7</v></c>
+two beside	cell	C3	<c r="C3"><v>8</v></c>
+two beside	cell	D3	absent
+two beside	cell	E3	absent
+two beside	cell	F3	absent
+two beside	cell	G3	absent
+two beside	cell	H3	absent
+two beside	cell	I3	absent
+two beside	cell	A4	<c r="A4"><v>9</v></c>
+two beside	cell	B4	<c r="B4"><v>10</v></c>
+two beside	cell	C4	<c r="C4"><v>11</v></c>
+two beside	cell	D4	absent
+two beside	cell	E4	absent
+two beside	cell	F4	absent
+two beside	cell	G4	absent
+two beside	cell	H4	absent
+two beside	cell	I4	absent
+two beside	cell	A5	<c r="A5"><v>12</v></c>
+two beside	cell	B5	<c r="B5"><v>13</v></c>
+two beside	cell	C5	<c r="C5"><v>14</v></c>
+two beside	cell	D5	absent
+two beside	cell	E5	absent
+two beside	cell	F5	absent
+two beside	cell	G5	absent
+two beside	cell	H5	absent
+two beside	cell	I5	absent
+two beside	cell	A6	<c r="A6"><v>15</v></c>
+two beside	cell	B6	<c r="B6"><v>16</v></c>
+two beside	cell	C6	<c r="C6"><v>17</v></c>
+two beside	cell	D6	absent
+two beside	cell	E6	absent
+two beside	cell	F6	absent
+two beside	cell	G6	absent
+two beside	cell	H6	absent
+two beside	cell	I6	absent
+two beside	part	comments	absent
+two beside	part	vmlDrawing	absent
+two beside	part	threadedComment	absent
+two beside	part	persons	absent
+two beside	count	dxfs	1
+two beside	count	cellXfs	1
+two beside	rels		absent
+two beside	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+two beside	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+two beside	sheet	tableParts	absent
+two beside	sheet	dataValidations	absent
+two beside	styles	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
+same range	sheet	hyperlinks 0	absent
+same range	sheet	legacyDrawing 0	absent
+same range	sheet	conditionalFormatting 0	<conditionalFormatting sqref="A1:A6"><cfRule type="cellIs" dxfId="0" priority="2" operator="greaterThan"><formula>5</formula></cfRule><cfRule type="colorScale" priority="1"><colorScale><cfvo type="min"/><cfvo type="max"/><color rgb="FFFF7128"/><color rgb="FFFFEF9C"/></colorScale></cfRule></conditionalFormatting>
+same range	sheet	extLst 0	absent
+same range	cell	A1	<c r="A1"><v>0</v></c>
+same range	cell	B1	<c r="B1"><v>1</v></c>
+same range	cell	C1	<c r="C1"><v>2</v></c>
+same range	cell	D1	absent
+same range	cell	E1	absent
+same range	cell	F1	absent
+same range	cell	G1	absent
+same range	cell	H1	absent
+same range	cell	I1	absent
+same range	cell	A2	<c r="A2"><v>3</v></c>
+same range	cell	B2	<c r="B2"><v>4</v></c>
+same range	cell	C2	<c r="C2"><v>5</v></c>
+same range	cell	D2	absent
+same range	cell	E2	absent
+same range	cell	F2	absent
+same range	cell	G2	absent
+same range	cell	H2	absent
+same range	cell	I2	absent
+same range	cell	A3	<c r="A3"><v>6</v></c>
+same range	cell	B3	<c r="B3"><v>7</v></c>
+same range	cell	C3	<c r="C3"><v>8</v></c>
+same range	cell	D3	absent
+same range	cell	E3	absent
+same range	cell	F3	absent
+same range	cell	G3	absent
+same range	cell	H3	absent
+same range	cell	I3	absent
+same range	cell	A4	<c r="A4"><v>9</v></c>
+same range	cell	B4	<c r="B4"><v>10</v></c>
+same range	cell	C4	<c r="C4"><v>11</v></c>
+same range	cell	D4	absent
+same range	cell	E4	absent
+same range	cell	F4	absent
+same range	cell	G4	absent
+same range	cell	H4	absent
+same range	cell	I4	absent
+same range	cell	A5	<c r="A5"><v>12</v></c>
+same range	cell	B5	<c r="B5"><v>13</v></c>
+same range	cell	C5	<c r="C5"><v>14</v></c>
+same range	cell	D5	absent
+same range	cell	E5	absent
+same range	cell	F5	absent
+same range	cell	G5	absent
+same range	cell	H5	absent
+same range	cell	I5	absent
+same range	cell	A6	<c r="A6"><v>15</v></c>
+same range	cell	B6	<c r="B6"><v>16</v></c>
+same range	cell	C6	<c r="C6"><v>17</v></c>
+same range	cell	D6	absent
+same range	cell	E6	absent
+same range	cell	F6	absent
+same range	cell	G6	absent
+same range	cell	H6	absent
+same range	cell	I6	absent
+same range	part	comments	absent
+same range	part	vmlDrawing	absent
+same range	part	threadedComment	absent
+same range	part	persons	absent
+same range	count	dxfs	1
+same range	count	cellXfs	1
+same range	rels		absent
+same range	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+same range	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+same range	sheet	tableParts	absent
+same range	sheet	dataValidations	absent
+same range	styles	dxfs	<dxfs count="1"><dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs>
