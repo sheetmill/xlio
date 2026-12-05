@@ -1,0 +1,471 @@
+# suite: clear_cuts
+# generator: capture/clear_cuts.py
+# method: the job beside this file opens a copy of each case's base (built by
+#   capture/clear_cuts.py), clears the formats of the case's ranges in turn and
+#   saves an .xlsx copy
+# header (the job's result, copied whole):
+#   {
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 5369,
+#      "sha256": "0112a65a2b5f6dd60bb4c35399a2cdb950afe6bc9efd049085474ef7672d8354"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 5717,
+#      "sha256": "b755ae4d2fdaad5a74d5da39f251affc4f83b0baf4848133f6b9acc99688eb83"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 5369,
+#      "sha256": "0112a65a2b5f6dd60bb4c35399a2cdb950afe6bc9efd049085474ef7672d8354"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 5717,
+#      "sha256": "b755ae4d2fdaad5a74d5da39f251affc4f83b0baf4848133f6b9acc99688eb83"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 5369,
+#      "sha256": "0112a65a2b5f6dd60bb4c35399a2cdb950afe6bc9efd049085474ef7672d8354"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 5366,
+#      "sha256": "c89e65d7ccb7dd2952d9b794dfaf707518782e59b2199332ab9767ebc3a43730"
+#     },
+#     "case06.xlsx": {
+#      "bytes": 5366,
+#      "sha256": "c89e65d7ccb7dd2952d9b794dfaf707518782e59b2199332ab9767ebc3a43730"
+#     },
+#     "case07.xlsx": {
+#      "bytes": 5366,
+#      "sha256": "97237f95b7109d3bda7f09716108db18dd92bbfb6a9f3dcce2c366c2d4c4a0be"
+#     },
+#     "case08.xlsx": {
+#      "bytes": 5714,
+#      "sha256": "e9dd876f143b043474a15365e900fc38ae1acee952fece467a14e1132d9c37cc"
+#     },
+#     "case09.xlsx": {
+#      "bytes": 5366,
+#      "sha256": "97237f95b7109d3bda7f09716108db18dd92bbfb6a9f3dcce2c366c2d4c4a0be"
+#     },
+#     "case10.xlsx": {
+#      "bytes": 5366,
+#      "sha256": "97237f95b7109d3bda7f09716108db18dd92bbfb6a9f3dcce2c366c2d4c4a0be"
+#     },
+#     "case11.xlsx": {
+#      "bytes": 5366,
+#      "sha256": "97237f95b7109d3bda7f09716108db18dd92bbfb6a9f3dcce2c366c2d4c4a0be"
+#     },
+#     "case12.xlsx": {
+#      "bytes": 5367,
+#      "sha256": "d484d6d1d96f5117f1c89fca601a26bc35547e4763c02b14770830c25d7fd9d3"
+#     },
+#     "case13.xlsx": {
+#      "bytes": 5366,
+#      "sha256": "97237f95b7109d3bda7f09716108db18dd92bbfb6a9f3dcce2c366c2d4c4a0be"
+#     },
+#     "case14.xlsx": {
+#      "bytes": 5366,
+#      "sha256": "97237f95b7109d3bda7f09716108db18dd92bbfb6a9f3dcce2c366c2d4c4a0be"
+#     },
+#     "case15.xlsx": {
+#      "bytes": 5366,
+#      "sha256": "97237f95b7109d3bda7f09716108db18dd92bbfb6a9f3dcce2c366c2d4c4a0be"
+#     },
+#     "case16.xlsx": {
+#      "bytes": 5367,
+#      "sha256": "ebfb04396a64309907a8c678d14fa25168fbee69660205d5b20c98fa565ab52a"
+#     },
+#     "case17.xlsx": {
+#      "bytes": 5373,
+#      "sha256": "a80d114cd49b7c1f85e2fffb679d3da01859144944e0475383c512aa67542788"
+#     },
+#     "case18.xlsx": {
+#      "bytes": 5373,
+#      "sha256": "a80d114cd49b7c1f85e2fffb679d3da01859144944e0475383c512aa67542788"
+#     },
+#     "case19.xlsx": {
+#      "bytes": 5377,
+#      "sha256": "34b70b6fa093b8adec755a8399b19b7c84a7d3ff7f0104ddfe3fcc7cc55cbbbf"
+#     },
+#     "case20.xlsx": {
+#      "bytes": 5366,
+#      "sha256": "97237f95b7109d3bda7f09716108db18dd92bbfb6a9f3dcce2c366c2d4c4a0be"
+#     },
+#     "case21.xlsx": {
+#      "bytes": 5367,
+#      "sha256": "ebfb04396a64309907a8c678d14fa25168fbee69660205d5b20c98fa565ab52a"
+#     },
+#     "case22.xlsx": {
+#      "bytes": 5373,
+#      "sha256": "34d766b6b0e98b287b5aca6896c5b6b798dcba67f2b54a0eb04121148cf78350"
+#     },
+#     "case23.xlsx": {
+#      "bytes": 5715,
+#      "sha256": "1ca2e2c65b3cbf1768f761a89d08a14d151ca619ed03564a32a138bba602d7e6"
+#     },
+#     "case24.xlsx": {
+#      "bytes": 5714,
+#      "sha256": "d7bde59dbe0ecb3cb54d74450a350ec9f5f26d026b1113ccf90cfb6ca7dfa24f"
+#     },
+#     "case25.xlsx": {
+#      "bytes": 5717,
+#      "sha256": "b755ae4d2fdaad5a74d5da39f251affc4f83b0baf4848133f6b9acc99688eb83"
+#     },
+#     "case26.xlsx": {
+#      "bytes": 5719,
+#      "sha256": "83de73aa4cd2a5595b2dcadc4bc20ba30d67b66cd8df00048691a0a6d14a292a"
+#     },
+#     "case27.xlsx": {
+#      "bytes": 5347,
+#      "sha256": "27669264a0d5aa3d4d224e9b32b16bb80023bdb5bdb99dfcd4ae17adf369bfb9"
+#     },
+#     "case28.xlsx": {
+#      "bytes": 5352,
+#      "sha256": "d99892b13074aaa03fd470a49a2707d54ce8a3e9d1ebe837e784d53b4358db38"
+#     },
+#     "case29.xlsx": {
+#      "bytes": 5366,
+#      "sha256": "c89e65d7ccb7dd2952d9b794dfaf707518782e59b2199332ab9767ebc3a43730"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4902,
+#      "sha256": "019b2126304023251450c130da480a50be3766a0ce1a90a38edaa459015bb124"
+#     }
+#    },
+#    "job_id": "xlio-20261204-172119-clear-cuts",
+#    "manifest_sha256": "5fd91ec06f79fce469f41f3d20b07c5d3304f137e9c20341d337f2a2cc18060a",
+#    "runner_version": "0.1.69"
+#   }
+case	kind	index	xml
+cell column middle	sqref	0	E1 E3:E5
+bar column middle	sqref	0	E3:E5 E1
+bar column middle	x14	0	E3:E5 E1
+cell column wide	sqref	0	E1 E3:E5
+bar column wide	sqref	0	E3:E5 E1
+bar column wide	x14	0	E3:E5 E1
+cell column low	sqref	0	E1:E3 E5
+cell row middle	sqref	0	A1:B1 D1:E1
+cell row tall	sqref	0	A1:B1 D1:E1
+cell block middle	sqref	0	A1:C1 A3:C3 A2 C2
+bar block middle	sqref	0	A1:C1 A3:C3 A2 C2
+bar block middle	x14	0	A1:C1 A3:C3 A2 C2
+cell block corner br	sqref	0	A1:C2 A3:B3
+cell block corner bl	sqref	0	A1:C2 B3:C3
+cell block corner tr	sqref	0	A2:C3 A1:B1
+cell block two rows	sqref	0	A1:C1 A4:C5 A2:A3 C2:C3
+cell block left edge	sqref	0	A1:C1 A3:C3 B2:C2
+cell block across	sqref	0	A1:C1 A3:C3
+cell block down	sqref	0	A1:A3 C1:C3
+cell big middle	sqref	0	A1:E1 A5:E5 A2:A4 E2:E4
+cell two areas	sqref	0	A1 C1 C3 A3
+cell two areas first	sqref	0	A1 C1:C3 A3
+cell three areas	sqref	0	A1 C1 E1 E3 C3 A3
+cell twice	sqref	0	B1:C1 A3:C3 A2 C2
+cell twice apart	sqref	0	A1:E1 A3:E3 A2 C2:E2 A5:E5 A4:C4 E4
+cell areas stacked	sqref	0	A1 A3 C3 C1
+bar row middle	sqref	0	C1:E1 A1
+bar row middle	x14	0	C1:E1 A1
+bar block left	sqref	0	A1:C1 A3:C5 B2:C2
+bar block left	x14	0	A1:C1 A3:C5 B2:C2
+bar column low	sqref	0	E1:E3 E5
+bar column low	x14	0	E1:E3 E5
+bar two areas	sqref	0	C1 A1 C3:C5 A3
+bar two areas	x14	0	C1 A1 C3:C5 A3
+bar 2007 column middle	sqref	0	E3:E5 E1
+scale column middle	sqref	0	E3:E5 E1
+cell row left	sqref	0	A1 C1:E1

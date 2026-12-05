@@ -1,0 +1,2283 @@
+# suite: clear_ops
+# generator: capture/clear_ops.py
+# method: the job beside this file opens a copy of each case's base (built by
+#   capture/clear_ops.py), adds threaded comments or a note where the case says,
+#   clears a range through the Clear menu's commands and saves an .xlsx
+#   copy; the account named as the comments' author is recorded as Author
+#   (anonymous in capture/clear_ops.py)
+# header (the job's result, copied whole):
+#   {
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Tahoma",
+#       "head_revision": 7.05,
+#       "style": "Bold",
+#       "version": "Version 7.05"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Tahoma",
+#       "head_revision": 7.05,
+#       "style": "Regular",
+#       "version": "Version 7.05"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 5878,
+#      "sha256": "b89ac5de4f5c605e9a6d0c1e0a0560db85b5653702311222515fc501812a017e"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 5878,
+#      "sha256": "b89ac5de4f5c605e9a6d0c1e0a0560db85b5653702311222515fc501812a017e"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 5878,
+#      "sha256": "b89ac5de4f5c605e9a6d0c1e0a0560db85b5653702311222515fc501812a017e"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 5878,
+#      "sha256": "b89ac5de4f5c605e9a6d0c1e0a0560db85b5653702311222515fc501812a017e"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 5878,
+#      "sha256": "b89ac5de4f5c605e9a6d0c1e0a0560db85b5653702311222515fc501812a017e"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 5878,
+#      "sha256": "b89ac5de4f5c605e9a6d0c1e0a0560db85b5653702311222515fc501812a017e"
+#     },
+#     "case06.xlsx": {
+#      "bytes": 5878,
+#      "sha256": "b89ac5de4f5c605e9a6d0c1e0a0560db85b5653702311222515fc501812a017e"
+#     },
+#     "case07.xlsx": {
+#      "bytes": 6532,
+#      "sha256": "b039ef5bc74f97b62fbb820658d2e61b1d7ee73baae9bbf32102b7142690458e"
+#     },
+#     "case08.xlsx": {
+#      "bytes": 6532,
+#      "sha256": "b039ef5bc74f97b62fbb820658d2e61b1d7ee73baae9bbf32102b7142690458e"
+#     },
+#     "case09.xlsx": {
+#      "bytes": 6532,
+#      "sha256": "b039ef5bc74f97b62fbb820658d2e61b1d7ee73baae9bbf32102b7142690458e"
+#     },
+#     "case10.xlsx": {
+#      "bytes": 6532,
+#      "sha256": "b039ef5bc74f97b62fbb820658d2e61b1d7ee73baae9bbf32102b7142690458e"
+#     },
+#     "case11.xlsx": {
+#      "bytes": 6532,
+#      "sha256": "b039ef5bc74f97b62fbb820658d2e61b1d7ee73baae9bbf32102b7142690458e"
+#     },
+#     "case12.xlsx": {
+#      "bytes": 5767,
+#      "sha256": "d80149c59261d5cc94d0fd91c5ff3fe41bf7a3d61a289bbd96690c6ee95a53b3"
+#     },
+#     "case13.xlsx": {
+#      "bytes": 5767,
+#      "sha256": "d80149c59261d5cc94d0fd91c5ff3fe41bf7a3d61a289bbd96690c6ee95a53b3"
+#     },
+#     "case14.xlsx": {
+#      "bytes": 5767,
+#      "sha256": "d80149c59261d5cc94d0fd91c5ff3fe41bf7a3d61a289bbd96690c6ee95a53b3"
+#     },
+#     "case15.xlsx": {
+#      "bytes": 5767,
+#      "sha256": "d80149c59261d5cc94d0fd91c5ff3fe41bf7a3d61a289bbd96690c6ee95a53b3"
+#     },
+#     "case16.xlsx": {
+#      "bytes": 5767,
+#      "sha256": "d80149c59261d5cc94d0fd91c5ff3fe41bf7a3d61a289bbd96690c6ee95a53b3"
+#     },
+#     "case17.xlsx": {
+#      "bytes": 5767,
+#      "sha256": "d80149c59261d5cc94d0fd91c5ff3fe41bf7a3d61a289bbd96690c6ee95a53b3"
+#     },
+#     "case18.xlsx": {
+#      "bytes": 5767,
+#      "sha256": "d80149c59261d5cc94d0fd91c5ff3fe41bf7a3d61a289bbd96690c6ee95a53b3"
+#     },
+#     "case19.xlsx": {
+#      "bytes": 5767,
+#      "sha256": "d80149c59261d5cc94d0fd91c5ff3fe41bf7a3d61a289bbd96690c6ee95a53b3"
+#     },
+#     "case20.xlsx": {
+#      "bytes": 5767,
+#      "sha256": "d80149c59261d5cc94d0fd91c5ff3fe41bf7a3d61a289bbd96690c6ee95a53b3"
+#     },
+#     "case21.xlsx": {
+#      "bytes": 5767,
+#      "sha256": "d80149c59261d5cc94d0fd91c5ff3fe41bf7a3d61a289bbd96690c6ee95a53b3"
+#     },
+#     "case22.xlsx": {
+#      "bytes": 5767,
+#      "sha256": "d80149c59261d5cc94d0fd91c5ff3fe41bf7a3d61a289bbd96690c6ee95a53b3"
+#     },
+#     "case23.xlsx": {
+#      "bytes": 4949,
+#      "sha256": "32e574dc6d727ab2de12d5049f972afb4cacb3a0e78b9eea5203ccf3f1686ada"
+#     },
+#     "case24.xlsx": {
+#      "bytes": 4949,
+#      "sha256": "32e574dc6d727ab2de12d5049f972afb4cacb3a0e78b9eea5203ccf3f1686ada"
+#     },
+#     "case25.xlsx": {
+#      "bytes": 4949,
+#      "sha256": "32e574dc6d727ab2de12d5049f972afb4cacb3a0e78b9eea5203ccf3f1686ada"
+#     },
+#     "case26.xlsx": {
+#      "bytes": 4949,
+#      "sha256": "32e574dc6d727ab2de12d5049f972afb4cacb3a0e78b9eea5203ccf3f1686ada"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4903,
+#      "sha256": "db6b44ba05296f3ea9f4583bb0e8497c0c792ca820847967e543e2d693eda043"
+#     }
+#    },
+#    "job_id": "xlio-20261204-171458-clear-ops",
+#    "manifest_sha256": "6aae742e62c76effe325d320027b082019af94c87c6a6c04b2ddea628752ded3",
+#    "runner_version": "0.1.68"
+#   }
+case	kind	index	xml
+link base	sheet	hyperlinks 0	<hyperlinks><hyperlink ref="A1" r:id="rId1" xr:uid="{00000000-0004-0000-0000-000000000000}"/><hyperlink ref="B1:C2" r:id="rId2" display="https://example.com/c" xr:uid="{00000000-0004-0000-0000-000001000000}"/><hyperlink ref="A2" r:id="rId3" xr:uid="{00000000-0004-0000-0000-000002000000}"/><hyperlink ref="A3" location="Data!C1" display="Data!C1" xr:uid="{00000000-0004-0000-0000-000003000000}"/><hyperlink ref="A4" r:id="rId4" xr:uid="{00000000-0004-0000-0000-000004000000}"/></hyperlinks>
+link base	sheet	legacyDrawing 0	absent
+link base	sheet	conditionalFormatting 0	absent
+link base	sheet	extLst 0	absent
+link base	cell	A1	<c r="A1" s="1" t="s"><v>0</v></c>
+link base	cell	B1	<c r="B1" s="1" t="s"><v>3</v></c>
+link base	cell	C1	absent
+link base	cell	D1	absent
+link base	cell	E1	absent
+link base	cell	F1	absent
+link base	cell	G1	absent
+link base	cell	H1	absent
+link base	cell	I1	absent
+link base	cell	A2	<c r="A2" s="1" t="s"><v>0</v></c>
+link base	cell	B2	absent
+link base	cell	C2	absent
+link base	cell	D2	absent
+link base	cell	E2	absent
+link base	cell	F2	absent
+link base	cell	G2	absent
+link base	cell	H2	absent
+link base	cell	I2	absent
+link base	cell	A3	<c r="A3" s="1" t="s"><v>1</v></c>
+link base	cell	B3	absent
+link base	cell	C3	absent
+link base	cell	D3	absent
+link base	cell	E3	absent
+link base	cell	F3	absent
+link base	cell	G3	absent
+link base	cell	H3	absent
+link base	cell	I3	absent
+link base	cell	A4	<c r="A4" s="1" t="s"><v>2</v></c>
+link base	cell	B4	absent
+link base	cell	C4	absent
+link base	cell	D4	absent
+link base	cell	E4	absent
+link base	cell	F4	absent
+link base	cell	G4	absent
+link base	cell	H4	absent
+link base	cell	I4	absent
+link base	cell	A5	absent
+link base	cell	B5	absent
+link base	cell	C5	absent
+link base	cell	D5	absent
+link base	cell	E5	absent
+link base	cell	F5	absent
+link base	cell	G5	absent
+link base	cell	H5	absent
+link base	cell	I5	absent
+link base	cell	A6	absent
+link base	cell	B6	absent
+link base	cell	C6	absent
+link base	cell	D6	absent
+link base	cell	E6	absent
+link base	cell	F6	absent
+link base	cell	G6	absent
+link base	cell	H6	absent
+link base	cell	I6	absent
+link base	part	comments	absent
+link base	part	vmlDrawing	absent
+link base	part	threadedComment	absent
+link base	part	persons	absent
+link base	count	dxfs	0
+link base	count	cellXfs	2
+link base	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/a" TargetMode="External"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/c" TargetMode="External"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/a" TargetMode="External"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/b" TargetMode="External"/></Relationships>
+link base	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+link base	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/sharedStrings.xml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+link one	sheet	hyperlinks 0	<hyperlinks><hyperlink ref="B1:C2" r:id="rId1" display="https://example.com/c" xr:uid="{00000000-0004-0000-0000-000001000000}"/><hyperlink ref="A2" r:id="rId2" xr:uid="{00000000-0004-0000-0000-000002000000}"/><hyperlink ref="A3" location="Data!C1" display="Data!C1" xr:uid="{00000000-0004-0000-0000-000003000000}"/><hyperlink ref="A4" r:id="rId3" xr:uid="{00000000-0004-0000-0000-000004000000}"/></hyperlinks>
+link one	sheet	legacyDrawing 0	absent
+link one	sheet	conditionalFormatting 0	absent
+link one	sheet	extLst 0	absent
+link one	cell	A1	<c r="A1" s="1" t="s"><v>0</v></c>
+link one	cell	B1	<c r="B1" s="1" t="s"><v>3</v></c>
+link one	cell	C1	absent
+link one	cell	D1	absent
+link one	cell	E1	absent
+link one	cell	F1	absent
+link one	cell	G1	absent
+link one	cell	H1	absent
+link one	cell	I1	absent
+link one	cell	A2	<c r="A2" s="1" t="s"><v>0</v></c>
+link one	cell	B2	absent
+link one	cell	C2	absent
+link one	cell	D2	absent
+link one	cell	E2	absent
+link one	cell	F2	absent
+link one	cell	G2	absent
+link one	cell	H2	absent
+link one	cell	I2	absent
+link one	cell	A3	<c r="A3" s="1" t="s"><v>1</v></c>
+link one	cell	B3	absent
+link one	cell	C3	absent
+link one	cell	D3	absent
+link one	cell	E3	absent
+link one	cell	F3	absent
+link one	cell	G3	absent
+link one	cell	H3	absent
+link one	cell	I3	absent
+link one	cell	A4	<c r="A4" s="1" t="s"><v>2</v></c>
+link one	cell	B4	absent
+link one	cell	C4	absent
+link one	cell	D4	absent
+link one	cell	E4	absent
+link one	cell	F4	absent
+link one	cell	G4	absent
+link one	cell	H4	absent
+link one	cell	I4	absent
+link one	cell	A5	absent
+link one	cell	B5	absent
+link one	cell	C5	absent
+link one	cell	D5	absent
+link one	cell	E5	absent
+link one	cell	F5	absent
+link one	cell	G5	absent
+link one	cell	H5	absent
+link one	cell	I5	absent
+link one	cell	A6	absent
+link one	cell	B6	absent
+link one	cell	C6	absent
+link one	cell	D6	absent
+link one	cell	E6	absent
+link one	cell	F6	absent
+link one	cell	G6	absent
+link one	cell	H6	absent
+link one	cell	I6	absent
+link one	part	comments	absent
+link one	part	vmlDrawing	absent
+link one	part	threadedComment	absent
+link one	part	persons	absent
+link one	count	dxfs	0
+link one	count	cellXfs	2
+link one	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/b" TargetMode="External"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/a" TargetMode="External"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/c" TargetMode="External"/></Relationships>
+link one	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+link one	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/sharedStrings.xml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+link shared	sheet	hyperlinks 0	<hyperlinks><hyperlink ref="A1" r:id="rId1" xr:uid="{00000000-0004-0000-0000-000000000000}"/><hyperlink ref="B1:C2" r:id="rId2" display="https://example.com/c" xr:uid="{00000000-0004-0000-0000-000001000000}"/><hyperlink ref="A3" location="Data!C1" display="Data!C1" xr:uid="{00000000-0004-0000-0000-000003000000}"/><hyperlink ref="A4" r:id="rId3" xr:uid="{00000000-0004-0000-0000-000004000000}"/></hyperlinks>
+link shared	sheet	legacyDrawing 0	absent
+link shared	sheet	conditionalFormatting 0	absent
+link shared	sheet	extLst 0	absent
+link shared	cell	A1	<c r="A1" s="1" t="s"><v>0</v></c>
+link shared	cell	B1	<c r="B1" s="1" t="s"><v>3</v></c>
+link shared	cell	C1	absent
+link shared	cell	D1	absent
+link shared	cell	E1	absent
+link shared	cell	F1	absent
+link shared	cell	G1	absent
+link shared	cell	H1	absent
+link shared	cell	I1	absent
+link shared	cell	A2	<c r="A2" s="1" t="s"><v>0</v></c>
+link shared	cell	B2	absent
+link shared	cell	C2	absent
+link shared	cell	D2	absent
+link shared	cell	E2	absent
+link shared	cell	F2	absent
+link shared	cell	G2	absent
+link shared	cell	H2	absent
+link shared	cell	I2	absent
+link shared	cell	A3	<c r="A3" s="1" t="s"><v>1</v></c>
+link shared	cell	B3	absent
+link shared	cell	C3	absent
+link shared	cell	D3	absent
+link shared	cell	E3	absent
+link shared	cell	F3	absent
+link shared	cell	G3	absent
+link shared	cell	H3	absent
+link shared	cell	I3	absent
+link shared	cell	A4	<c r="A4" s="1" t="s"><v>2</v></c>
+link shared	cell	B4	absent
+link shared	cell	C4	absent
+link shared	cell	D4	absent
+link shared	cell	E4	absent
+link shared	cell	F4	absent
+link shared	cell	G4	absent
+link shared	cell	H4	absent
+link shared	cell	I4	absent
+link shared	cell	A5	absent
+link shared	cell	B5	absent
+link shared	cell	C5	absent
+link shared	cell	D5	absent
+link shared	cell	E5	absent
+link shared	cell	F5	absent
+link shared	cell	G5	absent
+link shared	cell	H5	absent
+link shared	cell	I5	absent
+link shared	cell	A6	absent
+link shared	cell	B6	absent
+link shared	cell	C6	absent
+link shared	cell	D6	absent
+link shared	cell	E6	absent
+link shared	cell	F6	absent
+link shared	cell	G6	absent
+link shared	cell	H6	absent
+link shared	cell	I6	absent
+link shared	part	comments	absent
+link shared	part	vmlDrawing	absent
+link shared	part	threadedComment	absent
+link shared	part	persons	absent
+link shared	count	dxfs	0
+link shared	count	cellXfs	2
+link shared	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/b" TargetMode="External"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/c" TargetMode="External"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/a" TargetMode="External"/></Relationships>
+link shared	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+link shared	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/sharedStrings.xml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+link internal	sheet	hyperlinks 0	<hyperlinks><hyperlink ref="A1" r:id="rId1" xr:uid="{00000000-0004-0000-0000-000000000000}"/><hyperlink ref="B1:C2" r:id="rId2" display="https://example.com/c" xr:uid="{00000000-0004-0000-0000-000001000000}"/><hyperlink ref="A2" r:id="rId3" xr:uid="{00000000-0004-0000-0000-000002000000}"/><hyperlink ref="A4" r:id="rId4" xr:uid="{00000000-0004-0000-0000-000004000000}"/></hyperlinks>
+link internal	sheet	legacyDrawing 0	absent
+link internal	sheet	conditionalFormatting 0	absent
+link internal	sheet	extLst 0	absent
+link internal	cell	A1	<c r="A1" s="1" t="s"><v>0</v></c>
+link internal	cell	B1	<c r="B1" s="1" t="s"><v>3</v></c>
+link internal	cell	C1	absent
+link internal	cell	D1	absent
+link internal	cell	E1	absent
+link internal	cell	F1	absent
+link internal	cell	G1	absent
+link internal	cell	H1	absent
+link internal	cell	I1	absent
+link internal	cell	A2	<c r="A2" s="1" t="s"><v>0</v></c>
+link internal	cell	B2	absent
+link internal	cell	C2	absent
+link internal	cell	D2	absent
+link internal	cell	E2	absent
+link internal	cell	F2	absent
+link internal	cell	G2	absent
+link internal	cell	H2	absent
+link internal	cell	I2	absent
+link internal	cell	A3	<c r="A3" s="1" t="s"><v>1</v></c>
+link internal	cell	B3	absent
+link internal	cell	C3	absent
+link internal	cell	D3	absent
+link internal	cell	E3	absent
+link internal	cell	F3	absent
+link internal	cell	G3	absent
+link internal	cell	H3	absent
+link internal	cell	I3	absent
+link internal	cell	A4	<c r="A4" s="1" t="s"><v>2</v></c>
+link internal	cell	B4	absent
+link internal	cell	C4	absent
+link internal	cell	D4	absent
+link internal	cell	E4	absent
+link internal	cell	F4	absent
+link internal	cell	G4	absent
+link internal	cell	H4	absent
+link internal	cell	I4	absent
+link internal	cell	A5	absent
+link internal	cell	B5	absent
+link internal	cell	C5	absent
+link internal	cell	D5	absent
+link internal	cell	E5	absent
+link internal	cell	F5	absent
+link internal	cell	G5	absent
+link internal	cell	H5	absent
+link internal	cell	I5	absent
+link internal	cell	A6	absent
+link internal	cell	B6	absent
+link internal	cell	C6	absent
+link internal	cell	D6	absent
+link internal	cell	E6	absent
+link internal	cell	F6	absent
+link internal	cell	G6	absent
+link internal	cell	H6	absent
+link internal	cell	I6	absent
+link internal	part	comments	absent
+link internal	part	vmlDrawing	absent
+link internal	part	threadedComment	absent
+link internal	part	persons	absent
+link internal	count	dxfs	0
+link internal	count	cellXfs	2
+link internal	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/a" TargetMode="External"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/c" TargetMode="External"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/a" TargetMode="External"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/b" TargetMode="External"/></Relationships>
+link internal	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+link internal	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/sharedStrings.xml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+link range part	sheet	hyperlinks 0	<hyperlinks><hyperlink ref="A1" r:id="rId1" xr:uid="{00000000-0004-0000-0000-000000000000}"/><hyperlink ref="A2" r:id="rId2" xr:uid="{00000000-0004-0000-0000-000002000000}"/><hyperlink ref="A3" location="Data!C1" display="Data!C1" xr:uid="{00000000-0004-0000-0000-000003000000}"/><hyperlink ref="A4" r:id="rId3" xr:uid="{00000000-0004-0000-0000-000004000000}"/></hyperlinks>
+link range part	sheet	legacyDrawing 0	absent
+link range part	sheet	conditionalFormatting 0	absent
+link range part	sheet	extLst 0	absent
+link range part	cell	A1	<c r="A1" s="1" t="s"><v>0</v></c>
+link range part	cell	B1	<c r="B1" s="1" t="s"><v>3</v></c>
+link range part	cell	C1	absent
+link range part	cell	D1	absent
+link range part	cell	E1	absent
+link range part	cell	F1	absent
+link range part	cell	G1	absent
+link range part	cell	H1	absent
+link range part	cell	I1	absent
+link range part	cell	A2	<c r="A2" s="1" t="s"><v>0</v></c>
+link range part	cell	B2	absent
+link range part	cell	C2	absent
+link range part	cell	D2	absent
+link range part	cell	E2	absent
+link range part	cell	F2	absent
+link range part	cell	G2	absent
+link range part	cell	H2	absent
+link range part	cell	I2	absent
+link range part	cell	A3	<c r="A3" s="1" t="s"><v>1</v></c>
+link range part	cell	B3	absent
+link range part	cell	C3	absent
+link range part	cell	D3	absent
+link range part	cell	E3	absent
+link range part	cell	F3	absent
+link range part	cell	G3	absent
+link range part	cell	H3	absent
+link range part	cell	I3	absent
+link range part	cell	A4	<c r="A4" s="1" t="s"><v>2</v></c>
+link range part	cell	B4	absent
+link range part	cell	C4	absent
+link range part	cell	D4	absent
+link range part	cell	E4	absent
+link range part	cell	F4	absent
+link range part	cell	G4	absent
+link range part	cell	H4	absent
+link range part	cell	I4	absent
+link range part	cell	A5	absent
+link range part	cell	B5	absent
+link range part	cell	C5	absent
+link range part	cell	D5	absent
+link range part	cell	E5	absent
+link range part	cell	F5	absent
+link range part	cell	G5	absent
+link range part	cell	H5	absent
+link range part	cell	I5	absent
+link range part	cell	A6	absent
+link range part	cell	B6	absent
+link range part	cell	C6	absent
+link range part	cell	D6	absent
+link range part	cell	E6	absent
+link range part	cell	F6	absent
+link range part	cell	G6	absent
+link range part	cell	H6	absent
+link range part	cell	I6	absent
+link range part	part	comments	absent
+link range part	part	vmlDrawing	absent
+link range part	part	threadedComment	absent
+link range part	part	persons	absent
+link range part	count	dxfs	0
+link range part	count	cellXfs	2
+link range part	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/b" TargetMode="External"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/a" TargetMode="External"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/a" TargetMode="External"/></Relationships>
+link range part	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+link range part	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/sharedStrings.xml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+link range whole	sheet	hyperlinks 0	<hyperlinks><hyperlink ref="A1" r:id="rId1" xr:uid="{00000000-0004-0000-0000-000000000000}"/><hyperlink ref="A2" r:id="rId2" xr:uid="{00000000-0004-0000-0000-000002000000}"/><hyperlink ref="A3" location="Data!C1" display="Data!C1" xr:uid="{00000000-0004-0000-0000-000003000000}"/><hyperlink ref="A4" r:id="rId3" xr:uid="{00000000-0004-0000-0000-000004000000}"/></hyperlinks>
+link range whole	sheet	legacyDrawing 0	absent
+link range whole	sheet	conditionalFormatting 0	absent
+link range whole	sheet	extLst 0	absent
+link range whole	cell	A1	<c r="A1" s="1" t="s"><v>0</v></c>
+link range whole	cell	B1	<c r="B1" s="1" t="s"><v>3</v></c>
+link range whole	cell	C1	absent
+link range whole	cell	D1	absent
+link range whole	cell	E1	absent
+link range whole	cell	F1	absent
+link range whole	cell	G1	absent
+link range whole	cell	H1	absent
+link range whole	cell	I1	absent
+link range whole	cell	A2	<c r="A2" s="1" t="s"><v>0</v></c>
+link range whole	cell	B2	absent
+link range whole	cell	C2	absent
+link range whole	cell	D2	absent
+link range whole	cell	E2	absent
+link range whole	cell	F2	absent
+link range whole	cell	G2	absent
+link range whole	cell	H2	absent
+link range whole	cell	I2	absent
+link range whole	cell	A3	<c r="A3" s="1" t="s"><v>1</v></c>
+link range whole	cell	B3	absent
+link range whole	cell	C3	absent
+link range whole	cell	D3	absent
+link range whole	cell	E3	absent
+link range whole	cell	F3	absent
+link range whole	cell	G3	absent
+link range whole	cell	H3	absent
+link range whole	cell	I3	absent
+link range whole	cell	A4	<c r="A4" s="1" t="s"><v>2</v></c>
+link range whole	cell	B4	absent
+link range whole	cell	C4	absent
+link range whole	cell	D4	absent
+link range whole	cell	E4	absent
+link range whole	cell	F4	absent
+link range whole	cell	G4	absent
+link range whole	cell	H4	absent
+link range whole	cell	I4	absent
+link range whole	cell	A5	absent
+link range whole	cell	B5	absent
+link range whole	cell	C5	absent
+link range whole	cell	D5	absent
+link range whole	cell	E5	absent
+link range whole	cell	F5	absent
+link range whole	cell	G5	absent
+link range whole	cell	H5	absent
+link range whole	cell	I5	absent
+link range whole	cell	A6	absent
+link range whole	cell	B6	absent
+link range whole	cell	C6	absent
+link range whole	cell	D6	absent
+link range whole	cell	E6	absent
+link range whole	cell	F6	absent
+link range whole	cell	G6	absent
+link range whole	cell	H6	absent
+link range whole	cell	I6	absent
+link range whole	part	comments	absent
+link range whole	part	vmlDrawing	absent
+link range whole	part	threadedComment	absent
+link range whole	part	persons	absent
+link range whole	count	dxfs	0
+link range whole	count	cellXfs	2
+link range whole	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/b" TargetMode="External"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/a" TargetMode="External"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/a" TargetMode="External"/></Relationships>
+link range whole	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+link range whole	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/sharedStrings.xml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+link all	sheet	hyperlinks 0	absent
+link all	sheet	legacyDrawing 0	absent
+link all	sheet	conditionalFormatting 0	absent
+link all	sheet	extLst 0	absent
+link all	cell	A1	<c r="A1" s="1" t="s"><v>0</v></c>
+link all	cell	B1	<c r="B1" s="1" t="s"><v>3</v></c>
+link all	cell	C1	absent
+link all	cell	D1	absent
+link all	cell	E1	absent
+link all	cell	F1	absent
+link all	cell	G1	absent
+link all	cell	H1	absent
+link all	cell	I1	absent
+link all	cell	A2	<c r="A2" s="1" t="s"><v>0</v></c>
+link all	cell	B2	absent
+link all	cell	C2	absent
+link all	cell	D2	absent
+link all	cell	E2	absent
+link all	cell	F2	absent
+link all	cell	G2	absent
+link all	cell	H2	absent
+link all	cell	I2	absent
+link all	cell	A3	<c r="A3" s="1" t="s"><v>1</v></c>
+link all	cell	B3	absent
+link all	cell	C3	absent
+link all	cell	D3	absent
+link all	cell	E3	absent
+link all	cell	F3	absent
+link all	cell	G3	absent
+link all	cell	H3	absent
+link all	cell	I3	absent
+link all	cell	A4	<c r="A4" s="1" t="s"><v>2</v></c>
+link all	cell	B4	absent
+link all	cell	C4	absent
+link all	cell	D4	absent
+link all	cell	E4	absent
+link all	cell	F4	absent
+link all	cell	G4	absent
+link all	cell	H4	absent
+link all	cell	I4	absent
+link all	cell	A5	absent
+link all	cell	B5	absent
+link all	cell	C5	absent
+link all	cell	D5	absent
+link all	cell	E5	absent
+link all	cell	F5	absent
+link all	cell	G5	absent
+link all	cell	H5	absent
+link all	cell	I5	absent
+link all	cell	A6	absent
+link all	cell	B6	absent
+link all	cell	C6	absent
+link all	cell	D6	absent
+link all	cell	E6	absent
+link all	cell	F6	absent
+link all	cell	G6	absent
+link all	cell	H6	absent
+link all	cell	I6	absent
+link all	part	comments	absent
+link all	part	vmlDrawing	absent
+link all	part	threadedComment	absent
+link all	part	persons	absent
+link all	count	dxfs	0
+link all	count	cellXfs	2
+link all	rels		absent
+link all	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+link all	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/sharedStrings.xml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+note base	sheet	hyperlinks 0	absent
+note base	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+note base	sheet	conditionalFormatting 0	absent
+note base	sheet	extLst 0	absent
+note base	cell	A1	absent
+note base	cell	B1	absent
+note base	cell	C1	absent
+note base	cell	D1	absent
+note base	cell	E1	absent
+note base	cell	F1	absent
+note base	cell	G1	absent
+note base	cell	H1	absent
+note base	cell	I1	absent
+note base	cell	A2	absent
+note base	cell	B2	absent
+note base	cell	C2	absent
+note base	cell	D2	absent
+note base	cell	E2	absent
+note base	cell	F2	absent
+note base	cell	G2	absent
+note base	cell	H2	absent
+note base	cell	I2	absent
+note base	cell	A3	absent
+note base	cell	B3	absent
+note base	cell	C3	absent
+note base	cell	D3	absent
+note base	cell	E3	absent
+note base	cell	F3	absent
+note base	cell	G3	absent
+note base	cell	H3	absent
+note base	cell	I3	absent
+note base	cell	A4	absent
+note base	cell	B4	absent
+note base	cell	C4	absent
+note base	cell	D4	absent
+note base	cell	E4	absent
+note base	cell	F4	absent
+note base	cell	G4	absent
+note base	cell	H4	absent
+note base	cell	I4	absent
+note base	cell	A5	absent
+note base	cell	B5	absent
+note base	cell	C5	absent
+note base	cell	D5	absent
+note base	cell	E5	absent
+note base	cell	F5	absent
+note base	cell	G5	absent
+note base	cell	H5	absent
+note base	cell	I5	absent
+note base	cell	A6	absent
+note base	cell	B6	absent
+note base	cell	C6	absent
+note base	cell	D6	absent
+note base	cell	E6	absent
+note base	cell	F6	absent
+note base	cell	G6	absent
+note base	cell	H6	absent
+note base	cell	I6	absent
+note base	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>Ann</author><author>Bob</author></authors><commentList><comment ref="A1" authorId="0" shapeId="0" xr:uid="{00000000-0006-0000-0000-000001000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>first</t></r></text></comment><comment ref="A2" authorId="0" shapeId="0" xr:uid="{00000000-0006-0000-0000-000002000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>second</t></r></text></comment><comment ref="B3" authorId="1" shapeId="0" xr:uid="{00000000-0006-0000-0000-000003000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>third</t></r></text></comment><comment ref="C5" authorId="0" shapeId="0" xr:uid="{00000000-0006-0000-0000-000004000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>moved</t></r></text></comment></commentList></comments>
+note base	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:1.5pt;width:96pt;height:55.5pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 2, 3, 15, 3, 16</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>0</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1026" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:7.5pt;width:96pt;height:55.5pt;z-index:2;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 10, 3, 15, 4, 4</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>1</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1027" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:107.25pt;margin-top:22.5pt;width:96pt;height:55.5pt;z-index:3;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 15, 1, 10, 4, 15, 5, 4</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>2</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1028" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:174pt;margin-top:67.5pt;width:96pt;height:55.5pt;z-index:4;\r\n  visibility:visible' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    3, 40, 4, 10, 5, 40, 8, 4</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>4</x:Row>\r\n   <x:Column>2</x:Column>\r\n   <x:Visible/>\r\n  </x:ClientData>\r\n </v:shape></xml>
+note base	part	threadedComment	absent
+note base	part	persons	absent
+note base	count	dxfs	0
+note base	count	cellXfs	1
+note base	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+note base	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+note base	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+note one	sheet	hyperlinks 0	absent
+note one	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+note one	sheet	conditionalFormatting 0	absent
+note one	sheet	extLst 0	absent
+note one	cell	A1	absent
+note one	cell	B1	absent
+note one	cell	C1	absent
+note one	cell	D1	absent
+note one	cell	E1	absent
+note one	cell	F1	absent
+note one	cell	G1	absent
+note one	cell	H1	absent
+note one	cell	I1	absent
+note one	cell	A2	absent
+note one	cell	B2	absent
+note one	cell	C2	absent
+note one	cell	D2	absent
+note one	cell	E2	absent
+note one	cell	F2	absent
+note one	cell	G2	absent
+note one	cell	H2	absent
+note one	cell	I2	absent
+note one	cell	A3	absent
+note one	cell	B3	absent
+note one	cell	C3	absent
+note one	cell	D3	absent
+note one	cell	E3	absent
+note one	cell	F3	absent
+note one	cell	G3	absent
+note one	cell	H3	absent
+note one	cell	I3	absent
+note one	cell	A4	absent
+note one	cell	B4	absent
+note one	cell	C4	absent
+note one	cell	D4	absent
+note one	cell	E4	absent
+note one	cell	F4	absent
+note one	cell	G4	absent
+note one	cell	H4	absent
+note one	cell	I4	absent
+note one	cell	A5	absent
+note one	cell	B5	absent
+note one	cell	C5	absent
+note one	cell	D5	absent
+note one	cell	E5	absent
+note one	cell	F5	absent
+note one	cell	G5	absent
+note one	cell	H5	absent
+note one	cell	I5	absent
+note one	cell	A6	absent
+note one	cell	B6	absent
+note one	cell	C6	absent
+note one	cell	D6	absent
+note one	cell	E6	absent
+note one	cell	F6	absent
+note one	cell	G6	absent
+note one	cell	H6	absent
+note one	cell	I6	absent
+note one	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>Ann</author><author>Bob</author></authors><commentList><comment ref="A2" authorId="0" shapeId="0" xr:uid="{00000000-0006-0000-0000-000002000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>second</t></r></text></comment><comment ref="B3" authorId="1" shapeId="0" xr:uid="{00000000-0006-0000-0000-000003000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>third</t></r></text></comment><comment ref="C5" authorId="0" shapeId="0" xr:uid="{00000000-0006-0000-0000-000004000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>moved</t></r></text></comment></commentList></comments>
+note one	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1026" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:7.5pt;width:96pt;height:55.5pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 10, 3, 15, 4, 4</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>1</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1027" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:107.25pt;margin-top:22.5pt;width:96pt;height:55.5pt;z-index:2;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 15, 1, 10, 4, 15, 5, 4</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>2</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1028" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:174pt;margin-top:67.5pt;width:96pt;height:55.5pt;z-index:3;\r\n  visibility:visible' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    3, 40, 4, 10, 5, 40, 8, 4</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>4</x:Row>\r\n   <x:Column>2</x:Column>\r\n   <x:Visible/>\r\n  </x:ClientData>\r\n </v:shape></xml>
+note one	part	threadedComment	absent
+note one	part	persons	absent
+note one	count	dxfs	0
+note one	count	cellXfs	1
+note one	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+note one	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+note one	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+note author	sheet	hyperlinks 0	absent
+note author	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+note author	sheet	conditionalFormatting 0	absent
+note author	sheet	extLst 0	absent
+note author	cell	A1	absent
+note author	cell	B1	absent
+note author	cell	C1	absent
+note author	cell	D1	absent
+note author	cell	E1	absent
+note author	cell	F1	absent
+note author	cell	G1	absent
+note author	cell	H1	absent
+note author	cell	I1	absent
+note author	cell	A2	absent
+note author	cell	B2	absent
+note author	cell	C2	absent
+note author	cell	D2	absent
+note author	cell	E2	absent
+note author	cell	F2	absent
+note author	cell	G2	absent
+note author	cell	H2	absent
+note author	cell	I2	absent
+note author	cell	A3	absent
+note author	cell	B3	absent
+note author	cell	C3	absent
+note author	cell	D3	absent
+note author	cell	E3	absent
+note author	cell	F3	absent
+note author	cell	G3	absent
+note author	cell	H3	absent
+note author	cell	I3	absent
+note author	cell	A4	absent
+note author	cell	B4	absent
+note author	cell	C4	absent
+note author	cell	D4	absent
+note author	cell	E4	absent
+note author	cell	F4	absent
+note author	cell	G4	absent
+note author	cell	H4	absent
+note author	cell	I4	absent
+note author	cell	A5	absent
+note author	cell	B5	absent
+note author	cell	C5	absent
+note author	cell	D5	absent
+note author	cell	E5	absent
+note author	cell	F5	absent
+note author	cell	G5	absent
+note author	cell	H5	absent
+note author	cell	I5	absent
+note author	cell	A6	absent
+note author	cell	B6	absent
+note author	cell	C6	absent
+note author	cell	D6	absent
+note author	cell	E6	absent
+note author	cell	F6	absent
+note author	cell	G6	absent
+note author	cell	H6	absent
+note author	cell	I6	absent
+note author	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>Ann</author></authors><commentList><comment ref="A1" authorId="0" shapeId="0" xr:uid="{00000000-0006-0000-0000-000001000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>first</t></r></text></comment><comment ref="A2" authorId="0" shapeId="0" xr:uid="{00000000-0006-0000-0000-000002000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>second</t></r></text></comment><comment ref="C5" authorId="0" shapeId="0" xr:uid="{00000000-0006-0000-0000-000004000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>moved</t></r></text></comment></commentList></comments>
+note author	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:1.5pt;width:96pt;height:55.5pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 2, 3, 15, 3, 16</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>0</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1026" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:7.5pt;width:96pt;height:55.5pt;z-index:2;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 10, 3, 15, 4, 4</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>1</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1028" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:174pt;margin-top:67.5pt;width:96pt;height:55.5pt;z-index:3;\r\n  visibility:visible' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    3, 40, 4, 10, 5, 40, 8, 4</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>4</x:Row>\r\n   <x:Column>2</x:Column>\r\n   <x:Visible/>\r\n  </x:ClientData>\r\n </v:shape></xml>
+note author	part	threadedComment	absent
+note author	part	persons	absent
+note author	count	dxfs	0
+note author	count	cellXfs	1
+note author	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+note author	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+note author	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+note moved	sheet	hyperlinks 0	absent
+note moved	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+note moved	sheet	conditionalFormatting 0	absent
+note moved	sheet	extLst 0	absent
+note moved	cell	A1	absent
+note moved	cell	B1	absent
+note moved	cell	C1	absent
+note moved	cell	D1	absent
+note moved	cell	E1	absent
+note moved	cell	F1	absent
+note moved	cell	G1	absent
+note moved	cell	H1	absent
+note moved	cell	I1	absent
+note moved	cell	A2	absent
+note moved	cell	B2	absent
+note moved	cell	C2	absent
+note moved	cell	D2	absent
+note moved	cell	E2	absent
+note moved	cell	F2	absent
+note moved	cell	G2	absent
+note moved	cell	H2	absent
+note moved	cell	I2	absent
+note moved	cell	A3	absent
+note moved	cell	B3	absent
+note moved	cell	C3	absent
+note moved	cell	D3	absent
+note moved	cell	E3	absent
+note moved	cell	F3	absent
+note moved	cell	G3	absent
+note moved	cell	H3	absent
+note moved	cell	I3	absent
+note moved	cell	A4	absent
+note moved	cell	B4	absent
+note moved	cell	C4	absent
+note moved	cell	D4	absent
+note moved	cell	E4	absent
+note moved	cell	F4	absent
+note moved	cell	G4	absent
+note moved	cell	H4	absent
+note moved	cell	I4	absent
+note moved	cell	A5	absent
+note moved	cell	B5	absent
+note moved	cell	C5	absent
+note moved	cell	D5	absent
+note moved	cell	E5	absent
+note moved	cell	F5	absent
+note moved	cell	G5	absent
+note moved	cell	H5	absent
+note moved	cell	I5	absent
+note moved	cell	A6	absent
+note moved	cell	B6	absent
+note moved	cell	C6	absent
+note moved	cell	D6	absent
+note moved	cell	E6	absent
+note moved	cell	F6	absent
+note moved	cell	G6	absent
+note moved	cell	H6	absent
+note moved	cell	I6	absent
+note moved	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>Ann</author><author>Bob</author></authors><commentList><comment ref="A1" authorId="0" shapeId="0" xr:uid="{00000000-0006-0000-0000-000001000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>first</t></r></text></comment><comment ref="A2" authorId="0" shapeId="0" xr:uid="{00000000-0006-0000-0000-000002000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>second</t></r></text></comment><comment ref="B3" authorId="1" shapeId="0" xr:uid="{00000000-0006-0000-0000-000003000000}"><text><r><rPr><sz val="8"/><color indexed="81"/><rFont val="Tahoma"/><family val="2"/></rPr><t>third</t></r></text></comment></commentList></comments>
+note moved	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:1.5pt;width:96pt;height:55.5pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 2, 3, 15, 3, 16</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>0</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1026" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:7.5pt;width:96pt;height:55.5pt;z-index:2;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 10, 3, 15, 4, 4</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>1</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1027" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:107.25pt;margin-top:22.5pt;width:96pt;height:55.5pt;z-index:3;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow on="t" color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 15, 1, 10, 4, 15, 5, 4</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>2</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+note moved	part	threadedComment	absent
+note moved	part	persons	absent
+note moved	count	dxfs	0
+note moved	count	cellXfs	1
+note moved	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+note moved	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+note moved	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+note all	sheet	hyperlinks 0	absent
+note all	sheet	legacyDrawing 0	absent
+note all	sheet	conditionalFormatting 0	absent
+note all	sheet	extLst 0	absent
+note all	cell	A1	absent
+note all	cell	B1	absent
+note all	cell	C1	absent
+note all	cell	D1	absent
+note all	cell	E1	absent
+note all	cell	F1	absent
+note all	cell	G1	absent
+note all	cell	H1	absent
+note all	cell	I1	absent
+note all	cell	A2	absent
+note all	cell	B2	absent
+note all	cell	C2	absent
+note all	cell	D2	absent
+note all	cell	E2	absent
+note all	cell	F2	absent
+note all	cell	G2	absent
+note all	cell	H2	absent
+note all	cell	I2	absent
+note all	cell	A3	absent
+note all	cell	B3	absent
+note all	cell	C3	absent
+note all	cell	D3	absent
+note all	cell	E3	absent
+note all	cell	F3	absent
+note all	cell	G3	absent
+note all	cell	H3	absent
+note all	cell	I3	absent
+note all	cell	A4	absent
+note all	cell	B4	absent
+note all	cell	C4	absent
+note all	cell	D4	absent
+note all	cell	E4	absent
+note all	cell	F4	absent
+note all	cell	G4	absent
+note all	cell	H4	absent
+note all	cell	I4	absent
+note all	cell	A5	absent
+note all	cell	B5	absent
+note all	cell	C5	absent
+note all	cell	D5	absent
+note all	cell	E5	absent
+note all	cell	F5	absent
+note all	cell	G5	absent
+note all	cell	H5	absent
+note all	cell	I5	absent
+note all	cell	A6	absent
+note all	cell	B6	absent
+note all	cell	C6	absent
+note all	cell	D6	absent
+note all	cell	E6	absent
+note all	cell	F6	absent
+note all	cell	G6	absent
+note all	cell	H6	absent
+note all	cell	I6	absent
+note all	part	comments	absent
+note all	part	vmlDrawing	absent
+note all	part	threadedComment	absent
+note all	part	persons	absent
+note all	count	dxfs	0
+note all	count	cellXfs	1
+note all	rels		absent
+note all	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+note all	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+cf base	sheet	hyperlinks 0	absent
+cf base	sheet	legacyDrawing 0	absent
+cf base	sheet	conditionalFormatting 0	<conditionalFormatting sqref="A1:C3"><cfRule type="cellIs" dxfId="2" priority="1" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting>
+cf base	sheet	conditionalFormatting 1	<conditionalFormatting sqref="E1:E5"><cfRule type="dataBar" priority="2"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst></cfRule></conditionalFormatting>
+cf base	sheet	conditionalFormatting 2	<conditionalFormatting sqref="G1:G3 I1:I3"><cfRule type="cellIs" dxfId="1" priority="3" operator="lessThan"><formula>3</formula></cfRule></conditionalFormatting>
+cf base	sheet	conditionalFormatting 3	<conditionalFormatting sqref="H1:H4"><cfRule type="cellIs" dxfId="0" priority="4" operator="equal"><formula>4</formula></cfRule></conditionalFormatting>
+cf base	sheet	extLst 0	<extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst>
+cf base	sheet	extLst 1	<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" id="{DA7ABA51-AAAA-BBBB-0001-000000000001}"><x14:dataBar minLength="0" maxLength="100" border="1" negativeBarBorderColorSameAsPositive="0"><x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/><x14:borderColor rgb="FF638EC6"/><x14:negativeFillColor rgb="FFFF0000"/><x14:negativeBorderColor rgb="FFFF0000"/><x14:axisColor rgb="FF000000"/></x14:dataBar></x14:cfRule><xm:sqref>E1:E5</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>
+cf base	cell	A1	<c r="A1"><v>0</v></c>
+cf base	cell	B1	<c r="B1"><v>1</v></c>
+cf base	cell	C1	<c r="C1"><v>2</v></c>
+cf base	cell	D1	<c r="D1"><v>3</v></c>
+cf base	cell	E1	<c r="E1"><v>4</v></c>
+cf base	cell	F1	<c r="F1"><v>5</v></c>
+cf base	cell	G1	<c r="G1"><v>6</v></c>
+cf base	cell	H1	<c r="H1"><v>7</v></c>
+cf base	cell	I1	<c r="I1"><v>8</v></c>
+cf base	cell	A2	<c r="A2"><v>1</v></c>
+cf base	cell	B2	<c r="B2"><v>2</v></c>
+cf base	cell	C2	<c r="C2"><v>3</v></c>
+cf base	cell	D2	<c r="D2"><v>4</v></c>
+cf base	cell	E2	<c r="E2"><v>5</v></c>
+cf base	cell	F2	<c r="F2"><v>6</v></c>
+cf base	cell	G2	<c r="G2"><v>7</v></c>
+cf base	cell	H2	<c r="H2"><v>8</v></c>
+cf base	cell	I2	<c r="I2"><v>9</v></c>
+cf base	cell	A3	<c r="A3"><v>2</v></c>
+cf base	cell	B3	<c r="B3"><v>3</v></c>
+cf base	cell	C3	<c r="C3"><v>4</v></c>
+cf base	cell	D3	<c r="D3"><v>5</v></c>
+cf base	cell	E3	<c r="E3"><v>6</v></c>
+cf base	cell	F3	<c r="F3"><v>7</v></c>
+cf base	cell	G3	<c r="G3"><v>8</v></c>
+cf base	cell	H3	<c r="H3"><v>9</v></c>
+cf base	cell	I3	<c r="I3"><v>10</v></c>
+cf base	cell	A4	<c r="A4"><v>3</v></c>
+cf base	cell	B4	<c r="B4"><v>4</v></c>
+cf base	cell	C4	<c r="C4"><v>5</v></c>
+cf base	cell	D4	<c r="D4"><v>6</v></c>
+cf base	cell	E4	<c r="E4"><v>7</v></c>
+cf base	cell	F4	<c r="F4"><v>8</v></c>
+cf base	cell	G4	<c r="G4"><v>9</v></c>
+cf base	cell	H4	<c r="H4"><v>10</v></c>
+cf base	cell	I4	<c r="I4"><v>11</v></c>
+cf base	cell	A5	<c r="A5"><v>4</v></c>
+cf base	cell	B5	<c r="B5"><v>5</v></c>
+cf base	cell	C5	<c r="C5"><v>6</v></c>
+cf base	cell	D5	<c r="D5"><v>7</v></c>
+cf base	cell	E5	<c r="E5"><v>8</v></c>
+cf base	cell	F5	<c r="F5"><v>9</v></c>
+cf base	cell	G5	<c r="G5"><v>10</v></c>
+cf base	cell	H5	<c r="H5"><v>11</v></c>
+cf base	cell	I5	<c r="I5"><v>12</v></c>
+cf base	cell	A6	<c r="A6"><v>5</v></c>
+cf base	cell	B6	<c r="B6"><v>6</v></c>
+cf base	cell	C6	<c r="C6"><v>7</v></c>
+cf base	cell	D6	<c r="D6"><v>8</v></c>
+cf base	cell	E6	<c r="E6"><v>9</v></c>
+cf base	cell	F6	<c r="F6"><v>10</v></c>
+cf base	cell	G6	<c r="G6"><v>11</v></c>
+cf base	cell	H6	<c r="H6"><v>12</v></c>
+cf base	cell	I6	<c r="I6"><v>13</v></c>
+cf base	part	comments	absent
+cf base	part	vmlDrawing	absent
+cf base	part	threadedComment	absent
+cf base	part	persons	absent
+cf base	count	dxfs	3
+cf base	count	cellXfs	1
+cf base	rels		absent
+cf base	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+cf base	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+cf whole	sheet	hyperlinks 0	absent
+cf whole	sheet	legacyDrawing 0	absent
+cf whole	sheet	conditionalFormatting 0	<conditionalFormatting sqref="E1:E5"><cfRule type="dataBar" priority="2"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst></cfRule></conditionalFormatting>
+cf whole	sheet	conditionalFormatting 1	<conditionalFormatting sqref="G1:G3 I1:I3"><cfRule type="cellIs" dxfId="1" priority="3" operator="lessThan"><formula>3</formula></cfRule></conditionalFormatting>
+cf whole	sheet	conditionalFormatting 2	<conditionalFormatting sqref="H1:H4"><cfRule type="cellIs" dxfId="0" priority="4" operator="equal"><formula>4</formula></cfRule></conditionalFormatting>
+cf whole	sheet	extLst 0	<extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst>
+cf whole	sheet	extLst 1	<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" id="{DA7ABA51-AAAA-BBBB-0001-000000000001}"><x14:dataBar minLength="0" maxLength="100" border="1" negativeBarBorderColorSameAsPositive="0"><x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/><x14:borderColor rgb="FF638EC6"/><x14:negativeFillColor rgb="FFFF0000"/><x14:negativeBorderColor rgb="FFFF0000"/><x14:axisColor rgb="FF000000"/></x14:dataBar></x14:cfRule><xm:sqref>E1:E5</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>
+cf whole	cell	A1	<c r="A1"><v>0</v></c>
+cf whole	cell	B1	<c r="B1"><v>1</v></c>
+cf whole	cell	C1	<c r="C1"><v>2</v></c>
+cf whole	cell	D1	<c r="D1"><v>3</v></c>
+cf whole	cell	E1	<c r="E1"><v>4</v></c>
+cf whole	cell	F1	<c r="F1"><v>5</v></c>
+cf whole	cell	G1	<c r="G1"><v>6</v></c>
+cf whole	cell	H1	<c r="H1"><v>7</v></c>
+cf whole	cell	I1	<c r="I1"><v>8</v></c>
+cf whole	cell	A2	<c r="A2"><v>1</v></c>
+cf whole	cell	B2	<c r="B2"><v>2</v></c>
+cf whole	cell	C2	<c r="C2"><v>3</v></c>
+cf whole	cell	D2	<c r="D2"><v>4</v></c>
+cf whole	cell	E2	<c r="E2"><v>5</v></c>
+cf whole	cell	F2	<c r="F2"><v>6</v></c>
+cf whole	cell	G2	<c r="G2"><v>7</v></c>
+cf whole	cell	H2	<c r="H2"><v>8</v></c>
+cf whole	cell	I2	<c r="I2"><v>9</v></c>
+cf whole	cell	A3	<c r="A3"><v>2</v></c>
+cf whole	cell	B3	<c r="B3"><v>3</v></c>
+cf whole	cell	C3	<c r="C3"><v>4</v></c>
+cf whole	cell	D3	<c r="D3"><v>5</v></c>
+cf whole	cell	E3	<c r="E3"><v>6</v></c>
+cf whole	cell	F3	<c r="F3"><v>7</v></c>
+cf whole	cell	G3	<c r="G3"><v>8</v></c>
+cf whole	cell	H3	<c r="H3"><v>9</v></c>
+cf whole	cell	I3	<c r="I3"><v>10</v></c>
+cf whole	cell	A4	<c r="A4"><v>3</v></c>
+cf whole	cell	B4	<c r="B4"><v>4</v></c>
+cf whole	cell	C4	<c r="C4"><v>5</v></c>
+cf whole	cell	D4	<c r="D4"><v>6</v></c>
+cf whole	cell	E4	<c r="E4"><v>7</v></c>
+cf whole	cell	F4	<c r="F4"><v>8</v></c>
+cf whole	cell	G4	<c r="G4"><v>9</v></c>
+cf whole	cell	H4	<c r="H4"><v>10</v></c>
+cf whole	cell	I4	<c r="I4"><v>11</v></c>
+cf whole	cell	A5	<c r="A5"><v>4</v></c>
+cf whole	cell	B5	<c r="B5"><v>5</v></c>
+cf whole	cell	C5	<c r="C5"><v>6</v></c>
+cf whole	cell	D5	<c r="D5"><v>7</v></c>
+cf whole	cell	E5	<c r="E5"><v>8</v></c>
+cf whole	cell	F5	<c r="F5"><v>9</v></c>
+cf whole	cell	G5	<c r="G5"><v>10</v></c>
+cf whole	cell	H5	<c r="H5"><v>11</v></c>
+cf whole	cell	I5	<c r="I5"><v>12</v></c>
+cf whole	cell	A6	<c r="A6"><v>5</v></c>
+cf whole	cell	B6	<c r="B6"><v>6</v></c>
+cf whole	cell	C6	<c r="C6"><v>7</v></c>
+cf whole	cell	D6	<c r="D6"><v>8</v></c>
+cf whole	cell	E6	<c r="E6"><v>9</v></c>
+cf whole	cell	F6	<c r="F6"><v>10</v></c>
+cf whole	cell	G6	<c r="G6"><v>11</v></c>
+cf whole	cell	H6	<c r="H6"><v>12</v></c>
+cf whole	cell	I6	<c r="I6"><v>13</v></c>
+cf whole	part	comments	absent
+cf whole	part	vmlDrawing	absent
+cf whole	part	threadedComment	absent
+cf whole	part	persons	absent
+cf whole	count	dxfs	3
+cf whole	count	cellXfs	1
+cf whole	rels		absent
+cf whole	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+cf whole	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+cf corner	sheet	hyperlinks 0	absent
+cf corner	sheet	legacyDrawing 0	absent
+cf corner	sheet	conditionalFormatting 0	<conditionalFormatting sqref="A2:C3 B1:C1"><cfRule type="cellIs" dxfId="2" priority="1" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting>
+cf corner	sheet	conditionalFormatting 1	<conditionalFormatting sqref="E1:E5"><cfRule type="dataBar" priority="2"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst></cfRule></conditionalFormatting>
+cf corner	sheet	conditionalFormatting 2	<conditionalFormatting sqref="G1:G3 I1:I3"><cfRule type="cellIs" dxfId="1" priority="3" operator="lessThan"><formula>3</formula></cfRule></conditionalFormatting>
+cf corner	sheet	conditionalFormatting 3	<conditionalFormatting sqref="H1:H4"><cfRule type="cellIs" dxfId="0" priority="4" operator="equal"><formula>4</formula></cfRule></conditionalFormatting>
+cf corner	sheet	extLst 0	<extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst>
+cf corner	sheet	extLst 1	<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" id="{DA7ABA51-AAAA-BBBB-0001-000000000001}"><x14:dataBar minLength="0" maxLength="100" border="1" negativeBarBorderColorSameAsPositive="0"><x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/><x14:borderColor rgb="FF638EC6"/><x14:negativeFillColor rgb="FFFF0000"/><x14:negativeBorderColor rgb="FFFF0000"/><x14:axisColor rgb="FF000000"/></x14:dataBar></x14:cfRule><xm:sqref>E1:E5</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>
+cf corner	cell	A1	<c r="A1"><v>0</v></c>
+cf corner	cell	B1	<c r="B1"><v>1</v></c>
+cf corner	cell	C1	<c r="C1"><v>2</v></c>
+cf corner	cell	D1	<c r="D1"><v>3</v></c>
+cf corner	cell	E1	<c r="E1"><v>4</v></c>
+cf corner	cell	F1	<c r="F1"><v>5</v></c>
+cf corner	cell	G1	<c r="G1"><v>6</v></c>
+cf corner	cell	H1	<c r="H1"><v>7</v></c>
+cf corner	cell	I1	<c r="I1"><v>8</v></c>
+cf corner	cell	A2	<c r="A2"><v>1</v></c>
+cf corner	cell	B2	<c r="B2"><v>2</v></c>
+cf corner	cell	C2	<c r="C2"><v>3</v></c>
+cf corner	cell	D2	<c r="D2"><v>4</v></c>
+cf corner	cell	E2	<c r="E2"><v>5</v></c>
+cf corner	cell	F2	<c r="F2"><v>6</v></c>
+cf corner	cell	G2	<c r="G2"><v>7</v></c>
+cf corner	cell	H2	<c r="H2"><v>8</v></c>
+cf corner	cell	I2	<c r="I2"><v>9</v></c>
+cf corner	cell	A3	<c r="A3"><v>2</v></c>
+cf corner	cell	B3	<c r="B3"><v>3</v></c>
+cf corner	cell	C3	<c r="C3"><v>4</v></c>
+cf corner	cell	D3	<c r="D3"><v>5</v></c>
+cf corner	cell	E3	<c r="E3"><v>6</v></c>
+cf corner	cell	F3	<c r="F3"><v>7</v></c>
+cf corner	cell	G3	<c r="G3"><v>8</v></c>
+cf corner	cell	H3	<c r="H3"><v>9</v></c>
+cf corner	cell	I3	<c r="I3"><v>10</v></c>
+cf corner	cell	A4	<c r="A4"><v>3</v></c>
+cf corner	cell	B4	<c r="B4"><v>4</v></c>
+cf corner	cell	C4	<c r="C4"><v>5</v></c>
+cf corner	cell	D4	<c r="D4"><v>6</v></c>
+cf corner	cell	E4	<c r="E4"><v>7</v></c>
+cf corner	cell	F4	<c r="F4"><v>8</v></c>
+cf corner	cell	G4	<c r="G4"><v>9</v></c>
+cf corner	cell	H4	<c r="H4"><v>10</v></c>
+cf corner	cell	I4	<c r="I4"><v>11</v></c>
+cf corner	cell	A5	<c r="A5"><v>4</v></c>
+cf corner	cell	B5	<c r="B5"><v>5</v></c>
+cf corner	cell	C5	<c r="C5"><v>6</v></c>
+cf corner	cell	D5	<c r="D5"><v>7</v></c>
+cf corner	cell	E5	<c r="E5"><v>8</v></c>
+cf corner	cell	F5	<c r="F5"><v>9</v></c>
+cf corner	cell	G5	<c r="G5"><v>10</v></c>
+cf corner	cell	H5	<c r="H5"><v>11</v></c>
+cf corner	cell	I5	<c r="I5"><v>12</v></c>
+cf corner	cell	A6	<c r="A6"><v>5</v></c>
+cf corner	cell	B6	<c r="B6"><v>6</v></c>
+cf corner	cell	C6	<c r="C6"><v>7</v></c>
+cf corner	cell	D6	<c r="D6"><v>8</v></c>
+cf corner	cell	E6	<c r="E6"><v>9</v></c>
+cf corner	cell	F6	<c r="F6"><v>10</v></c>
+cf corner	cell	G6	<c r="G6"><v>11</v></c>
+cf corner	cell	H6	<c r="H6"><v>12</v></c>
+cf corner	cell	I6	<c r="I6"><v>13</v></c>
+cf corner	part	comments	absent
+cf corner	part	vmlDrawing	absent
+cf corner	part	threadedComment	absent
+cf corner	part	persons	absent
+cf corner	count	dxfs	3
+cf corner	count	cellXfs	1
+cf corner	rels		absent
+cf corner	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+cf corner	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+cf edge	sheet	hyperlinks 0	absent
+cf edge	sheet	legacyDrawing 0	absent
+cf edge	sheet	conditionalFormatting 0	<conditionalFormatting sqref="A2:C3"><cfRule type="cellIs" dxfId="2" priority="1" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting>
+cf edge	sheet	conditionalFormatting 1	<conditionalFormatting sqref="E1:E5"><cfRule type="dataBar" priority="2"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst></cfRule></conditionalFormatting>
+cf edge	sheet	conditionalFormatting 2	<conditionalFormatting sqref="G1:G3 I1:I3"><cfRule type="cellIs" dxfId="1" priority="3" operator="lessThan"><formula>3</formula></cfRule></conditionalFormatting>
+cf edge	sheet	conditionalFormatting 3	<conditionalFormatting sqref="H1:H4"><cfRule type="cellIs" dxfId="0" priority="4" operator="equal"><formula>4</formula></cfRule></conditionalFormatting>
+cf edge	sheet	extLst 0	<extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst>
+cf edge	sheet	extLst 1	<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" id="{DA7ABA51-AAAA-BBBB-0001-000000000001}"><x14:dataBar minLength="0" maxLength="100" border="1" negativeBarBorderColorSameAsPositive="0"><x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/><x14:borderColor rgb="FF638EC6"/><x14:negativeFillColor rgb="FFFF0000"/><x14:negativeBorderColor rgb="FFFF0000"/><x14:axisColor rgb="FF000000"/></x14:dataBar></x14:cfRule><xm:sqref>E1:E5</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>
+cf edge	cell	A1	<c r="A1"><v>0</v></c>
+cf edge	cell	B1	<c r="B1"><v>1</v></c>
+cf edge	cell	C1	<c r="C1"><v>2</v></c>
+cf edge	cell	D1	<c r="D1"><v>3</v></c>
+cf edge	cell	E1	<c r="E1"><v>4</v></c>
+cf edge	cell	F1	<c r="F1"><v>5</v></c>
+cf edge	cell	G1	<c r="G1"><v>6</v></c>
+cf edge	cell	H1	<c r="H1"><v>7</v></c>
+cf edge	cell	I1	<c r="I1"><v>8</v></c>
+cf edge	cell	A2	<c r="A2"><v>1</v></c>
+cf edge	cell	B2	<c r="B2"><v>2</v></c>
+cf edge	cell	C2	<c r="C2"><v>3</v></c>
+cf edge	cell	D2	<c r="D2"><v>4</v></c>
+cf edge	cell	E2	<c r="E2"><v>5</v></c>
+cf edge	cell	F2	<c r="F2"><v>6</v></c>
+cf edge	cell	G2	<c r="G2"><v>7</v></c>
+cf edge	cell	H2	<c r="H2"><v>8</v></c>
+cf edge	cell	I2	<c r="I2"><v>9</v></c>
+cf edge	cell	A3	<c r="A3"><v>2</v></c>
+cf edge	cell	B3	<c r="B3"><v>3</v></c>
+cf edge	cell	C3	<c r="C3"><v>4</v></c>
+cf edge	cell	D3	<c r="D3"><v>5</v></c>
+cf edge	cell	E3	<c r="E3"><v>6</v></c>
+cf edge	cell	F3	<c r="F3"><v>7</v></c>
+cf edge	cell	G3	<c r="G3"><v>8</v></c>
+cf edge	cell	H3	<c r="H3"><v>9</v></c>
+cf edge	cell	I3	<c r="I3"><v>10</v></c>
+cf edge	cell	A4	<c r="A4"><v>3</v></c>
+cf edge	cell	B4	<c r="B4"><v>4</v></c>
+cf edge	cell	C4	<c r="C4"><v>5</v></c>
+cf edge	cell	D4	<c r="D4"><v>6</v></c>
+cf edge	cell	E4	<c r="E4"><v>7</v></c>
+cf edge	cell	F4	<c r="F4"><v>8</v></c>
+cf edge	cell	G4	<c r="G4"><v>9</v></c>
+cf edge	cell	H4	<c r="H4"><v>10</v></c>
+cf edge	cell	I4	<c r="I4"><v>11</v></c>
+cf edge	cell	A5	<c r="A5"><v>4</v></c>
+cf edge	cell	B5	<c r="B5"><v>5</v></c>
+cf edge	cell	C5	<c r="C5"><v>6</v></c>
+cf edge	cell	D5	<c r="D5"><v>7</v></c>
+cf edge	cell	E5	<c r="E5"><v>8</v></c>
+cf edge	cell	F5	<c r="F5"><v>9</v></c>
+cf edge	cell	G5	<c r="G5"><v>10</v></c>
+cf edge	cell	H5	<c r="H5"><v>11</v></c>
+cf edge	cell	I5	<c r="I5"><v>12</v></c>
+cf edge	cell	A6	<c r="A6"><v>5</v></c>
+cf edge	cell	B6	<c r="B6"><v>6</v></c>
+cf edge	cell	C6	<c r="C6"><v>7</v></c>
+cf edge	cell	D6	<c r="D6"><v>8</v></c>
+cf edge	cell	E6	<c r="E6"><v>9</v></c>
+cf edge	cell	F6	<c r="F6"><v>10</v></c>
+cf edge	cell	G6	<c r="G6"><v>11</v></c>
+cf edge	cell	H6	<c r="H6"><v>12</v></c>
+cf edge	cell	I6	<c r="I6"><v>13</v></c>
+cf edge	part	comments	absent
+cf edge	part	vmlDrawing	absent
+cf edge	part	threadedComment	absent
+cf edge	part	persons	absent
+cf edge	count	dxfs	3
+cf edge	count	cellXfs	1
+cf edge	rels		absent
+cf edge	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+cf edge	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+cf middle	sheet	hyperlinks 0	absent
+cf middle	sheet	legacyDrawing 0	absent
+cf middle	sheet	conditionalFormatting 0	<conditionalFormatting sqref="A1:C1 A3:C3 A2 C2"><cfRule type="cellIs" dxfId="2" priority="1" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting>
+cf middle	sheet	conditionalFormatting 1	<conditionalFormatting sqref="E1:E5"><cfRule type="dataBar" priority="2"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst></cfRule></conditionalFormatting>
+cf middle	sheet	conditionalFormatting 2	<conditionalFormatting sqref="G1:G3 I1:I3"><cfRule type="cellIs" dxfId="1" priority="3" operator="lessThan"><formula>3</formula></cfRule></conditionalFormatting>
+cf middle	sheet	conditionalFormatting 3	<conditionalFormatting sqref="H1:H4"><cfRule type="cellIs" dxfId="0" priority="4" operator="equal"><formula>4</formula></cfRule></conditionalFormatting>
+cf middle	sheet	extLst 0	<extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst>
+cf middle	sheet	extLst 1	<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" id="{DA7ABA51-AAAA-BBBB-0001-000000000001}"><x14:dataBar minLength="0" maxLength="100" border="1" negativeBarBorderColorSameAsPositive="0"><x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/><x14:borderColor rgb="FF638EC6"/><x14:negativeFillColor rgb="FFFF0000"/><x14:negativeBorderColor rgb="FFFF0000"/><x14:axisColor rgb="FF000000"/></x14:dataBar></x14:cfRule><xm:sqref>E1:E5</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>
+cf middle	cell	A1	<c r="A1"><v>0</v></c>
+cf middle	cell	B1	<c r="B1"><v>1</v></c>
+cf middle	cell	C1	<c r="C1"><v>2</v></c>
+cf middle	cell	D1	<c r="D1"><v>3</v></c>
+cf middle	cell	E1	<c r="E1"><v>4</v></c>
+cf middle	cell	F1	<c r="F1"><v>5</v></c>
+cf middle	cell	G1	<c r="G1"><v>6</v></c>
+cf middle	cell	H1	<c r="H1"><v>7</v></c>
+cf middle	cell	I1	<c r="I1"><v>8</v></c>
+cf middle	cell	A2	<c r="A2"><v>1</v></c>
+cf middle	cell	B2	<c r="B2"><v>2</v></c>
+cf middle	cell	C2	<c r="C2"><v>3</v></c>
+cf middle	cell	D2	<c r="D2"><v>4</v></c>
+cf middle	cell	E2	<c r="E2"><v>5</v></c>
+cf middle	cell	F2	<c r="F2"><v>6</v></c>
+cf middle	cell	G2	<c r="G2"><v>7</v></c>
+cf middle	cell	H2	<c r="H2"><v>8</v></c>
+cf middle	cell	I2	<c r="I2"><v>9</v></c>
+cf middle	cell	A3	<c r="A3"><v>2</v></c>
+cf middle	cell	B3	<c r="B3"><v>3</v></c>
+cf middle	cell	C3	<c r="C3"><v>4</v></c>
+cf middle	cell	D3	<c r="D3"><v>5</v></c>
+cf middle	cell	E3	<c r="E3"><v>6</v></c>
+cf middle	cell	F3	<c r="F3"><v>7</v></c>
+cf middle	cell	G3	<c r="G3"><v>8</v></c>
+cf middle	cell	H3	<c r="H3"><v>9</v></c>
+cf middle	cell	I3	<c r="I3"><v>10</v></c>
+cf middle	cell	A4	<c r="A4"><v>3</v></c>
+cf middle	cell	B4	<c r="B4"><v>4</v></c>
+cf middle	cell	C4	<c r="C4"><v>5</v></c>
+cf middle	cell	D4	<c r="D4"><v>6</v></c>
+cf middle	cell	E4	<c r="E4"><v>7</v></c>
+cf middle	cell	F4	<c r="F4"><v>8</v></c>
+cf middle	cell	G4	<c r="G4"><v>9</v></c>
+cf middle	cell	H4	<c r="H4"><v>10</v></c>
+cf middle	cell	I4	<c r="I4"><v>11</v></c>
+cf middle	cell	A5	<c r="A5"><v>4</v></c>
+cf middle	cell	B5	<c r="B5"><v>5</v></c>
+cf middle	cell	C5	<c r="C5"><v>6</v></c>
+cf middle	cell	D5	<c r="D5"><v>7</v></c>
+cf middle	cell	E5	<c r="E5"><v>8</v></c>
+cf middle	cell	F5	<c r="F5"><v>9</v></c>
+cf middle	cell	G5	<c r="G5"><v>10</v></c>
+cf middle	cell	H5	<c r="H5"><v>11</v></c>
+cf middle	cell	I5	<c r="I5"><v>12</v></c>
+cf middle	cell	A6	<c r="A6"><v>5</v></c>
+cf middle	cell	B6	<c r="B6"><v>6</v></c>
+cf middle	cell	C6	<c r="C6"><v>7</v></c>
+cf middle	cell	D6	<c r="D6"><v>8</v></c>
+cf middle	cell	E6	<c r="E6"><v>9</v></c>
+cf middle	cell	F6	<c r="F6"><v>10</v></c>
+cf middle	cell	G6	<c r="G6"><v>11</v></c>
+cf middle	cell	H6	<c r="H6"><v>12</v></c>
+cf middle	cell	I6	<c r="I6"><v>13</v></c>
+cf middle	part	comments	absent
+cf middle	part	vmlDrawing	absent
+cf middle	part	threadedComment	absent
+cf middle	part	persons	absent
+cf middle	count	dxfs	3
+cf middle	count	cellXfs	1
+cf middle	rels		absent
+cf middle	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+cf middle	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+cf column	sheet	hyperlinks 0	absent
+cf column	sheet	legacyDrawing 0	absent
+cf column	sheet	conditionalFormatting 0	<conditionalFormatting sqref="A1:A3 C1:C3"><cfRule type="cellIs" dxfId="2" priority="1" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting>
+cf column	sheet	conditionalFormatting 1	<conditionalFormatting sqref="E1:E5"><cfRule type="dataBar" priority="2"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst></cfRule></conditionalFormatting>
+cf column	sheet	conditionalFormatting 2	<conditionalFormatting sqref="G1:G3 I1:I3"><cfRule type="cellIs" dxfId="1" priority="3" operator="lessThan"><formula>3</formula></cfRule></conditionalFormatting>
+cf column	sheet	conditionalFormatting 3	<conditionalFormatting sqref="H1:H4"><cfRule type="cellIs" dxfId="0" priority="4" operator="equal"><formula>4</formula></cfRule></conditionalFormatting>
+cf column	sheet	extLst 0	<extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst>
+cf column	sheet	extLst 1	<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" id="{DA7ABA51-AAAA-BBBB-0001-000000000001}"><x14:dataBar minLength="0" maxLength="100" border="1" negativeBarBorderColorSameAsPositive="0"><x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/><x14:borderColor rgb="FF638EC6"/><x14:negativeFillColor rgb="FFFF0000"/><x14:negativeBorderColor rgb="FFFF0000"/><x14:axisColor rgb="FF000000"/></x14:dataBar></x14:cfRule><xm:sqref>E1:E5</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>
+cf column	cell	A1	<c r="A1"><v>0</v></c>
+cf column	cell	B1	<c r="B1"><v>1</v></c>
+cf column	cell	C1	<c r="C1"><v>2</v></c>
+cf column	cell	D1	<c r="D1"><v>3</v></c>
+cf column	cell	E1	<c r="E1"><v>4</v></c>
+cf column	cell	F1	<c r="F1"><v>5</v></c>
+cf column	cell	G1	<c r="G1"><v>6</v></c>
+cf column	cell	H1	<c r="H1"><v>7</v></c>
+cf column	cell	I1	<c r="I1"><v>8</v></c>
+cf column	cell	A2	<c r="A2"><v>1</v></c>
+cf column	cell	B2	<c r="B2"><v>2</v></c>
+cf column	cell	C2	<c r="C2"><v>3</v></c>
+cf column	cell	D2	<c r="D2"><v>4</v></c>
+cf column	cell	E2	<c r="E2"><v>5</v></c>
+cf column	cell	F2	<c r="F2"><v>6</v></c>
+cf column	cell	G2	<c r="G2"><v>7</v></c>
+cf column	cell	H2	<c r="H2"><v>8</v></c>
+cf column	cell	I2	<c r="I2"><v>9</v></c>
+cf column	cell	A3	<c r="A3"><v>2</v></c>
+cf column	cell	B3	<c r="B3"><v>3</v></c>
+cf column	cell	C3	<c r="C3"><v>4</v></c>
+cf column	cell	D3	<c r="D3"><v>5</v></c>
+cf column	cell	E3	<c r="E3"><v>6</v></c>
+cf column	cell	F3	<c r="F3"><v>7</v></c>
+cf column	cell	G3	<c r="G3"><v>8</v></c>
+cf column	cell	H3	<c r="H3"><v>9</v></c>
+cf column	cell	I3	<c r="I3"><v>10</v></c>
+cf column	cell	A4	<c r="A4"><v>3</v></c>
+cf column	cell	B4	<c r="B4"><v>4</v></c>
+cf column	cell	C4	<c r="C4"><v>5</v></c>
+cf column	cell	D4	<c r="D4"><v>6</v></c>
+cf column	cell	E4	<c r="E4"><v>7</v></c>
+cf column	cell	F4	<c r="F4"><v>8</v></c>
+cf column	cell	G4	<c r="G4"><v>9</v></c>
+cf column	cell	H4	<c r="H4"><v>10</v></c>
+cf column	cell	I4	<c r="I4"><v>11</v></c>
+cf column	cell	A5	<c r="A5"><v>4</v></c>
+cf column	cell	B5	<c r="B5"><v>5</v></c>
+cf column	cell	C5	<c r="C5"><v>6</v></c>
+cf column	cell	D5	<c r="D5"><v>7</v></c>
+cf column	cell	E5	<c r="E5"><v>8</v></c>
+cf column	cell	F5	<c r="F5"><v>9</v></c>
+cf column	cell	G5	<c r="G5"><v>10</v></c>
+cf column	cell	H5	<c r="H5"><v>11</v></c>
+cf column	cell	I5	<c r="I5"><v>12</v></c>
+cf column	cell	A6	<c r="A6"><v>5</v></c>
+cf column	cell	B6	<c r="B6"><v>6</v></c>
+cf column	cell	C6	<c r="C6"><v>7</v></c>
+cf column	cell	D6	<c r="D6"><v>8</v></c>
+cf column	cell	E6	<c r="E6"><v>9</v></c>
+cf column	cell	F6	<c r="F6"><v>10</v></c>
+cf column	cell	G6	<c r="G6"><v>11</v></c>
+cf column	cell	H6	<c r="H6"><v>12</v></c>
+cf column	cell	I6	<c r="I6"><v>13</v></c>
+cf column	part	comments	absent
+cf column	part	vmlDrawing	absent
+cf column	part	threadedComment	absent
+cf column	part	persons	absent
+cf column	count	dxfs	3
+cf column	count	cellXfs	1
+cf column	rels		absent
+cf column	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+cf column	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+cf two areas	sheet	hyperlinks 0	absent
+cf two areas	sheet	legacyDrawing 0	absent
+cf two areas	sheet	conditionalFormatting 0	<conditionalFormatting sqref="A1:C3"><cfRule type="cellIs" dxfId="2" priority="1" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting>
+cf two areas	sheet	conditionalFormatting 1	<conditionalFormatting sqref="E1:E5"><cfRule type="dataBar" priority="2"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst></cfRule></conditionalFormatting>
+cf two areas	sheet	conditionalFormatting 2	<conditionalFormatting sqref="G1 I1 I3 G3"><cfRule type="cellIs" dxfId="1" priority="3" operator="lessThan"><formula>3</formula></cfRule></conditionalFormatting>
+cf two areas	sheet	conditionalFormatting 3	<conditionalFormatting sqref="H1 H3:H4"><cfRule type="cellIs" dxfId="0" priority="4" operator="equal"><formula>4</formula></cfRule></conditionalFormatting>
+cf two areas	sheet	extLst 0	<extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst>
+cf two areas	sheet	extLst 1	<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" id="{DA7ABA51-AAAA-BBBB-0001-000000000001}"><x14:dataBar minLength="0" maxLength="100" border="1" negativeBarBorderColorSameAsPositive="0"><x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/><x14:borderColor rgb="FF638EC6"/><x14:negativeFillColor rgb="FFFF0000"/><x14:negativeBorderColor rgb="FFFF0000"/><x14:axisColor rgb="FF000000"/></x14:dataBar></x14:cfRule><xm:sqref>E1:E5</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>
+cf two areas	cell	A1	<c r="A1"><v>0</v></c>
+cf two areas	cell	B1	<c r="B1"><v>1</v></c>
+cf two areas	cell	C1	<c r="C1"><v>2</v></c>
+cf two areas	cell	D1	<c r="D1"><v>3</v></c>
+cf two areas	cell	E1	<c r="E1"><v>4</v></c>
+cf two areas	cell	F1	<c r="F1"><v>5</v></c>
+cf two areas	cell	G1	<c r="G1"><v>6</v></c>
+cf two areas	cell	H1	<c r="H1"><v>7</v></c>
+cf two areas	cell	I1	<c r="I1"><v>8</v></c>
+cf two areas	cell	A2	<c r="A2"><v>1</v></c>
+cf two areas	cell	B2	<c r="B2"><v>2</v></c>
+cf two areas	cell	C2	<c r="C2"><v>3</v></c>
+cf two areas	cell	D2	<c r="D2"><v>4</v></c>
+cf two areas	cell	E2	<c r="E2"><v>5</v></c>
+cf two areas	cell	F2	<c r="F2"><v>6</v></c>
+cf two areas	cell	G2	<c r="G2"><v>7</v></c>
+cf two areas	cell	H2	<c r="H2"><v>8</v></c>
+cf two areas	cell	I2	<c r="I2"><v>9</v></c>
+cf two areas	cell	A3	<c r="A3"><v>2</v></c>
+cf two areas	cell	B3	<c r="B3"><v>3</v></c>
+cf two areas	cell	C3	<c r="C3"><v>4</v></c>
+cf two areas	cell	D3	<c r="D3"><v>5</v></c>
+cf two areas	cell	E3	<c r="E3"><v>6</v></c>
+cf two areas	cell	F3	<c r="F3"><v>7</v></c>
+cf two areas	cell	G3	<c r="G3"><v>8</v></c>
+cf two areas	cell	H3	<c r="H3"><v>9</v></c>
+cf two areas	cell	I3	<c r="I3"><v>10</v></c>
+cf two areas	cell	A4	<c r="A4"><v>3</v></c>
+cf two areas	cell	B4	<c r="B4"><v>4</v></c>
+cf two areas	cell	C4	<c r="C4"><v>5</v></c>
+cf two areas	cell	D4	<c r="D4"><v>6</v></c>
+cf two areas	cell	E4	<c r="E4"><v>7</v></c>
+cf two areas	cell	F4	<c r="F4"><v>8</v></c>
+cf two areas	cell	G4	<c r="G4"><v>9</v></c>
+cf two areas	cell	H4	<c r="H4"><v>10</v></c>
+cf two areas	cell	I4	<c r="I4"><v>11</v></c>
+cf two areas	cell	A5	<c r="A5"><v>4</v></c>
+cf two areas	cell	B5	<c r="B5"><v>5</v></c>
+cf two areas	cell	C5	<c r="C5"><v>6</v></c>
+cf two areas	cell	D5	<c r="D5"><v>7</v></c>
+cf two areas	cell	E5	<c r="E5"><v>8</v></c>
+cf two areas	cell	F5	<c r="F5"><v>9</v></c>
+cf two areas	cell	G5	<c r="G5"><v>10</v></c>
+cf two areas	cell	H5	<c r="H5"><v>11</v></c>
+cf two areas	cell	I5	<c r="I5"><v>12</v></c>
+cf two areas	cell	A6	<c r="A6"><v>5</v></c>
+cf two areas	cell	B6	<c r="B6"><v>6</v></c>
+cf two areas	cell	C6	<c r="C6"><v>7</v></c>
+cf two areas	cell	D6	<c r="D6"><v>8</v></c>
+cf two areas	cell	E6	<c r="E6"><v>9</v></c>
+cf two areas	cell	F6	<c r="F6"><v>10</v></c>
+cf two areas	cell	G6	<c r="G6"><v>11</v></c>
+cf two areas	cell	H6	<c r="H6"><v>12</v></c>
+cf two areas	cell	I6	<c r="I6"><v>13</v></c>
+cf two areas	part	comments	absent
+cf two areas	part	vmlDrawing	absent
+cf two areas	part	threadedComment	absent
+cf two areas	part	persons	absent
+cf two areas	count	dxfs	3
+cf two areas	count	cellXfs	1
+cf two areas	rels		absent
+cf two areas	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+cf two areas	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+cf one block	sheet	hyperlinks 0	absent
+cf one block	sheet	legacyDrawing 0	absent
+cf one block	sheet	conditionalFormatting 0	<conditionalFormatting sqref="A1:C3"><cfRule type="cellIs" dxfId="2" priority="1" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting>
+cf one block	sheet	conditionalFormatting 1	<conditionalFormatting sqref="E1:E5"><cfRule type="dataBar" priority="2"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst></cfRule></conditionalFormatting>
+cf one block	sheet	conditionalFormatting 2	<conditionalFormatting sqref="G1:G3 I1:I3"><cfRule type="cellIs" dxfId="1" priority="3" operator="lessThan"><formula>3</formula></cfRule></conditionalFormatting>
+cf one block	sheet	extLst 0	<extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst>
+cf one block	sheet	extLst 1	<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" id="{DA7ABA51-AAAA-BBBB-0001-000000000001}"><x14:dataBar minLength="0" maxLength="100" border="1" negativeBarBorderColorSameAsPositive="0"><x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/><x14:borderColor rgb="FF638EC6"/><x14:negativeFillColor rgb="FFFF0000"/><x14:negativeBorderColor rgb="FFFF0000"/><x14:axisColor rgb="FF000000"/></x14:dataBar></x14:cfRule><xm:sqref>E1:E5</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>
+cf one block	cell	A1	<c r="A1"><v>0</v></c>
+cf one block	cell	B1	<c r="B1"><v>1</v></c>
+cf one block	cell	C1	<c r="C1"><v>2</v></c>
+cf one block	cell	D1	<c r="D1"><v>3</v></c>
+cf one block	cell	E1	<c r="E1"><v>4</v></c>
+cf one block	cell	F1	<c r="F1"><v>5</v></c>
+cf one block	cell	G1	<c r="G1"><v>6</v></c>
+cf one block	cell	H1	<c r="H1"><v>7</v></c>
+cf one block	cell	I1	<c r="I1"><v>8</v></c>
+cf one block	cell	A2	<c r="A2"><v>1</v></c>
+cf one block	cell	B2	<c r="B2"><v>2</v></c>
+cf one block	cell	C2	<c r="C2"><v>3</v></c>
+cf one block	cell	D2	<c r="D2"><v>4</v></c>
+cf one block	cell	E2	<c r="E2"><v>5</v></c>
+cf one block	cell	F2	<c r="F2"><v>6</v></c>
+cf one block	cell	G2	<c r="G2"><v>7</v></c>
+cf one block	cell	H2	<c r="H2"><v>8</v></c>
+cf one block	cell	I2	<c r="I2"><v>9</v></c>
+cf one block	cell	A3	<c r="A3"><v>2</v></c>
+cf one block	cell	B3	<c r="B3"><v>3</v></c>
+cf one block	cell	C3	<c r="C3"><v>4</v></c>
+cf one block	cell	D3	<c r="D3"><v>5</v></c>
+cf one block	cell	E3	<c r="E3"><v>6</v></c>
+cf one block	cell	F3	<c r="F3"><v>7</v></c>
+cf one block	cell	G3	<c r="G3"><v>8</v></c>
+cf one block	cell	H3	<c r="H3"><v>9</v></c>
+cf one block	cell	I3	<c r="I3"><v>10</v></c>
+cf one block	cell	A4	<c r="A4"><v>3</v></c>
+cf one block	cell	B4	<c r="B4"><v>4</v></c>
+cf one block	cell	C4	<c r="C4"><v>5</v></c>
+cf one block	cell	D4	<c r="D4"><v>6</v></c>
+cf one block	cell	E4	<c r="E4"><v>7</v></c>
+cf one block	cell	F4	<c r="F4"><v>8</v></c>
+cf one block	cell	G4	<c r="G4"><v>9</v></c>
+cf one block	cell	H4	<c r="H4"><v>10</v></c>
+cf one block	cell	I4	<c r="I4"><v>11</v></c>
+cf one block	cell	A5	<c r="A5"><v>4</v></c>
+cf one block	cell	B5	<c r="B5"><v>5</v></c>
+cf one block	cell	C5	<c r="C5"><v>6</v></c>
+cf one block	cell	D5	<c r="D5"><v>7</v></c>
+cf one block	cell	E5	<c r="E5"><v>8</v></c>
+cf one block	cell	F5	<c r="F5"><v>9</v></c>
+cf one block	cell	G5	<c r="G5"><v>10</v></c>
+cf one block	cell	H5	<c r="H5"><v>11</v></c>
+cf one block	cell	I5	<c r="I5"><v>12</v></c>
+cf one block	cell	A6	<c r="A6"><v>5</v></c>
+cf one block	cell	B6	<c r="B6"><v>6</v></c>
+cf one block	cell	C6	<c r="C6"><v>7</v></c>
+cf one block	cell	D6	<c r="D6"><v>8</v></c>
+cf one block	cell	E6	<c r="E6"><v>9</v></c>
+cf one block	cell	F6	<c r="F6"><v>10</v></c>
+cf one block	cell	G6	<c r="G6"><v>11</v></c>
+cf one block	cell	H6	<c r="H6"><v>12</v></c>
+cf one block	cell	I6	<c r="I6"><v>13</v></c>
+cf one block	part	comments	absent
+cf one block	part	vmlDrawing	absent
+cf one block	part	threadedComment	absent
+cf one block	part	persons	absent
+cf one block	count	dxfs	3
+cf one block	count	cellXfs	1
+cf one block	rels		absent
+cf one block	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+cf one block	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+cf bar part	sheet	hyperlinks 0	absent
+cf bar part	sheet	legacyDrawing 0	absent
+cf bar part	sheet	conditionalFormatting 0	<conditionalFormatting sqref="A1:C3"><cfRule type="cellIs" dxfId="2" priority="1" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting>
+cf bar part	sheet	conditionalFormatting 1	<conditionalFormatting sqref="E3:E5 E1"><cfRule type="dataBar" priority="2"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst></cfRule></conditionalFormatting>
+cf bar part	sheet	conditionalFormatting 2	<conditionalFormatting sqref="G1:G3 I1:I3"><cfRule type="cellIs" dxfId="1" priority="3" operator="lessThan"><formula>3</formula></cfRule></conditionalFormatting>
+cf bar part	sheet	conditionalFormatting 3	<conditionalFormatting sqref="H1:H4"><cfRule type="cellIs" dxfId="0" priority="4" operator="equal"><formula>4</formula></cfRule></conditionalFormatting>
+cf bar part	sheet	extLst 0	<extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{DA7ABA51-AAAA-BBBB-0001-000000000001}</x14:id></ext></extLst>
+cf bar part	sheet	extLst 1	<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:conditionalFormattings><x14:conditionalFormatting xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><x14:cfRule type="dataBar" id="{DA7ABA51-AAAA-BBBB-0001-000000000001}"><x14:dataBar minLength="0" maxLength="100" border="1" negativeBarBorderColorSameAsPositive="0"><x14:cfvo type="autoMin"/><x14:cfvo type="autoMax"/><x14:borderColor rgb="FF638EC6"/><x14:negativeFillColor rgb="FFFF0000"/><x14:negativeBorderColor rgb="FFFF0000"/><x14:axisColor rgb="FF000000"/></x14:dataBar></x14:cfRule><xm:sqref>E3:E5 E1</xm:sqref></x14:conditionalFormatting></x14:conditionalFormattings></ext></extLst>
+cf bar part	cell	A1	<c r="A1"><v>0</v></c>
+cf bar part	cell	B1	<c r="B1"><v>1</v></c>
+cf bar part	cell	C1	<c r="C1"><v>2</v></c>
+cf bar part	cell	D1	<c r="D1"><v>3</v></c>
+cf bar part	cell	E1	<c r="E1"><v>4</v></c>
+cf bar part	cell	F1	<c r="F1"><v>5</v></c>
+cf bar part	cell	G1	<c r="G1"><v>6</v></c>
+cf bar part	cell	H1	<c r="H1"><v>7</v></c>
+cf bar part	cell	I1	<c r="I1"><v>8</v></c>
+cf bar part	cell	A2	<c r="A2"><v>1</v></c>
+cf bar part	cell	B2	<c r="B2"><v>2</v></c>
+cf bar part	cell	C2	<c r="C2"><v>3</v></c>
+cf bar part	cell	D2	<c r="D2"><v>4</v></c>
+cf bar part	cell	E2	<c r="E2"><v>5</v></c>
+cf bar part	cell	F2	<c r="F2"><v>6</v></c>
+cf bar part	cell	G2	<c r="G2"><v>7</v></c>
+cf bar part	cell	H2	<c r="H2"><v>8</v></c>
+cf bar part	cell	I2	<c r="I2"><v>9</v></c>
+cf bar part	cell	A3	<c r="A3"><v>2</v></c>
+cf bar part	cell	B3	<c r="B3"><v>3</v></c>
+cf bar part	cell	C3	<c r="C3"><v>4</v></c>
+cf bar part	cell	D3	<c r="D3"><v>5</v></c>
+cf bar part	cell	E3	<c r="E3"><v>6</v></c>
+cf bar part	cell	F3	<c r="F3"><v>7</v></c>
+cf bar part	cell	G3	<c r="G3"><v>8</v></c>
+cf bar part	cell	H3	<c r="H3"><v>9</v></c>
+cf bar part	cell	I3	<c r="I3"><v>10</v></c>
+cf bar part	cell	A4	<c r="A4"><v>3</v></c>
+cf bar part	cell	B4	<c r="B4"><v>4</v></c>
+cf bar part	cell	C4	<c r="C4"><v>5</v></c>
+cf bar part	cell	D4	<c r="D4"><v>6</v></c>
+cf bar part	cell	E4	<c r="E4"><v>7</v></c>
+cf bar part	cell	F4	<c r="F4"><v>8</v></c>
+cf bar part	cell	G4	<c r="G4"><v>9</v></c>
+cf bar part	cell	H4	<c r="H4"><v>10</v></c>
+cf bar part	cell	I4	<c r="I4"><v>11</v></c>
+cf bar part	cell	A5	<c r="A5"><v>4</v></c>
+cf bar part	cell	B5	<c r="B5"><v>5</v></c>
+cf bar part	cell	C5	<c r="C5"><v>6</v></c>
+cf bar part	cell	D5	<c r="D5"><v>7</v></c>
+cf bar part	cell	E5	<c r="E5"><v>8</v></c>
+cf bar part	cell	F5	<c r="F5"><v>9</v></c>
+cf bar part	cell	G5	<c r="G5"><v>10</v></c>
+cf bar part	cell	H5	<c r="H5"><v>11</v></c>
+cf bar part	cell	I5	<c r="I5"><v>12</v></c>
+cf bar part	cell	A6	<c r="A6"><v>5</v></c>
+cf bar part	cell	B6	<c r="B6"><v>6</v></c>
+cf bar part	cell	C6	<c r="C6"><v>7</v></c>
+cf bar part	cell	D6	<c r="D6"><v>8</v></c>
+cf bar part	cell	E6	<c r="E6"><v>9</v></c>
+cf bar part	cell	F6	<c r="F6"><v>10</v></c>
+cf bar part	cell	G6	<c r="G6"><v>11</v></c>
+cf bar part	cell	H6	<c r="H6"><v>12</v></c>
+cf bar part	cell	I6	<c r="I6"><v>13</v></c>
+cf bar part	part	comments	absent
+cf bar part	part	vmlDrawing	absent
+cf bar part	part	threadedComment	absent
+cf bar part	part	persons	absent
+cf bar part	count	dxfs	3
+cf bar part	count	cellXfs	1
+cf bar part	rels		absent
+cf bar part	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+cf bar part	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+cf bar whole	sheet	hyperlinks 0	absent
+cf bar whole	sheet	legacyDrawing 0	absent
+cf bar whole	sheet	conditionalFormatting 0	<conditionalFormatting sqref="A1:C3"><cfRule type="cellIs" dxfId="2" priority="1" operator="greaterThan"><formula>5</formula></cfRule></conditionalFormatting>
+cf bar whole	sheet	conditionalFormatting 1	<conditionalFormatting sqref="G1:G3 I1:I3"><cfRule type="cellIs" dxfId="1" priority="3" operator="lessThan"><formula>3</formula></cfRule></conditionalFormatting>
+cf bar whole	sheet	conditionalFormatting 2	<conditionalFormatting sqref="H1:H4"><cfRule type="cellIs" dxfId="0" priority="4" operator="equal"><formula>4</formula></cfRule></conditionalFormatting>
+cf bar whole	sheet	extLst 0	absent
+cf bar whole	cell	A1	<c r="A1"><v>0</v></c>
+cf bar whole	cell	B1	<c r="B1"><v>1</v></c>
+cf bar whole	cell	C1	<c r="C1"><v>2</v></c>
+cf bar whole	cell	D1	<c r="D1"><v>3</v></c>
+cf bar whole	cell	E1	<c r="E1"><v>4</v></c>
+cf bar whole	cell	F1	<c r="F1"><v>5</v></c>
+cf bar whole	cell	G1	<c r="G1"><v>6</v></c>
+cf bar whole	cell	H1	<c r="H1"><v>7</v></c>
+cf bar whole	cell	I1	<c r="I1"><v>8</v></c>
+cf bar whole	cell	A2	<c r="A2"><v>1</v></c>
+cf bar whole	cell	B2	<c r="B2"><v>2</v></c>
+cf bar whole	cell	C2	<c r="C2"><v>3</v></c>
+cf bar whole	cell	D2	<c r="D2"><v>4</v></c>
+cf bar whole	cell	E2	<c r="E2"><v>5</v></c>
+cf bar whole	cell	F2	<c r="F2"><v>6</v></c>
+cf bar whole	cell	G2	<c r="G2"><v>7</v></c>
+cf bar whole	cell	H2	<c r="H2"><v>8</v></c>
+cf bar whole	cell	I2	<c r="I2"><v>9</v></c>
+cf bar whole	cell	A3	<c r="A3"><v>2</v></c>
+cf bar whole	cell	B3	<c r="B3"><v>3</v></c>
+cf bar whole	cell	C3	<c r="C3"><v>4</v></c>
+cf bar whole	cell	D3	<c r="D3"><v>5</v></c>
+cf bar whole	cell	E3	<c r="E3"><v>6</v></c>
+cf bar whole	cell	F3	<c r="F3"><v>7</v></c>
+cf bar whole	cell	G3	<c r="G3"><v>8</v></c>
+cf bar whole	cell	H3	<c r="H3"><v>9</v></c>
+cf bar whole	cell	I3	<c r="I3"><v>10</v></c>
+cf bar whole	cell	A4	<c r="A4"><v>3</v></c>
+cf bar whole	cell	B4	<c r="B4"><v>4</v></c>
+cf bar whole	cell	C4	<c r="C4"><v>5</v></c>
+cf bar whole	cell	D4	<c r="D4"><v>6</v></c>
+cf bar whole	cell	E4	<c r="E4"><v>7</v></c>
+cf bar whole	cell	F4	<c r="F4"><v>8</v></c>
+cf bar whole	cell	G4	<c r="G4"><v>9</v></c>
+cf bar whole	cell	H4	<c r="H4"><v>10</v></c>
+cf bar whole	cell	I4	<c r="I4"><v>11</v></c>
+cf bar whole	cell	A5	<c r="A5"><v>4</v></c>
+cf bar whole	cell	B5	<c r="B5"><v>5</v></c>
+cf bar whole	cell	C5	<c r="C5"><v>6</v></c>
+cf bar whole	cell	D5	<c r="D5"><v>7</v></c>
+cf bar whole	cell	E5	<c r="E5"><v>8</v></c>
+cf bar whole	cell	F5	<c r="F5"><v>9</v></c>
+cf bar whole	cell	G5	<c r="G5"><v>10</v></c>
+cf bar whole	cell	H5	<c r="H5"><v>11</v></c>
+cf bar whole	cell	I5	<c r="I5"><v>12</v></c>
+cf bar whole	cell	A6	<c r="A6"><v>5</v></c>
+cf bar whole	cell	B6	<c r="B6"><v>6</v></c>
+cf bar whole	cell	C6	<c r="C6"><v>7</v></c>
+cf bar whole	cell	D6	<c r="D6"><v>8</v></c>
+cf bar whole	cell	E6	<c r="E6"><v>9</v></c>
+cf bar whole	cell	F6	<c r="F6"><v>10</v></c>
+cf bar whole	cell	G6	<c r="G6"><v>11</v></c>
+cf bar whole	cell	H6	<c r="H6"><v>12</v></c>
+cf bar whole	cell	I6	<c r="I6"><v>13</v></c>
+cf bar whole	part	comments	absent
+cf bar whole	part	vmlDrawing	absent
+cf bar whole	part	threadedComment	absent
+cf bar whole	part	persons	absent
+cf bar whole	count	dxfs	3
+cf bar whole	count	cellXfs	1
+cf bar whole	rels		absent
+cf bar whole	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+cf bar whole	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+cf all	sheet	hyperlinks 0	absent
+cf all	sheet	legacyDrawing 0	absent
+cf all	sheet	conditionalFormatting 0	absent
+cf all	sheet	extLst 0	absent
+cf all	cell	A1	<c r="A1"><v>0</v></c>
+cf all	cell	B1	<c r="B1"><v>1</v></c>
+cf all	cell	C1	<c r="C1"><v>2</v></c>
+cf all	cell	D1	<c r="D1"><v>3</v></c>
+cf all	cell	E1	<c r="E1"><v>4</v></c>
+cf all	cell	F1	<c r="F1"><v>5</v></c>
+cf all	cell	G1	<c r="G1"><v>6</v></c>
+cf all	cell	H1	<c r="H1"><v>7</v></c>
+cf all	cell	I1	<c r="I1"><v>8</v></c>
+cf all	cell	A2	<c r="A2"><v>1</v></c>
+cf all	cell	B2	<c r="B2"><v>2</v></c>
+cf all	cell	C2	<c r="C2"><v>3</v></c>
+cf all	cell	D2	<c r="D2"><v>4</v></c>
+cf all	cell	E2	<c r="E2"><v>5</v></c>
+cf all	cell	F2	<c r="F2"><v>6</v></c>
+cf all	cell	G2	<c r="G2"><v>7</v></c>
+cf all	cell	H2	<c r="H2"><v>8</v></c>
+cf all	cell	I2	<c r="I2"><v>9</v></c>
+cf all	cell	A3	<c r="A3"><v>2</v></c>
+cf all	cell	B3	<c r="B3"><v>3</v></c>
+cf all	cell	C3	<c r="C3"><v>4</v></c>
+cf all	cell	D3	<c r="D3"><v>5</v></c>
+cf all	cell	E3	<c r="E3"><v>6</v></c>
+cf all	cell	F3	<c r="F3"><v>7</v></c>
+cf all	cell	G3	<c r="G3"><v>8</v></c>
+cf all	cell	H3	<c r="H3"><v>9</v></c>
+cf all	cell	I3	<c r="I3"><v>10</v></c>
+cf all	cell	A4	<c r="A4"><v>3</v></c>
+cf all	cell	B4	<c r="B4"><v>4</v></c>
+cf all	cell	C4	<c r="C4"><v>5</v></c>
+cf all	cell	D4	<c r="D4"><v>6</v></c>
+cf all	cell	E4	<c r="E4"><v>7</v></c>
+cf all	cell	F4	<c r="F4"><v>8</v></c>
+cf all	cell	G4	<c r="G4"><v>9</v></c>
+cf all	cell	H4	<c r="H4"><v>10</v></c>
+cf all	cell	I4	<c r="I4"><v>11</v></c>
+cf all	cell	A5	<c r="A5"><v>4</v></c>
+cf all	cell	B5	<c r="B5"><v>5</v></c>
+cf all	cell	C5	<c r="C5"><v>6</v></c>
+cf all	cell	D5	<c r="D5"><v>7</v></c>
+cf all	cell	E5	<c r="E5"><v>8</v></c>
+cf all	cell	F5	<c r="F5"><v>9</v></c>
+cf all	cell	G5	<c r="G5"><v>10</v></c>
+cf all	cell	H5	<c r="H5"><v>11</v></c>
+cf all	cell	I5	<c r="I5"><v>12</v></c>
+cf all	cell	A6	<c r="A6"><v>5</v></c>
+cf all	cell	B6	<c r="B6"><v>6</v></c>
+cf all	cell	C6	<c r="C6"><v>7</v></c>
+cf all	cell	D6	<c r="D6"><v>8</v></c>
+cf all	cell	E6	<c r="E6"><v>9</v></c>
+cf all	cell	F6	<c r="F6"><v>10</v></c>
+cf all	cell	G6	<c r="G6"><v>11</v></c>
+cf all	cell	H6	<c r="H6"><v>12</v></c>
+cf all	cell	I6	<c r="I6"><v>13</v></c>
+cf all	part	comments	absent
+cf all	part	vmlDrawing	absent
+cf all	part	threadedComment	absent
+cf all	part	persons	absent
+cf all	count	dxfs	3
+cf all	count	cellXfs	1
+cf all	rels		absent
+cf all	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+cf all	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+thread base	sheet	hyperlinks 0	absent
+thread base	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+thread base	sheet	conditionalFormatting 0	absent
+thread base	sheet	extLst 0	absent
+thread base	cell	A1	<c r="A1"><v>1</v></c>
+thread base	cell	B1	absent
+thread base	cell	C1	absent
+thread base	cell	D1	absent
+thread base	cell	E1	absent
+thread base	cell	F1	absent
+thread base	cell	G1	absent
+thread base	cell	H1	absent
+thread base	cell	I1	absent
+thread base	cell	A2	absent
+thread base	cell	B2	absent
+thread base	cell	C2	absent
+thread base	cell	D2	absent
+thread base	cell	E2	absent
+thread base	cell	F2	absent
+thread base	cell	G2	absent
+thread base	cell	H2	absent
+thread base	cell	I2	absent
+thread base	cell	A3	absent
+thread base	cell	B3	absent
+thread base	cell	C3	absent
+thread base	cell	D3	absent
+thread base	cell	E3	absent
+thread base	cell	F3	absent
+thread base	cell	G3	absent
+thread base	cell	H3	absent
+thread base	cell	I3	absent
+thread base	cell	A4	absent
+thread base	cell	B4	absent
+thread base	cell	C4	absent
+thread base	cell	D4	absent
+thread base	cell	E4	absent
+thread base	cell	F4	absent
+thread base	cell	G4	absent
+thread base	cell	H4	absent
+thread base	cell	I4	absent
+thread base	cell	A5	absent
+thread base	cell	B5	absent
+thread base	cell	C5	absent
+thread base	cell	D5	absent
+thread base	cell	E5	absent
+thread base	cell	F5	absent
+thread base	cell	G5	absent
+thread base	cell	H5	absent
+thread base	cell	I5	absent
+thread base	cell	A6	absent
+thread base	cell	B6	absent
+thread base	cell	C6	absent
+thread base	cell	D6	absent
+thread base	cell	E6	absent
+thread base	cell	F6	absent
+thread base	cell	G6	absent
+thread base	cell	H6	absent
+thread base	cell	I6	absent
+thread base	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>tc={2EC4DBBE-2FB8-4206-88BD-CAD79D9D6ABB}</author><author>tc={60D50D94-ACAB-4E1A-8833-6F045163E976}</author></authors><commentList><comment ref="A1" authorId="0" shapeId="0" xr:uid="{2EC4DBBE-2FB8-4206-88BD-CAD79D9D6ABB}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    first thread</t></text></comment><comment ref="B2" authorId="1" shapeId="0" xr:uid="{60D50D94-ACAB-4E1A-8833-6F045163E976}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    second thread</t></text></comment></commentList></comments>
+thread base	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:1.5pt;width:108pt;height:59.25pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 2, 3, 31, 4, 1</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>0</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1026" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:107.25pt;margin-top:7.5pt;width:108pt;height:59.25pt;z-index:2;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 15, 0, 10, 4, 31, 4, 9</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>1</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+thread base	part	threadedComment	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><threadedComment ref="A1" dT="2026-12-05T01:15:05.32" personId="{DD4E2428-AC9F-4183-A5B2-388B009F7E28}" id="{2EC4DBBE-2FB8-4206-88BD-CAD79D9D6ABB}"><text>first thread</text></threadedComment><threadedComment ref="B2" dT="2026-12-05T01:15:05.34" personId="{DD4E2428-AC9F-4183-A5B2-388B009F7E28}" id="{60D50D94-ACAB-4E1A-8833-6F045163E976}"><text>second thread</text></threadedComment></ThreadedComments>
+thread base	part	persons	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><person displayName="Author" id="{DD4E2428-AC9F-4183-A5B2-388B009F7E28}" userId="Author" providerId="None"/></personList>
+thread base	count	dxfs	0
+thread base	count	cellXfs	1
+thread base	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+thread base	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/xl/threadedComments/threadedComment1.xml" ContentType="application/vnd.ms-excel.threadedcomments+xml"/><Override PartName="/xl/persons/person.xml" ContentType="application/vnd.ms-excel.person+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+thread base	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/persons/person.xml xl/styles.xml xl/theme/theme1.xml xl/threadedComments/threadedComment1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+thread one	sheet	hyperlinks 0	absent
+thread one	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+thread one	sheet	conditionalFormatting 0	absent
+thread one	sheet	extLst 0	absent
+thread one	cell	A1	<c r="A1"><v>1</v></c>
+thread one	cell	B1	absent
+thread one	cell	C1	absent
+thread one	cell	D1	absent
+thread one	cell	E1	absent
+thread one	cell	F1	absent
+thread one	cell	G1	absent
+thread one	cell	H1	absent
+thread one	cell	I1	absent
+thread one	cell	A2	absent
+thread one	cell	B2	absent
+thread one	cell	C2	absent
+thread one	cell	D2	absent
+thread one	cell	E2	absent
+thread one	cell	F2	absent
+thread one	cell	G2	absent
+thread one	cell	H2	absent
+thread one	cell	I2	absent
+thread one	cell	A3	absent
+thread one	cell	B3	absent
+thread one	cell	C3	absent
+thread one	cell	D3	absent
+thread one	cell	E3	absent
+thread one	cell	F3	absent
+thread one	cell	G3	absent
+thread one	cell	H3	absent
+thread one	cell	I3	absent
+thread one	cell	A4	absent
+thread one	cell	B4	absent
+thread one	cell	C4	absent
+thread one	cell	D4	absent
+thread one	cell	E4	absent
+thread one	cell	F4	absent
+thread one	cell	G4	absent
+thread one	cell	H4	absent
+thread one	cell	I4	absent
+thread one	cell	A5	absent
+thread one	cell	B5	absent
+thread one	cell	C5	absent
+thread one	cell	D5	absent
+thread one	cell	E5	absent
+thread one	cell	F5	absent
+thread one	cell	G5	absent
+thread one	cell	H5	absent
+thread one	cell	I5	absent
+thread one	cell	A6	absent
+thread one	cell	B6	absent
+thread one	cell	C6	absent
+thread one	cell	D6	absent
+thread one	cell	E6	absent
+thread one	cell	F6	absent
+thread one	cell	G6	absent
+thread one	cell	H6	absent
+thread one	cell	I6	absent
+thread one	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>tc={2F8F9274-B8F6-4DDE-BB75-F596BEE40870}</author></authors><commentList><comment ref="B2" authorId="0" shapeId="0" xr:uid="{2F8F9274-B8F6-4DDE-BB75-F596BEE40870}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    second thread</t></text></comment></commentList></comments>
+thread one	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1026" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:107.25pt;margin-top:7.5pt;width:108pt;height:59.25pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 15, 0, 10, 4, 31, 4, 9</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>1</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+thread one	part	threadedComment	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><threadedComment ref="B2" dT="2026-12-05T01:15:05.47" personId="{2697484B-9889-450F-A255-8FBF8A3AB5ED}" id="{2F8F9274-B8F6-4DDE-BB75-F596BEE40870}"><text>second thread</text></threadedComment></ThreadedComments>
+thread one	part	persons	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><person displayName="Author" id="{2697484B-9889-450F-A255-8FBF8A3AB5ED}" userId="Author" providerId="None"/></personList>
+thread one	count	dxfs	0
+thread one	count	cellXfs	1
+thread one	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+thread one	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/xl/threadedComments/threadedComment1.xml" ContentType="application/vnd.ms-excel.threadedcomments+xml"/><Override PartName="/xl/persons/person.xml" ContentType="application/vnd.ms-excel.person+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+thread one	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/persons/person.xml xl/styles.xml xl/theme/theme1.xml xl/threadedComments/threadedComment1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+thread all	sheet	hyperlinks 0	absent
+thread all	sheet	legacyDrawing 0	absent
+thread all	sheet	conditionalFormatting 0	absent
+thread all	sheet	extLst 0	absent
+thread all	cell	A1	<c r="A1"><v>1</v></c>
+thread all	cell	B1	absent
+thread all	cell	C1	absent
+thread all	cell	D1	absent
+thread all	cell	E1	absent
+thread all	cell	F1	absent
+thread all	cell	G1	absent
+thread all	cell	H1	absent
+thread all	cell	I1	absent
+thread all	cell	A2	absent
+thread all	cell	B2	absent
+thread all	cell	C2	absent
+thread all	cell	D2	absent
+thread all	cell	E2	absent
+thread all	cell	F2	absent
+thread all	cell	G2	absent
+thread all	cell	H2	absent
+thread all	cell	I2	absent
+thread all	cell	A3	absent
+thread all	cell	B3	absent
+thread all	cell	C3	absent
+thread all	cell	D3	absent
+thread all	cell	E3	absent
+thread all	cell	F3	absent
+thread all	cell	G3	absent
+thread all	cell	H3	absent
+thread all	cell	I3	absent
+thread all	cell	A4	absent
+thread all	cell	B4	absent
+thread all	cell	C4	absent
+thread all	cell	D4	absent
+thread all	cell	E4	absent
+thread all	cell	F4	absent
+thread all	cell	G4	absent
+thread all	cell	H4	absent
+thread all	cell	I4	absent
+thread all	cell	A5	absent
+thread all	cell	B5	absent
+thread all	cell	C5	absent
+thread all	cell	D5	absent
+thread all	cell	E5	absent
+thread all	cell	F5	absent
+thread all	cell	G5	absent
+thread all	cell	H5	absent
+thread all	cell	I5	absent
+thread all	cell	A6	absent
+thread all	cell	B6	absent
+thread all	cell	C6	absent
+thread all	cell	D6	absent
+thread all	cell	E6	absent
+thread all	cell	F6	absent
+thread all	cell	G6	absent
+thread all	cell	H6	absent
+thread all	cell	I6	absent
+thread all	part	comments	absent
+thread all	part	vmlDrawing	absent
+thread all	part	threadedComment	absent
+thread all	part	persons	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>
+thread all	count	dxfs	0
+thread all	count	cellXfs	1
+thread all	rels		absent
+thread all	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/persons/person.xml" ContentType="application/vnd.ms-excel.person+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+thread all	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/persons/person.xml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/sheet1.xml
+thread beside note	sheet	hyperlinks 0	absent
+thread beside note	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+thread beside note	sheet	conditionalFormatting 0	absent
+thread beside note	sheet	extLst 0	absent
+thread beside note	cell	A1	<c r="A1"><v>1</v></c>
+thread beside note	cell	B1	absent
+thread beside note	cell	C1	absent
+thread beside note	cell	D1	absent
+thread beside note	cell	E1	absent
+thread beside note	cell	F1	absent
+thread beside note	cell	G1	absent
+thread beside note	cell	H1	absent
+thread beside note	cell	I1	absent
+thread beside note	cell	A2	absent
+thread beside note	cell	B2	absent
+thread beside note	cell	C2	absent
+thread beside note	cell	D2	absent
+thread beside note	cell	E2	absent
+thread beside note	cell	F2	absent
+thread beside note	cell	G2	absent
+thread beside note	cell	H2	absent
+thread beside note	cell	I2	absent
+thread beside note	cell	A3	absent
+thread beside note	cell	B3	absent
+thread beside note	cell	C3	absent
+thread beside note	cell	D3	absent
+thread beside note	cell	E3	absent
+thread beside note	cell	F3	absent
+thread beside note	cell	G3	absent
+thread beside note	cell	H3	absent
+thread beside note	cell	I3	absent
+thread beside note	cell	A4	absent
+thread beside note	cell	B4	absent
+thread beside note	cell	C4	absent
+thread beside note	cell	D4	absent
+thread beside note	cell	E4	absent
+thread beside note	cell	F4	absent
+thread beside note	cell	G4	absent
+thread beside note	cell	H4	absent
+thread beside note	cell	I4	absent
+thread beside note	cell	A5	absent
+thread beside note	cell	B5	absent
+thread beside note	cell	C5	absent
+thread beside note	cell	D5	absent
+thread beside note	cell	E5	absent
+thread beside note	cell	F5	absent
+thread beside note	cell	G5	absent
+thread beside note	cell	H5	absent
+thread beside note	cell	I5	absent
+thread beside note	cell	A6	absent
+thread beside note	cell	B6	absent
+thread beside note	cell	C6	absent
+thread beside note	cell	D6	absent
+thread beside note	cell	E6	absent
+thread beside note	cell	F6	absent
+thread beside note	cell	G6	absent
+thread beside note	cell	H6	absent
+thread beside note	cell	I6	absent
+thread beside note	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>tc={B01C9190-3F13-43BF-91B7-5DABADA3F475}</author><author>Author</author></authors><commentList><comment ref="B2" authorId="0" shapeId="0" xr:uid="{B01C9190-3F13-43BF-91B7-5DABADA3F475}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    second thread</t></text></comment><comment ref="A3" authorId="1" shapeId="0" xr:uid="{9C137677-C75C-4CF4-AB1F-D378C4C31D48}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>a note</t></r></text></comment></commentList></comments>
+thread beside note	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1026" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:107.25pt;margin-top:7.5pt;width:108pt;height:59.25pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 15, 0, 10, 4, 31, 4, 9</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>1</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1027" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:22.5pt;width:108pt;height:59.25pt;z-index:2;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 1, 10, 3, 31, 5, 9</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>2</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+thread beside note	part	threadedComment	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><threadedComment ref="B2" dT="2026-12-05T01:15:06.05" personId="{DEA0ACB6-B09C-4D1A-9EE4-BFD3CC7070E9}" id="{B01C9190-3F13-43BF-91B7-5DABADA3F475}"><text>second thread</text></threadedComment></ThreadedComments>
+thread beside note	part	persons	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><person displayName="Author" id="{DEA0ACB6-B09C-4D1A-9EE4-BFD3CC7070E9}" userId="Author" providerId="None"/></personList>
+thread beside note	count	dxfs	0
+thread beside note	count	cellXfs	1
+thread beside note	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+thread beside note	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/xl/threadedComments/threadedComment1.xml" ContentType="application/vnd.ms-excel.threadedcomments+xml"/><Override PartName="/xl/persons/person.xml" ContentType="application/vnd.ms-excel.person+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+thread beside note	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/persons/person.xml xl/styles.xml xl/theme/theme1.xml xl/threadedComments/threadedComment1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
