@@ -601,7 +601,11 @@ class Sheet:
         differential format of the workbook (each rule its own), and for a rule with an Excel
         2010 twin (``x14``, as a data bar has) the twin in the sheet's extension, joined by a
         random id. A rule of the extension alone (``extension``) is written there only, its
-        format inline.
+        format inline. A format's number format given by its code (no id) takes the id and code
+        Excel gives it in a differential format, on both platforms (captures ``dxf_ids`` and
+        ``dxf_ids_rest``): a built-in format Excel's own (``0%`` is 13, not 9; ``# ?/?`` is 17,
+        its space escaped), a custom code the workbook's ``numFmts`` hold its id there, another
+        custom code a new id from 164, not added to ``numFmts``.
 
         ``position`` is where the rule comes among the sheet's rules. ``"first"``, as Excel's New
         Rule dialog adds one, on both platforms (capture ``cf_ui``): priority 1, the sheet's rules
@@ -1220,7 +1224,7 @@ class Package:
             styles = self.styles._edit
             priorities = [r.priority or 0 for f in sheet.conditional_formats for r in f.rules]
             stages.append(prepare_formats(
-                s._formats, styles.add_dxf, styles.number_format_id,
+                s._formats, styles.add_dxf, styles.dxf_number_format,
                 last_priority=max(priorities, default=0),
                 stored=len(sheet._structure.conditional_formats),
             ))  # fmt: skip

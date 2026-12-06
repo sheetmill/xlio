@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- A conditional format's number format given by its code (`xlio.edit.Sheet.add_conditional_format`,
+  `Styles.differential`) takes the id and code Excel gives it in a differential format, on both
+  platforms (captures `dxf_ids` and `dxf_ids_rest`): a built-in format Excel's own (`0%` is 13,
+  `# ?/?` is 17, written `#\ ?/?`, a date's space escaped), a custom code the workbook holds its
+  id, another custom code a new id from 164 without a `numFmts` record. It took the cell's id
+  and added a custom code to `numFmts`. `patch`'s calculated columns write their data format so.
 - `xlio.edit.image_size` reads a JPEG's EXIF resolution before its JFIF density, as Excel sizes a
   picture on both platforms; it read the JFIF density only.
 - `xlio.edit.image_size` gives an EMF's size as Excel sizes it on both platforms: its frame in

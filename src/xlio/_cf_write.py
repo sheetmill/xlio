@@ -188,12 +188,12 @@ def _protection(p: Protection) -> str:
     return f"<protection{attrs}/>"
 
 
-def dxf_record(d: DifferentialFormat, number_format_id: Callable[[str], int]) -> str:
+def dxf_record(d: DifferentialFormat, number_format: Callable[[str], tuple[int, str]]) -> str:
     """``<dxf>`` for ``d``, children in the schema's order, each as Excel writes it in a dxf.
 
     A font's flags are written when set (``<b/>``): a ``dxf`` that turns bold off
-    (``<b val="0"/>``) is read as one that leaves it, and written so. ``number_format_id`` gives
-    a code's id when ``d`` has a code but no id.
+    (``<b val="0"/>``) is read as one that leaves it, and written so. ``number_format`` gives
+    a code's id and code in a dxf, as Excel writes them, when ``d`` has a code but no id.
 
     Raises:
         ValueError: A number format id without its code.
@@ -204,12 +204,12 @@ def dxf_record(d: DifferentialFormat, number_format_id: Callable[[str], int]) ->
     if d.number_format is not None or d.number_format_id is not None:
         if d.number_format is None:
             raise ValueError("a differential format's number format needs its code")
-        nid = (
-            d.number_format_id
+        nid, code = (
+            (d.number_format_id, d.number_format)
             if d.number_format_id is not None
-            else number_format_id(d.number_format)
+            else number_format(d.number_format)
         )
-        out += f'<numFmt numFmtId="{nid}" formatCode="{_esc(d.number_format)}"/>'
+        out += f'<numFmt numFmtId="{nid}" formatCode="{_esc(code)}"/>'
     if d.fill is not None:
         out += _fill(d.fill)
     if d.alignment is not None:
@@ -380,7 +380,7 @@ def _boxes(sqref: bytes) -> list[Box] | None:
 def prepare(
     steps: Sequence[FormatStep],
     add_dxf: Callable[[str], int],
-    number_format_id: Callable[[str], int],
+    number_format: Callable[[str], tuple[int, str]],
     *,
     last_priority: int,
     stored: int,
@@ -404,7 +404,7 @@ def prepare(
             raise ValueError("a conditional format needs a range")
     for step in reversed(steps):  # the last rule's format first, as Excel numbers them
         if step.rule.dxf is not None and not step.rule.extension and step.dxf_id is None:
-            step.dxf_id = add_dxf(dxf_record(step.rule.dxf, number_format_id))
+            step.dxf_id = add_dxf(dxf_record(step.rule.dxf, number_format))
     count = len(steps)
     first = all(s.first for s in steps)
     if any(s.first for s in steps) and not first:
@@ -477,7 +477,7 @@ def prepare(
         out = ""
         for n, s in x14_items:
             if s.rule.extension:
-                dxf = dxf_record(s.rule.dxf, number_format_id) if s.rule.dxf is not None else None
+                dxf = dxf_record(s.rule.dxf, number_format) if s.rule.dxf is not None else None
                 rule = x14_rule(s.rule, _uid(), n, dxf, p)
             else:
                 assert s.rule.x14 is not None

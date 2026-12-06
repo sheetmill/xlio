@@ -133,8 +133,7 @@ def apply(
                 continue
             if styles is None:
                 raise ValueError("the workbook has no styles part for a column's data format")
-            code = calculated.number_format
-            number = styles.number_format_id(code)
+            number, code = styles.dxf_number_format(calculated.number_format)
             dxf = styles.add_dxf(
                 f'<dxf><numFmt numFmtId="{number}" formatCode="{_escape(code)}"/></dxf>'
             )

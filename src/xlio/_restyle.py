@@ -71,6 +71,35 @@ RECORDED_FORMATS = {
 }  # fmt: skip
 _BY_ID_ONLY = {"#,##0_);(#,##0)": 37, "#,##0_);[Red](#,##0)": 38, "#,##0.00_);(#,##0.00)": 39,
                "#,##0.00_);[Red](#,##0.00)": 40}  # fmt: skip
+# A built-in format in a differential format (dxf): Excel gives it an id of its own and writes
+# its code as it formats it, the same on both platforms and through a calculated column's data
+# format or a conditional format's (captures table_calc, dxf_ids and dxf_ids_rest): built-in
+# id -> (the dxf's id, its code). 14 and 22 depend on the platform (m/d/yy on the Mac): the code
+# given is written, its space escaped as Excel writes it.
+DXF_FORMATS: dict[int, tuple[int, str | None]] = {
+    0: (0, "General"), 1: (1, "0"), 2: (2, "0.00"), 3: (3, "#,##0"), 4: (4, "#,##0.00"),
+    5: (9, '"$"#,##0_);\\("$"#,##0\\)'), 6: (10, '"$"#,##0_);[Red]\\("$"#,##0\\)'),
+    7: (11, '"$"#,##0.00_);\\("$"#,##0.00\\)'), 8: (12, '"$"#,##0.00_);[Red]\\("$"#,##0.00\\)'),
+    9: (13, "0%"), 10: (14, "0.00%"), 11: (15, "0.00E+00"), 12: (17, "#\\ ?/?"),
+    13: (18, "#\\ ??/??"), 14: (19, None), 15: (20, "d\\-mmm\\-yy"), 16: (21, "d\\-mmm"),
+    17: (22, "mmm\\-yy"), 18: (23, "h:mm\\ AM/PM"), 19: (24, "h:mm:ss\\ AM/PM"), 20: (25, "h:mm"),
+    21: (26, "h:mm:ss"), 22: (27, None), 37: (5, "#,##0_);\\(#,##0\\)"),
+    38: (6, "#,##0_);[Red]\\(#,##0\\)"), 39: (7, "#,##0.00_);\\(#,##0.00\\)"),
+    40: (8, "#,##0.00_);[Red]\\(#,##0.00\\)"),
+    41: (33, '_(* #,##0_);_(* \\(#,##0\\);_(* "-"_);_(@_)'),
+    42: (32, '_("$"* #,##0_);_("$"* \\(#,##0\\);_("$"* "-"_);_(@_)'),
+    43: (35, '_(* #,##0.00_);_(* \\(#,##0.00\\);_(* "-"??_);_(@_)'),
+    44: (34, '_("$"* #,##0.00_);_("$"* \\(#,##0.00\\);_("$"* "-"??_);_(@_)'),
+    45: (28, "mm:ss"), 46: (31, "[h]:mm:ss"), 47: (29, "mm:ss.0"), 48: (16, "##0.0E+0"),
+    49: (30, "@"),
+}  # fmt: skip
+# The codes that name a built-in format, as a caller may give them: the tables above, Excel's
+# dxf codes, and en-US's codes of the formats that depend on the locale (both platforms').
+_LOCALE_CODES = {
+    "m/d/yyyy": 14, "m/d/yy": 14, "d-mmm-yy": 15, "d-mmm": 16, "mmm-yy": 17, "h:mm AM/PM": 18,
+    "h:mm:ss AM/PM": 19, "h:mm": 20, "h:mm:ss": 21, "m/d/yyyy h:mm": 22, "m/d/yy h:mm": 22,
+    "m/d/yyyy\\ h:mm": 22, "m/d/yy\\ h:mm": 22,
+}  # fmt: skip
 _LAST_BUILTIN = 81  # the last id ECMA-376 lists, East Asian formats included
 _FONT_ORDER = ("b", "i", "strike", "condense", "extend", "outline", "shadow", "u", "vertAlign",
                "sz", "color", "name", "family", "charset", "scheme")  # fmt: skip
@@ -216,6 +245,20 @@ def _children(record: str) -> list[tuple[str, str]]:
     return [(m[1], m[0]) for m in re.finditer(r"<(\w+)\b[^>]*?(?:/>|>.*?</\1>)", inner[1], re.S)]
 
 
+def _builtin_code(code: str) -> int | None:
+    """The built-in format ``code`` names, or ``None`` for a custom one."""
+    if code in BUILTIN_FORMATS:
+        return BUILTIN_FORMATS[code]
+    if code in _BY_ID_ONLY:
+        return _BY_ID_ONLY[code]
+    if code in _LOCALE_CODES:
+        return _LOCALE_CODES[code]
+    for number, (_, dxf_code) in DXF_FORMATS.items():
+        if code == dxf_code or code == RECORDED_FORMATS.get(number):
+            return number
+    return None
+
+
 def _builtin_id(value: object) -> int:
     """A built-in number format's id, checked: 0 to 81 (ECMA-376 Part 1, 18.8.30)."""
     if type(value) is not int or not 0 <= value <= _LAST_BUILTIN:
@@ -297,6 +340,30 @@ class StylesEdit:
         new = max([163, *ids]) + 1
         self._index("numFmts", f'<numFmt numFmtId="{new}" formatCode="{_escape(code)}"/>')
         return new
+
+    def dxf_number_format(self, code: str) -> tuple[int, str]:
+        """A differential format's number format: its id and code, as Excel writes them.
+
+        A built-in format takes Excel's own id and code in a dxf (:data:`DXF_FORMATS`); a
+        custom code the part holds its id; another custom code a new id from 164, past every
+        id the part's formats and dxfs use, not added to ``numFmts`` (capture ``dxf_ids``,
+        case ``cf 0.000``).
+        """
+        number = _builtin_code(code)
+        if number is not None and number in DXF_FORMATS:
+            dxf_id, dxf_code = DXF_FORMATS[number]
+            if dxf_code is None:  # the platform's code, as Excel formats it: a space escaped
+                dxf_code = re.sub(r"(?<!\\) ", r"\\ ", code)
+            return dxf_id, dxf_code
+        ids = []
+        for record in self.records["numFmts"]:
+            attrs = dict(_ATTR.findall(record))
+            ids.append(int(attrs.get("numFmtId", "0")))
+            if _unescape(attrs.get("formatCode", "")) == code:
+                return int(attrs["numFmtId"]), code
+        for dxf in self.records["dxfs"]:
+            ids.extend(int(n) for n in re.findall(r'<numFmt\b[^>]*?numFmtId="(\d+)"', dxf))
+        return max([163, *ids]) + 1, code
 
     def builtin(self, number: int) -> int:
         """A built-in format's id, its ``numFmt`` record added where Excel writes one."""
@@ -624,14 +691,12 @@ def differential(change: Change) -> DifferentialFormat:
             style, color = spec if isinstance(spec, tuple) else (spec, None)
             sides[name] = BorderSide(style, _as_color(color) if color is not None else None)
         border = Border(**sides)  # type: ignore[arg-type]
-    code, number_id = None, None
+    code = None
     if isinstance(change.number_format, str):
         code = change.number_format
-    elif change.number_format is not None:  # a built-in format's id: its code with it
+    elif change.number_format is not None:  # a built-in format's id: its code, Excel's id later
         number_id = _builtin_id(change.number_format)
         code = next((c for c, n in BUILTIN_FORMATS.items() if n == number_id), None)
         if code is None:
             raise ValueError(f"no code for the built-in number format {number_id}")
-    return DifferentialFormat(
-        font=font, number_format_id=number_id, number_format=code, fill=fill, border=border
-    )
+    return DifferentialFormat(font=font, number_format=code, fill=fill, border=border)

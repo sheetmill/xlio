@@ -69,6 +69,7 @@ def _patched(tmp_path: Path, options: tuple[str, ...], wanted: object) -> tuple[
          CalculatedColumn("C3*D3", "0.00")),
         ("table_dxf", "every row", table_dxf.CASES["every row"][0],
          CalculatedColumn("C3*D3", "0.00")),
+        ("table_dxf", "built-in", table_dxf.CASES["built-in"][0], CalculatedColumn("C3*D3", "0%")),
     ],
 )  # fmt: skip
 def test_a_calculated_column_is_written_as_excel_records_it(
@@ -148,3 +149,49 @@ def test_excel_fills_a_row_added_to_a_column_xlio_made_calculated(platform):
     assert cells["xlio a1", "E8"].startswith('<c r="E8" s="1"><f>C8*D8</f>')
     structured = "Table1[[#This Row],[Qty]]*Table1[[#This Row],[Price]]"
     assert cells["xlio structured", "E8"].startswith(f'<c r="E8" s="1"><f>{structured}</f>')
+
+
+def _dxf_numbers(suite: str, platform: str) -> dict[int, tuple[int, str]]:
+    """Built-in id -> the dxf's id and code, from a capture's typed cases."""
+    import html
+
+    found = {}
+    path = CAPTURES / platform / f"{suite}.tsv"
+    for line in path.read_text("utf-8").splitlines():
+        case, kind, index, xml = [*line.split("\t"), "", "", ""][:4]
+        if kind == "styles" and index == "dxfs" and re.fullmatch(r"column \d+", case):
+            m = re.search(r'<numFmt numFmtId="(\d+)" formatCode="([^"]*)"/>', xml)
+            if m:
+                found[int(case.split()[1])] = (int(m[1]), html.unescape(m[2]))
+    return found
+
+
+@pytest.mark.parametrize("platform", ["", "windows"])
+def test_a_built_in_format_takes_excels_own_id_and_code_in_a_dxf(platform):
+    """Captures ``dxf_ids`` and ``dxf_ids_rest``: by the code a cell's format gives it."""
+    from xlio._restyle import BUILTIN_FORMATS, RECORDED_FORMATS, StylesEdit
+
+    excel = _dxf_numbers("dxf_ids", platform) | _dxf_numbers("dxf_ids_rest", platform)
+    assert len(excel) == 34
+    by_id = {n: c for c, n in BUILTIN_FORMATS.items()} | RECORDED_FORMATS
+    locale = {"": {14: "m/d/yy", 22: "m/d/yy h:mm"}, "windows": {14: "m/d/yyyy",
+              22: "m/d/yyyy h:mm"}}[platform] | {15: "d-mmm-yy", 16: "d-mmm", 17: "mmm-yy",
+              18: "h:mm AM/PM", 19: "h:mm:ss AM/PM", 20: "h:mm", 21: "h:mm:ss"}  # fmt: skip
+    styles = StylesEdit(b'<styleSheet><dxfs count="0"/></styleSheet>')
+    for number, (dxf_id, dxf_code) in excel.items():
+        code = locale.get(number) or by_id.get(number) or dxf_code
+        assert styles.dxf_number_format(code) == (dxf_id, dxf_code), number
+
+
+def test_a_custom_format_in_a_dxf_is_not_added_to_the_number_formats():
+    """Capture ``dxf_ids``, case ``cf 0.000`` (Windows): id 164, ``numFmts`` absent."""
+    from xlio._restyle import StylesEdit
+
+    rows = [line.split("\t") for line in
+            (CAPTURES / "windows" / "dxf_ids.tsv").read_text("utf-8").splitlines()]  # fmt: skip
+    excel = {(r[1], r[2]): r[3] for r in rows if r[0] == "cf 0.000"}
+    assert excel["styles", "numFmts"] == "absent"
+    assert '<numFmt numFmtId="164" formatCode="0.000"/>' in excel["styles", "dxfs"]
+    styles = StylesEdit(b'<styleSheet><dxfs count="0"/></styleSheet>')
+    assert styles.dxf_number_format("0.000") == (164, "0.000")
+    assert styles.records["numFmts"] == []
