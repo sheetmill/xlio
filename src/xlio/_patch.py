@@ -7,10 +7,19 @@ from collections.abc import Callable, Collection, Mapping, Sequence
 from typing import BinaryIO, NamedTuple
 
 from xlio import _write
+from xlio._calculated import CalculatedColumn
 from xlio._errors import ErrorCode
 from xlio._package import ReadLimits
 
-__all__ = ["ArrayFill", "CachedValues", "CellEdit", "CellValue", "Translate", "patch"]
+__all__ = [
+    "ArrayFill",
+    "CachedValues",
+    "CalculatedColumn",
+    "CellEdit",
+    "CellValue",
+    "Translate",
+    "patch",
+]
 
 CellValue = float | str | bool | ErrorCode
 """A value to write: a number (``int`` is taken as a number), text, a boolean or an error."""
@@ -92,6 +101,7 @@ def patch(
     full_calc_on_load: bool = True,
     drop_calc_chain: bool = False,
     limits: ReadLimits | None = None,
+    calculated_formulas: Mapping[str, Mapping[str, CalculatedColumn | None]] | None = None,
 ) -> int:
     """Write ``source`` to ``target`` with changed cells; every part not changed stays as stored.
 
@@ -121,6 +131,16 @@ def patch(
     ``xl/metadata.xml`` and the ``xl/richData/`` parts. Excel opens such files without a repair
     and shows each error, on both platforms (capture ``rich_write``).
 
+    ``calculated_formulas`` makes table columns calculated columns, as Excel records one when a
+    formula typed into the column fills it (captures ``table_calc`` and ``table_dxf``, alike on
+    both platforms): the column's ``<tableColumn>`` gains ``<calculatedColumnFormula>`` as its
+    first child, replacing one it holds, and its ``dataDxfId`` names a differential format added
+    at the end of ``styles.xml``'s ``dxfs``, holding the number format of the cell typed into
+    and nothing else; every other byte of the table part is kept. ``None`` removes the column's
+    calculated formula and keeps its ``dataDxfId``, as clearing every data cell of the column
+    does in Excel. The cells are the caller's (``cells``): Excel fills the column's data rows
+    with the formula and gives those without a number format of their own the typed cell's.
+
     Args:
         source: The workbook to change: a path, or a binary file open for reading and seekable.
         target: Where to write the result (a path).
@@ -143,6 +163,9 @@ def patch(
             replaces with a constant or empties, and goes when no entry is left, as Excel's save
             does (``tests/captures/windows/calc_chain.tsv``).
         limits: What reading the source may cost.
+        calculated_formulas: Table name (as formulas name it, ``displayName``) → column name →
+            the column's calculated formula, or ``None`` to remove one. Names are matched as
+            Excel matches them, without regard to case.
 
     Returns:
         The number of cells changed.
@@ -151,6 +174,8 @@ def patch(
         PackageError: The source is refused, or a part to rewrite is not UTF-8.
         KeyError: A sheet named in the changes does not exist.
         TypeError: A value is not a :data:`CellValue`.
+        ValueError: A table or column ``calculated_formulas`` names does not exist, or a
+            formula starts with ``=``; nothing is written.
     """
     edits = {
         sheet: {
@@ -172,4 +197,5 @@ def patch(
         drop_calc_chain=drop_calc_chain,
         full_calc_on_load=full_calc_on_load,
         limits=limits,
+        calculated=calculated_formulas,
     )

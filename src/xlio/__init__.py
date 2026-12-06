@@ -41,7 +41,15 @@ from xlio._drawing import (
 from xlio._entry import TextValue, convert_text
 from xlio._formulas import FormulaCell
 from xlio._package import LimitError, PackageError, ReadLimits
-from xlio._patch import ArrayFill, CachedValues, CellEdit, CellValue, Translate, patch
+from xlio._patch import (
+    ArrayFill,
+    CachedValues,
+    CalculatedColumn,
+    CellEdit,
+    CellValue,
+    Translate,
+    patch,
+)
 from xlio._print import (
     HeaderFooter,
     PageBreak,
@@ -144,6 +152,7 @@ __all__ = [
     "BorderStyle",
     "CachedValues",
     "CalcProperties",
+    "CalculatedColumn",
     "Cell",
     "CellEdit",
     "CellFormat",

@@ -38,6 +38,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Sheet.data_validations`. A consumer that read them from `unparsed` reads them there.
 
 ### Added
+- `xlio.patch(..., calculated_formulas=...)` makes table columns calculated columns, as Excel
+  records one when a formula typed into the column fills it (captures `table_calc` and
+  `table_dxf`, alike on both platforms): table name → column name → `xlio.CalculatedColumn(formula,
+  number_format="General")` writes the column's `calculatedColumnFormula` and a `dataDxfId` naming
+  a new differential format with the typed cell's number format; `None` removes the formula and
+  keeps the data format, as clearing the column does. The cells stay the caller's.
 - `xlio.edit.Sheet.clear_data_validations(first_row, first_column, last_row, last_column)` takes a
   range out of every data validation rule, as Data Validation's Clear All does on both platforms:
   each rule's ranges lose its cells (the areas it does not touch first, then the pieces of those it

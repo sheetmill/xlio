@@ -82,7 +82,14 @@ Only when asked:
 - `recalculate=` marks the listed formula cells (`ca="1"`, and `aca="1"` on an array formula's
   master); Excel opens a file so marked on both platforms (capture `recalc_marks`);
 - `fills=` writes the constants an array formula spills into, and `translate=` gives the cells of
-  a shared formula whose master is edited their own formula text.
+  a shared formula whose master is edited their own formula text;
+- `calculated_formulas=` makes a table column a calculated column, as Excel records one when a
+  formula typed into the column fills it (captures `table_calc` and `table_dxf`, both
+  platforms): the column's `calculatedColumnFormula` (the table's first data row's form) and a
+  `dataDxfId` naming a new differential format with the typed cell's number format
+  ({class}`xlio.CalculatedColumn`). Only that `<tableColumn>` element of the table part
+  changes. The cells are the caller's: Excel fills the column's data rows and gives those
+  without a number format the typed cell's.
 
 ## What it refuses
 
@@ -95,7 +102,9 @@ Only when asked:
 - `metadata.xml` cannot be extended for a rich-value error (another namespace bound to its
   prefix, or a future-metadata block it cannot add to);
 - a sheet named in the edits does not exist (`KeyError`), or a value is not a
-  {data}`xlio.CellValue` (`TypeError`).
+  {data}`xlio.CellValue` (`TypeError`);
+- a table or column `calculated_formulas=` names does not exist, or a formula there starts with
+  `=` (`ValueError`).
 
 ## Results that go stale
 

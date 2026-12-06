@@ -369,6 +369,9 @@
 .. autoclass:: xlio.ArrayFill
    :members:
 
+.. autoclass:: xlio.CalculatedColumn
+   :members:
+
 .. autodata:: xlio.CellValue
 
 .. autodata:: xlio.CachedValues

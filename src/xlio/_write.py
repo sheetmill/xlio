@@ -26,8 +26,9 @@ from contextlib import AbstractContextManager, ExitStack
 from pathlib import Path
 from typing import BinaryIO, NamedTuple
 
-from xlio import _chain, ns
+from xlio import _calculated, _chain, ns
 from xlio._book import Book
+from xlio._calculated import CalculatedColumn
 from xlio._cells import _column, unescape
 from xlio._edit import PackageEdit
 from xlio._errors import STORED, ErrorCode
@@ -1038,6 +1039,7 @@ def write(
     limits: ReadLimits | None = None,
     replace: Mapping[str, bytes | Callable[[], bytes]] | None = None,
     layouts: Mapping[str, Layout] | None = None,
+    calculated: Mapping[str, Mapping[str, CalculatedColumn | None]] | None = None,
 ) -> int:
     """Write ``source`` to ``target`` with new cached values, atomically; may be the same file.
 
@@ -1048,7 +1050,8 @@ def write(
     callable one made after the sheets are written (the styles a layout's columns add then).
     With ``full_calc_on_load`` the workbook asks Excel to recalculate when it opens the file;
     without it a request the file holds is removed, as Excel removes it when it saves. Returns
-    the number of cells changed. ``layouts`` maps sheet names to their layout changes.
+    the number of cells changed. ``layouts`` maps sheet names to their layout changes;
+    ``calculated`` table names to their columns' calculated formulas.
     """
     target = Path(target)
     layouts = layouts or {}
@@ -1058,6 +1061,7 @@ def write(
             book, edit, stack, values, edits=edits, fills=fills, translate=translate,
             recalculate=recalculate, drop_calc_chain=drop_calc_chain,
             full_calc_on_load=full_calc_on_load, replace=replace, layouts=layouts,
+            calculated=calculated,
         )  # fmt: skip
         edit.save(target, source)
     return count
@@ -1095,6 +1099,7 @@ def apply(
     full_calc_on_load: bool | None = True,
     replace: Mapping[str, bytes | Callable[[], bytes]] | None = None,
     layouts: Mapping[str, Layout] | None = None,
+    calculated: Mapping[str, Mapping[str, CalculatedColumn | None]] | None = None,
 ) -> int:
     """Make :func:`write`'s changes in ``edit``, an edit of ``book``'s package; nothing is saved.
 
@@ -1118,6 +1123,8 @@ def apply(
     for part, data in (replace or {}).items():  # whole parts, such as the styles
         if not callable(data):
             edit.set(part, data)
+    if calculated:  # first: a name that does not exist refuses the write before any work
+        _calculated.apply(edit, workbook_part, [s.part for s in book.sheets], calculated)
     if full_calc_on_load is not None:  # None: the workbook part as it is
         flag = _full_calc_on_load if full_calc_on_load else _no_full_calc_on_load
         new_workbook = flag(edit.read(workbook_part))
