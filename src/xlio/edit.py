@@ -74,6 +74,7 @@ from xlio._sheets import _Sheet as _SheetEntry
 from xlio._sparkline_write import prepare as prepare_sparklines
 from xlio._sparklines import SparklineGroup
 from xlio._structure import Hyperlink
+from xlio._table_render import table_change
 from xlio._table_write import TableStep, check_columns, free_name, taken_names
 from xlio._table_write import prepare as prepare_tables
 from xlio._tables import TableColumn, TableStyleInfo
@@ -143,6 +144,21 @@ class Styles:
         (capture ``layout_apply``, case ``merge``).
         """
         return self._edit.copy_format(index)
+
+    def table_format(self, base: int, dxf: xlio.DifferentialFormat) -> int:
+        """The index of the cell format of a cell in format ``base`` with a table style's format.
+
+        ``dxf`` is the format the style gives the cell (:meth:`xlio.Table.cell_formats`), laid
+        beneath the cell's own as Excel's Convert to Range writes it (capture ``table_convert``,
+        both platforms): the cell's own fill, font color, bold, italic, underline,
+        strikethrough, number format, alignment and border sides win; the style's fill is
+        written solid, its color both pattern and background color; the font gets the style's
+        parts over the cell's font, flagged applied wherever the style sets any.
+
+        Returns:
+            The index to give the cell (:meth:`Sheet.set_style`).
+        """
+        return self._edit.cell_format(base, table_change(self._edit, base, dxf))
 
     def first_identical(self, index: int) -> int:
         """The first cell format identical, record for record, to ``index``."""

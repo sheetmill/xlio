@@ -29,6 +29,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Sheet.data_validations`. A consumer that read them from `unparsed` reads them there.
 
 ### Added
+- `Table.style_regions(style, *, hidden_rows=(), hidden_columns=())` gives each element of a table
+  style that applies to the table with its regions, in the order that stacks them, and
+  `Table.cell_formats(style, ...)` the format the style gives each cell, its lines placed per cell
+  as Excel's Convert to Range writes them (a line two cells share on the lower or right one).
+  `xlio.edit.Styles.table_format(base, dxf)` writes such a format into a cell's format beneath the
+  cell's own, as Convert to Range does on both platforms: the cell's own fill, font parts, number
+  format and border sides win.
 - `Sheet.sparkline_groups`: a sheet's sparkline groups (the new `SparklineGroup`, fields in the
   file's spellings: `sparklines` as (formula, cell) pairs, `type`, `date_axis`,
   `date_axis_formula`, `display_empty_cells_as`, the point flags, the axis settings, `line_weight`

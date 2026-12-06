@@ -8,7 +8,7 @@ built-in table styles under three themes). Differential formats are given by ind
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
@@ -517,6 +517,58 @@ class Table:
     part: str = ""
     unparsed: tuple[Unparsed, ...] = ()
     source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+    def style_regions(
+        self,
+        style: TableStyle,
+        *,
+        hidden_rows: Collection[int] = (),
+        hidden_columns: Collection[int] = (),
+    ) -> tuple[tuple[TableStyleElementType, tuple[int, int, int, int]], ...]:
+        """Each element of ``style`` that applies to the table, with its regions, in stacking order.
+
+        The elements stack in ECMA-376's order (Part 1, 18.8.41): the whole table, column and
+        row stripes, the last and first column, the header and totals rows, then their corner
+        cells; a later element's part wins over an earlier one's. Each region is (first row,
+        first column, last row, last column), 1-based; the options are the table's own
+        (its ``style``; none, no regions). Stripes band the data rows (or the data rows'
+        columns), sized by their elements, counting only the rows and columns not in
+        ``hidden_rows`` and ``hidden_columns``: as Excel draws them; Excel's Convert to Range
+        counts every row (capture ``table_convert``), so pass none for it.
+
+        Args:
+            style: The style to lay over the table: the file's own or a preset
+                (:meth:`xlio.Styles.table_style`).
+            hidden_rows: Rows the stripes skip.
+            hidden_columns: Columns the stripes skip.
+        """
+        from xlio._table_render import style_regions
+
+        return style_regions(self, style, hidden_rows=hidden_rows, hidden_columns=hidden_columns)
+
+    def cell_formats(
+        self,
+        style: TableStyle,
+        *,
+        hidden_rows: Collection[int] = (),
+        hidden_columns: Collection[int] = (),
+    ) -> dict[tuple[int, int], DifferentialFormat]:
+        """Each cell of the table, (row, column), to the format ``style`` gives it.
+
+        The elements of :meth:`style_regions` stacked part by part, as the file states them
+        (theme colors and tints unresolved). Lines are placed as Excel's Convert to Range writes
+        them (capture ``table_convert``, both platforms): an element's outer sides along its
+        region's outline and its ``horizontal`` and ``vertical`` sides between its rows and
+        columns; a line two cells share on the later of them (the lower cell's ``top``, the
+        right cell's ``left``), a later element's line replacing an earlier one's; a ``bottom``
+        or ``right`` only along the table's last row or column. A cell with a line on any of its
+        edges, held by it or by its neighbor, gets a border, empty where none of the lines is its
+        own (Excel flags its format's border as applied). A cell the style leaves alone is left
+        out. ``xlio.edit.Styles.table_format`` writes one into a cell's format.
+        """
+        from xlio._table_render import cell_formats
+
+        return cell_formats(self, style, hidden_rows=hidden_rows, hidden_columns=hidden_columns)
 
 
 _TABLE_MODELED = frozenset({"autoFilter", "sortState", "tableColumns", "tableStyleInfo"})
