@@ -1,0 +1,1250 @@
+# suite: dxf_ids_rest
+# generator: capture/dxf_ids_rest.py
+# method: the job beside this file opens a copy of each case's base (built by
+#   capture/dxf_ids_rest.py), types formulas into the table's cells (keystrokes) or
+#   clears cells (Delete) and saves an .xlsx copy
+# header (the job's result, copied whole):
+#   {
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_points": [
+#        -5.0,
+#        -6.0,
+#        1932.0,
+#        1056.0
+#       ],
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 6192,
+#      "sha256": "42f428c5aa9ac18398ba1a83a2091325742182a04f4aee579fd23799323bd1d5"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 6192,
+#      "sha256": "4ac8c38bf43ca1a1f4590067d8cb0f1658d6e7d1cb1bf40ad8ac4106de14e29e"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 6193,
+#      "sha256": "1fd9b794d93bf2e2debb773a7a1687bc0c6d1e97f7153351f6771576cb3e52ad"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 6192,
+#      "sha256": "6ce5b80df81e79c89d2c26055ede5a3ea436f1c3fc43c8363eda10ae4fca9778"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 6193,
+#      "sha256": "1ab58812454f1520f3692e751a86db769f4bce260d6560e105bd0ed69e6b0b8d"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 6193,
+#      "sha256": "032cbda303346517df63dc4c595a7748ba9db9b515c08bfa58dafda21365c6b5"
+#     },
+#     "case06.xlsx": {
+#      "bytes": 6193,
+#      "sha256": "6370b432e95251c4fc4d2295799fc71b46e3ebcb969df2b1925b6cc116c71fcf"
+#     },
+#     "case07.xlsx": {
+#      "bytes": 6193,
+#      "sha256": "4a7a66644e7a7134dae6c95269e0f12af90628f7500ba061f28545689ddcc4ae"
+#     },
+#     "case08.xlsx": {
+#      "bytes": 6193,
+#      "sha256": "02bc4e31f9d0c6bb5844f6fdee12c8c6fbce146734551d5a4b3af424470b59b1"
+#     },
+#     "case09.xlsx": {
+#      "bytes": 6193,
+#      "sha256": "560776671d8352c185ff44b566da93241005040c2039cb4aabcfc50b7e8ed373"
+#     },
+#     "case10.xlsx": {
+#      "bytes": 6192,
+#      "sha256": "e1fa8ced30ae0cddc560cf8e0a101a9a1103817fc9b1c7acc0e07a041d699623"
+#     },
+#     "case11.xlsx": {
+#      "bytes": 6192,
+#      "sha256": "8391b73cbfa5a7bad99b5308ad42a52cea681629ebc6a6f0fd2b4f2ccaebf64a"
+#     },
+#     "case12.xlsx": {
+#      "bytes": 6193,
+#      "sha256": "55b25cde4abbc2bcd1fc3c08a7cc9cb5d80c1da185b42467568a3baa12bd593c"
+#     },
+#     "case13.xlsx": {
+#      "bytes": 6194,
+#      "sha256": "a695b04515b9e176bccb496895a290f310094fff97481b6fb8f8be6fa8d0393e"
+#     },
+#     "case14.xlsx": {
+#      "bytes": 6194,
+#      "sha256": "d97cb7af6d7452f17eec13cef368f2e80fb3d0a4f95b397f95f38e2850650beb"
+#     },
+#     "case15.xlsx": {
+#      "bytes": 6194,
+#      "sha256": "55d1f1b3ee56ce436771486dd3c89984026aacf4cffddb513912f1848dd06b42"
+#     },
+#     "case16.xlsx": {
+#      "bytes": 6193,
+#      "sha256": "5c5ece1a317133d3822736c36a60d8880eaa7011ae71b6dade00411141b0ffdf"
+#     },
+#     "case17.xlsx": {
+#      "bytes": 6193,
+#      "sha256": "fa819064a5d0b1f533f7582f00b2d00ea64bda4c8cf9919c4712af9a75c3a490"
+#     },
+#     "case18.xlsx": {
+#      "bytes": 6193,
+#      "sha256": "d29f0ffd42b6e34a4725799d3bbc47c55be92532144fec27d0a0007bfbf6cc05"
+#     },
+#     "case19.xlsx": {
+#      "bytes": 6194,
+#      "sha256": "a3c034a9dd1766eb752914cd37fa059f5cd3ef089694ebc22a9ab600f72998ca"
+#     },
+#     "case20.xlsx": {
+#      "bytes": 6194,
+#      "sha256": "ffe3cd65b120a9fc3d63a95f0fac0a3c2a844529cd6652ab59ae01ad848d5906"
+#     },
+#     "case21.xlsx": {
+#      "bytes": 6194,
+#      "sha256": "1c8383867adadac72aae28fb10e0fc6d8e75a4904cd3dbc71f53eafe4786abeb"
+#     },
+#     "case22.xlsx": {
+#      "bytes": 6193,
+#      "sha256": "b6fd271ebc4e6bb3ceca6a4aa62065524a78b77455e83a8d51cfb364d751d24d"
+#     },
+#     "case23.xlsx": {
+#      "bytes": 6194,
+#      "sha256": "367eb90eeaa19c5343caef8af045fcf65e99f356c88e52f5291d035a2831c9b6"
+#     },
+#     "case24.xlsx": {
+#      "bytes": 6194,
+#      "sha256": "7000170b412044522ee7fb4b58f80b4071ef062fa2a3cd5eade6fba0ab4ffdf2"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4902,
+#      "sha256": "dc5c329d485102a63e37d69df4adde97e796bae4d0df47cb20f0bb707d2aa123"
+#     }
+#    },
+#    "job_id": "xlio-20261206-102258-dxf-ids-rest",
+#    "manifest_sha256": "33ba5fd68b695e36c02fe6066bb99099b1dda06bf6decbe1dff1db6e9e837b97",
+#    "runner_version": "0.1.83"
+#   }
+case	kind	index	xml
+column 5	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 5	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 5	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 5	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 5	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 5	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 5	cell	C3	<c r="C3"><v>1</v></c>
+column 5	cell	D3	<c r="D3"><v>2.5</v></c>
+column 5	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 5	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 5	cell	C4	<c r="C4"><v>2</v></c>
+column 5	cell	D4	<c r="D4"><v>3.5</v></c>
+column 5	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 5	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 5	cell	C5	<c r="C5"><v>3</v></c>
+column 5	cell	D5	<c r="D5"><v>4.5</v></c>
+column 5	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 5	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 5	cell	C6	<c r="C6"><v>4</v></c>
+column 5	cell	D6	<c r="D6"><v>5.5</v></c>
+column 5	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 5	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 5	cell	C7	<c r="C7"><v>5</v></c>
+column 5	cell	D7	<c r="D7"><v>6.5</v></c>
+column 5	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 5	cell	B8	absent
+column 5	cell	C8	absent
+column 5	cell	D8	absent
+column 5	cell	E8	absent
+column 5	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="9" formatCode="&quot;$&quot;#,##0_);\(&quot;$&quot;#,##0\)"/></dxf></dxfs>
+column 5	styles	numFmts	<numFmts count="1"><numFmt numFmtId="5" formatCode="&quot;$&quot;#,##0_);\(&quot;$&quot;#,##0\)"/></numFmts>
+column 5	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="5" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 5	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 6	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 6	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 6	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 6	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 6	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 6	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 6	cell	C3	<c r="C3"><v>1</v></c>
+column 6	cell	D3	<c r="D3"><v>2.5</v></c>
+column 6	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 6	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 6	cell	C4	<c r="C4"><v>2</v></c>
+column 6	cell	D4	<c r="D4"><v>3.5</v></c>
+column 6	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 6	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 6	cell	C5	<c r="C5"><v>3</v></c>
+column 6	cell	D5	<c r="D5"><v>4.5</v></c>
+column 6	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 6	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 6	cell	C6	<c r="C6"><v>4</v></c>
+column 6	cell	D6	<c r="D6"><v>5.5</v></c>
+column 6	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 6	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 6	cell	C7	<c r="C7"><v>5</v></c>
+column 6	cell	D7	<c r="D7"><v>6.5</v></c>
+column 6	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 6	cell	B8	absent
+column 6	cell	C8	absent
+column 6	cell	D8	absent
+column 6	cell	E8	absent
+column 6	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="10" formatCode="&quot;$&quot;#,##0_);[Red]\(&quot;$&quot;#,##0\)"/></dxf></dxfs>
+column 6	styles	numFmts	<numFmts count="1"><numFmt numFmtId="6" formatCode="&quot;$&quot;#,##0_);[Red]\(&quot;$&quot;#,##0\)"/></numFmts>
+column 6	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="6" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 6	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 7	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 7	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 7	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 7	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 7	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 7	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 7	cell	C3	<c r="C3"><v>1</v></c>
+column 7	cell	D3	<c r="D3"><v>2.5</v></c>
+column 7	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 7	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 7	cell	C4	<c r="C4"><v>2</v></c>
+column 7	cell	D4	<c r="D4"><v>3.5</v></c>
+column 7	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 7	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 7	cell	C5	<c r="C5"><v>3</v></c>
+column 7	cell	D5	<c r="D5"><v>4.5</v></c>
+column 7	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 7	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 7	cell	C6	<c r="C6"><v>4</v></c>
+column 7	cell	D6	<c r="D6"><v>5.5</v></c>
+column 7	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 7	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 7	cell	C7	<c r="C7"><v>5</v></c>
+column 7	cell	D7	<c r="D7"><v>6.5</v></c>
+column 7	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 7	cell	B8	absent
+column 7	cell	C8	absent
+column 7	cell	D8	absent
+column 7	cell	E8	absent
+column 7	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="11" formatCode="&quot;$&quot;#,##0.00_);\(&quot;$&quot;#,##0.00\)"/></dxf></dxfs>
+column 7	styles	numFmts	<numFmts count="1"><numFmt numFmtId="7" formatCode="&quot;$&quot;#,##0.00_);\(&quot;$&quot;#,##0.00\)"/></numFmts>
+column 7	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="7" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 7	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 8	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 8	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 8	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 8	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 8	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 8	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 8	cell	C3	<c r="C3"><v>1</v></c>
+column 8	cell	D3	<c r="D3"><v>2.5</v></c>
+column 8	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 8	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 8	cell	C4	<c r="C4"><v>2</v></c>
+column 8	cell	D4	<c r="D4"><v>3.5</v></c>
+column 8	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 8	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 8	cell	C5	<c r="C5"><v>3</v></c>
+column 8	cell	D5	<c r="D5"><v>4.5</v></c>
+column 8	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 8	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 8	cell	C6	<c r="C6"><v>4</v></c>
+column 8	cell	D6	<c r="D6"><v>5.5</v></c>
+column 8	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 8	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 8	cell	C7	<c r="C7"><v>5</v></c>
+column 8	cell	D7	<c r="D7"><v>6.5</v></c>
+column 8	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 8	cell	B8	absent
+column 8	cell	C8	absent
+column 8	cell	D8	absent
+column 8	cell	E8	absent
+column 8	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="12" formatCode="&quot;$&quot;#,##0.00_);[Red]\(&quot;$&quot;#,##0.00\)"/></dxf></dxfs>
+column 8	styles	numFmts	<numFmts count="1"><numFmt numFmtId="8" formatCode="&quot;$&quot;#,##0.00_);[Red]\(&quot;$&quot;#,##0.00\)"/></numFmts>
+column 8	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="8" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 8	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 13	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 13	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 13	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 13	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 13	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 13	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 13	cell	C3	<c r="C3"><v>1</v></c>
+column 13	cell	D3	<c r="D3"><v>2.5</v></c>
+column 13	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 13	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 13	cell	C4	<c r="C4"><v>2</v></c>
+column 13	cell	D4	<c r="D4"><v>3.5</v></c>
+column 13	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 13	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 13	cell	C5	<c r="C5"><v>3</v></c>
+column 13	cell	D5	<c r="D5"><v>4.5</v></c>
+column 13	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 13	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 13	cell	C6	<c r="C6"><v>4</v></c>
+column 13	cell	D6	<c r="D6"><v>5.5</v></c>
+column 13	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 13	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 13	cell	C7	<c r="C7"><v>5</v></c>
+column 13	cell	D7	<c r="D7"><v>6.5</v></c>
+column 13	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 13	cell	B8	absent
+column 13	cell	C8	absent
+column 13	cell	D8	absent
+column 13	cell	E8	absent
+column 13	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="18" formatCode="#\ ??/??"/></dxf></dxfs>
+column 13	styles	numFmts	absent
+column 13	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="13" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 13	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 15	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 15	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 15	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 15	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 15	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 15	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 15	cell	C3	<c r="C3"><v>1</v></c>
+column 15	cell	D3	<c r="D3"><v>2.5</v></c>
+column 15	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 15	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 15	cell	C4	<c r="C4"><v>2</v></c>
+column 15	cell	D4	<c r="D4"><v>3.5</v></c>
+column 15	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 15	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 15	cell	C5	<c r="C5"><v>3</v></c>
+column 15	cell	D5	<c r="D5"><v>4.5</v></c>
+column 15	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 15	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 15	cell	C6	<c r="C6"><v>4</v></c>
+column 15	cell	D6	<c r="D6"><v>5.5</v></c>
+column 15	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 15	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 15	cell	C7	<c r="C7"><v>5</v></c>
+column 15	cell	D7	<c r="D7"><v>6.5</v></c>
+column 15	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 15	cell	B8	absent
+column 15	cell	C8	absent
+column 15	cell	D8	absent
+column 15	cell	E8	absent
+column 15	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="20" formatCode="d\-mmm\-yy"/></dxf></dxfs>
+column 15	styles	numFmts	absent
+column 15	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="15" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 15	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 16	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 16	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 16	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 16	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 16	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 16	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 16	cell	C3	<c r="C3"><v>1</v></c>
+column 16	cell	D3	<c r="D3"><v>2.5</v></c>
+column 16	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 16	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 16	cell	C4	<c r="C4"><v>2</v></c>
+column 16	cell	D4	<c r="D4"><v>3.5</v></c>
+column 16	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 16	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 16	cell	C5	<c r="C5"><v>3</v></c>
+column 16	cell	D5	<c r="D5"><v>4.5</v></c>
+column 16	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 16	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 16	cell	C6	<c r="C6"><v>4</v></c>
+column 16	cell	D6	<c r="D6"><v>5.5</v></c>
+column 16	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 16	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 16	cell	C7	<c r="C7"><v>5</v></c>
+column 16	cell	D7	<c r="D7"><v>6.5</v></c>
+column 16	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 16	cell	B8	absent
+column 16	cell	C8	absent
+column 16	cell	D8	absent
+column 16	cell	E8	absent
+column 16	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="21" formatCode="d\-mmm"/></dxf></dxfs>
+column 16	styles	numFmts	absent
+column 16	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="16" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 16	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 17	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 17	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 17	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 17	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 17	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 17	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 17	cell	C3	<c r="C3"><v>1</v></c>
+column 17	cell	D3	<c r="D3"><v>2.5</v></c>
+column 17	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 17	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 17	cell	C4	<c r="C4"><v>2</v></c>
+column 17	cell	D4	<c r="D4"><v>3.5</v></c>
+column 17	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 17	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 17	cell	C5	<c r="C5"><v>3</v></c>
+column 17	cell	D5	<c r="D5"><v>4.5</v></c>
+column 17	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 17	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 17	cell	C6	<c r="C6"><v>4</v></c>
+column 17	cell	D6	<c r="D6"><v>5.5</v></c>
+column 17	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 17	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 17	cell	C7	<c r="C7"><v>5</v></c>
+column 17	cell	D7	<c r="D7"><v>6.5</v></c>
+column 17	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 17	cell	B8	absent
+column 17	cell	C8	absent
+column 17	cell	D8	absent
+column 17	cell	E8	absent
+column 17	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="22" formatCode="mmm\-yy"/></dxf></dxfs>
+column 17	styles	numFmts	absent
+column 17	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="17" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 17	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 18	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 18	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 18	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 18	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 18	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 18	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 18	cell	C3	<c r="C3"><v>1</v></c>
+column 18	cell	D3	<c r="D3"><v>2.5</v></c>
+column 18	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 18	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 18	cell	C4	<c r="C4"><v>2</v></c>
+column 18	cell	D4	<c r="D4"><v>3.5</v></c>
+column 18	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 18	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 18	cell	C5	<c r="C5"><v>3</v></c>
+column 18	cell	D5	<c r="D5"><v>4.5</v></c>
+column 18	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 18	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 18	cell	C6	<c r="C6"><v>4</v></c>
+column 18	cell	D6	<c r="D6"><v>5.5</v></c>
+column 18	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 18	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 18	cell	C7	<c r="C7"><v>5</v></c>
+column 18	cell	D7	<c r="D7"><v>6.5</v></c>
+column 18	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 18	cell	B8	absent
+column 18	cell	C8	absent
+column 18	cell	D8	absent
+column 18	cell	E8	absent
+column 18	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="23" formatCode="h:mm\ AM/PM"/></dxf></dxfs>
+column 18	styles	numFmts	absent
+column 18	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="18" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 18	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 19	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 19	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 19	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 19	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 19	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 19	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 19	cell	C3	<c r="C3"><v>1</v></c>
+column 19	cell	D3	<c r="D3"><v>2.5</v></c>
+column 19	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 19	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 19	cell	C4	<c r="C4"><v>2</v></c>
+column 19	cell	D4	<c r="D4"><v>3.5</v></c>
+column 19	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 19	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 19	cell	C5	<c r="C5"><v>3</v></c>
+column 19	cell	D5	<c r="D5"><v>4.5</v></c>
+column 19	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 19	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 19	cell	C6	<c r="C6"><v>4</v></c>
+column 19	cell	D6	<c r="D6"><v>5.5</v></c>
+column 19	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 19	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 19	cell	C7	<c r="C7"><v>5</v></c>
+column 19	cell	D7	<c r="D7"><v>6.5</v></c>
+column 19	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 19	cell	B8	absent
+column 19	cell	C8	absent
+column 19	cell	D8	absent
+column 19	cell	E8	absent
+column 19	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="24" formatCode="h:mm:ss\ AM/PM"/></dxf></dxfs>
+column 19	styles	numFmts	absent
+column 19	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="19" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 19	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 20	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 20	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 20	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 20	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 20	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 20	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 20	cell	C3	<c r="C3"><v>1</v></c>
+column 20	cell	D3	<c r="D3"><v>2.5</v></c>
+column 20	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 20	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 20	cell	C4	<c r="C4"><v>2</v></c>
+column 20	cell	D4	<c r="D4"><v>3.5</v></c>
+column 20	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 20	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 20	cell	C5	<c r="C5"><v>3</v></c>
+column 20	cell	D5	<c r="D5"><v>4.5</v></c>
+column 20	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 20	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 20	cell	C6	<c r="C6"><v>4</v></c>
+column 20	cell	D6	<c r="D6"><v>5.5</v></c>
+column 20	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 20	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 20	cell	C7	<c r="C7"><v>5</v></c>
+column 20	cell	D7	<c r="D7"><v>6.5</v></c>
+column 20	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 20	cell	B8	absent
+column 20	cell	C8	absent
+column 20	cell	D8	absent
+column 20	cell	E8	absent
+column 20	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="25" formatCode="h:mm"/></dxf></dxfs>
+column 20	styles	numFmts	absent
+column 20	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="20" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 20	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 21	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 21	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 21	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 21	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 21	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 21	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 21	cell	C3	<c r="C3"><v>1</v></c>
+column 21	cell	D3	<c r="D3"><v>2.5</v></c>
+column 21	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 21	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 21	cell	C4	<c r="C4"><v>2</v></c>
+column 21	cell	D4	<c r="D4"><v>3.5</v></c>
+column 21	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 21	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 21	cell	C5	<c r="C5"><v>3</v></c>
+column 21	cell	D5	<c r="D5"><v>4.5</v></c>
+column 21	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 21	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 21	cell	C6	<c r="C6"><v>4</v></c>
+column 21	cell	D6	<c r="D6"><v>5.5</v></c>
+column 21	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 21	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 21	cell	C7	<c r="C7"><v>5</v></c>
+column 21	cell	D7	<c r="D7"><v>6.5</v></c>
+column 21	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 21	cell	B8	absent
+column 21	cell	C8	absent
+column 21	cell	D8	absent
+column 21	cell	E8	absent
+column 21	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="26" formatCode="h:mm:ss"/></dxf></dxfs>
+column 21	styles	numFmts	absent
+column 21	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="21" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 21	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 22	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 22	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 22	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 22	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 22	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 22	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 22	cell	C3	<c r="C3"><v>1</v></c>
+column 22	cell	D3	<c r="D3"><v>2.5</v></c>
+column 22	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 22	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 22	cell	C4	<c r="C4"><v>2</v></c>
+column 22	cell	D4	<c r="D4"><v>3.5</v></c>
+column 22	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 22	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 22	cell	C5	<c r="C5"><v>3</v></c>
+column 22	cell	D5	<c r="D5"><v>4.5</v></c>
+column 22	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 22	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 22	cell	C6	<c r="C6"><v>4</v></c>
+column 22	cell	D6	<c r="D6"><v>5.5</v></c>
+column 22	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 22	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 22	cell	C7	<c r="C7"><v>5</v></c>
+column 22	cell	D7	<c r="D7"><v>6.5</v></c>
+column 22	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 22	cell	B8	absent
+column 22	cell	C8	absent
+column 22	cell	D8	absent
+column 22	cell	E8	absent
+column 22	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="27" formatCode="m/d/yyyy\ h:mm"/></dxf></dxfs>
+column 22	styles	numFmts	absent
+column 22	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="22" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 22	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 37	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 37	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 37	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 37	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 37	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 37	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 37	cell	C3	<c r="C3"><v>1</v></c>
+column 37	cell	D3	<c r="D3"><v>2.5</v></c>
+column 37	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 37	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 37	cell	C4	<c r="C4"><v>2</v></c>
+column 37	cell	D4	<c r="D4"><v>3.5</v></c>
+column 37	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 37	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 37	cell	C5	<c r="C5"><v>3</v></c>
+column 37	cell	D5	<c r="D5"><v>4.5</v></c>
+column 37	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 37	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 37	cell	C6	<c r="C6"><v>4</v></c>
+column 37	cell	D6	<c r="D6"><v>5.5</v></c>
+column 37	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 37	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 37	cell	C7	<c r="C7"><v>5</v></c>
+column 37	cell	D7	<c r="D7"><v>6.5</v></c>
+column 37	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 37	cell	B8	absent
+column 37	cell	C8	absent
+column 37	cell	D8	absent
+column 37	cell	E8	absent
+column 37	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="5" formatCode="#,##0_);\(#,##0\)"/></dxf></dxfs>
+column 37	styles	numFmts	absent
+column 37	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="37" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 37	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 38	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 38	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 38	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 38	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 38	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 38	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 38	cell	C3	<c r="C3"><v>1</v></c>
+column 38	cell	D3	<c r="D3"><v>2.5</v></c>
+column 38	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 38	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 38	cell	C4	<c r="C4"><v>2</v></c>
+column 38	cell	D4	<c r="D4"><v>3.5</v></c>
+column 38	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 38	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 38	cell	C5	<c r="C5"><v>3</v></c>
+column 38	cell	D5	<c r="D5"><v>4.5</v></c>
+column 38	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 38	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 38	cell	C6	<c r="C6"><v>4</v></c>
+column 38	cell	D6	<c r="D6"><v>5.5</v></c>
+column 38	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 38	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 38	cell	C7	<c r="C7"><v>5</v></c>
+column 38	cell	D7	<c r="D7"><v>6.5</v></c>
+column 38	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 38	cell	B8	absent
+column 38	cell	C8	absent
+column 38	cell	D8	absent
+column 38	cell	E8	absent
+column 38	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="6" formatCode="#,##0_);[Red]\(#,##0\)"/></dxf></dxfs>
+column 38	styles	numFmts	absent
+column 38	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="38" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 38	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 39	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 39	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 39	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 39	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 39	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 39	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 39	cell	C3	<c r="C3"><v>1</v></c>
+column 39	cell	D3	<c r="D3"><v>2.5</v></c>
+column 39	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 39	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 39	cell	C4	<c r="C4"><v>2</v></c>
+column 39	cell	D4	<c r="D4"><v>3.5</v></c>
+column 39	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 39	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 39	cell	C5	<c r="C5"><v>3</v></c>
+column 39	cell	D5	<c r="D5"><v>4.5</v></c>
+column 39	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 39	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 39	cell	C6	<c r="C6"><v>4</v></c>
+column 39	cell	D6	<c r="D6"><v>5.5</v></c>
+column 39	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 39	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 39	cell	C7	<c r="C7"><v>5</v></c>
+column 39	cell	D7	<c r="D7"><v>6.5</v></c>
+column 39	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 39	cell	B8	absent
+column 39	cell	C8	absent
+column 39	cell	D8	absent
+column 39	cell	E8	absent
+column 39	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="7" formatCode="#,##0.00_);\(#,##0.00\)"/></dxf></dxfs>
+column 39	styles	numFmts	absent
+column 39	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="39" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 39	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 40	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 40	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 40	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 40	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 40	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 40	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 40	cell	C3	<c r="C3"><v>1</v></c>
+column 40	cell	D3	<c r="D3"><v>2.5</v></c>
+column 40	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 40	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 40	cell	C4	<c r="C4"><v>2</v></c>
+column 40	cell	D4	<c r="D4"><v>3.5</v></c>
+column 40	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 40	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 40	cell	C5	<c r="C5"><v>3</v></c>
+column 40	cell	D5	<c r="D5"><v>4.5</v></c>
+column 40	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 40	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 40	cell	C6	<c r="C6"><v>4</v></c>
+column 40	cell	D6	<c r="D6"><v>5.5</v></c>
+column 40	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 40	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 40	cell	C7	<c r="C7"><v>5</v></c>
+column 40	cell	D7	<c r="D7"><v>6.5</v></c>
+column 40	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 40	cell	B8	absent
+column 40	cell	C8	absent
+column 40	cell	D8	absent
+column 40	cell	E8	absent
+column 40	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="8" formatCode="#,##0.00_);[Red]\(#,##0.00\)"/></dxf></dxfs>
+column 40	styles	numFmts	absent
+column 40	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="40" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 40	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 41	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 41	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 41	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 41	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 41	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 41	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 41	cell	C3	<c r="C3"><v>1</v></c>
+column 41	cell	D3	<c r="D3"><v>2.5</v></c>
+column 41	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 41	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 41	cell	C4	<c r="C4"><v>2</v></c>
+column 41	cell	D4	<c r="D4"><v>3.5</v></c>
+column 41	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 41	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 41	cell	C5	<c r="C5"><v>3</v></c>
+column 41	cell	D5	<c r="D5"><v>4.5</v></c>
+column 41	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 41	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 41	cell	C6	<c r="C6"><v>4</v></c>
+column 41	cell	D6	<c r="D6"><v>5.5</v></c>
+column 41	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 41	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 41	cell	C7	<c r="C7"><v>5</v></c>
+column 41	cell	D7	<c r="D7"><v>6.5</v></c>
+column 41	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 41	cell	B8	absent
+column 41	cell	C8	absent
+column 41	cell	D8	absent
+column 41	cell	E8	absent
+column 41	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="33" formatCode="_(* #,##0_);_(* \(#,##0\);_(* &quot;-&quot;_);_(@_)"/></dxf></dxfs>
+column 41	styles	numFmts	<numFmts count="1"><numFmt numFmtId="41" formatCode="_(* #,##0_);_(* \(#,##0\);_(* &quot;-&quot;_);_(@_)"/></numFmts>
+column 41	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="41" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 41	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 42	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 42	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 42	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 42	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 42	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 42	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 42	cell	C3	<c r="C3"><v>1</v></c>
+column 42	cell	D3	<c r="D3"><v>2.5</v></c>
+column 42	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 42	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 42	cell	C4	<c r="C4"><v>2</v></c>
+column 42	cell	D4	<c r="D4"><v>3.5</v></c>
+column 42	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 42	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 42	cell	C5	<c r="C5"><v>3</v></c>
+column 42	cell	D5	<c r="D5"><v>4.5</v></c>
+column 42	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 42	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 42	cell	C6	<c r="C6"><v>4</v></c>
+column 42	cell	D6	<c r="D6"><v>5.5</v></c>
+column 42	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 42	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 42	cell	C7	<c r="C7"><v>5</v></c>
+column 42	cell	D7	<c r="D7"><v>6.5</v></c>
+column 42	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 42	cell	B8	absent
+column 42	cell	C8	absent
+column 42	cell	D8	absent
+column 42	cell	E8	absent
+column 42	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="32" formatCode="_(&quot;$&quot;* #,##0_);_(&quot;$&quot;* \(#,##0\);_(&quot;$&quot;* &quot;-&quot;_);_(@_)"/></dxf></dxfs>
+column 42	styles	numFmts	<numFmts count="1"><numFmt numFmtId="42" formatCode="_(&quot;$&quot;* #,##0_);_(&quot;$&quot;* \(#,##0\);_(&quot;$&quot;* &quot;-&quot;_);_(@_)"/></numFmts>
+column 42	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="42" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 42	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 43	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 43	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 43	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 43	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 43	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 43	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 43	cell	C3	<c r="C3"><v>1</v></c>
+column 43	cell	D3	<c r="D3"><v>2.5</v></c>
+column 43	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 43	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 43	cell	C4	<c r="C4"><v>2</v></c>
+column 43	cell	D4	<c r="D4"><v>3.5</v></c>
+column 43	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 43	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 43	cell	C5	<c r="C5"><v>3</v></c>
+column 43	cell	D5	<c r="D5"><v>4.5</v></c>
+column 43	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 43	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 43	cell	C6	<c r="C6"><v>4</v></c>
+column 43	cell	D6	<c r="D6"><v>5.5</v></c>
+column 43	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 43	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 43	cell	C7	<c r="C7"><v>5</v></c>
+column 43	cell	D7	<c r="D7"><v>6.5</v></c>
+column 43	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 43	cell	B8	absent
+column 43	cell	C8	absent
+column 43	cell	D8	absent
+column 43	cell	E8	absent
+column 43	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="35" formatCode="_(* #,##0.00_);_(* \(#,##0.00\);_(* &quot;-&quot;??_);_(@_)"/></dxf></dxfs>
+column 43	styles	numFmts	<numFmts count="1"><numFmt numFmtId="43" formatCode="_(* #,##0.00_);_(* \(#,##0.00\);_(* &quot;-&quot;??_);_(@_)"/></numFmts>
+column 43	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="43" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 43	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 44	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 44	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 44	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 44	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 44	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 44	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 44	cell	C3	<c r="C3"><v>1</v></c>
+column 44	cell	D3	<c r="D3"><v>2.5</v></c>
+column 44	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 44	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 44	cell	C4	<c r="C4"><v>2</v></c>
+column 44	cell	D4	<c r="D4"><v>3.5</v></c>
+column 44	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 44	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 44	cell	C5	<c r="C5"><v>3</v></c>
+column 44	cell	D5	<c r="D5"><v>4.5</v></c>
+column 44	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 44	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 44	cell	C6	<c r="C6"><v>4</v></c>
+column 44	cell	D6	<c r="D6"><v>5.5</v></c>
+column 44	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 44	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 44	cell	C7	<c r="C7"><v>5</v></c>
+column 44	cell	D7	<c r="D7"><v>6.5</v></c>
+column 44	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 44	cell	B8	absent
+column 44	cell	C8	absent
+column 44	cell	D8	absent
+column 44	cell	E8	absent
+column 44	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="34" formatCode="_(&quot;$&quot;* #,##0.00_);_(&quot;$&quot;* \(#,##0.00\);_(&quot;$&quot;* &quot;-&quot;??_);_(@_)"/></dxf></dxfs>
+column 44	styles	numFmts	<numFmts count="1"><numFmt numFmtId="44" formatCode="_(&quot;$&quot;* #,##0.00_);_(&quot;$&quot;* \(#,##0.00\);_(&quot;$&quot;* &quot;-&quot;??_);_(@_)"/></numFmts>
+column 44	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="44" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 44	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 45	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 45	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 45	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 45	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 45	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 45	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 45	cell	C3	<c r="C3"><v>1</v></c>
+column 45	cell	D3	<c r="D3"><v>2.5</v></c>
+column 45	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 45	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 45	cell	C4	<c r="C4"><v>2</v></c>
+column 45	cell	D4	<c r="D4"><v>3.5</v></c>
+column 45	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 45	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 45	cell	C5	<c r="C5"><v>3</v></c>
+column 45	cell	D5	<c r="D5"><v>4.5</v></c>
+column 45	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 45	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 45	cell	C6	<c r="C6"><v>4</v></c>
+column 45	cell	D6	<c r="D6"><v>5.5</v></c>
+column 45	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 45	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 45	cell	C7	<c r="C7"><v>5</v></c>
+column 45	cell	D7	<c r="D7"><v>6.5</v></c>
+column 45	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 45	cell	B8	absent
+column 45	cell	C8	absent
+column 45	cell	D8	absent
+column 45	cell	E8	absent
+column 45	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="28" formatCode="mm:ss"/></dxf></dxfs>
+column 45	styles	numFmts	absent
+column 45	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="45" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 45	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 46	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 46	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 46	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 46	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 46	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 46	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 46	cell	C3	<c r="C3"><v>1</v></c>
+column 46	cell	D3	<c r="D3"><v>2.5</v></c>
+column 46	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 46	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 46	cell	C4	<c r="C4"><v>2</v></c>
+column 46	cell	D4	<c r="D4"><v>3.5</v></c>
+column 46	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 46	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 46	cell	C5	<c r="C5"><v>3</v></c>
+column 46	cell	D5	<c r="D5"><v>4.5</v></c>
+column 46	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 46	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 46	cell	C6	<c r="C6"><v>4</v></c>
+column 46	cell	D6	<c r="D6"><v>5.5</v></c>
+column 46	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 46	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 46	cell	C7	<c r="C7"><v>5</v></c>
+column 46	cell	D7	<c r="D7"><v>6.5</v></c>
+column 46	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 46	cell	B8	absent
+column 46	cell	C8	absent
+column 46	cell	D8	absent
+column 46	cell	E8	absent
+column 46	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="31" formatCode="[h]:mm:ss"/></dxf></dxfs>
+column 46	styles	numFmts	absent
+column 46	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="46" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 46	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 47	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 47	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 47	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 47	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 47	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 47	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 47	cell	C3	<c r="C3"><v>1</v></c>
+column 47	cell	D3	<c r="D3"><v>2.5</v></c>
+column 47	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 47	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 47	cell	C4	<c r="C4"><v>2</v></c>
+column 47	cell	D4	<c r="D4"><v>3.5</v></c>
+column 47	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 47	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 47	cell	C5	<c r="C5"><v>3</v></c>
+column 47	cell	D5	<c r="D5"><v>4.5</v></c>
+column 47	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 47	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 47	cell	C6	<c r="C6"><v>4</v></c>
+column 47	cell	D6	<c r="D6"><v>5.5</v></c>
+column 47	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 47	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 47	cell	C7	<c r="C7"><v>5</v></c>
+column 47	cell	D7	<c r="D7"><v>6.5</v></c>
+column 47	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 47	cell	B8	absent
+column 47	cell	C8	absent
+column 47	cell	D8	absent
+column 47	cell	E8	absent
+column 47	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="29" formatCode="mm:ss.0"/></dxf></dxfs>
+column 47	styles	numFmts	absent
+column 47	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="47" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 47	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
+column 48	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E7" totalsRowShown="0"><autoFilter ref="B2:E7" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+column 48	cell	B2	<c r="B2" t="s"><v>0</v></c>
+column 48	cell	C2	<c r="C2" t="s"><v>1</v></c>
+column 48	cell	D2	<c r="D2" t="s"><v>2</v></c>
+column 48	cell	E2	<c r="E2" t="s"><v>3</v></c>
+column 48	cell	B3	<c r="B3" t="s"><v>4</v></c>
+column 48	cell	C3	<c r="C3"><v>1</v></c>
+column 48	cell	D3	<c r="D3"><v>2.5</v></c>
+column 48	cell	E3	<c r="E3" s="1"><f t="shared" ref="E3:E7" si="0">C3*D3</f><v>2.5</v></c>
+column 48	cell	B4	<c r="B4" t="s"><v>5</v></c>
+column 48	cell	C4	<c r="C4"><v>2</v></c>
+column 48	cell	D4	<c r="D4"><v>3.5</v></c>
+column 48	cell	E4	<c r="E4" s="1"><f t="shared" si="0"/><v>7</v></c>
+column 48	cell	B5	<c r="B5" t="s"><v>6</v></c>
+column 48	cell	C5	<c r="C5"><v>3</v></c>
+column 48	cell	D5	<c r="D5"><v>4.5</v></c>
+column 48	cell	E5	<c r="E5" s="1"><f t="shared" si="0"/><v>13.5</v></c>
+column 48	cell	B6	<c r="B6" t="s"><v>7</v></c>
+column 48	cell	C6	<c r="C6"><v>4</v></c>
+column 48	cell	D6	<c r="D6"><v>5.5</v></c>
+column 48	cell	E6	<c r="E6" s="1"><f t="shared" si="0"/><v>22</v></c>
+column 48	cell	B7	<c r="B7" t="s"><v>8</v></c>
+column 48	cell	C7	<c r="C7"><v>5</v></c>
+column 48	cell	D7	<c r="D7"><v>6.5</v></c>
+column 48	cell	E7	<c r="E7" s="1"><f t="shared" si="0"/><v>32.5</v></c>
+column 48	cell	B8	absent
+column 48	cell	C8	absent
+column 48	cell	D8	absent
+column 48	cell	E8	absent
+column 48	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="16" formatCode="##0.0E+0"/></dxf></dxfs>
+column 48	styles	numFmts	absent
+column 48	styles	cellXfs	<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="48" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
+column 48	styles	fonts	<fonts count="1" x14ac:knownFonts="1"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>
