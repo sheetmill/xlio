@@ -135,3 +135,16 @@ def test_a_name_or_formula_refused_writes_nothing(tmp_path, wanted, message):
     with pytest.raises(ValueError, match=message):
         xlio.patch(base, out, calculated_formulas=wanted)
     assert not out.exists()
+
+
+@pytest.mark.parametrize("platform", ["", "windows/"])
+def test_excel_fills_a_row_added_to_a_column_xlio_made_calculated(platform):
+    """Capture ``table_grow``: Excel opens xlio's file and fills the row a person adds."""
+    rows = [line.split("\t") for line in
+            (CAPTURES / f"{platform}table_grow.tsv").read_text("utf-8").splitlines()
+            if not line.startswith("#")]  # fmt: skip
+    cells = {(r[0], r[2]): r[3] for r in rows if r[1] == "cell"}
+    assert cells["plain", "E8"] == "absent"
+    assert cells["xlio a1", "E8"].startswith('<c r="E8" s="1"><f>C8*D8</f>')
+    structured = "Table1[[#This Row],[Qty]]*Table1[[#This Row],[Price]]"
+    assert cells["xlio structured", "E8"].startswith(f'<c r="E8" s="1"><f>{structured}</f>')

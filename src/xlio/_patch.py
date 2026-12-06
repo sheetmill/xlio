@@ -140,6 +140,8 @@ def patch(
     calculated formula and keeps its ``dataDxfId``, as clearing every data cell of the column
     does in Excel. The cells are the caller's (``cells``): Excel fills the column's data rows
     with the formula and gives those without a number format of their own the typed cell's.
+    Excel opens a file so written on both platforms and fills a row a person adds to the table
+    (capture ``table_grow``).
 
     Args:
         source: The workbook to change: a path, or a binary file open for reading and seekable.

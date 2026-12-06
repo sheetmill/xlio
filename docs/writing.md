@@ -89,7 +89,8 @@ Only when asked:
   `dataDxfId` naming a new differential format with the typed cell's number format
   ({class}`xlio.CalculatedColumn`). Only that `<tableColumn>` element of the table part
   changes. The cells are the caller's: Excel fills the column's data rows and gives those
-  without a number format the typed cell's.
+  without a number format the typed cell's. Excel opens a file so written on both platforms
+  and fills a row a person adds to the table (capture `table_grow`).
 
 ## What it refuses
 
