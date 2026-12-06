@@ -110,6 +110,7 @@ class PictureStep:
     name: str
     description: str | None
     lock_aspect: bool
+    cstate: str | None = None
 
 
 def image_type(image: bytes) -> str:
@@ -162,6 +163,7 @@ def _png_size(image: bytes) -> Size:
 
 def _jpeg_size(image: bytes) -> Size:
     dpi: tuple[float | None, float | None] = (None, None)
+    exif = False
     at = 2
     while at + 4 <= len(image):
         if image[at] != 0xFF:
@@ -173,12 +175,17 @@ def _jpeg_size(image: bytes) -> Size:
             continue
         (length,) = struct.unpack(">H", image[at + 2 : at + 4])
         body = image[at + 4 : at + 2 + length]
-        if marker == 0xE0 and body.startswith(b"JFIF\x00") and len(body) >= 12:
+        if marker == 0xE0 and body.startswith(b"JFIF\x00") and len(body) >= 12 and not exif:
             unit, x, y = struct.unpack(">BHH", body[7:12])
             if unit == 1:
                 dpi = (float(x), float(y))
             elif unit == 2:
                 dpi = (x * 2.54, y * 2.54)
+        if marker == 0xE1 and body.startswith(b"Exif\x00\x00") and len(body) > 14:
+            # EXIF's resolution comes before JFIF's density (capture picture_dpi, both platforms)
+            _, _, x_res, y_res = _tiff_size(body[6:])
+            if x_res and y_res:
+                dpi, exif = (x_res, y_res), True
         if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
             height, width = struct.unpack(">HH", body[1:5])
             return width, height, dpi[0], dpi[1]
@@ -232,7 +239,8 @@ def image_size(image: bytes) -> Size:
     """An image's width and height in pixels and its resolution across and down, in dpi.
 
     Read from a PNG's ``IHDR`` and ``pHYs``, a GIF's screen descriptor, a JPEG's frame header and
-    ``JFIF`` density, a TIFF's first directory; an EMF's bounds in device pixels and its
+    its EXIF resolution, else its ``JFIF`` density (as Excel takes them on both platforms: capture
+    ``picture_dpi``), a TIFF's first directory; an EMF's bounds in device pixels and its
     device's resolution; a placeable WMF's bounds in its own units and those units an inch. A
     resolution the image does not give is ``None``.
 
@@ -277,11 +285,15 @@ def _marker(name: str, m: Marker) -> str:
     return f"<xdr:{name}>{col}{row}</xdr:{name}>"
 
 
-def _blip(kind: str, rid: str) -> str:
-    """The blip: a raster image's with ``a14:useLocalDpi``, a metafile's bare (picture_types)."""
+def _blip(kind: str, rid: str, cstate: str | None = None) -> str:
+    """The blip: a raster image's with ``a14:useLocalDpi``, a metafile's bare.
+
+    Captures ``picture_types``; a compression mark goes after the relationship (``picture_dpi``).
+    """
+    mark = f' cstate="{cstate}"' if cstate else ""
     if kind in ("emf", "wmf"):
-        return f'<a:blip xmlns:r="{REL}" r:embed="{rid}"/>'
-    return (f'<a:blip xmlns:r="{REL}" r:embed="{rid}"><a:extLst>'
+        return f'<a:blip xmlns:r="{REL}" r:embed="{rid}"{mark}/>'
+    return (f'<a:blip xmlns:r="{REL}" r:embed="{rid}"{mark}><a:extLst>'
             '<a:ext uri="{28A0092B-C50C-407E-A947-70E740481C1C}"><a14:useLocalDpi '
             'xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" val="0"/></a:ext>'
             "</a:extLst></a:blip>")  # fmt: skip
@@ -298,7 +310,8 @@ def anchor_xml(step: PictureStep, rid: str) -> str:
         '<a:extLst><a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}">'
         '<a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" '
         f'id="{_uid()}"/></a:ext></a:extLst></xdr:cNvPr><xdr:cNvPicPr>{locks}</xdr:cNvPicPr>'
-        f"</xdr:nvPicPr><xdr:blipFill>{_blip(step.kind, rid)}<a:stretch><a:fillRect/></a:stretch>"
+        f"</xdr:nvPicPr><xdr:blipFill>{_blip(step.kind, rid, step.cstate)}"
+        "<a:stretch><a:fillRect/></a:stretch>"
         "</xdr:blipFill><xdr:spPr>"
         f'<a:xfrm><a:off x="{b.left}" y="{b.top}"/><a:ext cx="{b.width}" cy="{b.height}"/>'
         '</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>'

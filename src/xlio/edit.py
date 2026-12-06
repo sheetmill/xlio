@@ -604,6 +604,7 @@ class Sheet:
         name: str | None = None,
         description: str | None = None,
         lock_aspect: bool = True,
+        cstate: Literal["print"] | None = None,
     ) -> int:
         """Put a picture over the sheet's cells; returns its id (``cNvPr id``).
 
@@ -612,18 +613,26 @@ class Sheet:
         Mac, and ``tests/captures/windows/picture_add.tsv``, Excel for Windows): the sheet's drawing
         part (made, with ``<drawing>``, where it has none) gains the anchor ``box`` gives, the
         picture (``Picture N``, its id two past the drawing's highest, a random ``a16:creationId``)
-        and its position and size; the image is stored once as it is, a picture of the same bytes,
-        on this sheet or another, sharing it. ``lock_aspect`` locks the aspect ratio
+        and its position and size; the image is stored once, as given, a picture of the same
+        bytes, on this sheet or another, sharing it. Excel keeps most images as they are, but not
+        all (capture ``picture_dpi``): Excel for Windows re-encodes a JPEG of 300 dpi or more,
+        which xlio stores as given. ``lock_aspect`` locks the aspect ratio
         (``noChangeAspect``), as the dialog and Windows' ``Shapes.AddPicture2`` do; ``False`` writes
         the lock bare, as Excel for Mac's scripting does.
 
         Args:
-            image: The image's bytes: PNG, GIF, JPEG, TIFF, EMF or WMF, which Excel keeps as
-                they are (captures ``picture_add`` and ``picture_types``).
+            image: The image's bytes: PNG, GIF, JPEG, TIFF, EMF or WMF (:func:`image_type`),
+                stored as given.
             box: Where the picture is and its size, measured by the caller.
             name: The picture's name; ``None``: Excel's, ``Picture N``.
             description: Its alternative text (``descr``); ``None`` writes none, as Excel does.
             lock_aspect: Lock the aspect ratio, as Excel's dialog does.
+            cstate: ``"print"`` marks the picture for print-quality compression
+                (``a:blip cstate``), as Excel marks one by its resolution (capture
+                ``picture_dpi``): Excel for Mac from 219 dpi (96 not; where between is
+                not captured), Excel for Windows from 300 dpi (220 not). The caller
+                decides; the bytes are kept as given either way (Excel for Windows
+                re-encodes such a JPEG; Excel for Mac kept them).
 
         Raises:
             ValueError: An image of another type: BMP and WebP (Excel stores them as PNG, which
@@ -637,7 +646,7 @@ class Sheet:
         picture_id = max(highest, 1) + 2
         chosen = name if name is not None else f"Picture {picture_id - 1}"
         self._pictures.append(PictureStep(bytes(image), kind, box, picture_id, chosen,
-                                          description, lock_aspect))  # fmt: skip
+                                          description, lock_aspect, cstate))  # fmt: skip
         return picture_id
 
     def set_note(self, row: int, column: int, text: str, *, author: str = "", box: NoteBox) -> None:

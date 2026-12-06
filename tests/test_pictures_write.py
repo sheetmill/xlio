@@ -287,3 +287,46 @@ def test_one_image_on_two_sheets_is_one_part(tmp_path):
         rels = f"xl/drawings/_rels/{part}.xml.rels"
         assert parts[rels].decode() == excel["part", rels]
     assert [n for n in parts if n.startswith("xl/media/")] == ["xl/media/image1.png"]
+
+
+def _picture_dpi_blip(case: str) -> str:
+    path = Path(__file__).parent / "captures" / "picture_dpi.tsv"
+    for line in path.read_text(encoding="utf-8").splitlines():
+        name, kind, index, xml = [*line.split("\t"), "", "", ""][:4]
+        if name == case and kind == "part" and index == "xl/drawings/drawing1.xml":
+            found = re.search(r"<a:blip\b.*?</a:blip>", xml)
+            assert found is not None
+            return found[0]
+    raise AssertionError(case)
+
+
+@pytest.mark.parametrize("case", ["png 300", "jpeg jfif 300"])
+def test_a_print_mark_is_written_as_excel_for_mac_writes_it(tmp_path, case):
+    from capture import picture_dpi
+
+    kind = picture_dpi.CASES[case][1]
+    images = picture_dpi.images(tmp_path)
+    image = images[case].read_bytes()
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    picture_add._base(base)
+    box = PictureBox(Anchor("oneCell", Marker(1, 0, 1, 0), ext=(114300, 50800)),
+                     0, 0, 114300, 50800)  # fmt: skip
+    with xlio.edit.open(base) as package:
+        package.sheet("Data").add_picture(image, box=box, cstate="print")
+        package.save(out)
+    with zipfile.ZipFile(out) as z:
+        drawing = z.read("xl/drawings/drawing1.xml").decode()
+        media = z.read(f"xl/media/image1.{'png' if kind == 'png' else 'jpg'}")
+    blip = re.search(r"<a:blip\b.*?</a:blip>", drawing)
+    assert blip is not None
+    assert blip[0] == _picture_dpi_blip(case)
+    assert media == image  # kept as given, as Excel for Mac kept it
+
+
+def test_exif_resolution_comes_before_jfif(tmp_path):
+    from capture import picture_dpi
+
+    images = picture_dpi.images(tmp_path)
+    assert image_size(images["jpeg jfif 72 exif 300"].read_bytes()) == (40, 20, 300.0, 300.0)
+    assert image_size(images["jpeg exif 300"].read_bytes()) == (40, 20, 300.0, 300.0)
+    assert image_size(images["jpeg jfif 219"].read_bytes()) == (40, 20, 219.0, 219.0)
