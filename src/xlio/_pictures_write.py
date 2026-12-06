@@ -115,6 +115,9 @@ class PictureStep:
 def image_type(image: bytes) -> str:
     """``png``, ``gif``, ``jpeg``, ``tiff``, ``emf`` or ``wmf`` from an image's first bytes.
 
+    The types :meth:`Sheet.add_picture` takes, as their signatures give them (not the file's
+    extension).
+
     Raises:
         ValueError: Another type: BMP and WebP (Excel stores them as PNG), SVG (not built) and the
             rest.

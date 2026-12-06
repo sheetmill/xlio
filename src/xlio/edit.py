@@ -109,6 +109,7 @@ __all__ = [
     "Styles",
     "Workbook",
     "image_size",
+    "image_type",
     "open",
 ]
 

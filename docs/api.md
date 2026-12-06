@@ -454,5 +454,7 @@ An editing layer over xlio's reading and writing; it may change in any minor rel
 
 .. autofunction:: xlio.edit.image_size
 
+.. autofunction:: xlio.edit.image_type
+
 .. autodata:: xlio.edit.Areas
 ```

@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Sheet.data_validations`. A consumer that read them from `unparsed` reads them there.
 
 ### Added
+- `xlio.edit.image_type(image)` is public: the type `add_picture` takes an image as, from its first
+  bytes.
 - `xlio.edit.Styles.style_format(base, name)` gives the format of a cell with a named cell style
   applied, as Excel's Cell Styles gallery applies one on both platforms: the parts the style
   includes come from the style, the rest stay the cell's own, the apply flags set where they
