@@ -58,7 +58,7 @@ from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
 from xlio._pictures_write import PictureBox, PictureStep, image_size, image_type
 from xlio._pictures_write import prepare as prepare_pictures
-from xlio._restyle import Change, ColorSpec, StylesEdit
+from xlio._restyle import Change, ColorSpec, StylesEdit, differential
 from xlio._sheets import (
     Activate,
     AddSheet,
@@ -155,6 +155,18 @@ class Styles:
         (capture ``layout_apply``, case ``merge``).
         """
         return self._edit.copy_format(index)
+
+    def differential(self, change: Change) -> xlio.DifferentialFormat:
+        """A conditional format's own format from ``change``: the parts it sets, as a ``dxf``.
+
+        Give it to a rule (``xlio.Rule(dxf=...)``) for :meth:`Sheet.add_conditional_format`,
+        which writes each rule its own ``dxf``, identical to another or not, as Excel saves them
+        (capture ``add_parts``). A solid fill is written as Excel's Format Cells writes a
+        rule's, no pattern named and its color the background (captures ``add_parts`` and
+        ``cf_ui``). Font, fill, border and number format are taken; alignment and protection,
+        which a rule's format does not take, are left out.
+        """
+        return differential(change)
 
     def style_format(self, base: int, name: str) -> int:
         """The index of the cell format of a cell in format ``base`` with a named style applied.

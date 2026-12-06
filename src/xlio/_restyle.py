@@ -34,7 +34,16 @@ from typing import Any, Literal
 import xlio
 from xlio._book import Book
 from xlio._package import ReadLimits
-from xlio._styles import BorderStyle, PatternType, Underline
+from xlio._styles import (
+    Border,
+    BorderSide,
+    BorderStyle,
+    DifferentialFormat,
+    Font,
+    PatternFill,
+    PatternType,
+    Underline,
+)
 from xlio._types import Color
 from xlio._write import Restyle, write
 
@@ -564,3 +573,65 @@ def restyle(
     }  # fmt: skip
     return write(source, target, {}, edits=edits, full_calc_on_load=None, limits=limits,
                  replace={part: styles.data()})  # fmt: skip
+
+
+def _as_color(color: ColorSpec) -> Color:
+    """A color given as ``RRGGBB`` text or a :class:`Color`, as a :class:`Color`."""
+    if isinstance(color, Color):
+        return color
+    text = color.lstrip("#").upper()
+    if not re.fullmatch(r"[0-9A-F]{6}|[0-9A-F]{8}", text):
+        raise ValueError(f"not a color RRGGBB: {color!r}")
+    return Color(rgb=text if len(text) == 8 else "FF" + text)
+
+
+def differential(change: Change) -> DifferentialFormat:
+    """The differential format of the parts ``change`` sets, as a conditional format's.
+
+    As Excel's Format Cells writes one for a rule: a solid fill with no pattern named, its color
+    the background (captures ``add_parts`` and ``cf_ui``); a pattern with its color and the color
+    behind it.
+    """
+    font = None
+    font_parts = (change.bold, change.italic, change.underline, change.strike, change.color,
+                  change.vert_align, change.size, change.font_name)  # fmt: skip
+    if any(v is not None for v in font_parts):
+        font = Font(
+            name=change.font_name,
+            size=change.size,
+            bold=bool(change.bold),
+            italic=bool(change.italic),
+            underline=change.underline,
+            strike=bool(change.strike),
+            color=_as_color(change.color) if change.color is not None else None,
+            vert_align=None if change.vert_align == "baseline" else change.vert_align,
+        )
+    fill = None
+    if change.fill is not None or change.fill_pattern not in (None, "none"):
+        pattern = change.fill_pattern
+        if pattern in (None, "solid"):
+            fill = PatternFill(None, None, _as_color(change.fill) if change.fill else None)
+        else:
+            fill = PatternFill(
+                pattern,
+                _as_color(change.fill) if change.fill is not None else None,
+                _as_color(change.fill_background) if change.fill_background else None,
+            )
+    border = None
+    if change.borders:
+        sides: dict[str, BorderSide] = {}
+        for name, spec in change.borders.items():
+            style, color = spec if isinstance(spec, tuple) else (spec, None)
+            sides[name] = BorderSide(style, _as_color(color) if color is not None else None)
+        border = Border(**sides)  # type: ignore[arg-type]
+    code, number_id = None, None
+    if isinstance(change.number_format, str):
+        code = change.number_format
+    elif change.number_format is not None:  # a built-in format's id: its code with it
+        number_id = _builtin_id(change.number_format)
+        code = next((c for c, n in BUILTIN_FORMATS.items() if n == number_id), None)
+        if code is None:
+            raise ValueError(f"no code for the built-in number format {number_id}")
+    return DifferentialFormat(
+        font=font, number_format_id=number_id, number_format=code, fill=fill, border=border
+    )

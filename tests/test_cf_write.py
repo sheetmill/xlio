@@ -297,3 +297,44 @@ def test_a_position_is_checked(tmp_path):
         sheet.add_conditional_format([(1, 1, 1, 1)], rule)
         with pytest.raises(ValueError, match="one position"):
             sheet.add_conditional_format([(2, 1, 2, 1)], rule, position="last")
+
+
+def test_a_rule_s_format_from_a_change_is_excel_s(tmp_path):
+    from xlio.edit import Change
+
+    base, out = tmp_path / "plain.xlsx", tmp_path / "out.xlsx"
+    note_anchor._plain(base)
+    with xlio.edit.open(base) as package:
+        red = package.styles.differential(Change(color="9C0006", fill="FFC7CE"))
+        rule = Rule("cellIs", formulas=("5",), dxf=red, operator="greaterThan")
+        sheet = package.sheet("Data")
+        sheet.add_conditional_format([(1, 1, 6, 1)], rule)
+        sheet.add_conditional_format([(1, 2, 6, 2)], rule)
+        package.save(out)
+    with zipfile.ZipFile(out) as z:
+        styles = z.read("xl/styles.xml").decode()
+    # Excel's Light Red Fill with Dark Red Text, each rule its own (capture add_parts)
+    one = (
+        '<dxf><font><color rgb="FF9C0006"/></font>'
+        '<fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf>'
+    )
+    assert styles.count(one) == 2
+    captured = (Path(__file__).parent / "captures" / "add_parts.tsv").read_text(encoding="utf-8")
+    assert one in captured
+
+
+def test_a_change_s_other_parts_as_a_differential_format():
+    from xlio.edit import Change
+
+    with xlio.edit.open(Path(__file__).parent / "files" / "excel" / "style_base.xlsx") as package:
+        d = package.styles.differential(
+            Change(bold=True, underline="double", number_format="0.0%",
+                   borders={"bottom": ("thin", "FF0000")}, fill="00FF00", fill_pattern="gray125")
+        )  # fmt: skip
+    assert d.font is not None
+    assert (d.font.bold, d.font.underline, d.font.color) == (True, "double", None)
+    assert d.number_format == "0.0%"
+    assert d.fill == xlio.PatternFill("gray125", xlio.Color(rgb="FF00FF00"), None)
+    assert d.border is not None
+    assert d.border.bottom == xlio.BorderSide("thin", xlio.Color(rgb="FFFF0000"))
+    assert d.alignment is None

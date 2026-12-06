@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Sheet.data_validations`. A consumer that read them from `unparsed` reads them there.
 
 ### Added
+- `xlio.edit.Styles.differential(change)` gives a conditional format rule's own format from a
+  `Change`: the font, fill, border and number format it sets, a solid fill as Excel's Format Cells
+  writes a rule's (no pattern named, its color the background). `add_conditional_format` writes
+  each rule its own `dxf`, identical or not, as Excel saves them.
 - `xlio.edit.Sheet.add_picture(..., cstate="print")` marks a picture for print-quality compression
   (`a:blip cstate`), as Excel marks one by its resolution (Excel for Mac from 219 dpi, Excel for
   Windows from 300 dpi); the caller decides, and the bytes are kept as given (Excel for Windows
