@@ -1,0 +1,1667 @@
+# suite: cell_style_defs (capture/cell_style_defs.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-05; method: each case's base built by capture/cell_style_defs.py, one cell style applied from the ribbon's Home tab, Cell Styles, by System Events, or a link added by AppleScript (cell_styles.applescript), and the workbook saved
+case	kind	index	xml
+office Bad	list	numFmts	count="1"
+office Bad	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Bad	list	fonts	count="3" x14ac:knownFonts="1"
+office Bad	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Bad	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Bad	font	fonts 2	<font><sz val="12"/><color rgb="FF9C0006"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Bad	list	fills	count="4"
+office Bad	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Bad	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Bad	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Bad	fill	fills 3	<fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/></patternFill></fill>
+office Bad	list	borders	count="1"
+office Bad	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Bad	list	cellStyleXfs	count="2"
+office Bad	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Bad	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Bad	list	cellXfs	count="5"
+office Bad	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Bad	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Bad	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Bad	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Bad	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="1"/>
+office Bad	list	cellStyles	count="2"
+office Bad	cellStyle	cellStyles 0	<cellStyle name="Bad" xfId="1" builtinId="27"/>
+office Bad	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Bad	list	dxfs	count="0"
+office Bad	cell	A1	1
+office Bad	cell	B1	absent
+office Bad	cell	C1	absent
+office Bad	cell	A2	2
+office Bad	cell	B2	4
+office Bad	cell	C2	
+office Bad	cell	A3	3
+office Bad	cell	B3	
+office Bad	cell	C3	
+office Bad	cell	A4	absent
+office Bad	cell	B4	
+office Bad	cell	C4	
+office Good	list	numFmts	count="1"
+office Good	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Good	list	fonts	count="3" x14ac:knownFonts="1"
+office Good	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Good	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Good	font	fonts 2	<font><sz val="12"/><color rgb="FF006100"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Good	list	fills	count="4"
+office Good	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Good	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Good	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Good	fill	fills 3	<fill><patternFill patternType="solid"><fgColor rgb="FFC6EFCE"/></patternFill></fill>
+office Good	list	borders	count="1"
+office Good	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Good	list	cellStyleXfs	count="2"
+office Good	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Good	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Good	list	cellXfs	count="5"
+office Good	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Good	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Good	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Good	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Good	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="1"/>
+office Good	list	cellStyles	count="2"
+office Good	cellStyle	cellStyles 0	<cellStyle name="Good" xfId="1" builtinId="26"/>
+office Good	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Good	list	dxfs	count="0"
+office Good	cell	A1	1
+office Good	cell	B1	absent
+office Good	cell	C1	absent
+office Good	cell	A2	2
+office Good	cell	B2	4
+office Good	cell	C2	
+office Good	cell	A3	3
+office Good	cell	B3	
+office Good	cell	C3	
+office Good	cell	A4	absent
+office Good	cell	B4	
+office Good	cell	C4	
+office Neutral	list	numFmts	count="1"
+office Neutral	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Neutral	list	fonts	count="3" x14ac:knownFonts="1"
+office Neutral	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Neutral	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Neutral	font	fonts 2	<font><sz val="12"/><color rgb="FF9C5700"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Neutral	list	fills	count="4"
+office Neutral	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Neutral	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Neutral	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Neutral	fill	fills 3	<fill><patternFill patternType="solid"><fgColor rgb="FFFFEB9C"/></patternFill></fill>
+office Neutral	list	borders	count="1"
+office Neutral	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Neutral	list	cellStyleXfs	count="2"
+office Neutral	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Neutral	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Neutral	list	cellXfs	count="5"
+office Neutral	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Neutral	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Neutral	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Neutral	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Neutral	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="1"/>
+office Neutral	list	cellStyles	count="2"
+office Neutral	cellStyle	cellStyles 0	<cellStyle name="Neutral" xfId="1" builtinId="28"/>
+office Neutral	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Neutral	list	dxfs	count="0"
+office Neutral	cell	A1	1
+office Neutral	cell	B1	absent
+office Neutral	cell	C1	absent
+office Neutral	cell	A2	2
+office Neutral	cell	B2	4
+office Neutral	cell	C2	
+office Neutral	cell	A3	3
+office Neutral	cell	B3	
+office Neutral	cell	C3	
+office Neutral	cell	A4	absent
+office Neutral	cell	B4	
+office Neutral	cell	C4	
+office Calculation	list	numFmts	count="1"
+office Calculation	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Calculation	list	fonts	count="3" x14ac:knownFonts="1"
+office Calculation	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Calculation	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Calculation	font	fonts 2	<font><b/><sz val="12"/><color rgb="FFFA7D00"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Calculation	list	fills	count="4"
+office Calculation	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Calculation	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Calculation	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Calculation	fill	fills 3	<fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/></patternFill></fill>
+office Calculation	list	borders	count="2"
+office Calculation	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Calculation	border	borders 1	<border><left style="thin"><color rgb="FF7F7F7F"/></left><right style="thin"><color rgb="FF7F7F7F"/></right><top style="thin"><color rgb="FF7F7F7F"/></top><bottom style="thin"><color rgb="FF7F7F7F"/></bottom><diagonal/></border>
+office Calculation	list	cellStyleXfs	count="2"
+office Calculation	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Calculation	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="1" applyNumberFormat="0" applyAlignment="0" applyProtection="0"/>
+office Calculation	list	cellXfs	count="5"
+office Calculation	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Calculation	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Calculation	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Calculation	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Calculation	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="1"/>
+office Calculation	list	cellStyles	count="2"
+office Calculation	cellStyle	cellStyles 0	<cellStyle name="Calculation" xfId="1" builtinId="22"/>
+office Calculation	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Calculation	list	dxfs	count="0"
+office Calculation	cell	A1	1
+office Calculation	cell	B1	absent
+office Calculation	cell	C1	absent
+office Calculation	cell	A2	2
+office Calculation	cell	B2	4
+office Calculation	cell	C2	
+office Calculation	cell	A3	3
+office Calculation	cell	B3	
+office Calculation	cell	C3	
+office Calculation	cell	A4	absent
+office Calculation	cell	B4	
+office Calculation	cell	C4	
+office Check Cell	list	numFmts	count="1"
+office Check Cell	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Check Cell	list	fonts	count="3" x14ac:knownFonts="1"
+office Check Cell	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Check Cell	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Check Cell	font	fonts 2	<font><b/><sz val="12"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Check Cell	list	fills	count="4"
+office Check Cell	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Check Cell	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Check Cell	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Check Cell	fill	fills 3	<fill><patternFill patternType="solid"><fgColor rgb="FFA5A5A5"/></patternFill></fill>
+office Check Cell	list	borders	count="2"
+office Check Cell	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Check Cell	border	borders 1	<border><left style="double"><color rgb="FF3F3F3F"/></left><right style="double"><color rgb="FF3F3F3F"/></right><top style="double"><color rgb="FF3F3F3F"/></top><bottom style="double"><color rgb="FF3F3F3F"/></bottom><diagonal/></border>
+office Check Cell	list	cellStyleXfs	count="2"
+office Check Cell	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Check Cell	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="1" applyNumberFormat="0" applyAlignment="0" applyProtection="0"/>
+office Check Cell	list	cellXfs	count="5"
+office Check Cell	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Check Cell	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Check Cell	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Check Cell	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Check Cell	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="1"/>
+office Check Cell	list	cellStyles	count="2"
+office Check Cell	cellStyle	cellStyles 0	<cellStyle name="Check Cell" xfId="1" builtinId="23"/>
+office Check Cell	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Check Cell	list	dxfs	count="0"
+office Check Cell	cell	A1	1
+office Check Cell	cell	B1	absent
+office Check Cell	cell	C1	absent
+office Check Cell	cell	A2	2
+office Check Cell	cell	B2	4
+office Check Cell	cell	C2	
+office Check Cell	cell	A3	3
+office Check Cell	cell	B3	
+office Check Cell	cell	C3	
+office Check Cell	cell	A4	absent
+office Check Cell	cell	B4	
+office Check Cell	cell	C4	
+office Explanatory Text	list	numFmts	count="1"
+office Explanatory Text	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Explanatory Text	list	fonts	count="3" x14ac:knownFonts="1"
+office Explanatory Text	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Explanatory Text	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Explanatory Text	font	fonts 2	<font><i/><sz val="12"/><color rgb="FF7F7F7F"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Explanatory Text	list	fills	count="3"
+office Explanatory Text	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Explanatory Text	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Explanatory Text	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Explanatory Text	list	borders	count="1"
+office Explanatory Text	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Explanatory Text	list	cellStyleXfs	count="2"
+office Explanatory Text	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Explanatory Text	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Explanatory Text	list	cellXfs	count="5"
+office Explanatory Text	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Explanatory Text	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Explanatory Text	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Explanatory Text	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Explanatory Text	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="1"/>
+office Explanatory Text	list	cellStyles	count="2"
+office Explanatory Text	cellStyle	cellStyles 0	<cellStyle name="Explanatory Text" xfId="1" builtinId="53"/>
+office Explanatory Text	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Explanatory Text	list	dxfs	count="0"
+office Explanatory Text	cell	A1	1
+office Explanatory Text	cell	B1	absent
+office Explanatory Text	cell	C1	absent
+office Explanatory Text	cell	A2	2
+office Explanatory Text	cell	B2	4
+office Explanatory Text	cell	C2	
+office Explanatory Text	cell	A3	3
+office Explanatory Text	cell	B3	
+office Explanatory Text	cell	C3	
+office Explanatory Text	cell	A4	absent
+office Explanatory Text	cell	B4	
+office Explanatory Text	cell	C4	
+office Input	list	numFmts	count="1"
+office Input	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Input	list	fonts	count="3" x14ac:knownFonts="1"
+office Input	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Input	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Input	font	fonts 2	<font><sz val="12"/><color rgb="FF3F3F76"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Input	list	fills	count="4"
+office Input	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Input	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Input	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Input	fill	fills 3	<fill><patternFill patternType="solid"><fgColor rgb="FFFFCC99"/></patternFill></fill>
+office Input	list	borders	count="2"
+office Input	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Input	border	borders 1	<border><left style="thin"><color rgb="FF7F7F7F"/></left><right style="thin"><color rgb="FF7F7F7F"/></right><top style="thin"><color rgb="FF7F7F7F"/></top><bottom style="thin"><color rgb="FF7F7F7F"/></bottom><diagonal/></border>
+office Input	list	cellStyleXfs	count="2"
+office Input	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Input	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="1" applyNumberFormat="0" applyAlignment="0" applyProtection="0"/>
+office Input	list	cellXfs	count="5"
+office Input	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Input	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Input	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Input	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Input	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="1"/>
+office Input	list	cellStyles	count="2"
+office Input	cellStyle	cellStyles 0	<cellStyle name="Input" xfId="1" builtinId="20"/>
+office Input	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Input	list	dxfs	count="0"
+office Input	cell	A1	1
+office Input	cell	B1	absent
+office Input	cell	C1	absent
+office Input	cell	A2	2
+office Input	cell	B2	4
+office Input	cell	C2	
+office Input	cell	A3	3
+office Input	cell	B3	
+office Input	cell	C3	
+office Input	cell	A4	absent
+office Input	cell	B4	
+office Input	cell	C4	
+office Linked Cell	list	numFmts	count="1"
+office Linked Cell	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Linked Cell	list	fonts	count="3" x14ac:knownFonts="1"
+office Linked Cell	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Linked Cell	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Linked Cell	font	fonts 2	<font><sz val="12"/><color rgb="FFFA7D00"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Linked Cell	list	fills	count="3"
+office Linked Cell	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Linked Cell	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Linked Cell	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Linked Cell	list	borders	count="2"
+office Linked Cell	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Linked Cell	border	borders 1	<border><left/><right/><top/><bottom style="double"><color rgb="FFFF8001"/></bottom><diagonal/></border>
+office Linked Cell	list	cellStyleXfs	count="2"
+office Linked Cell	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Linked Cell	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+office Linked Cell	list	cellXfs	count="5"
+office Linked Cell	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Linked Cell	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Linked Cell	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Linked Cell	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Linked Cell	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="1"/>
+office Linked Cell	list	cellStyles	count="2"
+office Linked Cell	cellStyle	cellStyles 0	<cellStyle name="Linked Cell" xfId="1" builtinId="24"/>
+office Linked Cell	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Linked Cell	list	dxfs	count="0"
+office Linked Cell	cell	A1	1
+office Linked Cell	cell	B1	absent
+office Linked Cell	cell	C1	absent
+office Linked Cell	cell	A2	2
+office Linked Cell	cell	B2	4
+office Linked Cell	cell	C2	
+office Linked Cell	cell	A3	3
+office Linked Cell	cell	B3	
+office Linked Cell	cell	C3	
+office Linked Cell	cell	A4	absent
+office Linked Cell	cell	B4	
+office Linked Cell	cell	C4	
+office Note	list	numFmts	count="1"
+office Note	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Note	list	fonts	count="3" x14ac:knownFonts="1"
+office Note	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Note	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Note	font	fonts 2	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Note	list	fills	count="4"
+office Note	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Note	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Note	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Note	fill	fills 3	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFCC"/></patternFill></fill>
+office Note	list	borders	count="2"
+office Note	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Note	border	borders 1	<border><left style="thin"><color rgb="FFB2B2B2"/></left><right style="thin"><color rgb="FFB2B2B2"/></right><top style="thin"><color rgb="FFB2B2B2"/></top><bottom style="thin"><color rgb="FFB2B2B2"/></bottom><diagonal/></border>
+office Note	list	cellStyleXfs	count="2"
+office Note	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Note	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="1" applyNumberFormat="0" applyFont="0" applyAlignment="0" applyProtection="0"/>
+office Note	list	cellXfs	count="5"
+office Note	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Note	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Note	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Note	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Note	xf	cellXfs 4	<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="1" applyFont="1"/>
+office Note	list	cellStyles	count="2"
+office Note	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Note	cellStyle	cellStyles 1	<cellStyle name="Note" xfId="1" builtinId="10"/>
+office Note	list	dxfs	count="0"
+office Note	cell	A1	1
+office Note	cell	B1	absent
+office Note	cell	C1	absent
+office Note	cell	A2	2
+office Note	cell	B2	4
+office Note	cell	C2	
+office Note	cell	A3	3
+office Note	cell	B3	
+office Note	cell	C3	
+office Note	cell	A4	absent
+office Note	cell	B4	
+office Note	cell	C4	
+office Output	list	numFmts	count="1"
+office Output	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Output	list	fonts	count="3" x14ac:knownFonts="1"
+office Output	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Output	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Output	font	fonts 2	<font><b/><sz val="12"/><color rgb="FF3F3F3F"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Output	list	fills	count="4"
+office Output	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Output	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Output	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Output	fill	fills 3	<fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/></patternFill></fill>
+office Output	list	borders	count="2"
+office Output	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Output	border	borders 1	<border><left style="thin"><color rgb="FF3F3F3F"/></left><right style="thin"><color rgb="FF3F3F3F"/></right><top style="thin"><color rgb="FF3F3F3F"/></top><bottom style="thin"><color rgb="FF3F3F3F"/></bottom><diagonal/></border>
+office Output	list	cellStyleXfs	count="2"
+office Output	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Output	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="1" applyNumberFormat="0" applyAlignment="0" applyProtection="0"/>
+office Output	list	cellXfs	count="5"
+office Output	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Output	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Output	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Output	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Output	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="1"/>
+office Output	list	cellStyles	count="2"
+office Output	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Output	cellStyle	cellStyles 1	<cellStyle name="Output" xfId="1" builtinId="21"/>
+office Output	list	dxfs	count="0"
+office Output	cell	A1	1
+office Output	cell	B1	absent
+office Output	cell	C1	absent
+office Output	cell	A2	2
+office Output	cell	B2	4
+office Output	cell	C2	
+office Output	cell	A3	3
+office Output	cell	B3	
+office Output	cell	C3	
+office Output	cell	A4	absent
+office Output	cell	B4	
+office Output	cell	C4	
+office Warning Text	list	numFmts	count="1"
+office Warning Text	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Warning Text	list	fonts	count="3" x14ac:knownFonts="1"
+office Warning Text	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Warning Text	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Warning Text	font	fonts 2	<font><sz val="12"/><color rgb="FFFF0000"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Warning Text	list	fills	count="3"
+office Warning Text	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Warning Text	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Warning Text	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Warning Text	list	borders	count="1"
+office Warning Text	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Warning Text	list	cellStyleXfs	count="2"
+office Warning Text	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Warning Text	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Warning Text	list	cellXfs	count="5"
+office Warning Text	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Warning Text	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Warning Text	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Warning Text	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Warning Text	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="1"/>
+office Warning Text	list	cellStyles	count="2"
+office Warning Text	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Warning Text	cellStyle	cellStyles 1	<cellStyle name="Warning Text" xfId="1" builtinId="11"/>
+office Warning Text	list	dxfs	count="0"
+office Warning Text	cell	A1	1
+office Warning Text	cell	B1	absent
+office Warning Text	cell	C1	absent
+office Warning Text	cell	A2	2
+office Warning Text	cell	B2	4
+office Warning Text	cell	C2	
+office Warning Text	cell	A3	3
+office Warning Text	cell	B3	
+office Warning Text	cell	C3	
+office Warning Text	cell	A4	absent
+office Warning Text	cell	B4	
+office Warning Text	cell	C4	
+office Heading 1	list	numFmts	count="1"
+office Heading 1	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Heading 1	list	fonts	count="3" x14ac:knownFonts="1"
+office Heading 1	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 1	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 1	font	fonts 2	<font><b/><sz val="15"/><color theme="3"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 1	list	fills	count="3"
+office Heading 1	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Heading 1	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Heading 1	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Heading 1	list	borders	count="2"
+office Heading 1	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Heading 1	border	borders 1	<border><left/><right/><top/><bottom style="thick"><color theme="4"/></bottom><diagonal/></border>
+office Heading 1	list	cellStyleXfs	count="2"
+office Heading 1	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Heading 1	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+office Heading 1	list	cellXfs	count="5"
+office Heading 1	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Heading 1	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Heading 1	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Heading 1	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Heading 1	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="1"/>
+office Heading 1	list	cellStyles	count="2"
+office Heading 1	cellStyle	cellStyles 0	<cellStyle name="Heading 1" xfId="1" builtinId="16"/>
+office Heading 1	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Heading 1	list	dxfs	count="0"
+office Heading 1	cell	A1	1
+office Heading 1	cell	B1	absent
+office Heading 1	cell	C1	absent
+office Heading 1	cell	A2	2
+office Heading 1	cell	B2	4
+office Heading 1	cell	C2	
+office Heading 1	cell	A3	3
+office Heading 1	cell	B3	
+office Heading 1	cell	C3	
+office Heading 1	cell	A4	absent
+office Heading 1	cell	B4	
+office Heading 1	cell	C4	
+office Heading 2	list	numFmts	count="1"
+office Heading 2	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Heading 2	list	fonts	count="3" x14ac:knownFonts="1"
+office Heading 2	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 2	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 2	font	fonts 2	<font><b/><sz val="13"/><color theme="3"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 2	list	fills	count="3"
+office Heading 2	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Heading 2	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Heading 2	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Heading 2	list	borders	count="2"
+office Heading 2	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Heading 2	border	borders 1	<border><left/><right/><top/><bottom style="thick"><color theme="4" tint="0.499984740745262"/></bottom><diagonal/></border>
+office Heading 2	list	cellStyleXfs	count="2"
+office Heading 2	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Heading 2	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+office Heading 2	list	cellXfs	count="5"
+office Heading 2	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Heading 2	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Heading 2	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Heading 2	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Heading 2	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="1"/>
+office Heading 2	list	cellStyles	count="2"
+office Heading 2	cellStyle	cellStyles 0	<cellStyle name="Heading 2" xfId="1" builtinId="17"/>
+office Heading 2	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Heading 2	list	dxfs	count="0"
+office Heading 2	cell	A1	1
+office Heading 2	cell	B1	absent
+office Heading 2	cell	C1	absent
+office Heading 2	cell	A2	2
+office Heading 2	cell	B2	4
+office Heading 2	cell	C2	
+office Heading 2	cell	A3	3
+office Heading 2	cell	B3	
+office Heading 2	cell	C3	
+office Heading 2	cell	A4	absent
+office Heading 2	cell	B4	
+office Heading 2	cell	C4	
+office Heading 3	list	numFmts	count="1"
+office Heading 3	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Heading 3	list	fonts	count="3" x14ac:knownFonts="1"
+office Heading 3	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 3	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 3	font	fonts 2	<font><b/><sz val="11"/><color theme="3"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 3	list	fills	count="3"
+office Heading 3	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Heading 3	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Heading 3	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Heading 3	list	borders	count="2"
+office Heading 3	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Heading 3	border	borders 1	<border><left/><right/><top/><bottom style="medium"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+office Heading 3	list	cellStyleXfs	count="2"
+office Heading 3	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Heading 3	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+office Heading 3	list	cellXfs	count="5"
+office Heading 3	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Heading 3	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Heading 3	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Heading 3	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Heading 3	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="1"/>
+office Heading 3	list	cellStyles	count="2"
+office Heading 3	cellStyle	cellStyles 0	<cellStyle name="Heading 3" xfId="1" builtinId="18"/>
+office Heading 3	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Heading 3	list	dxfs	count="0"
+office Heading 3	cell	A1	1
+office Heading 3	cell	B1	absent
+office Heading 3	cell	C1	absent
+office Heading 3	cell	A2	2
+office Heading 3	cell	B2	4
+office Heading 3	cell	C2	
+office Heading 3	cell	A3	3
+office Heading 3	cell	B3	
+office Heading 3	cell	C3	
+office Heading 3	cell	A4	absent
+office Heading 3	cell	B4	
+office Heading 3	cell	C4	
+office Heading 4	list	numFmts	count="1"
+office Heading 4	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Heading 4	list	fonts	count="3" x14ac:knownFonts="1"
+office Heading 4	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 4	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 4	font	fonts 2	<font><b/><sz val="11"/><color theme="3"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 4	list	fills	count="3"
+office Heading 4	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Heading 4	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Heading 4	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Heading 4	list	borders	count="1"
+office Heading 4	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Heading 4	list	cellStyleXfs	count="2"
+office Heading 4	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Heading 4	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Heading 4	list	cellXfs	count="5"
+office Heading 4	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Heading 4	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Heading 4	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Heading 4	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Heading 4	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="1"/>
+office Heading 4	list	cellStyles	count="2"
+office Heading 4	cellStyle	cellStyles 0	<cellStyle name="Heading 4" xfId="1" builtinId="19"/>
+office Heading 4	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Heading 4	list	dxfs	count="0"
+office Heading 4	cell	A1	1
+office Heading 4	cell	B1	absent
+office Heading 4	cell	C1	absent
+office Heading 4	cell	A2	2
+office Heading 4	cell	B2	4
+office Heading 4	cell	C2	
+office Heading 4	cell	A3	3
+office Heading 4	cell	B3	
+office Heading 4	cell	C3	
+office Heading 4	cell	A4	absent
+office Heading 4	cell	B4	
+office Heading 4	cell	C4	
+office Title	list	numFmts	count="1"
+office Title	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Title	list	fonts	count="3" x14ac:knownFonts="1"
+office Title	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Title	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Title	font	fonts 2	<font><sz val="18"/><color theme="3"/><name val="Cambria"/><family val="2"/><scheme val="major"/></font>
+office Title	list	fills	count="3"
+office Title	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Title	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Title	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Title	list	borders	count="1"
+office Title	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Title	list	cellStyleXfs	count="2"
+office Title	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Title	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Title	list	cellXfs	count="5"
+office Title	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Title	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Title	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Title	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Title	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="1"/>
+office Title	list	cellStyles	count="2"
+office Title	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Title	cellStyle	cellStyles 1	<cellStyle name="Title" xfId="1" builtinId="15"/>
+office Title	list	dxfs	count="0"
+office Title	cell	A1	1
+office Title	cell	B1	absent
+office Title	cell	C1	absent
+office Title	cell	A2	2
+office Title	cell	B2	4
+office Title	cell	C2	
+office Title	cell	A3	3
+office Title	cell	B3	
+office Title	cell	C3	
+office Title	cell	A4	absent
+office Title	cell	B4	
+office Title	cell	C4	
+office Total	list	numFmts	count="1"
+office Total	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Total	list	fonts	count="3" x14ac:knownFonts="1"
+office Total	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Total	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Total	font	fonts 2	<font><b/><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Total	list	fills	count="3"
+office Total	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Total	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Total	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Total	list	borders	count="2"
+office Total	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Total	border	borders 1	<border><left/><right/><top style="thin"><color theme="4"/></top><bottom style="double"><color theme="4"/></bottom><diagonal/></border>
+office Total	list	cellStyleXfs	count="2"
+office Total	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Total	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+office Total	list	cellXfs	count="5"
+office Total	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Total	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Total	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Total	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Total	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="1"/>
+office Total	list	cellStyles	count="2"
+office Total	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Total	cellStyle	cellStyles 1	<cellStyle name="Total" xfId="1" builtinId="25"/>
+office Total	list	dxfs	count="0"
+office Total	cell	A1	1
+office Total	cell	B1	absent
+office Total	cell	C1	absent
+office Total	cell	A2	2
+office Total	cell	B2	4
+office Total	cell	C2	
+office Total	cell	A3	3
+office Total	cell	B3	
+office Total	cell	C3	
+office Total	cell	A4	absent
+office Total	cell	B4	
+office Total	cell	C4	
+office 20% - Accent1	refused		no gallery item 20% - Accent1: xlio_csdef_in17, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 20% - Accent2	refused		no gallery item 20% - Accent2: xlio_csdef_in18, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 20% - Accent3	refused		no gallery item 20% - Accent3: xlio_csdef_in19, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 20% - Accent4	refused		no gallery item 20% - Accent4: xlio_csdef_in20, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 20% - Accent5	refused		no gallery item 20% - Accent5: xlio_csdef_in21, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 20% - Accent6	refused		no gallery item 20% - Accent6: xlio_csdef_in22, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 40% - Accent1	refused		no gallery item 40% - Accent1: xlio_csdef_in23, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 40% - Accent2	refused		no gallery item 40% - Accent2: xlio_csdef_in24, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 40% - Accent3	refused		no gallery item 40% - Accent3: xlio_csdef_in25, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 40% - Accent4	refused		no gallery item 40% - Accent4: xlio_csdef_in26, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 40% - Accent5	refused		no gallery item 40% - Accent5: xlio_csdef_in27, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 40% - Accent6	refused		no gallery item 40% - Accent6: xlio_csdef_in28, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 60% - Accent1	refused		no gallery item 60% - Accent1: xlio_csdef_in29, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 60% - Accent2	refused		no gallery item 60% - Accent2: xlio_csdef_in30, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 60% - Accent3	refused		no gallery item 60% - Accent3: xlio_csdef_in31, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 60% - Accent4	refused		no gallery item 60% - Accent4: xlio_csdef_in32, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 60% - Accent5	refused		no gallery item 60% - Accent5: xlio_csdef_in33, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office 60% - Accent6	refused		no gallery item 60% - Accent6: xlio_csdef_in34, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AX
+office Accent1	refused		no gallery item Accent1: xlio_csdef_in35, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AXButton
+office Accent2	refused		no gallery item Accent2: xlio_csdef_in36, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AXButton
+office Accent3	refused		no gallery item Accent3: xlio_csdef_in37, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AXButton
+office Accent4	refused		no gallery item Accent4: xlio_csdef_in38, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AXButton
+office Accent5	refused		no gallery item Accent5: xlio_csdef_in39, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AXButton
+office Accent6	refused		no gallery item Accent6: xlio_csdef_in40, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 10, AXGroup=Status Bar, AXToolbar=toolbar, AXButton
+office Comma	list	numFmts	count="2"
+office Comma	numFmt	numFmts 0	<numFmt numFmtId="43" formatCode="_(* #,##0.00_);_(* \(#,##0.00\);_(* &quot;-&quot;??_);_(@_)"/>
+office Comma	numFmt	numFmts 1	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Comma	list	fonts	count="3" x14ac:knownFonts="1"
+office Comma	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Comma	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Comma	font	fonts 2	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Comma	list	fills	count="3"
+office Comma	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Comma	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Comma	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Comma	list	borders	count="1"
+office Comma	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Comma	list	cellStyleXfs	count="2"
+office Comma	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Comma	xf	cellStyleXfs 1	<xf numFmtId="43" fontId="2" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Comma	list	cellXfs	count="5"
+office Comma	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Comma	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Comma	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Comma	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Comma	xf	cellXfs 4	<xf numFmtId="43" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+office Comma	list	cellStyles	count="2"
+office Comma	cellStyle	cellStyles 0	<cellStyle name="Comma" xfId="1" builtinId="3"/>
+office Comma	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Comma	list	dxfs	count="0"
+office Comma	cell	A1	1
+office Comma	cell	B1	absent
+office Comma	cell	C1	absent
+office Comma	cell	A2	2
+office Comma	cell	B2	4
+office Comma	cell	C2	
+office Comma	cell	A3	3
+office Comma	cell	B3	
+office Comma	cell	C3	
+office Comma	cell	A4	absent
+office Comma	cell	B4	
+office Comma	cell	C4	
+office Comma [0]	list	numFmts	count="2"
+office Comma [0]	numFmt	numFmts 0	<numFmt numFmtId="41" formatCode="_(* #,##0_);_(* \(#,##0\);_(* &quot;-&quot;_);_(@_)"/>
+office Comma [0]	numFmt	numFmts 1	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Comma [0]	list	fonts	count="3" x14ac:knownFonts="1"
+office Comma [0]	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Comma [0]	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Comma [0]	font	fonts 2	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Comma [0]	list	fills	count="3"
+office Comma [0]	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Comma [0]	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Comma [0]	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Comma [0]	list	borders	count="1"
+office Comma [0]	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Comma [0]	list	cellStyleXfs	count="2"
+office Comma [0]	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Comma [0]	xf	cellStyleXfs 1	<xf numFmtId="41" fontId="2" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Comma [0]	list	cellXfs	count="5"
+office Comma [0]	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Comma [0]	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Comma [0]	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Comma [0]	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Comma [0]	xf	cellXfs 4	<xf numFmtId="41" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+office Comma [0]	list	cellStyles	count="2"
+office Comma [0]	cellStyle	cellStyles 0	<cellStyle name="Comma [0]" xfId="1" builtinId="6"/>
+office Comma [0]	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Comma [0]	list	dxfs	count="0"
+office Comma [0]	cell	A1	1
+office Comma [0]	cell	B1	absent
+office Comma [0]	cell	C1	absent
+office Comma [0]	cell	A2	2
+office Comma [0]	cell	B2	4
+office Comma [0]	cell	C2	
+office Comma [0]	cell	A3	3
+office Comma [0]	cell	B3	
+office Comma [0]	cell	C3	
+office Comma [0]	cell	A4	absent
+office Comma [0]	cell	B4	
+office Comma [0]	cell	C4	
+office Currency	list	numFmts	count="2"
+office Currency	numFmt	numFmts 0	<numFmt numFmtId="44" formatCode="_(&quot;$&quot;* #,##0.00_);_(&quot;$&quot;* \(#,##0.00\);_(&quot;$&quot;* &quot;-&quot;??_);_(@_)"/>
+office Currency	numFmt	numFmts 1	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Currency	list	fonts	count="3" x14ac:knownFonts="1"
+office Currency	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Currency	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Currency	font	fonts 2	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Currency	list	fills	count="3"
+office Currency	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Currency	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Currency	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Currency	list	borders	count="1"
+office Currency	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Currency	list	cellStyleXfs	count="2"
+office Currency	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Currency	xf	cellStyleXfs 1	<xf numFmtId="44" fontId="2" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Currency	list	cellXfs	count="5"
+office Currency	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Currency	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Currency	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Currency	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Currency	xf	cellXfs 4	<xf numFmtId="44" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+office Currency	list	cellStyles	count="2"
+office Currency	cellStyle	cellStyles 0	<cellStyle name="Currency" xfId="1" builtinId="4"/>
+office Currency	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Currency	list	dxfs	count="0"
+office Currency	cell	A1	1
+office Currency	cell	B1	absent
+office Currency	cell	C1	absent
+office Currency	cell	A2	2
+office Currency	cell	B2	4
+office Currency	cell	C2	
+office Currency	cell	A3	3
+office Currency	cell	B3	
+office Currency	cell	C3	
+office Currency	cell	A4	absent
+office Currency	cell	B4	
+office Currency	cell	C4	
+office Currency [0]	list	numFmts	count="2"
+office Currency [0]	numFmt	numFmts 0	<numFmt numFmtId="42" formatCode="_(&quot;$&quot;* #,##0_);_(&quot;$&quot;* \(#,##0\);_(&quot;$&quot;* &quot;-&quot;_);_(@_)"/>
+office Currency [0]	numFmt	numFmts 1	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Currency [0]	list	fonts	count="3" x14ac:knownFonts="1"
+office Currency [0]	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Currency [0]	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Currency [0]	font	fonts 2	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Currency [0]	list	fills	count="3"
+office Currency [0]	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Currency [0]	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Currency [0]	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Currency [0]	list	borders	count="1"
+office Currency [0]	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Currency [0]	list	cellStyleXfs	count="2"
+office Currency [0]	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Currency [0]	xf	cellStyleXfs 1	<xf numFmtId="42" fontId="2" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Currency [0]	list	cellXfs	count="5"
+office Currency [0]	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Currency [0]	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Currency [0]	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Currency [0]	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Currency [0]	xf	cellXfs 4	<xf numFmtId="42" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+office Currency [0]	list	cellStyles	count="2"
+office Currency [0]	cellStyle	cellStyles 0	<cellStyle name="Currency [0]" xfId="1" builtinId="7"/>
+office Currency [0]	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Currency [0]	list	dxfs	count="0"
+office Currency [0]	cell	A1	1
+office Currency [0]	cell	B1	absent
+office Currency [0]	cell	C1	absent
+office Currency [0]	cell	A2	2
+office Currency [0]	cell	B2	4
+office Currency [0]	cell	C2	
+office Currency [0]	cell	A3	3
+office Currency [0]	cell	B3	
+office Currency [0]	cell	C3	
+office Currency [0]	cell	A4	absent
+office Currency [0]	cell	B4	
+office Currency [0]	cell	C4	
+office Percent	list	numFmts	count="1"
+office Percent	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Percent	list	fonts	count="3" x14ac:knownFonts="1"
+office Percent	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Percent	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Percent	font	fonts 2	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Percent	list	fills	count="3"
+office Percent	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Percent	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Percent	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Percent	list	borders	count="1"
+office Percent	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Percent	list	cellStyleXfs	count="2"
+office Percent	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Percent	xf	cellStyleXfs 1	<xf numFmtId="9" fontId="2" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Percent	list	cellXfs	count="5"
+office Percent	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Percent	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Percent	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Percent	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Percent	xf	cellXfs 4	<xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+office Percent	list	cellStyles	count="2"
+office Percent	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Percent	cellStyle	cellStyles 1	<cellStyle name="Percent" xfId="1" builtinId="5"/>
+office Percent	list	dxfs	count="0"
+office Percent	cell	A1	1
+office Percent	cell	B1	absent
+office Percent	cell	C1	absent
+office Percent	cell	A2	2
+office Percent	cell	B2	4
+office Percent	cell	C2	
+office Percent	cell	A3	3
+office Percent	cell	B3	
+office Percent	cell	C3	
+office Percent	cell	A4	absent
+office Percent	cell	B4	
+office Percent	cell	C4	
+office Hyperlink	list	numFmts	count="1"
+office Hyperlink	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Hyperlink	list	fonts	count="3" x14ac:knownFonts="1"
+office Hyperlink	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Hyperlink	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Hyperlink	font	fonts 2	<font><u/><sz val="11"/><color theme="10"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Hyperlink	list	fills	count="3"
+office Hyperlink	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Hyperlink	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Hyperlink	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Hyperlink	list	borders	count="1"
+office Hyperlink	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Hyperlink	list	cellStyleXfs	count="2"
+office Hyperlink	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Hyperlink	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Hyperlink	list	cellXfs	count="5"
+office Hyperlink	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Hyperlink	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Hyperlink	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Hyperlink	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Hyperlink	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="1"/>
+office Hyperlink	list	cellStyles	count="2"
+office Hyperlink	cellStyle	cellStyles 0	<cellStyle name="Hyperlink" xfId="1" builtinId="8"/>
+office Hyperlink	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Hyperlink	list	dxfs	count="0"
+office Hyperlink	cell	A1	1
+office Hyperlink	cell	B1	absent
+office Hyperlink	cell	C1	absent
+office Hyperlink	cell	A2	2
+office Hyperlink	cell	B2	4
+office Hyperlink	cell	C2	
+office Hyperlink	cell	A3	3
+office Hyperlink	cell	B3	
+office Hyperlink	cell	C3	
+office Hyperlink	cell	A4	absent
+office Hyperlink	cell	B4	
+office Hyperlink	cell	C4	
+aptos Bad	count	numFmts	absent
+aptos Bad	list	fonts	count="2" x14ac:knownFonts="1"
+aptos Bad	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Bad	font	fonts 1	<font><sz val="12"/><color rgb="FF9C0006"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Bad	list	fills	count="3"
+aptos Bad	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+aptos Bad	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+aptos Bad	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/></patternFill></fill>
+aptos Bad	list	borders	count="1"
+aptos Bad	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+aptos Bad	list	cellStyleXfs	count="2"
+aptos Bad	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+aptos Bad	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+aptos Bad	list	cellXfs	count="2"
+aptos Bad	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+aptos Bad	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+aptos Bad	list	cellStyles	count="2"
+aptos Bad	cellStyle	cellStyles 0	<cellStyle name="Bad" xfId="1" builtinId="27"/>
+aptos Bad	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+aptos Bad	list	dxfs	count="0"
+aptos Bad	cell	A1	absent
+aptos Bad	cell	B1	absent
+aptos Bad	cell	C1	absent
+aptos Bad	cell	A2	absent
+aptos Bad	cell	B2	1
+aptos Bad	cell	C2	
+aptos Bad	cell	A3	absent
+aptos Bad	cell	B3	
+aptos Bad	cell	C3	
+aptos Bad	cell	A4	absent
+aptos Bad	cell	B4	
+aptos Bad	cell	C4	
+aptos Calculation	count	numFmts	absent
+aptos Calculation	list	fonts	count="2" x14ac:knownFonts="1"
+aptos Calculation	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Calculation	font	fonts 1	<font><b/><sz val="12"/><color rgb="FFFA7D00"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Calculation	list	fills	count="3"
+aptos Calculation	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+aptos Calculation	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+aptos Calculation	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/></patternFill></fill>
+aptos Calculation	list	borders	count="2"
+aptos Calculation	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+aptos Calculation	border	borders 1	<border><left style="thin"><color rgb="FF7F7F7F"/></left><right style="thin"><color rgb="FF7F7F7F"/></right><top style="thin"><color rgb="FF7F7F7F"/></top><bottom style="thin"><color rgb="FF7F7F7F"/></bottom><diagonal/></border>
+aptos Calculation	list	cellStyleXfs	count="2"
+aptos Calculation	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+aptos Calculation	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyNumberFormat="0" applyAlignment="0" applyProtection="0"/>
+aptos Calculation	list	cellXfs	count="2"
+aptos Calculation	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+aptos Calculation	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="1"/>
+aptos Calculation	list	cellStyles	count="2"
+aptos Calculation	cellStyle	cellStyles 0	<cellStyle name="Calculation" xfId="1" builtinId="22"/>
+aptos Calculation	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+aptos Calculation	list	dxfs	count="0"
+aptos Calculation	cell	A1	absent
+aptos Calculation	cell	B1	absent
+aptos Calculation	cell	C1	absent
+aptos Calculation	cell	A2	absent
+aptos Calculation	cell	B2	1
+aptos Calculation	cell	C2	
+aptos Calculation	cell	A3	absent
+aptos Calculation	cell	B3	
+aptos Calculation	cell	C3	
+aptos Calculation	cell	A4	absent
+aptos Calculation	cell	B4	
+aptos Calculation	cell	C4	
+aptos Explanatory Text	count	numFmts	absent
+aptos Explanatory Text	list	fonts	count="2" x14ac:knownFonts="1"
+aptos Explanatory Text	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Explanatory Text	font	fonts 1	<font><i/><sz val="12"/><color rgb="FF7F7F7F"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Explanatory Text	list	fills	count="2"
+aptos Explanatory Text	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+aptos Explanatory Text	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+aptos Explanatory Text	list	borders	count="1"
+aptos Explanatory Text	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+aptos Explanatory Text	list	cellStyleXfs	count="2"
+aptos Explanatory Text	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+aptos Explanatory Text	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+aptos Explanatory Text	list	cellXfs	count="2"
+aptos Explanatory Text	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+aptos Explanatory Text	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+aptos Explanatory Text	list	cellStyles	count="2"
+aptos Explanatory Text	cellStyle	cellStyles 0	<cellStyle name="Explanatory Text" xfId="1" builtinId="53"/>
+aptos Explanatory Text	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+aptos Explanatory Text	list	dxfs	count="0"
+aptos Explanatory Text	cell	A1	absent
+aptos Explanatory Text	cell	B1	absent
+aptos Explanatory Text	cell	C1	absent
+aptos Explanatory Text	cell	A2	absent
+aptos Explanatory Text	cell	B2	1
+aptos Explanatory Text	cell	C2	
+aptos Explanatory Text	cell	A3	absent
+aptos Explanatory Text	cell	B3	
+aptos Explanatory Text	cell	C3	
+aptos Explanatory Text	cell	A4	absent
+aptos Explanatory Text	cell	B4	
+aptos Explanatory Text	cell	C4	
+aptos Note	count	numFmts	absent
+aptos Note	list	fonts	count="2" x14ac:knownFonts="1"
+aptos Note	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Note	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Note	list	fills	count="3"
+aptos Note	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+aptos Note	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+aptos Note	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFCC"/></patternFill></fill>
+aptos Note	list	borders	count="2"
+aptos Note	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+aptos Note	border	borders 1	<border><left style="thin"><color rgb="FFB2B2B2"/></left><right style="thin"><color rgb="FFB2B2B2"/></right><top style="thin"><color rgb="FFB2B2B2"/></top><bottom style="thin"><color rgb="FFB2B2B2"/></bottom><diagonal/></border>
+aptos Note	list	cellStyleXfs	count="2"
+aptos Note	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+aptos Note	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyNumberFormat="0" applyFont="0" applyAlignment="0" applyProtection="0"/>
+aptos Note	list	cellXfs	count="2"
+aptos Note	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+aptos Note	xf	cellXfs 1	<xf numFmtId="0" fontId="0" fillId="2" borderId="1" xfId="1" applyFont="1"/>
+aptos Note	list	cellStyles	count="2"
+aptos Note	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+aptos Note	cellStyle	cellStyles 1	<cellStyle name="Note" xfId="1" builtinId="10"/>
+aptos Note	list	dxfs	count="0"
+aptos Note	cell	A1	absent
+aptos Note	cell	B1	absent
+aptos Note	cell	C1	absent
+aptos Note	cell	A2	absent
+aptos Note	cell	B2	1
+aptos Note	cell	C2	
+aptos Note	cell	A3	absent
+aptos Note	cell	B3	
+aptos Note	cell	C3	
+aptos Note	cell	A4	absent
+aptos Note	cell	B4	
+aptos Note	cell	C4	
+aptos Heading 1	count	numFmts	absent
+aptos Heading 1	list	fonts	count="2" x14ac:knownFonts="1"
+aptos Heading 1	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Heading 1	font	fonts 1	<font><b/><sz val="15"/><color theme="3"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Heading 1	list	fills	count="2"
+aptos Heading 1	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+aptos Heading 1	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+aptos Heading 1	list	borders	count="2"
+aptos Heading 1	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+aptos Heading 1	border	borders 1	<border><left/><right/><top/><bottom style="thick"><color theme="4"/></bottom><diagonal/></border>
+aptos Heading 1	list	cellStyleXfs	count="2"
+aptos Heading 1	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+aptos Heading 1	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+aptos Heading 1	list	cellXfs	count="2"
+aptos Heading 1	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+aptos Heading 1	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="1"/>
+aptos Heading 1	list	cellStyles	count="2"
+aptos Heading 1	cellStyle	cellStyles 0	<cellStyle name="Heading 1" xfId="1" builtinId="16"/>
+aptos Heading 1	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+aptos Heading 1	list	dxfs	count="0"
+aptos Heading 1	cell	A1	absent
+aptos Heading 1	cell	B1	absent
+aptos Heading 1	cell	C1	absent
+aptos Heading 1	cell	A2	absent
+aptos Heading 1	cell	B2	1
+aptos Heading 1	cell	C2	
+aptos Heading 1	cell	A3	absent
+aptos Heading 1	cell	B3	
+aptos Heading 1	cell	C3	
+aptos Heading 1	cell	A4	absent
+aptos Heading 1	cell	B4	
+aptos Heading 1	cell	C4	
+aptos Heading 4	count	numFmts	absent
+aptos Heading 4	list	fonts	count="2" x14ac:knownFonts="1"
+aptos Heading 4	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Heading 4	font	fonts 1	<font><b/><sz val="11"/><color theme="3"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Heading 4	list	fills	count="2"
+aptos Heading 4	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+aptos Heading 4	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+aptos Heading 4	list	borders	count="1"
+aptos Heading 4	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+aptos Heading 4	list	cellStyleXfs	count="2"
+aptos Heading 4	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+aptos Heading 4	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+aptos Heading 4	list	cellXfs	count="2"
+aptos Heading 4	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+aptos Heading 4	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+aptos Heading 4	list	cellStyles	count="2"
+aptos Heading 4	cellStyle	cellStyles 0	<cellStyle name="Heading 4" xfId="1" builtinId="19"/>
+aptos Heading 4	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+aptos Heading 4	list	dxfs	count="0"
+aptos Heading 4	cell	A1	absent
+aptos Heading 4	cell	B1	absent
+aptos Heading 4	cell	C1	absent
+aptos Heading 4	cell	A2	absent
+aptos Heading 4	cell	B2	1
+aptos Heading 4	cell	C2	
+aptos Heading 4	cell	A3	absent
+aptos Heading 4	cell	B3	
+aptos Heading 4	cell	C3	
+aptos Heading 4	cell	A4	absent
+aptos Heading 4	cell	B4	
+aptos Heading 4	cell	C4	
+aptos Title	count	numFmts	absent
+aptos Title	list	fonts	count="2" x14ac:knownFonts="1"
+aptos Title	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Title	font	fonts 1	<font><sz val="18"/><color theme="3"/><name val="Cambria"/><family val="2"/><scheme val="major"/></font>
+aptos Title	list	fills	count="2"
+aptos Title	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+aptos Title	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+aptos Title	list	borders	count="1"
+aptos Title	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+aptos Title	list	cellStyleXfs	count="2"
+aptos Title	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+aptos Title	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+aptos Title	list	cellXfs	count="2"
+aptos Title	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+aptos Title	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+aptos Title	list	cellStyles	count="2"
+aptos Title	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+aptos Title	cellStyle	cellStyles 1	<cellStyle name="Title" xfId="1" builtinId="15"/>
+aptos Title	list	dxfs	count="0"
+aptos Title	cell	A1	absent
+aptos Title	cell	B1	absent
+aptos Title	cell	C1	absent
+aptos Title	cell	A2	absent
+aptos Title	cell	B2	1
+aptos Title	cell	C2	
+aptos Title	cell	A3	absent
+aptos Title	cell	B3	
+aptos Title	cell	C3	
+aptos Title	cell	A4	absent
+aptos Title	cell	B4	
+aptos Title	cell	C4	
+aptos Total	count	numFmts	absent
+aptos Total	list	fonts	count="2" x14ac:knownFonts="1"
+aptos Total	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Total	font	fonts 1	<font><b/><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Total	list	fills	count="2"
+aptos Total	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+aptos Total	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+aptos Total	list	borders	count="2"
+aptos Total	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+aptos Total	border	borders 1	<border><left/><right/><top style="thin"><color theme="4"/></top><bottom style="double"><color theme="4"/></bottom><diagonal/></border>
+aptos Total	list	cellStyleXfs	count="2"
+aptos Total	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+aptos Total	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+aptos Total	list	cellXfs	count="2"
+aptos Total	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+aptos Total	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="1"/>
+aptos Total	list	cellStyles	count="2"
+aptos Total	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+aptos Total	cellStyle	cellStyles 1	<cellStyle name="Total" xfId="1" builtinId="25"/>
+aptos Total	list	dxfs	count="0"
+aptos Total	cell	A1	absent
+aptos Total	cell	B1	absent
+aptos Total	cell	C1	absent
+aptos Total	cell	A2	absent
+aptos Total	cell	B2	1
+aptos Total	cell	C2	
+aptos Total	cell	A3	absent
+aptos Total	cell	B3	
+aptos Total	cell	C3	
+aptos Total	cell	A4	absent
+aptos Total	cell	B4	
+aptos Total	cell	C4	
+aptos 20% - Accent1	refused		no gallery item 20% - Accent1: xlio_csdef_in55, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 1, AXGroup=Status Bar, AXToolbar=toolbar, AXB
+aptos Accent1	refused		no gallery item Accent1: xlio_csdef_in56, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 1, AXGroup=Status Bar, AXToolbar=toolbar, AXButton=
+aptos Comma	list	numFmts	count="1"
+aptos Comma	numFmt	numFmts 0	<numFmt numFmtId="43" formatCode="_(* #,##0.00_);_(* \(#,##0.00\);_(* &quot;-&quot;??_);_(@_)"/>
+aptos Comma	list	fonts	count="2" x14ac:knownFonts="1"
+aptos Comma	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Comma	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Comma	list	fills	count="2"
+aptos Comma	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+aptos Comma	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+aptos Comma	list	borders	count="1"
+aptos Comma	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+aptos Comma	list	cellStyleXfs	count="2"
+aptos Comma	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+aptos Comma	xf	cellStyleXfs 1	<xf numFmtId="43" fontId="1" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+aptos Comma	list	cellXfs	count="2"
+aptos Comma	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+aptos Comma	xf	cellXfs 1	<xf numFmtId="43" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+aptos Comma	list	cellStyles	count="2"
+aptos Comma	cellStyle	cellStyles 0	<cellStyle name="Comma" xfId="1" builtinId="3"/>
+aptos Comma	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+aptos Comma	list	dxfs	count="0"
+aptos Comma	cell	A1	absent
+aptos Comma	cell	B1	absent
+aptos Comma	cell	C1	absent
+aptos Comma	cell	A2	absent
+aptos Comma	cell	B2	1
+aptos Comma	cell	C2	
+aptos Comma	cell	A3	absent
+aptos Comma	cell	B3	
+aptos Comma	cell	C3	
+aptos Comma	cell	A4	absent
+aptos Comma	cell	B4	
+aptos Comma	cell	C4	
+aptos Currency	list	numFmts	count="1"
+aptos Currency	numFmt	numFmts 0	<numFmt numFmtId="44" formatCode="_(&quot;$&quot;* #,##0.00_);_(&quot;$&quot;* \(#,##0.00\);_(&quot;$&quot;* &quot;-&quot;??_);_(@_)"/>
+aptos Currency	list	fonts	count="2" x14ac:knownFonts="1"
+aptos Currency	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Currency	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Currency	list	fills	count="2"
+aptos Currency	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+aptos Currency	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+aptos Currency	list	borders	count="1"
+aptos Currency	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+aptos Currency	list	cellStyleXfs	count="2"
+aptos Currency	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+aptos Currency	xf	cellStyleXfs 1	<xf numFmtId="44" fontId="1" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+aptos Currency	list	cellXfs	count="2"
+aptos Currency	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+aptos Currency	xf	cellXfs 1	<xf numFmtId="44" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+aptos Currency	list	cellStyles	count="2"
+aptos Currency	cellStyle	cellStyles 0	<cellStyle name="Currency" xfId="1" builtinId="4"/>
+aptos Currency	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+aptos Currency	list	dxfs	count="0"
+aptos Currency	cell	A1	absent
+aptos Currency	cell	B1	absent
+aptos Currency	cell	C1	absent
+aptos Currency	cell	A2	absent
+aptos Currency	cell	B2	1
+aptos Currency	cell	C2	
+aptos Currency	cell	A3	absent
+aptos Currency	cell	B3	
+aptos Currency	cell	C3	
+aptos Currency	cell	A4	absent
+aptos Currency	cell	B4	
+aptos Currency	cell	C4	
+aptos Percent	count	numFmts	absent
+aptos Percent	list	fonts	count="2" x14ac:knownFonts="1"
+aptos Percent	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Percent	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Percent	list	fills	count="2"
+aptos Percent	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+aptos Percent	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+aptos Percent	list	borders	count="1"
+aptos Percent	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+aptos Percent	list	cellStyleXfs	count="2"
+aptos Percent	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+aptos Percent	xf	cellStyleXfs 1	<xf numFmtId="9" fontId="1" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+aptos Percent	list	cellXfs	count="2"
+aptos Percent	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+aptos Percent	xf	cellXfs 1	<xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+aptos Percent	list	cellStyles	count="2"
+aptos Percent	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+aptos Percent	cellStyle	cellStyles 1	<cellStyle name="Percent" xfId="1" builtinId="5"/>
+aptos Percent	list	dxfs	count="0"
+aptos Percent	cell	A1	absent
+aptos Percent	cell	B1	absent
+aptos Percent	cell	C1	absent
+aptos Percent	cell	A2	absent
+aptos Percent	cell	B2	1
+aptos Percent	cell	C2	
+aptos Percent	cell	A3	absent
+aptos Percent	cell	B3	
+aptos Percent	cell	C3	
+aptos Percent	cell	A4	absent
+aptos Percent	cell	B4	
+aptos Percent	cell	C4	
+aptos Hyperlink	count	numFmts	absent
+aptos Hyperlink	list	fonts	count="2" x14ac:knownFonts="1"
+aptos Hyperlink	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Hyperlink	font	fonts 1	<font><u/><sz val="12"/><color theme="10"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+aptos Hyperlink	list	fills	count="2"
+aptos Hyperlink	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+aptos Hyperlink	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+aptos Hyperlink	list	borders	count="1"
+aptos Hyperlink	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+aptos Hyperlink	list	cellStyleXfs	count="2"
+aptos Hyperlink	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+aptos Hyperlink	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+aptos Hyperlink	list	cellXfs	count="2"
+aptos Hyperlink	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+aptos Hyperlink	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+aptos Hyperlink	list	cellStyles	count="2"
+aptos Hyperlink	cellStyle	cellStyles 0	<cellStyle name="Hyperlink" xfId="1" builtinId="8"/>
+aptos Hyperlink	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+aptos Hyperlink	list	dxfs	count="0"
+aptos Hyperlink	cell	A1	absent
+aptos Hyperlink	cell	B1	absent
+aptos Hyperlink	cell	C1	absent
+aptos Hyperlink	cell	A2	absent
+aptos Hyperlink	cell	B2	1
+aptos Hyperlink	cell	C2	
+aptos Hyperlink	cell	A3	absent
+aptos Hyperlink	cell	B3	
+aptos Hyperlink	cell	C3	
+aptos Hyperlink	cell	A4	absent
+aptos Hyperlink	cell	B4	
+aptos Hyperlink	cell	C4	
+arial Bad	count	numFmts	absent
+arial Bad	list	fonts	count="2" x14ac:knownFonts="1"
+arial Bad	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Bad	font	fonts 1	<font><sz val="12"/><color rgb="FF9C0006"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+arial Bad	list	fills	count="3"
+arial Bad	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Bad	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Bad	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/></patternFill></fill>
+arial Bad	list	borders	count="1"
+arial Bad	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Bad	list	cellStyleXfs	count="2"
+arial Bad	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Bad	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+arial Bad	list	cellXfs	count="2"
+arial Bad	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Bad	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+arial Bad	list	cellStyles	count="2"
+arial Bad	cellStyle	cellStyles 0	<cellStyle name="Bad" xfId="1" builtinId="27"/>
+arial Bad	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Bad	list	dxfs	count="0"
+arial Bad	cell	A1	absent
+arial Bad	cell	B1	absent
+arial Bad	cell	C1	absent
+arial Bad	cell	A2	absent
+arial Bad	cell	B2	1
+arial Bad	cell	C2	
+arial Bad	cell	A3	absent
+arial Bad	cell	B3	
+arial Bad	cell	C3	
+arial Bad	cell	A4	absent
+arial Bad	cell	B4	
+arial Bad	cell	C4	
+arial Calculation	count	numFmts	absent
+arial Calculation	list	fonts	count="2" x14ac:knownFonts="1"
+arial Calculation	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Calculation	font	fonts 1	<font><b/><sz val="12"/><color rgb="FFFA7D00"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+arial Calculation	list	fills	count="3"
+arial Calculation	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Calculation	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Calculation	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/></patternFill></fill>
+arial Calculation	list	borders	count="2"
+arial Calculation	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Calculation	border	borders 1	<border><left style="thin"><color rgb="FF7F7F7F"/></left><right style="thin"><color rgb="FF7F7F7F"/></right><top style="thin"><color rgb="FF7F7F7F"/></top><bottom style="thin"><color rgb="FF7F7F7F"/></bottom><diagonal/></border>
+arial Calculation	list	cellStyleXfs	count="2"
+arial Calculation	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Calculation	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyNumberFormat="0" applyAlignment="0" applyProtection="0"/>
+arial Calculation	list	cellXfs	count="2"
+arial Calculation	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Calculation	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="1"/>
+arial Calculation	list	cellStyles	count="2"
+arial Calculation	cellStyle	cellStyles 0	<cellStyle name="Calculation" xfId="1" builtinId="22"/>
+arial Calculation	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Calculation	list	dxfs	count="0"
+arial Calculation	cell	A1	absent
+arial Calculation	cell	B1	absent
+arial Calculation	cell	C1	absent
+arial Calculation	cell	A2	absent
+arial Calculation	cell	B2	1
+arial Calculation	cell	C2	
+arial Calculation	cell	A3	absent
+arial Calculation	cell	B3	
+arial Calculation	cell	C3	
+arial Calculation	cell	A4	absent
+arial Calculation	cell	B4	
+arial Calculation	cell	C4	
+arial Explanatory Text	count	numFmts	absent
+arial Explanatory Text	list	fonts	count="2" x14ac:knownFonts="1"
+arial Explanatory Text	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Explanatory Text	font	fonts 1	<font><i/><sz val="12"/><color rgb="FF7F7F7F"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+arial Explanatory Text	list	fills	count="2"
+arial Explanatory Text	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Explanatory Text	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Explanatory Text	list	borders	count="1"
+arial Explanatory Text	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Explanatory Text	list	cellStyleXfs	count="2"
+arial Explanatory Text	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Explanatory Text	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+arial Explanatory Text	list	cellXfs	count="2"
+arial Explanatory Text	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Explanatory Text	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+arial Explanatory Text	list	cellStyles	count="2"
+arial Explanatory Text	cellStyle	cellStyles 0	<cellStyle name="Explanatory Text" xfId="1" builtinId="53"/>
+arial Explanatory Text	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Explanatory Text	list	dxfs	count="0"
+arial Explanatory Text	cell	A1	absent
+arial Explanatory Text	cell	B1	absent
+arial Explanatory Text	cell	C1	absent
+arial Explanatory Text	cell	A2	absent
+arial Explanatory Text	cell	B2	1
+arial Explanatory Text	cell	C2	
+arial Explanatory Text	cell	A3	absent
+arial Explanatory Text	cell	B3	
+arial Explanatory Text	cell	C3	
+arial Explanatory Text	cell	A4	absent
+arial Explanatory Text	cell	B4	
+arial Explanatory Text	cell	C4	
+arial Note	count	numFmts	absent
+arial Note	list	fonts	count="2" x14ac:knownFonts="1"
+arial Note	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Note	font	fonts 1	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Note	list	fills	count="3"
+arial Note	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Note	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Note	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFCC"/></patternFill></fill>
+arial Note	list	borders	count="2"
+arial Note	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Note	border	borders 1	<border><left style="thin"><color rgb="FFB2B2B2"/></left><right style="thin"><color rgb="FFB2B2B2"/></right><top style="thin"><color rgb="FFB2B2B2"/></top><bottom style="thin"><color rgb="FFB2B2B2"/></bottom><diagonal/></border>
+arial Note	list	cellStyleXfs	count="2"
+arial Note	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Note	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyNumberFormat="0" applyFont="0" applyAlignment="0" applyProtection="0"/>
+arial Note	list	cellXfs	count="2"
+arial Note	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Note	xf	cellXfs 1	<xf numFmtId="0" fontId="0" fillId="2" borderId="1" xfId="1" applyFont="1"/>
+arial Note	list	cellStyles	count="2"
+arial Note	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Note	cellStyle	cellStyles 1	<cellStyle name="Note" xfId="1" builtinId="10"/>
+arial Note	list	dxfs	count="0"
+arial Note	cell	A1	absent
+arial Note	cell	B1	absent
+arial Note	cell	C1	absent
+arial Note	cell	A2	absent
+arial Note	cell	B2	1
+arial Note	cell	C2	
+arial Note	cell	A3	absent
+arial Note	cell	B3	
+arial Note	cell	C3	
+arial Note	cell	A4	absent
+arial Note	cell	B4	
+arial Note	cell	C4	
+arial Heading 1	count	numFmts	absent
+arial Heading 1	list	fonts	count="2" x14ac:knownFonts="1"
+arial Heading 1	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Heading 1	font	fonts 1	<font><b/><sz val="15"/><color theme="3"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+arial Heading 1	list	fills	count="2"
+arial Heading 1	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Heading 1	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Heading 1	list	borders	count="2"
+arial Heading 1	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Heading 1	border	borders 1	<border><left/><right/><top/><bottom style="thick"><color theme="4"/></bottom><diagonal/></border>
+arial Heading 1	list	cellStyleXfs	count="2"
+arial Heading 1	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Heading 1	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+arial Heading 1	list	cellXfs	count="2"
+arial Heading 1	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Heading 1	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="1"/>
+arial Heading 1	list	cellStyles	count="2"
+arial Heading 1	cellStyle	cellStyles 0	<cellStyle name="Heading 1" xfId="1" builtinId="16"/>
+arial Heading 1	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Heading 1	list	dxfs	count="0"
+arial Heading 1	cell	A1	absent
+arial Heading 1	cell	B1	absent
+arial Heading 1	cell	C1	absent
+arial Heading 1	cell	A2	absent
+arial Heading 1	cell	B2	1
+arial Heading 1	cell	C2	
+arial Heading 1	cell	A3	absent
+arial Heading 1	cell	B3	
+arial Heading 1	cell	C3	
+arial Heading 1	cell	A4	absent
+arial Heading 1	cell	B4	
+arial Heading 1	cell	C4	
+arial Heading 4	count	numFmts	absent
+arial Heading 4	list	fonts	count="2" x14ac:knownFonts="1"
+arial Heading 4	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Heading 4	font	fonts 1	<font><b/><sz val="11"/><color theme="3"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+arial Heading 4	list	fills	count="2"
+arial Heading 4	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Heading 4	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Heading 4	list	borders	count="1"
+arial Heading 4	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Heading 4	list	cellStyleXfs	count="2"
+arial Heading 4	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Heading 4	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+arial Heading 4	list	cellXfs	count="2"
+arial Heading 4	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Heading 4	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+arial Heading 4	list	cellStyles	count="2"
+arial Heading 4	cellStyle	cellStyles 0	<cellStyle name="Heading 4" xfId="1" builtinId="19"/>
+arial Heading 4	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Heading 4	list	dxfs	count="0"
+arial Heading 4	cell	A1	absent
+arial Heading 4	cell	B1	absent
+arial Heading 4	cell	C1	absent
+arial Heading 4	cell	A2	absent
+arial Heading 4	cell	B2	1
+arial Heading 4	cell	C2	
+arial Heading 4	cell	A3	absent
+arial Heading 4	cell	B3	
+arial Heading 4	cell	C3	
+arial Heading 4	cell	A4	absent
+arial Heading 4	cell	B4	
+arial Heading 4	cell	C4	
+arial Title	count	numFmts	absent
+arial Title	list	fonts	count="2" x14ac:knownFonts="1"
+arial Title	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Title	font	fonts 1	<font><sz val="18"/><color theme="3"/><name val="Cambria"/><family val="2"/><scheme val="major"/></font>
+arial Title	list	fills	count="2"
+arial Title	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Title	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Title	list	borders	count="1"
+arial Title	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Title	list	cellStyleXfs	count="2"
+arial Title	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Title	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+arial Title	list	cellXfs	count="2"
+arial Title	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Title	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+arial Title	list	cellStyles	count="2"
+arial Title	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Title	cellStyle	cellStyles 1	<cellStyle name="Title" xfId="1" builtinId="15"/>
+arial Title	list	dxfs	count="0"
+arial Title	cell	A1	absent
+arial Title	cell	B1	absent
+arial Title	cell	C1	absent
+arial Title	cell	A2	absent
+arial Title	cell	B2	1
+arial Title	cell	C2	
+arial Title	cell	A3	absent
+arial Title	cell	B3	
+arial Title	cell	C3	
+arial Title	cell	A4	absent
+arial Title	cell	B4	
+arial Title	cell	C4	
+arial Total	count	numFmts	absent
+arial Total	list	fonts	count="2" x14ac:knownFonts="1"
+arial Total	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Total	font	fonts 1	<font><b/><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+arial Total	list	fills	count="2"
+arial Total	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Total	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Total	list	borders	count="2"
+arial Total	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Total	border	borders 1	<border><left/><right/><top style="thin"><color theme="4"/></top><bottom style="double"><color theme="4"/></bottom><diagonal/></border>
+arial Total	list	cellStyleXfs	count="2"
+arial Total	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Total	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+arial Total	list	cellXfs	count="2"
+arial Total	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Total	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="1"/>
+arial Total	list	cellStyles	count="2"
+arial Total	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Total	cellStyle	cellStyles 1	<cellStyle name="Total" xfId="1" builtinId="25"/>
+arial Total	list	dxfs	count="0"
+arial Total	cell	A1	absent
+arial Total	cell	B1	absent
+arial Total	cell	C1	absent
+arial Total	cell	A2	absent
+arial Total	cell	B2	1
+arial Total	cell	C2	
+arial Total	cell	A3	absent
+arial Total	cell	B3	
+arial Total	cell	C3	
+arial Total	cell	A4	absent
+arial Total	cell	B4	
+arial Total	cell	C4	
+arial 20% - Accent1	refused		no gallery item 20% - Accent1: xlio_csdef_in69, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 1, AXGroup=Status Bar, AXToolbar=toolbar, AXB
+arial Accent1	refused		no gallery item Accent1: xlio_csdef_in70, AXSplitGroup=split group, AXTabGroup=ribbon, AXButton=open the formula builder, AXButton=enter formula, AXButton=cancel formula, AXComboBox=name box, AXButton=expand formula bar, AXTextArea=Formula Bar. B,2 1, AXGroup=Status Bar, AXToolbar=toolbar, AXButton=
+arial Comma	list	numFmts	count="1"
+arial Comma	numFmt	numFmts 0	<numFmt numFmtId="43" formatCode="_(* #,##0.00_);_(* \(#,##0.00\);_(* &quot;-&quot;??_);_(@_)"/>
+arial Comma	list	fonts	count="2" x14ac:knownFonts="1"
+arial Comma	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Comma	font	fonts 1	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Comma	list	fills	count="2"
+arial Comma	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Comma	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Comma	list	borders	count="1"
+arial Comma	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Comma	list	cellStyleXfs	count="2"
+arial Comma	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Comma	xf	cellStyleXfs 1	<xf numFmtId="43" fontId="1" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+arial Comma	list	cellXfs	count="2"
+arial Comma	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Comma	xf	cellXfs 1	<xf numFmtId="43" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+arial Comma	list	cellStyles	count="2"
+arial Comma	cellStyle	cellStyles 0	<cellStyle name="Comma" xfId="1" builtinId="3"/>
+arial Comma	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Comma	list	dxfs	count="0"
+arial Comma	cell	A1	absent
+arial Comma	cell	B1	absent
+arial Comma	cell	C1	absent
+arial Comma	cell	A2	absent
+arial Comma	cell	B2	1
+arial Comma	cell	C2	
+arial Comma	cell	A3	absent
+arial Comma	cell	B3	
+arial Comma	cell	C3	
+arial Comma	cell	A4	absent
+arial Comma	cell	B4	
+arial Comma	cell	C4	
+arial Currency	list	numFmts	count="1"
+arial Currency	numFmt	numFmts 0	<numFmt numFmtId="44" formatCode="_(&quot;$&quot;* #,##0.00_);_(&quot;$&quot;* \(#,##0.00\);_(&quot;$&quot;* &quot;-&quot;??_);_(@_)"/>
+arial Currency	list	fonts	count="2" x14ac:knownFonts="1"
+arial Currency	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Currency	font	fonts 1	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Currency	list	fills	count="2"
+arial Currency	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Currency	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Currency	list	borders	count="1"
+arial Currency	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Currency	list	cellStyleXfs	count="2"
+arial Currency	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Currency	xf	cellStyleXfs 1	<xf numFmtId="44" fontId="1" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+arial Currency	list	cellXfs	count="2"
+arial Currency	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Currency	xf	cellXfs 1	<xf numFmtId="44" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+arial Currency	list	cellStyles	count="2"
+arial Currency	cellStyle	cellStyles 0	<cellStyle name="Currency" xfId="1" builtinId="4"/>
+arial Currency	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Currency	list	dxfs	count="0"
+arial Currency	cell	A1	absent
+arial Currency	cell	B1	absent
+arial Currency	cell	C1	absent
+arial Currency	cell	A2	absent
+arial Currency	cell	B2	1
+arial Currency	cell	C2	
+arial Currency	cell	A3	absent
+arial Currency	cell	B3	
+arial Currency	cell	C3	
+arial Currency	cell	A4	absent
+arial Currency	cell	B4	
+arial Currency	cell	C4	
+arial Percent	count	numFmts	absent
+arial Percent	list	fonts	count="2" x14ac:knownFonts="1"
+arial Percent	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Percent	font	fonts 1	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Percent	list	fills	count="2"
+arial Percent	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Percent	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Percent	list	borders	count="1"
+arial Percent	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Percent	list	cellStyleXfs	count="2"
+arial Percent	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Percent	xf	cellStyleXfs 1	<xf numFmtId="9" fontId="1" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+arial Percent	list	cellXfs	count="2"
+arial Percent	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Percent	xf	cellXfs 1	<xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+arial Percent	list	cellStyles	count="2"
+arial Percent	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Percent	cellStyle	cellStyles 1	<cellStyle name="Percent" xfId="1" builtinId="5"/>
+arial Percent	list	dxfs	count="0"
+arial Percent	cell	A1	absent
+arial Percent	cell	B1	absent
+arial Percent	cell	C1	absent
+arial Percent	cell	A2	absent
+arial Percent	cell	B2	1
+arial Percent	cell	C2	
+arial Percent	cell	A3	absent
+arial Percent	cell	B3	
+arial Percent	cell	C3	
+arial Percent	cell	A4	absent
+arial Percent	cell	B4	
+arial Percent	cell	C4	
+arial Hyperlink	count	numFmts	absent
+arial Hyperlink	list	fonts	count="2" x14ac:knownFonts="1"
+arial Hyperlink	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Hyperlink	font	fonts 1	<font><u/><sz val="10"/><color theme="10"/><name val="Arial"/><family val="2"/></font>
+arial Hyperlink	list	fills	count="2"
+arial Hyperlink	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Hyperlink	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Hyperlink	list	borders	count="1"
+arial Hyperlink	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Hyperlink	list	cellStyleXfs	count="2"
+arial Hyperlink	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Hyperlink	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+arial Hyperlink	list	cellXfs	count="2"
+arial Hyperlink	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Hyperlink	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+arial Hyperlink	list	cellStyles	count="2"
+arial Hyperlink	cellStyle	cellStyles 0	<cellStyle name="Hyperlink" xfId="1" builtinId="8"/>
+arial Hyperlink	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Hyperlink	list	dxfs	count="0"
+arial Hyperlink	cell	A1	absent
+arial Hyperlink	cell	B1	absent
+arial Hyperlink	cell	C1	absent
+arial Hyperlink	cell	A2	absent
+arial Hyperlink	cell	B2	1
+arial Hyperlink	cell	C2	
+arial Hyperlink	cell	A3	absent
+arial Hyperlink	cell	B3	
+arial Hyperlink	cell	C3	
+arial Hyperlink	cell	A4	absent
+arial Hyperlink	cell	B4	
+arial Hyperlink	cell	C4	
