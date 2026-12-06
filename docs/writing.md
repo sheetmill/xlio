@@ -45,6 +45,12 @@ renumbering the rest, when it next saves the file. The text an array formula fil
 is written as Excel writes it: a formula's cached string (`t="str"`, the text in `<v>`), the
 shared strings untouched (capture `spill_text`, both platforms).
 
+Records `xlio.edit.Styles` adds to `styles.xml` are appended: a cell format, font or fill no cell
+uses any more is kept, and a named style's records added to the workbook go at the end of their
+lists, where Excel's save drops the unused records and lists a newly added style's format first
+after Normal's, renumbering the rest (captures `style_apply` and `cell_styles`). Every cell's
+format is Excel's; the records' indexes may differ until Excel next saves the file.
+
 The calculation chain loses the entry of each cell whose formula an edit replaces with a
 constant or empties, the entry passing its `l` and `i` to the next, and goes, with its
 relationship and content type, when no entry is left, as Excel's save does
