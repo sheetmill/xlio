@@ -1,0 +1,1075 @@
+# suite: table_convert (capture/table_convert.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-05; method: each case's base built by capture/table_convert.py, its table converted to a range through the ribbon's Table tab by System Events (or AppleScript's convert to range, where the case says) (table_convert.applescript), and the workbook saved
+case	kind	index	xml
+medium2	count	numFmts	absent
+medium2	list	fonts	count="2" x14ac:knownFonts="1"
+medium2	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+medium2	font	fonts 1	<font><b/><sz val="11"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+medium2	list	fills	count="4"
+medium2	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+medium2	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+medium2	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4"/><bgColor theme="4"/></patternFill></fill>
+medium2	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.79998168889431442"/><bgColor theme="4" tint="0.79998168889431442"/></patternFill></fill>
+medium2	list	borders	count="7"
+medium2	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+medium2	border	borders 1	<border><left style="thin"><color theme="4" tint="0.39997558519241921"/></left><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+medium2	border	borders 2	<border><left/><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+medium2	border	borders 3	<border><left/><right style="thin"><color theme="4" tint="0.39997558519241921"/></right><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+medium2	border	borders 4	<border><left style="thin"><color theme="4" tint="0.39997558519241921"/></left><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+medium2	border	borders 5	<border><left/><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+medium2	border	borders 6	<border><left/><right style="thin"><color theme="4" tint="0.39997558519241921"/></right><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+medium2	list	cellStyleXfs	count="1"
+medium2	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+medium2	list	cellXfs	count="13"
+medium2	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+medium2	xf	cellXfs 1	<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2	xf	cellXfs 2	<xf numFmtId="0" fontId="0" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="3" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="2" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2	xf	cellXfs 5	<xf numFmtId="0" fontId="1" fillId="2" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2	xf	cellXfs 6	<xf numFmtId="0" fontId="1" fillId="2" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2	xf	cellXfs 7	<xf numFmtId="0" fontId="0" fillId="3" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2	xf	cellXfs 8	<xf numFmtId="0" fontId="0" fillId="3" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2	xf	cellXfs 9	<xf numFmtId="0" fontId="0" fillId="3" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2	xf	cellXfs 10	<xf numFmtId="0" fontId="0" fillId="0" borderId="4" xfId="0" applyFont="1" applyBorder="1"/>
+medium2	xf	cellXfs 11	<xf numFmtId="0" fontId="0" fillId="0" borderId="5" xfId="0" applyFont="1" applyBorder="1"/>
+medium2	xf	cellXfs 12	<xf numFmtId="0" fontId="0" fillId="0" borderId="6" xfId="0" applyFont="1" applyBorder="1"/>
+medium2	list	cellStyles	count="1"
+medium2	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+medium2	list	dxfs	count="0"
+medium2	list	tableStyles	count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"
+medium2	cell	A1	absent
+medium2	cell	B1	absent
+medium2	cell	C1	absent
+medium2	cell	D1	absent
+medium2	cell	E1	absent
+medium2	cell	F1	absent
+medium2	cell	G1	absent
+medium2	cell	A2	absent
+medium2	cell	B2	4
+medium2	cell	C2	5
+medium2	cell	D2	5
+medium2	cell	E2	6
+medium2	cell	F2	absent
+medium2	cell	G2	absent
+medium2	cell	A3	absent
+medium2	cell	B3	7
+medium2	cell	C3	8
+medium2	cell	D3	8
+medium2	cell	E3	9
+medium2	cell	F3	absent
+medium2	cell	G3	absent
+medium2	cell	A4	absent
+medium2	cell	B4	10
+medium2	cell	C4	11
+medium2	cell	D4	11
+medium2	cell	E4	12
+medium2	cell	F4	absent
+medium2	cell	G4	absent
+medium2	cell	A5	absent
+medium2	cell	B5	7
+medium2	cell	C5	8
+medium2	cell	D5	8
+medium2	cell	E5	9
+medium2	cell	F5	absent
+medium2	cell	G5	absent
+medium2	cell	A6	absent
+medium2	cell	B6	10
+medium2	cell	C6	11
+medium2	cell	D6	11
+medium2	cell	E6	12
+medium2	cell	F6	absent
+medium2	cell	G6	absent
+medium2	cell	A7	absent
+medium2	cell	B7	1
+medium2	cell	C7	2
+medium2	cell	D7	2
+medium2	cell	E7	3
+medium2	cell	F7	absent
+medium2	cell	G7	absent
+medium2	cell	A8	absent
+medium2	cell	B8	absent
+medium2	cell	C8	absent
+medium2	cell	D8	absent
+medium2	cell	E8	absent
+medium2	cell	F8	absent
+medium2	cell	G8	absent
+medium2	cell	A9	absent
+medium2	cell	B9	absent
+medium2	cell	C9	absent
+medium2	cell	D9	absent
+medium2	cell	E9	absent
+medium2	cell	F9	absent
+medium2	cell	G9	absent
+medium2	sheet	tableParts	absent
+light1	count	numFmts	absent
+light1	list	fonts	count="2" x14ac:knownFonts="1"
+light1	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+light1	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+light1	list	fills	count="3"
+light1	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+light1	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+light1	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="0" tint="-0.14999847407452621"/><bgColor theme="0" tint="-0.14999847407452621"/></patternFill></fill>
+light1	list	borders	count="3"
+light1	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+light1	border	borders 1	<border><left/><right/><top/><bottom style="thin"><color theme="1"/></bottom><diagonal/></border>
+light1	border	borders 2	<border><left/><right/><top style="thin"><color theme="1"/></top><bottom/><diagonal/></border>
+light1	list	cellStyleXfs	count="1"
+light1	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+light1	list	cellXfs	count="6"
+light1	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+light1	xf	cellXfs 1	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+light1	xf	cellXfs 2	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+light1	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+light1	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1"/>
+light1	xf	cellXfs 5	<xf numFmtId="0" fontId="0" fillId="2" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+light1	list	cellStyles	count="1"
+light1	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+light1	list	dxfs	count="0"
+light1	list	tableStyles	count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"
+light1	cell	A1	absent
+light1	cell	B1	absent
+light1	cell	C1	absent
+light1	cell	D1	absent
+light1	cell	E1	absent
+light1	cell	F1	absent
+light1	cell	G1	absent
+light1	cell	A2	absent
+light1	cell	B2	4
+light1	cell	C2	4
+light1	cell	D2	4
+light1	cell	E2	4
+light1	cell	F2	absent
+light1	cell	G2	absent
+light1	cell	A3	absent
+light1	cell	B3	5
+light1	cell	C3	5
+light1	cell	D3	5
+light1	cell	E3	5
+light1	cell	F3	absent
+light1	cell	G3	absent
+light1	cell	A4	absent
+light1	cell	B4	2
+light1	cell	C4	2
+light1	cell	D4	2
+light1	cell	E4	2
+light1	cell	F4	absent
+light1	cell	G4	absent
+light1	cell	A5	absent
+light1	cell	B5	1
+light1	cell	C5	1
+light1	cell	D5	1
+light1	cell	E5	1
+light1	cell	F5	absent
+light1	cell	G5	absent
+light1	cell	A6	absent
+light1	cell	B6	2
+light1	cell	C6	2
+light1	cell	D6	2
+light1	cell	E6	2
+light1	cell	F6	absent
+light1	cell	G6	absent
+light1	cell	A7	absent
+light1	cell	B7	3
+light1	cell	C7	3
+light1	cell	D7	3
+light1	cell	E7	3
+light1	cell	F7	absent
+light1	cell	G7	absent
+light1	cell	A8	absent
+light1	cell	B8	absent
+light1	cell	C8	absent
+light1	cell	D8	absent
+light1	cell	E8	absent
+light1	cell	F8	absent
+light1	cell	G8	absent
+light1	cell	A9	absent
+light1	cell	B9	absent
+light1	cell	C9	absent
+light1	cell	D9	absent
+light1	cell	E9	absent
+light1	cell	F9	absent
+light1	cell	G9	absent
+light1	sheet	tableParts	absent
+light9	count	numFmts	absent
+light9	list	fonts	count="2" x14ac:knownFonts="1"
+light9	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+light9	font	fonts 1	<font><b/><sz val="11"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+light9	list	fills	count="3"
+light9	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+light9	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+light9	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4"/><bgColor theme="4"/></patternFill></fill>
+light9	list	borders	count="7"
+light9	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+light9	border	borders 1	<border><left style="thin"><color theme="4"/></left><right/><top style="thin"><color theme="4"/></top><bottom/><diagonal/></border>
+light9	border	borders 2	<border><left/><right/><top style="thin"><color theme="4"/></top><bottom/><diagonal/></border>
+light9	border	borders 3	<border><left/><right style="thin"><color theme="4"/></right><top style="thin"><color theme="4"/></top><bottom/><diagonal/></border>
+light9	border	borders 4	<border><left style="thin"><color theme="4"/></left><right/><top style="thin"><color theme="4"/></top><bottom style="thin"><color theme="4"/></bottom><diagonal/></border>
+light9	border	borders 5	<border><left/><right/><top style="thin"><color theme="4"/></top><bottom style="thin"><color theme="4"/></bottom><diagonal/></border>
+light9	border	borders 6	<border><left/><right style="thin"><color theme="4"/></right><top style="thin"><color theme="4"/></top><bottom style="thin"><color theme="4"/></bottom><diagonal/></border>
+light9	list	cellStyleXfs	count="1"
+light9	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+light9	list	cellXfs	count="10"
+light9	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+light9	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+light9	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="2" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+light9	xf	cellXfs 3	<xf numFmtId="0" fontId="1" fillId="2" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+light9	xf	cellXfs 4	<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>
+light9	xf	cellXfs 5	<xf numFmtId="0" fontId="0" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1"/>
+light9	xf	cellXfs 6	<xf numFmtId="0" fontId="0" fillId="0" borderId="3" xfId="0" applyFont="1" applyBorder="1"/>
+light9	xf	cellXfs 7	<xf numFmtId="0" fontId="0" fillId="0" borderId="4" xfId="0" applyFont="1" applyBorder="1"/>
+light9	xf	cellXfs 8	<xf numFmtId="0" fontId="0" fillId="0" borderId="5" xfId="0" applyFont="1" applyBorder="1"/>
+light9	xf	cellXfs 9	<xf numFmtId="0" fontId="0" fillId="0" borderId="6" xfId="0" applyFont="1" applyBorder="1"/>
+light9	list	cellStyles	count="1"
+light9	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+light9	list	dxfs	count="0"
+light9	list	tableStyles	count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"
+light9	cell	A1	absent
+light9	cell	B1	absent
+light9	cell	C1	absent
+light9	cell	D1	absent
+light9	cell	E1	absent
+light9	cell	F1	absent
+light9	cell	G1	absent
+light9	cell	A2	absent
+light9	cell	B2	1
+light9	cell	C2	2
+light9	cell	D2	2
+light9	cell	E2	3
+light9	cell	F2	absent
+light9	cell	G2	absent
+light9	cell	A3	absent
+light9	cell	B3	4
+light9	cell	C3	5
+light9	cell	D3	5
+light9	cell	E3	6
+light9	cell	F3	absent
+light9	cell	G3	absent
+light9	cell	A4	absent
+light9	cell	B4	4
+light9	cell	C4	5
+light9	cell	D4	5
+light9	cell	E4	6
+light9	cell	F4	absent
+light9	cell	G4	absent
+light9	cell	A5	absent
+light9	cell	B5	4
+light9	cell	C5	5
+light9	cell	D5	5
+light9	cell	E5	6
+light9	cell	F5	absent
+light9	cell	G5	absent
+light9	cell	A6	absent
+light9	cell	B6	4
+light9	cell	C6	5
+light9	cell	D6	5
+light9	cell	E6	6
+light9	cell	F6	absent
+light9	cell	G6	absent
+light9	cell	A7	absent
+light9	cell	B7	7
+light9	cell	C7	8
+light9	cell	D7	8
+light9	cell	E7	9
+light9	cell	F7	absent
+light9	cell	G7	absent
+light9	cell	A8	absent
+light9	cell	B8	absent
+light9	cell	C8	absent
+light9	cell	D8	absent
+light9	cell	E8	absent
+light9	cell	F8	absent
+light9	cell	G8	absent
+light9	cell	A9	absent
+light9	cell	B9	absent
+light9	cell	C9	absent
+light9	cell	D9	absent
+light9	cell	E9	absent
+light9	cell	F9	absent
+light9	cell	G9	absent
+light9	sheet	tableParts	absent
+medium9	count	numFmts	absent
+medium9	list	fonts	count="2" x14ac:knownFonts="1"
+medium9	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+medium9	font	fonts 1	<font><b/><sz val="11"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+medium9	list	fills	count="5"
+medium9	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+medium9	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+medium9	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4"/><bgColor theme="4"/></patternFill></fill>
+medium9	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.59999389629810485"/><bgColor theme="4" tint="0.59999389629810485"/></patternFill></fill>
+medium9	fill	fills 4	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.79998168889431442"/><bgColor theme="4" tint="0.79998168889431442"/></patternFill></fill>
+medium9	list	borders	count="6"
+medium9	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+medium9	border	borders 1	<border><left style="thin"><color theme="0"/></left><right/><top style="thin"><color theme="0"/></top><bottom/><diagonal/></border>
+medium9	border	borders 2	<border><left style="thin"><color theme="0"/></left><right/><top/><bottom/><diagonal/></border>
+medium9	border	borders 3	<border><left/><right/><top style="thick"><color theme="0"/></top><bottom/><diagonal/></border>
+medium9	border	borders 4	<border><left style="thin"><color theme="0"/></left><right/><top style="thick"><color theme="0"/></top><bottom/><diagonal/></border>
+medium9	border	borders 5	<border><left/><right/><top style="thin"><color theme="0"/></top><bottom/><diagonal/></border>
+medium9	list	cellStyleXfs	count="1"
+medium9	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+medium9	list	cellXfs	count="9"
+medium9	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+medium9	xf	cellXfs 1	<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium9	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium9	xf	cellXfs 3	<xf numFmtId="0" fontId="1" fillId="2" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium9	xf	cellXfs 4	<xf numFmtId="0" fontId="0" fillId="3" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium9	xf	cellXfs 5	<xf numFmtId="0" fontId="0" fillId="3" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium9	xf	cellXfs 6	<xf numFmtId="0" fontId="0" fillId="4" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium9	xf	cellXfs 7	<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium9	xf	cellXfs 8	<xf numFmtId="0" fontId="0" fillId="3" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium9	list	cellStyles	count="1"
+medium9	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+medium9	list	dxfs	count="0"
+medium9	list	tableStyles	count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"
+medium9	cell	A1	absent
+medium9	cell	B1	absent
+medium9	cell	C1	absent
+medium9	cell	D1	absent
+medium9	cell	E1	absent
+medium9	cell	F1	absent
+medium9	cell	G1	absent
+medium9	cell	A2	absent
+medium9	cell	B2	2
+medium9	cell	C2	3
+medium9	cell	D2	3
+medium9	cell	E2	3
+medium9	cell	F2	absent
+medium9	cell	G2	absent
+medium9	cell	A3	absent
+medium9	cell	B3	4
+medium9	cell	C3	5
+medium9	cell	D3	5
+medium9	cell	E3	5
+medium9	cell	F3	absent
+medium9	cell	G3	absent
+medium9	cell	A4	absent
+medium9	cell	B4	6
+medium9	cell	C4	7
+medium9	cell	D4	7
+medium9	cell	E4	7
+medium9	cell	F4	absent
+medium9	cell	G4	absent
+medium9	cell	A5	absent
+medium9	cell	B5	8
+medium9	cell	C5	1
+medium9	cell	D5	1
+medium9	cell	E5	1
+medium9	cell	F5	absent
+medium9	cell	G5	absent
+medium9	cell	A6	absent
+medium9	cell	B6	6
+medium9	cell	C6	7
+medium9	cell	D6	7
+medium9	cell	E6	7
+medium9	cell	F6	absent
+medium9	cell	G6	absent
+medium9	cell	A7	absent
+medium9	cell	B7	8
+medium9	cell	C7	1
+medium9	cell	D7	1
+medium9	cell	E7	1
+medium9	cell	F7	absent
+medium9	cell	G7	absent
+medium9	cell	A8	absent
+medium9	cell	B8	absent
+medium9	cell	C8	absent
+medium9	cell	D8	absent
+medium9	cell	E8	absent
+medium9	cell	F8	absent
+medium9	cell	G8	absent
+medium9	cell	A9	absent
+medium9	cell	B9	absent
+medium9	cell	C9	absent
+medium9	cell	D9	absent
+medium9	cell	E9	absent
+medium9	cell	F9	absent
+medium9	cell	G9	absent
+medium9	sheet	tableParts	absent
+dark1	count	numFmts	absent
+dark1	list	fonts	count="3" x14ac:knownFonts="1"
+dark1	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+dark1	font	fonts 1	<font><b/><sz val="11"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+dark1	font	fonts 2	<font><sz val="11"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+dark1	list	fills	count="5"
+dark1	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+dark1	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+dark1	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="1"/><bgColor theme="1"/></patternFill></fill>
+dark1	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="1" tint="0.249977111117893"/><bgColor theme="1" tint="0.249977111117893"/></patternFill></fill>
+dark1	fill	fills 4	<fill><patternFill patternType="solid"><fgColor theme="1" tint="0.44999542222357858"/><bgColor theme="1" tint="0.44999542222357858"/></patternFill></fill>
+dark1	list	borders	count="2"
+dark1	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+dark1	border	borders 1	<border><left/><right/><top style="medium"><color theme="0"/></top><bottom/><diagonal/></border>
+dark1	list	cellStyleXfs	count="1"
+dark1	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+dark1	list	cellXfs	count="5"
+dark1	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+dark1	xf	cellXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+dark1	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+dark1	xf	cellXfs 3	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+dark1	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+dark1	list	cellStyles	count="1"
+dark1	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+dark1	list	dxfs	count="0"
+dark1	list	tableStyles	count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"
+dark1	cell	A1	absent
+dark1	cell	B1	absent
+dark1	cell	C1	absent
+dark1	cell	D1	absent
+dark1	cell	E1	absent
+dark1	cell	F1	absent
+dark1	cell	G1	absent
+dark1	cell	A2	absent
+dark1	cell	B2	3
+dark1	cell	C2	3
+dark1	cell	D2	3
+dark1	cell	E2	3
+dark1	cell	F2	absent
+dark1	cell	G2	absent
+dark1	cell	A3	absent
+dark1	cell	B3	4
+dark1	cell	C3	4
+dark1	cell	D3	4
+dark1	cell	E3	4
+dark1	cell	F3	absent
+dark1	cell	G3	absent
+dark1	cell	A4	absent
+dark1	cell	B4	2
+dark1	cell	C4	2
+dark1	cell	D4	2
+dark1	cell	E4	2
+dark1	cell	F4	absent
+dark1	cell	G4	absent
+dark1	cell	A5	absent
+dark1	cell	B5	1
+dark1	cell	C5	1
+dark1	cell	D5	1
+dark1	cell	E5	1
+dark1	cell	F5	absent
+dark1	cell	G5	absent
+dark1	cell	A6	absent
+dark1	cell	B6	2
+dark1	cell	C6	2
+dark1	cell	D6	2
+dark1	cell	E6	2
+dark1	cell	F6	absent
+dark1	cell	G6	absent
+dark1	cell	A7	absent
+dark1	cell	B7	1
+dark1	cell	C7	1
+dark1	cell	D7	1
+dark1	cell	E7	1
+dark1	cell	F7	absent
+dark1	cell	G7	absent
+dark1	cell	A8	absent
+dark1	cell	B8	absent
+dark1	cell	C8	absent
+dark1	cell	D8	absent
+dark1	cell	E8	absent
+dark1	cell	F8	absent
+dark1	cell	G8	absent
+dark1	cell	A9	absent
+dark1	cell	B9	absent
+dark1	cell	C9	absent
+dark1	cell	D9	absent
+dark1	cell	E9	absent
+dark1	cell	F9	absent
+dark1	cell	G9	absent
+dark1	sheet	tableParts	absent
+every option	count	numFmts	absent
+every option	list	fonts	count="3" x14ac:knownFonts="1"
+every option	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+every option	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+every option	font	fonts 2	<font><b/><sz val="11"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+every option	list	fills	count="4"
+every option	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+every option	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+every option	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4"/><bgColor theme="4"/></patternFill></fill>
+every option	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.79998168889431442"/><bgColor theme="4" tint="0.79998168889431442"/></patternFill></fill>
+every option	list	borders	count="7"
+every option	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+every option	border	borders 1	<border><left style="thin"><color theme="4" tint="0.39997558519241921"/></left><right/><top style="double"><color theme="4"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+every option	border	borders 2	<border><left/><right/><top style="double"><color theme="4"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+every option	border	borders 3	<border><left/><right style="thin"><color theme="4" tint="0.39997558519241921"/></right><top style="double"><color theme="4"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+every option	border	borders 4	<border><left style="thin"><color theme="4" tint="0.39997558519241921"/></left><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+every option	border	borders 5	<border><left/><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+every option	border	borders 6	<border><left/><right style="thin"><color theme="4" tint="0.39997558519241921"/></right><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+every option	list	cellStyleXfs	count="1"
+every option	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+every option	list	cellXfs	count="12"
+every option	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+every option	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>
+every option	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1"/>
+every option	xf	cellXfs 3	<xf numFmtId="0" fontId="1" fillId="0" borderId="3" xfId="0" applyFont="1" applyBorder="1"/>
+every option	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="2" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+every option	xf	cellXfs 5	<xf numFmtId="0" fontId="2" fillId="2" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+every option	xf	cellXfs 6	<xf numFmtId="0" fontId="2" fillId="2" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+every option	xf	cellXfs 7	<xf numFmtId="0" fontId="1" fillId="3" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+every option	xf	cellXfs 8	<xf numFmtId="0" fontId="0" fillId="3" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+every option	xf	cellXfs 9	<xf numFmtId="0" fontId="1" fillId="3" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+every option	xf	cellXfs 10	<xf numFmtId="0" fontId="0" fillId="0" borderId="5" xfId="0" applyFont="1" applyBorder="1"/>
+every option	xf	cellXfs 11	<xf numFmtId="0" fontId="1" fillId="0" borderId="6" xfId="0" applyFont="1" applyBorder="1"/>
+every option	list	cellStyles	count="1"
+every option	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+every option	list	dxfs	count="0"
+every option	list	tableStyles	count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"
+every option	cell	A1	absent
+every option	cell	B1	absent
+every option	cell	C1	absent
+every option	cell	D1	absent
+every option	cell	E1	absent
+every option	cell	F1	absent
+every option	cell	G1	absent
+every option	cell	A2	absent
+every option	cell	B2	4
+every option	cell	C2	5
+every option	cell	D2	5
+every option	cell	E2	6
+every option	cell	F2	absent
+every option	cell	G2	absent
+every option	cell	A3	absent
+every option	cell	B3	7
+every option	cell	C3	8
+every option	cell	D3	8
+every option	cell	E3	9
+every option	cell	F3	absent
+every option	cell	G3	absent
+every option	cell	A4	absent
+every option	cell	B4	7
+every option	cell	C4	10
+every option	cell	D4	8
+every option	cell	E4	11
+every option	cell	F4	absent
+every option	cell	G4	absent
+every option	cell	A5	absent
+every option	cell	B5	7
+every option	cell	C5	8
+every option	cell	D5	8
+every option	cell	E5	9
+every option	cell	F5	absent
+every option	cell	G5	absent
+every option	cell	A6	absent
+every option	cell	B6	7
+every option	cell	C6	10
+every option	cell	D6	8
+every option	cell	E6	11
+every option	cell	F6	absent
+every option	cell	G6	absent
+every option	cell	A7	absent
+every option	cell	B7	7
+every option	cell	C7	8
+every option	cell	D7	8
+every option	cell	E7	9
+every option	cell	F7	absent
+every option	cell	G7	absent
+every option	cell	A8	absent
+every option	cell	B8	1
+every option	cell	C8	2
+every option	cell	D8	2
+every option	cell	E8	3
+every option	cell	F8	absent
+every option	cell	G8	absent
+every option	cell	A9	absent
+every option	cell	B9	absent
+every option	cell	C9	absent
+every option	cell	D9	absent
+every option	cell	E9	absent
+every option	cell	F9	absent
+every option	cell	G9	absent
+every option	sheet	tableParts	absent
+no style	count	numFmts	absent
+no style	list	fonts	count="1" x14ac:knownFonts="1"
+no style	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+no style	list	fills	count="2"
+no style	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+no style	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+no style	list	borders	count="1"
+no style	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+no style	list	cellStyleXfs	count="1"
+no style	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+no style	list	cellXfs	count="1"
+no style	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+no style	list	cellStyles	count="1"
+no style	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+no style	list	dxfs	count="0"
+no style	list	tableStyles	count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"
+no style	cell	A1	absent
+no style	cell	B1	absent
+no style	cell	C1	absent
+no style	cell	D1	absent
+no style	cell	E1	absent
+no style	cell	F1	absent
+no style	cell	G1	absent
+no style	cell	A2	absent
+no style	cell	B2	
+no style	cell	C2	
+no style	cell	D2	
+no style	cell	E2	
+no style	cell	F2	absent
+no style	cell	G2	absent
+no style	cell	A3	absent
+no style	cell	B3	
+no style	cell	C3	
+no style	cell	D3	
+no style	cell	E3	
+no style	cell	F3	absent
+no style	cell	G3	absent
+no style	cell	A4	absent
+no style	cell	B4	
+no style	cell	C4	
+no style	cell	D4	
+no style	cell	E4	
+no style	cell	F4	absent
+no style	cell	G4	absent
+no style	cell	A5	absent
+no style	cell	B5	
+no style	cell	C5	
+no style	cell	D5	
+no style	cell	E5	
+no style	cell	F5	absent
+no style	cell	G5	absent
+no style	cell	A6	absent
+no style	cell	B6	
+no style	cell	C6	
+no style	cell	D6	
+no style	cell	E6	
+no style	cell	F6	absent
+no style	cell	G6	absent
+no style	cell	A7	absent
+no style	cell	B7	
+no style	cell	C7	
+no style	cell	D7	
+no style	cell	E7	
+no style	cell	F7	absent
+no style	cell	G7	absent
+no style	cell	A8	absent
+no style	cell	B8	absent
+no style	cell	C8	absent
+no style	cell	D8	absent
+no style	cell	E8	absent
+no style	cell	F8	absent
+no style	cell	G8	absent
+no style	cell	A9	absent
+no style	cell	B9	absent
+no style	cell	C9	absent
+no style	cell	D9	absent
+no style	cell	E9	absent
+no style	cell	F9	absent
+no style	cell	G9	absent
+no style	sheet	tableParts	absent
+own style	count	numFmts	absent
+own style	list	fonts	count="2" x14ac:knownFonts="1"
+own style	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+own style	font	fonts 1	<font><b/><i/><sz val="11"/><color theme="5"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+own style	list	fills	count="3"
+own style	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+own style	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+own style	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.79998168889431442"/><bgColor indexed="64"/></patternFill></fill>
+own style	list	borders	count="10"
+own style	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+own style	border	borders 1	<border><left style="thin"><color rgb="FF0000FF"/></left><right/><top style="hair"><color rgb="FF00FF00"/></top><bottom style="thin"><color rgb="FF0000FF"/></bottom><diagonal/></border>
+own style	border	borders 2	<border><left/><right/><top style="hair"><color rgb="FF00FF00"/></top><bottom style="thin"><color rgb="FF0000FF"/></bottom><diagonal/></border>
+own style	border	borders 3	<border><left/><right style="thin"><color rgb="FF0000FF"/></right><top style="hair"><color rgb="FF00FF00"/></top><bottom style="thin"><color rgb="FF0000FF"/></bottom><diagonal/></border>
+own style	border	borders 4	<border><left style="thin"><color rgb="FF0000FF"/></left><right/><top style="thin"><color rgb="FF0000FF"/></top><bottom/><diagonal/></border>
+own style	border	borders 5	<border><left/><right/><top style="thin"><color rgb="FF0000FF"/></top><bottom/><diagonal/></border>
+own style	border	borders 6	<border><left/><right style="thin"><color rgb="FF0000FF"/></right><top style="thin"><color rgb="FF0000FF"/></top><bottom/><diagonal/></border>
+own style	border	borders 7	<border><left style="thin"><color rgb="FF0000FF"/></left><right/><top style="hair"><color rgb="FF00FF00"/></top><bottom/><diagonal/></border>
+own style	border	borders 8	<border><left/><right/><top style="hair"><color rgb="FF00FF00"/></top><bottom/><diagonal/></border>
+own style	border	borders 9	<border><left/><right style="thin"><color rgb="FF0000FF"/></right><top style="hair"><color rgb="FF00FF00"/></top><bottom/><diagonal/></border>
+own style	list	cellStyleXfs	count="1"
+own style	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+own style	list	cellXfs	count="13"
+own style	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+own style	xf	cellXfs 1	<xf numFmtId="0" fontId="0" fillId="2" borderId="1" xfId="0" applyFill="1" applyBorder="1"/>
+own style	xf	cellXfs 2	<xf numFmtId="0" fontId="0" fillId="2" borderId="2" xfId="0" applyFill="1" applyBorder="1"/>
+own style	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="3" xfId="0" applyFill="1" applyBorder="1"/>
+own style	xf	cellXfs 4	<xf numFmtId="49" fontId="1" fillId="0" borderId="4" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>
+own style	xf	cellXfs 5	<xf numFmtId="49" fontId="1" fillId="0" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>
+own style	xf	cellXfs 6	<xf numFmtId="49" fontId="1" fillId="0" borderId="6" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>
+own style	xf	cellXfs 7	<xf numFmtId="0" fontId="0" fillId="2" borderId="7" xfId="0" applyFill="1" applyBorder="1"/>
+own style	xf	cellXfs 8	<xf numFmtId="0" fontId="0" fillId="2" borderId="8" xfId="0" applyFill="1" applyBorder="1"/>
+own style	xf	cellXfs 9	<xf numFmtId="0" fontId="0" fillId="2" borderId="9" xfId="0" applyFill="1" applyBorder="1"/>
+own style	xf	cellXfs 10	<xf numFmtId="0" fontId="0" fillId="0" borderId="7" xfId="0" applyBorder="1"/>
+own style	xf	cellXfs 11	<xf numFmtId="0" fontId="0" fillId="0" borderId="8" xfId="0" applyBorder="1"/>
+own style	xf	cellXfs 12	<xf numFmtId="0" fontId="0" fillId="0" borderId="9" xfId="0" applyBorder="1"/>
+own style	list	cellStyles	count="1"
+own style	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+own style	list	dxfs	count="3"
+own style	dxf	dxfs 0	<dxf><fill><patternFill patternType="solid"><bgColor theme="4" tint="0.79998168889431442"/></patternFill></fill></dxf>
+own style	dxf	dxfs 1	<dxf><font><b/><i/><color theme="5"/></font><numFmt numFmtId="30" formatCode="@"/></dxf>
+own style	dxf	dxfs 2	<dxf><border><left style="thin"><color rgb="FF0000FF"/></left><right style="thin"><color rgb="FF0000FF"/></right><top style="thin"><color rgb="FF0000FF"/></top><bottom style="thin"><color rgb="FF0000FF"/></bottom><horizontal style="hair"><color rgb="FF00FF00"/></horizontal></border></dxf>
+own style	list	tableStyles	count="1" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"
+own style	tableStyle	tableStyles 0	<tableStyle name="Mine" pivot="0" count="3" xr9:uid="{00000000-0011-0000-FFFF-FFFF00000000}"><tableStyleElement type="wholeTable" dxfId="2"/><tableStyleElement type="headerRow" dxfId="1"/><tableStyleElement type="firstRowStripe" size="2" dxfId="0"/></tableStyle>
+own style	cell	A1	absent
+own style	cell	B1	absent
+own style	cell	C1	absent
+own style	cell	D1	absent
+own style	cell	E1	absent
+own style	cell	F1	absent
+own style	cell	G1	absent
+own style	cell	A2	absent
+own style	cell	B2	4
+own style	cell	C2	5
+own style	cell	D2	5
+own style	cell	E2	6
+own style	cell	F2	absent
+own style	cell	G2	absent
+own style	cell	A3	absent
+own style	cell	B3	7
+own style	cell	C3	8
+own style	cell	D3	8
+own style	cell	E3	9
+own style	cell	F3	absent
+own style	cell	G3	absent
+own style	cell	A4	absent
+own style	cell	B4	7
+own style	cell	C4	8
+own style	cell	D4	8
+own style	cell	E4	9
+own style	cell	F4	absent
+own style	cell	G4	absent
+own style	cell	A5	absent
+own style	cell	B5	10
+own style	cell	C5	11
+own style	cell	D5	11
+own style	cell	E5	12
+own style	cell	F5	absent
+own style	cell	G5	absent
+own style	cell	A6	absent
+own style	cell	B6	7
+own style	cell	C6	8
+own style	cell	D6	8
+own style	cell	E6	9
+own style	cell	F6	absent
+own style	cell	G6	absent
+own style	cell	A7	absent
+own style	cell	B7	1
+own style	cell	C7	2
+own style	cell	D7	2
+own style	cell	E7	3
+own style	cell	F7	absent
+own style	cell	G7	absent
+own style	cell	A8	absent
+own style	cell	B8	absent
+own style	cell	C8	absent
+own style	cell	D8	absent
+own style	cell	E8	absent
+own style	cell	F8	absent
+own style	cell	G8	absent
+own style	cell	A9	absent
+own style	cell	B9	absent
+own style	cell	C9	absent
+own style	cell	D9	absent
+own style	cell	E9	absent
+own style	cell	F9	absent
+own style	cell	G9	absent
+own style	sheet	tableParts	absent
+own formats	count	numFmts	absent
+own formats	list	fonts	count="3" x14ac:knownFonts="1"
+own formats	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+own formats	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+own formats	font	fonts 2	<font><b/><sz val="11"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+own formats	list	fills	count="5"
+own formats	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+own formats	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+own formats	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+own formats	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="4"/><bgColor theme="4"/></patternFill></fill>
+own formats	fill	fills 4	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.79998168889431442"/><bgColor theme="4" tint="0.79998168889431442"/></patternFill></fill>
+own formats	list	borders	count="8"
+own formats	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+own formats	border	borders 1	<border><left style="thin"><color theme="4" tint="0.39997558519241921"/></left><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+own formats	border	borders 2	<border><left/><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+own formats	border	borders 3	<border><left/><right style="thin"><color theme="4" tint="0.39997558519241921"/></right><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+own formats	border	borders 4	<border><left style="thin"><color theme="4" tint="0.39997558519241921"/></left><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+own formats	border	borders 5	<border><left/><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+own formats	border	borders 6	<border><left/><right style="thin"><color theme="4" tint="0.39997558519241921"/></right><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+own formats	border	borders 7	<border><left style="medium"><color auto="1"/></left><right style="thin"><color theme="4" tint="0.39997558519241921"/></right><top style="medium"><color auto="1"/></top><bottom/><diagonal/></border>
+own formats	list	cellStyleXfs	count="1"
+own formats	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+own formats	list	cellXfs	count="16"
+own formats	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+own formats	xf	cellXfs 1	<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+own formats	xf	cellXfs 2	<xf numFmtId="0" fontId="0" fillId="4" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+own formats	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="4" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+own formats	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+own formats	xf	cellXfs 5	<xf numFmtId="0" fontId="2" fillId="3" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+own formats	xf	cellXfs 6	<xf numFmtId="0" fontId="2" fillId="3" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+own formats	xf	cellXfs 7	<xf numFmtId="0" fontId="0" fillId="4" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+own formats	xf	cellXfs 8	<xf numFmtId="0" fontId="0" fillId="4" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+own formats	xf	cellXfs 9	<xf numFmtId="0" fontId="0" fillId="4" borderId="7" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+own formats	xf	cellXfs 10	<xf numFmtId="0" fontId="0" fillId="0" borderId="4" xfId="0" applyFont="1" applyBorder="1"/>
+own formats	xf	cellXfs 11	<xf numFmtId="0" fontId="0" fillId="2" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+own formats	xf	cellXfs 12	<xf numFmtId="0" fontId="0" fillId="0" borderId="5" xfId="0" applyFont="1" applyBorder="1"/>
+own formats	xf	cellXfs 13	<xf numFmtId="0" fontId="0" fillId="0" borderId="6" xfId="0" applyFont="1" applyBorder="1"/>
+own formats	xf	cellXfs 14	<xf numFmtId="0" fontId="1" fillId="4" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+own formats	xf	cellXfs 15	<xf numFmtId="0" fontId="0" fillId="4" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+own formats	list	cellStyles	count="1"
+own formats	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+own formats	list	dxfs	count="0"
+own formats	list	tableStyles	count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"
+own formats	cell	A1	absent
+own formats	cell	B1	absent
+own formats	cell	C1	absent
+own formats	cell	D1	absent
+own formats	cell	E1	absent
+own formats	cell	F1	absent
+own formats	cell	G1	absent
+own formats	cell	A2	absent
+own formats	cell	B2	4
+own formats	cell	C2	5
+own formats	cell	D2	5
+own formats	cell	E2	6
+own formats	cell	F2	absent
+own formats	cell	G2	absent
+own formats	cell	A3	absent
+own formats	cell	B3	7
+own formats	cell	C3	8
+own formats	cell	D3	8
+own formats	cell	E3	9
+own formats	cell	F3	absent
+own formats	cell	G3	absent
+own formats	cell	A4	absent
+own formats	cell	B4	10
+own formats	cell	C4	11
+own formats	cell	D4	12
+own formats	cell	E4	13
+own formats	cell	F4	absent
+own formats	cell	G4	absent
+own formats	cell	A5	absent
+own formats	cell	B5	7
+own formats	cell	C5	8
+own formats	cell	D5	14
+own formats	cell	E5	15
+own formats	cell	F5	absent
+own formats	cell	G5	absent
+own formats	cell	A6	absent
+own formats	cell	B6	10
+own formats	cell	C6	12
+own formats	cell	D6	12
+own formats	cell	E6	13
+own formats	cell	F6	absent
+own formats	cell	G6	absent
+own formats	cell	A7	absent
+own formats	cell	B7	1
+own formats	cell	C7	2
+own formats	cell	D7	2
+own formats	cell	E7	3
+own formats	cell	F7	absent
+own formats	cell	G7	absent
+own formats	cell	A8	absent
+own formats	cell	B8	absent
+own formats	cell	C8	absent
+own formats	cell	D8	absent
+own formats	cell	E8	absent
+own formats	cell	F8	absent
+own formats	cell	G8	absent
+own formats	cell	A9	absent
+own formats	cell	B9	absent
+own formats	cell	C9	absent
+own formats	cell	D9	absent
+own formats	cell	E9	absent
+own formats	cell	F9	absent
+own formats	cell	G9	absent
+own formats	sheet	tableParts	absent
+hidden row	count	numFmts	absent
+hidden row	list	fonts	count="2" x14ac:knownFonts="1"
+hidden row	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+hidden row	font	fonts 1	<font><b/><sz val="11"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+hidden row	list	fills	count="4"
+hidden row	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+hidden row	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+hidden row	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4"/><bgColor theme="4"/></patternFill></fill>
+hidden row	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.79998168889431442"/><bgColor theme="4" tint="0.79998168889431442"/></patternFill></fill>
+hidden row	list	borders	count="7"
+hidden row	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+hidden row	border	borders 1	<border><left style="thin"><color theme="4" tint="0.39997558519241921"/></left><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+hidden row	border	borders 2	<border><left/><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+hidden row	border	borders 3	<border><left/><right style="thin"><color theme="4" tint="0.39997558519241921"/></right><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+hidden row	border	borders 4	<border><left style="thin"><color theme="4" tint="0.39997558519241921"/></left><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+hidden row	border	borders 5	<border><left/><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+hidden row	border	borders 6	<border><left/><right style="thin"><color theme="4" tint="0.39997558519241921"/></right><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+hidden row	list	cellStyleXfs	count="1"
+hidden row	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+hidden row	list	cellXfs	count="13"
+hidden row	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+hidden row	xf	cellXfs 1	<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+hidden row	xf	cellXfs 2	<xf numFmtId="0" fontId="0" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+hidden row	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="3" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+hidden row	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="2" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+hidden row	xf	cellXfs 5	<xf numFmtId="0" fontId="1" fillId="2" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+hidden row	xf	cellXfs 6	<xf numFmtId="0" fontId="1" fillId="2" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+hidden row	xf	cellXfs 7	<xf numFmtId="0" fontId="0" fillId="3" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+hidden row	xf	cellXfs 8	<xf numFmtId="0" fontId="0" fillId="3" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+hidden row	xf	cellXfs 9	<xf numFmtId="0" fontId="0" fillId="3" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+hidden row	xf	cellXfs 10	<xf numFmtId="0" fontId="0" fillId="0" borderId="4" xfId="0" applyFont="1" applyBorder="1"/>
+hidden row	xf	cellXfs 11	<xf numFmtId="0" fontId="0" fillId="0" borderId="5" xfId="0" applyFont="1" applyBorder="1"/>
+hidden row	xf	cellXfs 12	<xf numFmtId="0" fontId="0" fillId="0" borderId="6" xfId="0" applyFont="1" applyBorder="1"/>
+hidden row	list	cellStyles	count="1"
+hidden row	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+hidden row	list	dxfs	count="0"
+hidden row	list	tableStyles	count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"
+hidden row	cell	A1	absent
+hidden row	cell	B1	absent
+hidden row	cell	C1	absent
+hidden row	cell	D1	absent
+hidden row	cell	E1	absent
+hidden row	cell	F1	absent
+hidden row	cell	G1	absent
+hidden row	cell	A2	absent
+hidden row	cell	B2	4
+hidden row	cell	C2	5
+hidden row	cell	D2	5
+hidden row	cell	E2	6
+hidden row	cell	F2	absent
+hidden row	cell	G2	absent
+hidden row	cell	A3	absent
+hidden row	cell	B3	7
+hidden row	cell	C3	8
+hidden row	cell	D3	8
+hidden row	cell	E3	9
+hidden row	cell	F3	absent
+hidden row	cell	G3	absent
+hidden row	cell	A4	absent
+hidden row	cell	B4	10
+hidden row	cell	C4	11
+hidden row	cell	D4	11
+hidden row	cell	E4	12
+hidden row	cell	F4	absent
+hidden row	cell	G4	absent
+hidden row	cell	A5	absent
+hidden row	cell	B5	7
+hidden row	cell	C5	8
+hidden row	cell	D5	8
+hidden row	cell	E5	9
+hidden row	cell	F5	absent
+hidden row	cell	G5	absent
+hidden row	cell	A6	absent
+hidden row	cell	B6	10
+hidden row	cell	C6	11
+hidden row	cell	D6	11
+hidden row	cell	E6	12
+hidden row	cell	F6	absent
+hidden row	cell	G6	absent
+hidden row	cell	A7	absent
+hidden row	cell	B7	1
+hidden row	cell	C7	2
+hidden row	cell	D7	2
+hidden row	cell	E7	3
+hidden row	cell	F7	absent
+hidden row	cell	G7	absent
+hidden row	cell	A8	absent
+hidden row	cell	B8	absent
+hidden row	cell	C8	absent
+hidden row	cell	D8	absent
+hidden row	cell	E8	absent
+hidden row	cell	F8	absent
+hidden row	cell	G8	absent
+hidden row	cell	A9	absent
+hidden row	cell	B9	absent
+hidden row	cell	C9	absent
+hidden row	cell	D9	absent
+hidden row	cell	E9	absent
+hidden row	cell	F9	absent
+hidden row	cell	G9	absent
+hidden row	sheet	tableParts	absent
+medium2 script	count	numFmts	absent
+medium2 script	list	fonts	count="2" x14ac:knownFonts="1"
+medium2 script	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+medium2 script	font	fonts 1	<font><b/><sz val="11"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+medium2 script	list	fills	count="4"
+medium2 script	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+medium2 script	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+medium2 script	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4"/><bgColor theme="4"/></patternFill></fill>
+medium2 script	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.79998168889431442"/><bgColor theme="4" tint="0.79998168889431442"/></patternFill></fill>
+medium2 script	list	borders	count="7"
+medium2 script	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+medium2 script	border	borders 1	<border><left style="thin"><color theme="4" tint="0.39997558519241921"/></left><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+medium2 script	border	borders 2	<border><left/><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+medium2 script	border	borders 3	<border><left/><right style="thin"><color theme="4" tint="0.39997558519241921"/></right><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom style="thin"><color theme="4" tint="0.39997558519241921"/></bottom><diagonal/></border>
+medium2 script	border	borders 4	<border><left style="thin"><color theme="4" tint="0.39997558519241921"/></left><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+medium2 script	border	borders 5	<border><left/><right/><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+medium2 script	border	borders 6	<border><left/><right style="thin"><color theme="4" tint="0.39997558519241921"/></right><top style="thin"><color theme="4" tint="0.39997558519241921"/></top><bottom/><diagonal/></border>
+medium2 script	list	cellStyleXfs	count="1"
+medium2 script	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+medium2 script	list	cellXfs	count="13"
+medium2 script	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+medium2 script	xf	cellXfs 1	<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2 script	xf	cellXfs 2	<xf numFmtId="0" fontId="0" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2 script	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="3" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2 script	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="2" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2 script	xf	cellXfs 5	<xf numFmtId="0" fontId="1" fillId="2" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2 script	xf	cellXfs 6	<xf numFmtId="0" fontId="1" fillId="2" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2 script	xf	cellXfs 7	<xf numFmtId="0" fontId="0" fillId="3" borderId="4" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2 script	xf	cellXfs 8	<xf numFmtId="0" fontId="0" fillId="3" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2 script	xf	cellXfs 9	<xf numFmtId="0" fontId="0" fillId="3" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+medium2 script	xf	cellXfs 10	<xf numFmtId="0" fontId="0" fillId="0" borderId="4" xfId="0" applyFont="1" applyBorder="1"/>
+medium2 script	xf	cellXfs 11	<xf numFmtId="0" fontId="0" fillId="0" borderId="5" xfId="0" applyFont="1" applyBorder="1"/>
+medium2 script	xf	cellXfs 12	<xf numFmtId="0" fontId="0" fillId="0" borderId="6" xfId="0" applyFont="1" applyBorder="1"/>
+medium2 script	list	cellStyles	count="1"
+medium2 script	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+medium2 script	list	dxfs	count="0"
+medium2 script	list	tableStyles	count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"
+medium2 script	cell	A1	absent
+medium2 script	cell	B1	absent
+medium2 script	cell	C1	absent
+medium2 script	cell	D1	absent
+medium2 script	cell	E1	absent
+medium2 script	cell	F1	absent
+medium2 script	cell	G1	absent
+medium2 script	cell	A2	absent
+medium2 script	cell	B2	4
+medium2 script	cell	C2	5
+medium2 script	cell	D2	5
+medium2 script	cell	E2	6
+medium2 script	cell	F2	absent
+medium2 script	cell	G2	absent
+medium2 script	cell	A3	absent
+medium2 script	cell	B3	7
+medium2 script	cell	C3	8
+medium2 script	cell	D3	8
+medium2 script	cell	E3	9
+medium2 script	cell	F3	absent
+medium2 script	cell	G3	absent
+medium2 script	cell	A4	absent
+medium2 script	cell	B4	10
+medium2 script	cell	C4	11
+medium2 script	cell	D4	11
+medium2 script	cell	E4	12
+medium2 script	cell	F4	absent
+medium2 script	cell	G4	absent
+medium2 script	cell	A5	absent
+medium2 script	cell	B5	7
+medium2 script	cell	C5	8
+medium2 script	cell	D5	8
+medium2 script	cell	E5	9
+medium2 script	cell	F5	absent
+medium2 script	cell	G5	absent
+medium2 script	cell	A6	absent
+medium2 script	cell	B6	10
+medium2 script	cell	C6	11
+medium2 script	cell	D6	11
+medium2 script	cell	E6	12
+medium2 script	cell	F6	absent
+medium2 script	cell	G6	absent
+medium2 script	cell	A7	absent
+medium2 script	cell	B7	1
+medium2 script	cell	C7	2
+medium2 script	cell	D7	2
+medium2 script	cell	E7	3
+medium2 script	cell	F7	absent
+medium2 script	cell	G7	absent
+medium2 script	cell	A8	absent
+medium2 script	cell	B8	absent
+medium2 script	cell	C8	absent
+medium2 script	cell	D8	absent
+medium2 script	cell	E8	absent
+medium2 script	cell	F8	absent
+medium2 script	cell	G8	absent
+medium2 script	cell	A9	absent
+medium2 script	cell	B9	absent
+medium2 script	cell	C9	absent
+medium2 script	cell	D9	absent
+medium2 script	cell	E9	absent
+medium2 script	cell	F9	absent
+medium2 script	cell	G9	absent
+medium2 script	sheet	tableParts	absent
