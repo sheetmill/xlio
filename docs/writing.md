@@ -47,12 +47,16 @@ shared strings untouched (capture `spill_text`, both platforms).
 
 A picture (`add_picture`) is stored exactly as given. Excel does not always do so: a picture its
 Insert Picture dialog marks for print (`cstate="print"`, which xlio writes only when asked) it
-may store re-encoded. Excel for Windows marks a picture from between 221 and 230 dpi and stores
-every marked picture as JPEG, whatever its type; Excel for Mac marks one from between 211 and
-219 dpi and stores a marked PNG or TIFF as JPEG, and a marked JPEG re-encoded from between 221
-and 240 dpi (captures `picture_routes` and `picture_marks`). xlio does not re-encode images (it
-would need an image library), so such a picture's bytes differ from what Excel would store,
-and the file may be larger than Excel's.
+may store re-encoded. Excel marks a picture shown at 220.5 ppi or more, its pixels over the size
+it is shown at, across or down: Excel for Windows shows a picture at its file's resolution, and
+Excel for Mac at a size in whole points, rounded down, so that on the Mac a picture's pixel
+size counts as well as its resolution (a 40 x 20 px PNG of 206 dpi is marked, a 600 x 300 px
+PNG of 219.99 dpi is not). Excel stores a marked picture resampled to about 220 ppi, as a JPEG
+or a smaller PNG, where that is smaller than the file given, and as given otherwise, so whether
+it is re-encoded depends on the image's content (captures `picture_routes`, `picture_marks`,
+`picture_bands` and `picture_edges`). xlio does not re-encode images (it would need an image
+library), so such a picture's bytes differ from what Excel would store, and the file may be
+larger than Excel's.
 
 Records `xlio.edit.Styles` adds to `styles.xml` are appended: a cell format, font or fill no cell
 uses any more is kept, and a named style's records added to the workbook go at the end of their

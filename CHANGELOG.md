@@ -47,11 +47,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   writes a rule's (no pattern named, its color the background). `add_conditional_format` writes
   each rule its own `dxf`, identical or not, as Excel saves them.
 - `xlio.edit.Sheet.add_picture(..., cstate="print")` marks a picture for print-quality compression
-  (`a:blip cstate`), as Excel's Insert Picture dialog marks one by its resolution (Excel for Mac
-  from between 211 and 219 dpi, Excel for Windows from between 221 and 230); the caller decides,
-  and the bytes are kept as given, where Excel stores a marked picture re-encoded (Windows always,
-  as JPEG; the Mac a PNG or TIFF as JPEG, a JPEG from between 221 and 240 dpi re-encoded): a known
-  deviation.
+  (`a:blip cstate`), as Excel's Insert Picture dialog marks one shown at 220.5 ppi or more, across
+  or down (Excel for Windows shows a picture at its file's resolution, Excel for Mac at a size in
+  whole points, rounded down, so that its pixel size counts as well); the caller decides, and the
+  bytes are kept as given, where Excel stores a marked picture resampled to about 220 ppi (a JPEG
+  or a smaller PNG) whenever that is smaller than the file given: a known deviation.
 - `xlio.edit.image_type(image)` is public: the type `add_picture` takes an image as, from its first
   bytes.
 - `xlio.edit.Styles.style_format(base, name)` gives the format of a cell with a named cell style

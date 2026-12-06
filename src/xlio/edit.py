@@ -644,13 +644,16 @@ class Sheet:
         part (made, with ``<drawing>``, where it has none) gains the anchor ``box`` gives, the
         picture (``Picture N``, its id two past the drawing's highest, a random ``a16:creationId``)
         and its position and size; the image is stored once, as given, a picture of the same
-        bytes, on this sheet or another, sharing it. Excel stores most images as they are, but
-        not one it marks for print (``cstate``; captures ``picture_routes``, ``picture_marks``
-        and ``picture_dpi``): by its Insert Picture dialog, Excel for Windows marks a picture
-        from between 221 and 230 dpi and stores it re-encoded as JPEG, whatever its type, as its
-        object model does; Excel for Mac marks one from between 211 and 219 dpi and stores a
-        marked PNG or TIFF as JPEG, and a marked JPEG re-encoded from between 221 and 240 dpi
-        (as given below that, and small pictures as given).
+        bytes, on this sheet or another, sharing it. Excel stores most images as they are, but not
+        always one it marks for print (``cstate``; captures ``picture_dpi``, ``picture_routes``,
+        ``picture_marks``, ``picture_bands`` and ``picture_edges``). By its Insert Picture dialog,
+        Excel marks a picture shown at 220.5 ppi or more (its pixels over the size it is shown
+        at, across or down): Excel for Windows shows a picture at its file's resolution, Excel
+        for Mac at a size in whole points, rounded down, so that on the Mac a picture's pixel
+        size counts as well (a 40 x 20 px PNG of 206 dpi is marked, a 600 x 300 px one of 219.99
+        dpi is not). Excel stores a marked picture resampled to about 220 ppi, as a JPEG or a
+        smaller PNG, where that is smaller than the file given, and as given otherwise: whether
+        it is re-encoded depends on the image's content, not on a resolution alone.
         Excel for Mac's scripting marks every raster picture and re-encodes it in its own type.
         xlio stores the image as given in every case, its mark only as ``cstate`` asks: a
         known deviation from Excel where Excel would re-encode.
@@ -667,10 +670,10 @@ class Sheet:
             description: Its alternative text (``descr``); ``None`` writes none, as Excel does.
             lock_aspect: Lock the aspect ratio, as Excel's dialog does.
             cstate: ``"print"`` marks the picture for print-quality compression
-                (``a:blip cstate``), as Excel's dialog marks one by its resolution:
-                Excel for Windows from between 221 and 230 dpi, Excel for Mac from
-                between 211 and 219 dpi. The caller decides; the bytes are kept as
-                given either way.
+                (``a:blip cstate``), as Excel's dialog marks one shown at 220.5 ppi
+                or more (Excel for Windows at its file's resolution, Excel for Mac at
+                whole points). The caller decides; the bytes are kept as given either
+                way.
 
         Raises:
             ValueError: An image of another type: BMP and WebP (Excel stores them as PNG, which

@@ -334,3 +334,73 @@ def test_exif_resolution_comes_before_jfif(tmp_path):
     assert image_size(images["jpeg jfif 72 exif 300"].read_bytes()) == (40, 20, 300.0, 300.0)
     assert image_size(images["jpeg exif 300"].read_bytes()) == (40, 20, 300.0, 300.0)
     assert image_size(images["jpeg jfif 219"].read_bytes()) == (40, 20, 219.0, 219.0)
+
+
+def _dialog_pictures() -> list[tuple[str, str, tuple[int, int], bool, tuple[int, int], str, str]]:
+    """Each raster picture the Insert Picture dialog inserted in the picture captures: the file,
+    the case, its pixels, whether Excel marked it, its size in EMU, the input's size and hash
+    (empty where the capture does not record it) and the stored media part's."""
+    from capture import picture_bands, picture_edges
+
+    pixels: dict[str, dict[str, tuple[int, int]]] = {
+        "picture_dpi": dict.fromkeys(("png 96", "png 219", "png 220", "png 300", "jpeg jfif 219",
+                                      "jpeg jfif 220", "jpeg jfif 300", "jpeg exif 300",
+                                      "jpeg jfif 72 exif 300"), (40, 20)),
+        "picture_routes": {f"dialog {k} {d}": (200, 100) for k in ("png", "jfif", "exif", "tiff")
+                           for d in (96, 219, 220, 300)},
+        "picture_marks": {f"{k} {d}": (200, 100) for k in ("png", "jfif")
+                          for d in (120, 150, 180, 200, 210, 230, 240, 250, 260, 270, 280, 290)},
+    }  # fmt: skip
+    for module in (picture_bands, picture_edges):
+        pixels[module.SUITE] = {
+            c: (w, h) for c, (_, _, w, h, _) in (module.MAC | module.WINDOWS).items()
+        }
+    found = []
+    captures = Path(__file__).parent / "captures"
+    for suite, cases in pixels.items():
+        for path in (captures / f"{suite}.tsv", captures / "windows" / f"{suite}.tsv"):
+            rows = [line.split("\t") for line in path.read_text("utf-8").splitlines()
+                    if not line.startswith("#")]  # fmt: skip
+            inputs = {r[2]: r[3] for r in rows if r[:2] == ["inputs", "media"]}
+            for case, size in cases.items():
+                part = [
+                    r[3]
+                    for r in rows
+                    if r[0] == case and r[1:3] == ["part", "xl/drawings/drawing1.xml"]
+                ]
+                media = [r[3] for r in rows if r[0] == case and r[1] == "media"]
+                if not part:
+                    continue
+                ext = re.search(r'<a:ext cx="(\d+)" cy="(\d+)"', part[0])
+                assert ext is not None
+                marked = 'cstate="print"' in part[0]
+                emu = (int(ext[1]), int(ext[2]))
+                where = f"{path.parent.name}/{suite}"
+                found.append((where, case, size, marked, emu, inputs.get(case, ""), media[0]))
+    return found
+
+
+def test_excel_marks_a_picture_shown_at_220_5_ppi_or_more():
+    """The rule ``add_picture`` states: the dialog marks a picture whose resolution as shown, its
+    pixels over its size, is 220.5 ppi or more across or down (captures ``picture_dpi``,
+    ``picture_routes``, ``picture_marks``, ``picture_bands`` and ``picture_edges``)."""
+    pictures = _dialog_pictures()
+    assert len(pictures) > 60
+    for where, case, (width, height), marked, (cx, cy), _, _ in pictures:
+        shown = max(width * 914400 / cx, height * 914400 / cy)
+        assert marked == (shown >= 220.5), (where, case, shown)
+
+
+def test_excel_stores_a_marked_picture_as_given_unless_it_can_store_less():
+    """Where the capture records the input: a picture not marked is stored as given; a marked one
+    as given, or as a smaller part."""
+    checked = 0
+    for where, case, _, marked, _, given, stored in _dialog_pictures():
+        if not given:
+            continue
+        checked += 1
+        if not marked:
+            assert stored == given, (where, case)
+        else:
+            assert stored == given or int(stored.split()[0]) < int(given.split()[0]), (where, case)
+    assert checked > 30
