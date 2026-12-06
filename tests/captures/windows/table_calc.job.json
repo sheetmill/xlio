@@ -1,0 +1,258 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261206-091947-table-calc",
+  "package": "xlio",
+  "purpose": "table_calc: open a workbook holding a table, type formulas into its cells (keystrokes) or clear cells (Delete), and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "type_keys",
+          "range": "Data!E3",
+          "text": [
+            "=C3*D3",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "type_keys",
+          "range": "Data!E3",
+          "text": [
+            "=[@Qty]*[@Price]",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "type_keys",
+          "range": "Data!E5",
+          "text": [
+            "=C5*D5",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "type_keys",
+          "range": "Data!E3",
+          "text": [
+            "=C3*D3",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "type_keys",
+          "range": "Data!E4",
+          "text": [
+            "=C4+D4",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "type_keys",
+          "range": "Data!E3",
+          "text": [
+            "=C3*D3",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!E3:E7",
+          "keys": [
+            {
+              "key": "delete"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "type_keys",
+          "range": "Data!E3",
+          "text": [
+            "=C3*D3",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!E4",
+          "keys": [
+            {
+              "key": "delete"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "type_keys",
+          "range": "Data!E3",
+          "text": [
+            "=C3*D3",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "type_keys",
+          "range": "Data!E3",
+          "text": [
+            "=C3*D3",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "type_keys",
+          "range": "Data!D3",
+          "text": [
+            "=C3*2",
+            {
+              "key": "enter"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}
