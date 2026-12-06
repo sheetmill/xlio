@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261206-084618-picture-edges",
+  "package": "xlio",
+  "purpose": "picture_edges: open a workbook, insert a picture of a given resolution by the Insert Picture dialog (keystrokes) and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!B2",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 1
+            },
+            "p",
+            {
+              "wait": 1
+            },
+            "o",
+            {
+              "wait": 1
+            },
+            "d",
+            {
+              "wait": 3
+            },
+            {
+              "input_path": "png_8676.png"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 4
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!B2",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 1
+            },
+            "p",
+            {
+              "wait": 1
+            },
+            "o",
+            {
+              "wait": 1
+            },
+            "d",
+            {
+              "wait": 3
+            },
+            {
+              "input_path": "png_8679.png"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 4
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!B2",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 1
+            },
+            "p",
+            {
+              "wait": 1
+            },
+            "o",
+            {
+              "wait": 1
+            },
+            "d",
+            {
+              "wait": 3
+            },
+            {
+              "input_path": "png_8681.png"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 4
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!B2",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 1
+            },
+            "p",
+            {
+              "wait": 1
+            },
+            "o",
+            {
+              "wait": 1
+            },
+            "d",
+            {
+              "wait": 3
+            },
+            {
+              "input_path": "png_8682.png"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 4
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}
