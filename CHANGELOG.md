@@ -29,6 +29,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Sheet.data_validations`. A consumer that read them from `unparsed` reads them there.
 
 ### Added
+- `Sheet.sparkline_groups`: a sheet's sparkline groups (the new `SparklineGroup`, fields in the
+  file's spellings: `sparklines` as (formula, cell) pairs, `type`, `date_axis`,
+  `date_axis_formula`, `display_empty_cells_as`, the point flags, the axis settings, `line_weight`
+  and the eight colors), read from the Excel 2010 extension, which stays listed in
+  `Sheet.extensions`. `xlio.edit.Sheet.add_sparkline_group(group)` writes a group as given, as
+  Excel saves one on both platforms: in the sheet's sparkline extension, in its place after the
+  conditional-format and validation extensions, before the sheet's groups, with a random revision
+  id. A `SparklineGroup` made to add one has the defaults of a line group Excel's Create Sparklines
+  dialog makes; a cell given a second sparkline is refused.
 - `xlio.edit.Sheet` changes columns, rows and merges as Excel writes them:
   `set_columns(first, last, ColumnChange(width, custom_width, best_fit, hidden, format))`,
   `set_rows(first, last, RowChange(height, custom_height, hidden, format, descent))`, `merge`,

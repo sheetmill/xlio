@@ -33,6 +33,7 @@ from xlio._package import LimitError, Package, PackageError, ReadLimits
 from xlio._print import PageBreak, PageSetup, PrintArea, PrintTitles, print_area, print_titles
 from xlio._rich import RichString
 from xlio._richvalue import RichValue, read_rich_values
+from xlio._sparklines import SparklineGroup, read_sparkline_groups
 from xlio._structure import (
     ColumnRange,
     Hyperlink,
@@ -580,6 +581,15 @@ class Sheet:
             self._structure.data_validations,
             [(e.uri, e.element) for e in self._structure.extensions],
         )
+
+    @functools.cached_property
+    def sparkline_groups(self) -> tuple[SparklineGroup, ...]:
+        """The sheet's sparkline groups, in file order.
+
+        Read from the Excel 2010 extension, under its URI only as written; the entry stays
+        listed in :attr:`extensions`.
+        """
+        return read_sparkline_groups([(e.uri, e.element) for e in self._structure.extensions])
 
     @property
     def autofilter(self) -> AutoFilter | None:

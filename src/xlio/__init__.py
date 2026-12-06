@@ -53,6 +53,7 @@ from xlio._print import (
 )
 from xlio._rich import PhoneticProperties, PhoneticRun, RichString, Run
 from xlio._richvalue import ImageValue, RichValue
+from xlio._sparklines import SparklineGroup
 from xlio._structure import (
     ColumnRange,
     Hyperlink,
@@ -229,6 +230,7 @@ __all__ = [
     "SheetView",
     "SortCondition",
     "SortState",
+    "SparklineGroup",
     "Styles",
     "Table",
     "TableColumn",

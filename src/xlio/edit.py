@@ -71,11 +71,14 @@ from xlio._sheets import (
     check_name,
 )
 from xlio._sheets import _Sheet as _SheetEntry
+from xlio._sparkline_write import prepare as prepare_sparklines
+from xlio._sparklines import SparklineGroup
 from xlio._structure import Hyperlink
 from xlio._table_write import TableStep, check_columns, free_name, taken_names
 from xlio._table_write import prepare as prepare_tables
 from xlio._tables import TableColumn, TableStyleInfo
 from xlio._text import _which
+from xlio._types import cell_ref
 from xlio._validation import prepare as prepare_validations
 from xlio._workbook import SheetState as SheetStateValue
 from xlio._write import Cell, Edit, FileValue, Fill, Layout, Restyle, apply
@@ -87,6 +90,7 @@ Areas = Sequence[tuple[int, int, int, int]]
 1-based, in the order they are written (a conditional format's or a validation's ranges)."""
 _Names = set[str]  # inside Package, "set" is its method
 _REVISION = b'xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"'
+_REVISION2 = b'xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2"'
 
 __all__ = [
     "Areas",
@@ -185,6 +189,7 @@ class Sheet:
         self._formats: list[FormatStep] = []
         self._notes: list[NoteStep] = []
         self._pictures: list[PictureStep] = []
+        self._sparklines: list[SparklineGroup] = []
         self._drawing_ids: Callable[[], int] | None = None
         self._table_name: Callable[[str | None], str] | None = None
         self._default_style: Callable[[], str | None] | None = None
@@ -681,6 +686,35 @@ class Sheet:
             raise ValueError("a validation needs a type")
         self._validations.append((boxes, validation))
 
+    def add_sparkline_group(self, group: SparklineGroup) -> None:
+        """Add a group of sparklines, written as given.
+
+        Each of the group's ``sparklines`` is its data formula (file form, without ``=``, never
+        parsed) and its cell (``"G2"``); splitting a range of data into one sparkline per cell
+        is the caller's. Written as Excel saves a group its Create Sparklines dialog makes
+        (capture ``sparkline_add``, both platforms): in the sheet's sparkline extension, made in
+        its place among the sheet's other extensions where the sheet has none, before the groups
+        the sheet has (a group added later before one added earlier), its attributes in the
+        schema's order with their defaults left out, a random revision id where the sheet
+        declares the revision namespace (``xr2``).
+
+        Raises:
+            ValueError: A group without sparklines, a sparkline's cell that is not one cell, or
+                a cell given a sparkline twice (by this group or an earlier one); a cell that
+                has a sparkline in the sheet is refused when the edit is read back or saved.
+        """
+        taken = {cell_ref(at) for g in self._sparklines for _, at in g.sparklines}
+        if not group.sparklines:
+            raise ValueError("a sparkline group needs a sparkline")
+        for _, at in group.sparklines:
+            key = cell_ref(at)
+            if key is None:
+                raise ValueError(f"a sparkline's place is one cell: {at!r}")
+            if key in taken:
+                raise ValueError(f"the cell {at} has a sparkline already")
+            taken.add(key)
+        self._sparklines.append(group)
+
     def set_tab_color(self, color: ColorSpec | None) -> None:
         """Color the sheet's tab, or remove its color with ``None``.
 
@@ -720,7 +754,8 @@ class Sheet:
     @property
     def _parts_changed(self) -> bool:
         return bool(self._clears or self._links or self._tables or self._validations
-                    or self._formats or self._notes or self._pictures)  # fmt: skip
+                    or self._formats or self._notes or self._pictures
+                    or self._sparklines)  # fmt: skip
 
 
 def _without_table_part(data: bytes, rid: str) -> bytes:
@@ -745,10 +780,15 @@ def _without_table_part(data: bytes, rid: str) -> bytes:
 
 def _declares_revision(edit: PackageEdit, part: str) -> bool:
     """Whether the sheet's root declares the revision namespace (``xr``)."""
+    return _declares(edit, part, _REVISION)
+
+
+def _declares(edit: PackageEdit, part: str, declaration: bytes) -> bool:
+    """Whether the sheet's root holds ``declaration`` (``xmlns:xr="..."``)."""
     with edit.open_part(part) as stream:
         head = stream.read(1 << 16)
     root = re.search(rb"<(?:[\w.-]+:)?worksheet\b[^>]*>", head)
-    return root is not None and _REVISION in root[0]
+    return root is not None and declaration in root[0]
 
 
 def _range_ref(r1: int, c1: int, r2: int, c2: int) -> str:
@@ -1074,6 +1114,13 @@ class Package:
         xr = _declares_revision(edit, s.part)
         if s._validations:
             stages.append(prepare_validations(s._validations, xr))
+        if s._sparklines:
+            had = {cell_ref(at) for g in sheet.sparkline_groups for _, at in g.sparklines}
+            for g in s._sparklines:
+                for _, at in g.sparklines:
+                    if cell_ref(at) in had:
+                        raise ValueError(f"the cell {at} has a sparkline already")
+            stages.append(prepare_sparklines(s._sparklines, _declares(edit, s.part, _REVISION2)))
         if s._links:
             stages.append(prepare_links(edit, sheet, s.part, s._links, xr))
         if s._tables:

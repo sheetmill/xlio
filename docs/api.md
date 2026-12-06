@@ -271,6 +271,13 @@
    :members:
 ```
 
+## Sparklines
+
+```{eval-rst}
+.. autoclass:: xlio.SparklineGroup
+   :members:
+```
+
 ## Drawings, notes and comments
 
 ```{eval-rst}
