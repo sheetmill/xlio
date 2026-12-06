@@ -9,7 +9,7 @@ on B1:C5 and D8, and, written into the sheet's extension as Excel writes a rule 
 another sheet, a list rule on E1:E5 (``Lists!$A$1:$A$2``). Each case selects a range and clears
 it as a person does: Data > Data Validation, Clear All, OK (Windows: key tips Alt, A, V, V, the
 "more than one type of validation" question answered with Enter where the range holds two rules,
-Alt+C, Enter, by the job format's ``press_keys``, version 1 as listed at
+Alt+C, Tab to OK, Enter, by the job format's ``press_keys``, version 1 as listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md;
 the Mac: Data > Validation..., the question answered, Clear All, OK, by System Events in
 ``dv_clear.applescript``). Recorded per case: the sheet's ``dataValidations`` whole and its
@@ -93,7 +93,9 @@ def _step(case: str) -> dict[str, object]:
                           {"wait": 3}]  # fmt: skip
     if two:
         keys += [{"key": "enter"}, {"wait": 3}]
-    keys += [{"chord": ["alt", "c"]}, {"wait": 1}, {"key": "enter"}, {"wait": 2}]
+    # Clear All keeps the focus: Tab moves it to OK
+    keys += [{"chord": ["alt", "c"]}, {"wait": 1}, {"key": "tab"}, {"wait": 0.5},
+             {"key": "enter"}, {"wait": 2}]  # fmt: skip
     return {"op": "press_keys", "sheet": "Data", "select": f"Data!{ref}", "keys": keys}
 
 
