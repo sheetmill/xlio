@@ -24,6 +24,13 @@ which write the same, links aside):
   second. A format whose ranges empty goes with its rules; an Excel 2010 format in the
   extension list is cut alike, and the extension goes when it empties.
 
+- Data validation (Data Validation's Clear All, ``clear_data_validations``; captures ``dv_clear``,
+  Excel for Mac, and ``tests/captures/windows/dv_clear.tsv``): each rule's ranges lose the cells
+  cleared, the areas the range does not touch kept first, in order, then the pieces of each area
+  it cuts (above, below, left, right); a rule whose ranges empty goes, ``<dataValidations>`` with
+  its last rule; a rule in the extension's ``x14:dataValidations`` is cut alike, the extension
+  going when it empties.
+
 Not captured, and done here the same way: icon sets taken as data bars and color scales are;
 a block of rules of several kinds cut as a cell rule's.
 """
@@ -50,7 +57,7 @@ _P = rb"(?:[\w.-]+:)?"
 class ClearStep:
     """One clear of a sheet's range: ``kind`` taken out of ``box``."""
 
-    kind: Literal["hyperlinks", "notes", "conditional_formats"]
+    kind: Literal["hyperlinks", "notes", "conditional_formats", "data_validations"]
     box: Box
 
 
@@ -127,7 +134,15 @@ def cut(areas: Sequence[Box], c: Box, *, visual: bool = False) -> list[Box]:
     return out
 
 
-def _sqref(text: str, boxes: Sequence[Box], visual: bool) -> str | None:
+def cut_validation(areas: Sequence[Box], c: Box) -> list[Box]:
+    """``areas`` without the cells of ``c``, as Clear All leaves a validation's ranges."""
+    kept = [a for a in areas if not _meets(a, c)]
+    return kept + [p for a in areas if _meets(a, c) for p in _pieces(a, c)]
+
+
+def _sqref(
+    text: str, boxes: Sequence[Box], visual: bool, cutter: Callable[..., list[Box]] | None = None
+) -> str | None:
     """A space-separated range list after ``boxes`` are cleared in turn; ``None`` if unchanged."""
     areas = [parse_box(r) for r in text.split()]
     if any(a is None for a in areas):
@@ -136,7 +151,7 @@ def _sqref(text: str, boxes: Sequence[Box], visual: bool) -> str | None:
     if not any(_meets(a, b) for a in known for b in boxes):
         return None
     for box in boxes:
-        known = cut(known, box, visual=visual)
+        known = cut_validation(known, box) if cutter is not None else cut(known, box, visual=visual)
     return " ".join(ref_of(a) for a in known)
 
 
@@ -196,6 +211,81 @@ def _ext_hook(boxes: Sequence[Box]) -> Hook:
         if not re.search(rb"<" + _P + rb"ext\b", new):
             return b""
         return new
+
+    return hook
+
+
+# Data validation ------------------------------------------------------------------------------
+
+_DV = re.compile(rb"<(" + _P + rb")dataValidation\b[^>]*?(?:/>|>.*?</\1dataValidation>)", re.S)
+
+
+def _dv_hook(boxes: Sequence[Box]) -> Hook:
+    def one(m: re.Match[bytes]) -> bytes:
+        head = re.match(rb"<[^>]*>", m[0])
+        sq = re.search(rb'\bsqref="([^"]*)"', head[0]) if head else None
+        if sq is None:
+            return m[0]
+        new = _sqref(sq[1].decode(), boxes, False, cut_validation)
+        if new is None:
+            return m[0]
+        return m[0][: sq.start(1)] + new.encode() + m[0][sq.end(1) :] if new else b""
+
+    def hook(element: bytes, prefix: bytes) -> bytes | None:
+        new = _DV.sub(one, element)
+        if new == element:
+            return None
+        n = len(_DV.findall(new))
+        if not n:
+            return b""
+        return re.sub(rb'\bcount="\d*"', b'count="%d"' % n, new, count=1)
+
+    return hook
+
+
+def _dv_ext_hook(boxes: Sequence[Box]) -> Hook:
+    rule = re.compile(rb"<(" + _P + rb")dataValidation\b[^>]*>.*?</\1dataValidation>", re.S)
+
+    def one(m: re.Match[bytes]) -> bytes:
+        sq = re.search(rb"<(" + _P + rb")sqref>([^<]*)</\1sqref>", m[0])
+        if sq is None:
+            return m[0]
+        new = _sqref(sq[2].decode(), boxes, False, cut_validation)
+        if new is None:
+            return m[0]
+        return m[0][: sq.start(2)] + new.encode() + m[0][sq.end(2) :] if new else b""
+
+    def hook(element: bytes, prefix: bytes) -> bytes | None:
+        block = re.search(rb"<(" + _P + rb")dataValidations\b[^>]*>.*?</\1dataValidations>",
+                          element, re.S)  # fmt: skip
+        if block is None:
+            return None
+        new_block = rule.sub(one, block[0])
+        if new_block == block[0]:
+            return None
+        n = len(rule.findall(new_block))
+        new_block = re.sub(rb'\bcount="\d*"', b'count="%d"' % n, new_block, count=1)
+        new = element[: block.start()] + (new_block if n else b"") + element[block.end() :]
+        # An emptied list of rules takes its extension with it, an emptied extLst itself.
+        new = re.sub(rb"<(" + _P + rb")ext\b[^>]*>\s*</\1ext>", b"", new)
+        if not re.search(rb"<" + _P + rb"ext\b", new):
+            return b""
+        return new
+
+    return hook
+
+
+def _chain(first: Hook | None, then: Hook) -> Hook:
+    if first is None:
+        return then
+
+    def hook(element: bytes, prefix: bytes) -> bytes | None:
+        out = first(element, prefix)
+        element = element if out is None else out
+        if not element:
+            return out
+        second = then(element, prefix)
+        return out if second is None else second
 
     return hook
 
@@ -389,4 +479,12 @@ def prepare(
         if touched:
             hooks["conditionalFormatting"] = _cf_hook(formats)
             hooks["extLst"] = _ext_hook(formats)
+    rules = [s.box for s in steps if s.kind == "data_validations"]
+    if rules:
+        touched = any(
+            _touched(ref, rules) for v in sheet.data_validations for ref in v.sqref.split()
+        )
+        if touched:
+            hooks["dataValidations"] = _dv_hook(rules)
+            hooks["extLst"] = _chain(hooks.get("extLst"), _dv_ext_hook(rules))
     return hooks

@@ -38,6 +38,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Sheet.data_validations`. A consumer that read them from `unparsed` reads them there.
 
 ### Added
+- `xlio.edit.Sheet.clear_data_validations(first_row, first_column, last_row, last_column)` takes a
+  range out of every data validation rule, as Data Validation's Clear All does on both platforms:
+  each rule's ranges lose its cells (the areas it does not touch first, then the pieces of those it
+  cuts), a rule left with none goes, a rule in the Excel 2010 extension likewise.
 - `xlio.edit.Styles.differential(change)` gives a conditional format rule's own format from a
   `Change`: the font, fill, border and number format it sets, a solid fill as Excel's Format Cells
   writes a rule's (no pattern named, its color the background). `add_conditional_format` writes

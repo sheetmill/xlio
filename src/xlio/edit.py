@@ -33,7 +33,7 @@ import xlio
 from xlio._book import Book
 from xlio._cf_write import FormatStep
 from xlio._cf_write import prepare as prepare_formats
-from xlio._clear import ClearStep, _touched, cut, ref_of
+from xlio._clear import ClearStep, _touched, cut, cut_validation, ref_of
 from xlio._clear import prepare as prepare_clears
 from xlio._conditional import Rule
 from xlio._datavalidation import DataValidation
@@ -88,7 +88,7 @@ from xlio._workbook import SheetState as SheetStateValue
 from xlio._write import Cell, Edit, FileValue, Fill, Layout, Restyle, apply
 
 _Source = str | os.PathLike[str] | BinaryIO
-ClearKind = Literal["hyperlinks", "notes", "conditional_formats"]
+ClearKind = Literal["hyperlinks", "notes", "conditional_formats", "data_validations"]
 Areas = Sequence[tuple[int, int, int, int]]
 """Several rectangles of a sheet, each ``(first_row, first_column, last_row, last_column)``,
 1-based, in the order they are written (a conditional format's or a validation's ranges)."""
@@ -433,6 +433,9 @@ class Sheet:
                 visual = step.rule.type in ("dataBar", "colorScale", "iconSet")
                 step.areas = cut(step.areas, box, visual=visual)
             self._formats = [f for f in self._formats if f.areas]
+        if kind == "data_validations":  # so are the ranges of a rule added earlier
+            self._validations = [(cut_validation(a, box), v) for a, v in self._validations]
+            self._validations = [(a, v) for a, v in self._validations if a]
         self._clears.append(ClearStep(kind, box))
 
     def clear_hyperlinks(
@@ -480,6 +483,21 @@ class Sheet:
             ValueError: A range off the grid.
         """
         self._clear("conditional_formats", first_row, first_column, last_row, last_column)
+
+    def clear_data_validations(
+        self, first_row: int, first_column: int, last_row: int, last_column: int
+    ) -> None:
+        """Take a range out of every data validation rule, as Data Validation's Clear All does.
+
+        Each rule's ranges lose the range's cells, the areas it does not touch kept first, then
+        the pieces of those it cuts; a rule whose ranges empty goes, and a rule in the Excel 2010
+        extension likewise (captures ``dv_clear``, both platforms). Rules added earlier in the
+        same edit are cut too; a rule added after the clear is written after the sheet's.
+
+        Raises:
+            ValueError: A range off the grid.
+        """
+        self._clear("data_validations", first_row, first_column, last_row, last_column)
 
     def set_hyperlink(
         self, first_row: int, first_column: int, last_row: int, last_column: int, link: Hyperlink
