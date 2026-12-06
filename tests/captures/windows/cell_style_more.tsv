@@ -1,0 +1,898 @@
+# suite: cell_style_more
+# generator: capture/cell_style_more.py
+# method: the job beside this file opens a copy of tests/files/excel/aptos_base.xlsx
+#   per case, applies one cell style from Home > Cell Styles (keystrokes) or adds a
+#   link, as capture/cell_style_more.py lists them, and saves an .xlsx  copy
+# header (the job's result, copied whole):
+#   {
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_points": [
+#        -5.0,
+#        -6.0,
+#        1932.0,
+#        1056.0
+#       ],
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case06.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case07.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case08.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case09.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case10.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case11.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case12.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case13.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case14.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "case15.xlsx": {
+#      "bytes": 6261,
+#      "sha256": "b56cd47327155cf7ebfbb829f4d8722e3f9196124f6bf2df31d0d6c706efac3c"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4902,
+#      "sha256": "afde9523c0cd3990983a2b69672d0d181de82d9481dc7ee8d9d5487085e2cc75"
+#     }
+#    },
+#    "job_id": "xlio-20261205-234521-cell-style-more",
+#    "manifest_sha256": "9854ec4fed7ac7649497f0a4e2676e51e11c1f979ad4e645c1f898b4bf7154a3",
+#    "runner_version": "0.1.82"
+#   }
+case	kind	index	xml
+excel aptos Bad	count	numFmts	absent
+excel aptos Bad	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Bad	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Bad	font	fonts 1	<font><sz val="11"/><color rgb="FF9C0006"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Bad	list	fills	count="3"
+excel aptos Bad	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Bad	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Bad	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/></patternFill></fill>
+excel aptos Bad	list	borders	count="1"
+excel aptos Bad	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Bad	list	cellStyleXfs	count="2"
+excel aptos Bad	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Bad	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Bad	list	cellXfs	count="2"
+excel aptos Bad	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Bad	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+excel aptos Bad	list	cellStyles	count="2"
+excel aptos Bad	cellStyle	cellStyles 0	<cellStyle name="Bad" xfId="1" builtinId="27"/>
+excel aptos Bad	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Bad	list	dxfs	count="0"
+excel aptos Bad	cell	A1	absent
+excel aptos Bad	cell	B1	absent
+excel aptos Bad	cell	C1	absent
+excel aptos Bad	cell	A2	absent
+excel aptos Bad	cell	B2	1
+excel aptos Bad	cell	C2	
+excel aptos Bad	cell	A3	absent
+excel aptos Bad	cell	B3	
+excel aptos Bad	cell	C3	
+excel aptos Bad	cell	A4	absent
+excel aptos Bad	cell	B4	
+excel aptos Bad	cell	C4	
+excel aptos Calculation	count	numFmts	absent
+excel aptos Calculation	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Calculation	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Calculation	font	fonts 1	<font><b/><sz val="11"/><color rgb="FFFA7D00"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Calculation	list	fills	count="3"
+excel aptos Calculation	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Calculation	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Calculation	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/></patternFill></fill>
+excel aptos Calculation	list	borders	count="2"
+excel aptos Calculation	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Calculation	border	borders 1	<border><left style="thin"><color rgb="FF7F7F7F"/></left><right style="thin"><color rgb="FF7F7F7F"/></right><top style="thin"><color rgb="FF7F7F7F"/></top><bottom style="thin"><color rgb="FF7F7F7F"/></bottom><diagonal/></border>
+excel aptos Calculation	list	cellStyleXfs	count="2"
+excel aptos Calculation	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Calculation	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyNumberFormat="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Calculation	list	cellXfs	count="2"
+excel aptos Calculation	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Calculation	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="1"/>
+excel aptos Calculation	list	cellStyles	count="2"
+excel aptos Calculation	cellStyle	cellStyles 0	<cellStyle name="Calculation" xfId="1" builtinId="22"/>
+excel aptos Calculation	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Calculation	list	dxfs	count="0"
+excel aptos Calculation	cell	A1	absent
+excel aptos Calculation	cell	B1	absent
+excel aptos Calculation	cell	C1	absent
+excel aptos Calculation	cell	A2	absent
+excel aptos Calculation	cell	B2	1
+excel aptos Calculation	cell	C2	
+excel aptos Calculation	cell	A3	absent
+excel aptos Calculation	cell	B3	
+excel aptos Calculation	cell	C3	
+excel aptos Calculation	cell	A4	absent
+excel aptos Calculation	cell	B4	
+excel aptos Calculation	cell	C4	
+excel aptos Explanatory Text	count	numFmts	absent
+excel aptos Explanatory Text	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Explanatory Text	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Explanatory Text	font	fonts 1	<font><i/><sz val="11"/><color rgb="FF7F7F7F"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Explanatory Text	list	fills	count="2"
+excel aptos Explanatory Text	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Explanatory Text	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Explanatory Text	list	borders	count="1"
+excel aptos Explanatory Text	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Explanatory Text	list	cellStyleXfs	count="2"
+excel aptos Explanatory Text	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Explanatory Text	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Explanatory Text	list	cellXfs	count="2"
+excel aptos Explanatory Text	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Explanatory Text	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+excel aptos Explanatory Text	list	cellStyles	count="2"
+excel aptos Explanatory Text	cellStyle	cellStyles 0	<cellStyle name="Explanatory Text" xfId="1" builtinId="53"/>
+excel aptos Explanatory Text	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Explanatory Text	list	dxfs	count="0"
+excel aptos Explanatory Text	cell	A1	absent
+excel aptos Explanatory Text	cell	B1	absent
+excel aptos Explanatory Text	cell	C1	absent
+excel aptos Explanatory Text	cell	A2	absent
+excel aptos Explanatory Text	cell	B2	1
+excel aptos Explanatory Text	cell	C2	
+excel aptos Explanatory Text	cell	A3	absent
+excel aptos Explanatory Text	cell	B3	
+excel aptos Explanatory Text	cell	C3	
+excel aptos Explanatory Text	cell	A4	absent
+excel aptos Explanatory Text	cell	B4	
+excel aptos Explanatory Text	cell	C4	
+excel aptos Note	count	numFmts	absent
+excel aptos Note	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Note	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Note	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Note	list	fills	count="3"
+excel aptos Note	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Note	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Note	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFCC"/></patternFill></fill>
+excel aptos Note	list	borders	count="2"
+excel aptos Note	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Note	border	borders 1	<border><left style="thin"><color rgb="FFB2B2B2"/></left><right style="thin"><color rgb="FFB2B2B2"/></right><top style="thin"><color rgb="FFB2B2B2"/></top><bottom style="thin"><color rgb="FFB2B2B2"/></bottom><diagonal/></border>
+excel aptos Note	list	cellStyleXfs	count="2"
+excel aptos Note	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Note	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyNumberFormat="0" applyFont="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Note	list	cellXfs	count="2"
+excel aptos Note	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Note	xf	cellXfs 1	<xf numFmtId="0" fontId="0" fillId="2" borderId="1" xfId="1" applyFont="1"/>
+excel aptos Note	list	cellStyles	count="2"
+excel aptos Note	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Note	cellStyle	cellStyles 1	<cellStyle name="Note" xfId="1" builtinId="10"/>
+excel aptos Note	list	dxfs	count="0"
+excel aptos Note	cell	A1	absent
+excel aptos Note	cell	B1	absent
+excel aptos Note	cell	C1	absent
+excel aptos Note	cell	A2	absent
+excel aptos Note	cell	B2	1
+excel aptos Note	cell	C2	
+excel aptos Note	cell	A3	absent
+excel aptos Note	cell	B3	
+excel aptos Note	cell	C3	
+excel aptos Note	cell	A4	absent
+excel aptos Note	cell	B4	
+excel aptos Note	cell	C4	
+excel aptos Heading 1	count	numFmts	absent
+excel aptos Heading 1	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Heading 1	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Heading 1	font	fonts 1	<font><b/><sz val="15"/><color theme="3"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Heading 1	list	fills	count="2"
+excel aptos Heading 1	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Heading 1	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Heading 1	list	borders	count="2"
+excel aptos Heading 1	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Heading 1	border	borders 1	<border><left/><right/><top/><bottom style="thick"><color theme="4"/></bottom><diagonal/></border>
+excel aptos Heading 1	list	cellStyleXfs	count="2"
+excel aptos Heading 1	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Heading 1	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Heading 1	list	cellXfs	count="2"
+excel aptos Heading 1	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Heading 1	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="1"/>
+excel aptos Heading 1	list	cellStyles	count="2"
+excel aptos Heading 1	cellStyle	cellStyles 0	<cellStyle name="Heading 1" xfId="1" builtinId="16"/>
+excel aptos Heading 1	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Heading 1	list	dxfs	count="0"
+excel aptos Heading 1	cell	A1	absent
+excel aptos Heading 1	cell	B1	absent
+excel aptos Heading 1	cell	C1	absent
+excel aptos Heading 1	cell	A2	absent
+excel aptos Heading 1	cell	B2	1
+excel aptos Heading 1	cell	C2	
+excel aptos Heading 1	cell	A3	absent
+excel aptos Heading 1	cell	B3	
+excel aptos Heading 1	cell	C3	
+excel aptos Heading 1	cell	A4	absent
+excel aptos Heading 1	cell	B4	
+excel aptos Heading 1	cell	C4	
+excel aptos Heading 4	count	numFmts	absent
+excel aptos Heading 4	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Heading 4	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Heading 4	font	fonts 1	<font><b/><sz val="11"/><color theme="3"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Heading 4	list	fills	count="2"
+excel aptos Heading 4	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Heading 4	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Heading 4	list	borders	count="1"
+excel aptos Heading 4	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Heading 4	list	cellStyleXfs	count="2"
+excel aptos Heading 4	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Heading 4	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Heading 4	list	cellXfs	count="2"
+excel aptos Heading 4	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Heading 4	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+excel aptos Heading 4	list	cellStyles	count="2"
+excel aptos Heading 4	cellStyle	cellStyles 0	<cellStyle name="Heading 4" xfId="1" builtinId="19"/>
+excel aptos Heading 4	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Heading 4	list	dxfs	count="0"
+excel aptos Heading 4	cell	A1	absent
+excel aptos Heading 4	cell	B1	absent
+excel aptos Heading 4	cell	C1	absent
+excel aptos Heading 4	cell	A2	absent
+excel aptos Heading 4	cell	B2	1
+excel aptos Heading 4	cell	C2	
+excel aptos Heading 4	cell	A3	absent
+excel aptos Heading 4	cell	B3	
+excel aptos Heading 4	cell	C3	
+excel aptos Heading 4	cell	A4	absent
+excel aptos Heading 4	cell	B4	
+excel aptos Heading 4	cell	C4	
+excel aptos Title	count	numFmts	absent
+excel aptos Title	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Title	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Title	font	fonts 1	<font><sz val="18"/><color theme="3"/><name val="Aptos Display"/><family val="2"/><scheme val="major"/></font>
+excel aptos Title	list	fills	count="2"
+excel aptos Title	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Title	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Title	list	borders	count="1"
+excel aptos Title	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Title	list	cellStyleXfs	count="2"
+excel aptos Title	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Title	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Title	list	cellXfs	count="2"
+excel aptos Title	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Title	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+excel aptos Title	list	cellStyles	count="2"
+excel aptos Title	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Title	cellStyle	cellStyles 1	<cellStyle name="Title" xfId="1" builtinId="15"/>
+excel aptos Title	list	dxfs	count="0"
+excel aptos Title	cell	A1	absent
+excel aptos Title	cell	B1	absent
+excel aptos Title	cell	C1	absent
+excel aptos Title	cell	A2	absent
+excel aptos Title	cell	B2	1
+excel aptos Title	cell	C2	
+excel aptos Title	cell	A3	absent
+excel aptos Title	cell	B3	
+excel aptos Title	cell	C3	
+excel aptos Title	cell	A4	absent
+excel aptos Title	cell	B4	
+excel aptos Title	cell	C4	
+excel aptos Total	count	numFmts	absent
+excel aptos Total	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Total	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Total	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Total	list	fills	count="2"
+excel aptos Total	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Total	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Total	list	borders	count="2"
+excel aptos Total	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Total	border	borders 1	<border><left/><right/><top style="thin"><color theme="4"/></top><bottom style="double"><color theme="4"/></bottom><diagonal/></border>
+excel aptos Total	list	cellStyleXfs	count="2"
+excel aptos Total	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Total	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Total	list	cellXfs	count="2"
+excel aptos Total	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Total	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="1"/>
+excel aptos Total	list	cellStyles	count="2"
+excel aptos Total	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Total	cellStyle	cellStyles 1	<cellStyle name="Total" xfId="1" builtinId="25"/>
+excel aptos Total	list	dxfs	count="0"
+excel aptos Total	cell	A1	absent
+excel aptos Total	cell	B1	absent
+excel aptos Total	cell	C1	absent
+excel aptos Total	cell	A2	absent
+excel aptos Total	cell	B2	1
+excel aptos Total	cell	C2	
+excel aptos Total	cell	A3	absent
+excel aptos Total	cell	B3	
+excel aptos Total	cell	C3	
+excel aptos Total	cell	A4	absent
+excel aptos Total	cell	B4	
+excel aptos Total	cell	C4	
+excel aptos 20% - Accent1	count	numFmts	absent
+excel aptos 20% - Accent1	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos 20% - Accent1	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos 20% - Accent1	font	fonts 1	<font><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos 20% - Accent1	list	fills	count="3"
+excel aptos 20% - Accent1	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos 20% - Accent1	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos 20% - Accent1	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.79998168889431442"/><bgColor indexed="65"/></patternFill></fill>
+excel aptos 20% - Accent1	list	borders	count="1"
+excel aptos 20% - Accent1	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos 20% - Accent1	list	cellStyleXfs	count="2"
+excel aptos 20% - Accent1	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos 20% - Accent1	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos 20% - Accent1	list	cellXfs	count="2"
+excel aptos 20% - Accent1	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos 20% - Accent1	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+excel aptos 20% - Accent1	list	cellStyles	count="2"
+excel aptos 20% - Accent1	cellStyle	cellStyles 0	<cellStyle name="20% - Accent1" xfId="1" builtinId="30"/>
+excel aptos 20% - Accent1	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos 20% - Accent1	list	dxfs	count="0"
+excel aptos 20% - Accent1	cell	A1	absent
+excel aptos 20% - Accent1	cell	B1	absent
+excel aptos 20% - Accent1	cell	C1	absent
+excel aptos 20% - Accent1	cell	A2	absent
+excel aptos 20% - Accent1	cell	B2	1
+excel aptos 20% - Accent1	cell	C2	
+excel aptos 20% - Accent1	cell	A3	absent
+excel aptos 20% - Accent1	cell	B3	
+excel aptos 20% - Accent1	cell	C3	
+excel aptos 20% - Accent1	cell	A4	absent
+excel aptos 20% - Accent1	cell	B4	
+excel aptos 20% - Accent1	cell	C4	
+excel aptos Accent1	count	numFmts	absent
+excel aptos Accent1	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Accent1	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Accent1	font	fonts 1	<font><sz val="11"/><color theme="0"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Accent1	list	fills	count="3"
+excel aptos Accent1	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Accent1	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Accent1	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4"/></patternFill></fill>
+excel aptos Accent1	list	borders	count="1"
+excel aptos Accent1	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Accent1	list	cellStyleXfs	count="2"
+excel aptos Accent1	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Accent1	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Accent1	list	cellXfs	count="2"
+excel aptos Accent1	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Accent1	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+excel aptos Accent1	list	cellStyles	count="2"
+excel aptos Accent1	cellStyle	cellStyles 0	<cellStyle name="Accent1" xfId="1" builtinId="29"/>
+excel aptos Accent1	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Accent1	list	dxfs	count="0"
+excel aptos Accent1	cell	A1	absent
+excel aptos Accent1	cell	B1	absent
+excel aptos Accent1	cell	C1	absent
+excel aptos Accent1	cell	A2	absent
+excel aptos Accent1	cell	B2	1
+excel aptos Accent1	cell	C2	
+excel aptos Accent1	cell	A3	absent
+excel aptos Accent1	cell	B3	
+excel aptos Accent1	cell	C3	
+excel aptos Accent1	cell	A4	absent
+excel aptos Accent1	cell	B4	
+excel aptos Accent1	cell	C4	
+excel aptos Comma	list	numFmts	count="1"
+excel aptos Comma	numFmt	numFmts 0	<numFmt numFmtId="43" formatCode="_(* #,##0.00_);_(* \(#,##0.00\);_(* &quot;-&quot;??_);_(@_)"/>
+excel aptos Comma	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Comma	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Comma	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Comma	list	fills	count="2"
+excel aptos Comma	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Comma	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Comma	list	borders	count="1"
+excel aptos Comma	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Comma	list	cellStyleXfs	count="2"
+excel aptos Comma	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Comma	xf	cellStyleXfs 1	<xf numFmtId="43" fontId="1" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Comma	list	cellXfs	count="2"
+excel aptos Comma	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Comma	xf	cellXfs 1	<xf numFmtId="43" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+excel aptos Comma	list	cellStyles	count="2"
+excel aptos Comma	cellStyle	cellStyles 0	<cellStyle name="Comma" xfId="1" builtinId="3"/>
+excel aptos Comma	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Comma	list	dxfs	count="0"
+excel aptos Comma	cell	A1	absent
+excel aptos Comma	cell	B1	absent
+excel aptos Comma	cell	C1	absent
+excel aptos Comma	cell	A2	absent
+excel aptos Comma	cell	B2	1
+excel aptos Comma	cell	C2	
+excel aptos Comma	cell	A3	absent
+excel aptos Comma	cell	B3	
+excel aptos Comma	cell	C3	
+excel aptos Comma	cell	A4	absent
+excel aptos Comma	cell	B4	
+excel aptos Comma	cell	C4	
+excel aptos Currency	list	numFmts	count="1"
+excel aptos Currency	numFmt	numFmts 0	<numFmt numFmtId="44" formatCode="_(&quot;$&quot;* #,##0.00_);_(&quot;$&quot;* \(#,##0.00\);_(&quot;$&quot;* &quot;-&quot;??_);_(@_)"/>
+excel aptos Currency	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Currency	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Currency	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Currency	list	fills	count="2"
+excel aptos Currency	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Currency	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Currency	list	borders	count="1"
+excel aptos Currency	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Currency	list	cellStyleXfs	count="2"
+excel aptos Currency	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Currency	xf	cellStyleXfs 1	<xf numFmtId="44" fontId="1" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Currency	list	cellXfs	count="2"
+excel aptos Currency	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Currency	xf	cellXfs 1	<xf numFmtId="44" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+excel aptos Currency	list	cellStyles	count="2"
+excel aptos Currency	cellStyle	cellStyles 0	<cellStyle name="Currency" xfId="1" builtinId="4"/>
+excel aptos Currency	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Currency	list	dxfs	count="0"
+excel aptos Currency	cell	A1	absent
+excel aptos Currency	cell	B1	absent
+excel aptos Currency	cell	C1	absent
+excel aptos Currency	cell	A2	absent
+excel aptos Currency	cell	B2	1
+excel aptos Currency	cell	C2	
+excel aptos Currency	cell	A3	absent
+excel aptos Currency	cell	B3	
+excel aptos Currency	cell	C3	
+excel aptos Currency	cell	A4	absent
+excel aptos Currency	cell	B4	
+excel aptos Currency	cell	C4	
+excel aptos Percent	count	numFmts	absent
+excel aptos Percent	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Percent	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Percent	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Percent	list	fills	count="2"
+excel aptos Percent	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Percent	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Percent	list	borders	count="1"
+excel aptos Percent	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Percent	list	cellStyleXfs	count="2"
+excel aptos Percent	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Percent	xf	cellStyleXfs 1	<xf numFmtId="9" fontId="1" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Percent	list	cellXfs	count="2"
+excel aptos Percent	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Percent	xf	cellXfs 1	<xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+excel aptos Percent	list	cellStyles	count="2"
+excel aptos Percent	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Percent	cellStyle	cellStyles 1	<cellStyle name="Percent" xfId="1" builtinId="5"/>
+excel aptos Percent	list	dxfs	count="0"
+excel aptos Percent	cell	A1	absent
+excel aptos Percent	cell	B1	absent
+excel aptos Percent	cell	C1	absent
+excel aptos Percent	cell	A2	absent
+excel aptos Percent	cell	B2	1
+excel aptos Percent	cell	C2	
+excel aptos Percent	cell	A3	absent
+excel aptos Percent	cell	B3	
+excel aptos Percent	cell	C3	
+excel aptos Percent	cell	A4	absent
+excel aptos Percent	cell	B4	
+excel aptos Percent	cell	C4	
+excel aptos 20% - Accent2	count	numFmts	absent
+excel aptos 20% - Accent2	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos 20% - Accent2	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos 20% - Accent2	font	fonts 1	<font><sz val="11"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos 20% - Accent2	list	fills	count="3"
+excel aptos 20% - Accent2	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos 20% - Accent2	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos 20% - Accent2	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="5" tint="0.79998168889431442"/><bgColor indexed="65"/></patternFill></fill>
+excel aptos 20% - Accent2	list	borders	count="1"
+excel aptos 20% - Accent2	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos 20% - Accent2	list	cellStyleXfs	count="2"
+excel aptos 20% - Accent2	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos 20% - Accent2	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos 20% - Accent2	list	cellXfs	count="2"
+excel aptos 20% - Accent2	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos 20% - Accent2	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+excel aptos 20% - Accent2	list	cellStyles	count="2"
+excel aptos 20% - Accent2	cellStyle	cellStyles 0	<cellStyle name="20% - Accent2" xfId="1" builtinId="34"/>
+excel aptos 20% - Accent2	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos 20% - Accent2	list	dxfs	count="0"
+excel aptos 20% - Accent2	cell	A1	absent
+excel aptos 20% - Accent2	cell	B1	absent
+excel aptos 20% - Accent2	cell	C1	absent
+excel aptos 20% - Accent2	cell	A2	absent
+excel aptos 20% - Accent2	cell	B2	1
+excel aptos 20% - Accent2	cell	C2	
+excel aptos 20% - Accent2	cell	A3	absent
+excel aptos 20% - Accent2	cell	B3	
+excel aptos 20% - Accent2	cell	C3	
+excel aptos 20% - Accent2	cell	A4	absent
+excel aptos 20% - Accent2	cell	B4	
+excel aptos 20% - Accent2	cell	C4	
+excel aptos Accent6	count	numFmts	absent
+excel aptos Accent6	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Accent6	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Accent6	font	fonts 1	<font><sz val="11"/><color theme="0"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Accent6	list	fills	count="3"
+excel aptos Accent6	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Accent6	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Accent6	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="9"/></patternFill></fill>
+excel aptos Accent6	list	borders	count="1"
+excel aptos Accent6	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Accent6	list	cellStyleXfs	count="2"
+excel aptos Accent6	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Accent6	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Accent6	list	cellXfs	count="2"
+excel aptos Accent6	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Accent6	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+excel aptos Accent6	list	cellStyles	count="2"
+excel aptos Accent6	cellStyle	cellStyles 0	<cellStyle name="Accent6" xfId="1" builtinId="49"/>
+excel aptos Accent6	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Accent6	list	dxfs	count="0"
+excel aptos Accent6	cell	A1	absent
+excel aptos Accent6	cell	B1	absent
+excel aptos Accent6	cell	C1	absent
+excel aptos Accent6	cell	A2	absent
+excel aptos Accent6	cell	B2	1
+excel aptos Accent6	cell	C2	
+excel aptos Accent6	cell	A3	absent
+excel aptos Accent6	cell	B3	
+excel aptos Accent6	cell	C3	
+excel aptos Accent6	cell	A4	absent
+excel aptos Accent6	cell	B4	
+excel aptos Accent6	cell	C4	
+excel aptos Hyperlink	count	numFmts	absent
+excel aptos Hyperlink	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Hyperlink	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Hyperlink	font	fonts 1	<font><u/><sz val="12"/><color theme="10"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Hyperlink	list	fills	count="2"
+excel aptos Hyperlink	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Hyperlink	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Hyperlink	list	borders	count="1"
+excel aptos Hyperlink	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Hyperlink	list	cellStyleXfs	count="2"
+excel aptos Hyperlink	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Hyperlink	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Hyperlink	list	cellXfs	count="2"
+excel aptos Hyperlink	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Hyperlink	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+excel aptos Hyperlink	list	cellStyles	count="2"
+excel aptos Hyperlink	cellStyle	cellStyles 0	<cellStyle name="Hyperlink" xfId="1" builtinId="8"/>
+excel aptos Hyperlink	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Hyperlink	list	dxfs	count="0"
+excel aptos Hyperlink	cell	A1	absent
+excel aptos Hyperlink	cell	B1	absent
+excel aptos Hyperlink	cell	C1	absent
+excel aptos Hyperlink	cell	A2	absent
+excel aptos Hyperlink	cell	B2	1
+excel aptos Hyperlink	cell	C2	
+excel aptos Hyperlink	cell	A3	absent
+excel aptos Hyperlink	cell	B3	
+excel aptos Hyperlink	cell	C3	
+excel aptos Hyperlink	cell	A4	absent
+excel aptos Hyperlink	cell	B4	
+excel aptos Hyperlink	cell	C4	
