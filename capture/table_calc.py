@@ -75,7 +75,7 @@ def _book(path: Path, options: tuple[str, ...]) -> None:
         columns[3]["total_function"] = "sum"
     ws.add_table(f"B2:E{8 if 'totals' in options else 7}", table)
     for option in options:  # "E5 0.00", "E5 bold 0.00", "E5 9": a cell's own format
-        if " " in option:
+        if " " in option and not option.startswith("xlio "):
             ref, *spec = option.split()
             code = spec[-1]  # digits: a built-in format's id
             fmt: dict[str, Any] = {"num_format": int(code) if code.isdigit() else code}
@@ -83,6 +83,23 @@ def _book(path: Path, options: tuple[str, ...]) -> None:
                 fmt["bold"] = True
             ws.write_blank(ref, None, wb.add_format(fmt))
     wb.close()
+    for option in options:  # "xlio a1", "xlio structured": Total made calculated by xlio
+        if option.startswith("xlio "):
+            _calculated(path, option.split()[1] == "structured")
+
+
+def _calculated(path: Path, structured: bool) -> None:
+    """``path`` written again by ``xlio.patch``, ``Total`` a calculated column."""
+    import xlio
+
+    plain = "Table1[[#This Row],[Qty]]*Table1[[#This Row],[Price]]"
+    cells = {
+        (r, 5): xlio.CellEdit(plain if structured else f"C{r}*D{r}", None) for r in range(3, 8)
+    }
+    column = xlio.CalculatedColumn(plain if structured else "C3*D3")
+    copy = path.with_name(path.stem + "_calc.xlsx")
+    xlio.patch(path, copy, cells={"Data": cells}, calculated_formulas={"Table1": {"Total": column}})
+    copy.replace(path)
 
 
 def records(data: bytes) -> list[list[str]]:
