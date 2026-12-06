@@ -3,7 +3,9 @@
     uv run python tools/builtin_styles.py   # writes the module (then: uv run ruff format)
 
 Read from captures ``cell_style_defs`` (the ``office`` cases: one style applied to a workbook
-whose Normal font is Calibri 11, the theme's minor font) on both platforms. Per style: its
+whose Normal font is Calibri 11, the theme's minor font) on both platforms, and for the Mac's
+themed styles, which its gallery did not give up to System Events, ``cell_style_more`` (the same
+workbook, the style applied by the object model). Per style: its
 ``builtinId``; its style format's attributes after the ids (the apply flags, as Excel writes
 them); its font: ``normal`` (the Normal font's record), ``hyperlink`` (the Normal font underlined,
 in theme color 10), or a record with the theme font's name and the scheme it names left to fill
@@ -87,6 +89,12 @@ def data() -> dict[str, dict[str, object]]:
             base, _, name = case.partition(" ")
             if base == "office":
                 found.setdefault(name, {})[platform] = _style(rows)
+    # The Mac's themed styles, which its gallery did not give up to System Events, by the object
+    # model (capture cell_style_more, whose six other styles match their gallery cases)
+    for case, rows in _load(CAPTURES / "cell_style_more.tsv").items():
+        m = re.fullmatch(r"office (.+) object", case)
+        if m and found.get(m[1], {}).get("mac") is None:
+            found.setdefault(m[1], {})["mac"] = _style(rows)
     styles: dict[str, dict[str, object]] = {}
     for name, by in sorted(found.items()):
         win = by.get("windows")
@@ -112,11 +120,12 @@ def data() -> dict[str, dict[str, object]]:
 
 DOC = """Excel's built-in cell styles, as it adds them to a workbook (generated; do not edit).
 
-Written by ``tools/builtin_styles.py`` from captures ``cell_style_defs`` (both platforms;
-``tests/test_builtin_styles.py`` checks it holds what the tool derives). A style's ``font`` is
-``normal``, ``hyperlink``, or a record (``<sz/>`` and ``<name/>`` to fill in) with the theme font
-it names (``minor``, ``major``); ``sizes`` gives its size per platform, ``None`` where none was
-captured; ``mac`` says whether Excel for Mac's style was reached and recorded.
+Written by ``tools/builtin_styles.py`` from captures ``cell_style_defs`` and ``cell_style_more``
+(both platforms; ``tests/test_builtin_styles.py`` checks it holds what the tool derives). A
+style's ``font`` is ``normal``, ``hyperlink``, or a record (``<sz/>`` and ``<name/>`` to fill in)
+with the theme font it names (``minor``, ``major``); ``sizes`` gives its size per platform,
+``None`` where none was captured; ``mac`` says whether Excel for Mac's style was reached and
+recorded.
 """
 
 

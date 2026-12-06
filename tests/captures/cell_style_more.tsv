@@ -1,0 +1,1717 @@
+# suite: cell_style_more (capture/cell_style_more.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-05; method: each case's base built by capture/cell_style_more.py, one cell style applied by the object model (the range's style object) or from the ribbon's Home tab, Cell Styles, by System Events, or a link added (cell_styles.applescript), and the workbook saved
+case	kind	index	xml
+office 20% - Accent1 object	list	numFmts	count="1"
+office 20% - Accent1 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 20% - Accent1 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 20% - Accent1 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent1 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent1 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent1 object	list	fills	count="4"
+office 20% - Accent1 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 20% - Accent1 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 20% - Accent1 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 20% - Accent1 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.79998168889431442"/><bgColor indexed="65"/></patternFill></fill>
+office 20% - Accent1 object	list	borders	count="1"
+office 20% - Accent1 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 20% - Accent1 object	list	cellStyleXfs	count="2"
+office 20% - Accent1 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 20% - Accent1 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 20% - Accent1 object	list	cellXfs	count="5"
+office 20% - Accent1 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 20% - Accent1 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 20% - Accent1 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 20% - Accent1 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 20% - Accent1 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 20% - Accent1 object	list	cellStyles	count="2"
+office 20% - Accent1 object	cellStyle	cellStyles 0	<cellStyle name="20% - Accent1" xfId="1" builtinId="30"/>
+office 20% - Accent1 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 20% - Accent1 object	list	dxfs	count="0"
+office 20% - Accent1 object	cell	A1	1
+office 20% - Accent1 object	cell	B1	absent
+office 20% - Accent1 object	cell	C1	absent
+office 20% - Accent1 object	cell	A2	2
+office 20% - Accent1 object	cell	B2	4
+office 20% - Accent1 object	cell	C2	
+office 20% - Accent1 object	cell	A3	3
+office 20% - Accent1 object	cell	B3	
+office 20% - Accent1 object	cell	C3	
+office 20% - Accent1 object	cell	A4	absent
+office 20% - Accent1 object	cell	B4	
+office 20% - Accent1 object	cell	C4	
+office 20% - Accent2 object	list	numFmts	count="1"
+office 20% - Accent2 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 20% - Accent2 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 20% - Accent2 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent2 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent2 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent2 object	list	fills	count="4"
+office 20% - Accent2 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 20% - Accent2 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 20% - Accent2 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 20% - Accent2 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="5" tint="0.79998168889431442"/><bgColor indexed="65"/></patternFill></fill>
+office 20% - Accent2 object	list	borders	count="1"
+office 20% - Accent2 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 20% - Accent2 object	list	cellStyleXfs	count="2"
+office 20% - Accent2 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 20% - Accent2 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 20% - Accent2 object	list	cellXfs	count="5"
+office 20% - Accent2 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 20% - Accent2 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 20% - Accent2 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 20% - Accent2 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 20% - Accent2 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 20% - Accent2 object	list	cellStyles	count="2"
+office 20% - Accent2 object	cellStyle	cellStyles 0	<cellStyle name="20% - Accent2" xfId="1" builtinId="34"/>
+office 20% - Accent2 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 20% - Accent2 object	list	dxfs	count="0"
+office 20% - Accent2 object	cell	A1	1
+office 20% - Accent2 object	cell	B1	absent
+office 20% - Accent2 object	cell	C1	absent
+office 20% - Accent2 object	cell	A2	2
+office 20% - Accent2 object	cell	B2	4
+office 20% - Accent2 object	cell	C2	
+office 20% - Accent2 object	cell	A3	3
+office 20% - Accent2 object	cell	B3	
+office 20% - Accent2 object	cell	C3	
+office 20% - Accent2 object	cell	A4	absent
+office 20% - Accent2 object	cell	B4	
+office 20% - Accent2 object	cell	C4	
+office 20% - Accent3 object	list	numFmts	count="1"
+office 20% - Accent3 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 20% - Accent3 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 20% - Accent3 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent3 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent3 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent3 object	list	fills	count="4"
+office 20% - Accent3 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 20% - Accent3 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 20% - Accent3 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 20% - Accent3 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="6" tint="0.79998168889431442"/><bgColor indexed="65"/></patternFill></fill>
+office 20% - Accent3 object	list	borders	count="1"
+office 20% - Accent3 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 20% - Accent3 object	list	cellStyleXfs	count="2"
+office 20% - Accent3 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 20% - Accent3 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 20% - Accent3 object	list	cellXfs	count="5"
+office 20% - Accent3 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 20% - Accent3 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 20% - Accent3 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 20% - Accent3 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 20% - Accent3 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 20% - Accent3 object	list	cellStyles	count="2"
+office 20% - Accent3 object	cellStyle	cellStyles 0	<cellStyle name="20% - Accent3" xfId="1" builtinId="38"/>
+office 20% - Accent3 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 20% - Accent3 object	list	dxfs	count="0"
+office 20% - Accent3 object	cell	A1	1
+office 20% - Accent3 object	cell	B1	absent
+office 20% - Accent3 object	cell	C1	absent
+office 20% - Accent3 object	cell	A2	2
+office 20% - Accent3 object	cell	B2	4
+office 20% - Accent3 object	cell	C2	
+office 20% - Accent3 object	cell	A3	3
+office 20% - Accent3 object	cell	B3	
+office 20% - Accent3 object	cell	C3	
+office 20% - Accent3 object	cell	A4	absent
+office 20% - Accent3 object	cell	B4	
+office 20% - Accent3 object	cell	C4	
+office 20% - Accent4 object	list	numFmts	count="1"
+office 20% - Accent4 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 20% - Accent4 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 20% - Accent4 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent4 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent4 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent4 object	list	fills	count="4"
+office 20% - Accent4 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 20% - Accent4 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 20% - Accent4 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 20% - Accent4 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="7" tint="0.79998168889431442"/><bgColor indexed="65"/></patternFill></fill>
+office 20% - Accent4 object	list	borders	count="1"
+office 20% - Accent4 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 20% - Accent4 object	list	cellStyleXfs	count="2"
+office 20% - Accent4 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 20% - Accent4 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 20% - Accent4 object	list	cellXfs	count="5"
+office 20% - Accent4 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 20% - Accent4 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 20% - Accent4 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 20% - Accent4 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 20% - Accent4 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 20% - Accent4 object	list	cellStyles	count="2"
+office 20% - Accent4 object	cellStyle	cellStyles 0	<cellStyle name="20% - Accent4" xfId="1" builtinId="42"/>
+office 20% - Accent4 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 20% - Accent4 object	list	dxfs	count="0"
+office 20% - Accent4 object	cell	A1	1
+office 20% - Accent4 object	cell	B1	absent
+office 20% - Accent4 object	cell	C1	absent
+office 20% - Accent4 object	cell	A2	2
+office 20% - Accent4 object	cell	B2	4
+office 20% - Accent4 object	cell	C2	
+office 20% - Accent4 object	cell	A3	3
+office 20% - Accent4 object	cell	B3	
+office 20% - Accent4 object	cell	C3	
+office 20% - Accent4 object	cell	A4	absent
+office 20% - Accent4 object	cell	B4	
+office 20% - Accent4 object	cell	C4	
+office 20% - Accent5 object	list	numFmts	count="1"
+office 20% - Accent5 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 20% - Accent5 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 20% - Accent5 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent5 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent5 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent5 object	list	fills	count="4"
+office 20% - Accent5 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 20% - Accent5 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 20% - Accent5 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 20% - Accent5 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="8" tint="0.79998168889431442"/><bgColor indexed="65"/></patternFill></fill>
+office 20% - Accent5 object	list	borders	count="1"
+office 20% - Accent5 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 20% - Accent5 object	list	cellStyleXfs	count="2"
+office 20% - Accent5 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 20% - Accent5 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 20% - Accent5 object	list	cellXfs	count="5"
+office 20% - Accent5 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 20% - Accent5 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 20% - Accent5 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 20% - Accent5 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 20% - Accent5 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 20% - Accent5 object	list	cellStyles	count="2"
+office 20% - Accent5 object	cellStyle	cellStyles 0	<cellStyle name="20% - Accent5" xfId="1" builtinId="46"/>
+office 20% - Accent5 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 20% - Accent5 object	list	dxfs	count="0"
+office 20% - Accent5 object	cell	A1	1
+office 20% - Accent5 object	cell	B1	absent
+office 20% - Accent5 object	cell	C1	absent
+office 20% - Accent5 object	cell	A2	2
+office 20% - Accent5 object	cell	B2	4
+office 20% - Accent5 object	cell	C2	
+office 20% - Accent5 object	cell	A3	3
+office 20% - Accent5 object	cell	B3	
+office 20% - Accent5 object	cell	C3	
+office 20% - Accent5 object	cell	A4	absent
+office 20% - Accent5 object	cell	B4	
+office 20% - Accent5 object	cell	C4	
+office 20% - Accent6 object	list	numFmts	count="1"
+office 20% - Accent6 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 20% - Accent6 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 20% - Accent6 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent6 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent6 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 20% - Accent6 object	list	fills	count="4"
+office 20% - Accent6 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 20% - Accent6 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 20% - Accent6 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 20% - Accent6 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="9" tint="0.79998168889431442"/><bgColor indexed="65"/></patternFill></fill>
+office 20% - Accent6 object	list	borders	count="1"
+office 20% - Accent6 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 20% - Accent6 object	list	cellStyleXfs	count="2"
+office 20% - Accent6 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 20% - Accent6 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 20% - Accent6 object	list	cellXfs	count="5"
+office 20% - Accent6 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 20% - Accent6 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 20% - Accent6 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 20% - Accent6 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 20% - Accent6 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 20% - Accent6 object	list	cellStyles	count="2"
+office 20% - Accent6 object	cellStyle	cellStyles 0	<cellStyle name="20% - Accent6" xfId="1" builtinId="50"/>
+office 20% - Accent6 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 20% - Accent6 object	list	dxfs	count="0"
+office 20% - Accent6 object	cell	A1	1
+office 20% - Accent6 object	cell	B1	absent
+office 20% - Accent6 object	cell	C1	absent
+office 20% - Accent6 object	cell	A2	2
+office 20% - Accent6 object	cell	B2	4
+office 20% - Accent6 object	cell	C2	
+office 20% - Accent6 object	cell	A3	3
+office 20% - Accent6 object	cell	B3	
+office 20% - Accent6 object	cell	C3	
+office 20% - Accent6 object	cell	A4	absent
+office 20% - Accent6 object	cell	B4	
+office 20% - Accent6 object	cell	C4	
+office 40% - Accent1 object	list	numFmts	count="1"
+office 40% - Accent1 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 40% - Accent1 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 40% - Accent1 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent1 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent1 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent1 object	list	fills	count="4"
+office 40% - Accent1 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 40% - Accent1 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 40% - Accent1 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 40% - Accent1 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.59999389629810485"/><bgColor indexed="65"/></patternFill></fill>
+office 40% - Accent1 object	list	borders	count="1"
+office 40% - Accent1 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 40% - Accent1 object	list	cellStyleXfs	count="2"
+office 40% - Accent1 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 40% - Accent1 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 40% - Accent1 object	list	cellXfs	count="5"
+office 40% - Accent1 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 40% - Accent1 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 40% - Accent1 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 40% - Accent1 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 40% - Accent1 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 40% - Accent1 object	list	cellStyles	count="2"
+office 40% - Accent1 object	cellStyle	cellStyles 0	<cellStyle name="40% - Accent1" xfId="1" builtinId="31"/>
+office 40% - Accent1 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 40% - Accent1 object	list	dxfs	count="0"
+office 40% - Accent1 object	cell	A1	1
+office 40% - Accent1 object	cell	B1	absent
+office 40% - Accent1 object	cell	C1	absent
+office 40% - Accent1 object	cell	A2	2
+office 40% - Accent1 object	cell	B2	4
+office 40% - Accent1 object	cell	C2	
+office 40% - Accent1 object	cell	A3	3
+office 40% - Accent1 object	cell	B3	
+office 40% - Accent1 object	cell	C3	
+office 40% - Accent1 object	cell	A4	absent
+office 40% - Accent1 object	cell	B4	
+office 40% - Accent1 object	cell	C4	
+office 40% - Accent2 object	list	numFmts	count="1"
+office 40% - Accent2 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 40% - Accent2 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 40% - Accent2 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent2 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent2 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent2 object	list	fills	count="4"
+office 40% - Accent2 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 40% - Accent2 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 40% - Accent2 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 40% - Accent2 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="5" tint="0.59999389629810485"/><bgColor indexed="65"/></patternFill></fill>
+office 40% - Accent2 object	list	borders	count="1"
+office 40% - Accent2 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 40% - Accent2 object	list	cellStyleXfs	count="2"
+office 40% - Accent2 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 40% - Accent2 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 40% - Accent2 object	list	cellXfs	count="5"
+office 40% - Accent2 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 40% - Accent2 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 40% - Accent2 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 40% - Accent2 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 40% - Accent2 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 40% - Accent2 object	list	cellStyles	count="2"
+office 40% - Accent2 object	cellStyle	cellStyles 0	<cellStyle name="40% - Accent2" xfId="1" builtinId="35"/>
+office 40% - Accent2 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 40% - Accent2 object	list	dxfs	count="0"
+office 40% - Accent2 object	cell	A1	1
+office 40% - Accent2 object	cell	B1	absent
+office 40% - Accent2 object	cell	C1	absent
+office 40% - Accent2 object	cell	A2	2
+office 40% - Accent2 object	cell	B2	4
+office 40% - Accent2 object	cell	C2	
+office 40% - Accent2 object	cell	A3	3
+office 40% - Accent2 object	cell	B3	
+office 40% - Accent2 object	cell	C3	
+office 40% - Accent2 object	cell	A4	absent
+office 40% - Accent2 object	cell	B4	
+office 40% - Accent2 object	cell	C4	
+office 40% - Accent3 object	list	numFmts	count="1"
+office 40% - Accent3 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 40% - Accent3 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 40% - Accent3 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent3 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent3 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent3 object	list	fills	count="4"
+office 40% - Accent3 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 40% - Accent3 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 40% - Accent3 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 40% - Accent3 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="6" tint="0.59999389629810485"/><bgColor indexed="65"/></patternFill></fill>
+office 40% - Accent3 object	list	borders	count="1"
+office 40% - Accent3 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 40% - Accent3 object	list	cellStyleXfs	count="2"
+office 40% - Accent3 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 40% - Accent3 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 40% - Accent3 object	list	cellXfs	count="5"
+office 40% - Accent3 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 40% - Accent3 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 40% - Accent3 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 40% - Accent3 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 40% - Accent3 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 40% - Accent3 object	list	cellStyles	count="2"
+office 40% - Accent3 object	cellStyle	cellStyles 0	<cellStyle name="40% - Accent3" xfId="1" builtinId="39"/>
+office 40% - Accent3 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 40% - Accent3 object	list	dxfs	count="0"
+office 40% - Accent3 object	cell	A1	1
+office 40% - Accent3 object	cell	B1	absent
+office 40% - Accent3 object	cell	C1	absent
+office 40% - Accent3 object	cell	A2	2
+office 40% - Accent3 object	cell	B2	4
+office 40% - Accent3 object	cell	C2	
+office 40% - Accent3 object	cell	A3	3
+office 40% - Accent3 object	cell	B3	
+office 40% - Accent3 object	cell	C3	
+office 40% - Accent3 object	cell	A4	absent
+office 40% - Accent3 object	cell	B4	
+office 40% - Accent3 object	cell	C4	
+office 40% - Accent4 object	list	numFmts	count="1"
+office 40% - Accent4 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 40% - Accent4 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 40% - Accent4 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent4 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent4 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent4 object	list	fills	count="4"
+office 40% - Accent4 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 40% - Accent4 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 40% - Accent4 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 40% - Accent4 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="7" tint="0.59999389629810485"/><bgColor indexed="65"/></patternFill></fill>
+office 40% - Accent4 object	list	borders	count="1"
+office 40% - Accent4 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 40% - Accent4 object	list	cellStyleXfs	count="2"
+office 40% - Accent4 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 40% - Accent4 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 40% - Accent4 object	list	cellXfs	count="5"
+office 40% - Accent4 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 40% - Accent4 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 40% - Accent4 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 40% - Accent4 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 40% - Accent4 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 40% - Accent4 object	list	cellStyles	count="2"
+office 40% - Accent4 object	cellStyle	cellStyles 0	<cellStyle name="40% - Accent4" xfId="1" builtinId="43"/>
+office 40% - Accent4 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 40% - Accent4 object	list	dxfs	count="0"
+office 40% - Accent4 object	cell	A1	1
+office 40% - Accent4 object	cell	B1	absent
+office 40% - Accent4 object	cell	C1	absent
+office 40% - Accent4 object	cell	A2	2
+office 40% - Accent4 object	cell	B2	4
+office 40% - Accent4 object	cell	C2	
+office 40% - Accent4 object	cell	A3	3
+office 40% - Accent4 object	cell	B3	
+office 40% - Accent4 object	cell	C3	
+office 40% - Accent4 object	cell	A4	absent
+office 40% - Accent4 object	cell	B4	
+office 40% - Accent4 object	cell	C4	
+office 40% - Accent5 object	list	numFmts	count="1"
+office 40% - Accent5 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 40% - Accent5 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 40% - Accent5 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent5 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent5 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent5 object	list	fills	count="4"
+office 40% - Accent5 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 40% - Accent5 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 40% - Accent5 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 40% - Accent5 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="8" tint="0.59999389629810485"/><bgColor indexed="65"/></patternFill></fill>
+office 40% - Accent5 object	list	borders	count="1"
+office 40% - Accent5 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 40% - Accent5 object	list	cellStyleXfs	count="2"
+office 40% - Accent5 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 40% - Accent5 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 40% - Accent5 object	list	cellXfs	count="5"
+office 40% - Accent5 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 40% - Accent5 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 40% - Accent5 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 40% - Accent5 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 40% - Accent5 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 40% - Accent5 object	list	cellStyles	count="2"
+office 40% - Accent5 object	cellStyle	cellStyles 0	<cellStyle name="40% - Accent5" xfId="1" builtinId="47"/>
+office 40% - Accent5 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 40% - Accent5 object	list	dxfs	count="0"
+office 40% - Accent5 object	cell	A1	1
+office 40% - Accent5 object	cell	B1	absent
+office 40% - Accent5 object	cell	C1	absent
+office 40% - Accent5 object	cell	A2	2
+office 40% - Accent5 object	cell	B2	4
+office 40% - Accent5 object	cell	C2	
+office 40% - Accent5 object	cell	A3	3
+office 40% - Accent5 object	cell	B3	
+office 40% - Accent5 object	cell	C3	
+office 40% - Accent5 object	cell	A4	absent
+office 40% - Accent5 object	cell	B4	
+office 40% - Accent5 object	cell	C4	
+office 40% - Accent6 object	list	numFmts	count="1"
+office 40% - Accent6 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 40% - Accent6 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 40% - Accent6 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent6 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent6 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 40% - Accent6 object	list	fills	count="4"
+office 40% - Accent6 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 40% - Accent6 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 40% - Accent6 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 40% - Accent6 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="9" tint="0.59999389629810485"/><bgColor indexed="65"/></patternFill></fill>
+office 40% - Accent6 object	list	borders	count="1"
+office 40% - Accent6 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 40% - Accent6 object	list	cellStyleXfs	count="2"
+office 40% - Accent6 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 40% - Accent6 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 40% - Accent6 object	list	cellXfs	count="5"
+office 40% - Accent6 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 40% - Accent6 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 40% - Accent6 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 40% - Accent6 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 40% - Accent6 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 40% - Accent6 object	list	cellStyles	count="2"
+office 40% - Accent6 object	cellStyle	cellStyles 0	<cellStyle name="40% - Accent6" xfId="1" builtinId="51"/>
+office 40% - Accent6 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 40% - Accent6 object	list	dxfs	count="0"
+office 40% - Accent6 object	cell	A1	1
+office 40% - Accent6 object	cell	B1	absent
+office 40% - Accent6 object	cell	C1	absent
+office 40% - Accent6 object	cell	A2	2
+office 40% - Accent6 object	cell	B2	4
+office 40% - Accent6 object	cell	C2	
+office 40% - Accent6 object	cell	A3	3
+office 40% - Accent6 object	cell	B3	
+office 40% - Accent6 object	cell	C3	
+office 40% - Accent6 object	cell	A4	absent
+office 40% - Accent6 object	cell	B4	
+office 40% - Accent6 object	cell	C4	
+office 60% - Accent1 object	list	numFmts	count="1"
+office 60% - Accent1 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 60% - Accent1 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 60% - Accent1 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent1 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent1 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent1 object	list	fills	count="4"
+office 60% - Accent1 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 60% - Accent1 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 60% - Accent1 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 60% - Accent1 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.39997558519241921"/><bgColor indexed="65"/></patternFill></fill>
+office 60% - Accent1 object	list	borders	count="1"
+office 60% - Accent1 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 60% - Accent1 object	list	cellStyleXfs	count="2"
+office 60% - Accent1 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 60% - Accent1 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 60% - Accent1 object	list	cellXfs	count="5"
+office 60% - Accent1 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 60% - Accent1 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 60% - Accent1 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 60% - Accent1 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 60% - Accent1 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 60% - Accent1 object	list	cellStyles	count="2"
+office 60% - Accent1 object	cellStyle	cellStyles 0	<cellStyle name="60% - Accent1" xfId="1" builtinId="32"/>
+office 60% - Accent1 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 60% - Accent1 object	list	dxfs	count="0"
+office 60% - Accent1 object	cell	A1	1
+office 60% - Accent1 object	cell	B1	absent
+office 60% - Accent1 object	cell	C1	absent
+office 60% - Accent1 object	cell	A2	2
+office 60% - Accent1 object	cell	B2	4
+office 60% - Accent1 object	cell	C2	
+office 60% - Accent1 object	cell	A3	3
+office 60% - Accent1 object	cell	B3	
+office 60% - Accent1 object	cell	C3	
+office 60% - Accent1 object	cell	A4	absent
+office 60% - Accent1 object	cell	B4	
+office 60% - Accent1 object	cell	C4	
+office 60% - Accent2 object	list	numFmts	count="1"
+office 60% - Accent2 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 60% - Accent2 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 60% - Accent2 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent2 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent2 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent2 object	list	fills	count="4"
+office 60% - Accent2 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 60% - Accent2 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 60% - Accent2 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 60% - Accent2 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="5" tint="0.39997558519241921"/><bgColor indexed="65"/></patternFill></fill>
+office 60% - Accent2 object	list	borders	count="1"
+office 60% - Accent2 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 60% - Accent2 object	list	cellStyleXfs	count="2"
+office 60% - Accent2 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 60% - Accent2 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 60% - Accent2 object	list	cellXfs	count="5"
+office 60% - Accent2 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 60% - Accent2 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 60% - Accent2 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 60% - Accent2 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 60% - Accent2 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 60% - Accent2 object	list	cellStyles	count="2"
+office 60% - Accent2 object	cellStyle	cellStyles 0	<cellStyle name="60% - Accent2" xfId="1" builtinId="36"/>
+office 60% - Accent2 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 60% - Accent2 object	list	dxfs	count="0"
+office 60% - Accent2 object	cell	A1	1
+office 60% - Accent2 object	cell	B1	absent
+office 60% - Accent2 object	cell	C1	absent
+office 60% - Accent2 object	cell	A2	2
+office 60% - Accent2 object	cell	B2	4
+office 60% - Accent2 object	cell	C2	
+office 60% - Accent2 object	cell	A3	3
+office 60% - Accent2 object	cell	B3	
+office 60% - Accent2 object	cell	C3	
+office 60% - Accent2 object	cell	A4	absent
+office 60% - Accent2 object	cell	B4	
+office 60% - Accent2 object	cell	C4	
+office 60% - Accent3 object	list	numFmts	count="1"
+office 60% - Accent3 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 60% - Accent3 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 60% - Accent3 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent3 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent3 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent3 object	list	fills	count="4"
+office 60% - Accent3 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 60% - Accent3 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 60% - Accent3 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 60% - Accent3 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="6" tint="0.39997558519241921"/><bgColor indexed="65"/></patternFill></fill>
+office 60% - Accent3 object	list	borders	count="1"
+office 60% - Accent3 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 60% - Accent3 object	list	cellStyleXfs	count="2"
+office 60% - Accent3 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 60% - Accent3 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 60% - Accent3 object	list	cellXfs	count="5"
+office 60% - Accent3 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 60% - Accent3 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 60% - Accent3 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 60% - Accent3 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 60% - Accent3 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 60% - Accent3 object	list	cellStyles	count="2"
+office 60% - Accent3 object	cellStyle	cellStyles 0	<cellStyle name="60% - Accent3" xfId="1" builtinId="40"/>
+office 60% - Accent3 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 60% - Accent3 object	list	dxfs	count="0"
+office 60% - Accent3 object	cell	A1	1
+office 60% - Accent3 object	cell	B1	absent
+office 60% - Accent3 object	cell	C1	absent
+office 60% - Accent3 object	cell	A2	2
+office 60% - Accent3 object	cell	B2	4
+office 60% - Accent3 object	cell	C2	
+office 60% - Accent3 object	cell	A3	3
+office 60% - Accent3 object	cell	B3	
+office 60% - Accent3 object	cell	C3	
+office 60% - Accent3 object	cell	A4	absent
+office 60% - Accent3 object	cell	B4	
+office 60% - Accent3 object	cell	C4	
+office 60% - Accent4 object	list	numFmts	count="1"
+office 60% - Accent4 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 60% - Accent4 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 60% - Accent4 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent4 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent4 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent4 object	list	fills	count="4"
+office 60% - Accent4 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 60% - Accent4 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 60% - Accent4 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 60% - Accent4 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="7" tint="0.39997558519241921"/><bgColor indexed="65"/></patternFill></fill>
+office 60% - Accent4 object	list	borders	count="1"
+office 60% - Accent4 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 60% - Accent4 object	list	cellStyleXfs	count="2"
+office 60% - Accent4 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 60% - Accent4 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 60% - Accent4 object	list	cellXfs	count="5"
+office 60% - Accent4 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 60% - Accent4 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 60% - Accent4 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 60% - Accent4 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 60% - Accent4 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 60% - Accent4 object	list	cellStyles	count="2"
+office 60% - Accent4 object	cellStyle	cellStyles 0	<cellStyle name="60% - Accent4" xfId="1" builtinId="44"/>
+office 60% - Accent4 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 60% - Accent4 object	list	dxfs	count="0"
+office 60% - Accent4 object	cell	A1	1
+office 60% - Accent4 object	cell	B1	absent
+office 60% - Accent4 object	cell	C1	absent
+office 60% - Accent4 object	cell	A2	2
+office 60% - Accent4 object	cell	B2	4
+office 60% - Accent4 object	cell	C2	
+office 60% - Accent4 object	cell	A3	3
+office 60% - Accent4 object	cell	B3	
+office 60% - Accent4 object	cell	C3	
+office 60% - Accent4 object	cell	A4	absent
+office 60% - Accent4 object	cell	B4	
+office 60% - Accent4 object	cell	C4	
+office 60% - Accent5 object	list	numFmts	count="1"
+office 60% - Accent5 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 60% - Accent5 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 60% - Accent5 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent5 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent5 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent5 object	list	fills	count="4"
+office 60% - Accent5 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 60% - Accent5 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 60% - Accent5 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 60% - Accent5 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="8" tint="0.39997558519241921"/><bgColor indexed="65"/></patternFill></fill>
+office 60% - Accent5 object	list	borders	count="1"
+office 60% - Accent5 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 60% - Accent5 object	list	cellStyleXfs	count="2"
+office 60% - Accent5 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 60% - Accent5 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 60% - Accent5 object	list	cellXfs	count="5"
+office 60% - Accent5 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 60% - Accent5 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 60% - Accent5 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 60% - Accent5 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 60% - Accent5 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 60% - Accent5 object	list	cellStyles	count="2"
+office 60% - Accent5 object	cellStyle	cellStyles 0	<cellStyle name="60% - Accent5" xfId="1" builtinId="48"/>
+office 60% - Accent5 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 60% - Accent5 object	list	dxfs	count="0"
+office 60% - Accent5 object	cell	A1	1
+office 60% - Accent5 object	cell	B1	absent
+office 60% - Accent5 object	cell	C1	absent
+office 60% - Accent5 object	cell	A2	2
+office 60% - Accent5 object	cell	B2	4
+office 60% - Accent5 object	cell	C2	
+office 60% - Accent5 object	cell	A3	3
+office 60% - Accent5 object	cell	B3	
+office 60% - Accent5 object	cell	C3	
+office 60% - Accent5 object	cell	A4	absent
+office 60% - Accent5 object	cell	B4	
+office 60% - Accent5 object	cell	C4	
+office 60% - Accent6 object	list	numFmts	count="1"
+office 60% - Accent6 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office 60% - Accent6 object	list	fonts	count="3" x14ac:knownFonts="1"
+office 60% - Accent6 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent6 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent6 object	font	fonts 2	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office 60% - Accent6 object	list	fills	count="4"
+office 60% - Accent6 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office 60% - Accent6 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office 60% - Accent6 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office 60% - Accent6 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="9" tint="0.39997558519241921"/><bgColor indexed="65"/></patternFill></fill>
+office 60% - Accent6 object	list	borders	count="1"
+office 60% - Accent6 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office 60% - Accent6 object	list	cellStyleXfs	count="2"
+office 60% - Accent6 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office 60% - Accent6 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office 60% - Accent6 object	list	cellXfs	count="5"
+office 60% - Accent6 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office 60% - Accent6 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office 60% - Accent6 object	xf	cellXfs 2	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office 60% - Accent6 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office 60% - Accent6 object	xf	cellXfs 4	<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="1"/>
+office 60% - Accent6 object	list	cellStyles	count="2"
+office 60% - Accent6 object	cellStyle	cellStyles 0	<cellStyle name="60% - Accent6" xfId="1" builtinId="52"/>
+office 60% - Accent6 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office 60% - Accent6 object	list	dxfs	count="0"
+office 60% - Accent6 object	cell	A1	1
+office 60% - Accent6 object	cell	B1	absent
+office 60% - Accent6 object	cell	C1	absent
+office 60% - Accent6 object	cell	A2	2
+office 60% - Accent6 object	cell	B2	4
+office 60% - Accent6 object	cell	C2	
+office 60% - Accent6 object	cell	A3	3
+office 60% - Accent6 object	cell	B3	
+office 60% - Accent6 object	cell	C3	
+office 60% - Accent6 object	cell	A4	absent
+office 60% - Accent6 object	cell	B4	
+office 60% - Accent6 object	cell	C4	
+office Accent1 object	list	numFmts	count="1"
+office Accent1 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Accent1 object	list	fonts	count="3" x14ac:knownFonts="1"
+office Accent1 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent1 object	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent1 object	font	fonts 2	<font><sz val="12"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent1 object	list	fills	count="4"
+office Accent1 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Accent1 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Accent1 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Accent1 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="4"/></patternFill></fill>
+office Accent1 object	list	borders	count="1"
+office Accent1 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Accent1 object	list	cellStyleXfs	count="2"
+office Accent1 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Accent1 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Accent1 object	list	cellXfs	count="5"
+office Accent1 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Accent1 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Accent1 object	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Accent1 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Accent1 object	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="1"/>
+office Accent1 object	list	cellStyles	count="2"
+office Accent1 object	cellStyle	cellStyles 0	<cellStyle name="Accent1" xfId="1" builtinId="29"/>
+office Accent1 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Accent1 object	list	dxfs	count="0"
+office Accent1 object	cell	A1	1
+office Accent1 object	cell	B1	absent
+office Accent1 object	cell	C1	absent
+office Accent1 object	cell	A2	2
+office Accent1 object	cell	B2	4
+office Accent1 object	cell	C2	
+office Accent1 object	cell	A3	3
+office Accent1 object	cell	B3	
+office Accent1 object	cell	C3	
+office Accent1 object	cell	A4	absent
+office Accent1 object	cell	B4	
+office Accent1 object	cell	C4	
+office Accent2 object	list	numFmts	count="1"
+office Accent2 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Accent2 object	list	fonts	count="3" x14ac:knownFonts="1"
+office Accent2 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent2 object	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent2 object	font	fonts 2	<font><sz val="12"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent2 object	list	fills	count="4"
+office Accent2 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Accent2 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Accent2 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Accent2 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="5"/></patternFill></fill>
+office Accent2 object	list	borders	count="1"
+office Accent2 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Accent2 object	list	cellStyleXfs	count="2"
+office Accent2 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Accent2 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Accent2 object	list	cellXfs	count="5"
+office Accent2 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Accent2 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Accent2 object	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Accent2 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Accent2 object	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="1"/>
+office Accent2 object	list	cellStyles	count="2"
+office Accent2 object	cellStyle	cellStyles 0	<cellStyle name="Accent2" xfId="1" builtinId="33"/>
+office Accent2 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Accent2 object	list	dxfs	count="0"
+office Accent2 object	cell	A1	1
+office Accent2 object	cell	B1	absent
+office Accent2 object	cell	C1	absent
+office Accent2 object	cell	A2	2
+office Accent2 object	cell	B2	4
+office Accent2 object	cell	C2	
+office Accent2 object	cell	A3	3
+office Accent2 object	cell	B3	
+office Accent2 object	cell	C3	
+office Accent2 object	cell	A4	absent
+office Accent2 object	cell	B4	
+office Accent2 object	cell	C4	
+office Accent3 object	list	numFmts	count="1"
+office Accent3 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Accent3 object	list	fonts	count="3" x14ac:knownFonts="1"
+office Accent3 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent3 object	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent3 object	font	fonts 2	<font><sz val="12"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent3 object	list	fills	count="4"
+office Accent3 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Accent3 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Accent3 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Accent3 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="6"/></patternFill></fill>
+office Accent3 object	list	borders	count="1"
+office Accent3 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Accent3 object	list	cellStyleXfs	count="2"
+office Accent3 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Accent3 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Accent3 object	list	cellXfs	count="5"
+office Accent3 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Accent3 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Accent3 object	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Accent3 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Accent3 object	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="1"/>
+office Accent3 object	list	cellStyles	count="2"
+office Accent3 object	cellStyle	cellStyles 0	<cellStyle name="Accent3" xfId="1" builtinId="37"/>
+office Accent3 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Accent3 object	list	dxfs	count="0"
+office Accent3 object	cell	A1	1
+office Accent3 object	cell	B1	absent
+office Accent3 object	cell	C1	absent
+office Accent3 object	cell	A2	2
+office Accent3 object	cell	B2	4
+office Accent3 object	cell	C2	
+office Accent3 object	cell	A3	3
+office Accent3 object	cell	B3	
+office Accent3 object	cell	C3	
+office Accent3 object	cell	A4	absent
+office Accent3 object	cell	B4	
+office Accent3 object	cell	C4	
+office Accent4 object	list	numFmts	count="1"
+office Accent4 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Accent4 object	list	fonts	count="3" x14ac:knownFonts="1"
+office Accent4 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent4 object	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent4 object	font	fonts 2	<font><sz val="12"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent4 object	list	fills	count="4"
+office Accent4 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Accent4 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Accent4 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Accent4 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="7"/></patternFill></fill>
+office Accent4 object	list	borders	count="1"
+office Accent4 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Accent4 object	list	cellStyleXfs	count="2"
+office Accent4 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Accent4 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Accent4 object	list	cellXfs	count="5"
+office Accent4 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Accent4 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Accent4 object	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Accent4 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Accent4 object	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="1"/>
+office Accent4 object	list	cellStyles	count="2"
+office Accent4 object	cellStyle	cellStyles 0	<cellStyle name="Accent4" xfId="1" builtinId="41"/>
+office Accent4 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Accent4 object	list	dxfs	count="0"
+office Accent4 object	cell	A1	1
+office Accent4 object	cell	B1	absent
+office Accent4 object	cell	C1	absent
+office Accent4 object	cell	A2	2
+office Accent4 object	cell	B2	4
+office Accent4 object	cell	C2	
+office Accent4 object	cell	A3	3
+office Accent4 object	cell	B3	
+office Accent4 object	cell	C3	
+office Accent4 object	cell	A4	absent
+office Accent4 object	cell	B4	
+office Accent4 object	cell	C4	
+office Accent5 object	list	numFmts	count="1"
+office Accent5 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Accent5 object	list	fonts	count="3" x14ac:knownFonts="1"
+office Accent5 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent5 object	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent5 object	font	fonts 2	<font><sz val="12"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent5 object	list	fills	count="4"
+office Accent5 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Accent5 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Accent5 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Accent5 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="8"/></patternFill></fill>
+office Accent5 object	list	borders	count="1"
+office Accent5 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Accent5 object	list	cellStyleXfs	count="2"
+office Accent5 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Accent5 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Accent5 object	list	cellXfs	count="5"
+office Accent5 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Accent5 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Accent5 object	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Accent5 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Accent5 object	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="1"/>
+office Accent5 object	list	cellStyles	count="2"
+office Accent5 object	cellStyle	cellStyles 0	<cellStyle name="Accent5" xfId="1" builtinId="45"/>
+office Accent5 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Accent5 object	list	dxfs	count="0"
+office Accent5 object	cell	A1	1
+office Accent5 object	cell	B1	absent
+office Accent5 object	cell	C1	absent
+office Accent5 object	cell	A2	2
+office Accent5 object	cell	B2	4
+office Accent5 object	cell	C2	
+office Accent5 object	cell	A3	3
+office Accent5 object	cell	B3	
+office Accent5 object	cell	C3	
+office Accent5 object	cell	A4	absent
+office Accent5 object	cell	B4	
+office Accent5 object	cell	C4	
+office Accent6 object	list	numFmts	count="1"
+office Accent6 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Accent6 object	list	fonts	count="3" x14ac:knownFonts="1"
+office Accent6 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent6 object	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent6 object	font	fonts 2	<font><sz val="12"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Accent6 object	list	fills	count="4"
+office Accent6 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Accent6 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Accent6 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Accent6 object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor theme="9"/></patternFill></fill>
+office Accent6 object	list	borders	count="1"
+office Accent6 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Accent6 object	list	cellStyleXfs	count="2"
+office Accent6 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Accent6 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Accent6 object	list	cellXfs	count="5"
+office Accent6 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Accent6 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Accent6 object	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Accent6 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Accent6 object	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="1"/>
+office Accent6 object	list	cellStyles	count="2"
+office Accent6 object	cellStyle	cellStyles 0	<cellStyle name="Accent6" xfId="1" builtinId="49"/>
+office Accent6 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Accent6 object	list	dxfs	count="0"
+office Accent6 object	cell	A1	1
+office Accent6 object	cell	B1	absent
+office Accent6 object	cell	C1	absent
+office Accent6 object	cell	A2	2
+office Accent6 object	cell	B2	4
+office Accent6 object	cell	C2	
+office Accent6 object	cell	A3	3
+office Accent6 object	cell	B3	
+office Accent6 object	cell	C3	
+office Accent6 object	cell	A4	absent
+office Accent6 object	cell	B4	
+office Accent6 object	cell	C4	
+office Good object	list	numFmts	count="1"
+office Good object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Good object	list	fonts	count="3" x14ac:knownFonts="1"
+office Good object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Good object	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Good object	font	fonts 2	<font><sz val="12"/><color rgb="FF006100"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Good object	list	fills	count="4"
+office Good object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Good object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Good object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Good object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor rgb="FFC6EFCE"/></patternFill></fill>
+office Good object	list	borders	count="1"
+office Good object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Good object	list	cellStyleXfs	count="2"
+office Good object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Good object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Good object	list	cellXfs	count="5"
+office Good object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Good object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Good object	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Good object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Good object	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="1"/>
+office Good object	list	cellStyles	count="2"
+office Good object	cellStyle	cellStyles 0	<cellStyle name="Good" xfId="1" builtinId="26"/>
+office Good object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Good object	list	dxfs	count="0"
+office Good object	cell	A1	1
+office Good object	cell	B1	absent
+office Good object	cell	C1	absent
+office Good object	cell	A2	2
+office Good object	cell	B2	4
+office Good object	cell	C2	
+office Good object	cell	A3	3
+office Good object	cell	B3	
+office Good object	cell	C3	
+office Good object	cell	A4	absent
+office Good object	cell	B4	
+office Good object	cell	C4	
+office Note object	list	numFmts	count="1"
+office Note object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Note object	list	fonts	count="3" x14ac:knownFonts="1"
+office Note object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Note object	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Note object	font	fonts 2	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Note object	list	fills	count="4"
+office Note object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Note object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Note object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Note object	fill	fills 3	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFCC"/></patternFill></fill>
+office Note object	list	borders	count="2"
+office Note object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Note object	border	borders 1	<border><left style="thin"><color rgb="FFB2B2B2"/></left><right style="thin"><color rgb="FFB2B2B2"/></right><top style="thin"><color rgb="FFB2B2B2"/></top><bottom style="thin"><color rgb="FFB2B2B2"/></bottom><diagonal/></border>
+office Note object	list	cellStyleXfs	count="2"
+office Note object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Note object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="3" borderId="1" applyNumberFormat="0" applyFont="0" applyAlignment="0" applyProtection="0"/>
+office Note object	list	cellXfs	count="5"
+office Note object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Note object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Note object	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Note object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Note object	xf	cellXfs 4	<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="1" applyFont="1"/>
+office Note object	list	cellStyles	count="2"
+office Note object	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Note object	cellStyle	cellStyles 1	<cellStyle name="Note" xfId="1" builtinId="10"/>
+office Note object	list	dxfs	count="0"
+office Note object	cell	A1	1
+office Note object	cell	B1	absent
+office Note object	cell	C1	absent
+office Note object	cell	A2	2
+office Note object	cell	B2	4
+office Note object	cell	C2	
+office Note object	cell	A3	3
+office Note object	cell	B3	
+office Note object	cell	C3	
+office Note object	cell	A4	absent
+office Note object	cell	B4	
+office Note object	cell	C4	
+office Heading 1 object	list	numFmts	count="1"
+office Heading 1 object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Heading 1 object	list	fonts	count="3" x14ac:knownFonts="1"
+office Heading 1 object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 1 object	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 1 object	font	fonts 2	<font><b/><sz val="15"/><color theme="3"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Heading 1 object	list	fills	count="3"
+office Heading 1 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Heading 1 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Heading 1 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Heading 1 object	list	borders	count="2"
+office Heading 1 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Heading 1 object	border	borders 1	<border><left/><right/><top/><bottom style="thick"><color theme="4"/></bottom><diagonal/></border>
+office Heading 1 object	list	cellStyleXfs	count="2"
+office Heading 1 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Heading 1 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+office Heading 1 object	list	cellXfs	count="5"
+office Heading 1 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Heading 1 object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Heading 1 object	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Heading 1 object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Heading 1 object	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="1"/>
+office Heading 1 object	list	cellStyles	count="2"
+office Heading 1 object	cellStyle	cellStyles 0	<cellStyle name="Heading 1" xfId="1" builtinId="16"/>
+office Heading 1 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Heading 1 object	list	dxfs	count="0"
+office Heading 1 object	cell	A1	1
+office Heading 1 object	cell	B1	absent
+office Heading 1 object	cell	C1	absent
+office Heading 1 object	cell	A2	2
+office Heading 1 object	cell	B2	4
+office Heading 1 object	cell	C2	
+office Heading 1 object	cell	A3	3
+office Heading 1 object	cell	B3	
+office Heading 1 object	cell	C3	
+office Heading 1 object	cell	A4	absent
+office Heading 1 object	cell	B4	
+office Heading 1 object	cell	C4	
+office Title object	list	numFmts	count="1"
+office Title object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Title object	list	fonts	count="3" x14ac:knownFonts="1"
+office Title object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Title object	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Title object	font	fonts 2	<font><sz val="18"/><color theme="3"/><name val="Cambria"/><family val="2"/><scheme val="major"/></font>
+office Title object	list	fills	count="3"
+office Title object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Title object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Title object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Title object	list	borders	count="1"
+office Title object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Title object	list	cellStyleXfs	count="2"
+office Title object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Title object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Title object	list	cellXfs	count="5"
+office Title object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Title object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Title object	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Title object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Title object	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="1"/>
+office Title object	list	cellStyles	count="2"
+office Title object	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Title object	cellStyle	cellStyles 1	<cellStyle name="Title" xfId="1" builtinId="15"/>
+office Title object	list	dxfs	count="0"
+office Title object	cell	A1	1
+office Title object	cell	B1	absent
+office Title object	cell	C1	absent
+office Title object	cell	A2	2
+office Title object	cell	B2	4
+office Title object	cell	C2	
+office Title object	cell	A3	3
+office Title object	cell	B3	
+office Title object	cell	C3	
+office Title object	cell	A4	absent
+office Title object	cell	B4	
+office Title object	cell	C4	
+office Total object	list	numFmts	count="1"
+office Total object	numFmt	numFmts 0	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Total object	list	fonts	count="3" x14ac:knownFonts="1"
+office Total object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Total object	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Total object	font	fonts 2	<font><b/><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Total object	list	fills	count="3"
+office Total object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Total object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Total object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Total object	list	borders	count="2"
+office Total object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Total object	border	borders 1	<border><left/><right/><top style="thin"><color theme="4"/></top><bottom style="double"><color theme="4"/></bottom><diagonal/></border>
+office Total object	list	cellStyleXfs	count="2"
+office Total object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Total object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+office Total object	list	cellXfs	count="5"
+office Total object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Total object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Total object	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Total object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Total object	xf	cellXfs 4	<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="1"/>
+office Total object	list	cellStyles	count="2"
+office Total object	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Total object	cellStyle	cellStyles 1	<cellStyle name="Total" xfId="1" builtinId="25"/>
+office Total object	list	dxfs	count="0"
+office Total object	cell	A1	1
+office Total object	cell	B1	absent
+office Total object	cell	C1	absent
+office Total object	cell	A2	2
+office Total object	cell	B2	4
+office Total object	cell	C2	
+office Total object	cell	A3	3
+office Total object	cell	B3	
+office Total object	cell	C3	
+office Total object	cell	A4	absent
+office Total object	cell	B4	
+office Total object	cell	C4	
+office Currency object	list	numFmts	count="2"
+office Currency object	numFmt	numFmts 0	<numFmt numFmtId="44" formatCode="_(&quot;$&quot;* #,##0.00_);_(&quot;$&quot;* \(#,##0.00\);_(&quot;$&quot;* &quot;-&quot;??_);_(@_)"/>
+office Currency object	numFmt	numFmts 1	<numFmt numFmtId="164" formatCode="#,##0.0"/>
+office Currency object	list	fonts	count="3" x14ac:knownFonts="1"
+office Currency object	font	fonts 0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Currency object	font	fonts 1	<font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Currency object	font	fonts 2	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+office Currency object	list	fills	count="3"
+office Currency object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+office Currency object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+office Currency object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>
+office Currency object	list	borders	count="1"
+office Currency object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+office Currency object	list	cellStyleXfs	count="2"
+office Currency object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+office Currency object	xf	cellStyleXfs 1	<xf numFmtId="44" fontId="2" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+office Currency object	list	cellXfs	count="5"
+office Currency object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+office Currency object	xf	cellXfs 1	<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+office Currency object	xf	cellXfs 2	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+office Currency object	xf	cellXfs 3	<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1"/>
+office Currency object	xf	cellXfs 4	<xf numFmtId="44" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+office Currency object	list	cellStyles	count="2"
+office Currency object	cellStyle	cellStyles 0	<cellStyle name="Currency" xfId="1" builtinId="4"/>
+office Currency object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+office Currency object	list	dxfs	count="0"
+office Currency object	cell	A1	1
+office Currency object	cell	B1	absent
+office Currency object	cell	C1	absent
+office Currency object	cell	A2	2
+office Currency object	cell	B2	4
+office Currency object	cell	C2	
+office Currency object	cell	A3	3
+office Currency object	cell	B3	
+office Currency object	cell	C3	
+office Currency object	cell	A4	absent
+office Currency object	cell	B4	
+office Currency object	cell	C4	
+arial 20% - Accent1 object	count	numFmts	absent
+arial 20% - Accent1 object	list	fonts	count="2" x14ac:knownFonts="1"
+arial 20% - Accent1 object	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial 20% - Accent1 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+arial 20% - Accent1 object	list	fills	count="3"
+arial 20% - Accent1 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial 20% - Accent1 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial 20% - Accent1 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.79998168889431442"/><bgColor indexed="65"/></patternFill></fill>
+arial 20% - Accent1 object	list	borders	count="1"
+arial 20% - Accent1 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial 20% - Accent1 object	list	cellStyleXfs	count="2"
+arial 20% - Accent1 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial 20% - Accent1 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+arial 20% - Accent1 object	list	cellXfs	count="2"
+arial 20% - Accent1 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial 20% - Accent1 object	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+arial 20% - Accent1 object	list	cellStyles	count="2"
+arial 20% - Accent1 object	cellStyle	cellStyles 0	<cellStyle name="20% - Accent1" xfId="1" builtinId="30"/>
+arial 20% - Accent1 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial 20% - Accent1 object	list	dxfs	count="0"
+arial 20% - Accent1 object	cell	A1	absent
+arial 20% - Accent1 object	cell	B1	absent
+arial 20% - Accent1 object	cell	C1	absent
+arial 20% - Accent1 object	cell	A2	absent
+arial 20% - Accent1 object	cell	B2	1
+arial 20% - Accent1 object	cell	C2	
+arial 20% - Accent1 object	cell	A3	absent
+arial 20% - Accent1 object	cell	B3	
+arial 20% - Accent1 object	cell	C3	
+arial 20% - Accent1 object	cell	A4	absent
+arial 20% - Accent1 object	cell	B4	
+arial 20% - Accent1 object	cell	C4	
+arial Accent1 object	count	numFmts	absent
+arial Accent1 object	list	fonts	count="2" x14ac:knownFonts="1"
+arial Accent1 object	font	fonts 0	<font><sz val="10"/><color theme="1"/><name val="Arial"/><family val="2"/></font>
+arial Accent1 object	font	fonts 1	<font><sz val="12"/><color theme="0"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>
+arial Accent1 object	list	fills	count="3"
+arial Accent1 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+arial Accent1 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+arial Accent1 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4"/></patternFill></fill>
+arial Accent1 object	list	borders	count="1"
+arial Accent1 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+arial Accent1 object	list	cellStyleXfs	count="2"
+arial Accent1 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+arial Accent1 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+arial Accent1 object	list	cellXfs	count="2"
+arial Accent1 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+arial Accent1 object	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+arial Accent1 object	list	cellStyles	count="2"
+arial Accent1 object	cellStyle	cellStyles 0	<cellStyle name="Accent1" xfId="1" builtinId="29"/>
+arial Accent1 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+arial Accent1 object	list	dxfs	count="0"
+arial Accent1 object	cell	A1	absent
+arial Accent1 object	cell	B1	absent
+arial Accent1 object	cell	C1	absent
+arial Accent1 object	cell	A2	absent
+arial Accent1 object	cell	B2	1
+arial Accent1 object	cell	C2	
+arial Accent1 object	cell	A3	absent
+arial Accent1 object	cell	B3	
+arial Accent1 object	cell	C3	
+arial Accent1 object	cell	A4	absent
+arial Accent1 object	cell	B4	
+arial Accent1 object	cell	C4	
+excel aptos Bad	count	numFmts	absent
+excel aptos Bad	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Bad	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Bad	font	fonts 1	<font><sz val="12"/><color rgb="FF9C0006"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Bad	list	fills	count="3"
+excel aptos Bad	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Bad	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Bad	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/></patternFill></fill>
+excel aptos Bad	list	borders	count="1"
+excel aptos Bad	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Bad	list	cellStyleXfs	count="2"
+excel aptos Bad	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Bad	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Bad	list	cellXfs	count="2"
+excel aptos Bad	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Bad	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+excel aptos Bad	list	cellStyles	count="2"
+excel aptos Bad	cellStyle	cellStyles 0	<cellStyle name="Bad" xfId="1" builtinId="27"/>
+excel aptos Bad	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Bad	list	dxfs	count="0"
+excel aptos Bad	cell	A1	absent
+excel aptos Bad	cell	B1	absent
+excel aptos Bad	cell	C1	absent
+excel aptos Bad	cell	A2	absent
+excel aptos Bad	cell	B2	1
+excel aptos Bad	cell	C2	
+excel aptos Bad	cell	A3	absent
+excel aptos Bad	cell	B3	
+excel aptos Bad	cell	C3	
+excel aptos Bad	cell	A4	absent
+excel aptos Bad	cell	B4	
+excel aptos Bad	cell	C4	
+excel aptos Calculation	count	numFmts	absent
+excel aptos Calculation	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Calculation	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Calculation	font	fonts 1	<font><b/><sz val="12"/><color rgb="FFFA7D00"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Calculation	list	fills	count="3"
+excel aptos Calculation	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Calculation	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Calculation	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/></patternFill></fill>
+excel aptos Calculation	list	borders	count="2"
+excel aptos Calculation	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Calculation	border	borders 1	<border><left style="thin"><color rgb="FF7F7F7F"/></left><right style="thin"><color rgb="FF7F7F7F"/></right><top style="thin"><color rgb="FF7F7F7F"/></top><bottom style="thin"><color rgb="FF7F7F7F"/></bottom><diagonal/></border>
+excel aptos Calculation	list	cellStyleXfs	count="2"
+excel aptos Calculation	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Calculation	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyNumberFormat="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Calculation	list	cellXfs	count="2"
+excel aptos Calculation	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Calculation	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="1"/>
+excel aptos Calculation	list	cellStyles	count="2"
+excel aptos Calculation	cellStyle	cellStyles 0	<cellStyle name="Calculation" xfId="1" builtinId="22"/>
+excel aptos Calculation	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Calculation	list	dxfs	count="0"
+excel aptos Calculation	cell	A1	absent
+excel aptos Calculation	cell	B1	absent
+excel aptos Calculation	cell	C1	absent
+excel aptos Calculation	cell	A2	absent
+excel aptos Calculation	cell	B2	1
+excel aptos Calculation	cell	C2	
+excel aptos Calculation	cell	A3	absent
+excel aptos Calculation	cell	B3	
+excel aptos Calculation	cell	C3	
+excel aptos Calculation	cell	A4	absent
+excel aptos Calculation	cell	B4	
+excel aptos Calculation	cell	C4	
+excel aptos Explanatory Text	count	numFmts	absent
+excel aptos Explanatory Text	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Explanatory Text	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Explanatory Text	font	fonts 1	<font><i/><sz val="12"/><color rgb="FF7F7F7F"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Explanatory Text	list	fills	count="2"
+excel aptos Explanatory Text	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Explanatory Text	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Explanatory Text	list	borders	count="1"
+excel aptos Explanatory Text	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Explanatory Text	list	cellStyleXfs	count="2"
+excel aptos Explanatory Text	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Explanatory Text	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Explanatory Text	list	cellXfs	count="2"
+excel aptos Explanatory Text	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Explanatory Text	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+excel aptos Explanatory Text	list	cellStyles	count="2"
+excel aptos Explanatory Text	cellStyle	cellStyles 0	<cellStyle name="Explanatory Text" xfId="1" builtinId="53"/>
+excel aptos Explanatory Text	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Explanatory Text	list	dxfs	count="0"
+excel aptos Explanatory Text	cell	A1	absent
+excel aptos Explanatory Text	cell	B1	absent
+excel aptos Explanatory Text	cell	C1	absent
+excel aptos Explanatory Text	cell	A2	absent
+excel aptos Explanatory Text	cell	B2	1
+excel aptos Explanatory Text	cell	C2	
+excel aptos Explanatory Text	cell	A3	absent
+excel aptos Explanatory Text	cell	B3	
+excel aptos Explanatory Text	cell	C3	
+excel aptos Explanatory Text	cell	A4	absent
+excel aptos Explanatory Text	cell	B4	
+excel aptos Explanatory Text	cell	C4	
+excel aptos Note	count	numFmts	absent
+excel aptos Note	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Note	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Note	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Note	list	fills	count="3"
+excel aptos Note	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Note	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Note	fill	fills 2	<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFCC"/></patternFill></fill>
+excel aptos Note	list	borders	count="2"
+excel aptos Note	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Note	border	borders 1	<border><left style="thin"><color rgb="FFB2B2B2"/></left><right style="thin"><color rgb="FFB2B2B2"/></right><top style="thin"><color rgb="FFB2B2B2"/></top><bottom style="thin"><color rgb="FFB2B2B2"/></bottom><diagonal/></border>
+excel aptos Note	list	cellStyleXfs	count="2"
+excel aptos Note	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Note	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyNumberFormat="0" applyFont="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Note	list	cellXfs	count="2"
+excel aptos Note	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Note	xf	cellXfs 1	<xf numFmtId="0" fontId="0" fillId="2" borderId="1" xfId="1" applyFont="1"/>
+excel aptos Note	list	cellStyles	count="2"
+excel aptos Note	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Note	cellStyle	cellStyles 1	<cellStyle name="Note" xfId="1" builtinId="10"/>
+excel aptos Note	list	dxfs	count="0"
+excel aptos Note	cell	A1	absent
+excel aptos Note	cell	B1	absent
+excel aptos Note	cell	C1	absent
+excel aptos Note	cell	A2	absent
+excel aptos Note	cell	B2	1
+excel aptos Note	cell	C2	
+excel aptos Note	cell	A3	absent
+excel aptos Note	cell	B3	
+excel aptos Note	cell	C3	
+excel aptos Note	cell	A4	absent
+excel aptos Note	cell	B4	
+excel aptos Note	cell	C4	
+excel aptos Heading 1	count	numFmts	absent
+excel aptos Heading 1	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Heading 1	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Heading 1	font	fonts 1	<font><b/><sz val="15"/><color theme="3"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Heading 1	list	fills	count="2"
+excel aptos Heading 1	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Heading 1	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Heading 1	list	borders	count="2"
+excel aptos Heading 1	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Heading 1	border	borders 1	<border><left/><right/><top/><bottom style="thick"><color theme="4"/></bottom><diagonal/></border>
+excel aptos Heading 1	list	cellStyleXfs	count="2"
+excel aptos Heading 1	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Heading 1	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Heading 1	list	cellXfs	count="2"
+excel aptos Heading 1	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Heading 1	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="1"/>
+excel aptos Heading 1	list	cellStyles	count="2"
+excel aptos Heading 1	cellStyle	cellStyles 0	<cellStyle name="Heading 1" xfId="1" builtinId="16"/>
+excel aptos Heading 1	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Heading 1	list	dxfs	count="0"
+excel aptos Heading 1	cell	A1	absent
+excel aptos Heading 1	cell	B1	absent
+excel aptos Heading 1	cell	C1	absent
+excel aptos Heading 1	cell	A2	absent
+excel aptos Heading 1	cell	B2	1
+excel aptos Heading 1	cell	C2	
+excel aptos Heading 1	cell	A3	absent
+excel aptos Heading 1	cell	B3	
+excel aptos Heading 1	cell	C3	
+excel aptos Heading 1	cell	A4	absent
+excel aptos Heading 1	cell	B4	
+excel aptos Heading 1	cell	C4	
+excel aptos Heading 4	count	numFmts	absent
+excel aptos Heading 4	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Heading 4	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Heading 4	font	fonts 1	<font><b/><sz val="11"/><color theme="3"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Heading 4	list	fills	count="2"
+excel aptos Heading 4	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Heading 4	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Heading 4	list	borders	count="1"
+excel aptos Heading 4	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Heading 4	list	cellStyleXfs	count="2"
+excel aptos Heading 4	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Heading 4	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Heading 4	list	cellXfs	count="2"
+excel aptos Heading 4	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Heading 4	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+excel aptos Heading 4	list	cellStyles	count="2"
+excel aptos Heading 4	cellStyle	cellStyles 0	<cellStyle name="Heading 4" xfId="1" builtinId="19"/>
+excel aptos Heading 4	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Heading 4	list	dxfs	count="0"
+excel aptos Heading 4	cell	A1	absent
+excel aptos Heading 4	cell	B1	absent
+excel aptos Heading 4	cell	C1	absent
+excel aptos Heading 4	cell	A2	absent
+excel aptos Heading 4	cell	B2	1
+excel aptos Heading 4	cell	C2	
+excel aptos Heading 4	cell	A3	absent
+excel aptos Heading 4	cell	B3	
+excel aptos Heading 4	cell	C3	
+excel aptos Heading 4	cell	A4	absent
+excel aptos Heading 4	cell	B4	
+excel aptos Heading 4	cell	C4	
+excel aptos Title	count	numFmts	absent
+excel aptos Title	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Title	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Title	font	fonts 1	<font><sz val="18"/><color theme="3"/><name val="Aptos Display"/><family val="2"/><scheme val="major"/></font>
+excel aptos Title	list	fills	count="2"
+excel aptos Title	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Title	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Title	list	borders	count="1"
+excel aptos Title	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Title	list	cellStyleXfs	count="2"
+excel aptos Title	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Title	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Title	list	cellXfs	count="2"
+excel aptos Title	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Title	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+excel aptos Title	list	cellStyles	count="2"
+excel aptos Title	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Title	cellStyle	cellStyles 1	<cellStyle name="Title" xfId="1" builtinId="15"/>
+excel aptos Title	list	dxfs	count="0"
+excel aptos Title	cell	A1	absent
+excel aptos Title	cell	B1	absent
+excel aptos Title	cell	C1	absent
+excel aptos Title	cell	A2	absent
+excel aptos Title	cell	B2	1
+excel aptos Title	cell	C2	
+excel aptos Title	cell	A3	absent
+excel aptos Title	cell	B3	
+excel aptos Title	cell	C3	
+excel aptos Title	cell	A4	absent
+excel aptos Title	cell	B4	
+excel aptos Title	cell	C4	
+excel aptos Total	count	numFmts	absent
+excel aptos Total	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Total	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Total	font	fonts 1	<font><b/><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Total	list	fills	count="2"
+excel aptos Total	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Total	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Total	list	borders	count="2"
+excel aptos Total	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Total	border	borders 1	<border><left/><right/><top style="thin"><color theme="4"/></top><bottom style="double"><color theme="4"/></bottom><diagonal/></border>
+excel aptos Total	list	cellStyleXfs	count="2"
+excel aptos Total	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Total	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" applyNumberFormat="0" applyFill="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Total	list	cellXfs	count="2"
+excel aptos Total	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Total	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="1"/>
+excel aptos Total	list	cellStyles	count="2"
+excel aptos Total	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Total	cellStyle	cellStyles 1	<cellStyle name="Total" xfId="1" builtinId="25"/>
+excel aptos Total	list	dxfs	count="0"
+excel aptos Total	cell	A1	absent
+excel aptos Total	cell	B1	absent
+excel aptos Total	cell	C1	absent
+excel aptos Total	cell	A2	absent
+excel aptos Total	cell	B2	1
+excel aptos Total	cell	C2	
+excel aptos Total	cell	A3	absent
+excel aptos Total	cell	B3	
+excel aptos Total	cell	C3	
+excel aptos Total	cell	A4	absent
+excel aptos Total	cell	B4	
+excel aptos Total	cell	C4	
+excel aptos 20% - Accent1 object	count	numFmts	absent
+excel aptos 20% - Accent1 object	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos 20% - Accent1 object	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos 20% - Accent1 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos 20% - Accent1 object	list	fills	count="3"
+excel aptos 20% - Accent1 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos 20% - Accent1 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos 20% - Accent1 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.79998168889431442"/><bgColor indexed="65"/></patternFill></fill>
+excel aptos 20% - Accent1 object	list	borders	count="1"
+excel aptos 20% - Accent1 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos 20% - Accent1 object	list	cellStyleXfs	count="2"
+excel aptos 20% - Accent1 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos 20% - Accent1 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos 20% - Accent1 object	list	cellXfs	count="2"
+excel aptos 20% - Accent1 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos 20% - Accent1 object	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+excel aptos 20% - Accent1 object	list	cellStyles	count="2"
+excel aptos 20% - Accent1 object	cellStyle	cellStyles 0	<cellStyle name="20% - Accent1" xfId="1" builtinId="30"/>
+excel aptos 20% - Accent1 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos 20% - Accent1 object	list	dxfs	count="0"
+excel aptos 20% - Accent1 object	cell	A1	absent
+excel aptos 20% - Accent1 object	cell	B1	absent
+excel aptos 20% - Accent1 object	cell	C1	absent
+excel aptos 20% - Accent1 object	cell	A2	absent
+excel aptos 20% - Accent1 object	cell	B2	1
+excel aptos 20% - Accent1 object	cell	C2	
+excel aptos 20% - Accent1 object	cell	A3	absent
+excel aptos 20% - Accent1 object	cell	B3	
+excel aptos 20% - Accent1 object	cell	C3	
+excel aptos 20% - Accent1 object	cell	A4	absent
+excel aptos 20% - Accent1 object	cell	B4	
+excel aptos 20% - Accent1 object	cell	C4	
+excel aptos Accent1 object	count	numFmts	absent
+excel aptos Accent1 object	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Accent1 object	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Accent1 object	font	fonts 1	<font><sz val="12"/><color theme="0"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Accent1 object	list	fills	count="3"
+excel aptos Accent1 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Accent1 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Accent1 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="4"/></patternFill></fill>
+excel aptos Accent1 object	list	borders	count="1"
+excel aptos Accent1 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Accent1 object	list	cellStyleXfs	count="2"
+excel aptos Accent1 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Accent1 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Accent1 object	list	cellXfs	count="2"
+excel aptos Accent1 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Accent1 object	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+excel aptos Accent1 object	list	cellStyles	count="2"
+excel aptos Accent1 object	cellStyle	cellStyles 0	<cellStyle name="Accent1" xfId="1" builtinId="29"/>
+excel aptos Accent1 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Accent1 object	list	dxfs	count="0"
+excel aptos Accent1 object	cell	A1	absent
+excel aptos Accent1 object	cell	B1	absent
+excel aptos Accent1 object	cell	C1	absent
+excel aptos Accent1 object	cell	A2	absent
+excel aptos Accent1 object	cell	B2	1
+excel aptos Accent1 object	cell	C2	
+excel aptos Accent1 object	cell	A3	absent
+excel aptos Accent1 object	cell	B3	
+excel aptos Accent1 object	cell	C3	
+excel aptos Accent1 object	cell	A4	absent
+excel aptos Accent1 object	cell	B4	
+excel aptos Accent1 object	cell	C4	
+excel aptos Comma	list	numFmts	count="1"
+excel aptos Comma	numFmt	numFmts 0	<numFmt numFmtId="43" formatCode="_(* #,##0.00_);_(* \(#,##0.00\);_(* &quot;-&quot;??_);_(@_)"/>
+excel aptos Comma	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Comma	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Comma	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Comma	list	fills	count="2"
+excel aptos Comma	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Comma	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Comma	list	borders	count="1"
+excel aptos Comma	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Comma	list	cellStyleXfs	count="2"
+excel aptos Comma	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Comma	xf	cellStyleXfs 1	<xf numFmtId="43" fontId="1" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Comma	list	cellXfs	count="2"
+excel aptos Comma	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Comma	xf	cellXfs 1	<xf numFmtId="43" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+excel aptos Comma	list	cellStyles	count="2"
+excel aptos Comma	cellStyle	cellStyles 0	<cellStyle name="Comma" xfId="1" builtinId="3"/>
+excel aptos Comma	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Comma	list	dxfs	count="0"
+excel aptos Comma	cell	A1	absent
+excel aptos Comma	cell	B1	absent
+excel aptos Comma	cell	C1	absent
+excel aptos Comma	cell	A2	absent
+excel aptos Comma	cell	B2	1
+excel aptos Comma	cell	C2	
+excel aptos Comma	cell	A3	absent
+excel aptos Comma	cell	B3	
+excel aptos Comma	cell	C3	
+excel aptos Comma	cell	A4	absent
+excel aptos Comma	cell	B4	
+excel aptos Comma	cell	C4	
+excel aptos Currency	list	numFmts	count="1"
+excel aptos Currency	numFmt	numFmts 0	<numFmt numFmtId="44" formatCode="_(&quot;$&quot;* #,##0.00_);_(&quot;$&quot;* \(#,##0.00\);_(&quot;$&quot;* &quot;-&quot;??_);_(@_)"/>
+excel aptos Currency	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Currency	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Currency	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Currency	list	fills	count="2"
+excel aptos Currency	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Currency	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Currency	list	borders	count="1"
+excel aptos Currency	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Currency	list	cellStyleXfs	count="2"
+excel aptos Currency	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Currency	xf	cellStyleXfs 1	<xf numFmtId="44" fontId="1" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Currency	list	cellXfs	count="2"
+excel aptos Currency	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Currency	xf	cellXfs 1	<xf numFmtId="44" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+excel aptos Currency	list	cellStyles	count="2"
+excel aptos Currency	cellStyle	cellStyles 0	<cellStyle name="Currency" xfId="1" builtinId="4"/>
+excel aptos Currency	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Currency	list	dxfs	count="0"
+excel aptos Currency	cell	A1	absent
+excel aptos Currency	cell	B1	absent
+excel aptos Currency	cell	C1	absent
+excel aptos Currency	cell	A2	absent
+excel aptos Currency	cell	B2	1
+excel aptos Currency	cell	C2	
+excel aptos Currency	cell	A3	absent
+excel aptos Currency	cell	B3	
+excel aptos Currency	cell	C3	
+excel aptos Currency	cell	A4	absent
+excel aptos Currency	cell	B4	
+excel aptos Currency	cell	C4	
+excel aptos Percent	count	numFmts	absent
+excel aptos Percent	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Percent	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Percent	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Percent	list	fills	count="2"
+excel aptos Percent	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Percent	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Percent	list	borders	count="1"
+excel aptos Percent	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Percent	list	cellStyleXfs	count="2"
+excel aptos Percent	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Percent	xf	cellStyleXfs 1	<xf numFmtId="9" fontId="1" fillId="0" borderId="0" applyFont="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Percent	list	cellXfs	count="2"
+excel aptos Percent	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Percent	xf	cellXfs 1	<xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="1" applyFont="1"/>
+excel aptos Percent	list	cellStyles	count="2"
+excel aptos Percent	cellStyle	cellStyles 0	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Percent	cellStyle	cellStyles 1	<cellStyle name="Percent" xfId="1" builtinId="5"/>
+excel aptos Percent	list	dxfs	count="0"
+excel aptos Percent	cell	A1	absent
+excel aptos Percent	cell	B1	absent
+excel aptos Percent	cell	C1	absent
+excel aptos Percent	cell	A2	absent
+excel aptos Percent	cell	B2	1
+excel aptos Percent	cell	C2	
+excel aptos Percent	cell	A3	absent
+excel aptos Percent	cell	B3	
+excel aptos Percent	cell	C3	
+excel aptos Percent	cell	A4	absent
+excel aptos Percent	cell	B4	
+excel aptos Percent	cell	C4	
+excel aptos 20% - Accent2 object	count	numFmts	absent
+excel aptos 20% - Accent2 object	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos 20% - Accent2 object	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos 20% - Accent2 object	font	fonts 1	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos 20% - Accent2 object	list	fills	count="3"
+excel aptos 20% - Accent2 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos 20% - Accent2 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos 20% - Accent2 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="5" tint="0.79998168889431442"/><bgColor indexed="65"/></patternFill></fill>
+excel aptos 20% - Accent2 object	list	borders	count="1"
+excel aptos 20% - Accent2 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos 20% - Accent2 object	list	cellStyleXfs	count="2"
+excel aptos 20% - Accent2 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos 20% - Accent2 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos 20% - Accent2 object	list	cellXfs	count="2"
+excel aptos 20% - Accent2 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos 20% - Accent2 object	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+excel aptos 20% - Accent2 object	list	cellStyles	count="2"
+excel aptos 20% - Accent2 object	cellStyle	cellStyles 0	<cellStyle name="20% - Accent2" xfId="1" builtinId="34"/>
+excel aptos 20% - Accent2 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos 20% - Accent2 object	list	dxfs	count="0"
+excel aptos 20% - Accent2 object	cell	A1	absent
+excel aptos 20% - Accent2 object	cell	B1	absent
+excel aptos 20% - Accent2 object	cell	C1	absent
+excel aptos 20% - Accent2 object	cell	A2	absent
+excel aptos 20% - Accent2 object	cell	B2	1
+excel aptos 20% - Accent2 object	cell	C2	
+excel aptos 20% - Accent2 object	cell	A3	absent
+excel aptos 20% - Accent2 object	cell	B3	
+excel aptos 20% - Accent2 object	cell	C3	
+excel aptos 20% - Accent2 object	cell	A4	absent
+excel aptos 20% - Accent2 object	cell	B4	
+excel aptos 20% - Accent2 object	cell	C4	
+excel aptos Accent6 object	count	numFmts	absent
+excel aptos Accent6 object	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Accent6 object	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Accent6 object	font	fonts 1	<font><sz val="12"/><color theme="0"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Accent6 object	list	fills	count="3"
+excel aptos Accent6 object	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Accent6 object	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Accent6 object	fill	fills 2	<fill><patternFill patternType="solid"><fgColor theme="9"/></patternFill></fill>
+excel aptos Accent6 object	list	borders	count="1"
+excel aptos Accent6 object	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Accent6 object	list	cellStyleXfs	count="2"
+excel aptos Accent6 object	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Accent6 object	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyNumberFormat="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Accent6 object	list	cellXfs	count="2"
+excel aptos Accent6 object	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Accent6 object	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="1"/>
+excel aptos Accent6 object	list	cellStyles	count="2"
+excel aptos Accent6 object	cellStyle	cellStyles 0	<cellStyle name="Accent6" xfId="1" builtinId="49"/>
+excel aptos Accent6 object	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Accent6 object	list	dxfs	count="0"
+excel aptos Accent6 object	cell	A1	absent
+excel aptos Accent6 object	cell	B1	absent
+excel aptos Accent6 object	cell	C1	absent
+excel aptos Accent6 object	cell	A2	absent
+excel aptos Accent6 object	cell	B2	1
+excel aptos Accent6 object	cell	C2	
+excel aptos Accent6 object	cell	A3	absent
+excel aptos Accent6 object	cell	B3	
+excel aptos Accent6 object	cell	C3	
+excel aptos Accent6 object	cell	A4	absent
+excel aptos Accent6 object	cell	B4	
+excel aptos Accent6 object	cell	C4	
+excel aptos Hyperlink	count	numFmts	absent
+excel aptos Hyperlink	list	fonts	count="2" x14ac:knownFonts="1"
+excel aptos Hyperlink	font	fonts 0	<font><sz val="12"/><color theme="1"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Hyperlink	font	fonts 1	<font><u/><sz val="12"/><color theme="10"/><name val="Aptos Narrow"/><family val="2"/><scheme val="minor"/></font>
+excel aptos Hyperlink	list	fills	count="2"
+excel aptos Hyperlink	fill	fills 0	<fill><patternFill patternType="none"/></fill>
+excel aptos Hyperlink	fill	fills 1	<fill><patternFill patternType="gray125"/></fill>
+excel aptos Hyperlink	list	borders	count="1"
+excel aptos Hyperlink	border	borders 0	<border><left/><right/><top/><bottom/><diagonal/></border>
+excel aptos Hyperlink	list	cellStyleXfs	count="2"
+excel aptos Hyperlink	xf	cellStyleXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+excel aptos Hyperlink	xf	cellStyleXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0"/>
+excel aptos Hyperlink	list	cellXfs	count="2"
+excel aptos Hyperlink	xf	cellXfs 0	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+excel aptos Hyperlink	xf	cellXfs 1	<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="1"/>
+excel aptos Hyperlink	list	cellStyles	count="2"
+excel aptos Hyperlink	cellStyle	cellStyles 0	<cellStyle name="Hyperlink" xfId="1" builtinId="8"/>
+excel aptos Hyperlink	cellStyle	cellStyles 1	<cellStyle name="Normal" xfId="0" builtinId="0"/>
+excel aptos Hyperlink	list	dxfs	count="0"
+excel aptos Hyperlink	cell	A1	absent
+excel aptos Hyperlink	cell	B1	absent
+excel aptos Hyperlink	cell	C1	absent
+excel aptos Hyperlink	cell	A2	absent
+excel aptos Hyperlink	cell	B2	1
+excel aptos Hyperlink	cell	C2	
+excel aptos Hyperlink	cell	A3	absent
+excel aptos Hyperlink	cell	B3	
+excel aptos Hyperlink	cell	C3	
+excel aptos Hyperlink	cell	A4	absent
+excel aptos Hyperlink	cell	B4	
+excel aptos Hyperlink	cell	C4	

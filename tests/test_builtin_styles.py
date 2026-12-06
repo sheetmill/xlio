@@ -21,7 +21,7 @@ from typing import Any
 import pytest
 
 pytest.importorskip("xlsxwriter")
-from capture import cell_style_defs, cell_styles
+from capture import cell_style_defs, cell_style_more, cell_styles
 from capture.style_apply import BASE
 
 import xlio.edit
@@ -153,10 +153,25 @@ def test_the_table_is_what_the_tool_derives():
     assert tool.data() == STYLES
 
 
-def test_unknown_and_uncaptured_styles_are_refused(tmp_path):
+def test_unknown_styles_are_refused_and_names_compared_case_aside():
     with xlio.edit.open(BASE, platform="mac") as package:
         with pytest.raises(KeyError):
             package.styles.style_format(0, "No Such Style")
-        with pytest.raises(ValueError, match="not yet in the captures"):
-            package.styles.style_format(0, "20% - Accent1")
         assert package.styles.style_format(0, "good") == package.styles.style_format(0, "Good")
+        assert package.styles.style_format(0, "20% - Accent1") > 0
+
+
+MORE = {"windows": cell_style_more.WINDOWS_CASES, "mac": cell_style_more.MAC_CASES}
+
+
+@pytest.mark.parametrize(("platform", "case"), [(p, c) for p, cases in MORE.items() for c in cases])
+def test_more_cases_are_excel_s(tmp_path, platform, case):
+    path = PLATFORMS[platform] / "cell_style_more.tsv"
+    if not path.exists():
+        pytest.skip(f"no capture for {platform}")
+    base_name, step = MORE[platform][case]
+    base = tmp_path / "base.xlsx"
+    cell_style_more.BASES[base_name](base)
+    if step[0] == "ostyle":  # the object model's route: the same style
+        step = ("style", *step[1:])
+    _check(tmp_path, path, case, base, [step], platform)

@@ -1,10 +1,11 @@
 """Excel's built-in cell styles, as it adds them to a workbook (generated; do not edit).
 
-Written by ``tools/builtin_styles.py`` from captures ``cell_style_defs`` (both platforms;
-``tests/test_builtin_styles.py`` checks it holds what the tool derives). A style's ``font`` is
-``normal``, ``hyperlink``, or a record (``<sz/>`` and ``<name/>`` to fill in) with the theme font
-it names (``minor``, ``major``); ``sizes`` gives its size per platform, ``None`` where none was
-captured; ``mac`` says whether Excel for Mac's style was reached and recorded.
+Written by ``tools/builtin_styles.py`` from captures ``cell_style_defs`` and ``cell_style_more``
+(both platforms; ``tests/test_builtin_styles.py`` checks it holds what the tool derives). A
+style's ``font`` is ``normal``, ``hyperlink``, or a record (``<sz/>`` and ``<name/>`` to fill in)
+with the theme font it names (``minor``, ``major``); ``sizes`` gives its size per platform,
+``None`` where none was captured; ``mac`` says whether Excel for Mac's style was reached and
+recorded.
 """
 
 from __future__ import annotations
@@ -29,9 +30,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "20% - Accent2": {
         "alignment": None,
@@ -50,9 +51,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "20% - Accent3": {
         "alignment": None,
@@ -71,9 +72,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "20% - Accent4": {
         "alignment": None,
@@ -92,9 +93,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "20% - Accent5": {
         "alignment": None,
@@ -113,9 +114,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "20% - Accent6": {
         "alignment": None,
@@ -134,9 +135,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "40% - Accent1": {
         "alignment": None,
@@ -155,9 +156,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "40% - Accent2": {
         "alignment": None,
@@ -176,9 +177,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "40% - Accent3": {
         "alignment": None,
@@ -197,9 +198,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "40% - Accent4": {
         "alignment": None,
@@ -218,9 +219,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "40% - Accent5": {
         "alignment": None,
@@ -239,9 +240,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "40% - Accent6": {
         "alignment": None,
@@ -260,9 +261,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "60% - Accent1": {
         "alignment": None,
@@ -281,9 +282,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "60% - Accent2": {
         "alignment": None,
@@ -302,9 +303,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "60% - Accent3": {
         "alignment": None,
@@ -323,9 +324,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "60% - Accent4": {
         "alignment": None,
@@ -344,9 +345,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "60% - Accent5": {
         "alignment": None,
@@ -365,9 +366,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "60% - Accent6": {
         "alignment": None,
@@ -386,9 +387,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="1"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "Accent1": {
         "alignment": None,
@@ -405,9 +406,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="0"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "Accent2": {
         "alignment": None,
@@ -424,9 +425,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="0"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "Accent3": {
         "alignment": None,
@@ -443,9 +444,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="0"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "Accent4": {
         "alignment": None,
@@ -462,9 +463,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="0"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "Accent5": {
         "alignment": None,
@@ -481,9 +482,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="0"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "Accent6": {
         "alignment": None,
@@ -500,9 +501,9 @@ STYLES: dict[str, dict[str, Any]] = {
             '<font><sz/><color theme="0"/><name/><family val="2"/><scheme val="minor"/></font>',
             "minor",
         ),
-        "mac": False,
+        "mac": True,
         "number_format": (0, None),
-        "sizes": {"mac": None, "windows": "11"},
+        "sizes": {"mac": "12", "windows": "11"},
     },
     "Bad": {
         "alignment": None,

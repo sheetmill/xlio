@@ -158,8 +158,9 @@ class Styles:
     def style_format(self, base: int, name: str) -> int:
         """The index of the cell format of a cell in format ``base`` with a named style applied.
 
-        As Excel's Cell Styles gallery applies one (captures ``cell_styles`` and
-        ``cell_style_defs``, both platforms): the cell's format takes the parts the style
+        As Excel's Cell Styles gallery applies one (captures ``cell_styles``,
+        ``cell_style_defs`` and ``cell_style_more``, both platforms; the object model applies the
+        same): the cell's format takes the parts the style
         includes from the style's format and keeps its own for the rest, its apply flags set
         where its parts differ from the style's. A link gives its cell the Hyperlink style
         (``"Hyperlink"``), which includes the font alone. ``name`` is compared as Excel
@@ -178,8 +179,6 @@ class Styles:
 
         Raises:
             KeyError: Neither the workbook nor Excel has a style of that name.
-            ValueError: A themed built-in style (the accents and their tints) on
-                ``platform="mac"``, not yet recorded from Excel for Mac.
         """
         fonts = self._theme_fonts() if self._theme_fonts is not None else None
         if fonts is None:
