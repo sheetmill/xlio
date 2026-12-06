@@ -1,6 +1,8 @@
 -- Open a workbook (argument 1), make changes on its sheet "Data", save it as argument 2 and close
 -- it. The rest come in threes: "link", a cell, "" (a hyperlink to https://example.com/a added
--- to the cell, make new hyperlink); "border", a cell, "" (a thin bottom border); or "style", a
+-- to the cell, make new hyperlink); "border", a cell, "" (a thin bottom border); "ostyle", a
+-- cell, a style's name (the object model's route: the range's style object set to the workbook's
+-- style of that name); or "style", a
 -- cell, a style's name (the cell selected, then as a person picks a style: the ribbon's Home
 -- tab, Cell Styles, the style's item, by System Events). Needs Accessibility for System Events.
 -- Alerts are off while it runs and restored on every exit path. Touches no other open workbook.
@@ -32,6 +34,11 @@ on run argv
 			if what is "link" then
 				tell application "Microsoft Excel"
 					make new hyperlink at worksheet "Data" of xlWb with properties {address:"https://example.com/a", range object:range xlCell of worksheet "Data" of xlWb}
+				end tell
+			else if what is "ostyle" then
+				-- the object model's route: the range's style set to the workbook's style
+				tell application "Microsoft Excel"
+					set style object of range xlCell of worksheet "Data" of xlWb to style styleName of xlWb
 				end tell
 			else if what is "border" then
 				tell application "Microsoft Excel"
