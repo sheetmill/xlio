@@ -26,6 +26,7 @@ import datetime
 import io
 import re
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -73,6 +74,14 @@ def _book(path: Path, options: tuple[str, ...]) -> None:
         columns[0]["total_string"] = "Total"
         columns[3]["total_function"] = "sum"
     ws.add_table(f"B2:E{8 if 'totals' in options else 7}", table)
+    for option in options:  # "E5 0.00", "E5 bold 0.00", "E5 9": a cell's own format
+        if " " in option:
+            ref, *spec = option.split()
+            code = spec[-1]  # digits: a built-in format's id
+            fmt: dict[str, Any] = {"num_format": int(code) if code.isdigit() else code}
+            if "bold" in spec:
+                fmt["bold"] = True
+            ws.write_blank(ref, None, wb.add_format(fmt))
     wb.close()
 
 
@@ -102,28 +111,39 @@ def _step(action: Action) -> dict[str, object]:
             "keys": [{"key": "delete"}]}  # fmt: skip
 
 
-def _steps() -> dict[str, list[dict[str, object]]]:
-    return {case: [_step(a) for a in actions] for case, (_, actions) in CASES.items()}
+Cases = dict[str, tuple[tuple[str, ...], list[Action]]]
+Records = Callable[[bytes], list[list[str]]]
 
 
-def windows_write(job_id: str, out: Path) -> Path:
+def _steps(cases: Cases) -> dict[str, list[dict[str, object]]]:
+    return {case: [_step(a) for a in actions] for case, (_, actions) in cases.items()}
+
+
+def windows_write(job_id: str, out: Path, suite: str = SUITE, cases: Cases = CASES) -> Path:
     """The Windows job's folder."""
-    purpose = ("table_calc: open a workbook holding a table, type formulas into its cells "
+    purpose = (f"{suite}: open a workbook holding a table, type formulas into its cells "
                "(keystrokes) or clear cells (Delete), and save an .xlsx copy")  # fmt: skip
     out.mkdir(parents=True, exist_ok=True)
     built = {}
-    for k, (case, (options, _)) in enumerate(CASES.items()):
-        built[case] = out / f"table_calc_{k}.xlsx"
+    for k, (case, (options, _)) in enumerate(cases.items()):
+        built[case] = out / f"{suite}_{k}.xlsx"
         _book(built[case], options)
-    return apply_job.write(job_id, out, purpose, _steps(), built)
+    return apply_job.write(job_id, out, purpose, _steps(cases), built)
 
 
-def windows_read(job: Path, result: Path) -> Path:
-    """``tests/captures/windows/table_calc.tsv`` and its job."""
+def windows_read(
+    job: Path,
+    result: Path,
+    suite: str = SUITE,
+    cases: Cases = CASES,
+    records: Records = records,
+    generator: str = "capture/table_calc.py",
+) -> Path:
+    """``tests/captures/windows/<suite>.tsv`` and its job."""
     method = ["method: the job beside this file opens a copy of each case's base (built by",
-              "  capture/table_calc.py), types formulas into the table's cells (keystrokes) or",
+              f"  {generator}), types formulas into the table's cells (keystrokes) or",
               "  clears cells (Delete) and saves an .xlsx copy"]  # fmt: skip
-    return apply_job.read(SUITE, "capture/table_calc.py", method, job, result, _steps(), records)
+    return apply_job.read(suite, generator, method, job, result, _steps(cases), records)
 
 
 def _act(action: Action) -> str:
@@ -164,8 +184,13 @@ def _case(src: Path, out: Path, actions: list[Action]) -> str:
                    "set display alerts to true\nend tell")  # fmt: skip
 
 
-def mac() -> Path:
-    """The Mac capture: ``tests/captures/table_calc.tsv``."""
+def mac(
+    suite: str = SUITE,
+    cases: Cases = CASES,
+    records: Records = records,
+    generator: str = "capture/table_calc.py",
+) -> Path:
+    """The Mac capture: ``tests/captures/<suite>.tsv``."""
     refuse_open_workbooks()
     version = excel_version()
     CONTAINER.mkdir(parents=True, exist_ok=True)
@@ -173,7 +198,7 @@ def mac() -> Path:
     _osascript('tell application "Microsoft Excel" to set enable autocomplete to false')
     lines = []
     try:
-        for k, (case, (options, actions)) in enumerate(CASES.items()):
+        for k, (case, (options, actions)) in enumerate(cases.items()):
             src, out = CONTAINER / f"xlio_calc_in{k}.xlsx", CONTAINER / f"xlio_calc_out{k}.xlsx"
             _book(src, options)
             out.unlink(missing_ok=True)
@@ -191,14 +216,14 @@ def mac() -> Path:
         restore = "false" if before.stdout.strip() == "false" else "true"
         _osascript(f'tell application "Microsoft Excel" to set enable autocomplete to {restore}')
     head = [
-        f"# suite: {SUITE} (capture/table_calc.py mac); Excel {version} for Mac, en_US",
+        f"# suite: {suite} ({generator} mac); Excel {version} for Mac, en_US",
         edition_line(),
         f"# captured: {datetime.date.today()}; method: each case's base built by "
-        "capture/table_calc.py, formulas typed into its cells and cells cleared (forward "
+        f"{generator}, formulas typed into its cells and cells cleared (forward "
         "delete) by System Events, AutoComplete off, and the workbook saved",
         "\t".join(COLUMNS),
     ]
-    path = CAPTURES / f"{SUITE}.tsv"
+    path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)
     return path
 
