@@ -212,3 +212,78 @@ def test_emf_and_wmf_are_written_as_excel_writes_them(tmp_path, case, make):
     assert excel["media", name] == f"{len(image)} {hashlib.sha256(image).hexdigest()}"
     for default in re.findall(r"<Default [^>]*/>", excel["types", ""]):
         assert default in parts["[Content_Types].xml"].decode()
+
+
+WINDOWS = Path(__file__).parent / "captures" / "windows" / "picture_add.tsv"
+
+
+def _windows(case: str) -> dict[tuple[str, str], str]:
+    rows = [line.split("\t") for line in WINDOWS.read_text("utf-8").splitlines()]
+    return {(r[1], r[2]): r[3].replace("\\r\\n", "\r\n") for r in rows if r[0] == case}
+
+
+@pytest.mark.parametrize(
+    ("case", "make"),
+    [("ui png", picture_add.png), ("script png", picture_add.png),
+     ("script png twice", picture_add.png), ("script gif", picture_add.gif),
+     ("script emf", picture_types.emf), ("script wmf", picture_types.wmf)],
+)  # fmt: skip
+def test_a_picture_is_written_as_excel_for_windows_writes_it(tmp_path, case, make):
+    """The Windows capture: given its places, the drawing part is Excel's but for creation ids."""
+    excel = _windows(case)
+    drawing = excel["part", "xl/drawings/drawing1.xml"]
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    picture_add._base(base)
+    with xlio.edit.open(base) as package:
+        sheet = package.sheet("Data")
+        for box, locked in _boxes(drawing):
+            sheet.add_picture(make(), box=box, lock_aspect=locked)
+        package.save(out)
+    parts = _parts(out)
+    assert GUID.sub("{}", parts["xl/drawings/drawing1.xml"].decode()) == GUID.sub("{}", drawing)
+    assert {n for n in parts if n.startswith("xl/media/")} == {
+        k for kind, k in excel if kind == "media"
+    }
+
+
+def test_a_picture_beside_another_object_takes_the_next_id_but_one(tmp_path):
+    """The Windows capture: beside a text box of id 2, the picture is id 4, "Picture 3"."""
+    from capture import picture_win
+
+    excel = _windows("beside a text box")
+    drawing = excel["part", "xl/drawings/drawing1.xml"]
+    pictures = re.findall(r"<xdr:twoCellAnchor\b(?:(?!</xdr:twoCellAnchor>).)*?<xdr:pic>.*?"
+                          r"</xdr:twoCellAnchor>", drawing, re.S)  # fmt: skip
+    (theirs,) = pictures
+    ((box, locked),) = _boxes(theirs)
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    picture_win._textbox(base)
+    with xlio.edit.open(base) as package:
+        assert package.sheet("Data").add_picture(picture_add.png(), box=box,
+                                                 lock_aspect=locked) == 4  # fmt: skip
+        package.save(out)
+    ours = _parts(out)["xl/drawings/drawing1.xml"].decode()
+    mine = re.findall(r"<xdr:twoCellAnchor\b(?:(?!</xdr:twoCellAnchor>).)*?<xdr:pic>.*?"
+                      r"</xdr:twoCellAnchor>", ours, re.S)  # fmt: skip
+    assert [GUID.sub("{}", m) for m in mine] == [GUID.sub("{}", theirs)]
+
+
+def test_one_image_on_two_sheets_is_one_part(tmp_path):
+    """The Windows capture: each sheet's drawing from id 3, one media part for both."""
+    from capture import picture_win
+
+    excel = _windows("two sheets")
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    picture_win._two(base)
+    with xlio.edit.open(base) as package:
+        for sheet, part in (("Data", "drawing1"), ("Other", "drawing2")):
+            ((box, locked),) = _boxes(excel["part", f"xl/drawings/{part}.xml"])
+            package.sheet(sheet).add_picture(picture_add.png(), box=box, lock_aspect=locked)
+        package.save(out)
+    parts = _parts(out)
+    for part in ("drawing1", "drawing2"):
+        name = f"xl/drawings/{part}.xml"
+        assert GUID.sub("{}", parts[name].decode()) == GUID.sub("{}", excel["part", name])
+        rels = f"xl/drawings/_rels/{part}.xml.rels"
+        assert parts[rels].decode() == excel["part", rels]
+    assert [n for n in parts if n.startswith("xl/media/")] == ["xl/media/image1.png"]

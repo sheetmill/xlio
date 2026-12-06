@@ -1,25 +1,27 @@
 """Pictures added to a sheet, as Excel writes them, and an image's size read from its bytes.
 
-Behind ``xlio.edit.Sheet.add_picture``. What Excel for Mac writes for a picture it inserts, by its
-Insert > Picture dialog and by script (captures ``picture_add`` and ``picture_types``):
+Behind ``xlio.edit.Sheet.add_picture``. What Excel writes for a picture it inserts, by its Insert >
+Picture dialog and by its object model, alike on both platforms but for the size and place, which
+are the caller's (captures ``picture_add`` and ``picture_types``, Excel for Mac, and
+``tests/captures/windows/picture_add.tsv``, Excel for Windows):
 
 - the sheet's ``<drawing r:id>`` and its relationship to ``xl/drawings/drawingN.xml``
   (``drawing+xml``), made where the sheet has none; a ``Default`` content type per image extension;
 - in the drawing part (root ``xdr:wsDr`` declaring ``xdr`` and ``a``), per picture the anchor the
   caller gives (Excel's dialog writes ``twoCellAnchor editAs="oneCell"``), then ``xdr:pic``: ``cNvPr
   id`` and ``name="Picture N"`` (the first picture id 3 and "Picture 2", the second id 5 and
-  "Picture 4": the id two past the highest, the name's number one less), ``descr`` where given, an
+  "Picture 4"; beside a text box of id 2, id 4 and "Picture 3": the id two past the drawing's
+  highest, the name's number one less; each sheet's drawing from id 3), ``descr`` where given, an
   ``a16:creationId`` (a random GUID); ``a:picLocks``, ``noChangeAspect="1"`` as the dialog writes it
-  (bare as the script does); ``a:blip r:embed`` with ``a14:useLocalDpi val="0"`` (bare for an EMF or
-  WMF), ``a:stretch/a:fillRect``; ``a:xfrm`` (offset and size, beside the anchor), ``a:prstGeom
-  prst="rect"``; ``xdr:clientData``;
-- the image once in ``xl/media/imageN.ext``, kept as it is: one part for the same bytes twice.
+  (bare as Excel for Mac's scripting writes it; Windows' ``Shapes.AddPicture2`` locks it); ``a:blip
+  r:embed`` with ``a14:useLocalDpi val="0"`` (bare for an EMF or WMF), ``a:stretch/a:fillRect``;
+  ``a:xfrm`` (offset and size, beside the anchor), ``a:prstGeom prst="rect"``; ``xdr:clientData``;
+- the image once in ``xl/media/imageN.ext``, kept as it is: one part for the same bytes twice, on
+  one sheet or two.
 
 Types taken: PNG, GIF, JPEG (``.jpg``), TIFF, EMF and WMF, which Excel keeps as they are (EMF and
 WMF: capture ``picture_types``). BMP and WebP are refused (Excel stores them as PNG, which xlio
 cannot make); SVG is not built.
-Not captured, done as stated: a picture beside a drawing that has other objects (ids from the
-highest there); an image a drawing already relates to (its relationship reused).
 """
 
 from __future__ import annotations

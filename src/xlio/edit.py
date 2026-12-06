@@ -544,14 +544,15 @@ class Sheet:
     ) -> int:
         """Put a picture over the sheet's cells; returns its id (``cNvPr id``).
 
-        Written as Excel for Mac writes a picture it inserts (captures ``picture_add`` and
-        ``picture_types``, its Insert > Picture dialog and its scripting alike): the sheet's
-        drawing part (made, with ``<drawing>``, where it has none) gains the anchor ``box``
-        gives, the picture (``Picture N``, its id two past the drawing's highest, a random
-        ``a16:creationId``) and its position and size; the image is stored once as it is, a
-        second picture of the same bytes sharing it. ``lock_aspect`` locks the aspect ratio
-        (``noChangeAspect``), as the dialog does; ``False`` writes the lock bare, as Excel's
-        scripting does. Windows is still to be captured.
+        Written as Excel writes a picture it inserts, by its Insert > Picture dialog and its object
+        model, alike on both platforms (captures ``picture_add`` and ``picture_types``, Excel for
+        Mac, and ``tests/captures/windows/picture_add.tsv``, Excel for Windows): the sheet's drawing
+        part (made, with ``<drawing>``, where it has none) gains the anchor ``box`` gives, the
+        picture (``Picture N``, its id two past the drawing's highest, a random ``a16:creationId``)
+        and its position and size; the image is stored once as it is, a picture of the same bytes,
+        on this sheet or another, sharing it. ``lock_aspect`` locks the aspect ratio
+        (``noChangeAspect``), as the dialog and Windows' ``Shapes.AddPicture2`` do; ``False`` writes
+        the lock bare, as Excel for Mac's scripting does.
 
         Args:
             image: The image's bytes: PNG, GIF, JPEG, TIFF, EMF or WMF, which Excel keeps as
