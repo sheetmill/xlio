@@ -154,34 +154,38 @@ def _step(case: str) -> dict[str, object]:
     return {**step, "keys": keys}
 
 
-def windows_write(job_id: str, out: Path) -> Path:
+def windows_write(
+    job_id: str, out: Path, suite: str = SUITE, cases: dict[str, Image] = WINDOWS
+) -> Path:
     """The Windows job's folder."""
-    purpose = ("picture_bands: open a workbook, insert a picture of a given resolution by the "
+    purpose = (f"{suite}: open a workbook, insert a picture of a given resolution by the "
                "Insert Picture dialog (keystrokes) and save an .xlsx copy")  # fmt: skip
     out.mkdir(parents=True, exist_ok=True)
-    base = out / "picture_bands_base.xlsx"
+    base = out / f"{suite}_base.xlsx"
     picture_add._base(base)
-    folder = apply_job.write(job_id, out, purpose, {c: [_step(c)] for c in WINDOWS}, base)
-    images(folder / "files", WINDOWS)
+    folder = apply_job.write(job_id, out, purpose, {c: [_step(c)] for c in cases}, base)
+    images(folder / "files", cases)
     return folder
 
 
-def windows_read(job: Path, result: Path) -> Path:
-    """``tests/captures/windows/picture_bands.tsv`` and its job."""
+def windows_read(
+    job: Path, result: Path, suite: str = SUITE, cases: dict[str, Image] = WINDOWS
+) -> Path:
+    """``tests/captures/windows/<suite>.tsv`` and its job."""
     method = ["method: the job beside this file opens a copy of a base (built by",
               "  capture/picture_add.py) per case, inserts a picture made by",
-              "  capture/picture_bands.py by the Insert Picture dialog (keystrokes) and saves",
+              f"  capture/{suite}.py by the Insert Picture dialog (keystrokes) and saves",
               "  an .xlsx copy"]  # fmt: skip
-    return apply_job.read(SUITE, "capture/picture_bands.py", method, job, result,
-                          {c: [_step(c)] for c in WINDOWS}, records)  # fmt: skip
+    return apply_job.read(suite, f"capture/{suite}.py", method, job, result,
+                          {c: [_step(c)] for c in cases}, records)  # fmt: skip
 
 
-def mac() -> Path:
-    """The Mac capture: ``tests/captures/picture_bands.tsv``."""
+def mac(suite: str = SUITE, cases: dict[str, Image] = MAC) -> Path:
+    """The Mac capture: ``tests/captures/<suite>.tsv``."""
     refuse_open_workbooks()
     version = excel_version()
     CONTAINER.mkdir(parents=True, exist_ok=True)
-    made = images(CONTAINER, MAC)
+    made = images(CONTAINER, cases)
     lines = []
     for name, path in made.items():
         data = path.read_bytes()
@@ -211,14 +215,14 @@ def mac() -> Path:
         for path in made.values():
             path.unlink(missing_ok=True)
     head = [
-        f"# suite: {SUITE} (capture/picture_bands.py mac); Excel {version} for Mac, en_US",
+        f"# suite: {suite} (capture/{suite}.py mac); Excel {version} for Mac, en_US",
         edition_line(),
-        f"# captured: {datetime.date.today()}; method: images made by capture/picture_bands.py "
+        f"# captured: {datetime.date.today()}; method: images made by capture/{suite}.py "
         "(and sips), each inserted by the Insert Picture dialog (System Events, "
         "picture_add.applescript) into picture_add's base, and the workbook saved",
         "\t".join(COLUMNS),
     ]
-    path = CAPTURES / f"{SUITE}.tsv"
+    path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)
     return path
 
