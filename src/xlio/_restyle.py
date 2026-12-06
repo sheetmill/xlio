@@ -27,9 +27,9 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 import xlio
 from xlio._book import Book
@@ -77,9 +77,12 @@ _ALIGN_ORDER = ("horizontal", "vertical", "textRotation", "wrapText", "indent", 
 _DEFAULTS = {"horizontal": "general", "vertical": "bottom", "textRotation": "0", "wrapText": "0",
              "indent": "0", "shrinkToFit": "0", "locked": "1", "hidden": "0"}  # fmt: skip
 _LISTS = {"numFmts": "numFmt", "fonts": "font", "fills": "fill", "borders": "border",
-          "cellXfs": "xf", "dxfs": "dxf"}  # fmt: skip
+          "cellStyleXfs": "xf", "cellXfs": "xf", "cellStyles": "cellStyle",
+          "dxfs": "dxf"}  # fmt: skip
 # Where a list Excel writes goes when the part lacks it: before the first of these.
 _AFTER = {"numFmts": ("fonts", "fills", "borders", "cellStyleXfs", "cellXfs"),
+          "cellStyleXfs": ("cellXfs", "cellStyles", "dxfs", "tableStyles", "colors", "extLst"),
+          "cellStyles": ("dxfs", "tableStyles", "colors", "extLst"),
           "dxfs": ("tableStyles", "colors", "extLst")}  # fmt: skip
 _ATTR = re.compile(r'([\w:]+)="([^"]*)"')
 
@@ -227,15 +230,16 @@ class StylesEdit:
             self.records[name] = re.findall(rf"<{tag}\b[^>]*?/>|<{tag}\b[^>]*?>.*?</{tag}>", body,
                                             re.S)  # fmt: skip
         self._added: dict[str, list[str]] = {name: [] for name in _LISTS}
-        self._sorted: set[str] = set()  # lists written again in id order (numFmts)
+        self._sorted: set[str] = set()  # lists written again in order (numFmts by id,
+        # cellStyles by name)
 
     # Finding or adding one record ------------------------------------------------------------
 
-    def _index(self, name: str, record: str) -> int:
-        """The index of ``record`` in list ``name``, appended if the list lacks it."""
+    def _index(self, name: str, record: str, start: int = 0) -> int:
+        """The index of ``record`` in list ``name`` from ``start`` on, appended if not there."""
         records = self.records[name]
-        if record in records:
-            return records.index(record)
+        if record in records[start:]:
+            return records.index(record, start)
         records.append(record)
         self._added[name].append(record)
         return len(records) - 1
@@ -477,7 +481,7 @@ class StylesEdit:
             total = len(self.records[name])
             m = re.search(rf"<(\w+:)?{name}\b([^>]*?)(/?)>", text)
             if name in self._sorted:
-                added = sorted(added, key=_record_id)
+                added = sorted(added, key=_SORT_KEYS[name])
             if m is None:
                 at = min(
                     (i for after in _AFTER.get(name, ()) if (i := text.find(f"<{after}")) >= 0),
@@ -499,8 +503,8 @@ class StylesEdit:
                 continue
             close = text.index(f"</{p}{name}>", m.end())
             head = f"<{p}{name}{attrs}>"
-            if name in self._sorted:  # every record again, in id order
-                body = "".join(sorted(self.records[name], key=_record_id))
+            if name in self._sorted:  # every record again, in order
+                body = "".join(sorted(self.records[name], key=_SORT_KEYS[name]))
                 text = text[: m.start()] + head + body + text[close:]
                 continue
             text = text[: m.start()] + head + text[m.end() : close] + "".join(added) + text[close:]
@@ -509,6 +513,13 @@ class StylesEdit:
 
 def _record_id(record: str) -> int:
     return int(dict(_ATTR.findall(record)).get("numFmtId", "0"))
+
+
+def _style_name(record: str) -> str:
+    return _unescape(dict(_ATTR.findall(record)).get("name", "")).casefold()
+
+
+_SORT_KEYS: dict[str, Callable[[str], Any]] = {"numFmts": _record_id, "cellStyles": _style_name}
 
 
 def _escape(text: str) -> str:

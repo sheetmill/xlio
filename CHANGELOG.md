@@ -29,6 +29,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Sheet.data_validations`. A consumer that read them from `unparsed` reads them there.
 
 ### Added
+- `xlio.edit.Styles.style_format(base, name)` gives the format of a cell with a named cell style
+  applied, as Excel's Cell Styles gallery applies one on both platforms: the parts the style
+  includes come from the style, the rest stay the cell's own, the apply flags set where they
+  differ. A link's cell takes `"Hyperlink"`. A built-in style the workbook lacks is added as Excel
+  adds it, its records from Excel's own definitions (captured on both platforms: the body styles'
+  fonts are 11 points on Windows and 12 on the Mac; the themed styles are not captured on the Mac
+  and refused there).
 - `Table.style_regions(style, *, hidden_rows=(), hidden_columns=())` gives each element of a table
   style that applies to the table with its regions, in the order that stacks them, and
   `Table.cell_formats(style, ...)` the format the style gives each cell, its lines placed per cell

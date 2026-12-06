@@ -24,6 +24,7 @@ import os
 import re
 import shutil
 import tempfile
+import xml.etree.ElementTree
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
 from typing import BinaryIO, Literal
@@ -49,6 +50,7 @@ from xlio._layout import (
 )
 from xlio._links import LinkStep
 from xlio._links import prepare as prepare_links
+from xlio._named_styles import style_format
 from xlio._notes_write import NoteBox, NoteStep
 from xlio._notes_write import prepare as prepare_notes
 from xlio._package import ReadLimits
@@ -79,6 +81,7 @@ from xlio._table_write import TableStep, check_columns, free_name, taken_names
 from xlio._table_write import prepare as prepare_tables
 from xlio._tables import TableColumn, TableStyleInfo
 from xlio._text import _which
+from xlio._theme import read_theme
 from xlio._types import cell_ref
 from xlio._validation import prepare as prepare_validations
 from xlio._workbook import SheetState as SheetStateValue
@@ -118,8 +121,15 @@ class Styles:
     Excel drops it, renumbering the rest, when it next saves the file.
     """
 
-    def __init__(self, data: bytes) -> None:
+    def __init__(
+        self,
+        data: bytes,
+        platform: Platform = "windows",
+        theme_fonts: Callable[[], tuple[str, str] | None] | None = None,
+    ) -> None:
         self._edit = StylesEdit(data)
+        self._platform: Platform = platform
+        self._theme_fonts = theme_fonts
 
     def cell_format(self, base: int, change: Change) -> int:
         """The index of the cell format of a cell in format ``base`` with ``change`` made.
@@ -144,6 +154,38 @@ class Styles:
         (capture ``layout_apply``, case ``merge``).
         """
         return self._edit.copy_format(index)
+
+    def style_format(self, base: int, name: str) -> int:
+        """The index of the cell format of a cell in format ``base`` with a named style applied.
+
+        As Excel's Cell Styles gallery applies one (captures ``cell_styles`` and
+        ``cell_style_defs``, both platforms): the cell's format takes the parts the style
+        includes from the style's format and keeps its own for the rest, its apply flags set
+        where its parts differ from the style's. A link gives its cell the Hyperlink style
+        (``"Hyperlink"``), which includes the font alone. ``name`` is compared as Excel
+        compares style names, case aside. A built-in style the workbook lacks is added as Excel
+        adds it, its font in the theme's fonts at its size for the edit's platform; added
+        records are appended (Excel orders them at its save, the newest style first after
+        Normal), so the indexes may differ from Excel's while every cell's format is Excel's.
+
+        Args:
+            base: The cell's format now (its ``s``; 0 for a cell without one).
+            name: The style's name: the workbook's own, or one of Excel's built-in ones
+                (``"Good"``, ``"Heading 1"``, ``"20% - Accent1"``, ``"Currency [0]"``, ...).
+
+        Returns:
+            The index to give the cell (:meth:`Sheet.set_style`).
+
+        Raises:
+            KeyError: Neither the workbook nor Excel has a style of that name.
+            ValueError: A themed built-in style (the accents and their tints) on
+                ``platform="mac"``, not yet recorded from Excel for Mac.
+        """
+        fonts = self._theme_fonts() if self._theme_fonts is not None else None
+        if fonts is None:
+            normal = re.search(r'<name val="([^"]*)"', self._edit.records["fonts"][0])
+            fonts = (normal[1], normal[1]) if normal else ("Calibri", "Cambria")
+        return style_format(self._edit, base, name, self._platform, fonts)
 
     def table_format(self, base: int, dxf: xlio.DifferentialFormat) -> int:
         """The index of the cell format of a cell in format ``base`` with a table style's format.
@@ -959,8 +1001,18 @@ class Package:
             if part is None:
                 raise KeyError("the workbook has no styles part")
             self._styles_part = part
-            self._styles = Styles(self._edit.read(part))
+            self._styles = Styles(self._edit.read(part), self.platform, self._theme_fonts)
         return self._styles
+
+    def _theme_fonts(self) -> tuple[str, str] | None:
+        """The theme's minor and major Latin typefaces, or ``None`` without a theme."""
+        rels = self._edit.relationships(self.workbook_part)
+        part = next((t for _, typ, t, ext in rels if typ.endswith("/theme") and not ext), None)
+        if part is None or not self._edit.exists(part):
+            return None
+        theme = read_theme(xml.etree.ElementTree.fromstring(self._edit.read(part)), part)
+        minor, major = theme.minor_fonts.latin, theme.major_fonts.latin
+        return (minor, major) if minor and major else None
 
     # Parts ---------------------------------------------------------------------------------
 
