@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - `xlio.edit.image_size` reads a JPEG's EXIF resolution before its JFIF density, as Excel sizes a
   picture on both platforms; it read the JFIF density only.
+- `xlio.edit.image_size` gives an EMF's size as Excel sizes it on both platforms: its frame in
+  its reference device's pixels, rounded up, with no resolution (Excel for Windows draws them at
+  96 dpi, Excel for Mac's dialog at 72). It gave the bounds and the device's resolution.
 - `TableColumn.name` decodes the name's `_xHHHH_` escapes, as Excel reads them: a header with a
   line break, which Excel stores as `_x000a_`, reads as the line break. It gave the stored text.
   `xlio.edit.Sheet.add_table` writes a column name so escaped (a control character as its
@@ -40,9 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   writes a rule's (no pattern named, its color the background). `add_conditional_format` writes
   each rule its own `dxf`, identical or not, as Excel saves them.
 - `xlio.edit.Sheet.add_picture(..., cstate="print")` marks a picture for print-quality compression
-  (`a:blip cstate`), as Excel marks one by its resolution (Excel for Mac from 219 dpi, Excel for
-  Windows from 300 dpi); the caller decides, and the bytes are kept as given (Excel for Windows
-  re-encodes such a JPEG).
+  (`a:blip cstate`), as Excel's Insert Picture dialog marks one by its resolution (Excel for Mac
+  from 219 dpi, Excel for Windows at 300); the caller decides, and the bytes are kept as given,
+  where Excel stores a marked picture re-encoded (Windows always, as JPEG; the Mac a PNG or TIFF as
+  JPEG, a JPEG at 300 dpi re-encoded): a known deviation.
 - `xlio.edit.image_type(image)` is public: the type `add_picture` takes an image as, from its first
   bytes.
 - `xlio.edit.Styles.style_format(base, name)` gives the format of a cell with a named cell style

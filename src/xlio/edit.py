@@ -626,11 +626,19 @@ class Sheet:
         part (made, with ``<drawing>``, where it has none) gains the anchor ``box`` gives, the
         picture (``Picture N``, its id two past the drawing's highest, a random ``a16:creationId``)
         and its position and size; the image is stored once, as given, a picture of the same
-        bytes, on this sheet or another, sharing it. Excel keeps most images as they are, but not
-        all (capture ``picture_dpi``): Excel for Windows re-encodes a JPEG of 300 dpi or more,
-        which xlio stores as given. ``lock_aspect`` locks the aspect ratio
-        (``noChangeAspect``), as the dialog and Windows' ``Shapes.AddPicture2`` do; ``False`` writes
-        the lock bare, as Excel for Mac's scripting does.
+        bytes, on this sheet or another, sharing it. Excel stores most images as they are, but
+        not one it marks for print (``cstate``; captures ``picture_routes`` and ``picture_dpi``):
+        by its Insert Picture dialog, Excel for Windows marks a picture of 300 dpi (220 not) and
+        stores it re-encoded as JPEG, whatever its type, as its object model does; Excel for Mac
+        marks one from 219 dpi (96 not) and stores a marked PNG or TIFF as JPEG and a marked
+        JPEG re-encoded at 300 dpi but as given at 219 and 220 (and small pictures as given).
+        Excel for Mac's scripting marks every raster picture and re-encodes it in its own type.
+        xlio stores the image as given in every case, its mark only as ``cstate`` asks: a
+        known deviation from Excel where Excel would re-encode.
+
+        ``lock_aspect`` locks the aspect ratio (``noChangeAspect``), as the dialog and Windows'
+        ``Shapes.AddPicture2`` do; ``False`` writes the lock bare, as Excel for Mac's scripting
+        does.
 
         Args:
             image: The image's bytes: PNG, GIF, JPEG, TIFF, EMF or WMF (:func:`image_type`),
@@ -640,11 +648,10 @@ class Sheet:
             description: Its alternative text (``descr``); ``None`` writes none, as Excel does.
             lock_aspect: Lock the aspect ratio, as Excel's dialog does.
             cstate: ``"print"`` marks the picture for print-quality compression
-                (``a:blip cstate``), as Excel marks one by its resolution (capture
-                ``picture_dpi``): Excel for Mac from 219 dpi (96 not; where between is
-                not captured), Excel for Windows from 300 dpi (220 not). The caller
-                decides; the bytes are kept as given either way (Excel for Windows
-                re-encodes such a JPEG; Excel for Mac kept them).
+                (``a:blip cstate``), as Excel's dialog marks one by its resolution:
+                Excel for Windows at 300 dpi (220 not), Excel for Mac from 219 dpi (96
+                not; where between is still to be captured). The caller decides; the
+                bytes are kept as given either way.
 
         Raises:
             ValueError: An image of another type: BMP and WebP (Excel stores them as PNG, which

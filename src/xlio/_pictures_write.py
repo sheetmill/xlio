@@ -26,6 +26,7 @@ cannot make); SVG is not built.
 
 from __future__ import annotations
 
+import math
 import re
 import struct
 import uuid
@@ -220,11 +221,21 @@ def _tiff_size(image: bytes) -> Size:
 
 
 def _emf_size(image: bytes) -> Size:
-    """The bounds in device pixels, and the device's resolution from its size in millimeters."""
+    """The frame in its reference device's pixels, rounded up, as Excel sizes an EMF.
+
+    The frame (``rclFrame``, 0.01 mm) times the device's pixels a millimeter (``szlDevice``
+    over ``szlMillimeters``), on both platforms (captures ``picture_routes`` and
+    ``tests/captures/windows/picture_add.tsv``); no resolution: Excel for Windows draws those
+    pixels at 96 dpi, Excel for Mac's dialog at 72. Without a device size, the bounds.
+    """
     left, top, right, bottom = struct.unpack("<4i", image[8:24])
+    f_left, f_top, f_right, f_bottom = struct.unpack("<4i", image[24:40])
     dx, dy, mx, my = struct.unpack("<4i", image[72:88])
-    return (right - left + 1, bottom - top + 1, dx / mx * 25.4 if mx > 0 else None,
-            dy / my * 25.4 if my > 0 else None)  # fmt: skip
+    if dx <= 0 or dy <= 0 or mx <= 0 or my <= 0:
+        return right - left + 1, bottom - top + 1, None, None
+    width = math.ceil((f_right - f_left) / 100 * dx / mx - 1e-9)
+    height = math.ceil((f_bottom - f_top) / 100 * dy / my - 1e-9)
+    return width, height, None, None
 
 
 def _wmf_size(image: bytes) -> Size:
@@ -240,8 +251,9 @@ def image_size(image: bytes) -> Size:
 
     Read from a PNG's ``IHDR`` and ``pHYs``, a GIF's screen descriptor, a JPEG's frame header and
     its EXIF resolution, else its ``JFIF`` density (as Excel takes them on both platforms: capture
-    ``picture_dpi``), a TIFF's first directory; an EMF's bounds in device pixels and its
-    device's resolution; a placeable WMF's bounds in its own units and those units an inch. A
+    ``picture_dpi``), a TIFF's first directory; an EMF's frame in its reference device's pixels,
+    rounded up, without a resolution (as Excel sizes one: Windows draws them at 96 dpi, the Mac's
+    dialog at 72); a placeable WMF's bounds in its own units and those units an inch. A
     resolution the image does not give is ``None``.
 
     Raises:

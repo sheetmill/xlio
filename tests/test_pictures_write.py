@@ -177,10 +177,14 @@ def test_image_size():
     assert image_size(JPEG) == (40, 20, 72.0, 72.0)
     assert image_size(TIFF) == (40, 20, None, None)
     assert image_size(picture_types.wmf()) == (40, 20, 96.0, 96.0)
-    width, height, x, y = image_size(picture_types.emf())
-    assert (width, height) == (40, 20)
-    assert x is not None
-    assert round(x) == 96
+    # an EMF: its frame in its device's pixels, rounded up; Excel for Windows draws them at 96
+    # dpi (390525 x 200025 EMU, tests/captures/windows/picture_add.tsv; 771525 x 390525 EMU for
+    # the frame twice as large, capture picture_routes)
+    assert image_size(picture_types.emf()) == (41, 21, None, None)
+    from capture import picture_dpi
+
+    assert image_size(picture_dpi.emf()) == (81, 41, None, None)
+    assert (41 * 9525, 21 * 9525, 81 * 9525, 41 * 9525) == (390525, 200025, 771525, 390525)
     with pytest.raises(ValueError, match="placeable"):
         image_size(picture_types.wmf()[22:])
 
