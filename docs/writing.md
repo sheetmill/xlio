@@ -83,6 +83,9 @@ Only when asked:
   master); Excel opens a file so marked on both platforms (capture `recalc_marks`);
 - `fills=` writes the constants an array formula spills into, and `translate=` gives the cells of
   a shared formula whose master is edited their own formula text;
+- `CellEdit(number_format=...)` merges a number format into an edited cell's own format, as
+  Excel's Format Cells does (capture `style_apply`): only the number format changes, and an
+  identical cell format the workbook holds is reused, else one is appended to `styles.xml`;
 - `calculated_formulas=` makes a table column a calculated column, as Excel records one when a
   formula typed into the column fills it (captures `table_calc` and `table_dxf`, both
   platforms): the column's `calculatedColumnFormula` (the table's first data row's form) and a

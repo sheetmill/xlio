@@ -44,12 +44,21 @@ class CellEdit(NamedTuple):
             formula without a cached result.
         array_ref: Makes the formula an array formula over this range (``"B1:B5"``).
         dynamic: Marks the array formula as a dynamic array (with the workbook's cell metadata).
+        number_format: A number format for the cell, merged into its own format as Excel's
+            Format Cells merges one (capture ``style_apply``) and as Excel gives the cells a
+            typed formula fills in a table column the typed cell's (capture ``table_dxf``): only
+            the number format changes, an identical cell format the workbook holds is reused,
+            else one is appended. A code (``"0.00"``, ``"0.00%"``: a built-in code takes its id,
+            any other a custom format the workbook holds or a new one from 164) or a built-in
+            format's id, 0 to 81 (written with no format record, as Excel writes one). ``None``
+            keeps the cell's format.
     """
 
     formula: str | None
     value: CellValue | None
     array_ref: str | None = None
     dynamic: bool = False
+    number_format: str | int | None = None
 
 
 class ArrayFill(NamedTuple):
@@ -179,9 +188,16 @@ def patch(
         ValueError: A table or column ``calculated_formulas`` names does not exist, or a
             formula starts with ``=``; nothing is written.
     """
+    styles, replace = _number_formats(source, cells or {}, limits)
     edits = {
         sheet: {
-            at: _write.Edit(e.formula, _file_value(e.value), e.array_ref, e.dynamic)
+            at: _write.Edit(
+                e.formula,
+                _file_value(e.value),
+                e.array_ref,
+                e.dynamic,
+                style=styles.get((sheet, at)),
+            )
             for at, e in sheet_cells.items()
         }
         for sheet, sheet_cells in (cells or {}).items()
@@ -199,5 +215,47 @@ def patch(
         drop_calc_chain=drop_calc_chain,
         full_calc_on_load=full_calc_on_load,
         limits=limits,
+        replace=replace,
         calculated=calculated_formulas,
     )
+
+
+def _number_formats(
+    source: str | os.PathLike[str] | BinaryIO,
+    cells: Mapping[str, Mapping[tuple[int, int], CellEdit]],
+    limits: ReadLimits | None,
+) -> tuple[dict[tuple[str, tuple[int, int]], int], dict[str, bytes]]:
+    """The cell format each edit with a number format takes, and ``styles.xml`` if it changes.
+
+    Raises:
+        ValueError: A built-in format id outside 0 to 81.
+    """
+    wanted = {
+        (sheet, at): e.number_format
+        for sheet, sheet_cells in cells.items()
+        for at, e in sheet_cells.items()
+        if e.number_format is not None
+    }
+    if not wanted:
+        return {}, {}
+    from xlio._book import Book
+    from xlio._restyle import Change, StylesEdit
+
+    current: dict[tuple[str, tuple[int, int]], int] = {}
+    with Book(source, limits) as book:
+        rels = book.package.relationships(book.workbook_part)
+        part = next(t for typ, t, ext in rels.values() if typ.endswith("/styles") and not ext)
+        styles = StylesEdit(book.package.read(part))
+        before = styles.data()
+        for sheet in {s for s, _ in wanted}:
+            for cell in book.cells(book.sheet(sheet)):
+                if (sheet, (cell.row, cell.column)) in wanted:
+                    current[sheet, (cell.row, cell.column)] = cell.style
+    if not isinstance(source, (str, os.PathLike)):
+        source.seek(0)
+    found = {
+        key: styles.cell_format(current.get(key, 0), Change(number_format=code))
+        for key, code in wanted.items()
+    }
+    after = styles.data()
+    return found, ({part: after} if after != before else {})

@@ -44,6 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Sheet.data_validations`. A consumer that read them from `unparsed` reads them there.
 
 ### Added
+- `xlio.CellEdit(..., number_format=...)` gives an edited cell a number format through `patch`,
+  merged into the cell's own format as Excel's Format Cells merges one (capture `style_apply`) and
+  as Excel formats the cells a typed formula fills in a table column (capture `table_dxf`, both
+  platforms): only the number format changes, an identical cell format is reused, else one is
+  appended. A code or a built-in format's id, as `xlio.edit.Change(number_format=...)` takes it.
 - `xlio.patch(..., calculated_formulas=...)` makes table columns calculated columns, as Excel
   records one when a formula typed into the column fills it (captures `table_calc` and
   `table_dxf`, alike on both platforms): table name → column name → `xlio.CalculatedColumn(formula,
