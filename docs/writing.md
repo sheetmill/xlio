@@ -45,6 +45,15 @@ renumbering the rest, when it next saves the file. The text an array formula fil
 is written as Excel writes it: a formula's cached string (`t="str"`, the text in `<v>`), the
 shared strings untouched (capture `spill_text`, both platforms).
 
+A picture (`add_picture`) is stored exactly as given. Excel does not always do so: a picture its
+Insert Picture dialog marks for print (`cstate="print"`, which xlio writes only when asked) it
+may store re-encoded. Excel for Windows marks a picture from between 221 and 230 dpi and stores
+every marked picture as JPEG, whatever its type; Excel for Mac marks one from between 211 and
+219 dpi and stores a marked PNG or TIFF as JPEG, and a marked JPEG re-encoded from between 221
+and 240 dpi (captures `picture_routes` and `picture_marks`). xlio does not re-encode images (it
+would need an image library), so such a picture's bytes differ from what Excel would store,
+and the file may be larger than Excel's.
+
 Records `xlio.edit.Styles` adds to `styles.xml` are appended: a cell format, font or fill no cell
 uses any more is kept, and a named style's records added to the workbook go at the end of their
 lists, where Excel's save drops the unused records and lists a newly added style's format first

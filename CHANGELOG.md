@@ -48,9 +48,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   each rule its own `dxf`, identical or not, as Excel saves them.
 - `xlio.edit.Sheet.add_picture(..., cstate="print")` marks a picture for print-quality compression
   (`a:blip cstate`), as Excel's Insert Picture dialog marks one by its resolution (Excel for Mac
-  from 219 dpi, Excel for Windows at 300); the caller decides, and the bytes are kept as given,
-  where Excel stores a marked picture re-encoded (Windows always, as JPEG; the Mac a PNG or TIFF as
-  JPEG, a JPEG at 300 dpi re-encoded): a known deviation.
+  from between 211 and 219 dpi, Excel for Windows from between 221 and 230); the caller decides,
+  and the bytes are kept as given, where Excel stores a marked picture re-encoded (Windows always,
+  as JPEG; the Mac a PNG or TIFF as JPEG, a JPEG from between 221 and 240 dpi re-encoded): a known
+  deviation.
 - `xlio.edit.image_type(image)` is public: the type `add_picture` takes an image as, from its first
   bytes.
 - `xlio.edit.Styles.style_format(base, name)` gives the format of a cell with a named cell style
