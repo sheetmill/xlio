@@ -1,0 +1,94 @@
+# suite: table_grow (capture/table_grow.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-06; method: each case's base built by capture/table_grow.py, formulas typed into its cells and cells cleared (forward delete) by System Events, AutoComplete off, and the workbook saved
+case	kind	index	xml
+plain	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E8" totalsRowShown="0"><autoFilter ref="B2:E8" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total"/></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+plain	cell	B2	<c r="B2" t="s"><v>0</v></c>
+plain	cell	C2	<c r="C2" t="s"><v>1</v></c>
+plain	cell	D2	<c r="D2" t="s"><v>2</v></c>
+plain	cell	E2	<c r="E2" t="s"><v>3</v></c>
+plain	cell	B3	<c r="B3" t="s"><v>4</v></c>
+plain	cell	C3	<c r="C3"><v>1</v></c>
+plain	cell	D3	<c r="D3"><v>2.5</v></c>
+plain	cell	E3	absent
+plain	cell	B4	<c r="B4" t="s"><v>5</v></c>
+plain	cell	C4	<c r="C4"><v>2</v></c>
+plain	cell	D4	<c r="D4"><v>3.5</v></c>
+plain	cell	E4	absent
+plain	cell	B5	<c r="B5" t="s"><v>6</v></c>
+plain	cell	C5	<c r="C5"><v>3</v></c>
+plain	cell	D5	<c r="D5"><v>4.5</v></c>
+plain	cell	E5	absent
+plain	cell	B6	<c r="B6" t="s"><v>7</v></c>
+plain	cell	C6	<c r="C6"><v>4</v></c>
+plain	cell	D6	<c r="D6"><v>5.5</v></c>
+plain	cell	E6	absent
+plain	cell	B7	<c r="B7" t="s"><v>8</v></c>
+plain	cell	C7	<c r="C7"><v>5</v></c>
+plain	cell	D7	<c r="D7"><v>6.5</v></c>
+plain	cell	E7	absent
+plain	cell	B8	<c r="B8" t="s"><v>9</v></c>
+plain	cell	C8	absent
+plain	cell	D8	absent
+plain	cell	E8	absent
+plain	styles	dxfs	<dxfs count="0"/>
+xlio a1	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E8" totalsRowShown="0"><autoFilter ref="B2:E8" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>C3*D3</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+xlio a1	cell	B2	<c r="B2" t="s"><v>0</v></c>
+xlio a1	cell	C2	<c r="C2" t="s"><v>1</v></c>
+xlio a1	cell	D2	<c r="D2" t="s"><v>2</v></c>
+xlio a1	cell	E2	<c r="E2" t="s"><v>3</v></c>
+xlio a1	cell	B3	<c r="B3" t="s"><v>4</v></c>
+xlio a1	cell	C3	<c r="C3"><v>1</v></c>
+xlio a1	cell	D3	<c r="D3"><v>2.5</v></c>
+xlio a1	cell	E3	<c r="E3"><f>C3*D3</f><v>2.5</v></c>
+xlio a1	cell	B4	<c r="B4" t="s"><v>5</v></c>
+xlio a1	cell	C4	<c r="C4"><v>2</v></c>
+xlio a1	cell	D4	<c r="D4"><v>3.5</v></c>
+xlio a1	cell	E4	<c r="E4"><f>C4*D4</f><v>7</v></c>
+xlio a1	cell	B5	<c r="B5" t="s"><v>6</v></c>
+xlio a1	cell	C5	<c r="C5"><v>3</v></c>
+xlio a1	cell	D5	<c r="D5"><v>4.5</v></c>
+xlio a1	cell	E5	<c r="E5"><f>C5*D5</f><v>13.5</v></c>
+xlio a1	cell	B6	<c r="B6" t="s"><v>7</v></c>
+xlio a1	cell	C6	<c r="C6"><v>4</v></c>
+xlio a1	cell	D6	<c r="D6"><v>5.5</v></c>
+xlio a1	cell	E6	<c r="E6"><f>C6*D6</f><v>22</v></c>
+xlio a1	cell	B7	<c r="B7" t="s"><v>8</v></c>
+xlio a1	cell	C7	<c r="C7"><v>5</v></c>
+xlio a1	cell	D7	<c r="D7"><v>6.5</v></c>
+xlio a1	cell	E7	<c r="E7"><f>C7*D7</f><v>32.5</v></c>
+xlio a1	cell	B8	<c r="B8" t="s"><v>9</v></c>
+xlio a1	cell	C8	absent
+xlio a1	cell	D8	absent
+xlio a1	cell	E8	<c r="E8" s="1"><f>C8*D8</f><v>0</v></c>
+xlio a1	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="0" formatCode="General"/></dxf></dxfs>
+xlio structured	part	xl/tables/table1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" id="1" xr:uid="{00000000-000C-0000-FFFF-FFFF00000000}" name="Table1" displayName="Table1" ref="B2:E8" totalsRowShown="0"><autoFilter ref="B2:E8" xr:uid="{00000000-0009-0000-0100-000001000000}"/><tableColumns count="4"><tableColumn id="1" xr3:uid="{00000000-0010-0000-0000-000001000000}" name="Item"/><tableColumn id="2" xr3:uid="{00000000-0010-0000-0000-000002000000}" name="Qty"/><tableColumn id="3" xr3:uid="{00000000-0010-0000-0000-000003000000}" name="Price"/><tableColumn id="4" xr3:uid="{00000000-0010-0000-0000-000004000000}" name="Total" dataDxfId="0"><calculatedColumnFormula>Table1[[#This Row],[Qty]]*Table1[[#This Row],[Price]]</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium9" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>
+xlio structured	cell	B2	<c r="B2" t="s"><v>0</v></c>
+xlio structured	cell	C2	<c r="C2" t="s"><v>1</v></c>
+xlio structured	cell	D2	<c r="D2" t="s"><v>2</v></c>
+xlio structured	cell	E2	<c r="E2" t="s"><v>3</v></c>
+xlio structured	cell	B3	<c r="B3" t="s"><v>4</v></c>
+xlio structured	cell	C3	<c r="C3"><v>1</v></c>
+xlio structured	cell	D3	<c r="D3"><v>2.5</v></c>
+xlio structured	cell	E3	<c r="E3"><f>Table1[[#This Row],[Qty]]*Table1[[#This Row],[Price]]</f><v>2.5</v></c>
+xlio structured	cell	B4	<c r="B4" t="s"><v>5</v></c>
+xlio structured	cell	C4	<c r="C4"><v>2</v></c>
+xlio structured	cell	D4	<c r="D4"><v>3.5</v></c>
+xlio structured	cell	E4	<c r="E4"><f>Table1[[#This Row],[Qty]]*Table1[[#This Row],[Price]]</f><v>7</v></c>
+xlio structured	cell	B5	<c r="B5" t="s"><v>6</v></c>
+xlio structured	cell	C5	<c r="C5"><v>3</v></c>
+xlio structured	cell	D5	<c r="D5"><v>4.5</v></c>
+xlio structured	cell	E5	<c r="E5"><f>Table1[[#This Row],[Qty]]*Table1[[#This Row],[Price]]</f><v>13.5</v></c>
+xlio structured	cell	B6	<c r="B6" t="s"><v>7</v></c>
+xlio structured	cell	C6	<c r="C6"><v>4</v></c>
+xlio structured	cell	D6	<c r="D6"><v>5.5</v></c>
+xlio structured	cell	E6	<c r="E6"><f>Table1[[#This Row],[Qty]]*Table1[[#This Row],[Price]]</f><v>22</v></c>
+xlio structured	cell	B7	<c r="B7" t="s"><v>8</v></c>
+xlio structured	cell	C7	<c r="C7"><v>5</v></c>
+xlio structured	cell	D7	<c r="D7"><v>6.5</v></c>
+xlio structured	cell	E7	<c r="E7"><f>Table1[[#This Row],[Qty]]*Table1[[#This Row],[Price]]</f><v>32.5</v></c>
+xlio structured	cell	B8	<c r="B8" t="s"><v>9</v></c>
+xlio structured	cell	C8	absent
+xlio structured	cell	D8	absent
+xlio structured	cell	E8	<c r="E8" s="1"><f>Table1[[#This Row],[Qty]]*Table1[[#This Row],[Price]]</f><v>0</v></c>
+xlio structured	styles	dxfs	<dxfs count="1"><dxf><numFmt numFmtId="0" formatCode="General"/></dxf></dxfs>
