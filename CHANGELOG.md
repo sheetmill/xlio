@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- `TableColumn.name` decodes the name's `_xHHHH_` escapes, as Excel reads them: a header with a
+  line break, which Excel stores as `_x000a_`, reads as the line break. It gave the stored text.
+  `xlio.edit.Sheet.add_table` writes a column name so escaped (a control character as its
+  escape, an underscore that would read as one as `_x005F_`).
 - `patch` writes text to the shared strings, as Excel writes it, not in the cell
   (`t="inlineStr"`): a text the part holds as a plain string, in the same case, is reused and any
   other appended, with `count` and `uniqueCount` set; a workbook without shared strings gains
@@ -34,8 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   includes come from the style, the rest stay the cell's own, the apply flags set where they
   differ. A link's cell takes `"Hyperlink"`. A built-in style the workbook lacks is added as Excel
   adds it, its records from Excel's own definitions (captured on both platforms: the body styles'
-  fonts are 11 points on Windows and 12 on the Mac; the themed styles are not captured on the Mac
-  and refused there).
+  fonts are in the theme's minor font, 11 points on Windows and 12 on the Mac; Title's in its
+  major font).
 - `Table.style_regions(style, *, hidden_rows=(), hidden_columns=())` gives each element of a table
   style that applies to the table with its regions, in the order that stacks them, and
   `Table.cell_formats(style, ...)` the format the style gives each cell, its lines placed per cell

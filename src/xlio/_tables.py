@@ -434,7 +434,8 @@ class TableColumn:
 
     Attributes:
         id: Its id, unique in the table.
-        name: Its name, the header text.
+        name: Its name, the header text, its ``_xHHHH_`` escapes decoded (a line break is
+            stored ``_x000a_``), as Excel reads them.
         totals_row_function: ``sum``, ``average``, ``count``, ``custom``, ... or ``None``.
         totals_row_label: The totals row's text for this column, or ``None``.
         totals_row_formula: The formula of a ``custom`` totals function, or ``None``.
@@ -581,6 +582,8 @@ def _text_of(element: ET.Element, name: str) -> str | None:
 
 def read_table(root: ET.Element, part: str) -> Table:
     """A table part's root element."""
+    from xlio._cells import unescape  # (_cells imports _styles, which imports this module)
+
     get = root.get
     columns: list[TableColumn] = []
     style = autofilter = sort = None
@@ -594,7 +597,7 @@ def read_table(root: ET.Element, part: str) -> Table:
                 columns.append(
                     TableColumn(
                         unsigned(c.get("id"), 0),
-                        c.get("name", ""),
+                        unescape(c.get("name", "")),
                         c.get("totalsRowFunction"),
                         c.get("totalsRowLabel"),
                         _text_of(c, "totalsRowFormula"),

@@ -281,3 +281,16 @@ def test_a_table_takes_the_workbook_s_default_style(tmp_path, default):
             xlio.TableStyleInfo(default, False, False, True, False),
             xlio.TableStyleInfo("TableStyleDark1"),
         ]
+
+
+def test_a_column_name_s_escapes_are_decoded_and_written_back(tmp_path):
+    base, out = _base(tmp_path), tmp_path / "out.xlsx"
+    with xlio.edit.open(base) as package:
+        package.sheet("Data").add_table(3, 1, 4, 2, columns=_columns("Line\nTwo", "x_x0041_y"))
+        package.save(out)
+    xml = zipfile.ZipFile(out).read("xl/tables/table1.xml").decode()
+    assert 'name="Line_x000a_Two"' in xml
+    assert 'name="x_x005F_x0041_y"' in xml
+    with xlio.open(out) as wb:
+        (table,) = wb["Data"].tables
+    assert [c.name for c in table.columns] == ["Line\nTwo", "x_x0041_y"]

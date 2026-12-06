@@ -47,6 +47,20 @@ def _uid() -> str:
     return "{" + str(uuid.uuid4()).upper() + "}"
 
 
+_CONTROL = re.compile(r"_x[0-9A-Fa-f]{4}_|[\x00-\x1f]")
+
+
+def escape_x(text: str) -> str:
+    """OOXML's ``_xHHHH_`` escape of a name, as the reader decodes it.
+
+    A control character becomes its escape (a line break ``_x000a_``, which an attribute would
+    otherwise turn into a space), and an underscore that would be read as an escape ``_x005F_``.
+    """
+    return _CONTROL.sub(
+        lambda m: f"_x{ord(m[0]):04x}_" if len(m[0]) == 1 else "_x005F_" + m[0][1:], text
+    )
+
+
 def _esc(text: str) -> str:
     return (
         text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
@@ -79,7 +93,7 @@ def table_xml(table_id: int, name: str, step: TableStep) -> bytes:
         body += f'<autoFilter ref="{ref_of((r1, c1, last, c2))}" xr:uid="{uid}"/>'
     body += f'<tableColumns count="{len(step.columns)}">'
     for k, column in enumerate(step.columns, 1):
-        attrs = f' id="{k}" xr3:uid="{_uid()}" name="{_esc(column.name)}"'
+        attrs = f' id="{k}" xr3:uid="{_uid()}" name="{_esc(escape_x(column.name))}"'
         if step.totals and column.totals_row_label is not None:
             attrs += f' totalsRowLabel="{_esc(column.totals_row_label)}"'
         if step.totals and column.totals_row_function is not None:
