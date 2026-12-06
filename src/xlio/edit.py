@@ -31,6 +31,8 @@ from typing import BinaryIO, Literal
 
 import xlio
 from xlio._book import Book
+from xlio._calculated import CalculatedColumn
+from xlio._calculated import apply as apply_calculated
 from xlio._cf_write import FormatStep
 from xlio._cf_write import prepare as prepare_formats
 from xlio._clear import ClearStep, _touched, cut, cut_validation, ref_of
@@ -260,6 +262,8 @@ class Sheet:
         self._notes: list[NoteStep] = []
         self._pictures: list[PictureStep] = []
         self._sparklines: list[SparklineGroup] = []
+        self._calculated: dict[tuple[str, str], tuple[str, str, CalculatedColumn | None]] = {}
+        self._stored_tables: Callable[[], dict[str, tuple[str, list[str]]]] | None = None
         self._drawing_ids: Callable[[], int] | None = None
         self._table_name: Callable[[str | None], str] | None = None
         self._default_style: Callable[[], str | None] | None = None
@@ -587,6 +591,48 @@ class Sheet:
         self._tables.append(TableStep(step.box, step.columns, chosen, style, header, totals))
         return chosen
 
+    def set_calculated_column(
+        self, table: str, column: str, calculated: CalculatedColumn | None
+    ) -> None:
+        """Make a column of a table on this sheet a calculated column, as Excel records one.
+
+        Written at the save as :func:`xlio.patch` writes ``calculated_formulas``, as Excel records
+        a formula typed into the column that fills it (captures ``table_calc``, ``table_dxf`` and
+        ``table_grow``, alike on both platforms): the column's ``<tableColumn>`` gains
+        ``<calculatedColumnFormula>`` as its first child, replacing one it holds, and its
+        ``dataDxfId`` names a differential format added through :attr:`Package.styles`, with
+        ``calculated.number_format`` (the typed cell's) in the id and code Excel gives it.
+        ``None`` removes the column's calculated formula and keeps its ``dataDxfId``, as clearing
+        every data cell of the column does in Excel. Nothing else in the table part changes. The
+        cells are the caller's: Excel fills the column's data rows with the formula
+        (:meth:`set_formula`) and gives those without a number format of their own the typed
+        cell's (:meth:`Styles.cell_format`, :meth:`set_style`). A later call for the same column
+        replaces an earlier one.
+
+        Args:
+            table: A table on this sheet, stored or added in this edit (:meth:`add_table`), by
+                the name formulas use (``displayName``), case aside.
+            column: The column's name, case aside.
+            calculated: The column's calculated formula and the typed cell's number format, or
+                ``None`` to remove the formula.
+
+        Raises:
+            KeyError: This sheet has no such table, or the table no such column.
+            ValueError: The formula starts with ``=``.
+        """
+        if calculated is not None and calculated.formula.startswith("="):
+            raise ValueError("a formula as the file stores it, without '='")
+        tables = dict(self._stored_tables()) if self._stored_tables is not None else {}
+        for step in self._tables:
+            if step.name is not None:
+                tables[step.name.casefold()] = (step.name, [c.name for c in step.columns])
+        found = tables.get(table.casefold())
+        if found is None:
+            raise KeyError(f"no table named {table!r} on sheet {self.name!r}")
+        if column.casefold() not in {c.casefold() for c in found[1]}:
+            raise KeyError(f"table {found[0]!r} has no column {column!r}")
+        self._calculated[table.casefold(), column.casefold()] = (found[0], column, calculated)
+
     def add_conditional_format(
         self, areas: Areas, rule: Rule, *, position: Literal["first", "last"] = "first"
     ) -> None:
@@ -861,7 +907,8 @@ class Sheet:
     def changed(self) -> bool:
         """Whether anything is waiting to be written."""
         return bool(self._cells or self._cached or self._marks or self._fills or self._clears
-                    or self._parts_changed or self._layout() is not None)  # fmt: skip
+                    or self._parts_changed or self._layout() is not None
+                    or bool(self._calculated))  # fmt: skip
 
     @property
     def _parts_changed(self) -> bool:
@@ -994,6 +1041,7 @@ class Package:
             sheet._table_name = self._table_name
             sheet._default_style = self._default_table_style
             sheet._drawing_ids = lambda: self._highest_drawing_id(name)
+            sheet._stored_tables = lambda: self._tables_of(name)
             self._sheets[name] = sheet
         return self._sheets[name]
 
@@ -1003,6 +1051,17 @@ class Package:
         if self._book_edit is not None:  # the defined names as the edit has them
             names = [n.name for n in self._book_edit.model.names]
         return taken_names(reading, edit, names)
+
+    def _tables_of(self, name: str) -> dict[str, tuple[str, list[str]]]:
+        """The stored sheet's tables: name folded -> (name, its columns' names)."""
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        if name not in [s.name for s in self._reading.sheets]:
+            return {}
+        return {
+            t.display_name.casefold(): (t.display_name, [c.name for c in t.columns])
+            for t in self._reading[name].tables
+        }
 
     def _highest_drawing_id(self, name: str) -> int:
         """The highest object id in the stored sheet's drawing (0 without one)."""
@@ -1195,6 +1254,13 @@ class Package:
                     hooks, inserts = combine(stages)
                     layouts[s.name] = layout._replace(elements=hooks, inserts=inserts)
                     edits.setdefault(s.name, {})
+        wanted: dict[str, dict[str, CalculatedColumn | None]] = {}
+        for s in sheets:
+            for table, column, calculated in s._calculated.values():
+                wanted.setdefault(table, {})[column] = calculated
+        if wanted:  # after the tables this edit adds, before the styles are written
+            apply_calculated(edit, self.workbook_part, [s.part for s in sheets], wanted,
+                             self.styles._edit)  # fmt: skip
         replace: dict[str, bytes | Callable[[], bytes]] = {}
         if self._styles is not None and self._styles_part is not None:
             replace[self._styles_part] = self._styles.data  # once the sheets are written

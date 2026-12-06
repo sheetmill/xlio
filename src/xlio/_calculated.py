@@ -9,10 +9,13 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 from xlio._cells import unescape
 from xlio._edit import PackageEdit
+
+if TYPE_CHECKING:
+    from xlio._restyle import StylesEdit
 
 
 class CalculatedColumn(NamedTuple):
@@ -106,8 +109,12 @@ def apply(
     workbook_part: str,
     sheet_parts: list[str],
     wanted: Mapping[str, Mapping[str, CalculatedColumn | None]],
+    styles: StylesEdit | None = None,
 ) -> None:
     """Set every column's calculated formula ``wanted`` names, table by table, in ``edit``.
+
+    ``styles``, where given, is the ``styles.xml`` edit the caller writes (an ``xlio.edit``
+    package's); otherwise the part is read from ``edit`` and written back to it.
 
     Raises:
         ValueError: A table or column ``wanted`` names does not exist, a formula starts with
@@ -116,12 +123,14 @@ def apply(
     from xlio._restyle import StylesEdit, _escape  # imports the writer, which imports this
 
     parts = table_parts(edit, sheet_parts)
-    styles_part = next(
-        (t for _, typ, t, ext in edit.relationships(workbook_part)
-         if typ.endswith("/styles") and not ext and edit.exists(t)),
-        None,
-    )  # fmt: skip
-    styles = StylesEdit(edit.read(styles_part)) if styles_part is not None else None
+    styles_part = None
+    if styles is None:
+        styles_part = next(
+            (t for _, typ, t, ext in edit.relationships(workbook_part)
+             if typ.endswith("/styles") and not ext and edit.exists(t)),
+            None,
+        )  # fmt: skip
+        styles = StylesEdit(edit.read(styles_part)) if styles_part is not None else None
     for table, columns in wanted.items():
         part = parts.get(table.casefold())
         if part is None:

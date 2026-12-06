@@ -44,6 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Sheet.data_validations`. A consumer that read them from `unparsed` reads them there.
 
 ### Added
+- `xlio.edit.Sheet.set_calculated_column(table, column, calculated)` makes a column of a table on
+  the sheet (stored, or added in the same edit) a calculated column, written as `patch`'s
+  `calculated_formulas` writes it (captures `table_calc`, `table_dxf`, `table_grow`): the column's
+  `calculatedColumnFormula` and a `dataDxfId` added through the edit's `Styles`; `None` removes
+  the formula. An unknown table or column raises `KeyError` at the call.
 - `xlio.CellEdit(..., number_format=...)` gives an edited cell a number format through `patch`,
   merged into the cell's own format as Excel's Format Cells merges one (capture `style_apply`) and
   as Excel formats the cells a typed formula fills in a table column (capture `table_dxf`, both

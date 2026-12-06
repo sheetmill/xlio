@@ -195,3 +195,89 @@ def test_a_custom_format_in_a_dxf_is_not_added_to_the_number_formats():
     styles = StylesEdit(b'<styleSheet><dxfs count="0"/></styleSheet>')
     assert styles.dxf_number_format("0.000") == (164, "0.000")
     assert styles.records["numFmts"] == []
+
+
+def _edited(tmp_path: Path, options: tuple[str, ...], calls: list[tuple[str, str, object]]) -> Path:
+    import xlio.edit
+
+    base, out = tmp_path / "base.xlsx", tmp_path / "edited.xlsx"
+    table_calc._book(base, options)
+    with xlio.edit.open(base) as package:
+        sheet = package.sheet("Data")
+        for table, column, calculated in calls:
+            sheet.set_calculated_column(table, column, calculated)  # type: ignore[arg-type]
+        package.save(out)
+    return out
+
+
+@pytest.mark.parametrize(
+    ("suite", "case", "options", "calculated"),
+    [
+        ("table_calc", "a1", (), CalculatedColumn("C3*D3")),
+        ("table_calc", "total row", ("totals",), CalculatedColumn("C3*D3")),
+        ("table_dxf", "built-in", table_dxf.CASES["built-in"][0], CalculatedColumn("C3*D3", "0%")),
+    ],
+)  # fmt: skip
+def test_xlio_edit_writes_a_calculated_column_as_patch_does(
+    tmp_path, suite, case, options, calculated
+):
+    """``xlio.edit.Sheet.set_calculated_column``: Excel's column and dxfs, as ``patch``."""
+    out = _edited(tmp_path, options, [("table1", "TOTAL", calculated)])
+    table, styles = _parts(out)
+    excel = _excel(suite, case)
+    assert _column(table) == _column(excel["part", "xl/tables/table1.xml"])
+    assert _dxfs(styles) == _dxfs(excel["styles", "dxfs"])
+
+
+def test_xlio_edit_none_and_a_later_call(tmp_path):
+    """A later call replaces an earlier one; ``None`` keeps ``dataDxfId`` (case ``cleared``)."""
+    made = _edited(tmp_path, (), [("Table1", "Total", CalculatedColumn("C3+D3"))])
+    import xlio.edit
+
+    out = tmp_path / "out.xlsx"
+    with xlio.edit.open(made) as package:
+        sheet = package.sheet("Data")
+        sheet.set_calculated_column("Table1", "Total", CalculatedColumn("C3*D3"))
+        sheet.set_calculated_column("Table1", "Total", None)
+        package.save(out)
+    table, _ = _parts(out)
+    assert _column(table) == _column(
+        _excel("table_calc", "cleared")["part", "xl/tables/table1.xml"]
+    )
+
+
+def test_xlio_edit_a_table_added_in_the_same_edit(tmp_path):
+    import xlio.edit
+
+    base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
+    table_calc._book(base, ())
+    with xlio.edit.open(base) as package:
+        sheet = package.sheet("Data")
+        columns = [xlio.TableColumn(0, n) for n in ("A", "B")]
+        name = sheet.add_table(10, 2, 12, 3, columns=columns, name="Second")
+        sheet.set_calculated_column(name, "b", CalculatedColumn("B11*2", "0.00"))
+        package.save(out)
+    with xlio.open(out) as book:
+        second = next(t for t in book["Data"].tables if t.display_name == "Second")
+        assert second.columns[1].calculated_formula == "B11*2"
+        dxf = book.styles.differential_formats[second.columns[1].data_dxf_id or 0]
+        assert (dxf.number_format_id, dxf.number_format) == (2, "0.00")
+
+
+@pytest.mark.parametrize(
+    ("table", "column", "calculated", "error", "message"),
+    [
+        ("Nope", "Total", CalculatedColumn("C3*D3"), KeyError, "no table named 'Nope'"),
+        ("Table1", "Nope", CalculatedColumn("C3*D3"), KeyError, "has no column 'Nope'"),
+        ("Table1", "Total", CalculatedColumn("=C3*D3"), ValueError, "without '='"),
+    ],
+)
+def test_xlio_edit_refuses_at_the_call(tmp_path, table, column, calculated, error, message):
+    import xlio.edit
+
+    base = tmp_path / "base.xlsx"
+    table_calc._book(base, ())
+    with xlio.edit.open(base) as package:
+        with pytest.raises(error, match=message):
+            package.sheet("Data").set_calculated_column(table, column, calculated)
+        assert not package.sheet("Data").changed
