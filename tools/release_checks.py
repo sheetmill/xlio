@@ -27,6 +27,11 @@ under ``<work>/logs``:
 Each check is a single process (the containers share Docker's own CPU
 and memory limits), so the machine's peak is the sum of a handful of test runs.
 
+Docker is shared with other projects' checks: with any ``--linux`` version, the run takes the
+lock ``~/.linux-check.lock`` (a directory made with ``mkdir``, an ``owner`` file in it naming the
+run) before its checks start, waiting while another run holds it, and removes it when they end,
+on an error or a termination signal too.
+
 Prints a line per check (pass or fail, seconds, the last summary line of its log), then the
 wall-clock time against the sum of the checks' own times, and exits 1 if any check failed.
 """
@@ -35,18 +40,23 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import contextlib
+import datetime
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 LINUX_IMAGE = "ghcr.io/astral-sh/uv:python{version}-bookworm-slim"
+LINUX_LOCK = Path.home() / ".linux-check.lock"
 SUMMARY = re.compile(r"\b(passed|failed|error|errors|skipped)\b|PASSED|FAILED|Traceback")
 
 
@@ -234,6 +244,32 @@ def retarget(clone: Path, repo: Path, wheel: Path) -> None:
             print("pyproject:", line.strip())
 
 
+@contextlib.contextmanager
+def linux_lock(lock: Path, owner: str, wait: float = 30) -> Iterator[None]:
+    """Hold ``lock`` (made with ``mkdir``, ``owner`` in its ``owner`` file) while the block runs."""
+    told = False
+    while True:
+        try:
+            lock.mkdir()
+            break
+        except FileExistsError:
+            if not told:
+                held = lock / "owner"
+                by = held.read_text().strip() if held.exists() else "unknown"
+                print(f"waiting for {lock}, held by: {by}", flush=True)
+                told = True
+            time.sleep(wait)
+    try:
+        (lock / "owner").write_text(owner + "\n")
+        yield
+    finally:
+        shutil.rmtree(lock, ignore_errors=True)
+
+
+def _terminated(signum: int, frame: object) -> None:
+    raise SystemExit(128 + signum)  # so that the lock is removed on the way out
+
+
 def main(argv: list[str] | None = None) -> int:
     """Build, then run the other checks at once; 1 if any failed."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -277,7 +313,12 @@ def main(argv: list[str] | None = None) -> int:
           f"{results[0].summary}", flush=True)  # fmt: skip
     if results[0].ok:
         todo = checks(args, work, src, dist)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=len(todo)) as pool:
+        signal.signal(signal.SIGTERM, _terminated)
+        owner = (f"xlio tools/release_checks.py {commit}, pid {os.getpid()}, "
+                 f"{datetime.datetime.now().isoformat(timespec='seconds')}")  # fmt: skip
+        locked = (linux_lock(LINUX_LOCK, owner) if any(c.name.startswith("linux-") for c in todo)
+                  else contextlib.nullcontext())  # fmt: skip
+        with locked, concurrent.futures.ThreadPoolExecutor(max_workers=len(todo)) as pool:
             futures = [pool.submit(run, c, logs, args.timeout) for c in todo]
             for future in concurrent.futures.as_completed(futures):
                 r = future.result()
