@@ -3,10 +3,11 @@
 An editing layer over xlio's reading and writing; it may change in any minor release. Open a
 workbook with :func:`open`, change what it holds through the :class:`Package` (its parts as stored),
 its :class:`Sheet` objects (cells; columns and rows with :class:`ColumnChange` and
-:class:`RowChange`; merges; the sheet's defaults with :class:`SheetFormat`; its tab color; the
-hyperlinks, notes and conditional formats of a range cleared; hyperlinks, tables, conditional
-formats and data validation added; notes, threaded comments and pictures), its :class:`Styles` (cell
-formats, described by :class:`Change`) and its :class:`Workbook` (sheets added, moved, hidden and
+:class:`RowChange`; merges; the sheet's defaults with :class:`SheetFormat`; its tab color;
+hyperlinks, tables and their calculated columns, conditional formats, data validation,
+sparklines, notes, threaded comments and pictures added; a range's hyperlinks, notes, conditional
+formats and data validation cleared), its :class:`Styles` (cell formats, described by
+:class:`Change`, and named cell styles) and its :class:`Workbook` (sheets added, moved, hidden and
 selected; defined names), read the edited state back with :meth:`Package.workbook`, and write it
 with :meth:`Package.save`. Nothing is written until then; every part no change touches is copied as
 stored, compressed bytes included.

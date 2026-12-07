@@ -16,14 +16,17 @@ byte for byte and rewrites only what an edit changes.
 Which Excel it follows: `read_csv` reads a CSV file as Excel for Windows opens it, unless it is
 given `platform="mac"`, which reads it as Excel for Mac does; `read_fixed_width` reads fixed-width
 text as Excel opens it, the same on both platforms. Both rest on results captured from Excel under
-Microsoft 365. The readings of xlsx files (`open`, `check`) take no platform: they were captured
-from Excel 16 for Mac, and most are not yet verified on Windows. Those captured on both platforms
-gave the same results: error values (each error's text and `ERROR.TYPE`), how a conditional format's
-base rule joins its extension rule, the refusal of a sheet with two conditional-formatting
-extensions, and where a group shape's members are drawn (but for a group with a zero child extent,
-which xlio leaves unplaced). A cell font's size is read as Excel for Windows holds it, not yet
-verified on the Mac. The files `patch` writes with the newer errors and with formulas marked for
-recalculation open in Excel on both platforms without a repair.
+Microsoft 365. `xlio.edit.open` writes as Excel for Windows writes where the platforms differ (a
+note's font, fill and box, a built-in cell style's fonts, the tabs' scroll when the active first
+sheet is hidden), and as Excel for Mac writes with `platform="mac"`. The readings of xlsx files
+(`open`, `check`) take no platform: they were captured from Excel 16 for Mac, and most are not yet
+verified on Windows. Those captured on both platforms gave the same results: error values (each
+error's text and `ERROR.TYPE`), how a conditional format's base rule joins its extension rule, the
+refusal of a sheet with two conditional-formatting extensions, and where a group shape's members are
+drawn (but for a group with a zero child extent, which xlio leaves unplaced). A cell font's size is
+read as Excel for Windows holds it, not yet verified on the Mac. The files `patch` writes with the
+newer errors and with formulas marked for recalculation open in Excel on both platforms without a
+repair.
 
 xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
 [xlformat](https://github.com/sheetmill/xlformat), which applies Excel number formats,
@@ -45,8 +48,8 @@ xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
   formula cells for Excel to recalculate (`recalculate=`), give an edited cell a number format,
   make a table column a calculated column (`calculated_formulas=`), and ask Excel to recalculate
   every formula on opening; every other part is copied byte for byte.
-- `xlio.edit` is the editing layer the sheetmill packages build on, internal like the rest of
-  xlio. It opens a workbook for editing and writes each change as Excel writes it:
+- `xlio.edit`, an editing layer over xlio's reading and writing, internal like the rest of xlio,
+  opens a workbook for editing and writes each change as Excel writes it:
   - cells, their formats (`Change`) and named cell styles;
   - columns, rows, merges and a sheet's defaults;
   - sheets and defined names (`Workbook`);
@@ -71,7 +74,8 @@ validation, sparklines), controls, VBA projects and every part it does not read.
 it changes the edited cells, the rows that hold them (dropping a row its edits empty) and the
 sheet's `<dimension>`; text goes to the shared strings and the calculation chain loses the entries
 of formulas an edit removes, as Excel's save does. It computes nothing, so cached results of other
-formulas stay as Excel saved them. The exact statement, with what it refuses: [`docs/writing.md`](https://github.com/sheetmill/xlio/blob/main/docs/writing.md).
+formulas stay as Excel saved them. The exact statement, with what it refuses:
+[`docs/writing.md`](https://github.com/sheetmill/xlio/blob/main/docs/writing.md).
 
 ## Files from people you do not trust
 
