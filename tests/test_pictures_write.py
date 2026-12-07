@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import shutil
 import struct
 import zipfile
 import zlib
@@ -304,6 +305,11 @@ def _picture_dpi_blip(case: str) -> str:
     raise AssertionError(case)
 
 
+# capture picture_dpi makes its JPEGs with macOS's sips
+NEEDS_SIPS = pytest.mark.skipif(shutil.which("sips") is None, reason="needs macOS's sips")
+
+
+@NEEDS_SIPS
 @pytest.mark.parametrize("case", ["png 300", "jpeg jfif 300"])
 def test_a_print_mark_is_written_as_excel_for_mac_writes_it(tmp_path, case):
     from capture import picture_dpi
@@ -327,6 +333,7 @@ def test_a_print_mark_is_written_as_excel_for_mac_writes_it(tmp_path, case):
     assert media == image  # kept as given, as Excel for Mac kept it
 
 
+@NEEDS_SIPS
 def test_exif_resolution_comes_before_jfif(tmp_path):
     from capture import picture_dpi
 
