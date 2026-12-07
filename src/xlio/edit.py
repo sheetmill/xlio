@@ -1571,9 +1571,12 @@ def open(  # noqa: A001 (as xlio.open)
         platform: Which Excel's rules the edit follows where the platforms write differently:
             ``"windows"``, ``"mac"``, or an object whose ``name`` is one of them (such as
             ``xlformat.Platform.MAC``); ``None`` (the default) is ``"windows"``. One platform
-            for the whole edit. It decides whether hiding the active sheet when it is the first
-            tab shown also scrolls the tabs (``firstSheet``), as Excel for Windows does and
-            Excel for Mac does not (capture ``book_ops``).
+            for the whole edit. It decides a note's font, fill and box (:meth:`Sheet.set_note`,
+            capture ``add_parts``); the fonts of a built-in cell style the workbook lacks
+            (:meth:`Styles.style_format`, captures ``cell_styles`` and ``cell_style_defs``); and
+            whether hiding the active sheet when it is the first tab shown also scrolls the tabs
+            (``firstSheet``), as Excel for Windows does and Excel for Mac does not (capture
+            ``book_ops``).
 
     Raises:
         xlio.PackageError: The source is refused.

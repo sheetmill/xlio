@@ -42,13 +42,19 @@ xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
   the shared strings, each error is written as Excel writes it (the newer ones as `#VALUE!` with a
   rich value), an edited sheet's `<dimension>` is kept current and rows its edits empty are
   dropped, and the calculation chain loses the entries of formulas an edit removes. It can mark
-  formula cells for Excel to recalculate (`recalculate=`) and ask Excel to recalculate every
-  formula on opening; every other part is copied byte for byte.
-- `xlio.edit` opens a workbook for editing: cells and their formats (`Change`), columns, rows,
-  merges and a sheet's defaults, sheets and defined names (`Workbook`), the hyperlinks, notes and
-  conditional formats of a range cleared, and hyperlinks, tables, conditional formats and data
-  validation added, notes, threaded comments and pictures, each written as Excel writes it; every
-  part an edit does not touch is copied as stored.
+  formula cells for Excel to recalculate (`recalculate=`), give an edited cell a number format,
+  make a table column a calculated column (`calculated_formulas=`), and ask Excel to recalculate
+  every formula on opening; every other part is copied byte for byte.
+- `xlio.edit` is the editing layer the sheetmill packages build on, internal like the rest of
+  xlio. It opens a workbook for editing and writes each change as Excel writes it:
+  - cells, their formats (`Change`) and named cell styles;
+  - columns, rows, merges and a sheet's defaults;
+  - sheets and defined names (`Workbook`);
+  - hyperlinks, tables (and their calculated columns), conditional formats, data validation,
+    sparklines, notes, threaded comments and pictures added;
+  - a range's hyperlinks, notes, conditional formats and data validation cleared.
+
+  Every part an edit does not touch is copied as stored.
 - `read_csv` and `read_fixed_width` read CSV and fixed-width text into a one-sheet workbook as
   Excel opens such a file: each field converted as Excel converts it (numbers, dates, errors,
   text). `CsvOptions` says how to read a CSV file, `FixedWidthOptions` (its `Field`s) a

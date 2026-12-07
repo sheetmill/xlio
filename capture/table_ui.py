@@ -3,7 +3,7 @@
     uv run python -m capture.table_ui mac     # tests/captures/table_ui.tsv
 
 A person's route, by keystrokes (``table_ui.applescript``; System Events needs Accessibility):
-select the range, Command-T, leave or make "My table has headers" unchecked, Return, save. Two
+select the range, Command-T, leave or make "My table has headers" unchecked, Return, save. Four
 cases on a base XlsxWriter builds (sheet ``Data``): ``numbers``, A1:C3 all numbers (the dialog
 opens unchecked); ``text first``, a first row of texts above numbers in A1:C3 (the dialog opens
 checked and the script unchecks it); ``default Medium2`` and ``default Light3``, ``text first``
