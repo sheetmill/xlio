@@ -7,22 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+A dependent pinned to `xlio==0.7.*` moves to `xlio==0.8.*` to use what is added below: the
+editing layer `xlio.edit`, and `patch`'s number formats and calculated columns. Its readings keep
+their types; `patch` now writes text to the shared strings, keeps `<dimension>` current and prunes
+the calculation chain, and `Sheet.unparsed` no longer lists data validations (Changed).
+
 ### Changed
-- A conditional format's number format given by its code (`xlio.edit.Sheet.add_conditional_format`,
-  `Styles.differential`) takes the id and code Excel gives it in a differential format, on both
-  platforms (captures `dxf_ids` and `dxf_ids_rest`): a built-in format Excel's own (`0%` is 13,
-  `# ?/?` is 17, written `#\ ?/?`, a date's space escaped), a custom code the workbook holds its
-  id, another custom code a new id from 164 without a `numFmts` record. It took the cell's id
-  and added a custom code to `numFmts`. `patch`'s calculated columns write their data format so.
-- `xlio.edit.image_size` reads a JPEG's EXIF resolution before its JFIF density, as Excel sizes a
-  picture on both platforms; it read the JFIF density only.
-- `xlio.edit.image_size` gives an EMF's size as Excel sizes it on both platforms: its frame in
-  its reference device's pixels, rounded up, with no resolution (Excel for Windows draws them at
-  96 dpi, Excel for Mac's dialog at 72). It gave the bounds and the device's resolution.
 - `TableColumn.name` decodes the name's `_xHHHH_` escapes, as Excel reads them: a header with a
   line break, which Excel stores as `_x000a_`, reads as the line break. It gave the stored text.
-  `xlio.edit.Sheet.add_table` writes a column name so escaped (a control character as its
-  escape, an underscore that would read as one as `_x005F_`).
 - `patch` writes text to the shared strings, as Excel writes it, not in the cell
   (`t="inlineStr"`): a text the part holds as a plain string, in the same case, is reused and any
   other appended, with `count` and `uniqueCount` set; a workbook without shared strings gains
@@ -35,15 +27,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   once more for that), `A1` for a sheet left empty. A row the edits leave with no cell and no
   attribute of its own is dropped, as Excel drops it, and a row added carries the sheet's
   `x14ac:dyDescent`, as Excel writes it on every row.
-- `patch` (and `xlio.edit`) prune the calculation chain as Excel's save does: the entry of each
+- `patch` prunes the calculation chain as Excel's save does: the entry of each
   cell whose formula an edit replaces with a constant or empties goes, passing its `l` and `i`
   to the next entry, and the part goes, with its relationship and content type, when no entry is
-  left. It kept the chain as written. A formula rewritten as another formula keeps its entry.
-
+  left; before, the chain was kept as written. A formula rewritten as another formula keeps its
+  entry.
+- `Hyperlink.ref` defaults to `""`, so that a link made to add one needs no range of its own.
 - `Sheet.unparsed` no longer lists a sheet's `dataValidations`: they are read, as
-  `Sheet.data_validations`. A consumer that read them from `unparsed` reads them there.
+  `Sheet.data_validations`. A consumer that read them from `unparsed` now reads
+  `Sheet.data_validations`.
 
 ### Added
+- `xlio.edit`, an editing layer over xlio's reading and writing, internal like the rest of xlio (it
+  may change in any minor release; dependents pin `xlio==0.8.*`): `xlio.edit.open` gives a `Package`
+  whose parts can be read, set, added, removed and related, whose sheets' cells are written through
+  `Sheet` (values, formulas, cached results, recalculation marks, the values an array formula fills,
+  a cell format per cell; text to the shared strings; the calculation chain pruned as `patch`
+  prunes it), and whose cell formats are made or found
+  through `Styles` with a `Change` (number format, by code or by a built-in format's id, as Excel
+  writes the short date, 14, and with the record Excel writes for the currency and accounting ones;
+  font name, size, bold, italic, underline, strike, color, superscript and subscript; pattern fills
+  and their colors; border sides with colors, diagonals; alignment with indent, rotation, wrapping
+  and shrinking; protection; the quote prefix of a text entered after an apostrophe). Colors are RGB
+  text or an `xlio.Color` (theme with tint, palette, automatic). Each change is written as Excel for
+  Mac and Excel for Windows write it, rotations and palette and automatic colors as Excel for
+  Windows does. The edited state reads back as an `xlio.Workbook` and saves atomically or to any
+  stream.
 - `xlio.edit.Sheet.set_calculated_column(table, column, calculated)` makes a column of a table on
   the sheet (stored, or added in the same edit) a calculated column, written as `patch`'s
   `calculated_formulas` writes it (captures `table_calc`, `table_dxf`, `table_grow`): the column's
@@ -68,14 +77,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Change`: the font, fill, border and number format it sets, a solid fill as Excel's Format Cells
   writes a rule's (no pattern named, its color the background). `add_conditional_format` writes
   each rule its own `dxf`, identical or not, as Excel saves them.
-- `xlio.edit.Sheet.add_picture(..., cstate="print")` marks a picture for print-quality compression
-  (`a:blip cstate`), as Excel's Insert Picture dialog marks one shown at 220.5 ppi or more, across
-  or down (Excel for Windows shows a picture at its file's resolution, Excel for Mac at a size in
-  whole points, rounded down, so that its pixel size counts as well); the caller decides, and the
-  bytes are kept as given, where Excel stores a marked picture resampled to about 220 ppi (a JPEG
-  or a smaller PNG) whenever that is smaller than the file given: a known deviation.
-- `xlio.edit.image_type(image)` is public: the type `add_picture` takes an image as, from its first
-  bytes.
 - `xlio.edit.Styles.style_format(base, name)` gives the format of a cell with a named cell style
   applied, as Excel's Cell Styles gallery applies one on both platforms: the parts the style
   includes come from the style, the rest stay the cell's own, the apply flags set where they
@@ -103,7 +104,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `set_columns(first, last, ColumnChange(width, custom_width, best_fit, hidden, format))`,
   `set_rows(first, last, RowChange(height, custom_height, hidden, format, descent))`, `merge`,
   `unmerge`, and `set_sheet_format(SheetFormat(default_column_width, base_column_width,
-  default_row_height, custom_height, descent))`. A change inside a `<col>` splits it and columns left alike share one again.
+  default_row_height, custom_height, descent))`. A change inside a `<col>` splits it and columns
+  left alike share one again.
   Merges, unmerges and cell changes apply in the order they are made, as Excel applies one edit
   after another: a merge copies the top-left cell's format as earlier changes left it, and a merge
   made in the same edit can be undone.
@@ -111,10 +113,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and removes defined names, as Excel writes them on both platforms: `create_sheet(name=None, *,
   position=None)` (an empty worksheet whose `Sheet` takes cells in the same edit), `move_sheet`,
   `set_sheet_state`, `set_active_sheet`, `select_sheets`, `set_name(name, formula, *, sheet=None,
-  comment=None)`
-  and `remove_name`; `Sheet.set_tab_color` colors a sheet's tab. A call Excel refuses raises at
-  once and changes nothing; positions count as `xlio.Sheet.index` does. `create_sheet` takes the
-  new sheet's defaults as `sheet_format=` (a `SheetFormat`, the fields given only).
+  comment=None)` and `remove_name`; `Sheet.set_tab_color` colors a sheet's tab. A call Excel refuses
+  raises at once and changes nothing; positions count as `xlio.Sheet.index` does. `create_sheet`
+  takes the new sheet's defaults as `sheet_format=` (a `SheetFormat`, the fields given only).
+  `docProps/app.xml` titles a name scoped to a sheet with the sheet's name as Excel writes it
+  (`'Other sheet'!Local`, a quote doubled, a cell reference or a leading digit quoted).
 - `xlio.edit.Sheet.clear_hyperlinks`, `clear_notes` and `clear_conditional_formats` take a range's
   hyperlinks, notes and threaded comments, and conditional formats away, as Excel's Clear menu
   does: the parts, relationships and elements they leave empty go too, and a conditional
@@ -126,15 +129,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the caller) and `add_data_validation(areas, validation)` write a hyperlink, a table and a
   validation as Excel saves them on both platforms, each made in its schema place, with random
   revision ids; `xlio.edit.Areas` is several rectangles. The link and the validation are the
-  reader's `Hyperlink` (whose `ref` now defaults to `""`) and the new `DataValidation`; a table's
-  columns are `TableColumn`s and its style a `TableStyleInfo`.
+  reader's `Hyperlink` and the new `DataValidation`; a table's
+  columns are `TableColumn`s and its style a `TableStyleInfo`. A column name is written escaped as
+  Excel stores it (a control character as its `_xHHHH_` escape, an underscore that would read as
+  one as `_x005F_`).
 - `xlio.edit.Sheet.add_conditional_format(areas, rule, *, position="first")` writes the reader's
   `Rule` as Excel saves a conditional format on both platforms: the format a new differential format
   of the workbook (each rule its own), a data bar's Excel 2010 twin joined by a random id, a rule of
   the extension alone written there. With `position="first"` a rule takes priority 1, as Excel's New
   Rule dialog adds one; with `"last"` the next priority after the sheet's, as its object model does;
   either way it goes after the sheet's formats, or at the end of the one whose ranges are the same.
-  The formats of rules added in one edit are numbered last rule first, as Excel numbers them.
+  The formats of rules added in one edit are numbered last rule first, as Excel numbers them. A
+  format's number format given by its code takes the id and code Excel gives it in a differential
+  format, on both platforms (captures `dxf_ids` and `dxf_ids_rest`): a built-in format Excel's own
+  (`0%` is 13, `# ?/?` is 17, written `#\ ?/?`, a date's space escaped), a custom code the
+  workbook holds its id, another custom code a new id from 164 without a `numFmts` record; the
+  data format of `patch`'s calculated columns is written so.
 - `xlio.edit.Sheet.set_note(row, column, text, *, author="", box)` and `add_comment(row, column,
   text, *, author, replies=(), when=None, box)` write a note and a threaded comment as Excel writes
   them (notes on both platforms, by the edit's platform; threads with their persons and
@@ -145,35 +155,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (its dialog and its object model): the drawing part, the image stored once as it is, Excel's ids
   and names, the aspect ratio locked as the dialog locks it; `box` is an `xlio.edit.PictureBox` (the
   anchor and the picture's position and size in EMUs), measured by the caller. BMP and WebP are
-  refused (Excel stores them as PNG). `xlio.edit.image_size(image)` gives an image's size and its
-  resolution, `None` where the image gives none.
+  refused (Excel stores them as PNG). `cstate="print"` marks the picture for print-quality
+  compression (`a:blip cstate`), as Excel's Insert Picture dialog marks one shown at 220.5 ppi or
+  more, across or down (Excel for Windows shows a picture at its file's resolution, Excel for Mac
+  at a size in whole points, rounded down, so that its pixel size counts as well); the caller
+  decides, and the bytes are kept as given, where Excel stores a marked picture resampled to about
+  220 ppi (a JPEG or a smaller PNG) whenever that is smaller than the file given: a known
+  deviation. `xlio.edit.image_size(image)` gives an image's size and resolution as Excel sizes a
+  picture on both platforms: a JPEG's EXIF resolution before its JFIF density, an EMF's frame in
+  its reference device's pixels, rounded up, with no resolution; `None` where the image gives
+  none. `xlio.edit.image_type(image)` gives the type `add_picture` takes an image as, from its
+  first bytes.
 - `Sheet.data_validations`: a sheet's data validation rules (`DataValidation`), those of
-  `dataValidations` and of the Excel 2010 extension; `dataValidations` is no longer listed in
-  `unparsed`.
+  `dataValidations` and of the Excel 2010 extension.
 - `xlio.edit.Package.set` of the workbook part is followed at once by the sheet list, `sheet` and
   `book`, and `docProps/app.xml` lists the sheets and names it holds at the save; `remove` of a
-  table's part also takes it out of its sheet's `<tableParts>`.
+  table's part also takes it out of its sheet's `<tableParts>`; `add` of a part removed earlier in
+  the same edit replaces it.
 - `xlio.edit.open(..., platform=)`: which Excel's rules an edit follows where the platforms write
-  differently (`"windows"` by default): hiding the active first sheet scrolls the tabs
-  (`firstSheet`) on Windows only.
+  differently (`"windows"` by default): a note's font, fill and box; the fonts of a built-in cell
+  style the workbook lacks; and whether hiding the active first sheet scrolls the tabs
+  (`firstSheet`, Windows only).
 - `convert_text(text, options, *, entry, platform, cell_format)` gives what a cell holds once a text
   is entered into it, as Excel stores it (`TextValue`: value, formula, number format, quote prefix,
   wrapping): typed into the cell, pasted into it, or opened as a field of a text file, with the
   cell's number format beforehand taking part, on Excel for Windows or Mac. `read_csv` converts each
   field through it. `ValueOptions` holds the conversion options; `TextOptions` extends it.
-- `xlio.edit`, an editing layer over xlio's reading and writing (it may change in any minor
-  release): `xlio.edit.open` gives a `Package` whose parts can be read, set, added, removed and
-  related, whose sheets' cells are written through `Sheet` (values, formulas, cached results,
-  recalculation marks, the values an array formula fills, a cell format per cell; text to the shared
-  strings), and whose cell formats are made or found through `Styles` with a `Change` (number
-  format, by code or by a built-in format's id, as Excel writes the short date, 14, and with the
-  record Excel writes for the currency and accounting ones; font name, size, bold, italic,
-  underline, strike, color, superscript and subscript; pattern fills and their colors; border sides
-  with colors, diagonals; alignment with indent, rotation, wrapping and shrinking; protection; the
-  quote prefix of a text entered after an apostrophe). Colors are RGB text or an `xlio.Color` (theme
-  with tint, palette, automatic). Each change is written as Excel for Mac and Excel for Windows
-  write it, rotations and palette and automatic colors as Excel for Windows does. The edited state
-  reads back as an `xlio.Workbook` and saves atomically or to any stream.
 - The documentation states what `patch` keeps, changes and refuses (`docs/writing.md`, and a
   section of the README): every part it does not edit stored as it was, compressed bytes
   included, which `tests/test_preserve.py` checks on workbooks Excel saved.
@@ -181,11 +188,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A part xlio makes (the shared strings, `metadata.xml`, the rich-data parts, a relationships
   part) has CR LF after its XML declaration, as every part Excel saves has; it had LF.
-- `xlio.edit` titles a name scoped to a sheet in `docProps/app.xml` with the sheet's name as Excel
-  writes it (`'Other sheet'!Local`, a quote doubled, a cell reference or a leading digit quoted);
-  it wrote the sheet's name plain.
-- `xlio.edit.Package.add` of a part removed earlier in the same edit replaces it; the saved
-  package named the part twice.
 - `patch` given no `translate` refuses, with a `PackageError` naming the cell, a shared formula's
   master replaced while a cell of its group keeps it; it stopped on an assertion.
 
