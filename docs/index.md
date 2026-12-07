@@ -64,7 +64,7 @@ Python 3.11 or later. The source is at <https://github.com/sheetmill/xlio>.
 xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
 [xlformat](https://github.com/sheetmill/xlformat), which applies Excel number formats,
 [xlrecalc](https://github.com/sheetmill/xlrecalc), which recalculates workbooks, and
-[sheetpeek](https://github.com/sheetmill/sheetpeek), which shows workbooks as Excel does.
+[sheetmosaic](https://github.com/sheetmill/sheetmosaic), which shows workbooks as Excel does.
 
 xlio includes Excel's built-in table and pivot table styles from ECMA-376, under Ecma
 International's copyright notice, which is reproduced in the `NOTICE` file of the source.

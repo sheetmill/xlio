@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The README, the documentation and `SECURITY.md` name the sheetmill renderer by its current name,
+  [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
+
 ## [0.8.0] - 2026-12-06
 
 A dependent pinned to `xlio==0.7.*` moves to `xlio==0.8.*` to use what is added below: the

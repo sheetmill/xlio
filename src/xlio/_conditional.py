@@ -6,8 +6,8 @@ under the extension URI :data:`xlio.ns.EXT_CONDITIONAL_FORMATTINGS`. Excel reads
 only under that URI, compared exactly (``407d``, not the ``407D`` [MS-XLSX] prints); an entry
 under any other spelling stays in :attr:`xlio.Sheet.extensions`, unread, as Excel leaves it.
 A base rule joins the extension rule whose ``id`` matches its ``x14:id`` in any case, as Excel
-joins them (sheetpeek's ``cf_package`` capture, both platforms:
-https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv
+joins them (sheetmosaic's ``cf_package`` capture, both platforms:
+https://github.com/sheetmill/sheetmosaic/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv
 and its Windows twin), and a sheet with two ``<ext>`` elements under the URI is refused, as
 Excel refuses it (capture ``cf_ext_twice``, both platforms).
 Rules that exist only in the extension (new icon sets, cross-sheet operands) are their own
@@ -383,9 +383,9 @@ def read_conditional_formats(
         for element in _children(cf, "cfRule"):
             rule = _rule(element, dxfs, extension=False)
             # Excel joins a base rule and its extension rule by x14:id in any case, on both
-            # platforms (captured by sheetpeek, groups id_exact and id_case:
-            # https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv
-            # https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/windows/cf_package.tsv
+            # platforms (captured by sheetmosaic, groups id_exact and id_case:
+            # https://github.com/sheetmill/sheetmosaic/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv
+            # https://github.com/sheetmill/sheetmosaic/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/windows/cf_package.tsv
             # ).
             key = rule.id.upper() if rule.id is not None else None
             if key is not None and key in by_id:

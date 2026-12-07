@@ -31,7 +31,7 @@ repair.
 xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
 [xlformat](https://github.com/sheetmill/xlformat), which applies Excel number formats,
 [xlrecalc](https://github.com/sheetmill/xlrecalc), which recalculates workbooks, and
-[sheetpeek](https://github.com/sheetmill/sheetpeek), which shows workbooks as Excel does.
+[sheetmosaic](https://github.com/sheetmill/sheetmosaic), which shows workbooks as Excel does.
 
 ## What it covers
 

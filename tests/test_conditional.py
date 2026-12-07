@@ -135,8 +135,8 @@ def test_extension_rules_join_their_base_rules():
 def test_an_extension_rule_joins_its_base_rule_by_id_in_any_case():
     """Excel draws the extension's bar when the ids differ only in case, on both platforms.
 
-    Captured by sheetpeek, groups id_exact and id_case:
-    https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv
+    Captured by sheetmosaic, groups id_exact and id_case:
+    https://github.com/sheetmill/sheetmosaic/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv
     """
     upper = "{1A2B3C4D-0000-0000-0000-00000000000B}"
     base = BASE.replace(f"<x14:id>{GUID}</x14:id>", f"<x14:id>{upper}</x14:id>")

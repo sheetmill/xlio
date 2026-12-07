@@ -180,13 +180,13 @@ Some rules rest on captures that other sheetmill projects keep, cited with a lin
   computes every formula of one openpyxl wrote
   ([`open_calc.tsv`](https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/open_calc.tsv)).
 
-From sheetpeek (https://github.com/sheetmill/sheetpeek/):
+From sheetmosaic (https://github.com/sheetmill/sheetmosaic/):
 
 - a conditional format's base rule joined with its extension rule when their `x14:id` differ
   only in case, on both platforms (groups `id_exact` and `id_case`:
-  [`cf_package.tsv`](https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv)
+  [`cf_package.tsv`](https://github.com/sheetmill/sheetmosaic/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/cf_package.tsv)
   and its Windows twin,
-  [`windows/cf_package.tsv`](https://github.com/sheetmill/sheetpeek/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/windows/cf_package.tsv)).
+  [`windows/cf_package.tsv`](https://github.com/sheetmill/sheetmosaic/blob/d47ec89265ace7d38188608291d5d00562555ccc/tests/captures/windows/cf_package.tsv)).
 
 ## Platforms
 

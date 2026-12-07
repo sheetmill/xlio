@@ -19,8 +19,8 @@ CSV file is fine), the limits used, and what happens (a crash, a hang, memory us
 does not hold, a damaged file).
 
 A problem in one of the other sheetmill packages belongs in that package's repository, reported
-the same way: sheetpeek, which renders workbooks
-(https://github.com/sheetmill/sheetpeek/security/advisories/new); xlrecalc, which evaluates
+the same way: sheetmosaic, which renders workbooks
+(https://github.com/sheetmill/sheetmosaic/security/advisories/new); xlrecalc, which evaluates
 formulas (https://github.com/sheetmill/xlrecalc/security/advisories/new); and xlformat, which
 formats values and measures text (https://github.com/sheetmill/xlformat/security/advisories/new).
 If you are not sure which, report it here.
