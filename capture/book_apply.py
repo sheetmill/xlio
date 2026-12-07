@@ -20,8 +20,8 @@ the workbook's relationships, ``[Content_Types].xml`` and ``docProps/app.xml``'s
 
 The Windows job (``capture/apply_job.py``) runs the cases the job format can make
 (:data:`WINDOWS_CASES`: another sheet activated, through ``view``) on the same file and records
-the same columns. The format's operations that add, move, hide, color and select sheets and add,
-change or delete names came later: ``capture/book_ops.py`` runs those cases on both platforms.
+the same columns. The cases that add, move, hide, color and select sheets and add, change or
+delete names are captured on both platforms by ``capture/book_ops.py``.
 """
 
 from __future__ import annotations

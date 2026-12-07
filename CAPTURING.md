@@ -150,6 +150,7 @@ records, without paths.
 | `table_grow` | `capture/table_grow.py mac`, `write`, `read` | a row typed below a table whose calculated column `xlio.patch` wrote, both platforms: Excel opens the file and fills the row |
 | `dxf_ids` | `capture/dxf_ids.py mac`, `write`, `read` | number formats in differential formats, by a calculated column (both platforms) and a conditional format (Windows): the id and code Excel gives each |
 | `dxf_ids_rest` | `capture/dxf_ids_rest.py mac`, `write`, `read` | the other built-in number formats in a calculated column's differential format, both platforms |
+| `name_titles` | `capture/name_titles.py mac`, `write`, `read` | sheets whose names a formula would quote or leave plain, each with a name scoped to it, opened and saved by Excel on both platforms: each title Excel writes for the names in `docProps/app.xml` |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
@@ -193,10 +194,8 @@ The captures kept directly in `tests/captures/` are from Excel for Mac; its fold
 `tests/captures/windows/` holds the captures from Excel for Windows, each beside the job that
 made it (`<suite>.job.json`, in sheetmill's capture-job format, version 1:
 https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md;
-the operations added to the page since are cited by the version that lists them, in each script:
-https://github.com/sheetmill/sheetmill/blob/e4ac2a5850112adce2003c8aae9dd7113ca253f5/docs/capture-jobs.md
-and
-https://github.com/sheetmill/sheetmill/blob/ec7b5d6c5340e650e10b064d7b3a250b889bc862/docs/capture-jobs.md), its header copied
+the operations added to the page since are cited by the version that lists them, in each
+script), its header copied
 from the job's result:
 
 - `csv_open` (`capture/csv_job.py write`, `read`), with its Mac twin `csv_open.tsv`
@@ -311,8 +310,10 @@ calculated column's data format.
   string, the entry stays in `sharedStrings.xml`; Excel drops it when it saves and renumbers the
   later ones. Renumbering would rewrite every sheet; no cell refers to the entry.
 - **A line break gets no cell format** (capture `string_apply`, case `line break`). Excel, given a
-  text with a line break, also gives the cell a new cell format; `patch` writes no formats. The
-  break is written as given (LF), where Excel writes CR LF; both read back as LF.
+  text with a line break, also gives the cell a new cell format (`s="1"` there; the case does not
+  record the format's contents), by `patch`. `patch` keeps such a cell's format, changing it only
+  as `CellEdit.number_format` asks. The break is written as given (LF), where Excel writes CR LF;
+  both read back as LF.
 - **A formula rewritten as another formula keeps its place in the calculation chain**
   (`windows/calc_chain.tsv`, case `formula again`), by `patch` and `xlio.edit`. Excel's save
   moves the rewritten cell's entry to the front of the chain with `l="1"`, takes `l` from the entry
