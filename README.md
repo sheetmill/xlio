@@ -6,7 +6,7 @@ and changes their cells without disturbing anything else. It was extracted from
 shared by the sheetmill packages. It is not intended for direct use: its API, its editing layer
 `xlio.edit` included, may change in any minor release without the deprecation period the public
 sheetmill packages give, while patch releases only fix bugs and keep the API. If you depend on
-xlio anyway, pin a minor version (for example `xlio==0.7.*`).
+xlio anyway, pin a minor version (for example `xlio==0.8.*`).
 
 It is written in pure Python with the standard library only. The reader checks a package before
 it parses anything (part count and sizes, compression methods, encryption, names used twice, a

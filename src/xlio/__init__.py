@@ -137,7 +137,7 @@ from xlio._workbook import (
     open,  # noqa: A004 - xlio.open, as gzip.open and tarfile.open
 )
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "Alignment",

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-06
+
 A dependent pinned to `xlio==0.7.*` moves to `xlio==0.8.*` to use what is added below: the
 editing layer `xlio.edit`, and `patch`'s number formats and calculated columns. Its readings keep
 their types; `patch` now writes text to the shared strings, keeps `<dimension>` current and prunes
@@ -601,7 +603,8 @@ change is needed.
 - Each rule read from Excel's behavior rests on a capture from Excel for Mac, with its probe
   (`CAPTURING.md`), and the tests read workbooks Excel saved.
 
-[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/sheetmill/xlio/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sheetmill/xlio/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/sheetmill/xlio/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/sheetmill/xlio/compare/v0.4.0...v0.5.0
