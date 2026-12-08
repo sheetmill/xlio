@@ -23,6 +23,7 @@ from capture import (
     pivot_combos,
     pivot_fields,
     pivot_filters,
+    pivot_functions,
     pivot_pages,
     pivot_refresh,
     pivot_shared,
@@ -312,16 +313,21 @@ def test_a_source_given_by_name(case, platform):
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
-@pytest.mark.parametrize("case", list(pivot_combos.CASES))
-def test_nested_rows_and_data_fields_beside_column_fields(case, platform):
-    """Excel's refresh of the tables it built in capture ``pivot_combos``, on both platforms."""
-    refresh = _refresh(pivot_combos.FILES / f"{case}.after.xlsx")
+@pytest.mark.parametrize(
+    ("suite", "case"),
+    [(pivot_combos, c) for c in pivot_combos.CASES]
+    + [(pivot_functions, c) for c in pivot_functions.CASES],
+)
+def test_nested_rows_data_fields_beside_columns_and_functions(suite, case, platform):
+    """Excel's refresh of the tables it built in captures ``pivot_combos`` and
+    ``pivot_functions``, on both platforms."""
+    refresh = _refresh(suite.FILES / f"{case}.after.xlsx")
     out = io.BytesIO()
-    with xlio.edit.open(pivot_combos.FILES / f"{case}.before.xlsx") as package:
+    with xlio.edit.open(suite.FILES / f"{case}.before.xlsx") as package:
         package.sheet("Pivot").refresh_pivot("PT", refresh)
         package.save_to(out)
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
-    rows = _rows(folder / "pivot_combos.tsv", case)
+    rows = _rows(folder / f"{suite.SUITE}.tsv", case)
     assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
 
 

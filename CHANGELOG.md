@@ -60,7 +60,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cache and its records written once); `refresh_pivot` refuses a table whose cache another
   table shares.
 - `xlio.edit.Sheet.add_pivot_table(source, refresh, *, row, column, rows=(), columns=(), values,
-  name=None)`: a pivot table of the core subset made from a range of the workbook, as Excel's
+  name=None)`: a pivot table of the core subset (data fields summed, counted, averaged, or
+  their max or min) made from a range of the workbook, as Excel's
   Insert > PivotTable dialog makes one (its own cache, `createdVersion` 8, `PivotStyleLight16`,
   data fields with their field's number format, named as Excel names fields added in turn
   (`Sum of Amount`, `Count of Amount2`), fitting columns on update

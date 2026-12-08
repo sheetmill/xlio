@@ -69,6 +69,8 @@ __all__ = [
 ]
 
 LineKind = Literal["item", "subtotal", "grand"]
+BuildFunction = Literal["sum", "count", "average", "max", "min"]
+_WORDS = {"sum": "Sum", "count": "Count", "average": "Average", "max": "Max", "min": "Min"}
 
 
 @dataclass(frozen=True)
@@ -703,7 +705,7 @@ def new_records_xml() -> bytes:
 
 
 def data_field_names(
-    values: Sequence[tuple[str, Literal["sum", "count"]]],
+    values: Sequence[tuple[str, BuildFunction]],
     source: Mapping[str, Sequence[CacheValue]],
 ) -> list[str]:
     """The names Excel gives new data fields, added in order (``Sum of Amount``).
@@ -711,7 +713,8 @@ def data_field_names(
     A field is added summarized by its default function, ``Sum`` for a field of numbers and
     dates only, else ``Count``, named for it with a number when the name is taken
     (``Sum of Amount2``); a function then set changes the name's first word only (captures
-    ``pivot_refresh``, case ``agg``, and ``pivot_combos``).
+    ``pivot_refresh``, case ``agg``, ``pivot_combos`` and ``pivot_functions``: ``Max of Amount``
+    then ``Min of Amount``, the first's default name freed by its renaming).
     """
     out: list[str] = []
     for field_name, function in values:
@@ -725,7 +728,7 @@ def data_field_names(
         while (name if k == 1 else f"{name}{k}").casefold() in taken:
             k += 1
         tail = f" of {field_name}" + ("" if k == 1 else str(k))
-        out.append(("Sum" if function == "sum" else "Count") + tail)
+        out.append(_WORDS[function] + tail)
     return out
 
 
@@ -736,7 +739,7 @@ def new_table_xml(
     formats: Sequence[int],
     rows: Sequence[int],
     columns: Sequence[int],
-    values: Sequence[tuple[int, Literal["sum", "count"]]],
+    values: Sequence[tuple[int, BuildFunction]],
     value_names: Sequence[str],
     uid: str,
 ) -> bytes:
@@ -780,7 +783,7 @@ def new_table_xml(
     out.append('<colItems count="1"><i/></colItems>')
     out.append(f'<dataFields count="{len(values)}">')
     for (f, function), value_name in zip(values, value_names, strict=True):
-        subtotal = ' subtotal="count"' if function == "count" else ""
+        subtotal = "" if function == "sum" else f' subtotal="{function}"'
         number_format = f' numFmtId="{formats[f]}"' if formats[f] else ""
         out.append(f'<dataField name="{_esc(value_name)}" fld="{f}"'
                    f'{subtotal} baseField="0" baseItem="0"{number_format}/>')  # fmt: skip

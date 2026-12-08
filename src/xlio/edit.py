@@ -30,7 +30,7 @@ import uuid
 import xml.etree.ElementTree
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
-from typing import Any, BinaryIO, Literal, NamedTuple
+from typing import Any, BinaryIO, Literal, NamedTuple, cast
 
 import xlio
 from xlio._book import Book
@@ -79,6 +79,7 @@ from xlio._pivot_write import (
     RECORDS_PLACEHOLDER,
     RECORDS_TYPE,
     TABLE_TYPE,
+    BuildFunction,
     PivotRefresh,
     cache_xml,
     data_field_names,
@@ -1218,7 +1219,7 @@ class Sheet:
         column: int,
         rows: Sequence[str] = (),
         columns: Sequence[str] = (),
-        values: Sequence[tuple[str, Literal["sum", "count"]]],
+        values: Sequence[tuple[str, BuildFunction]],
         name: str | None = None,
     ) -> str:
         """Make a pivot table of a range of the workbook, as the Insert > PivotTable dialog does.
@@ -1249,7 +1250,8 @@ class Sheet:
             column: The table's left column, 1-based.
             rows: The row fields, outermost first.
             columns: The column fields, outermost first.
-            values: The data fields: each a field and its function.
+            values: The data fields: each a field and its function (``average``, ``max`` and
+                ``min``: capture ``pivot_functions``).
             name: The table's name; ``None`` for the first free ``PivotTableN``.
 
         Returns:
@@ -1569,7 +1571,7 @@ def _check_build(
     columns: Sequence[str],
     values: Sequence[tuple[str, str]],
     formats: list[int],
-) -> tuple[list[int], list[int], list[tuple[int, Literal["sum", "count"]]]]:
+) -> tuple[list[int], list[int], list[tuple[int, BuildFunction]]]:
     """Refuse a new table outside the core subset, or a ``refresh`` that does not fit it.
 
     Returns the row fields', column fields' and data fields' indexes.
@@ -1593,11 +1595,11 @@ def _check_build(
         raise ValueError("a pivot table without data fields")
     if len(set(values)) != len(values):
         raise ValueError("a data field given twice")
-    data: list[tuple[int, Literal["sum", "count"]]] = []
+    data: list[tuple[int, BuildFunction]] = []
     for n, function in values:
-        if function not in ("sum", "count"):
+        if function not in ("sum", "count", "average", "max", "min"):
             raise ValueError(f"a data field summarized by {function}")
-        data.append((index[n], "sum" if function == "sum" else "count"))
+        data.append((index[n], cast(BuildFunction, function)))
     if len(columns) > 1 and len(values) > 1:
         raise ValueError("a pivot table with two column fields and two or more data fields")
     for n in (*rows, *columns):
