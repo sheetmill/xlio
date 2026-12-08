@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   types `CacheValue` and `SubtotalFunction`): the location, fields and their items with the cached
   values they show, the rows and columns of the body as stored, the data fields, the style, and
   the cache's source, fields, shared items and `refreshOnLoad`. The cache's records are not read.
+- `xlio.edit.Sheet.freeze(rows, columns)` and `unfreeze()`: frozen panes in the sheet's first view,
+  as View > Freeze Panes writes them from the sheet scrolled to A1 (a pane or split the view holds
+  is replaced).
 
 ### Changed
 - `Workbook.unparsed` no longer lists the workbook's `pivotCaches`: pivot tables reach their caches

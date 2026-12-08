@@ -153,6 +153,7 @@ records, without paths.
 | `name_titles` | `capture/name_titles.py mac`, `write`, `read` | sheets whose names a formula would quote or leave plain, each with a name scoped to it, opened and saved by Excel on both platforms: each title Excel writes for the names in `docProps/app.xml` |
 | `pivot_load` | `capture/pivot_load.py base-write`, `base-read`, `mac`, `write`, `read` | a pivot table Excel built (`pivot_base`, Windows), its cache stale or marked `refreshOnLoad`, parts of its definition removed, opened on both platforms: whether Excel refreshes it on opening, and what it saves; one file per case run alone (`pivot_load_<case>`), and on Windows `pivot_load_quiet` |
 | `pivot_shown` | `capture/pivot_load.py mac-shown`, `shown-write`, `shown-read` | cases of `pivot_load` opened as a double-click opens them (Mac) or with alerts on (Windows): whether Excel shows anything; one file per case (`pivot_shown_<case>`) |
+| `freeze`, `freeze_ui` | `capture/freeze.py mac`, `write`, `read`; `ui-mac`, `ui-write`, `ui-read` | panes frozen and unfrozen from a sheet scrolled to A1, by the object model's split and freeze (`freeze`: the Mac writes `frozenSplit`) and by View > Freeze Panes (`freeze_ui`: `frozen`), both platforms: the sheet's views |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`

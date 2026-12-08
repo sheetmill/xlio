@@ -57,6 +57,7 @@ from xlio._named_styles import style_format
 from xlio._notes_write import NoteBox, NoteStep
 from xlio._notes_write import prepare as prepare_notes
 from xlio._package import ReadLimits
+from xlio._panes import stage as freeze_stage
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
 from xlio._pictures_write import PictureBox, PictureStep, image_size, image_type
@@ -264,6 +265,7 @@ class Sheet:
         self._pictures: list[PictureStep] = []
         self._sparklines: list[SparklineGroup] = []
         self._calculated: dict[tuple[str, str], tuple[str, str, CalculatedColumn | None]] = {}
+        self._panes: tuple[int, int] | None = None
         self._stored_tables: Callable[[], dict[str, tuple[str, list[str]]]] | None = None
         self._drawing_ids: Callable[[], int] | None = None
         self._table_name: Callable[[str | None], str] | None = None
@@ -874,6 +876,36 @@ class Sheet:
             taken.add(key)
         self._sparklines.append(group)
 
+    def freeze(self, rows: int, columns: int) -> None:
+        """Freeze the first ``rows`` rows and ``columns`` columns, as View > Freeze Panes does.
+
+        Written as Excel writes Freeze Panes from the sheet scrolled to A1 with the first cell
+        below and right of the frozen part selected (capture ``freeze_ui``): in the sheet's
+        first view, a frozen ``pane`` split there, a selection on each pane's first cell, and
+        the view scrolled to A1. A pane or split the view holds is replaced. A later call
+        replaces an earlier one.
+
+        Args:
+            rows: The rows frozen at the top, 0 or more.
+            columns: The columns frozen at the left, 0 or more.
+
+        Raises:
+            ValueError: Both are 0 (nothing to freeze; :meth:`unfreeze` removes a frozen
+                pane), or a count is negative or leaves no cell below or right of it.
+        """
+        if rows < 0 or columns < 0 or rows == columns == 0:
+            raise ValueError("freeze at least one row or one column, none negative")
+        if rows >= 1048576 or columns >= 16384:
+            raise ValueError("a frozen part leaves cells below and right of it")
+        self._panes = (rows, columns)
+
+    def unfreeze(self) -> None:
+        """Remove the frozen pane or split of the sheet's first view, as Unfreeze Panes does.
+
+        Written as Excel writes it (capture ``freeze_ui``): the pane and its selections go.
+        """
+        self._panes = (0, 0)
+
     def set_tab_color(self, color: ColorSpec | None) -> None:
         """Color the sheet's tab, or remove its color with ``None``.
 
@@ -915,7 +947,7 @@ class Sheet:
     def _parts_changed(self) -> bool:
         return bool(self._clears or self._links or self._tables or self._validations
                     or self._formats or self._notes or self._pictures
-                    or self._sparklines)  # fmt: skip
+                    or self._sparklines or self._panes is not None)  # fmt: skip
 
 
 def _without_table_part(data: bytes, rid: str) -> bytes:
@@ -1299,6 +1331,8 @@ class Package:
             ))  # fmt: skip
         if s._pictures:
             stages.append(prepare_pictures(edit, s.part, s._pictures))
+        if s._panes is not None:
+            stages.append(freeze_stage(*s._panes))
         if s._notes:
             stages.append(prepare_notes(edit, s.part, self.workbook_part, s._notes,
                                         self.platform))  # fmt: skip
