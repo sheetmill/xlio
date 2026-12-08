@@ -1,0 +1,209 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261208-120614-pivot-pages",
+  "package": "xlio",
+  "purpose": "pivot_pages: open a workbook, build a pivot table and save a copy, copy a changed source over the pivot's source, refresh the pivot table and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:D8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Region"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "filters": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case00.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:D8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:D8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Region"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "columns": [
+            "Channel"
+          ],
+          "filters": [
+            "Product"
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case01.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:D8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:D8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Region"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "filters": [
+            "Channel",
+            "Product"
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case02.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:D8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:D8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Region"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            },
+            {
+              "field": "Amount",
+              "function": "count"
+            }
+          ],
+          "filters": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case03.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:D8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}
