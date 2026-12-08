@@ -281,3 +281,31 @@ def test_xlio_edit_refuses_at_the_call(tmp_path, table, column, calculated, erro
         with pytest.raises(error, match=message):
             package.sheet("Data").set_calculated_column(table, column, calculated)
         assert not package.sheet("Data").changed
+
+
+def test_xlio_edit_adds_a_columns_dxf_once_across_saves(tmp_path):
+    """Each save of a pending calculated column writes the same single dxf."""
+    import io
+
+    import xlio.edit
+
+    base = tmp_path / "base.xlsx"
+    table_calc._book(base, ())
+    with xlio.edit.open(base) as package:
+        package.sheet("Data").set_calculated_column(
+            "Table1", "Total", CalculatedColumn("C3*D3", "0.00")
+        )
+        saved = []
+        for _ in range(3):
+            buffer = io.BytesIO()
+            package.save_to(buffer)
+            saved.append(buffer.getvalue())
+        package.workbook().close()
+        package.save(tmp_path / "out.xlsx")
+        saved.append((tmp_path / "out.xlsx").read_bytes())
+    for data in saved:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            table = z.read("xl/tables/table1.xml").decode()
+            styles = z.read("xl/styles.xml").decode()
+        assert styles.count("<dxf>") == 1
+        assert re.search(r'<tableColumn [^>]*name="Total"[^>]*dataDxfId="0"', table)

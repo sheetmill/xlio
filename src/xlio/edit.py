@@ -988,6 +988,8 @@ class Package:
         self._sheets: dict[str, Sheet] = {}
         self._styles: Styles | None = None
         self._styles_part: str | None = None
+        # A calculated column's dxf, added to the styles once: (table, column, format) -> index.
+        self._calculated_dxfs: dict[tuple[str, str, str], int] = {}
         self._book_edit: BookEdit | None = None
         self._workbook_set = False
         self._reading: xlio.Workbook | None = None
@@ -1261,7 +1263,7 @@ class Package:
                 wanted.setdefault(table, {})[column] = calculated
         if wanted:  # after the tables this edit adds, before the styles are written
             apply_calculated(edit, self.workbook_part, [s.part for s in sheets], wanted,
-                             self.styles._edit)  # fmt: skip
+                             self.styles._edit, self._calculated_dxfs)  # fmt: skip
         replace: dict[str, bytes | Callable[[], bytes]] = {}
         if self._styles is not None and self._styles_part is not None:
             replace[self._styles_part] = self._styles.data  # once the sheets are written

@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README, the documentation and `SECURITY.md` name the sheetmill renderer by its current name,
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
+### Fixed
+- `xlio.edit.Sheet.set_calculated_column` adds the column's differential format to `styles.xml`
+  once: each further `save`, `save_to` or `Package.workbook()` while the change is pending added it
+  again and moved the column's `dataDxfId` to the new copy.
+
 ## [0.8.0] - 2026-12-06
 
 A dependent pinned to `xlio==0.7.*` moves to `xlio==0.8.*` to use what is added below: the

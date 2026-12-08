@@ -110,11 +110,15 @@ def apply(
     sheet_parts: list[str],
     wanted: Mapping[str, Mapping[str, CalculatedColumn | None]],
     styles: StylesEdit | None = None,
+    dxfs: dict[tuple[str, str, str], int] | None = None,
 ) -> None:
     """Set every column's calculated formula ``wanted`` names, table by table, in ``edit``.
 
     ``styles``, where given, is the ``styles.xml`` edit the caller writes (an ``xlio.edit``
-    package's); otherwise the part is read from ``edit`` and written back to it.
+    package's); otherwise the part is read from ``edit`` and written back to it. ``dxfs``, where
+    given, holds the differential format already added to ``styles`` for a table, column and
+    number format (names case folded): an edit applied again (each save of a pending edit) uses
+    it rather than adding the same format again, and a format added here is recorded in it.
 
     Raises:
         ValueError: A table or column ``wanted`` names does not exist, a formula starts with
@@ -142,10 +146,15 @@ def apply(
                 continue
             if styles is None:
                 raise ValueError("the workbook has no styles part for a column's data format")
-            number, code = styles.dxf_number_format(calculated.number_format)
-            dxf = styles.add_dxf(
-                f'<dxf><numFmt numFmtId="{number}" formatCode="{_escape(code)}"/></dxf>'
-            )
+            key = (table.casefold(), column.casefold(), calculated.number_format)
+            dxf = dxfs.get(key) if dxfs is not None else None
+            if dxf is None:
+                number, code = styles.dxf_number_format(calculated.number_format)
+                dxf = styles.add_dxf(
+                    f'<dxf><numFmt numFmtId="{number}" formatCode="{_escape(code)}"/></dxf>'
+                )
+                if dxfs is not None:
+                    dxfs[key] = dxf
             data = set_formula(data, table, column, calculated.formula, dxf)
         edit.set(part, data)
     if styles is not None and styles_part is not None:
