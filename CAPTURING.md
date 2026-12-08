@@ -178,6 +178,7 @@ records, without paths.
 | `pivot_pages` | `capture/pivot_pages.py write`, `read`, `mac` | pivot tables Excel for Windows built with page fields, every item shown (one with a row field; with a column field; two; with two data fields), kept before the refresh in `tests/files/pivot_pages/`, their source changed and the table refreshed, on Windows by the object model and on the Mac by AppleScript on the same kept workbooks: the pivot parts and sheet `Pivot`'s cells |
 | `pivot_filters` | `capture/pivot_filters.py write`, `read`, `mac` | tables Excel built (captures `pivot_refresh`, cases `basic` and `nest`, and `pivot_pages`, case `page`) with an item of a row, column or inner row field hidden, or the page field showing one item, refreshed after their source changed, on both platforms: the pivot parts and sheet `Pivot`'s cells |
 | `pivot_widths` | `capture/pivot_widths.py write`, `read`, `mac` | which cells Excel measures fitting a pivot table's columns: a build under a long text in one of its columns (Windows), refreshes with a long text above the table and with the table two columns narrower (both platforms): sheet `Pivot`'s `<cols>` and the table's location |
+| `pivot_fit` | `capture/pivot_fit.py write`, `read`, `mac` | the columns Excel fits to a pivot table with longer labels, other styles (Medium 9, Dark 2, Light 1), headers off and in tabular form, refreshed on both platforms, and one built on Windows: sheet `Pivot`'s `<cols>`, the table's location and style |
 | `pivot_shared` | `capture/pivot_shared.py write`, `read`, `mac` | two pivot tables on one cache (the table Excel built in capture `pivot_refresh`, case `basic`, and a second one pointed at its cache), one of them refreshed after the source changed, on both platforms: every pivot part and sheet `Pivot`'s cells |
 | `pivot_functions` | `capture/pivot_functions.py write`, `read`, `mac` | pivot tables Excel for Windows built with data fields summarized by average, max and min, kept before the refresh in `tests/files/pivot_functions/`, their source changed and the table refreshed, on Windows by the object model and on the Mac by AppleScript on the same kept workbooks: the pivot parts and sheet `Pivot`'s cells |
 | `pivot_group` | `capture/pivot_group.py mac`, `write`, `read` | a pivot table's dates grouped by periods, by a day step and with fixed bounds, its numbers by a step and with fixed bounds, and three items grouped by hand, by AppleScript on the Mac (kept in `tests/files/pivot_group/`), then refreshed after the source changed on both platforms: the pivot parts and sheet `Pivot`'s cells |
@@ -349,12 +350,14 @@ from the job's result:
   `tests/test_pivot_refresh.py`;
 - `pivot_widths` (`capture/pivot_widths.py write`, `read`), with its Mac twin `pivot_widths.tsv` (`mac`, the
   refreshes); read by no test: the widths are the caller's;
+- `pivot_fit` (`capture/pivot_fit.py write`, `read`), with its Mac twin `pivot_fit.tsv` (`mac`, the refreshes); read
+  by no test: the widths are the caller's;
 - `pivot_shared` (`capture/pivot_shared.py write`, `read`), with its Mac twin `pivot_shared.tsv` (`mac`), read in
   `tests/test_pivot_refresh.py`;
 - `pivot_functions` (`capture/pivot_functions.py write`, `read`), with its Mac twin `pivot_functions.tsv` (`mac`, on
   the kept Windows copies), read in `tests/test_pivot_create.py` and `tests/test_pivot_refresh.py`;
 - `pivot_group` (`capture/pivot_group.py write`, `read`, on the copies its Mac run grouped and kept), with its Mac twin
-  `pivot_group.tsv` (`mac`); read by no test yet.
+  `pivot_group.tsv` (`mac`), read in `tests/test_pivot.py` and `tests/test_pivot_refresh.py`.
 
 Where Windows is not captured, the reader follows the Mac.
 
