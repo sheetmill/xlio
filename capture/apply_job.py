@@ -42,13 +42,19 @@ def manifest(job_id: str, purpose: str, cases: Steps) -> dict[str, object]:
     for k, steps in enumerate(cases.values()):
         run = [{"op": "open"}, *steps, {"op": "save_as", "name": _saved(k), "format": "xlsx"}]
         workbooks.append({"file": _name(k), "steps": run})
+    person = any(s.get("op") == "person" for steps in cases.values() for s in steps)
     return {
         "schema": 1,
         "job_id": job_id,
         "package": "xlio",
         "purpose": purpose,
         "requires": REQUIRES,
-        "limits": {"job_seconds": 1800, "step_seconds": 300},
+        **({"needs_person": True} if person else {}),
+        "limits": (
+            {"job_seconds": 3600, "step_seconds": 1800}
+            if person  # a person's pace
+            else {"job_seconds": 1800, "step_seconds": 300}
+        ),
         "on_refused_open": "record",
         "control": CONTROL,
         "audit": False,
