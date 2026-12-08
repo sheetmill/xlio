@@ -228,6 +228,21 @@ def test_refusals():
             sheet.refresh_pivot("PT", dataclasses.replace(refresh, source={}))
         with pytest.raises(ValueError, match="axis fields"):
             sheet.refresh_pivot("PT", dataclasses.replace(refresh, items={}))
+    formatted = io.BytesIO()
+    with (
+        zipfile.ZipFile(FILES / "basic.before.xlsx") as src,
+        zipfile.ZipFile(formatted, "w") as dst,
+    ):
+        for info in src.infolist():
+            part = src.read(info)
+            if info.filename == "xl/pivotTables/pivotTable1.xml":
+                own = b'<formats count="1"><format dxfId="0"><pivotArea type="all"/></format>'
+                own += b"</formats>"
+                part = part.replace(b"<pivotTableStyleInfo", own + b"<pivotTableStyleInfo")
+            dst.writestr(info, part)
+    data = io.BytesIO(formatted.getvalue())
+    with xlio.edit.open(data) as package, pytest.raises(ValueError, match="formats of its own"):
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
 
 
 def _build_rows(path: Path, case: str) -> list[tuple[str, ...]]:

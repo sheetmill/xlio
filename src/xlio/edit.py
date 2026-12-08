@@ -1641,6 +1641,9 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
             raise ValueError(f"a grouped or calculated field ({f.name!r})")
     if any(u.path == "pivotField/autoSortScope" for u in table.unparsed):
         raise ValueError("a field sorted by values")
+    formats = ("pivotTableDefinition/formats", "pivotTableDefinition/conditionalFormats")
+    if any(u.path in formats for u in table.unparsed):  # Excel reapplies them to the cells
+        raise ValueError("a pivot table with formats of its own")
     for pf in table.fields:  # sorted by its items, the caller's order: capture pivot_fields
         if set(pf.subtotals) - {"default"}:
             raise ValueError(f"a field with subtotals by function ({pf.name!r})")
