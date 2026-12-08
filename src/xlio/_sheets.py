@@ -132,7 +132,8 @@ _AFTER_NAMES = (
 _NAME_ORDER = ("name", "comment", "customMenu", "description", "help", "statusBar", "localSheetId",
                "hidden", "function", "vbProcedure", "xlm", "functionGroupId", "shortcutKey",
                "publishToServer", "workbookParameter")  # fmt: skip
-_BUILT_IN = {"print_area": "_xlnm.Print_Area", "print_titles": "_xlnm.Print_Titles"}
+_BUILT_IN = {"print_area": "_xlnm.Print_Area", "print_titles": "_xlnm.Print_Titles",
+             "_xlnm._filterdatabase": "_xlnm._FilterDatabase"}  # fmt: skip
 _COLUMN_LIMIT, _ROW_LIMIT = 16_384, 1_048_576
 _CHUNK = 1 << 16
 _SPOOL = 8 << 20
@@ -207,6 +208,7 @@ class SetName:
     text: str
     sheet: str | None = None
     comment: str | None = None
+    hidden: bool = False
 
 
 @dataclass(frozen=True)
@@ -516,6 +518,8 @@ class _Workbook:
             check_name(name)
         text = _escape(change.text)
         comment = {} if change.comment is None else {"comment": _attr_text(change.comment)}
+        if change.hidden:
+            comment["hidden"] = "1"
         for item in self.names:
             if item.sheet is scope and item.name.casefold() == _escape(name).casefold():
                 item.attrs = {**item.attrs, "name": _escape(name), **comment}

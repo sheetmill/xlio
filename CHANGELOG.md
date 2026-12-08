@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   first page number, page order, black and white, draft, notes and errors in print, margins, print
   options, headers and footers, written as Excel writes them; what Excel takes from the machine's
   printer (a paper size, resolutions, a printer settings part) is not written.
+- `xlio.edit.Sheet.set_autofilter(AutoFilter | None)` and `set_sort_state(SortState | None)`: a
+  sheet's AutoFilter with its criteria, and the sort state of a range, written as Excel writes them,
+  with the hidden `_xlnm._FilterDatabase` name Excel keeps for a sheet's filter; which rows a
+  filter hides is the caller's.
 - Sheet and workbook protection: `Sheet.protection` and `Workbook.protection` read
   `sheetProtection` and `workbookProtection` (`SheetProtection`, `WorkbookProtection`, with the
   password's `PasswordHash`, whose `verify` checks a password against Excel's iterated SHA-512 hash

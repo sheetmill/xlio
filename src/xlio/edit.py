@@ -19,6 +19,7 @@ found with :meth:`Styles.cell_format`.
 
 from __future__ import annotations
 
+import contextlib
 import datetime
 import io
 import os
@@ -41,6 +42,7 @@ from xlio._clear import prepare as prepare_clears
 from xlio._conditional import Rule
 from xlio._datavalidation import DataValidation
 from xlio._edit import PackageEdit
+from xlio._filter_write import autofilter_stage, sort_state_stage
 from xlio._hooks import Stage, combine
 from xlio._layout import (
     ColumnChange,
@@ -81,6 +83,7 @@ from xlio._sheets import (
     TabColor,
     check_name,
 )
+from xlio._sheets import _quoted as _quoted_sheet
 from xlio._sheets import _Sheet as _SheetEntry
 from xlio._sparkline_write import prepare as prepare_sparklines
 from xlio._sparklines import SparklineGroup
@@ -275,6 +278,8 @@ class Sheet:
         self._replies: list[ReplyStep] = []
         self._protection: tuple[SheetProtection | None] | None = None
         self._page: PageSetupChange | None = None
+        self._autofilter: tuple[xlio.AutoFilter | None] | None = None
+        self._sort_state: tuple[xlio.SortState | None] | None = None
         self._stored_tables: Callable[[], dict[str, tuple[str, list[str]]]] | None = None
         self._drawing_ids: Callable[[], int] | None = None
         self._table_name: Callable[[str | None], str] | None = None
@@ -949,6 +954,45 @@ class Sheet:
         """
         self._panes = (0, 0)
 
+    def set_autofilter(self, autofilter: xlio.AutoFilter | None) -> None:
+        """Filter a range of the sheet, or (``None``) remove its filter, as Excel records one.
+
+        Written as Excel writes an AutoFilter (capture ``filter_sort``, alike on both
+        platforms): the sheet's ``autoFilter`` with each column's criteria (and a sort state
+        inside it, where given), and the workbook's hidden ``_xlnm._FilterDatabase`` name for
+        the range, which Excel keeps with every sheet filter. Which rows the criteria hide is
+        the caller's: hide them with :meth:`set_rows`, as Excel hides them.
+
+        Args:
+            autofilter: The filter, its range given, or ``None``.
+
+        Raises:
+            ValueError: A filter without a range.
+        """
+        if autofilter is not None and autofilter.ref is None:
+            raise ValueError("an AutoFilter needs its range")
+        self._autofilter = (autofilter,)
+        if self._book is not None:
+            if autofilter is None:
+                with contextlib.suppress(KeyError):
+                    self._book().apply(DeleteName("_xlnm._FilterDatabase", self.name))
+            else:
+                absolute = re.sub(r"([A-Za-z]+)(\d+)", r"$\1$\2", autofilter.ref or "")
+                text = f"{_quoted_sheet(self.name)}!{absolute}"
+                self._book().apply(SetName("_xlnm._FilterDatabase", text, self.name, None, True))
+
+    def set_sort_state(self, state: xlio.SortState | None) -> None:
+        """Record the sort last applied to a range of the sheet, or (``None``) remove it.
+
+        Written as Excel writes the sheet's own ``sortState`` after a sort (capture
+        ``filter_sort``, both platforms; a sort of a filtered list through the object model
+        too). The rows themselves are the caller's to move.
+
+        Args:
+            state: The sort state, or ``None``.
+        """
+        self._sort_state = (state,)
+
     def set_page_setup(self, change: PageSetupChange) -> None:
         """Change the sheet's page setup, margins, print options, headers and footers.
 
@@ -1020,7 +1064,8 @@ class Sheet:
                     or self._formats or self._notes or self._pictures
                     or self._sparklines or self._panes is not None
                     or self._replies or self._protection is not None
-                    or self._page is not None)  # fmt: skip
+                    or self._page is not None or self._autofilter is not None
+                    or self._sort_state is not None)  # fmt: skip
 
 
 def _without_table_part(data: bytes, rid: str) -> bytes:
@@ -1410,6 +1455,10 @@ class Package:
             stages.append(protection_stage(s._protection[0]))
         if s._page is not None:
             stages.append(page_stage(s._page))
+        if s._autofilter is not None:
+            stages.append(autofilter_stage(s._autofilter[0]))
+        if s._sort_state is not None:
+            stages.append(sort_state_stage(s._sort_state[0]))
         if s._notes:
             stages.append(prepare_notes(edit, s.part, self.workbook_part, s._notes,
                                         self.platform))  # fmt: skip

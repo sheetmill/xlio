@@ -1,0 +1,31 @@
+# suite: filter_sort (capture/filter_sort.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-08; method: the base built by capture/filter_sort.py, the list filtered or sorted through AppleScript (autofilter range, sort), and an .xlsx copy saved
+case	kind	index	xml
+on	sheet	autoFilter	<autoFilter ref="A1:C7" xr:uid="{00000000-0001-0000-0000-000000000000}"/>
+on	sheet	sortState	absent
+on	book	_FilterDatabase	<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!$A$1:$C$7</definedName>
+on	rows	hidden	none
+greater	sheet	autoFilter	<autoFilter ref="A1:C7" xr:uid="{00000000-0001-0000-0000-000000000000}"><filterColumn colId="1"><customFilters><customFilter operator="greaterThan" val="5"/></customFilters></filterColumn></autoFilter>
+greater	sheet	sortState	absent
+greater	book	_FilterDatabase	<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!$A$1:$C$7</definedName>
+greater	rows	hidden	2 4 6
+or	sheet	autoFilter	<autoFilter ref="A1:C7" xr:uid="{00000000-0001-0000-0000-000000000000}"><filterColumn colId="1"><customFilters><customFilter operator="lessThan" val="3"/><customFilter operator="greaterThan" val="10"/></customFilters></filterColumn></autoFilter>
+or	sheet	sortState	absent
+or	book	_FilterDatabase	<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!$A$1:$C$7</definedName>
+or	rows	hidden	2 5 6
+values	refused		97:172: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
+top two	refused		153:158: syntax error: Expected end of line, etc. but found plural class name. (-2741)\n
+above average	sheet	autoFilter	<autoFilter ref="A1:C7" xr:uid="{00000000-0001-0000-0000-000000000000}"><filterColumn colId="1"><dynamicFilter type="aboveAverage" val="8.1666666666666661"/></filterColumn></autoFilter>
+above average	sheet	sortState	absent
+above average	book	_FilterDatabase	<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!$A$1:$C$7</definedName>
+above average	rows	hidden	2 4 5 6
+two columns	refused		139:206: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
+sorted	sheet	autoFilter	absent
+sorted	sheet	sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition descending="1" ref="B2"/></sortState>
+sorted	book	_FilterDatabase	absent
+sorted	rows	hidden	none
+filtered sorted	sheet	autoFilter	<autoFilter ref="A1:C7" xr:uid="{00000000-0001-0000-0000-000000000000}"><filterColumn colId="1"><customFilters><customFilter operator="greaterThan" val="2"/></customFilters></filterColumn></autoFilter>
+filtered sorted	sheet	sortState	<sortState ref="A2:C7" xmlns:xlrd2="http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"><sortCondition descending="1" ref="B2"/></sortState>
+filtered sorted	book	_FilterDatabase	<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!$A$1:$C$7</definedName>
+filtered sorted	rows	hidden	4
