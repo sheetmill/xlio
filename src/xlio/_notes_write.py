@@ -437,6 +437,36 @@ def _vml_block(edit: PackageEdit) -> int:
     return highest + 1
 
 
+def note_parts(edit: PackageEdit, part: str) -> tuple[str, str, str | None]:
+    """Sheet ``part``'s VML and comments parts, made where it has none; the new VML's id or None."""
+    vml = _target(edit, part, VML)  # made first: Excel relates it first (capture add_parts)
+    vml_rid = None
+    if vml is None or not edit.exists(vml):
+        block = _vml_block(edit)
+        vml = edit.free_name("xl/drawings/vmlDrawing{}.vml")
+        edit.ensure_default("vml", VML_TYPE)
+        edit.add(vml, _new_vml(block), None)
+        vml_rid = edit.relate(part, vml, VML)
+    comments = _target(edit, part, COMMENTS)
+    if comments is None or not edit.exists(comments):
+        comments = edit.free_name("xl/comments{}.xml")
+        edit.add(comments, _new_comments(), COMMENTS_TYPE)
+        edit.relate(part, comments, COMMENTS)
+    return vml, comments, vml_rid
+
+
+def thread_part(edit: PackageEdit, part: str) -> str:
+    """Sheet ``part``'s threaded comments part, made where it has none."""
+    threads = _target(edit, part, THREAD_REL)
+    if threads is None or not edit.exists(threads):
+        threads = edit.free_name("xl/threadedComments/threadedComment{}.xml")
+        edit.add(threads, (f'{DECLARATION}<ThreadedComments xmlns="{THREADS_NS}" '
+                           f'xmlns:x="{MAIN}"></ThreadedComments>').encode(),
+                 THREAD_TYPE)  # fmt: skip
+        edit.relate(part, threads, THREAD_REL)
+    return threads
+
+
 def prepare(
     edit: PackageEdit, part: str, workbook: str, steps: Sequence[NoteStep], platform: str
 ) -> tuple[
@@ -451,19 +481,7 @@ def prepare(
         ValueError: A note or thread on a cell that has one (cleared first by the caller for a
             note), or a part not as Excel writes it.
     """
-    vml = _target(edit, part, VML)  # made first: Excel relates it first (capture add_parts)
-    vml_rid = None
-    if vml is None or not edit.exists(vml):
-        block = _vml_block(edit)
-        vml = edit.free_name("xl/drawings/vmlDrawing{}.vml")
-        edit.ensure_default("vml", VML_TYPE)
-        edit.add(vml, _new_vml(block), None)
-        vml_rid = edit.relate(part, vml, VML)
-    comments = _target(edit, part, COMMENTS)
-    if comments is None or not edit.exists(comments):
-        comments = edit.free_name("xl/comments{}.xml")
-        edit.add(comments, _new_comments(), COMMENTS_TYPE)
-        edit.relate(part, comments, COMMENTS)
+    vml, comments, vml_rid = note_parts(edit, part)
     text = _declare_revision(edit.read(comments))
     shapes = edit.read(vml)
     threads_part = None
@@ -480,13 +498,7 @@ def prepare(
         else:
             tid = _uid()
             if threads_part is None:
-                threads_part = _target(edit, part, THREAD_REL)
-                if threads_part is None or not edit.exists(threads_part):
-                    threads_part = edit.free_name("xl/threadedComments/threadedComment{}.xml")
-                    edit.add(threads_part, (f'{DECLARATION}<ThreadedComments xmlns="{THREADS_NS}" '
-                                            f'xmlns:x="{MAIN}"></ThreadedComments>').encode(),
-                             THREAD_TYPE)  # fmt: skip
-                    edit.relate(part, threads_part, THREAD_REL)
+                threads_part = thread_part(edit, part)
             notice = (
                 NOTICE + step.text + "".join(f"\r\nReply:\r\n    {t}" for _, t in step.thread[0])
             )

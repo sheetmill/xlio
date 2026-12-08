@@ -35,6 +35,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `style` on `xlio.edit.ColumnChange` and `RowChange` (a line's cell format set outright),
   `xlio.edit.Sheet.reset_columns` and `reset_rows` (lines back to the sheet's defaults, as Excel
   leaves lines cut away), and `set_outline_properties(summary_below=, summary_right=)`.
+- `xlio.edit.Sheet.copy_table(source_sheet, table, *, name, row, column)`,
+  `copy_comments(source_sheet, area, *, rows, columns)` and `copy_drawings(source_sheet, area, *,
+  rows, columns)`: a stored table, the notes and threaded comments on a range's cells, and the
+  pictures and shapes anchored in it, copied as Excel pastes them (new ids, the table's formulas
+  naming the copy, its differential formats copied, images shared); the cells are the caller's.
 - Sheet and workbook protection: `Sheet.protection` and `Workbook.protection` read
   `sheetProtection` and `workbookProtection` (`SheetProtection`, `WorkbookProtection`, with the
   password's `PasswordHash`, whose `verify` checks a password against Excel's iterated SHA-512 hash

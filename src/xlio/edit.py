@@ -38,9 +38,13 @@ from xlio._calculated import CalculatedColumn
 from xlio._calculated import apply as apply_calculated
 from xlio._cf_write import FormatStep
 from xlio._cf_write import prepare as prepare_formats
-from xlio._clear import ClearStep, _touched, cut, cut_validation, ref_of
+from xlio._clear import Box, ClearStep, _touched, cut, cut_validation, ref_of
 from xlio._clear import prepare as prepare_clears
 from xlio._conditional import Rule
+from xlio._copy_write import CommentCopy, DrawingCopy, TableCopy, moved
+from xlio._copy_write import copy_comments as prepare_comment_copies
+from xlio._copy_write import copy_drawings as prepare_drawing_copies
+from xlio._copy_write import prepare_tables as prepare_table_copies
 from xlio._datavalidation import DataValidation
 from xlio._edit import PackageEdit
 from xlio._filter_write import autofilter_stage, sort_state_stage
@@ -288,6 +292,11 @@ class Sheet:
         self._drawing_ids: Callable[[], int] | None = None
         self._table_name: Callable[[str | None], str] | None = None
         self._default_style: Callable[[], str | None] | None = None
+        self._table_copies: list[TableCopy] = []
+        self._comment_copies: list[CommentCopy] = []
+        self._drawing_copies: list[DrawingCopy] = []
+        self._find_table: Callable[[str, str], tuple[str, str, Box]] | None = None
+        self._sheet_part: Callable[[str], str] | None = None
 
     def _style_of(self, at: tuple[int, int]) -> int | None:
         old = self._cells.get(at)
@@ -1067,6 +1076,111 @@ class Sheet:
         """
         self._protection = (protection,)
 
+    def copy_table(self, source_sheet: str, table: str, *, name: str, row: int, column: int) -> str:
+        """Copy a stored table to this sheet, as Excel pastes a range holding the whole table.
+
+        Written as Excel writes the table it pastes, alike on both platforms and by both routes
+        (Ctrl+C and Ctrl+V, and ``Range.Copy``; captures ``copies`` and
+        ``tests/captures/windows/copies.tsv``): a new part, its ``id`` one past the workbook's
+        highest, new revision ids, ``ref`` and the ``autoFilter`` (and a ``sortState``) moved,
+        the columns' ids, names and totals kept, a calculated column's formula and a totals
+        row's naming the copy where they named the source, the style kept, and each
+        differential format the table names copied into a new one. The cells are the caller's:
+        Excel pastes the source's values and formulas, a formula naming the table renamed as in
+        the calculated column. Excel names the copy after the source with a number (``Sales``
+        to ``Sales3``, a second copy ``Sales4``); here the name is given.
+
+        Args:
+            source_sheet: The sheet holding the table, as stored.
+            table: The table's name (``displayName``), case aside.
+            name: The copy's name.
+            row: The copy's top row, 1-based.
+            column: The copy's left column, 1-based.
+
+        Returns:
+            The copy's name.
+
+        Raises:
+            KeyError: No such sheet, or no such table on it.
+            ValueError: A copy off the grid, or a name Excel refuses or the workbook holds. At
+                the save: a copy over a table or a merge.
+        """
+        if self._find_table is None or self._table_name is None:
+            raise ValueError("a sheet not from a package")
+        part, _, box = self._find_table(source_sheet, table)
+        target = moved(box, row - box[0], column - box[1])
+        chosen = self._table_name(name)
+        self._table_copies.append(TableCopy(part, table, chosen, row, column, target))
+        return chosen
+
+    def copy_comments(self, source_sheet: str, area: str, *, rows: int, columns: int) -> None:
+        """Copy the notes and threaded comments on a range's cells, as Excel pastes them.
+
+        Each note or thread on a cell of ``area`` (on ``source_sheet``, as stored) goes to the
+        cell ``rows`` and ``columns`` away on this sheet, as Excel copies them, alike on both
+        platforms and by both routes (captures ``copies`` and
+        ``tests/captures/windows/copies.tsv``): in cell order, a note with its author and text
+        and a new revision id; a thread with new ids, its replies, person, time and text kept,
+        and a new placeholder note. The note's box is the source's, its ``x:Anchor`` moved by
+        the offset; its ``style`` position moves by 48 points a column and 15 a row, Excel for
+        Windows' default sizes. The cells' values are the caller's.
+
+        Args:
+            source_sheet: The sheet holding the notes, as stored.
+            area: The cells copied (``"E1:E5"``).
+            rows: How many rows down (negative: up) the copies go.
+            columns: How many columns right (negative: left) the copies go.
+
+        Raises:
+            KeyError: No such sheet.
+            ValueError: An area that is not a range, or one moved off the grid. At the save: a
+                copy onto a cell holding a note.
+        """
+        source, box = self._copy_source(source_sheet, area, rows, columns)
+        self._comment_copies.append(CommentCopy(source, box, rows, columns))
+
+    def copy_drawings(self, source_sheet: str, area: str, *, rows: int, columns: int) -> None:
+        """Copy the pictures and shapes anchored in a range, as Excel pastes them.
+
+        Each object whose top-left cell is in ``area`` (on ``source_sheet``, as stored),
+        wholly inside it or not, goes ``rows`` and ``columns`` away on this sheet, as Excel
+        copies it, alike on both platforms and by both routes (captures ``copies`` and
+        ``tests/captures/windows/copies.tsv``): after the drawing's objects (a drawing part made
+        where the sheet has none), with the next ids, a name of its kind and that id less one
+        (``Picture 3``), a new ``a16:creationId``, its anchor moved and its ``a:xfrm`` kept as
+        stored; an image is shared, not stored again. On the same sheet a picture anchored to
+        two cells that moves as one (``editAs="oneCell"``) becomes a one-cell anchor of its
+        size, as Excel pastes it; on another sheet it stays anchored to two cells.
+
+        Args:
+            source_sheet: The sheet holding the drawings, as stored.
+            area: The cells copied (``"E7:I11"``).
+            rows: How many rows down (negative: up) the copies go.
+            columns: How many columns right (negative: left) the copies go.
+
+        Raises:
+            KeyError: No such sheet.
+            ValueError: An area that is not a range, or one moved off the grid. At the save: a
+                chart, or an object related to a part other than an image, among the objects
+                copied.
+        """
+        source, box = self._copy_source(source_sheet, area, rows, columns)
+        self._drawing_copies.append(DrawingCopy(source, box, rows, columns))
+
+    def _copy_source(
+        self, sheet: str, area: str, rows: int, columns: int
+    ) -> tuple[str, tuple[int, int, int, int]]:
+        from xlio._clear import parse_box
+
+        if self._sheet_part is None:
+            raise ValueError("a sheet not from a package")
+        part = self._sheet_part(sheet)
+        box = parse_box(area)
+        if box is None:
+            raise ValueError(f"not a range: {area!r}")
+        moved(box, rows, columns)
+        return part, box
+
     def set_tab_color(self, color: ColorSpec | None) -> None:
         """Color the sheet's tab, or remove its color with ``None``.
 
@@ -1111,7 +1225,9 @@ class Sheet:
                     or self._sparklines or self._panes is not None
                     or self._replies or self._protection is not None
                     or self._page is not None or self._autofilter is not None
-                    or self._sort_state is not None or self._outline_props is not None)  # fmt: skip
+                    or self._sort_state is not None or self._outline_props is not None
+                    or self._table_copies or self._comment_copies
+                    or self._drawing_copies)  # fmt: skip
 
 
 def _given(change: ColumnChange | RowChange) -> dict[str, object]:
@@ -1246,8 +1362,33 @@ class Package:
             sheet._default_style = self._default_table_style
             sheet._drawing_ids = lambda: self._highest_drawing_id(name)
             sheet._stored_tables = lambda: self._tables_of(name)
+            sheet._find_table = self._find_table
+            sheet._sheet_part = self._cells_part
             self._sheets[name] = sheet
         return self._sheets[name]
+
+    def _cells_part(self, name: str) -> str:
+        """The part of the sheet holding cells named ``name``."""
+        kinds = ("worksheet", "xlMacrosheet", "xlIntlMacrosheet")
+        part = next((p for n, p, kind in self._sheet_list() if n == name and kind in kinds), None)
+        if part is None:
+            raise KeyError(f"no sheet holding cells named {name!r}")
+        return part
+
+    def _find_table(self, sheet: str, table: str) -> tuple[str, str, tuple[int, int, int, int]]:
+        """The stored table's part, name and range."""
+        from xlio._clear import parse_box
+
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        if sheet not in [s.name for s in self._reading.sheets]:
+            raise KeyError(f"no sheet named {sheet!r}")
+        for t in self._reading[sheet].tables:
+            if t.display_name.casefold() == table.casefold() and t.part:
+                box = parse_box(t.ref)
+                if box is not None:
+                    return t.part, t.display_name, box
+        raise KeyError(f"no table named {table!r} on sheet {sheet!r}")
 
     def _taken(self, reading: xlio.Workbook, edit: PackageEdit) -> tuple[_Names, list[int]]:
         """The table and defined names in use (case folded), and the tables' ids."""
@@ -1298,6 +1439,7 @@ class Package:
             self._reading = xlio.Workbook(self._book)
         taken, _ = self._taken(self._reading, self._edit)
         taken |= {t.name.casefold() for s in self._sheets.values() for t in s._tables if t.name}
+        taken |= {c.name.casefold() for s in self._sheets.values() for c in s._table_copies}
         if name is None:
             return free_name(taken)
         check_name(name)
@@ -1533,6 +1675,20 @@ class Package:
         if s._tables:
             _, hooks, inserts = prepare_tables(edit, sheet, s.part, s._tables, taken, ids)
             stages.append((hooks, inserts))
+        if s._table_copies:
+            from xlio._clear import parse_box
+
+            boxes = [b for t in sheet.tables if edit.exists(t.part)
+                     and (b := parse_box(t.ref)) is not None]  # fmt: skip
+            boxes += [b for m in sheet.merges if (b := parse_box(m)) is not None]
+            boxes += [t.box for t in s._tables]
+            styles = self.styles._edit
+            stages.append(prepare_table_copies(
+                edit, s.part, s._table_copies, taken, ids, boxes,
+                lambda k: styles.add_dxf(styles.records["dxfs"][k]),
+            ))  # fmt: skip
+        stages += [prepare_comment_copies(edit, s.part, c) for c in s._comment_copies]
+        stages += [prepare_drawing_copies(edit, s.part, d) for d in s._drawing_copies]
         return stages
 
     def save_to(

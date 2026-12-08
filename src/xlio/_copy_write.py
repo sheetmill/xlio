@@ -1,0 +1,614 @@
+"""Tables, notes, threaded comments and drawings copied elsewhere, as Excel pastes them.
+
+Behind ``xlio.edit.Sheet.copy_table``, ``copy_comments`` and ``copy_drawings``. What Excel writes
+when it copies a range holding them, alike on both platforms and by both routes (Ctrl+C and
+Ctrl+V, and ``Range.Copy`` with a destination; captures ``copies`` and
+``tests/captures/windows/copies.tsv``):
+
+- **A table** wholly inside the range: a new part, its ``id`` one past the workbook's highest, a
+  new ``xr:uid`` (its ``autoFilter``'s too), ``ref`` and the ``autoFilter`` moved, the columns'
+  ids and names kept, each column a new ``xr3:uid``, the calculated column's formula naming the
+  new table where it named the old, the style kept; each differential format the table names is
+  copied into a new one (the copy's ``dataDxfId`` names the new one). Excel names the copy after
+  the source with a number (``Sales`` to ``Sales3``, then ``Sales4``); the name here is the
+  caller's.
+- **Notes and threaded comments** on the range's cells: each copied to the cell the offset
+  gives, in cell order; a note keeps its author and text, with a new revision id; a thread gets
+  new ids and keeps its person, time and text, with a new placeholder note (author ``tc={id}``);
+  the note's box is the source's, its ``x:Anchor`` moved by the offset.
+- **Drawings** whose top-left cell is in the range (a picture partly outside it too): each copied
+  with the next ids of the destination's drawing (``cNvPr id``), a name made of its kind and that
+  id less one (``Picture 3``), a new ``a16:creationId``, the anchor moved by the offset and the
+  ``a:xfrm`` kept as stored; the image is shared, not stored again. On the same sheet a two-cell
+  anchor that moves as one cell (``editAs="oneCell"``) becomes a one-cell anchor of the shape's
+  size; on another sheet it stays a two-cell anchor.
+"""
+
+from __future__ import annotations
+
+import re
+import uuid
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+
+from xlio._clear import Box, parse_box, ref_of
+from xlio._edit import PackageEdit
+from xlio._hooks import Stage
+from xlio._notes_write import (
+    _COMMENT,
+    _THREAD,
+    COMMENTS,
+    THREAD_REL,
+    VML,
+    NoteBox,
+    NoteStep,
+    _add_comment,
+    _attr,
+    _authors_in_use_order,
+    _cell,
+    _declare_revision,
+    _target,
+    note_parts,
+    thread_part,
+)
+from xlio._pictures_write import (
+    AFTER,
+    DRAWING,
+    DRAWING_TYPE,
+    IMAGE,
+    XDR,
+    A,
+    _new_drawing,
+    drawing_of,
+)
+from xlio._table_write import TABLE, TABLE_TYPE
+
+__all__ = [
+    "CommentCopy",
+    "DrawingCopy",
+    "TableCopy",
+    "copy_comments",
+    "copy_drawings",
+    "rename_table",
+    "table_copy_xml",
+]
+
+_MAX_ROW, _MAX_COL = 1_048_576, 16_384
+_P = rb"(?:[\w.-]+:)?"
+_DXF_ATTRS = (b"dataDxfId", b"headerRowDxfId", b"totalsRowDxfId", b"headerRowBorderDxfId",
+              b"tableBorderDxfId", b"totalsRowBorderDxfId")  # fmt: skip
+# A note's box moved by a column or a row, in points, at the default sizes (capture copies,
+# Windows: 48 points a column, 15 a row).
+_COLUMN_POINTS, _ROW_POINTS = 48.0, 15.0
+
+
+def _uid() -> str:
+    return "{" + str(uuid.uuid4()).upper() + "}"
+
+
+def moved(box: Box, rows: int, columns: int) -> Box:
+    """``box`` moved by the offset; ``ValueError`` off the grid."""
+    r1, c1, r2, c2 = box[0] + rows, box[1] + columns, box[2] + rows, box[3] + columns
+    if r1 < 1 or c1 < 1 or r2 > _MAX_ROW or c2 > _MAX_COL:
+        raise ValueError(f"{ref_of(box)} moved by ({rows}, {columns}) leaves the sheet")
+    return r1, c1, r2, c2
+
+
+def _moved_ref(ref: bytes, rows: int, columns: int) -> bytes:
+    out = []
+    for piece in ref.decode().split():
+        box = parse_box(piece)
+        if box is None:
+            raise ValueError(f"a reference xlio cannot move: {piece!r}")
+        out.append(ref_of(moved(box, rows, columns)))
+    return " ".join(out).encode()
+
+
+# Tables -----------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class TableCopy:
+    """A copy of table ``table`` (its part ``source``) named ``name`` at ``(row, column)``."""
+
+    source: str
+    table: str
+    name: str
+    row: int
+    column: int
+    box: Box
+
+
+_IDENT = re.compile(r"[\w.\\]")
+
+
+def rename_table(formula: str, old: str, new: str) -> str:
+    """``formula`` with each reference to table ``old`` (by name, case aside) naming ``new``.
+
+    Text in quotes and inside brackets (a column's name) is left as it is; a name followed by
+    ``(`` (a function) or ``!`` (a sheet) is not a table's.
+    """
+    out: list[str] = []
+    k, depth, n = 0, 0, len(old)
+    while k < len(formula):
+        ch = formula[k]
+        if ch == '"' and depth == 0:
+            end = k + 1
+            while end < len(formula):
+                if formula[end] == '"':
+                    if end + 1 < len(formula) and formula[end + 1] == '"':
+                        end += 2
+                        continue
+                    break
+                end += 1
+            out.append(formula[k : end + 1])
+            k = end + 1
+            continue
+        if ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth = max(depth - 1, 0)
+        elif (
+            depth == 0
+            and formula[k : k + n].casefold() == old.casefold()
+            and (k == 0 or not _IDENT.match(formula[k - 1]))
+            and (k + n == len(formula) or not _IDENT.match(formula[k + n]))
+            and formula[k + n : k + n + 1] not in ("(", "!")
+        ):
+            out.append(new)
+            k += n
+            continue
+        out.append(ch)
+        k += 1
+    return "".join(out)
+
+
+def _xml_text(data: bytes, old: str, new: str) -> bytes:
+    text = data.decode().replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+    text = rename_table(text, old, new)
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").encode()
+
+
+_MAIN = b"http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+_NAMESPACES = (
+    b'xmlns="' + _MAIN + b'" '
+    b'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr xr3" '
+    b'xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" '
+    b'xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3"'
+)
+DECLARATION = b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
+
+
+def _excel_head(head: bytes) -> bytes:
+    """The table's root as Excel writes it: its namespaces, and a revision id after ``id``."""
+    if not head.startswith(b"<table ") or b'xmlns="' + _MAIN + b'"' not in head:
+        raise ValueError("a table part not as Excel writes it")
+    rest = re.sub(rb'\s(?:xmlns(?::[\w.-]+)?|mc:Ignorable)="[^"]*"', b"", head[len(b"<table") :])
+    if b"xr:uid=" not in rest:
+        rest = re.sub(rb'(\sid="\d+")', rb'\1 xr:uid="{}"', rest, count=1)
+    return b"<table " + _NAMESPACES + rest
+
+
+def _with_uid(element: bytes) -> bytes:
+    """An ``autoFilter`` or ``tableColumn`` with the revision id Excel gives it."""
+    if element.startswith(b"<autoFilter") and b"xr:uid=" not in element:
+        end = len(element) - (2 if element.endswith(b"/>") else 1)
+        return element[:end] + b' xr:uid="{}"' + element[end:]
+    if element.startswith(b"<tableColumn ") and b"xr3:uid=" not in element:
+        return re.sub(rb'(\sid="\d+")', rb'\1 xr3:uid="{}"', element, count=1)
+    return element
+
+
+def table_copy_xml(data: bytes, copy: TableCopy, table_id: int, dxf: Callable[[int], int]) -> bytes:
+    """The part of ``copy``: ``data`` (the source's part) as Excel writes the copy."""
+    root = re.search(rb"<(" + _P + rb")table\b[^>]*>", data)
+    if root is None:
+        raise ValueError("the table part has no root")
+    old = _attr(root[0], b"displayName") or _attr(root[0], b"name") or ""
+    source = parse_box(_attr(root[0], b"ref") or "")
+    if source is None:
+        raise ValueError("the table has no range")
+    rows, columns = copy.box[0] - source[0], copy.box[1] - source[1]
+    uid = _uid()
+
+    def attrs(element: bytes) -> bytes:
+        def one(m: re.Match[bytes]) -> bytes:
+            name, value = m[1], m[2]
+            if name == b"id" and element is head:
+                value = str(table_id).encode()
+            elif name in (b"name", b"displayName") and element is head:
+                value = copy.name.encode()
+            elif name in (b"ref", b"sqref"):
+                value = _moved_ref(value, rows, columns)
+            elif name == b"xr:uid":
+                value = uid.encode()
+            elif name == b"xr3:uid":
+                value = _uid().encode()
+            elif name in _DXF_ATTRS:
+                value = str(dxf(int(value))).encode()
+            return b" " + name + b'="' + value + b'"'
+
+        return re.sub(rb'\s([\w:.-]+)="([^"]*)"', one, element)
+
+    head = _excel_head(root[0])
+    out = DECLARATION + attrs(head)
+    rest = data[root.end() :]
+    pieces = re.split(rb"(<[^>]*>)", rest)
+    formula = False
+    for piece in pieces:
+        if piece.startswith(b"<") and not piece.startswith((b"</", b"<?", b"<!")):
+            out += attrs(_with_uid(piece))
+            local = re.match(rb"<(?:[\w.-]+:)?([\w.-]+)", piece)
+            formula = bool(local) and local[1] in (b"calculatedColumnFormula",  # type: ignore[index]
+                                                   b"totalsRowFormula")  # fmt: skip
+            if piece.endswith(b"/>"):
+                formula = False
+        elif piece.startswith(b"<"):
+            out += piece
+            formula = False
+        elif formula:
+            out += _xml_text(piece, old, copy.name)
+        else:
+            out += piece
+    return out
+
+
+def prepare_tables(
+    edit: PackageEdit,
+    part: str,
+    copies: Sequence[TableCopy],
+    taken: set[str],
+    ids: list[int],
+    boxes: list[Box],
+    dxf: Callable[[int], int],
+) -> tuple[dict[str, Callable[[bytes, bytes], bytes | None]],
+           dict[str, tuple[Sequence[str], Callable[[bytes], bytes]]]]:  # fmt: skip
+    """Add ``copies``' parts beside sheet ``part``; the sheet's ``tableParts`` hook and insert.
+
+    Raises:
+        ValueError: A copy over a table or a merge (``boxes``), or a name the workbook holds.
+    """
+    rids = []
+    for copy in copies:
+        if any(_meets(copy.box, b) for b in boxes):
+            raise ValueError(f"{ref_of(copy.box)} overlaps a table or a merge")
+        if copy.name.casefold() in taken:
+            raise ValueError(f"the workbook holds a name or table {copy.name!r}")
+        table_id = max(ids, default=0) + 1
+        target = edit.free_name("xl/tables/table{}.xml")
+        edit.add(target, table_copy_xml(edit.read(copy.source), copy, table_id, dxf), TABLE_TYPE)
+        rids.append(edit.relate(part, target, TABLE))
+        taken.add(copy.name.casefold())
+        ids.append(table_id)
+        boxes.append(copy.box)
+
+    def parts(prefix: bytes) -> bytes:
+        return b"".join(b"<" + prefix + b'tablePart r:id="' + r.encode() + b'"/>' for r in rids)
+
+    def hook(element: bytes, prefix: bytes) -> bytes | None:
+        inner = re.sub(rb"^<[^>]*?/>$|^<[^>]*>|</(?:[\w.-]+:)?tableParts>$", b"", element)
+        inner += parts(prefix)
+        n = len(re.findall(rb"<(?:[\w.-]+:)?tablePart\b", inner))
+        return (b"<" + prefix + b'tableParts count="%d">' % n + inner
+                + b"</" + prefix + b"tableParts>")  # fmt: skip
+
+    def insert(prefix: bytes) -> bytes:
+        return hook(b"", prefix) or b""
+
+    return {"tableParts": hook}, {"tableParts": (("extLst",), insert)}
+
+
+def _meets(a: Box, b: Box) -> bool:
+    return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
+
+
+# Notes and threaded comments ----------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class CommentCopy:
+    """The notes and threads of ``area`` on sheet part ``source``, moved by the offset."""
+
+    source: str
+    area: Box
+    rows: int
+    columns: int
+
+
+def _inside(box: Box, at: tuple[int, int]) -> bool:
+    return box[0] <= at[0] <= box[2] and box[1] <= at[1] <= box[3]
+
+
+def _authors(text: bytes) -> list[str]:
+    from xlio._notes_write import _AUTHOR, _unesc
+
+    return [_unesc(m[2]) for m in _AUTHOR.finditer(text)]
+
+
+def _reprefix(element: bytes, old: bytes, new: bytes) -> bytes:
+    if old == new:
+        return element
+    local = rb"[\w.-]+"
+    return re.sub(rb"<(/?)" + re.escape(old) + b"(" + local + b")",
+                  lambda m: b"<" + m[1] + new + m[2], element)  # fmt: skip
+
+
+def _shape_for(vml: bytes, at: tuple[int, int]) -> bytes | None:
+    for m in re.finditer(rb"<v:shape\b(?:(?!<v:shape\b).)*?</v:shape>", vml, re.S):
+        row = re.search(rb"<x:Row>\s*(\d+)", m[0])
+        col = re.search(rb"<x:Column>\s*(\d+)", m[0])
+        if row and col and (int(row[1]) + 1, int(col[1]) + 1) == at:
+            return m[0]
+    return None
+
+
+def _moved_shape(shape: bytes, vml: bytes, rows: int, columns: int, at: tuple[int, int]) -> bytes:
+    ids = [int(x) for x in re.findall(rb'<v:shape\b[^>]*?\bid="_x0000_s(\d+)"', vml)]
+    if ids:
+        n = max(ids) + 1
+    else:
+        block = re.search(rb'<o:idmap\b[^>]*?\bdata="(\d+)', vml)
+        n = 1024 * (int(block[1]) if block else 1) + 1
+    z = max([int(x) for x in re.findall(rb"z-index:\s*(-?\d+)", vml)], default=0) + 1
+    shape = re.sub(rb'\bid="_x0000_s\d+"', b'id="_x0000_s%d"' % n, shape, count=1)
+    shape = re.sub(rb"z-index:\s*-?\d+", b"z-index:%d" % z, shape, count=1)
+
+    def margin(m: re.Match[bytes]) -> bytes:
+        step = _COLUMN_POINTS * columns if m[1] == b"left" else _ROW_POINTS * rows
+        value = float(m[2]) + step
+        text = repr(value)[:-2] if value.is_integer() else repr(value)
+        return b"margin-" + m[1] + b":" + text.encode() + b"pt"
+
+    shape = re.sub(rb"margin-(left|top):\s*(-?[\d.]+)pt", margin, shape)
+
+    def anchor(m: re.Match[bytes]) -> bytes:
+        numbers = [int(x) for x in re.findall(rb"-?\d+", m[2])]
+        if len(numbers) != 8:
+            return m[0]
+        for k, step in ((0, columns), (2, rows), (4, columns), (6, rows)):
+            numbers[k] = max(numbers[k] + step, 0)
+        return m[1] + ", ".join(str(x) for x in numbers).encode() + m[3]
+
+    shape = re.sub(rb"(<x:Anchor>\s*)([^<]*?)(</x:Anchor>)", anchor, shape, flags=re.S)
+    shape = re.sub(rb"(<x:Row>\s*)\d+", lambda m: m[1] + b"%d" % (at[0] - 1), shape)
+    return re.sub(rb"(<x:Column>\s*)\d+", lambda m: m[1] + b"%d" % (at[1] - 1), shape)
+
+
+def copy_comments(edit: PackageEdit, part: str, copy: CommentCopy) -> Stage:
+    """Copy ``copy``'s notes and threads to sheet ``part``; its hooks and inserts.
+
+    Raises:
+        ValueError: A copy onto a cell holding a note, or a part not as Excel writes it.
+    """
+    source_comments = _target(edit, copy.source, COMMENTS)
+    if source_comments is None or not edit.exists(source_comments):
+        return {}, {}
+    source_text = edit.read(source_comments)
+    source_vml_part = _target(edit, copy.source, VML)
+    source_vml = edit.read(source_vml_part) if source_vml_part and edit.exists(
+        source_vml_part) else b""  # fmt: skip
+    source_threads_part = _target(edit, copy.source, THREAD_REL)
+    source_threads = (edit.read(source_threads_part) if source_threads_part
+                      and edit.exists(source_threads_part) else b"")  # fmt: skip
+    authors = _authors(source_text)
+    src_prefix = (re.search(rb"<(" + _P + rb")comments\b", source_text) or [b"", b""])[1]
+    chosen = []
+    for m in _COMMENT.finditer(source_text):
+        at = _cell(_attr(m[2], b"ref") or "")
+        if _inside(copy.area, at):
+            chosen.append((at, m))
+    if not chosen:
+        return {}, {}
+    vml, comments, vml_rid = note_parts(edit, part)
+    text = _declare_revision(edit.read(comments))
+    shapes = edit.read(vml)
+    taken = {_cell(_attr(m[2], b"ref") or "") for m in _COMMENT.finditer(text)}
+    dst_prefix = (re.search(rb"<(" + _P + rb")comments\b", text) or [b"", b""])[1]
+    for at, m in chosen:
+        to = (at[0] + copy.rows, at[1] + copy.columns)
+        moved((*to, *to), 0, 0)
+        if to in taken:
+            raise ValueError(f"{ref_of((*to, *to))} has a note already")
+        taken.add(to)
+        body = re.search(rb"<(" + _P + rb")text\b[^>]*>(.*)</\1text>", m[0], re.S)
+        inner = _reprefix(body[2], src_prefix, dst_prefix) if body else b""
+        k = int(_attr(m[2], b"authorId") or 0)
+        author = authors[k] if k < len(authors) else ""
+        step = NoteStep(to[0], to[1], "", author, NoteBox((0, 0, 0, 0, 0, 0, 0, 0), 0, 0, 0, 0))
+        uid = None
+        if author.startswith("tc=") and source_threads:
+            uid = _uid()
+            author = f"tc={uid}"
+            _copy_thread(edit, part, source_threads, author_id=authors[k][3:], to=to, tid=uid)
+        text = _add_comment(text, step, inner.decode(), author, uid)
+        shape = _shape_for(source_vml, at)
+        if shape is not None:
+            new = _moved_shape(shape, shapes, copy.rows, copy.columns, to)
+            close = shapes.rindex(b"</xml>")
+            shapes = shapes[:close] + new + shapes[close:]
+    edit.set(comments, _authors_in_use_order(text))
+    edit.set(vml, shapes)
+    if vml_rid is None:
+        return {}, {}
+    rid = vml_rid
+    from xlio._notes_write import AFTER as NOTE_AFTER
+
+    def made(prefix: bytes) -> bytes:
+        return b"<" + prefix + b'legacyDrawing r:id="' + rid.encode() + b'"/>'
+
+    return {}, {"legacyDrawing": (NOTE_AFTER, made)}
+
+
+def _copy_thread(edit: PackageEdit, part: str, source: bytes, *, author_id: str,
+                 to: tuple[int, int], tid: str) -> None:  # fmt: skip
+    """The thread ``author_id`` (``{...}``) of ``source`` copied onto ``to`` with new ids."""
+    items = list(_THREAD.finditer(source))
+    root = next((m for m in items if _attr(m[2], b"id") == author_id), None)
+    if root is None:
+        return
+    old = author_id
+    family = [root] + [m for m in items if _attr(m[2], b"parentId") == old]
+    ref = ref_of((*to, *to)).encode()
+    out = b""
+    for k, m in enumerate(family):
+        element = re.sub(rb'\bref="[^"]*"', b'ref="' + ref + b'"', m[0], count=1)
+        own = tid if k == 0 else _uid()
+        element = re.sub(rb'\bid="[^"]*"', b'id="' + own.encode() + b'"', element, count=1)
+        element = re.sub(rb'\bparentId="[^"]*"', b'parentId="' + tid.encode() + b'"', element)
+        out += element
+    threads = thread_part(edit, part)
+    text = edit.read(threads)
+    head = re.search(rb"<(" + _P + rb")ThreadedComments\b[^>]*?(/?)>", text)
+    if head is None:
+        raise ValueError("the threaded comments part has no root")
+    src_p = (re.match(rb"<(" + _P + rb")", root[0]) or [b"", b""])[1]
+    out = _reprefix(out, src_p, head[1])
+    if head[2]:
+        text = (text[: head.start()] + head[0][:-2] + b">" + out + b"</" + head[1]
+                + b"ThreadedComments>" + text[head.end() :])  # fmt: skip
+    else:
+        at = None
+        for m in _THREAD.finditer(text):
+            if _cell(_attr(m[2], b"ref") or "") > to:
+                at = m.start()
+                break
+        if at is None:
+            at = text.rindex(b"</" + head[1] + b"ThreadedComments>")
+        text = text[:at] + out + text[at:]
+    edit.set(threads, text)
+
+
+# Drawings --------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class DrawingCopy:
+    """The drawings anchored in ``area`` on sheet part ``source``, moved by the offset."""
+
+    source: str
+    area: Box
+    rows: int
+    columns: int
+
+
+_ANCHOR = re.compile(rb"<xdr:(twoCellAnchor|oneCellAnchor|absoluteAnchor)\b[^>]*>.*?</xdr:\1>",
+                     re.S)  # fmt: skip
+_MARKER = re.compile(rb"(<xdr:(from|to)>\s*<xdr:col>)(\d+)(</xdr:col>\s*<xdr:colOff>-?\d+"
+                     rb"</xdr:colOff>\s*<xdr:row>)(\d+)(</xdr:row>)", re.S)  # fmt: skip
+
+
+def _from_cell(anchor: bytes) -> tuple[int, int] | None:
+    m = _MARKER.search(anchor)
+    if m is None or m[2] != b"from":
+        return None
+    return int(m[5]) + 1, int(m[3]) + 1
+
+
+def copy_drawings(edit: PackageEdit, part: str, copy: DrawingCopy) -> Stage:
+    """Copy ``copy``'s drawings to sheet ``part``'s drawing; the sheet's hooks and inserts.
+
+    Raises:
+        ValueError: A chart or an object related to a part other than an image among the
+            drawings copied, a drawing not as Excel writes it, or one leaving the sheet.
+    """
+    source = drawing_of(edit, copy.source)
+    if source is None:
+        return {}, {}
+    source_text = edit.read(source)
+    _check_root(source_text)
+    source_rels = {
+        r: t for r, typ, t, ext in edit.relationships(source) if not ext and typ == IMAGE
+    }
+    chosen = []
+    for m in _ANCHOR.finditer(source_text):
+        at = _from_cell(m[0])
+        if at is None or not _inside(copy.area, at):
+            continue
+        if b"<xdr:graphicFrame" in m[0] or b"/chart" in m[0]:
+            raise ValueError("xlio copies no charts")
+        rids = set(re.findall(rb'\br:(?:embed|link|id)="([^"]*)"', m[0]))
+        if any(r.decode() not in source_rels for r in rids):
+            raise ValueError("a drawing related to a part other than an image")
+        chosen.append(m)
+    if not chosen:
+        return {}, {}
+    same = source == drawing_of(edit, part)
+    drawing = drawing_of(edit, part)
+    rid = None
+    if drawing is None:
+        drawing = edit.free_name("xl/drawings/drawing{}.xml")
+        edit.add(drawing, _new_drawing(), DRAWING_TYPE)
+        rid = edit.relate(part, drawing, DRAWING)
+    text = edit.read(drawing)
+    root = _check_root(text)
+    related = {t: r for r, typ, t, ext in edit.relationships(drawing) if typ == IMAGE and not ext}
+    next_id = max([int(x) for x in re.findall(rb'<xdr:cNvPr\b[^>]*?\bid="(\d+)"', text)],
+                  default=0)  # fmt: skip
+    added = b""
+    for m in chosen:
+        anchor = m[0]
+
+        def marker(mm: re.Match[bytes]) -> bytes:
+            col, row = int(mm[3]) + copy.columns, int(mm[5]) + copy.rows
+            if not (0 <= col < _MAX_COL and 0 <= row < _MAX_ROW):
+                raise ValueError("a drawing moved off the sheet")
+            return mm[1] + b"%d" % col + mm[4] + b"%d" % row + mm[6]
+
+        anchor = _MARKER.sub(marker, anchor)
+        if same and m[1] == b"twoCellAnchor" and b'editAs="oneCell"' in anchor[:60]:
+            ext = re.search(rb"<a:ext\s+cx=\"(\d+)\"\s+cy=\"(\d+)\"\s*/>", anchor)
+            if ext is not None:
+                anchor = re.sub(rb"^<xdr:twoCellAnchor\b[^>]*>", b"<xdr:oneCellAnchor>", anchor)
+                anchor = re.sub(rb"<xdr:to>.*?</xdr:to>",
+                                b'<xdr:ext cx="' + ext[1] + b'" cy="' + ext[2] + b'"/>', anchor,
+                                count=1, flags=re.S)  # fmt: skip
+                anchor = anchor[: -len(b"</xdr:twoCellAnchor>")] + b"</xdr:oneCellAnchor>"
+
+        def renumber(mm: re.Match[bytes]) -> bytes:
+            nonlocal next_id
+            next_id = max(next_id, 1) + 1
+            element = re.sub(rb'\bid="\d+"', b'id="%d"' % next_id, mm[0], count=1)
+            name = re.search(rb'\bname="([^"]*)"', element)
+            if name is not None:
+                numbered = re.fullmatch(rb"(.*) \d+", name[1])
+                if numbered is not None:
+                    new = numbered[1] + b" %d" % (next_id - 1)
+                    element = element[: name.start(1)] + new + element[name.end(1) :]
+            return element
+
+        anchor = re.sub(rb"<xdr:cNvPr\b[^>]*>", renumber, anchor)
+        anchor = re.sub(rb'(<a16:creationId\b[^>]*?\bid=")[^"]*(")',
+                        lambda mm: mm[1] + _uid().encode() + mm[2], anchor)  # fmt: skip
+
+        def image(mm: re.Match[bytes]) -> bytes:
+            target = source_rels[mm[2].decode()]
+            if target not in related:
+                related[target] = edit.relate(drawing, target, IMAGE)
+            return mm[1] + related[target].encode() + mm[3]
+
+        anchor = re.sub(rb'(\br:(?:embed|link|id)=")([^"]*)(")', image, anchor)
+        added += anchor
+    if root[2]:
+        text = text[: root.end() - 2] + b">" + added + b"</" + root[1] + b"wsDr>" + (
+            text[root.end() :])  # fmt: skip
+    else:
+        close = text.rindex(b"</" + root[1] + b"wsDr>")
+        text = text[:close] + added + text[close:]
+    edit.set(drawing, text)
+    if rid is None:
+        return {}, {}
+    made = rid
+
+    def insert(prefix: bytes) -> bytes:
+        return b"<" + prefix + b'drawing r:id="' + made.encode() + b'"/>'
+
+    return {}, {"drawing": (AFTER, insert)}
+
+
+def _check_root(text: bytes) -> re.Match[bytes]:
+    root = re.search(rb"<((?:[\w.-]+:)?)wsDr\b[^>]*?(/?)>", text)
+    if root is None or root[1] != b"xdr:":
+        raise ValueError("a drawing not as Excel writes it")
+    if f'xmlns:xdr="{XDR}"'.encode() not in root[0] or f'xmlns:a="{A}"'.encode() not in root[0]:
+        raise ValueError("a drawing naming its namespaces otherwise than Excel")
+    return root
