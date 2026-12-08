@@ -25,6 +25,7 @@ from capture import (
     pivot_filters,
     pivot_pages,
     pivot_refresh,
+    pivot_shared,
     pivot_source,
     pivot_spill,
     pivot_tabular,
@@ -76,7 +77,12 @@ def _refresh(path: Path) -> PivotRefresh:
     return _refresh_of(table, records, cells)
 
 
-def _captured(rows: list[list[str]]) -> PivotRefresh:
+def _captured(
+    rows: list[list[str]],
+    table_part: str = "xl/pivotTables/pivotTable.xml",
+    cache_part: str = "xl/pivotCache/pivotCacheDefinition.xml",
+    records_part: str = "xl/pivotCache/pivotCacheRecords.xml",
+) -> PivotRefresh:
     """What Excel's refresh recorded in a capture's rows gives (its parts and cells)."""
     import ast
 
@@ -90,9 +96,9 @@ def _captured(rows: list[list[str]]) -> PivotRefresh:
 
     import xml.etree.ElementTree as ET
 
-    cache = read_cache(ET.fromstring(xml("xl/pivotCache/pivotCacheDefinition.xml")), "c", None)
-    table = read_pivot_table(ET.fromstring(xml("xl/pivotTables/pivotTable.xml")), "t", cache)
-    stream = io.BytesIO(xml("xl/pivotCache/pivotCacheRecords.xml"))
+    cache = read_cache(ET.fromstring(xml(cache_part)), "c", None)
+    table = read_pivot_table(ET.fromstring(xml(table_part)), "t", cache)
+    stream = io.BytesIO(xml(records_part))
     records = list(read_records(stream, "r", cache.fields, 1 << 20))
     cells = {}
     for r in rows:
@@ -370,6 +376,41 @@ def test_hidden_items_and_a_page_item(case, platform):
         package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
         package.save_to(out)
     assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_tables_sharing_a_cache(platform):
+    """Two tables on one cache, refreshed together (capture ``pivot_shared``)."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_shared.tsv", "shared")
+    cache = "xl/pivotCache/pivotCacheDefinition1.xml"
+    records = "xl/pivotCache/pivotCacheRecords1.xml"
+    parts = {re.search(r'\bname="([^"]*)"', r[2])[1]: r[1] for r in rows  # type: ignore[index]
+             if r[0] == "part" and "pivotTables/" in r[1]}  # fmt: skip
+    refreshes = {
+        ("Pivot", name): _captured(rows, parts[name], cache, records) for name in ("PT", "PT2")
+    }
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(pivot_shared.base())) as package:
+        with pytest.raises(ValueError, match="shares its cache"):
+            package.sheet("Pivot").refresh_pivot("PT", refreshes["Pivot", "PT"])
+        with pytest.raises(ValueError, match="needs its refresh too"):
+            package.book.refresh_pivots({("Pivot", "PT"): refreshes["Pivot", "PT"]})
+        refs = package.book.refresh_pivots(refreshes)
+        package.save_to(out)
+    assert refs == {("Pivot", "PT"): "A3:F8", ("Pivot", "PT2"): "H3:I8"}
+
+    def by_table(rows: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
+        """Table parts keyed by the table's name (Excel for Mac renumbers them on saving)."""
+        out = []
+        for r in rows:
+            if r[0] == "part" and "pivotTables/" in r[1]:
+                r = (r[0], re.search(r'\bname="([^"]*)"', r[2])[1], *r[2:])  # type: ignore[index]
+            out.append(r)
+        return sorted(out)
+
+    ours = by_table(_for_mac(_normal(pivot_shared.records(out.getvalue()))))
+    assert ours == by_table(_for_mac(_normal(rows)))
 
 
 SPILL = Path(__file__).parent / "files" / "pivot_spill"

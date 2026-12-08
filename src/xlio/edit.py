@@ -28,7 +28,7 @@ import shutil
 import tempfile
 import uuid
 import xml.etree.ElementTree
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
 from typing import Any, BinaryIO, Literal, NamedTuple
 
@@ -73,7 +73,7 @@ from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
 from xlio._pictures_write import PictureBox, PictureStep, image_size, image_type
 from xlio._pictures_write import prepare as prepare_pictures
-from xlio._pivot import read_cache, read_pivot_table
+from xlio._pivot import CacheValue, read_cache, read_pivot_table
 from xlio._pivot_write import (
     CACHE_TYPE,
     RECORDS_PLACEHOLDER,
@@ -326,7 +326,7 @@ class Sheet:
         self._find_table: Callable[[str, str], tuple[str, str, Box]] | None = None
         self._sheet_part: Callable[[str], str] | None = None
         self._pivot_steps: list[_PivotStep] = []
-        self._find_pivot: Callable[[str, str], _PivotStep] | None = None
+        self._find_pivot: Callable[[str, str, bool], _PivotStep] | None = None
         self._pivot_adds: list[_PivotAdd] = []
         self._pivot_room: Callable[[str], _PivotRoom] | None = None
         self._styles: Callable[[], Styles] | None = None
@@ -1144,11 +1144,17 @@ class Sheet:
             ValueError: A pivot table outside the core subset (the message names what), or a
                 ``refresh`` that does not fit its fields.
         """
+        if self._find_pivot is None:
+            raise ValueError("a sheet not from a package")
+        step = self._find_pivot(self.name, name, False)
+        return self._refresh(step, refresh)
+
+    def _refresh(self, step: _PivotStep, refresh: PivotRefresh) -> str:
+        """Refresh the pivot table of ``step``, and its cache where ``step.writes_cache``."""
         from xlio._clear import parse_box
 
-        if self._find_pivot is None or self._styles is None or self._stored_cells is None:
+        if self._styles is None or self._stored_cells is None:
             raise ValueError("a sheet not from a package")
-        step = self._find_pivot(self.name, name)
         table = step.table
         _check_pivot(table, refresh)
         at = layout(table, refresh, step.date1904)
@@ -1513,6 +1519,12 @@ class _PivotStep(NamedTuple):
     refresh: PivotRefresh | None = None
     layout: Any = None
     when: datetime.datetime | None = None
+    sharing: tuple[tuple[str, str], ...] = ()
+    """The other tables on its cache, by sheet and name."""
+    cache_refresh: PivotRefresh | None = None
+    """What the cache is written from where its tables share it; ``None``: the table's refresh."""
+    writes_cache: bool = True
+    """This step writes the cache and records (one step per shared cache does)."""
 
 
 class _PivotAdd(NamedTuple):
@@ -1614,6 +1626,23 @@ def _check_build(
     return ([index[n] for n in rows], [index[n] for n in columns], data)
 
 
+def _merged(refreshes: list[PivotRefresh]) -> PivotRefresh:
+    """The refresh a shared cache is written from: the tables' refreshes taken together."""
+    first = refreshes[0]
+    shared: dict[str, Sequence[CacheValue]] = {}
+    formats: dict[str, int] = {}
+    for r in refreshes:
+        if dict(r.source) != dict(first.source) or r.refreshed_by != first.refreshed_by:
+            raise ValueError("refreshes of one cache with different sources or authors")
+        for name, items in r.shared_items.items():
+            if shared.setdefault(name, items) != items:
+                raise ValueError(f"refreshes of one cache with different items for {name!r}")
+        for name, number_format in r.number_formats.items():
+            if formats.setdefault(name, number_format) != number_format:
+                raise ValueError(f"refreshes of one cache with different formats for {name!r}")
+    return dataclasses.replace(first, shared_items=shared, number_formats=formats)
+
+
 def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     """Refuse a pivot table outside the core subset, or a refresh that does not fit it."""
     source = table.cache.source
@@ -1682,9 +1711,11 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep) -> None:
     assert p.when is not None
     names = [f.name for f in p.table.cache.fields]
     count = len(p.refresh.source[names[0]]) if names else 0
-    edit.set(p.cache, cache_xml(edit.read(p.cache), p.refresh, names, count, p.when))
-    if p.records is not None and edit.exists(p.records):
-        edit.set(p.records, records_xml(edit.read(p.records), p.refresh, names, count))
+    if p.writes_cache:
+        cache = p.cache_refresh or p.refresh
+        edit.set(p.cache, cache_xml(edit.read(p.cache), cache, names, count, p.when))
+        if p.records is not None and edit.exists(p.records):
+            edit.set(p.records, records_xml(edit.read(p.records), cache, names, count))
     edit.set(p.part, table_xml(edit.read(p.part), p.table, p.refresh, p.layout))
 
 
@@ -1887,8 +1918,11 @@ class Package:
             self._sheets[name] = sheet
         return self._sheets[name]
 
-    def _pivot_step(self, sheet: str, name: str) -> _PivotStep:
-        """The stored pivot table ``name`` on ``sheet`` and its parts."""
+    def _pivot_step(self, sheet: str, name: str, shared: bool = False) -> _PivotStep:
+        """The stored pivot table ``name`` on ``sheet`` and its parts.
+
+        ``shared``: its cache may serve other tables (listed in ``sharing``).
+        """
         if self._reading is None:
             self._reading = xlio.Workbook(self._book)
         reading = self._reading
@@ -1901,12 +1935,15 @@ class Package:
                     None,
                 )  # fmt: skip
                 sharing = [
-                    t.name for s in reading.sheets if s.kind == "worksheet"
+                    (s.name, t.name) for s in reading.sheets if s.kind == "worksheet"
                     for t in s.pivot_tables if t.cache.part == cache and t.part != table.part
                 ]  # fmt: skip
-                if sharing:
-                    raise ValueError(f"pivot table {name!r} shares its cache with {sharing[0]!r}")
-                return _PivotStep(table, table.part, cache, records, reading.date1904)
+                if sharing and not shared:
+                    other = sharing[0][1]
+                    raise ValueError(f"pivot table {name!r} shares its cache with {other!r}: "
+                                     "refresh_pivots refreshes them together")  # fmt: skip
+                return _PivotStep(table, table.part, cache, records, reading.date1904,
+                                  sharing=tuple(sharing))  # fmt: skip
         raise KeyError(f"no pivot table named {name!r} on sheet {sheet!r}")
 
     def _pivot_room(self, sheet: str) -> _PivotRoom:
@@ -2376,6 +2413,48 @@ class Workbook:
 
     def _listed(self) -> list[_SheetEntry]:
         return [s for s in self._edit.model.sheets if s.part is not None]
+
+    def refresh_pivots(
+        self, refreshes: Mapping[tuple[str, str], PivotRefresh]
+    ) -> dict[tuple[str, str], str]:
+        """Refresh pivot tables, those sharing a cache together, as Excel refreshes a cache.
+
+        Excel refreshes every pivot table on a cache when it refreshes one of them; here each
+        table on a cache this call touches needs its refresh, and the cache and its records are
+        written once, from the tables' refreshes together: one source, and each field's shared
+        items and number format as the refreshes that give them agree on. Each table is
+        written as :meth:`Sheet.refresh_pivot` writes it.
+
+        Args:
+            refreshes: Each table's refresh, by its sheet and name (case aside).
+
+        Returns:
+            Each table's new range, by the same keys.
+
+        Raises:
+            KeyError: No such sheet or pivot table.
+            ValueError: A table of a touched cache left out; refreshes of one cache that
+                disagree on the source, a field's shared items or number format, or who
+                refreshed it; or anything :meth:`Sheet.refresh_pivot` refuses.
+        """
+        package = self._package
+        steps = {key: package._pivot_step(*key, True) for key in refreshes}
+        keys = {(sheet.casefold(), name.casefold()) for sheet, name in refreshes}
+        caches: dict[str, list[tuple[str, str]]] = {}
+        for key, step in steps.items():
+            caches.setdefault(step.cache, []).append(key)
+            missing = [o for o in step.sharing if (o[0].casefold(), o[1].casefold()) not in keys]
+            if missing:
+                other_sheet, other = missing[0]
+                raise ValueError(f"pivot table {other!r} on sheet {other_sheet!r} shares a "
+                                 f"cache with {key[1]!r} and needs its refresh too")  # fmt: skip
+        out: dict[tuple[str, str], str] = {}
+        for members in caches.values():
+            merged = _merged([refreshes[k] for k in members])
+            for k, key in enumerate(members):
+                step = steps[key]._replace(cache_refresh=merged, writes_cache=k == 0)
+                out[key] = package.sheet(key[0])._refresh(step, refreshes[key])
+        return out
 
     def create_sheet(
         self,
