@@ -91,6 +91,8 @@ class ColumnChange:
     outline_level: int | None = None
     collapsed: bool | None = None
     style: int | None = None
+    thick_top: bool | None = None
+    thick_bottom: bool | None = None
 
     def __post_init__(self) -> None:
         if self.outline_level is not None and not 0 <= self.outline_level <= 7:
@@ -122,6 +124,10 @@ class RowChange:
         collapsed: The row marks a collapsed group beside it (``collapsed``).
         style: The rows' cell format, by index, set outright (``s`` with ``customFormat``;
             0 removes both); not with ``format``.
+        thick_top: The row has a thick top border (``thickTop``; ``False`` removes it), as
+            Excel marks a row below one whose cells have a thick bottom border (capture
+            ``line_thick``); which rows to mark is the caller's.
+        thick_bottom: The row has a thick bottom border (``thickBot``; ``False`` removes it).
     """
 
     height: float | None = None
@@ -132,6 +138,8 @@ class RowChange:
     outline_level: int | None = None
     collapsed: bool | None = None
     style: int | None = None
+    thick_top: bool | None = None
+    thick_bottom: bool | None = None
 
     def __post_init__(self) -> None:
         if self.outline_level is not None and not 0 <= self.outline_level <= 7:
@@ -161,6 +169,10 @@ class SheetFormat:
             from the Normal style's font on each platform (Calibri 11: 0.25 on Windows, 0.2 on
             the Mac; capture ``book_ops``): the caller measures it. Written only where the sheet
             declares the namespace.
+        thick_top: Rows have a thick top border by default (``thickTop``; ``False`` removes
+            it), as Excel marks a sheet one of whose whole columns has a thick border (capture
+            ``line_thick``).
+        thick_bottom: Rows have a thick bottom border by default (``thickBottom``).
     """
 
     default_column_width: float | None = None
@@ -168,6 +180,8 @@ class SheetFormat:
     default_row_height: float | None = None
     custom_height: bool | None = None
     descent: float | None = None
+    thick_top: bool | None = None
+    thick_bottom: bool | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -194,6 +208,10 @@ def new_format(change: SheetFormat) -> str:
             out += f' {key}="{_number(value)}"'
     if change.custom_height:
         out += ' customHeight="1"'
+    if change.thick_top:
+        out += ' thickTop="1"'
+    if change.thick_bottom:
+        out += ' thickBottom="1"'
     if change.descent is not None:
         out += f' x14ac:dyDescent="{_number(change.descent)}"'
     return out
@@ -223,10 +241,12 @@ def _sheet_format(
         if change.descent is not None:
             key = next((k for k in attrs if k.endswith(":dyDescent")), "x14ac:dyDescent")
             attrs[key] = _number(change.descent)  # the sheet's prefix: see _write's hook
-        if change.custom_height is True:
-            attrs["customHeight"] = "1"
-        elif change.custom_height is False:
-            attrs.pop("customHeight", None)
+        for key, flag in (("customHeight", change.custom_height), ("thickTop", change.thick_top),
+                          ("thickBottom", change.thick_bottom)):  # fmt: skip
+            if flag is True:
+                attrs[key] = "1"
+            elif flag is False:
+                attrs.pop(key, None)
         for key, level in (levels or {}).items():
             if level is None:
                 attrs.pop(key, None)
@@ -620,6 +640,10 @@ def plan(
             attrs["outlineLevel"] = str(row.outline_level) if row.outline_level else None
         if row.collapsed is not None:
             attrs["collapsed"] = "1" if row.collapsed else None
+        if row.thick_top is not None:
+            attrs["thickTop"] = "1" if row.thick_top else None
+        if row.thick_bottom is not None:
+            attrs["thickBot"] = "1" if row.thick_bottom else None
         rows[r] = attrs
     columns = None
     if change.columns:

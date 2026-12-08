@@ -55,6 +55,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   flags, the records, the table's items, lines and location, and its cells with Excel's formats;
   returns the table's new range. A table that would grow over a value is left as Excel leaves it,
   `#SPILL!` in its top-left cell.
+- `thick_top` and `thick_bottom` on `xlio.edit.RowChange` (`thickTop`, `thickBot`) and on
+  `xlio.edit.SheetFormat` (`thickTop`, `thickBottom`), `False` removing them: the marks Excel
+  writes on rows and sheets whose whole lines take a style with thick borders (Heading 1); which
+  rows to mark is the caller's.
 - `xlio.edit.Workbook.refresh_pivots(refreshes)`: pivot tables refreshed by sheet and name, those
   sharing a cache together as Excel refreshes them (every table on a touched cache required, the
   cache and its records written once); `refresh_pivot` refuses a table whose cache another
