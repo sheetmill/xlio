@@ -3,6 +3,9 @@
     uv run python -m capture.freeze write JOB_ID OUT_DIR     # the job folder, for Windows
     uv run python -m capture.freeze read JOB_DIR RESULT_DIR  # .../windows/freeze.tsv
     uv run python -m capture.freeze mac                      # tests/captures/freeze.tsv
+    uv run python -m capture.freeze ui-write JOB_ID OUT_DIR  # the UI route's Windows job
+    uv run python -m capture.freeze ui-read JOB_DIR RESULT_DIR  # .../windows/freeze_ui.tsv
+    uv run python -m capture.freeze ui-mac                   # tests/captures/freeze_ui.tsv
 
 Each case's base (XlsxWriter's, sheet ``Data``, numbers in A1:F20) is plain, has B5 selected,
 is frozen at B2 already, or is split; each case freezes ``rows`` rows and ``columns`` columns, or
@@ -12,6 +15,11 @@ panes unfrozen, the window scrolled to A1, ``SplitColumn`` and ``SplitRow`` set,
 cites; on the Mac the same through AppleScript (the active window's ``freeze panes`` off,
 ``scroll row`` and ``scroll column`` 1, ``split row`` and ``split column``, ``freeze panes`` on).
 Recorded per case: the sheet's ``sheetViews`` whole.
+
+``freeze_ui`` takes View > Freeze Panes, the UI's route, for the same cases: the first cell below
+and right of the frozen part selected with the sheet scrolled to A1 (the job format's ``view``),
+then on Windows Alt, W, F, F by ``press_keys`` (Freeze Panes, or Unfreeze Panes on a frozen
+sheet), on the Mac the window's ``freeze panes`` set (the Mac's ribbon has no key tips).
 """
 
 from __future__ import annotations
@@ -109,8 +117,8 @@ def _freeze(rows: int, columns: int) -> str:
     return head + on + "end tell"
 
 
-def mac() -> Path:
-    """The Mac capture: ``tests/captures/freeze.tsv``."""
+def mac(ui: bool = False) -> Path:
+    """The Mac capture: ``tests/captures/freeze.tsv`` (``freeze_ui.tsv`` for the UI route)."""
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     built = bases(CONTAINER / "freeze_bases")
@@ -124,7 +132,7 @@ def mac() -> Path:
             steps = [
                 'tell application "Microsoft Excel"\nset display alerts to false\n'
                 f"open workbook workbook file name {_quoted(str(src))}\nend tell\ndelay 1",
-                _freeze(rows, columns),
+                _ui_freeze(rows, columns) if ui else _freeze(rows, columns),
                 'tell application "Microsoft Excel" to save workbook as active workbook '
                 f"filename {_quoted(str(out))} file format workbook normal file format",
             ]
@@ -146,17 +154,67 @@ def mac() -> Path:
             src.unlink(missing_ok=True)
             out.unlink(missing_ok=True)
         print(case, flush=True)
+    suite = "freeze_ui" if ui else SUITE
+    how = ("a cell selected and the window's freeze panes set" if ui
+           else "split row and column, freeze panes")  # fmt: skip
     head = [
-        f"# suite: {SUITE} (capture/freeze.py mac); Excel {excel_version()} for Mac, en_US",
+        f"# suite: {suite} (capture/freeze.py {'ui-mac' if ui else 'mac'}); "
+        f"Excel {excel_version()} for Mac, en_US",
         edition_line(),
         f"# captured: {datetime.date.today()}; method: each case's base built by "
         "capture/freeze.py, panes frozen or unfrozen through AppleScript (scroll row and column "
-        "1, split row and column, freeze panes), and an .xlsx copy saved",
+        f"1, {how}), and an .xlsx copy saved",
         "\t".join(apply_job.COLUMNS),
     ]
-    path = CAPTURES / f"{SUITE}.tsv"
+    path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)
     return path
+
+
+def _cell(rows: int, columns: int) -> str:
+    return f"{'ABCDEFGH'[columns]}{rows + 1}"
+
+
+def _ui_steps() -> dict[str, list[dict[str, object]]]:
+    keys: list[object] = [{"key": "alt"}, {"wait": 1}, "w", {"wait": 1}, "f", {"wait": 1}, "f",
+                          {"wait": 2}]  # fmt: skip
+    return {
+        case: [
+            {"op": "view", "sheet": "Data", "select": f"Data!{_cell(rows, columns)}",
+             "scroll_row": 1, "scroll_column": 1},
+            {"op": "press_keys", "sheet": "Data", "keys": keys},
+        ]
+        for case, (_, rows, columns) in CASES.items()
+    }  # fmt: skip
+
+
+def ui_write(job_id: str, out: Path) -> Path:
+    """The UI route's Windows job folder."""
+    purpose = ("freeze_ui: open a workbook, select a cell with the sheet scrolled to A1, take "
+               "View > Freeze Panes by keys, and save an .xlsx copy")  # fmt: skip
+    return apply_job.write(job_id, out, purpose, _ui_steps(), bases(out / f"{job_id}.bases"))
+
+
+def ui_read(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/freeze_ui.tsv`` and its job."""
+    method = ["method: the job beside this file opens a copy of each case's base (built by",
+              "  capture/freeze.py), selects a cell with the sheet scrolled to A1, presses Alt W",
+              "  F F (View > Freeze Panes) and saves an .xlsx copy"]  # fmt: skip
+    return apply_job.read("freeze_ui", "capture/freeze.py", method, job, result, _ui_steps(),
+                          records)  # fmt: skip
+
+
+def _ui_freeze(rows: int, columns: int) -> str:
+    on = "false" if rows == columns == 0 else "true"
+    return ('tell application "Microsoft Excel"\nactivate object worksheet "Data" of active '
+            "workbook\nset w to active window\nset scroll row of w to 1\n"
+            f"set scroll column of w to 1\nselect range \"{_cell(rows, columns)}\" of active "
+            f"sheet\nset freeze panes of w to {on}\nend tell")  # fmt: skip
+
+
+def ui_mac() -> Path:
+    """The UI route's Mac capture: ``tests/captures/freeze_ui.tsv``."""
+    return mac(ui=True)
 
 
 if __name__ == "__main__":
@@ -164,4 +222,7 @@ if __name__ == "__main__":
         "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
         "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
         "mac": (mac, [], "run the capture in Excel for Mac"),
+        "ui-write": (ui_write, ["job_id", "out:path"], "write the UI route's Windows job"),
+        "ui-read": (ui_read, ["job:path", "result:path"], "read the UI route's Windows result"),
+        "ui-mac": (ui_mac, [], "run the UI route in Excel for Mac"),
     })  # fmt: skip
