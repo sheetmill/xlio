@@ -24,6 +24,7 @@ import datetime
 import io
 import re
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 from capture import apply_job, cli, pivot_refresh
@@ -131,12 +132,31 @@ def windows_read(job: Path, result: Path) -> Path:
 
 def mac() -> Path:
     """The Mac capture: ``tests/captures/pivot_totals.tsv``."""
+    method = (
+        "each case's base (a copy kept from capture pivot_refresh's Windows job, its pivot "
+        "table's subtotals or grand totals changed) opened, the changed source copied over the "
+        "pivot's source and the pivot table refreshed through AppleScript (copy range, refresh "
+        "table), and an .xlsx copy saved"
+    )
+    return mac_refreshes(SUITE, "capture/pivot_totals.py", list(CASES), _base, _ref, method)
+
+
+def mac_refreshes(
+    suite: str,
+    generator: str,
+    cases: list[str],
+    base: Callable[[str], bytes],
+    ref: Callable[[str], str],
+    method: str,
+) -> Path:
+    """``tests/captures/<suite>.tsv``: each case's base opened in Excel for Mac, sheet
+    ``Next``'s ``ref`` copied over ``Data``, the pivot table refreshed and a copy saved."""
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
-    for k, case in enumerate(CASES):
-        src, out = CONTAINER / f"xlio_totals_in{k}.xlsx", CONTAINER / f"xlio_totals_out{k}.xlsx"
-        src.write_bytes(_base(case))
+    for k, case in enumerate(cases):
+        src, out = CONTAINER / f"xlio_{suite}_in{k}.xlsx", CONTAINER / f"xlio_{suite}_out{k}.xlsx"
+        src.write_bytes(base(case))
         out.unlink(missing_ok=True)
         a, b = _quoted(src.name), _quoted(out.name)
         try:
@@ -144,7 +164,7 @@ def mac() -> Path:
                 'tell application "Microsoft Excel"\nset display alerts to false\n'
                 f"open workbook workbook file name {_quoted(str(src))}\nend tell\ndelay 1",
                 'tell application "Microsoft Excel"\nset wb to active workbook\n'
-                f'copy range range {_quoted(_ref(case))} of worksheet "Next" of wb '
+                f'copy range range {_quoted(ref(case))} of worksheet "Next" of wb '
                 'destination range "A1" of worksheet "Data" of wb\n'
                 'refresh table (pivot table 1 of worksheet "Pivot" of wb)\nend tell',
                 'tell application "Microsoft Excel" to save workbook as active workbook '
@@ -169,15 +189,12 @@ def mac() -> Path:
             out.unlink(missing_ok=True)
         print(case, flush=True)
     head = [
-        f"# suite: {SUITE} (capture/pivot_totals.py mac); Excel {excel_version()} for Mac, en_US",
+        f"# suite: {suite} ({generator} mac); Excel {excel_version()} for Mac, en_US",
         edition_line(),
-        f"# captured: {datetime.date.today()}; method: each case's base (a copy kept from "
-        "capture pivot_refresh's Windows job, its pivot table's subtotals or grand totals "
-        "changed) opened, the changed source copied over the pivot's source and the pivot table "
-        "refreshed through AppleScript (copy range, refresh table), and an .xlsx copy saved",
+        f"# captured: {datetime.date.today()}; method: {method}",
         "\t".join(apply_job.COLUMNS),
     ]
-    path = CAPTURES / f"{SUITE}.tsv"
+    path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)
     return path
 
