@@ -77,3 +77,19 @@ def test_removing_a_filter_removes_its_name(tmp_path):
         package.save_to(off)
     records = {r[1]: r[2] for r in filter_sort.records(off.getvalue())}
     assert (records["autoFilter"], records["_FilterDatabase"]) == ("absent", "absent")
+
+
+def test_a_color_filter_without_a_fill_entry():
+    """``<colorFilter/>`` and ``<colorFilter cellColor="0"/>``, as Excel writes them for an empty
+    fill or font color (no ``dxfId``)."""
+    from xlio._filter_write import autofilter_element
+    from xlio._tables import ColorFilter, FilterColumn
+
+    columns = (FilterColumn(0, color=ColorFilter(None)),
+               FilterColumn(1, color=ColorFilter(None, cell_color=False)))  # fmt: skip
+    element = autofilter_element("", xlio.AutoFilter("A1:B5", columns))
+    assert element == (
+        '<autoFilter ref="A1:B5"><filterColumn colId="0"><colorFilter/></filterColumn>'
+        '<filterColumn colId="1"><colorFilter cellColor="0"/></filterColumn></autoFilter>'
+    )
+    assert read_autofilter(_element(element)).columns == columns
