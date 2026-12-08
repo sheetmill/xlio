@@ -6,8 +6,8 @@
     uv run python -m capture.pivot_load read JOB_DIR RESULT_DIR     # windows/pivot_load*.tsv
     uv run python -m capture.pivot_load shown-write JOB_ID OUT_DIR CASE  # one case, alerts on
     uv run python -m capture.pivot_load shown-read JOB_DIR RESULT_DIR    # windows/pivot_shown_*.tsv
-    uv run python -m capture.pivot_load mac                         # captures/pivot_load.tsv
-    uv run python -m capture.pivot_load mac-shown                   # captures/pivot_shown.tsv
+    uv run python -m capture.pivot_load mac GROUP                   # captures/pivot_load*.tsv
+    uv run python -m capture.pivot_load mac-shown CASE              # captures/pivot_shown_*.tsv
 
 The base is built by Excel for Windows: XlsxWriter writes sheet ``Data`` (A1:C7: ``Region``,
 ``Item``, ``Amount``, six rows) and an empty sheet ``Pivot``; the job's ``pivot_table`` adds a
@@ -35,11 +35,14 @@ of waits only, which lets Excel go on with its own work), then the workbook's sa
 an ``.xlsx`` copy is saved; ``press_keys`` is the operation listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
 On Windows the cases that keep the pivot's lines run in one job
-(``main``) and each other case in a job of its own, since Excel may stop while opening one.
+(``main``) and each other case in a job of its own, since Excel may stop while opening one; a
+``quiet`` job opens ``flag`` and ``stale flag`` and reads them once, sending no keys.
 Recorded per case: the values and flag read while open (``open``); from the copy, the cache
 definition, its records and the pivot table parts whole (``part``; the cache's ``refreshedDate``
 as ``base`` when it is the base's, else ``new``), the cells of ``Pivot!A1:C10`` as xlio reads them
-(``cell``) and the workbook's ``pivotCaches`` (``book``). A case Excel quit while opening is
+(``cell``) and the workbook's ``pivotCaches`` (``book``). On the Mac, too, every case but the
+``main`` ones runs in an Excel of its own (an Excel started again after quitting opened a case
+differently). A case Excel quit while opening is
 recorded as ``Excel quit`` on the Mac, and on Windows by the job's status and error.
 
 ``shown`` asks whether Excel shows anything when it opens a case: on Windows a job of one case
@@ -307,18 +310,31 @@ SOLO = [c for c in CASES if {"no lines", "no items", "bare"} & set(CASES[c])]
 MAIN = [c for c in CASES if c not in SOLO]
 
 
+QUIET = ["flag", "stale flag"]
+
+
+def _cases(group: str) -> list[str]:
+    return MAIN if group == "main" else QUIET if group == "quiet" else [group]
+
+
+def _steps(group: str) -> list[dict[str, object]]:
+    """Each case's steps; ``quiet``: read once, no keys or wait (Excel's window not brought up)."""
+    return [_STEPS[0], _STEPS[3]] if group == "quiet" else _STEPS
+
+
 def _suite(group: str) -> str:
     return SUITE if group == "main" else f"{SUITE}_{group.replace(' ', '_')}"
 
 
 def windows_write(job_id: str, out: Path, group: str) -> Path:
-    """A Windows job: ``main`` (the cases that keep the pivot's lines) or one other case alone.
+    """A Windows job: ``main`` (the cases that keep the pivot's lines), one other case alone, or
+    ``quiet`` (``flag`` and ``stale flag`` read once at opening, with no keys sent).
 
     Each case is opened, ``Pivot!A1:C10`` read at once and again 30 s later (a ``press_keys`` of
     waits only), the saved flag read, and an ``.xlsx`` copy saved.
     """
-    cases = MAIN if group == "main" else [group]
-    if group != "main" and group not in SOLO:
+    cases = _cases(group)
+    if group not in ("main", "quiet", *SOLO):
         raise SystemExit(f"a group is main or one of {SOLO}")
     purpose = (
         f"{_suite(group)}: open a workbook holding a pivot table whose cache is stale or asks "
@@ -326,7 +342,7 @@ def windows_write(job_id: str, out: Path, group: str) -> Path:
         "and save an .xlsx copy"
     )
     built = _built(out / f"{job_id}.bases", cases)
-    return apply_job.write(job_id, out, purpose, dict.fromkeys(cases, _STEPS), built)
+    return apply_job.write(job_id, out, purpose, dict.fromkeys(cases, _steps(group)), built)
 
 
 def _shown_value(cell: dict[str, str]) -> str:
@@ -368,8 +384,8 @@ def windows_read(job: Path, result: Path) -> Path:
     outcome = json.loads((result / "result.json").read_text(encoding="utf-8"))
     manifest = json.loads((job / "job.json").read_text(encoding="utf-8"))
     suite = manifest["purpose"].split(":", 1)[0]
-    group = "main" if suite == SUITE else next(c for c in SOLO if _suite(c) == suite)
-    cases = MAIN if group == "main" else [group]
+    group = next(g for g in ("main", "quiet", *SOLO) if _suite(g) == suite)
+    cases = _cases(group)
     method = [
         "method: the job beside this file opens a copy of each case's base (built by",
         "  capture/pivot_load.py from tests/files/excel/pivot_base.xlsx) with alerts off,",
@@ -384,7 +400,7 @@ def windows_read(job: Path, result: Path) -> Path:
 
         return apply_job.read(
             suite, "capture/pivot_load.py", method, job, result,
-            dict.fromkeys(cases, _STEPS), records, case_records=case_records,
+            dict.fromkeys(cases, _steps(group)), records, case_records=case_records,
         )  # fmt: skip
     return _ended(suite, method, job, result, outcome, cases)
 
@@ -522,8 +538,18 @@ def _mac_value(text: str) -> str:
         return text
 
 
+_PID: list[str] = []
+
+
+def _excel_pid() -> str:
+    found = subprocess.run(["pgrep", "-x", "Microsoft Excel"], capture_output=True, text=True)
+    return found.stdout.strip()
+
+
 def _excel_running() -> bool:
-    return subprocess.run(["pgrep", "-x", "Microsoft Excel"], capture_output=True).returncode == 0
+    """Whether the Excel that was running when the case was opened still runs."""
+    pid = _excel_pid()
+    return bool(pid) and (not _PID or pid == _PID[-1])
 
 
 def _mac_read(prefix: str) -> tuple[str, list[list[str]]]:
@@ -549,6 +575,7 @@ def _mac_case(src: Path, out: Path) -> tuple[str, list[list[str]]]:
     would start Excel again.
     """
     name, copy = _quoted(src.name), _quoted(out.name)
+    _PID[:] = [_excel_pid()]
     try:
         opened = _osascript(
             'tell application "Microsoft Excel"\nset display alerts to false\n'
@@ -592,12 +619,20 @@ def _head(suite: str, action: str, method: str) -> list[str]:
     ]
 
 
-def mac() -> Path:
-    """The Mac capture: ``tests/captures/pivot_load.tsv``."""
+def mac(group: str) -> Path:
+    """The Mac capture of ``main`` or one other case: ``tests/captures/<suite>.tsv``.
+
+    Run each group in an Excel of its own: an Excel started again after it quit has opened a
+    case differently.
+    """
+    cases = MAIN if group == "main" else [group]
+    if group != "main" and group not in SOLO:
+        raise SystemExit(f"a group is main or one of {SOLO}")
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
-    for k, (case, changes) in enumerate(CASES.items()):
+    for k, case in enumerate(cases):
+        changes = CASES[case]
         src, out = CONTAINER / f"xlio_pivot_in{k}.xlsx", CONTAINER / f"xlio_pivot_out{k}.xlsx"
         src.write_bytes(variant(BASE.read_bytes(), changes))
         out.unlink(missing_ok=True)
@@ -612,13 +647,13 @@ def mac() -> Path:
             out.unlink(missing_ok=True)
         print(case, flush=True)
     head = _head(
-        SUITE,
-        "mac",
+        _suite(group),
+        f"mac {group}",
         "each case's base built by capture/pivot_load.py from "
         "tests/files/excel/pivot_base.xlsx, opened with alerts off, Pivot!A1:C10 and the "
         "saved flag read while open, and an .xlsx copy saved",
     )
-    path = CAPTURES / f"{SUITE}.tsv"
+    path = CAPTURES / f"{_suite(group)}.tsv"
     write_capture(path, [*head, "\t".join(apply_job.COLUMNS), *lines])
     return path
 
@@ -644,15 +679,18 @@ return out
 end tell"""
 
 
-def mac_shown() -> Path:
-    """Each case of :data:`SHOWN` opened as a double-click opens it; what Excel shows."""
+def mac_shown(shown: str) -> Path:
+    """A case of :data:`SHOWN` opened as a double-click opens it; what Excel shows."""
+    if shown not in SHOWN:
+        raise SystemExit(f"a shown case is one of {SHOWN}")
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
-    for k, case in enumerate(SHOWN):
+    for k, case in enumerate([shown]):
         src = CONTAINER / f"xlio_pivot_shown{k}.xlsx"
         src.write_bytes(variant(BASE.read_bytes(), CASES[case]))
         try:
+            _PID[:] = [_excel_pid()]
             subprocess.run(["open", "-a", "Microsoft Excel", str(src)], check=True, timeout=60)
             time.sleep(10)
             if not _excel_running():
@@ -679,14 +717,15 @@ def mac_shown() -> Path:
                 )
             src.unlink(missing_ok=True)
         print(case, flush=True)
+    suite = "pivot_shown_" + shown.replace(" ", "_")
     head = _head(
-        "pivot_shown",
-        "mac-shown",
+        suite,
+        f"mac-shown {shown}",
         "each case opened by Launch Services (open -a), "
         "Excel's windows listed by System Events after 10 s, a sheet or dialog dismissed "
         "with Escape, Pivot!A1:C10 and the saved flag read, and closed without saving",
     )
-    path = CAPTURES / "pivot_shown.tsv"
+    path = CAPTURES / f"{suite}.tsv"
     write_capture(path, [*head, "case\tkind\tvalue", *lines])
     return path
 
@@ -699,6 +738,6 @@ if __name__ == "__main__":
         "read": (windows_read, ["job:path", "result:path"], "read the cases' Windows result"),
         "shown-write": (shown_write, ["job_id", "out:path", "case*"], "a case opened, alerts on"),
         "shown-read": (shown_read, ["job:path", "result:path"], "read a shown job's result"),
-        "mac": (mac, [], "run the cases in Excel for Mac"),
-        "mac-shown": (mac_shown, [], "open the shown cases in Excel for Mac by Launch Services"),
+        "mac": (mac, ["group*"], "run main or one case in Excel for Mac"),
+        "mac-shown": (mac_shown, ["case*"], "open a case in Excel for Mac by Launch Services"),
     })  # fmt: skip
