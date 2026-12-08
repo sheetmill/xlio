@@ -317,3 +317,45 @@ def test_the_copies_read_back(tmp_path):
     assert [t.ref for t in sheet.threaded_comments] == ["E4"]
     assert sheet.drawing is not None
     assert len(sheet.drawing.objects) == 2
+
+
+def test_writers_declare_r_on_a_root_without_it():
+    """openpyxl's sheets bind no ``r`` on their root; a ``tablePart``, ``drawing`` or
+    ``legacyDrawing`` written there is declared on the root, so the part stays well formed."""
+    openpyxl = pytest.importorskip("openpyxl")
+    import xml.etree.ElementTree as ET
+
+    from capture import picture_add
+    from openpyxl.worksheet.table import Table
+
+    from xlio.edit import NoteBox, PictureBox, TableColumn
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "A"
+    for row in [["x", "y"], [1, 2], [3, 4]]:
+        ws.append(row)
+    ws.add_table(Table(displayName="Sales", ref="A1:B3"))
+    wb.create_sheet("B")
+    wb.create_sheet("C")
+    source = io.BytesIO()
+    wb.save(source)
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(source.getvalue())) as package:
+        package.sheet("A").copy_table("A", "Sales", name="Copy", row=10, column=1)
+        b = package.sheet("B")
+        b.set(1, 1, "h")
+        b.add_table(1, 1, 2, 1, columns=[TableColumn(1, "h")], name="New")
+        box = PictureBox(xlio.Anchor("oneCell", xlio.Marker(2, 0, 3, 0), ext=(254000, 127000)),
+                         2000000, 600000, 254000, 127000)  # fmt: skip
+        b.add_picture(picture_add.png(), box=box)
+        package.sheet("C").set_note(
+            2, 2, "n", box=NoteBox((3, 15, 0, 2, 5, 31, 4, 1), 1, 1, 108, 59)
+        )
+        package.save_to(out)
+    with zipfile.ZipFile(out) as z:
+        for part in ("xl/worksheets/sheet1.xml", "xl/worksheets/sheet2.xml",
+                     "xl/worksheets/sheet3.xml"):  # fmt: skip
+            data = z.read(part)
+            ET.fromstring(data)  # well formed
+            assert data.count(b'xmlns:r="') >= 1

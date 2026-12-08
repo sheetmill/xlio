@@ -596,9 +596,13 @@ def plan(
     rows: dict[int, dict[str, str | None]] = {}
     for r, row in change.rows.items():
         attrs: dict[str, str | None] = {}
+        reset = isinstance(row, ResetRows)
+        if reset:  # first: the fields a later set_rows joined to it apply after it
+            attrs.update(dict.fromkeys(("ht", "customHeight", "hidden", "s", "customFormat")))
         if row.format is not None:
             old = sheet.rows.get(r)
-            was = (old.style or 0) if old is not None and old.custom_format else 0
+            kept = old is not None and old.custom_format and not reset
+            was = (old.style or 0) if old is not None and kept else 0
             attrs.update(s=str(styles.cell_format(was, row.format)), customFormat="1")
         if row.height == 0 or row.hidden:
             attrs["hidden"] = "1"
@@ -609,8 +613,6 @@ def plan(
             attrs["customHeight"] = None if row.custom_height is False else "1"
         if row.descent is not None:
             attrs["x14ac:dyDescent"] = _number(row.descent)
-        if isinstance(row, ResetRows):
-            attrs.update(dict.fromkeys(("ht", "customHeight", "hidden", "s", "customFormat")))
         if row.style is not None:
             attrs["s"] = str(row.style) if row.style else None
             attrs["customFormat"] = "1" if row.style else None

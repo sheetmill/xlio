@@ -323,6 +323,10 @@ def _vm_attr(value: FileValue | None, rich: Rich | None) -> bytes:
     return b' vm="%d"' % vm if vm is not None else b""
 
 
+_R_NS = b"http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+# A worksheet's children whose writers refer to relationships as r:id.
+_R_ELEMENTS = frozenset({"tableParts", "drawing", "legacyDrawing", "legacyDrawingHF",
+                         "hyperlinks", "picture", "oleObjects", "controls"})  # fmt: skip
 _AC_NS = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac"
 _DESCENT = "x14ac:dyDescent"  # a row's descent, as Layout rows name it: the sheet's prefix written
 _REF_ATTR = re.compile(rb"""\bref\s*=\s*(?:"[^"]*"|'[^']*')""")
@@ -667,6 +671,12 @@ def patch_cells(
         if depth == 1:  # the worksheet: where x14ac's prefix is declared
             ac_prefix = next((k[6:] for k, v in attrs.items()
                               if k.startswith("xmlns:") and v == _AC_NS), None)  # fmt: skip
+            # an element written with r:id on a sheet whose root binds no r (openpyxl's): the
+            # root declares it, as Excel's roots do
+            touched = {*(k for k, v in hooks.items() if v is not None), *inserts, *elements}
+            if editing and touched & _R_ELEMENTS and "xmlns:r" not in attrs:
+                at = end - (2 if empty else 1)
+                patches.append((at, at, b' xmlns:r="' + _R_NS + b'"'))
         if depth == 2 and editing and held is None and inserts:  # an element to add, if absent
             inserts.pop(n, None)
             for added, (following, make) in list(inserts.items()):

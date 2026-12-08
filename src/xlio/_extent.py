@@ -217,8 +217,8 @@ class Extent:
                 return
             if has_cells or row_counts(row_attrs):
                 rows = _widen(rows, row, row)
-            elif removed and row not in self._added:
-                emptied.add(row)
+            elif (removed or row in self.rows) and row not in self._added:
+                emptied.add(row)  # its cells taken, or its attributes cleared, by the edit
 
         p = xml.parsers.expat.ParserCreate()
         p.StartElementHandler, p.EndElementHandler = start, end

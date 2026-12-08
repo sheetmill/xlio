@@ -84,3 +84,57 @@ def test_outline_properties_as_excel_writes_them(tmp_path, platform):
 def test_style_is_not_given_with_format():
     with pytest.raises(ValueError, match="style"):
         ColumnChange(style=1, format=StyleChange(number_format="0.00"))
+
+
+def _sheet_xml(data: bytes) -> bytes:
+    import zipfile
+
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        return z.read("xl/worksheets/sheet1.xml")
+
+
+def _book_with_rows() -> bytes:
+    openpyxl = pytest.importorskip("openpyxl")
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    for r in range(1, 6):
+        ws.cell(r, 1, f"a{r}")
+    ws.row_dimensions[3].height = 30
+    ws.row_dimensions[9].height = 40  # a row of no cells, kept for its height
+    out = io.BytesIO()
+    wb.save(out)
+    return out.getvalue()
+
+
+def test_a_row_reset_to_nothing_goes():
+    """A row left with no cells and no attribute that counts is dropped, as Excel drops it."""
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(_book_with_rows())) as package:
+        package.sheet("Sheet").reset_rows(9, 9)
+        package.save_to(out)
+    assert b'<row r="9"' not in _sheet_xml(out.getvalue())
+
+
+def test_a_change_after_a_reset_of_the_same_rows_is_kept():
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(_book_with_rows())) as package:
+        sheet = package.sheet("Sheet")
+        sheet.reset_rows(3, 3)
+        sheet.set_rows(3, 3, RowChange(height=12, hidden=True))
+        package.save_to(out)
+    row = re.search(rb'<row r="3"[^>]*>', _sheet_xml(out.getvalue()))
+    assert row is not None
+    for attr in (b'ht="12"', b'hidden="1"', b'customHeight="1"'):
+        assert attr in row[0]
+
+
+def test_outline_properties_back_to_the_defaults_drop_an_emptied_sheet_pr(tmp_path):
+    base = outline_group.bases(tmp_path)["rows"]
+    first, second = io.BytesIO(), io.BytesIO()
+    with xlio.edit.open(base) as package:
+        package.sheet("Data").set_outline_properties(summary_below=False)
+        package.save_to(first)
+    with xlio.edit.open(io.BytesIO(first.getvalue())) as package:
+        package.sheet("Data").set_outline_properties(summary_below=True)
+        package.save_to(second)
+    assert b"sheetPr" not in _sheet_xml(second.getvalue())

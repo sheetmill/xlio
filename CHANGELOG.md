@@ -89,6 +89,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
 ### Fixed
+- A table, picture or note added to a sheet whose root binds no `r` prefix (openpyxl's sheets)
+  is no longer written with an unbound `r:id`: the root declares the namespace, as Excel's do.
+- A row an edit leaves with no cells and no attribute that counts (`reset_rows` of a row kept
+  for its height) is dropped, as Excel drops it, not left as an empty `<row>`.
+- `set_rows` on rows `reset_rows` resets in the same edit keeps its change (the reset first).
+- `set_outline_properties` back to the defaults drops a `sheetPr` it leaves empty.
 - `xlio.edit.Sheet.set_calculated_column` adds the column's differential format to `styles.xml`
   once: each further `save`, `save_to` or `Package.workbook()` while the change is pending added it
   again and moved the column's `dataDxfId` to the new copy.

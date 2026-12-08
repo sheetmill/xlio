@@ -263,7 +263,10 @@ def _outline_pr(element: bytes | None, prefix: str, changes: dict[str, bool | No
     if element is None:
         return b"<" + p + b"sheetPr>" + tag + b"</" + p + b"sheetPr>" if tag else b""
     if found is not None:
-        return element[: found.start()] + tag + element[found.end() :]
+        out = element[: found.start()] + tag + element[found.end() :]
+        # emptied, it goes, as Excel drops it (and as a tab color's removal does)
+        bare = rb"<(?:[\w.-]+:)?sheetPr\s*(?:/>|>\s*</(?:[\w.-]+:)?sheetPr>)"
+        return b"" if re.fullmatch(bare, out) else out
     if not tag:
         return element
     if element.endswith(b"/>"):
