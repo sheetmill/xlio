@@ -421,9 +421,7 @@ def _ended(
     error = outcome.get("error")
     if isinstance(error, dict):
         rows.append(["", "job", "error", f"{error.get('step')}: {error.get('message')}"])
-    cleanup = outcome.get("cleanup")
-    if isinstance(cleanup, dict) and "excel_exited" in cleanup:
-        rows.append(["", "job", "excel_exited", str(cleanup["excel_exited"])])
+
     for case, wb in zip(cases, outcome.get("workbooks") or [], strict=False):  # type: ignore[call-overload]
         for k, st in enumerate(wb["steps"]):
             text = st["status"]
@@ -495,7 +493,9 @@ def shown_read(job: Path, result: Path) -> Path:
     rows = [["status", "job", str(outcome.get("status"))]]
     for k, st in enumerate(outcome["workbooks"][0]["steps"] if outcome.get("workbooks") else []):
         result_text = json.dumps(st.get("result"), sort_keys=True)
-        rows.append(["step", str(k), f"{st['status']} {result_text}"])
+        error = f" {st['error'].get('message')}" if st.get("error") else ""
+        rows.append(["step", str(k), f"{st['status']} {result_text}{error}"])
+
     for key in ("dialogs", "windows", "excel_tips", "notes"):
         if outcome.get(key):
             rows.append(["job", key, json.dumps(outcome[key], sort_keys=True)])
