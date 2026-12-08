@@ -1,0 +1,404 @@
+# suite: pivot_fit
+# generator: capture/pivot_fit.py
+# method: the job beside this file opens a copy of each case's base (built by
+#   capture/pivot_fit.py), copies a changed source over the pivot's source and
+#   refreshes it (copy_range, refresh_pivot) or builds a pivot table (pivot_table),
+#   and saves an .xlsx copy
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       210.0,
+#       297.0
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 11512,
+#      "sha256": "39f046d9e428216bae87348a8fce7707d3e98e5e2c59a53ff34036ba59bc3ead"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 11515,
+#      "sha256": "424663dd3f86119c14da452ec01c2d48bbf365023459f3244867037e1932a981"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 11511,
+#      "sha256": "5cdbc1b5ebf12cc8bb4b2d9028dbf14349cb38bab76e2e02c73716ea776a0826"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 11512,
+#      "sha256": "b115a264496a7e95a385f7b74ad0341555b3ce2584a8171d820683cb86193a90"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 11512,
+#      "sha256": "09748423dd5ce68f5c4b54032fb2bb7fdd71a39990fed6f5f7c5c102106a8ae0"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 11534,
+#      "sha256": "6b6ee7d26f2a443cf2efc3c61c0f5d3d7d9615465bd988f8360f29e087ae143e"
+#     },
+#     "case06.xlsx": {
+#      "bytes": 6663,
+#      "sha256": "dce90a89141f75f87f9f1683c86d22271539e6b78705dd467432d8c637523b72"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4902,
+#      "sha256": "830b5f3962137606690d4d180e95a339be1f5af4e13221397ffcfce58494bd47"
+#     }
+#    },
+#    "job_id": "xlio-20261208-151518-pivot-fit",
+#    "manifest_sha256": "9ce6fd32398aa98116092e6d2a8e878b5164d346e54a3666f437ca1f07e04145",
+#    "runner_version": "0.1.93"
+#   }
+case	kind	index	xml
+long	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+long	col	1	<col min="1" max="1" width="24.140625" bestFit="1" customWidth="1"/>
+long	col	2	<col min="2" max="2" width="16.28515625" bestFit="1" customWidth="1"/>
+long	col	3	<col min="3" max="3" width="20.42578125" bestFit="1" customWidth="1"/>
+long	col	4	<col min="4" max="4" width="8.5703125" bestFit="1" customWidth="1"/>
+long	col	5	<col min="5" max="5" width="11.7109375" bestFit="1" customWidth="1"/>
+long	col	6	<col min="6" max="6" width="11.28515625" bestFit="1" customWidth="1"/>
+long	style		<pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>
+medium9	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+medium9	col	1	<col min="1" max="1" width="24.140625" bestFit="1" customWidth="1"/>
+medium9	col	2	<col min="2" max="2" width="16.28515625" bestFit="1" customWidth="1"/>
+medium9	col	3	<col min="3" max="3" width="20.42578125" bestFit="1" customWidth="1"/>
+medium9	col	4	<col min="4" max="4" width="8.5703125" bestFit="1" customWidth="1"/>
+medium9	col	5	<col min="5" max="5" width="11.7109375" bestFit="1" customWidth="1"/>
+medium9	col	6	<col min="6" max="6" width="11.28515625" bestFit="1" customWidth="1"/>
+medium9	style		<pivotTableStyleInfo name="PivotStyleMedium9" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>
+dark2	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+dark2	col	1	<col min="1" max="1" width="24.140625" bestFit="1" customWidth="1"/>
+dark2	col	2	<col min="2" max="2" width="16.28515625" bestFit="1" customWidth="1"/>
+dark2	col	3	<col min="3" max="3" width="20.42578125" bestFit="1" customWidth="1"/>
+dark2	col	4	<col min="4" max="4" width="8.5703125" bestFit="1" customWidth="1"/>
+dark2	col	5	<col min="5" max="5" width="11.7109375" bestFit="1" customWidth="1"/>
+dark2	col	6	<col min="6" max="6" width="11.28515625" bestFit="1" customWidth="1"/>
+dark2	style		<pivotTableStyleInfo name="PivotStyleDark2" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>
+light1	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+light1	col	1	<col min="1" max="1" width="24.140625" bestFit="1" customWidth="1"/>
+light1	col	2	<col min="2" max="2" width="16.28515625" bestFit="1" customWidth="1"/>
+light1	col	3	<col min="3" max="3" width="20.42578125" bestFit="1" customWidth="1"/>
+light1	col	4	<col min="4" max="4" width="8.5703125" bestFit="1" customWidth="1"/>
+light1	col	5	<col min="5" max="5" width="11.7109375" bestFit="1" customWidth="1"/>
+light1	col	6	<col min="6" max="6" width="11.28515625" bestFit="1" customWidth="1"/>
+light1	style		<pivotTableStyleInfo name="PivotStyleLight1" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>
+headers_off	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+headers_off	col	1	<col min="1" max="1" width="24.140625" bestFit="1" customWidth="1"/>
+headers_off	col	2	<col min="2" max="2" width="16.28515625" bestFit="1" customWidth="1"/>
+headers_off	col	3	<col min="3" max="3" width="20.28515625" bestFit="1" customWidth="1"/>
+headers_off	col	4	<col min="4" max="4" width="8.5703125" bestFit="1" customWidth="1"/>
+headers_off	col	5	<col min="5" max="5" width="11.7109375" bestFit="1" customWidth="1"/>
+headers_off	col	6	<col min="6" max="6" width="11.140625" bestFit="1" customWidth="1"/>
+headers_off	style		<pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="0" showColHeaders="0" showRowStripes="0" showColStripes="0" showLastColumn="1"/>
+tabular	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+tabular	col	1	<col min="1" max="1" width="24.140625" bestFit="1" customWidth="1"/>
+tabular	col	2	<col min="2" max="5" width="20.42578125" bestFit="1" customWidth="1"/>
+tabular	col	6	<col min="6" max="6" width="11.28515625" bestFit="1" customWidth="1"/>
+tabular	style		<pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>
+build	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+build	col	1	<col min="1" max="1" width="24.140625" bestFit="1" customWidth="1"/>
+build	col	2	<col min="2" max="2" width="20.42578125" bestFit="1" customWidth="1"/>
+build	col	3	<col min="3" max="3" width="8.5703125" bestFit="1" customWidth="1"/>
+build	col	4	<col min="4" max="4" width="7.42578125" bestFit="1" customWidth="1"/>
+build	col	5	<col min="5" max="5" width="11.7109375" bestFit="1" customWidth="1"/>
+build	col	6	<col min="6" max="6" width="11.28515625" bestFit="1" customWidth="1"/>
+build	style		<pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>

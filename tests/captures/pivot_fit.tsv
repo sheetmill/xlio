@@ -1,0 +1,49 @@
+# suite: pivot_fit (capture/pivot_fit.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-08; method: each refresh case's base (the copy kept from capture pivot_refresh's Windows job, its pivot table's style, headers or form changed, longer labels on Next) opened, the changed source copied over the pivot's source and the pivot table refreshed through AppleScript (copy range, refresh table), and an .xlsx copy saved
+case	kind	index	xml
+long	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+long	col	1	<col min="1" max="1" width="20.6640625" bestFit="1" customWidth="1"/>
+long	col	2	<col min="2" max="2" width="14.83203125" bestFit="1" customWidth="1"/>
+long	col	3	<col min="3" max="3" width="17.6640625" bestFit="1" customWidth="1"/>
+long	col	4	<col min="4" max="4" width="7.83203125" bestFit="1" customWidth="1"/>
+long	col	5	<col min="5" max="5" width="10.5" bestFit="1" customWidth="1"/>
+long	col	6	<col min="6" max="6" width="10" bestFit="1" customWidth="1"/>
+long	style		<pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>
+medium9	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+medium9	col	1	<col min="1" max="1" width="20.6640625" bestFit="1" customWidth="1"/>
+medium9	col	2	<col min="2" max="2" width="14.83203125" bestFit="1" customWidth="1"/>
+medium9	col	3	<col min="3" max="3" width="17.6640625" bestFit="1" customWidth="1"/>
+medium9	col	4	<col min="4" max="4" width="7.83203125" bestFit="1" customWidth="1"/>
+medium9	col	5	<col min="5" max="5" width="10.5" bestFit="1" customWidth="1"/>
+medium9	col	6	<col min="6" max="6" width="10" bestFit="1" customWidth="1"/>
+medium9	style		<pivotTableStyleInfo name="PivotStyleMedium9" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>
+dark2	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+dark2	col	1	<col min="1" max="1" width="20.6640625" bestFit="1" customWidth="1"/>
+dark2	col	2	<col min="2" max="2" width="14.83203125" bestFit="1" customWidth="1"/>
+dark2	col	3	<col min="3" max="3" width="17.6640625" bestFit="1" customWidth="1"/>
+dark2	col	4	<col min="4" max="4" width="7.83203125" bestFit="1" customWidth="1"/>
+dark2	col	5	<col min="5" max="5" width="10.5" bestFit="1" customWidth="1"/>
+dark2	col	6	<col min="6" max="6" width="10" bestFit="1" customWidth="1"/>
+dark2	style		<pivotTableStyleInfo name="PivotStyleDark2" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>
+light1	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+light1	col	1	<col min="1" max="1" width="20.6640625" bestFit="1" customWidth="1"/>
+light1	col	2	<col min="2" max="2" width="14.83203125" bestFit="1" customWidth="1"/>
+light1	col	3	<col min="3" max="3" width="17.6640625" bestFit="1" customWidth="1"/>
+light1	col	4	<col min="4" max="4" width="7.83203125" bestFit="1" customWidth="1"/>
+light1	col	5	<col min="5" max="5" width="10.5" bestFit="1" customWidth="1"/>
+light1	col	6	<col min="6" max="6" width="10" bestFit="1" customWidth="1"/>
+light1	style		<pivotTableStyleInfo name="PivotStyleLight1" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>
+headers_off	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+headers_off	col	1	<col min="1" max="1" width="20.6640625" bestFit="1" customWidth="1"/>
+headers_off	col	2	<col min="2" max="2" width="14.6640625" bestFit="1" customWidth="1"/>
+headers_off	col	3	<col min="3" max="3" width="17.33203125" bestFit="1" customWidth="1"/>
+headers_off	col	4	<col min="4" max="4" width="7.6640625" bestFit="1" customWidth="1"/>
+headers_off	col	5	<col min="5" max="5" width="10.33203125" bestFit="1" customWidth="1"/>
+headers_off	col	6	<col min="6" max="6" width="10" bestFit="1" customWidth="1"/>
+headers_off	style		<pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="0" showColHeaders="0" showRowStripes="0" showColStripes="0" showLastColumn="1"/>
+tabular	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+tabular	col	1	<col min="1" max="1" width="20.6640625" bestFit="1" customWidth="1"/>
+tabular	col	2	<col min="2" max="5" width="17.6640625" bestFit="1" customWidth="1"/>
+tabular	col	6	<col min="6" max="6" width="10" bestFit="1" customWidth="1"/>
+tabular	style		<pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>
