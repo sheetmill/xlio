@@ -22,6 +22,7 @@ from capture import (
     pivot_build,
     pivot_combos,
     pivot_fields,
+    pivot_pages,
     pivot_refresh,
     pivot_source,
     pivot_spill,
@@ -108,7 +109,8 @@ def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefr
     cache = table.cache
     names = [f.name for f in cache.fields]
     source = {n: [r[k] for r in records] for k, n in enumerate(names)}
-    axis = [i for i in (*table.row_fields, *table.column_fields) if i >= 0]
+    pages = [p.field for p in table.page_fields]
+    axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
     rows = [i for i in table.row_fields if i >= 0]
     cols = [i for i in table.column_fields if i >= 0]
     row_lines = _lines(table, table.row_items, len(rows), True)
@@ -324,6 +326,20 @@ def test_a_sorted_field_and_other_functions(case, platform):
     with xlio.edit.open(io.BytesIO(pivot_fields._base(case))) as package:
         package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
         package.save_to(out)
+    assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_pages.CASES))
+def test_page_fields(case, platform):
+    """Excel's refresh of the tables with page fields it built (capture ``pivot_pages``)."""
+    refresh = _refresh(pivot_pages.FILES / f"{case}.after.xlsx")
+    out = io.BytesIO()
+    with xlio.edit.open(pivot_pages.FILES / f"{case}.before.xlsx") as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(out)
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_pages.tsv", case)
     assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
 
 

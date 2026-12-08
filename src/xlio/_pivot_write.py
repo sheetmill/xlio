@@ -336,6 +336,8 @@ class Layout:
     cells: dict[tuple[int, int], tuple[Any, str, int, int]]
     """(row, column) -> (value, role, level, number format id); role ``button``, ``plain``,
     ``row`` (a row label), ``value``."""
+    pages: int = 0
+    """The page fields above the table (``rowPageCount``)."""
 
 
 def _label(item: PivotItem | None, date1904: bool) -> Any:
@@ -487,8 +489,15 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
             if isinstance(got, datetime.datetime):
                 got = serial(got, date1904)
             cells[row, first_column + j] = (got, "value", 0, data[d].number_format or 0)
+    # the page fields above the table, every item shown, a blank row between (capture
+    # pivot_pages)
+    for k, page in enumerate(table.page_fields):
+        row = top - 1 - len(table.page_fields) + k
+        cells[row, left] = (table.fields[page.field].name, "button", 0, 0)
+        cells[row, left + 1] = ("(All)", "plain", 0, 0)
     bottom = first_row + len(refresh.row_lines) - 1
-    return Layout(top, left, bottom, first_column - 1 + width, header_row, data_row, span, cells)
+    return Layout(top, left, bottom, first_column - 1 + width, header_row, data_row, span, cells,
+                  len(table.page_fields))  # fmt: skip
 
 
 def _lines(
@@ -577,7 +586,8 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
 
     location = (f'<location ref="{ref_of((at.top, at.left, at.bottom, at.right))}" '
                 f'firstHeaderRow="{at.header_row}" firstDataRow="{at.data_row}" '
-                f'firstDataCol="{at.data_column}"')  # fmt: skip
+                f'firstDataCol="{at.data_column}"'
+                + (f' rowPageCount="{at.pages}" colPageCount="1"' if at.pages else ""))  # fmt: skip
     data = re.sub(rb"<location\b[^>]*?(?=/?>)", lambda _: location.encode(), data, count=1)
     if (at.top, at.left) == (at.bottom, at.right) and not at.cells:  # not drawn: #SPILL!
         # Excel turns off autofitting columns on update (capture pivot_spill, case corner: the

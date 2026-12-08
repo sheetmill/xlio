@@ -49,7 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   column fields, two or more data fields with one column field at most, sum, count, average, max
   and min, fields sorted by their items, compact
   layout flagged `outline` or not, or tabular form, automatic subtotals on, off or at the bottom,
-  grand totals on or off) refreshed
+  grand totals on or off, page fields showing every item) refreshed
   from a computed result as Excel writes a refresh: the cache definition with its shared items and
   flags, the records, the table's items, lines and location, and its cells with Excel's formats;
   returns the table's new range. A table that would grow over a value is left as Excel leaves it,

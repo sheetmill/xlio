@@ -1116,7 +1116,8 @@ class Sheet:
         (capture ``pivot_fields``), compact layout, with the outline flag or without (capture
         ``pivot_build``), or tabular form without dates or number formats on its rows (capture
         ``pivot_tabular``), automatic subtotals on, off or at the bottom and grand totals on or off
-        (capture ``pivot_totals``), no grouping, no filters, items in their manual order or sorted
+        (capture ``pivot_totals``), page fields showing every item (capture ``pivot_pages``), no
+        grouping, no filters, items in their manual order or sorted
         by themselves (capture ``pivot_fields``)), written as Excel writes a refresh, the same on
         both platforms (capture ``pivot_refresh``, Excel for Mac, and
         ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache definition
@@ -1619,8 +1620,8 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     tabular = not table.compact and not any(f.compact or f.outline for f in placed)
     if not (compact or tabular):  # tabular form: capture pivot_tabular
         raise ValueError("a pivot table neither in compact nor in tabular form")
-    if table.page_fields:
-        raise ValueError("a pivot table with page fields")
+    if any(p.item is not None for p in table.page_fields):  # every item shown: pivot_pages
+        raise ValueError("a pivot table filtered by a page field")
     for d in table.data_fields:  # average, max and min: capture pivot_fields
         if d.function not in ("sum", "count", "average", "max", "min") or (
             d.show_data_as != "normal"
@@ -1646,7 +1647,9 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     lengths = {len(refresh.source.get(n, ())) for n in names}
     if any(n not in refresh.source for n in names) or len(lengths) != 1:
         raise ValueError("the refresh's source needs every cache field's column, of one length")
-    axis = {table.fields[i].name for i in (*table.row_fields, *table.column_fields) if i >= 0}
+    pages = [p.field for p in table.page_fields]
+    axis = {table.fields[i].name for i in (*table.row_fields, *table.column_fields, *pages)
+            if i >= 0}  # fmt: skip
     if set(refresh.items) != axis or set(refresh.shared_items) != axis:
         raise ValueError("the refresh's items are not the pivot table's axis fields'")
 
