@@ -77,9 +77,8 @@ _MAX_ROW, _MAX_COL = 1_048_576, 16_384
 _P = rb"(?:[\w.-]+:)?"
 _DXF_ATTRS = (b"dataDxfId", b"headerRowDxfId", b"totalsRowDxfId", b"headerRowBorderDxfId",
               b"tableBorderDxfId", b"totalsRowBorderDxfId")  # fmt: skip
-# A note's box moved by a column or a row, in points, at the default sizes (capture copies,
-# Windows: 48 points a column, 15 a row).
-_COLUMN_POINTS, _ROW_POINTS = 48.0, 15.0
+Size = Callable[[str, int], float]
+"""A sheet's column width or row height in points, by the sheet's name and the 1-based line."""
 
 
 def _uid() -> str:
@@ -313,6 +312,22 @@ class CommentCopy:
     area: Box
     rows: int
     columns: int
+    source_sheet: str = ""
+    sheet: str = ""
+    column_width: Size | None = None
+    row_height: Size | None = None
+
+    def shift(self, size: Size | None, line: int, step: int) -> float:
+        """How far, in points, line ``line`` of the source sheet is from ``line + step`` here."""
+        if size is None or (not step and self.source_sheet == self.sheet):
+            return 0.0
+        to = line + step
+        if self.source_sheet == self.sheet:
+            lo, hi = sorted((line, to))
+            total = sum(size(self.sheet, k) for k in range(lo, hi))
+            return total if to > line else -total
+        return sum(size(self.sheet, k) for k in range(1, to)) - sum(
+            size(self.source_sheet, k) for k in range(1, line))  # fmt: skip
 
 
 def _inside(box: Box, at: tuple[int, int]) -> bool:
@@ -342,7 +357,8 @@ def _shape_for(vml: bytes, at: tuple[int, int]) -> bytes | None:
     return None
 
 
-def _moved_shape(shape: bytes, vml: bytes, rows: int, columns: int, at: tuple[int, int]) -> bytes:
+def _moved_shape(shape: bytes, vml: bytes, copy: CommentCopy, at: tuple[int, int]) -> bytes:
+    rows, columns = copy.rows, copy.columns
     ids = [int(x) for x in re.findall(rb'<v:shape\b[^>]*?\bid="_x0000_s(\d+)"', vml)]
     if ids:
         n = max(ids) + 1
@@ -353,9 +369,16 @@ def _moved_shape(shape: bytes, vml: bytes, rows: int, columns: int, at: tuple[in
     shape = re.sub(rb'\bid="_x0000_s\d+"', b'id="_x0000_s%d"' % n, shape, count=1)
     shape = re.sub(rb"z-index:\s*-?\d+", b"z-index:%d" % z, shape, count=1)
 
+    numbers = re.search(rb"<x:Anchor>\s*([^<]*?)</x:Anchor>", shape, re.S)
+    first = [int(x) for x in re.findall(rb"-?\d+", numbers[1])] if numbers else []
+    left_line, top_line = (first[0] + 1, first[2] + 1) if len(first) == 8 else at[::-1]
+    shifts = {
+        b"left": copy.shift(copy.column_width, left_line, columns),
+        b"top": copy.shift(copy.row_height, top_line, rows),
+    }
+
     def margin(m: re.Match[bytes]) -> bytes:
-        step = _COLUMN_POINTS * columns if m[1] == b"left" else _ROW_POINTS * rows
-        value = float(m[2]) + step
+        value = round(float(m[2]) + shifts[m[1]], 6)
         text = repr(value)[:-2] if value.is_integer() else repr(value)
         return b"margin-" + m[1] + b":" + text.encode() + b"pt"
 
@@ -423,7 +446,7 @@ def copy_comments(edit: PackageEdit, part: str, copy: CommentCopy) -> Stage:
         text = _add_comment(text, step, inner.decode(), author, uid)
         shape = _shape_for(source_vml, at)
         if shape is not None:
-            new = _moved_shape(shape, shapes, copy.rows, copy.columns, to)
+            new = _moved_shape(shape, shapes, copy, to)
             close = shapes.rindex(b"</xml>")
             shapes = shapes[:close] + new + shapes[close:]
     edit.set(comments, _authors_in_use_order(text))

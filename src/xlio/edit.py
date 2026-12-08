@@ -1210,7 +1210,16 @@ class Sheet:
         self._table_copies.append(TableCopy(part, table, chosen, row, column, target))
         return chosen
 
-    def copy_comments(self, source_sheet: str, area: str, *, rows: int, columns: int) -> None:
+    def copy_comments(
+        self,
+        source_sheet: str,
+        area: str,
+        *,
+        rows: int,
+        columns: int,
+        column_width: Callable[[str, int], float],
+        row_height: Callable[[str, int], float],
+    ) -> None:
         """Copy the notes and threaded comments on a range's cells, as Excel pastes them.
 
         Each note or thread on a cell of ``area`` (on ``source_sheet``, as stored) goes to the
@@ -1219,14 +1228,19 @@ class Sheet:
         ``tests/captures/windows/copies.tsv``): in cell order, a note with its author and text
         and a new revision id; a thread with new ids, its replies, person, time and text kept,
         and a new placeholder note. The note's box is the source's, its ``x:Anchor`` moved by
-        the offset; its ``style`` position moves by 48 points a column and 15 a row, Excel for
-        Windows' default sizes. The cells' values are the caller's.
+        the offset (its offsets in pixels kept), and its position in points (the ``style``) by
+        the distance from the source's anchor cell to the copy's, measured with the sizes the
+        caller gives. Excel for Mac gives a thread's placeholder note a box of its own (a known
+        deviation). The cells' values are the caller's.
 
         Args:
             source_sheet: The sheet holding the notes, as stored.
             area: The cells copied (``"E1:E5"``).
             rows: How many rows down (negative: up) the copies go.
             columns: How many columns right (negative: left) the copies go.
+            column_width: A column's width in points, by the sheet's name and the column's
+                number (1-based), as the caller measures it on the edit's platform.
+            row_height: A row's height in points, by the sheet's name and the row's number.
 
         Raises:
             KeyError: No such sheet.
@@ -1234,7 +1248,8 @@ class Sheet:
                 copy onto a cell holding a note.
         """
         source, box = self._copy_source(source_sheet, area, rows, columns)
-        self._comment_copies.append(CommentCopy(source, box, rows, columns))
+        self._comment_copies.append(CommentCopy(source, box, rows, columns, source_sheet,
+                                                self.name, column_width, row_height))  # fmt: skip
 
     def copy_drawings(self, source_sheet: str, area: str, *, rows: int, columns: int) -> None:
         """Copy the pictures and shapes anchored in a range, as Excel pastes them.

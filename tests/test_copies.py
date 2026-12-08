@@ -23,6 +23,8 @@ CAPTURES = Path(__file__).parent / "captures"
 NAMES = {"table same": ["Sales3"], "table other": ["Sales3"], "table twice": ["Sales3", "Sales4"],
          "everything": ["Sales3"]}  # fmt: skip
 SOURCES = ("E2", "E4")
+# The base's sheets at Excel for Windows' default sizes: 48 points a column, 15 a row.
+WINDOWS_SIZES = {"column_width": lambda sheet, k: 48.0, "row_height": lambda sheet, k: 15.0}
 UID = re.compile(r"\{[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}\}")
 
 
@@ -57,7 +59,7 @@ def _ours(tmp_path: Path, name: str) -> list[tuple[str, str, str]]:
             if name in NAMES:
                 sheet.copy_table("Data", "Sales", name=NAMES[name][k], row=to[0] + 0,
                                  column=to[1])  # fmt: skip
-            sheet.copy_comments("Data", source, rows=rows, columns=columns)
+            sheet.copy_comments("Data", source, rows=rows, columns=columns, **WINDOWS_SIZES)
             sheet.copy_drawings("Data", source, rows=rows, columns=columns)
         package.save_to(out)
     return [(r[0], r[1], r[2]) for r in copies.records(out.getvalue())]
@@ -176,8 +178,9 @@ def test_copies_as_excel_pastes_them(tmp_path, platform, name):
         assert ours_anchors == excel_anchors, sheet
 
 
-def test_a_note_box_moves_as_excel_moves_it(tmp_path):
-    """The copy's box moves by Excel for Windows' default sizes from the source's."""
+@pytest.mark.parametrize("name", ["notes same", "notes other"])
+def test_a_note_box_moves_as_excel_moves_it(tmp_path, name):
+    """The copy's box moves by the distance between the cells, at the sheets' sizes."""
     excel = _shapes(_parts(_captured("windows")["notes same by keys"], "vmlDrawing")["Data"])
     ours = _shapes(_parts(_ours(tmp_path, "notes same"), "vmlDrawing")["Data"])
     assert [(s[3] - ours[0][3], s[4] - ours[0][4]) for s in ours[2:]] == [
@@ -204,12 +207,12 @@ def test_refusals(tmp_path):
         with pytest.raises(ValueError, match="holds"):
             sheet.copy_table("Data", "Sales", name="sales", row=20, column=1)
         with pytest.raises(ValueError, match="leaves"):
-            sheet.copy_comments("Data", "E1:E5", rows=-5, columns=0)
+            sheet.copy_comments("Data", "E1:E5", rows=-5, columns=0, **WINDOWS_SIZES)
         sheet.copy_table("Data", "Sales", name="Over", row=3, column=2)
         with pytest.raises(ValueError, match="overlaps"):
             package.save_to(io.BytesIO())
     with xlio.edit.open(base) as package:
-        package.sheet("Data").copy_comments("Data", "E1:E5", rows=0, columns=0)
+        package.sheet("Data").copy_comments("Data", "E1:E5", rows=0, columns=0, **WINDOWS_SIZES)
         with pytest.raises(ValueError, match="has a note"):
             package.save_to(io.BytesIO())
 
@@ -220,7 +223,7 @@ def test_the_copies_read_back(tmp_path):
     with xlio.edit.open(base) as package:
         other = package.sheet("Other")
         other.copy_table("Data", "Sales", name="Copied", row=1, column=1)
-        other.copy_comments("Data", "A1:I11", rows=0, columns=0)
+        other.copy_comments("Data", "A1:I11", rows=0, columns=0, **WINDOWS_SIZES)
         other.copy_drawings("Data", "A1:I11", rows=0, columns=0)
         package.save(out)
     book = xlio.open(out)

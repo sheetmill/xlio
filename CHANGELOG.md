@@ -50,7 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   returns the table's new range. A table that would grow over a value is left as Excel leaves it,
   `#SPILL!` in its top-left cell.
 - `xlio.edit.Sheet.copy_table(source_sheet, table, *, name, row, column)`,
-  `copy_comments(source_sheet, area, *, rows, columns)` and `copy_drawings(source_sheet, area, *,
+  `copy_comments(source_sheet, area, *, rows, columns, column_width, row_height)` (the sizes in points,
+  to place the copied notes' boxes) and `copy_drawings(source_sheet, area, *,
   rows, columns)`: a stored table, the notes and threaded comments on a range's cells, and the
   pictures and shapes anchored in it, copied as Excel pastes them (new ids, the table's formulas
   naming the copy, its differential formats copied, images shared); the cells are the caller's.
