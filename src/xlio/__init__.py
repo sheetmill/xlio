@@ -74,6 +74,12 @@ from xlio._print import (
     PrintOptions,
     PrintTitles,
 )
+from xlio._protection import (
+    PasswordHash,
+    SheetProtection,
+    WorkbookProtection,
+    password_hash,
+)
 from xlio._rich import PhoneticProperties, PhoneticRun, RichString, Run
 from xlio._richvalue import ImageValue, RichValue
 from xlio._sparklines import SparklineGroup
@@ -230,6 +236,7 @@ __all__ = [
     "Pane",
     "PaneName",
     "Parts",
+    "PasswordHash",
     "PatternFill",
     "PatternType",
     "Person",
@@ -262,6 +269,7 @@ __all__ = [
     "SheetFormat",
     "SheetKind",
     "SheetProperties",
+    "SheetProtection",
     "SheetState",
     "SheetView",
     "SortCondition",
@@ -290,12 +298,14 @@ __all__ = [
     "Workbook",
     "WorkbookKind",
     "WorkbookProperties",
+    "WorkbookProtection",
     "__version__",
     "check",
     "convert_text",
     "edit",
     "ns",
     "open",
+    "password_hash",
     "patch",
     "presets",
     "read_csv",

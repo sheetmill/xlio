@@ -310,11 +310,11 @@ def test_every_child_not_modeled_is_listed_whole():
         '</conditionalFormatting><phoneticPr fontId="1"/>'
         '<extLst><ext uri="{78C0D931-6437-407d-A8EE-F0AAD7539E65}"/></extLst>'
     )
-    assert [u.path for u in sheet.unparsed] == [
-        "worksheet/sheetProtection",
-        "worksheet/phoneticPr",
-    ]
-    assert sheet.unparsed[0].element.get("sheet") == "1"
+    assert [u.path for u in sheet.unparsed] == ["worksheet/phoneticPr"]
+    assert sheet.unparsed[0].element.get("fontId") == "1"
+    assert sheet.protection == xlio.SheetProtection(
+        None, objects=False, scenarios=False
+    )  # read, so no longer listed
     (ext,) = sheet.extensions  # modeled, and still listed whole
     assert ext.uri == xlio.ns.EXT_CONDITIONAL_FORMATTINGS
     (cf,) = sheet.conditional_formats
@@ -330,7 +330,8 @@ def test_the_workbook_lists_what_it_does_not_model():
         '<workbookProtection lockStructure="1"/>'
     )
     wb = xlio.open(io.BytesIO(package(workbook_extra=extra)))
-    assert [u.path for u in wb.unparsed] == ["workbook/fileVersion", "workbook/workbookProtection"]
+    assert [u.path for u in wb.unparsed] == ["workbook/fileVersion"]
+    assert wb.protection == xlio.WorkbookProtection(None, lock_structure=True)
     props = wb.properties
     assert (props.date1904, props.show_objects, props.code_name) == (
         True,

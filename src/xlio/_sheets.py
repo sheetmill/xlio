@@ -217,8 +217,26 @@ class DeleteName:
     sheet: str | None = None
 
 
+@dataclass(frozen=True)
+class Protect:
+    """The workbook's ``workbookProtection`` element set to ``element`` (``None`` removes it).
+
+    ``element`` holds ``{p}`` where the workbook part's prefix goes.
+    """
+
+    element: str | None
+
+
 Change = (
-    AddSheet | MoveSheet | SheetState | TabColor | Activate | SelectSheets | SetName | DeleteName
+    AddSheet
+    | MoveSheet
+    | SheetState
+    | TabColor
+    | Activate
+    | SelectSheets
+    | SetName
+    | DeleteName
+    | Protect
 )
 
 
@@ -394,6 +412,9 @@ class _Workbook:
             re.S,
         )
         self.names_span = names.span() if names else None
+        found = re.search(r"<(?:[\w.-]+:)?workbookProtection\b[^>]*?/>", text)
+        self.protection_span = found.span() if found else None
+        self.protection: Protect | None = None
         self.names: list[_Name] = []
         self.names_changed = False
         pattern = r"<(?:[\w.-]+:)?definedName\b([^>]*?)(?:/>|>(.*?)</(?:[\w.-]+:)?definedName>)"
@@ -599,6 +620,18 @@ class _Workbook:
             body = "".join(f' {k}="{changes[k]}"' for k in _VIEW_ORDER
                            if changes.get(k) is not None)  # fmt: skip
             edits.append((at, at, f"<{p}bookViews><{p}workbookView{body}/></{p}bookViews>"))
+        if self.protection is not None:
+            element = (self.protection.element or "").replace("{p}", p)
+            if self.protection_span is not None:
+                edits.append((*self.protection_span, element))
+            elif element:
+                at = next(
+                    (m.start() for n in ("bookViews", "sheets")
+                     if (m := re.search(rf"<(?:[\w.-]+:)?{n}\b", text))),
+                    None,
+                )  # fmt: skip
+                if at is not None:
+                    edits.append((at, at, element))
         for start, end, new in sorted(edits, reverse=True):
             text = text[:start] + new + text[end:]
         return text.encode("utf-8")
@@ -895,6 +928,8 @@ class BookEdit:
         elif isinstance(change, DeleteName):
             model.delete_name(change)
             self._app = True
+        elif isinstance(change, Protect):
+            model.protection = change
         self.changed = True
         return part
 

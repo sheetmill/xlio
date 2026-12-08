@@ -24,6 +24,7 @@ from xlio._cells import ROW_ATTRIBUTES, _row
 from xlio._conditional import Extension
 from xlio._package import PackageError
 from xlio._print import PageBreak, PageSetup, read_breaks, read_page_setup
+from xlio._protection import SheetProtection, read_sheet_protection
 from xlio._tables import AutoFilter, SortState, read_autofilter, read_sort_state
 from xlio._types import (
     CellRef,
@@ -80,6 +81,7 @@ _MODELED = frozenset(
         "hyperlinks",
         "autoFilter",
         "sortState",
+        "sheetProtection",
         "tableParts",
         "conditionalFormatting",
         "dataValidations",
@@ -615,6 +617,7 @@ class Structure:
     page_setup: PageSetup = field(default_factory=PageSetup)
     root: str = ""
     """The root element's name, ``{namespace}local``."""
+    protection: SheetProtection | None = None
 
 
 def _rel_id(element: ET.Element) -> str | None:
@@ -738,6 +741,7 @@ def _records(
     links: list[Hyperlink] = []
     unparsed: list[Unparsed] = []
     autofilter = sort_state = None
+    protection: SheetProtection | None = None
     table_ids: list[str] = []
     formats: list[ET.Element] = []
     validations: list[ET.Element] = []
@@ -825,6 +829,8 @@ def _records(
             autofilter = read_autofilter(child)
         elif name == "sortState":
             sort_state = read_sort_state(child)
+        elif name == "sheetProtection":
+            protection = read_sheet_protection(child)
         elif name == "tableParts":
             table_ids.extend(
                 rid
@@ -875,4 +881,5 @@ def _records(
             printing.get("headerFooter"),
         ),
         root,
+        protection,
     )

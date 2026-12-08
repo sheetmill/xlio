@@ -178,6 +178,21 @@
    :members:
 ```
 
+## Protection
+
+```{eval-rst}
+.. autoclass:: xlio.SheetProtection
+   :members:
+
+.. autoclass:: xlio.WorkbookProtection
+   :members:
+
+.. autoclass:: xlio.PasswordHash
+   :members:
+
+.. autofunction:: xlio.password_hash
+```
+
 ## Pivot tables
 
 ```{eval-rst}

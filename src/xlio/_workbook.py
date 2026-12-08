@@ -32,6 +32,11 @@ from xlio._formulas import FormulaCell
 from xlio._package import LimitError, Package, PackageError, ReadLimits
 from xlio._pivot import PivotCache, PivotTable, read_cache, read_pivot_table
 from xlio._print import PageBreak, PageSetup, PrintArea, PrintTitles, print_area, print_titles
+from xlio._protection import (
+    SheetProtection,
+    WorkbookProtection,
+    read_workbook_protection,
+)
 from xlio._rich import RichString
 from xlio._richvalue import RichValue, read_rich_values
 from xlio._sparklines import SparklineGroup, read_sparkline_groups
@@ -234,7 +239,15 @@ class WorkbookProperties:
 
 
 _WORKBOOK_MODELED = frozenset(
-    {"sheets", "definedNames", "calcPr", "bookViews", "workbookPr", "pivotCaches"}
+    {
+        "sheets",
+        "definedNames",
+        "calcPr",
+        "bookViews",
+        "workbookPr",
+        "pivotCaches",
+        "workbookProtection",
+    }
 )
 
 
@@ -619,6 +632,11 @@ class Sheet:
                 out.append(read_table(parts.xml(part), part))
         return tuple(out)
 
+    @property
+    def protection(self) -> SheetProtection | None:
+        """The sheet's protection (``sheetProtection``), or ``None`` when it is not protected."""
+        return self._structure.protection
+
     @functools.cached_property
     def pivot_tables(self) -> tuple[PivotTable, ...]:
         """The sheet's pivot tables, each read from its part with its cache, in file order.
@@ -892,6 +910,12 @@ class Workbook:
             for e in self._book.root
             if local(e.tag) not in _WORKBOOK_MODELED
         )
+
+    @functools.cached_property
+    def protection(self) -> WorkbookProtection | None:
+        """The workbook's protection (``workbookProtection``), or ``None``."""
+        found = [e for e in self._book.root if local(e.tag) == "workbookProtection"]
+        return read_workbook_protection(found[0]) if found else None
 
     def _pivot_cache(self, part: str) -> PivotCache:
         """The cache definition in ``part``, read once, with the id the workbook gives it."""

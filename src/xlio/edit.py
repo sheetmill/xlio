@@ -62,6 +62,8 @@ from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
 from xlio._pictures_write import PictureBox, PictureStep, image_size, image_type
 from xlio._pictures_write import prepare as prepare_pictures
+from xlio._protection import SheetProtection, WorkbookProtection, workbook_element
+from xlio._protection import sheet_stage as protection_stage
 from xlio._restyle import Change, ColorSpec, StylesEdit, differential
 from xlio._sheets import (
     Activate,
@@ -70,6 +72,7 @@ from xlio._sheets import (
     DeleteName,
     MoveSheet,
     Platform,
+    Protect,
     SelectSheets,
     SetName,
     SheetState,
@@ -267,6 +270,7 @@ class Sheet:
         self._calculated: dict[tuple[str, str], tuple[str, str, CalculatedColumn | None]] = {}
         self._panes: tuple[int, int] | None = None
         self._replies: list[ReplyStep] = []
+        self._protection: tuple[SheetProtection | None] | None = None
         self._stored_tables: Callable[[], dict[str, tuple[str, list[str]]]] | None = None
         self._drawing_ids: Callable[[], int] | None = None
         self._table_name: Callable[[str | None], str] | None = None
@@ -941,6 +945,19 @@ class Sheet:
         """
         self._panes = (0, 0)
 
+    def set_protection(self, protection: SheetProtection | None) -> None:
+        """Protect the sheet, or (``None``) unprotect it, as Excel protects one.
+
+        Written as Excel writes ``sheetProtection`` (capture ``protect``, alike on both
+        platforms): the password's hash (:func:`xlio.password_hash` gives Excel's form) and
+        each flag that differs from the schema's default. Cells' own ``locked`` and ``hidden``
+        are the caller's (:class:`Change`). A later call replaces an earlier one.
+
+        Args:
+            protection: The protection, or ``None`` to remove the sheet's.
+        """
+        self._protection = (protection,)
+
     def set_tab_color(self, color: ColorSpec | None) -> None:
         """Color the sheet's tab, or remove its color with ``None``.
 
@@ -983,7 +1000,7 @@ class Sheet:
         return bool(self._clears or self._links or self._tables or self._validations
                     or self._formats or self._notes or self._pictures
                     or self._sparklines or self._panes is not None
-                    or self._replies)  # fmt: skip
+                    or self._replies or self._protection is not None)  # fmt: skip
 
 
 def _without_table_part(data: bytes, rid: str) -> bytes:
@@ -1369,6 +1386,8 @@ class Package:
             stages.append(prepare_pictures(edit, s.part, s._pictures))
         if s._panes is not None:
             stages.append(freeze_stage(*s._panes))
+        if s._protection is not None:
+            stages.append(protection_stage(s._protection[0]))
         if s._notes:
             stages.append(prepare_notes(edit, s.part, self.workbook_part, s._notes,
                                         self.platform))  # fmt: skip
@@ -1618,6 +1637,20 @@ class Workbook:
         if formula.startswith("="):
             raise ValueError("give the formula as the file stores it, without '='")
         self._edit.apply(SetName(name, formula, sheet, comment))
+
+    def set_protection(self, protection: WorkbookProtection | None) -> None:
+        """Protect the workbook's structure or windows, or (``None``) unprotect it.
+
+        Written as Excel writes ``workbookProtection`` (capture ``protect``, alike on both
+        platforms): the password's hash with the ``workbook`` prefix (:func:`xlio.password_hash`
+        gives Excel's form), then ``lockStructure`` and ``lockWindows`` where set, before the
+        workbook's views.
+
+        Args:
+            protection: The protection, or ``None`` to remove the workbook's.
+        """
+        element = None if protection is None else workbook_element(protection, "{p}")
+        self._edit.apply(Protect(element))
 
     def remove_name(self, name: str, *, sheet: str | None = None) -> None:
         """Remove a defined name of ``sheet`` (``None``: of the workbook), in any case.

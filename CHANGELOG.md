@@ -20,10 +20,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Sheet.add_reply(row, column, text, *, author, when=None)`: a reply to a cell's threaded
   comment, stored or added in the same edit, as Excel's Reply writes one (after the thread's last
   reply, with a `Reply:` line in the placeholder note).
+- Sheet and workbook protection: `Sheet.protection` and `Workbook.protection` read
+  `sheetProtection` and `workbookProtection` (`SheetProtection`, `WorkbookProtection`, with the
+  password's `PasswordHash`, whose `verify` checks a password against Excel's iterated SHA-512 hash
+  or the legacy 16-bit one); `xlio.password_hash` makes the hash Excel stores; and
+  `xlio.edit.Sheet.set_protection` and `xlio.edit.Workbook.set_protection` write them as Excel does.
 
 ### Changed
-- `Workbook.unparsed` no longer lists the workbook's `pivotCaches`: pivot tables reach their caches
-  through `Sheet.pivot_tables`.
+- `Workbook.unparsed` no longer lists the workbook's `pivotCaches` and `workbookProtection`, nor
+  `Sheet.unparsed` a sheet's `sheetProtection`: they are read as `Sheet.pivot_tables`,
+  `Workbook.protection` and `Sheet.protection`.
 - The README, the documentation and `SECURITY.md` name the sheetmill renderer by its current name,
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
