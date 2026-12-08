@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261207-214834-pivot-shown-stale",
+  "package": "xlio",
+  "purpose": "pivot_shown: open a workbook holding a pivot table (stale flag) with Excel's alerts on, to see whether Excel shows a box, read its cells, and close it unsaved",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 600,
+    "step_seconds": 120
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case.xlsx",
+      "steps": [
+        {
+          "op": "open",
+          "alerts": true
+        },
+        {
+          "op": "read",
+          "range": "Pivot!A1:C10",
+          "props": [
+            "value2"
+          ]
+        },
+        {
+          "op": "workbook",
+          "get": [
+            "saved"
+          ]
+        },
+        {
+          "op": "close",
+          "save": false
+        }
+      ]
+    }
+  ]
+}

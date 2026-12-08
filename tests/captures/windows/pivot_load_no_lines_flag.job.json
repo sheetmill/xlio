@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261207-215411-pivot-no-lines-flag",
+  "package": "xlio",
+  "purpose": "pivot_load_no_lines_flag: open a workbook holding a pivot table whose cache is stale or asks for a refresh on opening, read its cells at once and 30 s later, read its saved flag, and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read",
+          "range": "Pivot!A1:C10",
+          "props": [
+            "value2"
+          ]
+        },
+        {
+          "op": "press_keys",
+          "keys": [
+            {
+              "wait": 5
+            },
+            {
+              "wait": 5
+            },
+            {
+              "wait": 5
+            },
+            {
+              "wait": 5
+            },
+            {
+              "wait": 5
+            },
+            {
+              "wait": 5
+            }
+          ]
+        },
+        {
+          "op": "read",
+          "range": "Pivot!A1:C10",
+          "props": [
+            "value2"
+          ]
+        },
+        {
+          "op": "workbook",
+          "get": [
+            "saved"
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

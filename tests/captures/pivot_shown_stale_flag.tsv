@@ -1,0 +1,16 @@
+# suite: pivot_shown_stale_flag (capture/pivot_load.py mac-shown stale flag); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-07; method: each case opened by Launch Services (open -a), Excel's windows listed by System Events after 10 s, a sheet or dialog dismissed with Escape, Pivot!A1:C10 and the saved flag read, and closed without saving
+case	kind	value
+stale flag	window	xlio_pivot_shown0	AXStandardWindow
+stale flag	open	false
+stale flag	open			
+stale flag	open			
+stale flag	open	Row Labels	Sum of Amount	
+stale flag	open	East	1090.0	
+stale flag	open	North	40.0	
+stale flag	open	West	70.0	
+stale flag	open	Grand Total	1200.0	
+stale flag	open			
+stale flag	open			
+stale flag	open			

@@ -1,0 +1,5 @@
+# suite: pivot_load_bare_flag (capture/pivot_load.py mac bare flag); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-07; method: each case's base built by capture/pivot_load.py from tests/files/excel/pivot_base.xlsx, opened with alerts off, Pivot!A1:C10 and the saved flag read while open, and an .xlsx copy saved
+case	kind	index	xml
+bare flag	refused		44:49: execution error: Microsoft Excel got an error: Connection is invalid. (-609)\n

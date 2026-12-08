@@ -1,0 +1,15 @@
+# suite: pivot_shown_no_items_flag (capture/pivot_load.py mac-shown no items flag); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-07; method: each case opened by Launch Services (open -a), Excel's windows listed by System Events after 10 s, a sheet or dialog dismissed with Escape, Pivot!A1:C10 and the saved flag read, and closed without saving
+case	kind	value
+no items flag	open	true
+no items flag	open			
+no items flag	open			
+no items flag	open			
+no items flag	open			
+no items flag	open			
+no items flag	open			
+no items flag	open			
+no items flag	open			
+no items flag	open			
+no items flag	open			

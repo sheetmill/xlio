@@ -151,6 +151,8 @@ records, without paths.
 | `dxf_ids` | `capture/dxf_ids.py mac`, `write`, `read` | number formats in differential formats, by a calculated column (both platforms) and a conditional format (Windows): the id and code Excel gives each |
 | `dxf_ids_rest` | `capture/dxf_ids_rest.py mac`, `write`, `read` | the other built-in number formats in a calculated column's differential format, both platforms |
 | `name_titles` | `capture/name_titles.py mac`, `write`, `read` | sheets whose names a formula would quote or leave plain, each with a name scoped to it, opened and saved by Excel on both platforms: each title Excel writes for the names in `docProps/app.xml` |
+| `pivot_load` | `capture/pivot_load.py base-write`, `base-read`, `mac`, `write`, `read` | a pivot table Excel built (`pivot_base`, Windows), its cache stale or marked `refreshOnLoad`, parts of its definition removed, opened on both platforms: whether Excel refreshes it on opening, and what it saves; one file per case run alone (`pivot_load_<case>`), and on Windows `pivot_load_quiet` |
+| `pivot_shown` | `capture/pivot_load.py mac-shown`, `shown-write`, `shown-read` | cases of `pivot_load` opened as a double-click opens them (Mac) or with alerts on (Windows): whether Excel shows anything; one file per case (`pivot_shown_<case>`) |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
@@ -264,7 +266,11 @@ from the job's result:
 - `sheet_extent` (`capture/sheet_extent.py`), without a Mac twin (`tests/test_sheet_extent.py`);
 - `style_builtin` (`capture/style_builtin.py`), without a Mac twin (`tests/test_style_builtin.py`);
 - `calc_chain` (`capture/calc_chain.py`), without a Mac twin (`tests/test_calc_chain.py`);
-- `quote_prefix` (`capture/quote_prefix.py`), without a Mac twin (`tests/test_quote_prefix.py`).
+- `quote_prefix` (`capture/quote_prefix.py`), without a Mac twin (`tests/test_quote_prefix.py`);
+- `pivot_base` (`capture/pivot_load.py base-write`, `base-read`): the pivot Excel built for `pivot_load`, kept as
+  `tests/files/excel/pivot_base.xlsx`; `pivot_load`, `pivot_load_<case>` and `pivot_load_quiet` (`write`, `read`), with
+  their Mac twins of the same names (`mac`), and `pivot_shown_<case>` (`shown-write`, `shown-read`; Mac: `mac-shown`),
+  all read in `tests/test_pivot_load.py`.
 
 Where Windows is not captured, the reader follows the Mac.
 
