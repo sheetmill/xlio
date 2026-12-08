@@ -21,6 +21,7 @@ import pytest
 from capture import (
     pivot_build,
     pivot_combos,
+    pivot_fields,
     pivot_refresh,
     pivot_source,
     pivot_spill,
@@ -308,6 +309,19 @@ def test_tabular_form(case, platform):
     rows = _rows(folder / "pivot_tabular.tsv", case)
     out = io.BytesIO()
     with xlio.edit.open(io.BytesIO(pivot_tabular._base(case))) as package:
+        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        package.save_to(out)
+    assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_fields.CASES))
+def test_a_sorted_field_and_other_functions(case, platform):
+    """A field sorted by its items, a data field's average, max or min (``pivot_fields``)."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_fields.tsv", case)
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(pivot_fields._base(case))) as package:
         package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
         package.save_to(out)
     assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))

@@ -1110,23 +1110,23 @@ class Sheet:
     def refresh_pivot(self, name: str, refresh: PivotRefresh) -> str:
         """Refresh a pivot table of this sheet from its source, as Excel writes a refresh.
 
-        For the core subset (one source range in the workbook, by its reference or by a table's
-        or a defined name's (capture ``pivot_source``), row and column fields (two or more data
-        fields with one column field at most: capture ``pivot_combos``), sum and
-        count, compact layout, with the outline flag or without (capture ``pivot_build``), or
-        tabular form without dates or number formats on its rows (capture ``pivot_tabular``),
-        automatic subtotals on, off or at the bottom and grand totals on or off (capture
-        ``pivot_totals``), no grouping, no filters, items in their manual order), written as
-        Excel writes a refresh,
-        the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
+        For the core subset (one source range in the workbook, by its reference or by a table's or a
+        defined name's (capture ``pivot_source``), row and column fields (two or more data fields
+        with one column field at most: capture ``pivot_combos``), sum, count, average, max and min
+        (capture ``pivot_fields``), compact layout, with the outline flag or without (capture
+        ``pivot_build``), or tabular form without dates or number formats on its rows (capture
+        ``pivot_tabular``), automatic subtotals on, off or at the bottom and grand totals on or off
+        (capture ``pivot_totals``), no grouping, no filters, items in their manual order or sorted
+        by themselves (capture ``pivot_fields``)), written as Excel writes a refresh, the same on
+        both platforms (capture ``pivot_refresh``, Excel for Mac, and
         ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache definition
         (refresh stamps, record count, each field's number format and shared items with their
         flags), the records, the table's location, items and lines, and its cells with Excel's
-        formats, the old range's cells the new one leaves removed. A table that would grow over
-        a cell holding a value is not drawn, as Excel does it (capture ``pivot_spill``, both
-        platforms): its top-left cell holds ``#SPILL!`` with the extent it needed, the old
-        range's other cells are removed, its location is that one cell, and the cache, items
-        and lines are the refresh's all the same. ``refresh`` is the computation's result
+        formats, the old range's cells the new one leaves removed. A table that would grow over a
+        cell holding a value is not drawn, as Excel does it (capture ``pivot_spill``, both
+        platforms): its top-left cell holds ``#SPILL!`` with the extent it needed, the old range's
+        other cells are removed, its location is that one cell, and the cache, items and lines are
+        the refresh's all the same. ``refresh`` is the computation's result
         (``xlrecalc.pivot.compute``'s, field for field) with the source it read; xlio computes
         nothing but the layout and the cache's flags.
 
@@ -1621,8 +1621,10 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
         raise ValueError("a pivot table neither in compact nor in tabular form")
     if table.page_fields:
         raise ValueError("a pivot table with page fields")
-    for d in table.data_fields:
-        if d.function not in ("sum", "count") or d.show_data_as != "normal":
+    for d in table.data_fields:  # average, max and min: capture pivot_fields
+        if d.function not in ("sum", "count", "average", "max", "min") or (
+            d.show_data_as != "normal"
+        ):
             raise ValueError(f"a data field summarized by {d.function} ({d.show_data_as})")
     if -2 in table.row_fields or table.column_fields.count(-2) > 1:
         raise ValueError("a pivot table with its values on the rows")
@@ -1633,9 +1635,9 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     for f in table.cache.fields:
         if f.grouped or f.formula is not None:
             raise ValueError(f"a grouped or calculated field ({f.name!r})")
-    for pf in table.fields:
-        if pf.sort_type != "manual":
-            raise ValueError(f"a sorted field ({pf.name!r})")
+    if any(u.path == "pivotField/autoSortScope" for u in table.unparsed):
+        raise ValueError("a field sorted by values")
+    for pf in table.fields:  # sorted by its items, the caller's order: capture pivot_fields
         if any(i.hidden for i in pf.items):
             raise ValueError(f"a field with hidden items ({pf.name!r})")
         if set(pf.subtotals) - {"default"}:
