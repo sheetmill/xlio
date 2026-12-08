@@ -175,3 +175,21 @@ def test_growing_over_a_value_is_refused_until_built():
         sheet.set(9, 5, "in the way")  # E9: inside the new range, outside the old
         with pytest.raises(ValueError, match="grows"):
             sheet.refresh_pivot("PT", refresh)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_two_refreshes_in_turn(platform):
+    """``return``: the second refresh starts from xlio's first; an item back keeps its place."""
+    middle = io.BytesIO()
+    with xlio.edit.open(FILES / "return.before.xlsx") as package:
+        package.sheet("Pivot").refresh_pivot("PT", _refresh(FILES / "return.middle.xlsx"))
+        package.save_to(middle)
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(middle.getvalue())) as package:
+        package.sheet("Pivot").refresh_pivot("PT", _refresh(FILES / "return.after.xlsx"))
+        package.save_to(out)
+    ours = _normal(pivot_refresh.records(out.getvalue()))
+    if platform == "mac":
+        assert _for_mac(ours) == _mac("return", False)
+    else:
+        assert ours == _normal(pivot_refresh.records((FILES / "return.after.xlsx").read_bytes()))

@@ -9,7 +9,8 @@ after the change on sheet ``Next`` (and, for ``return``, a second change on ``Ne
 cells of its own on sheet ``Pivot``. On Windows the job's ``pivot_table`` builds the pivot table
 ``PT`` at ``Pivot!A3`` from ``Data`` (rows, columns and data fields of :data:`CASES`; the core
 subset: compact layout, sum and count) and saves the workbook (``case<k>.before.xlsx``, kept
-stripped as ``tests/files/pivot_refresh/<case>.before.xlsx``); then ``copy_range`` copies
+stripped as ``tests/files/pivot_refresh/<case>.before.xlsx``, and for ``return`` the workbook
+between its two refreshes as ``<case>.middle.xlsx``); then ``copy_range`` copies
 ``Next`` over ``Data``, ``refresh_pivot`` refreshes ``PT`` (``PivotTable.RefreshTable``) and an
 ``.xlsx`` copy is saved (kept as ``<case>.after.xlsx``), operations listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
@@ -306,6 +307,7 @@ def windows_read(job: Path, result: Path) -> Path:
     FILES.mkdir(parents=True, exist_ok=True)
     for k, name in enumerate(CASES):
         for stage, saved in (("before", f"case{k:02d}.before.xlsx"),
+                             ("middle", f"case{k:02d}.middle.xlsx"),
                              ("after", f"case{k:02d}.saved.xlsx")):  # fmt: skip
             path = result / "artifacts" / saved
             if path.exists():
