@@ -34,7 +34,7 @@ from xlio._edit import PackageEdit
 from xlio._errors import STORED, ErrorCode
 from xlio._extent import Extent
 from xlio._package import PackageError, ReadLimits
-from xlio._richdata import RichErrors
+from xlio._richdata import RichErrors, SpillAt
 from xlio._strings import CONTENT_TYPE as _STRINGS_TYPE
 from xlio._strings import SHARED_STRINGS as _STRINGS_REL
 from xlio._strings import SharedStrings
@@ -51,7 +51,7 @@ __all__ = [
     "write",
 ]
 
-FileValue = tuple[str, float | str | bool | ErrorCode]
+FileValue = tuple[str, float | str | bool | ErrorCode | SpillAt]
 Lookup = Callable[[int, int], FileValue | None]
 """A sheet's new values: ``lookup(row, col)`` (1-based) for a formula cell, ``None`` to keep it."""
 
@@ -145,7 +145,7 @@ def _value_element(prefix: bytes, new: FileValue) -> bytes:
         # rich value, and refuses a file holding them written plainly (capture errors); a
         # written file holds #VALUE!, as other readers see it. So does an error a <v> would
         # read back as another pair (#BUSY! 16, #VALUE! 1).
-        assert isinstance(value, ErrorCode)
+        assert isinstance(value, ErrorCode | SpillAt)
         text = value.text if value in _FILE_ERRORS else "#VALUE!"
     # Excel drops leading and trailing whitespace of a <v> not marked to preserve it.
     space = b""
@@ -295,7 +295,7 @@ def _restyled(cell: bytes, style: int) -> bytes:
 
 Translate = Callable[[str, int, int, int, int], str]
 """``translate(text, row, col, to_row, to_col)``: a formula moved between 0-based cells."""
-Rich = Callable[[ErrorCode], "int | None"]
+Rich = Callable[[ErrorCode | SpillAt], "int | None"]
 """The ``vm`` an error is written with when Excel keeps it in a rich value, else ``None``."""
 
 
@@ -318,7 +318,7 @@ def _vm_attr(value: FileValue | None, rich: Rich | None) -> bytes:
     """The ``vm`` attribute of a cell holding ``value``, if it is an error held in a rich value."""
     if rich is None or value is None or value[0] != "e":
         return b""
-    assert isinstance(value[1], ErrorCode)
+    assert isinstance(value[1], ErrorCode | SpillAt)
     vm = rich(value[1])
     return b' vm="%d"' % vm if vm is not None else b""
 

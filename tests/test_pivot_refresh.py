@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 import pytest
-from capture import pivot_refresh
+from capture import pivot_refresh, pivot_spill
 
 import xlio
 import xlio.edit
@@ -168,13 +168,31 @@ def test_refusals():
             sheet.refresh_pivot("PT", dataclasses.replace(refresh, items={}))
 
 
-def test_growing_over_a_value_is_refused_until_built():
-    refresh = _refresh(FILES / "grow.after.xlsx")
-    with xlio.edit.open(FILES / "grow.before.xlsx") as package:
-        sheet = package.sheet("Pivot")
-        sheet.set(9, 5, "in the way")  # E9: inside the new range, outside the old
-        with pytest.raises(ValueError, match="grows"):
-            sheet.refresh_pivot("PT", refresh)
+SPILL = Path(__file__).parent / "files" / "pivot_spill"
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_spill.CASES))
+def test_a_table_that_would_grow_over_a_value_is_not_drawn(case, platform):
+    """``#SPILL!`` at the top left, as Excel leaves it (capture ``pivot_spill``)."""
+    refresh = _refresh(SPILL / f"{case}.after.xlsx")
+    out = io.BytesIO()
+    with xlio.edit.open(SPILL / f"{case}.before.xlsx") as package:
+        ref = package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(out)
+    assert ref == "A3"
+    ours = _for_mac(_normal(pivot_spill.records(out.getvalue())))
+    if platform == "windows":
+        excel = _for_mac(_normal(pivot_spill.records((SPILL / f"{case}.after.xlsx").read_bytes())))
+    else:
+        text = (CAPTURES / "pivot_spill.tsv").read_text(encoding="utf-8")
+        rows = [
+            line.split("\t")[1:]
+            for line in text.splitlines()
+            if line and not line.startswith(("#", "case\t")) and line.split("\t")[0] == case
+        ]
+        excel = _for_mac(_normal(rows))
+    assert ours == excel
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])

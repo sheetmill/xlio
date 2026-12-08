@@ -14,6 +14,7 @@ from __future__ import annotations
 import posixpath
 import re
 import xml.etree.ElementTree as ET
+from dataclasses import dataclass
 
 from xlio._edit import PackageEdit
 from xlio._errors import ErrorCode
@@ -36,6 +37,34 @@ RICH: dict[ErrorCode, tuple[int, int]] = {
     ErrorCode.PYTHON: (18, 1),
     ErrorCode.TIMEOUT: (19, 0),
 }
+
+
+@dataclass(frozen=True)
+class SpillAt:
+    """``#SPILL!`` where a pivot table could not be drawn, with the extent it needed.
+
+    Excel writes it as ``#VALUE!`` and a rich value of structure ``_error`` with ``colOffset``,
+    ``errorType`` 8, ``rwOffset`` and ``subType`` 7, the offsets the table's rows and columns
+    less one (capture ``pivot_spill``, both platforms).
+    """
+
+    rows: int
+    columns: int
+    text: str = "#SPILL!"
+
+
+Spec = tuple[tuple[bytes, ...], tuple[int, ...]]
+
+
+def _spec(error: ErrorCode | SpillAt) -> Spec | None:
+    """The structure's keys and the record's values ``error`` is written as, or ``None``."""
+    if isinstance(error, SpillAt):
+        keys = (b"colOffset", b"errorType", b"rwOffset", b"subType")
+        return keys, (error.columns, 8, error.rows, 7)
+    if error not in RICH:
+        return None
+    return (b"errorType", b"subType"), RICH[error]
+
 
 _MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 _RD = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata"
@@ -149,19 +178,20 @@ class RichErrors:
         self._vm_base = len(value_metadata[0]) if value_metadata else 0
         values = self._read("values")
         self._rv_base = len(_children(values, "rv"))
-        self._pairs: list[ErrorCode] = []
+        self._pairs: list[Spec] = []
 
     def _read(self, kind: str) -> bytes | None:
         part = self._existing.get(kind)
         return self._package.read(part) if part is not None else None
 
-    def vm(self, error: ErrorCode) -> int | None:
+    def vm(self, error: ErrorCode | SpillAt) -> int | None:
         """The ``vm`` a cell holding ``error`` is written with; ``None`` for one written as text."""
-        if error not in RICH:
+        spec = _spec(error)
+        if spec is None:
             return None
-        if error not in self._pairs:
-            self._pairs.append(error)
-        return self._vm_base + self._pairs.index(error) + 1
+        if spec not in self._pairs:
+            self._pairs.append(spec)
+        return self._vm_base + self._pairs.index(spec) + 1
 
     def finish(self, edit: PackageEdit, metadata: str | None) -> None:
         """Write the records handed out into the parts, through ``edit``.
@@ -188,24 +218,36 @@ class RichErrors:
                 new_parts[kind] = part
                 new_data[part] = data
 
-        # the structure: an _error one of exactly errorType and subType, or a new one
+        # each structure: an _error one of exactly its keys, or a new one
         part, data = current("structures")
-        structures = _children(data, "s")
-        index = next((k for k, s in enumerate(structures) if s.get("t") == "_error" and
-                      [x.get("n") for x in s if _local(x.tag) == "k"] == ["errorType", "subType"]),
-                     None)  # fmt: skip
-        if index is None:
-            index = len(structures)
-            s = b'<s t="_error"><k n="errorType" t="i"/><k n="subType" t="i"/></s>'
-            body = (
-                data
-                or _HEAD + b'<rvStructures xmlns="' + _RD.encode() + b'" count="0"></rvStructures>'
-            )
-            put("structures", part, _append(body, b"rvStructures", s, 1), data)
+        body = (
+            data or _HEAD + b'<rvStructures xmlns="' + _RD.encode() + b'" count="0"></rvStructures>'
+        )
+        structures = [[x.get("n", "").encode() for x in s if _local(x.tag) == "k"]
+                      for s in _children(data, "s") if s.get("t") == "_error"]  # fmt: skip
+        all_structures = _children(data, "s")
+        indexes: dict[tuple[bytes, ...], int] = {}
+        added = 0
+        for keys, _ in self._pairs:
+            if keys in indexes:
+                continue
+            found = next((k for k, s in enumerate(all_structures) if s.get("t") == "_error"
+                          and [x.get("n", "").encode() for x in s if _local(x.tag) == "k"]
+                          == list(keys)), None)  # fmt: skip
+            if found is None:
+                found = len(all_structures) + added
+                made = b'<s t="_error">' + b"".join(b'<k n="' + k + b'" t="i"/>' for k in keys)
+                body = _append(body, b"rvStructures", made + b"</s>", 1)
+                added += 1
+            indexes[keys] = found
+        del structures
+        if added:
+            put("structures", part, body, data)
 
         part, data = current("values")
         records = b"".join(
-            b'<rv s="%d"><v>%d</v><v>%d</v></rv>' % (index, *RICH[e]) for e in self._pairs
+            b'<rv s="%d">' % indexes[keys] + b"".join(b"<v>%d</v>" % v for v in values) + b"</rv>"
+            for keys, values in self._pairs
         )
         body = data or _HEAD + b'<rvData xmlns="' + _RD.encode() + b'" count="0"></rvData>'
         put("values", part, _append(body, b"rvData", records, len(self._pairs)), data)
@@ -215,7 +257,8 @@ class RichErrors:
 
         part, data = current("metadata")
         body = data or _HEAD + (
-            b'<metadata xmlns="' + _MAIN.encode() + b'"><metadataTypes count="0"></metadataTypes>'
+            b'<metadata xmlns="' + _MAIN.encode() + b'" xmlns:xlrd="' + _RD.encode() + b'">'
+            b'<metadataTypes count="0"></metadataTypes>'
             b"</metadata>"
         )
         types = [e.get("name") for e in _children(body, "metadataType")]

@@ -24,6 +24,10 @@ Windows):
   empty one keeping its format; the formats Excel gives them (the header buttons
   ``pivotButton``, row labels left-aligned and indented by level with their field's number
   format, values with the data field's); the cells of the old range the new one leaves removed.
+- **A table that would grow over a value** (capture ``pivot_spill``): not drawn; its top-left
+  cell holds ``#SPILL!`` (``#VALUE!`` with a rich value of the extent it needed), the old range's
+  other cells are removed, ``location`` is that cell with offsets 0, autofitting on update is
+  turned off (``useAutoFormatting``; one case), and the cache, items and lines are the refresh's.
 
 Known deviation: in a field mixing numbers and dates Excel's ``minDate`` and ``maxDate`` follow
 no rule found (capture ``pivot_refresh``, case ``order``); xlio writes the earliest date and the
@@ -465,6 +469,11 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
                 f'firstHeaderRow="{at.header_row}" firstDataRow="{at.data_row}" '
                 f'firstDataCol="{at.data_column}"')  # fmt: skip
     data = re.sub(rb"<location\b[^>]*?(?=/?>)", lambda _: location.encode(), data, count=1)
+    if (at.top, at.left) == (at.bottom, at.right) and not at.cells:  # not drawn: #SPILL!
+        # Excel turns off autofitting columns on update (capture pivot_spill, case corner: the
+        # one built with it on)
+        data = re.sub(rb'(<pivotTableDefinition\b[^>]*?)\s+useAutoFormatting="[^"]*"', rb"\1",
+                      data, count=1)  # fmt: skip
     fields = list(re.finditer(rb"<pivotField\b[^>]*?(?:/>|>.*?</pivotField>)", data, re.S))
     out, cursor = b"", 0
     for f, m in zip(table.fields, fields, strict=False):

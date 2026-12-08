@@ -41,7 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   core subset (one source range, row and column fields, sum and count, compact layout) refreshed
   from a computed result as Excel writes a refresh: the cache definition with its shared items and
   flags, the records, the table's items, lines and location, and its cells with Excel's formats;
-  returns the table's new range.
+  returns the table's new range. A table that would grow over a value is left as Excel leaves it,
+  `#SPILL!` in its top-left cell.
 - `xlio.edit.Sheet.copy_table(source_sheet, table, *, name, row, column)`,
   `copy_comments(source_sheet, area, *, rows, columns)` and `copy_drawings(source_sheet, area, *,
   rows, columns)`: a stored table, the notes and threaded comments on a range's cells, and the

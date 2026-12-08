@@ -76,6 +76,7 @@ from xlio._pivot_write import PivotRefresh, cache_xml, layout, records_xml, tabl
 from xlio._protection import SheetProtection, WorkbookProtection, workbook_element
 from xlio._protection import sheet_stage as protection_stage
 from xlio._restyle import Change, ColorSpec, StylesEdit, differential
+from xlio._richdata import SpillAt
 from xlio._sheets import (
     Activate,
     AddSheet,
@@ -1087,7 +1088,11 @@ class Sheet:
         for Mac, and ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache
         definition (refresh stamps, record count, each field's number format and shared items
         with their flags), the records, the table's location, items and lines, and its cells
-        with Excel's formats, the old range's cells the new one leaves removed. ``refresh`` is
+        with Excel's formats, the old range's cells the new one leaves removed. A table that
+        would grow over a cell holding a value is not drawn, as Excel does it (capture
+        ``pivot_spill``, both platforms): its top-left cell holds ``#SPILL!`` with the extent it
+        needed, the old range's other cells are removed, its location is that one cell, and the
+        cache, items and lines are the refresh's all the same. ``refresh`` is
         the computation's result (``xlrecalc.pivot.compute``'s, field for field) with the
         source it read; xlio computes nothing but the layout and the cache's flags.
 
@@ -1096,13 +1101,12 @@ class Sheet:
             refresh: What the refresh gives.
 
         Returns:
-            The table's new range (``A3:F8``).
+            The table's new range (``A3:F8``; one cell when it could not be drawn).
 
         Raises:
             KeyError: The sheet has no pivot table of that name.
-            ValueError: A pivot table outside the core subset (the message names what), a
-                ``refresh`` that does not fit its fields, or one that grows the table over a
-                cell holding a value (not built yet).
+            ValueError: A pivot table outside the core subset (the message names what), or a
+                ``refresh`` that does not fit its fields.
         """
         from xlio._clear import parse_box
 
@@ -1127,10 +1131,21 @@ class Sheet:
             and not (old[0] <= r <= old[2] and old[1] <= c <= old[3])
             and isinstance(cell, Edit) and (cell.value is not None or cell.formula is not None)
         ]  # fmt: skip
-        if grown:
-            raise ValueError("the refresh grows the table over cells holding values (not built)")
         styles = self._styles()._edit
         base = styles.records["cellXfs"][0] if styles.records["cellXfs"] else "<xf/>"
+        if grown:  # not drawn: #SPILL! at the top left, the old range's cells removed
+            spill = SpillAt(new[2] - new[0], new[3] - new[1])
+            for r in range(old[0], old[2] + 1):
+                for c in range(old[1], old[3] + 1):
+                    self._cells[r, c] = Blank(0)
+            number_format = (table.data_fields[0].number_format or 0) if table.data_fields else 0
+            style = styles._index("cellXfs", _pivot_xf(base, "value", 0, number_format))
+            self._cells[new[0], new[1]] = Edit(None, ("e", spill), style=style)
+            at = dataclasses.replace(at, bottom=at.top, right=at.left, header_row=0, data_row=0,
+                                     data_column=0, cells={})  # fmt: skip
+            when = refresh.refreshed or datetime.datetime.now()
+            self._pivot_steps.append(step._replace(refresh=refresh, layout=at, when=when))
+            return ref_of((new[0], new[1], new[0], new[1]))
         for r in range(min(old[0], new[0]), max(old[2], new[2]) + 1):
             for c in range(min(old[1], new[1]), max(old[3], new[3]) + 1):
                 inside = (old[0] <= r <= old[2] and old[1] <= c <= old[3]) or (
