@@ -20,6 +20,7 @@ found with :meth:`Styles.cell_format`.
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import datetime
 import io
 import os
@@ -47,6 +48,8 @@ from xlio._hooks import Stage, combine
 from xlio._layout import (
     ColumnChange,
     MergeStep,
+    ResetColumns,
+    ResetRows,
     RowChange,
     SheetChange,
     SheetFormat,
@@ -59,7 +62,7 @@ from xlio._named_styles import style_format
 from xlio._notes_write import NoteBox, NoteStep, ReplyStep, add_replies
 from xlio._notes_write import prepare as prepare_notes
 from xlio._package import ReadLimits
-from xlio._page_write import PageSetupChange
+from xlio._page_write import PageSetupChange, outline_stage
 from xlio._page_write import stage as page_stage
 from xlio._panes import stage as freeze_stage
 from xlio._patch import ArrayFill, CellValue, _file_value
@@ -278,6 +281,7 @@ class Sheet:
         self._replies: list[ReplyStep] = []
         self._protection: tuple[SheetProtection | None] | None = None
         self._page: PageSetupChange | None = None
+        self._outline_props: dict[str, bool] | None = None
         self._autofilter: tuple[xlio.AutoFilter | None] | None = None
         self._sort_state: tuple[xlio.SortState | None] | None = None
         self._stored_tables: Callable[[], dict[str, tuple[str, list[str]]]] | None = None
@@ -391,7 +395,45 @@ class Sheet:
         """
         if not 1 <= first <= last <= 16_384:
             raise ValueError(f"not a range of columns: {first} to {last}")
+        earlier = self._columns.get((first, last))
+        if isinstance(earlier, ResetColumns) and not isinstance(change, ResetColumns):
+            change = ResetColumns(**_given(change))  # type: ignore[arg-type]  # joins it
         self._columns[first, last] = change
+
+    def reset_columns(self, first: int, last: int) -> None:
+        """Return columns ``first`` to ``last`` to the sheet's defaults.
+
+        Their width, hiding and format go (``width``, ``customWidth``, ``bestFit``, ``hidden``,
+        ``style``), and a column left with nothing of its own loses its ``<col>``, as Excel
+        leaves columns cut away (capture ``line_reset``, alike on both platforms). Their outline
+        level and ``collapsed`` stay: give ``ColumnChange(outline_level=0)`` too where they go
+        (Excel's cut moves them with the columns). The cells keep their own formats.
+        """
+        self.set_columns(first, last, ResetColumns())
+
+    def reset_rows(self, first: int, last: int) -> None:
+        """Return rows ``first`` to ``last`` to the sheet's defaults.
+
+        Their height, hiding and format go (``ht``, ``customHeight``, ``hidden``, ``s``,
+        ``customFormat``), as Excel leaves rows cut away (capture ``line_reset``, both
+        platforms). Their outline level and ``collapsed`` stay, as for :meth:`reset_columns`.
+        """
+        self.set_rows(first, last, ResetRows())
+
+    def set_outline_properties(
+        self, *, summary_below: bool | None = None, summary_right: bool | None = None
+    ) -> None:
+        """Set where the sheet's outline puts summary rows and columns (``sheetPr/outlinePr``).
+
+        Written as Excel writes Data > Outline Settings (capture ``outline_group``, case
+        ``above``): ``summaryBelow="0"`` or ``summaryRight="0"`` where not the default, which
+        removes the attribute. ``None`` leaves each as it is.
+        """
+        self._outline_props = {
+            **(self._outline_props or {}),
+            **{k: v for k, v in (("summary_below", summary_below),
+                                 ("summary_right", summary_right)) if v is not None},
+        }  # fmt: skip
 
     def set_rows(self, first: int, last: int, change: RowChange) -> None:
         """Change rows ``first`` to ``last`` (1-based, inclusive): height, hiding, format.
@@ -402,7 +444,11 @@ class Sheet:
         if not 1 <= first <= last <= 1_048_576:
             raise ValueError(f"not a range of rows: {first} to {last}")
         for row in range(first, last + 1):
-            self._rows[row] = change
+            earlier = self._rows.get(row)
+            if isinstance(earlier, ResetRows) and not isinstance(change, ResetRows):
+                self._rows[row] = ResetRows(**_given(change))  # type: ignore[arg-type]  # joins the reset
+            else:
+                self._rows[row] = change
 
     def merge(self, first_row: int, first_column: int, last_row: int, last_column: int) -> None:
         """Merge a range of cells, as Excel's Merge Cells does.
@@ -1065,7 +1111,12 @@ class Sheet:
                     or self._sparklines or self._panes is not None
                     or self._replies or self._protection is not None
                     or self._page is not None or self._autofilter is not None
-                    or self._sort_state is not None)  # fmt: skip
+                    or self._sort_state is not None or self._outline_props is not None)  # fmt: skip
+
+
+def _given(change: ColumnChange | RowChange) -> dict[str, object]:
+    """A line change's fields as keyword arguments, to carry them into a reset."""
+    return {f.name: getattr(change, f.name) for f in dataclasses.fields(change)}
 
 
 def _without_table_part(data: bytes, rid: str) -> bytes:
@@ -1455,6 +1506,9 @@ class Package:
             stages.append(protection_stage(s._protection[0]))
         if s._page is not None:
             stages.append(page_stage(s._page))
+        if s._outline_props is not None:
+            stages.append(outline_stage(s._outline_props.get("summary_below"),
+                                        s._outline_props.get("summary_right")))  # fmt: skip
         if s._autofilter is not None:
             stages.append(autofilter_stage(s._autofilter[0]))
         if s._sort_state is not None:

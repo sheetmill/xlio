@@ -32,6 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sheet's AutoFilter with its criteria, and the sort state of a range, written as Excel writes them,
   with the hidden `_xlnm._FilterDatabase` name Excel keeps for a sheet's filter; which rows a
   filter hides is the caller's.
+- `style` on `xlio.edit.ColumnChange` and `RowChange` (a line's cell format set outright),
+  `xlio.edit.Sheet.reset_columns` and `reset_rows` (lines back to the sheet's defaults, as Excel
+  leaves lines cut away), and `set_outline_properties(summary_below=, summary_right=)`.
 - Sheet and workbook protection: `Sheet.protection` and `Workbook.protection` read
   `sheetProtection` and `workbookProtection` (`SheetProtection`, `WorkbookProtection`, with the
   password's `PasswordHash`, whose `verify` checks a password against Excel's iterated SHA-512 hash

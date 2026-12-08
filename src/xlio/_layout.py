@@ -79,6 +79,8 @@ class ColumnChange:
             The sheet's ``outlineLevelCol`` follows the deepest, as Excel keeps it (capture
             ``outline_group``).
         collapsed: The column marks a collapsed group beside it (``collapsed``).
+        style: The columns' cell format, by index, set outright (``style``; 0 removes it);
+            not with ``format``.
     """
 
     width: float | None = None
@@ -88,10 +90,13 @@ class ColumnChange:
     format: StyleChange | None = None
     outline_level: int | None = None
     collapsed: bool | None = None
+    style: int | None = None
 
     def __post_init__(self) -> None:
         if self.outline_level is not None and not 0 <= self.outline_level <= 7:
             raise ValueError("an outline level is 0 to 7")
+        if self.style is not None and (self.format is not None or self.style < 0):
+            raise ValueError("a style is an index of 0 or more, and not given with format")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -115,6 +120,8 @@ class RowChange:
             sheet's ``outlineLevelRow`` follows the deepest, as Excel keeps it (capture
             ``outline_group``).
         collapsed: The row marks a collapsed group beside it (``collapsed``).
+        style: The rows' cell format, by index, set outright (``s`` with ``customFormat``;
+            0 removes both); not with ``format``.
     """
 
     height: float | None = None
@@ -124,10 +131,13 @@ class RowChange:
     descent: float | None = None
     outline_level: int | None = None
     collapsed: bool | None = None
+    style: int | None = None
 
     def __post_init__(self) -> None:
         if self.outline_level is not None and not 0 <= self.outline_level <= 7:
             raise ValueError("an outline level is 0 to 7")
+        if self.style is not None and (self.format is not None or self.style < 0):
+            raise ValueError("a style is an index of 0 or more, and not given with format")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -158,6 +168,16 @@ class SheetFormat:
     default_row_height: float | None = None
     custom_height: bool | None = None
     descent: float | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class ResetColumns(ColumnChange):
+    """Columns back to the sheet's defaults: width, hiding and format removed (internal)."""
+
+
+@dataclass(frozen=True, kw_only=True)
+class ResetRows(RowChange):
+    """Rows back to the sheet's defaults: height, hiding and format removed (internal)."""
 
 
 def new_format(change: SheetFormat) -> str:
@@ -359,11 +379,15 @@ class _Columns:
             if seg.raw is not None:
                 body += seg.raw
                 continue
+            if not set(seg.attrs) - {"min", "max"}:  # a column back to the sheet's defaults
+                continue
             attrs = {**seg.attrs, "min": str(seg.first), "max": str(seg.last)}
             ordered = [k for k in _COL_ORDER if k in attrs]
             ordered += [k for k in attrs if k not in _COL_ORDER]
             written = b"".join(b' %s="%s"' % (k.encode(), attrs[k].encode()) for k in ordered)
             body += b"<" + prefix + b"col" + written + b"/>"
+        if not body:
+            return b""
         if element is not None:
             head = re.match(rb"<[^>]*?(/?)>", element)
             assert head is not None
@@ -392,7 +416,16 @@ class _Columns:
         return sorted(out, key=lambda seg: seg.first)
 
     def _apply(self, attrs: dict[str, str], change: ColumnChange) -> None:
-        new = not attrs
+        reset = isinstance(change, ResetColumns)
+        if reset:
+            for key in ("width", "customWidth", "bestFit", "hidden", "style"):
+                attrs.pop(key, None)
+        new = not attrs and not reset
+        if change.style is not None:
+            if change.style:
+                attrs["style"] = str(change.style)
+            else:
+                attrs.pop("style", None)
         if change.format is not None:
             style = self.styles.cell_format(int(attrs.get("style", "0")), change.format)
             attrs["style"] = str(style)
@@ -576,6 +609,11 @@ def plan(
             attrs["customHeight"] = None if row.custom_height is False else "1"
         if row.descent is not None:
             attrs["x14ac:dyDescent"] = _number(row.descent)
+        if isinstance(row, ResetRows):
+            attrs.update(dict.fromkeys(("ht", "customHeight", "hidden", "s", "customFormat")))
+        if row.style is not None:
+            attrs["s"] = str(row.style) if row.style else None
+            attrs["customFormat"] = "1" if row.style else None
         if row.outline_level is not None:
             attrs["outlineLevel"] = str(row.outline_level) if row.outline_level else None
         if row.collapsed is not None:

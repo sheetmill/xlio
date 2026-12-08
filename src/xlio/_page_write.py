@@ -246,3 +246,39 @@ def stage(change: PageSetupChange) -> Stage:
         hooks["sheetPr"] = lambda e, prefix: _fit(e, prefix.decode(), fit)
         inserts["sheetPr"] = (after("sheetPr"), lambda prefix: _fit(None, prefix.decode(), fit))
     return hooks, inserts
+
+
+def _outline_pr(element: bytes | None, prefix: str, changes: dict[str, bool | None]) -> bytes:
+    """``sheetPr`` with ``outlinePr``'s attributes changed (``True``, the default, removes one)."""
+    p = prefix.encode()
+    found = re.search(rb"<(?:[\w.-]+:)?outlinePr\b([^>]*?)/>", element or b"")
+    attrs = found[1] if found else b""
+    for key, value in changes.items():
+        if value is None:
+            continue
+        attrs = re.sub(rb"\s+" + key.encode() + rb'="[^"]*"', b"", attrs)
+        if not value:
+            attrs += b" " + key.encode() + b'="0"'
+    tag = b"<" + p + b"outlinePr" + attrs + b"/>" if attrs.strip() else b""
+    if element is None:
+        return b"<" + p + b"sheetPr>" + tag + b"</" + p + b"sheetPr>" if tag else b""
+    if found is not None:
+        return element[: found.start()] + tag + element[found.end() :]
+    if not tag:
+        return element
+    if element.endswith(b"/>"):
+        return element[:-2] + b">" + tag + b"</" + p + b"sheetPr>"
+    setup = re.search(rb"<(?:[\w.-]+:)?pageSetUpPr\b", element)
+    at = setup.start() if setup else element.rindex(b"</")
+    return element[:at] + tag + element[at:]
+
+
+def outline_stage(summary_below: bool | None, summary_right: bool | None) -> Stage:
+    """The hook and insert that set ``sheetPr``'s ``outlinePr``."""
+    changes = {"summaryBelow": summary_below, "summaryRight": summary_right}
+    after = ORDER[ORDER.index("sheetPr") + 1 :]
+    hooks: dict[str, Hook] = {"sheetPr": lambda e, prefix: _outline_pr(e, prefix.decode(), changes)}
+    inserts: dict[str, Insert] = {
+        "sheetPr": (after, lambda prefix: _outline_pr(None, prefix.decode(), changes))
+    }
+    return hooks, inserts
