@@ -217,7 +217,7 @@ calculate full
 set out to ""
 repeat with k from 1 to {len(GETS)}
 set c to range ("A" & k) of worksheet "Gets" of active workbook
-set out to out & (value of c as text) & tab & (string value of c as text) & linefeed
+set out to out & (value of c as text) & (ASCII character 9) & (string value of c as text) & linefeed
 end repeat
 return out
 end tell"""

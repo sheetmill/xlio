@@ -67,8 +67,9 @@ CASES: dict[str, tuple[str, list[dict[str, object]] | None, str | None]] = {
     "om password": ("plain", [_protect(password=PASSWORD)],
                     f'protect worksheet s password "{PASSWORD}"'),
     "om allow": ("plain", [_protect(password=PASSWORD, **{f"allow_{a}": True for a in ALLOW})],
-                 f'protect worksheet s password "{PASSWORD}" '
-                 + " ".join(f"{v} true" for v in _MAC_ALLOW.values())),
+                 f'protect worksheet s password "{PASSWORD}" with '
+                 + ", ".join(list(_MAC_ALLOW.values())[:-1])
+                 + f" and {list(_MAC_ALLOW.values())[-1]}"),
     "workbook": ("plain", [{"op": "protect", "workbook": True, "password": PASSWORD,
                             "structure": True}],
                  f'protect workbook active workbook password "{PASSWORD}" structure true'),
