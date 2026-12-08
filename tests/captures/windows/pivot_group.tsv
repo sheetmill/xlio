@@ -1,0 +1,515 @@
+# suite: pivot_group
+# generator: capture/pivot_group.py
+# method: the job beside this file opens each case's grouped copy, kept from the Mac
+#   capture (tests/files/pivot_group/<case>.grouped.xlsx), copies a changed source over
+#   the pivot's source, refreshes the pivot table (copy_range, refresh_pivot) and saves
+#   an .xlsx copy
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       210.0,
+#       297.0
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 12127,
+#      "sha256": "279aac77ca62fd27ddfde7e5fc6335f341cabf194b4990c3afd479f5743fe45f"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 12396,
+#      "sha256": "8b5ca56963f6319a03afc207178802a94bc015dcdfef13af40352f7865c7ee8a"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 11673,
+#      "sha256": "c8216aa01aa50915fd5f82f797ab39d5fe0e9c7e48224c48ee59ca0f36870d3c"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 11667,
+#      "sha256": "506b3521c2c0b983a10588d9d8d895b3028da25508207fe627f4bf97f4ed1e61"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 11619,
+#      "sha256": "b1f131987c445a35a358c69063545ffeb41631cf2fbe6dd0933a3f42cf8db994"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 11901,
+#      "sha256": "70be3c36a7c4e181dfcafe39f7244e66ca123eff06751890fb9624e430d94c9e"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4902,
+#      "sha256": "2ed035200d8901964e0d2f3aaeaa11d24f13bcf7513906eadeafc17340a75379"
+#     }
+#    },
+#    "job_id": "xlio-20261208-141808-pivot-group",
+#    "manifest_sha256": "146a5a8f634cf0866227bb4e78402fd8861e2e072d39f6eb33214064c0e19310",
+#    "runner_version": "0.1.93"
+#   }
+case	kind	index	xml
+dates_ymq	part	xl/pivotCache/pivotCacheDefinition.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="10" xr:uid="{055B9B4F-F01E-46CD-96BF-1CB8DEEE3C2C}"><cacheSource type="worksheet"><worksheetSource ref="A1:C11" sheet="Data"/></cacheSource><cacheFields count="6"><cacheField name="Date" numFmtId="164"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2022-06-01T00:00:00" maxDate="2026-01-03T00:00:00" count="10"><d v="2022-06-01T00:00:00"/><d v="2024-01-05T00:00:00"/><d v="2024-02-29T00:00:00"/><d v="2024-05-01T00:00:00"/><d v="2026-01-02T00:00:00"/><d v="2024-03-31T00:00:00"/><d v="2024-12-31T00:00:00"/><d v="2025-02-14T00:00:00"/><d v="2024-06-15T00:00:00"/><d v="2024-07-04T00:00:00"/></sharedItems><fieldGroup par="5"/></cacheField><cacheField name="Num" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="0.75" maxValue="75"/></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="10" maxValue="100"/></cacheField><cacheField name="Months (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="months" startDate="2022-06-01T00:00:00" endDate="2026-01-03T00:00:00"/><groupItems count="14"><s v="&lt;6/1/2022"/><s v="Jan"/><s v="Feb"/><s v="Mar"/><s v="Apr"/><s v="May"/><s v="Jun"/><s v="Jul"/><s v="Aug"/><s v="Sep"/><s v="Oct"/><s v="Nov"/><s v="Dec"/><s v="&gt;1/3/2026"/></groupItems></fieldGroup></cacheField><cacheField name="Quarters (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="quarters" startDate="2022-06-01T00:00:00" endDate="2026-01-03T00:00:00"/><groupItems count="6"><s v="&lt;6/1/2022"/><s v="Qtr1"/><s v="Qtr2"/><s v="Qtr3"/><s v="Qtr4"/><s v="&gt;1/3/2026"/></groupItems></fieldGroup></cacheField><cacheField name="Years (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="years" startDate="2022-06-01T00:00:00" endDate="2026-01-03T00:00:00"/><groupItems count="7"><s v="&lt;6/1/2022"/><s v="2022"/><s v="2023"/><s v="2024"/><s v="2025"/><s v="2026"/><s v="&gt;1/3/2026"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+dates_ymq	part	xl/pivotCache/pivotCacheRecords.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheRecords xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" count="10"><r><x v="0"/><n v="2.5"/><n v="10"/></r><r><x v="1"/><n v="0.75"/><n v="20"/></r><r><x v="2"/><n v="13.25"/><n v="30"/></r><r><x v="3"/><n v="40"/><n v="40"/></r><r><x v="4"/><n v="75"/><n v="50"/></r><r><x v="5"/><n v="12.5"/><n v="60"/></r><r><x v="6"/><n v="22.5"/><n v="70"/></r><r><x v="7"/><n v="30"/><n v="80"/></r><r><x v="8"/><n v="52.5"/><n v="90"/></r><r><x v="9"/><n v="3"/><n v="100"/></r></pivotCacheRecords>
+dates_ymq	part	xl/pivotTables/pivotTable.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{C6E5C792-5726-4266-8B41-0969401B5B3D}" name="PT" cacheId="4" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B25" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="6"><pivotField numFmtId="164" showAll="0"><items count="11"><item x="1"/><item x="2"/><item x="5"/><item x="3"/><item x="8"/><item x="9"/><item x="6"/><item x="7"/><item x="0"/><item x="4"/><item t="default"/></items></pivotField><pivotField showAll="0"/><pivotField dataField="1" showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="15"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item x="12"/><item x="13"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="7"><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="0"/><item x="5"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="8"><item x="2"/><item x="3"/><item x="4"/><item x="0"/><item x="1"/><item x="5"/><item x="6"/><item t="default"/></items></pivotField></pivotFields><rowFields count="3"><field x="5"/><field x="4"/><field x="3"/></rowFields><rowItems count="22"><i><x v="1"/></i><i r="1"><x/></i><i r="2"><x v="1"/></i><i r="2"><x v="2"/></i><i r="2"><x v="3"/></i><i r="1"><x v="1"/></i><i r="2"><x v="5"/></i><i r="2"><x v="6"/></i><i r="1"><x v="2"/></i><i r="2"><x v="7"/></i><i r="1"><x v="3"/></i><i r="2"><x v="12"/></i><i><x v="2"/></i><i r="1"><x/></i><i r="2"><x v="2"/></i><i><x v="4"/></i><i r="1"><x v="1"/></i><i r="2"><x v="6"/></i><i><x v="5"/></i><i r="1"><x/></i><i r="2"><x v="1"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+dates_ymq	cell	1,3	'Row Labels'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+dates_ymq	cell	2,3	'Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+dates_ymq	cell	1,4	'2024'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_ymq	cell	2,4	410.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,5	'Qtr1'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+dates_ymq	cell	2,5	110.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,6	'Jan'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="2"/></xf>
+dates_ymq	cell	2,6	20.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,7	'Feb'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="2"/></xf>
+dates_ymq	cell	2,7	30.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,8	'Mar'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="2"/></xf>
+dates_ymq	cell	2,8	60.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,9	'Qtr2'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+dates_ymq	cell	2,9	130.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,10	'May'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="2"/></xf>
+dates_ymq	cell	2,10	40.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,11	'Jun'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="2"/></xf>
+dates_ymq	cell	2,11	90.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,12	'Qtr3'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+dates_ymq	cell	2,12	100.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,13	'Jul'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="2"/></xf>
+dates_ymq	cell	2,13	100.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,14	'Qtr4'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+dates_ymq	cell	2,14	70.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,15	'Dec'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="2"/></xf>
+dates_ymq	cell	2,15	70.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,16	'2025'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_ymq	cell	2,16	80.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,17	'Qtr1'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+dates_ymq	cell	2,17	80.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,18	'Feb'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="2"/></xf>
+dates_ymq	cell	2,18	80.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,19	'2022'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_ymq	cell	2,19	10.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,20	'Qtr2'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+dates_ymq	cell	2,20	10.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,21	'Jun'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="2"/></xf>
+dates_ymq	cell	2,21	10.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,22	'2026'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_ymq	cell	2,22	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,23	'Qtr1'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+dates_ymq	cell	2,23	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,24	'Jan'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="2"/></xf>
+dates_ymq	cell	2,24	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_ymq	cell	1,25	'Grand Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_ymq	cell	2,25	550.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_7	part	xl/pivotCache/pivotCacheDefinition.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="10" xr:uid="{402BB255-B510-4F52-BE91-3EE5B5D0852D}"><cacheSource type="worksheet"><worksheetSource ref="A1:C11" sheet="Data"/></cacheSource><cacheFields count="4"><cacheField name="Date" numFmtId="164"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2022-06-01T00:00:00" maxDate="2026-01-03T00:00:00" count="10"><d v="2022-06-01T00:00:00"/><d v="2024-01-05T00:00:00"/><d v="2024-02-29T00:00:00"/><d v="2024-05-01T00:00:00"/><d v="2026-01-02T00:00:00"/><d v="2024-03-31T00:00:00"/><d v="2024-12-31T00:00:00"/><d v="2025-02-14T00:00:00"/><d v="2024-06-15T00:00:00"/><d v="2024-07-04T00:00:00"/></sharedItems><fieldGroup par="3"/></cacheField><cacheField name="Num" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="0.75" maxValue="75"/></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="10" maxValue="100"/></cacheField><cacheField name="Days (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr groupBy="days" startDate="2022-06-01T00:00:00" endDate="2026-01-03T00:00:00" groupInterval="7"/><groupItems count="190"><s v="&lt;6/1/2022"/><s v="6/1/2022 - 6/7/2022"/><s v="6/8/2022 - 6/14/2022"/><s v="6/15/2022 - 6/21/2022"/><s v="6/22/2022 - 6/28/2022"/><s v="6/29/2022 - 7/5/2022"/><s v="7/6/2022 - 7/12/2022"/><s v="7/13/2022 - 7/19/2022"/><s v="7/20/2022 - 7/26/2022"/><s v="7/27/2022 - 8/2/2022"/><s v="8/3/2022 - 8/9/2022"/><s v="8/10/2022 - 8/16/2022"/><s v="8/17/2022 - 8/23/2022"/><s v="8/24/2022 - 8/30/2022"/><s v="8/31/2022 - 9/6/2022"/><s v="9/7/2022 - 9/13/2022"/><s v="9/14/2022 - 9/20/2022"/><s v="9/21/2022 - 9/27/2022"/><s v="9/28/2022 - 10/4/2022"/><s v="10/5/2022 - 10/11/2022"/><s v="10/12/2022 - 10/18/2022"/><s v="10/19/2022 - 10/25/2022"/><s v="10/26/2022 - 11/1/2022"/><s v="11/2/2022 - 11/8/2022"/><s v="11/9/2022 - 11/15/2022"/><s v="11/16/2022 - 11/22/2022"/><s v="11/23/2022 - 11/29/2022"/><s v="11/30/2022 - 12/6/2022"/><s v="12/7/2022 - 12/13/2022"/><s v="12/14/2022 - 12/20/2022"/><s v="12/21/2022 - 12/27/2022"/><s v="12/28/2022 - 1/3/2023"/><s v="1/4/2023 - 1/10/2023"/><s v="1/11/2023 - 1/17/2023"/><s v="1/18/2023 - 1/24/2023"/><s v="1/25/2023 - 1/31/2023"/><s v="2/1/2023 - 2/7/2023"/><s v="2/8/2023 - 2/14/2023"/><s v="2/15/2023 - 2/21/2023"/><s v="2/22/2023 - 2/28/2023"/><s v="3/1/2023 - 3/7/2023"/><s v="3/8/2023 - 3/14/2023"/><s v="3/15/2023 - 3/21/2023"/><s v="3/22/2023 - 3/28/2023"/><s v="3/29/2023 - 4/4/2023"/><s v="4/5/2023 - 4/11/2023"/><s v="4/12/2023 - 4/18/2023"/><s v="4/19/2023 - 4/25/2023"/><s v="4/26/2023 - 5/2/2023"/><s v="5/3/2023 - 5/9/2023"/><s v="5/10/2023 - 5/16/2023"/><s v="5/17/2023 - 5/23/2023"/><s v="5/24/2023 - 5/30/2023"/><s v="5/31/2023 - 6/6/2023"/><s v="6/7/2023 - 6/13/2023"/><s v="6/14/2023 - 6/20/2023"/><s v="6/21/2023 - 6/27/2023"/><s v="6/28/2023 - 7/4/2023"/><s v="7/5/2023 - 7/11/2023"/><s v="7/12/2023 - 7/18/2023"/><s v="7/19/2023 - 7/25/2023"/><s v="7/26/2023 - 8/1/2023"/><s v="8/2/2023 - 8/8/2023"/><s v="8/9/2023 - 8/15/2023"/><s v="8/16/2023 - 8/22/2023"/><s v="8/23/2023 - 8/29/2023"/><s v="8/30/2023 - 9/5/2023"/><s v="9/6/2023 - 9/12/2023"/><s v="9/13/2023 - 9/19/2023"/><s v="9/20/2023 - 9/26/2023"/><s v="9/27/2023 - 10/3/2023"/><s v="10/4/2023 - 10/10/2023"/><s v="10/11/2023 - 10/17/2023"/><s v="10/18/2023 - 10/24/2023"/><s v="10/25/2023 - 10/31/2023"/><s v="11/1/2023 - 11/7/2023"/><s v="11/8/2023 - 11/14/2023"/><s v="11/15/2023 - 11/21/2023"/><s v="11/22/2023 - 11/28/2023"/><s v="11/29/2023 - 12/5/2023"/><s v="12/6/2023 - 12/12/2023"/><s v="12/13/2023 - 12/19/2023"/><s v="12/20/2023 - 12/26/2023"/><s v="12/27/2023 - 1/2/2024"/><s v="1/3/2024 - 1/9/2024"/><s v="1/10/2024 - 1/16/2024"/><s v="1/17/2024 - 1/23/2024"/><s v="1/24/2024 - 1/30/2024"/><s v="1/31/2024 - 2/6/2024"/><s v="2/7/2024 - 2/13/2024"/><s v="2/14/2024 - 2/20/2024"/><s v="2/21/2024 - 2/27/2024"/><s v="2/28/2024 - 3/5/2024"/><s v="3/6/2024 - 3/12/2024"/><s v="3/13/2024 - 3/19/2024"/><s v="3/20/2024 - 3/26/2024"/><s v="3/27/2024 - 4/2/2024"/><s v="4/3/2024 - 4/9/2024"/><s v="4/10/2024 - 4/16/2024"/><s v="4/17/2024 - 4/23/2024"/><s v="4/24/2024 - 4/30/2024"/><s v="5/1/2024 - 5/7/2024"/><s v="5/8/2024 - 5/14/2024"/><s v="5/15/2024 - 5/21/2024"/><s v="5/22/2024 - 5/28/2024"/><s v="5/29/2024 - 6/4/2024"/><s v="6/5/2024 - 6/11/2024"/><s v="6/12/2024 - 6/18/2024"/><s v="6/19/2024 - 6/25/2024"/><s v="6/26/2024 - 7/2/2024"/><s v="7/3/2024 - 7/9/2024"/><s v="7/10/2024 - 7/16/2024"/><s v="7/17/2024 - 7/23/2024"/><s v="7/24/2024 - 7/30/2024"/><s v="7/31/2024 - 8/6/2024"/><s v="8/7/2024 - 8/13/2024"/><s v="8/14/2024 - 8/20/2024"/><s v="8/21/2024 - 8/27/2024"/><s v="8/28/2024 - 9/3/2024"/><s v="9/4/2024 - 9/10/2024"/><s v="9/11/2024 - 9/17/2024"/><s v="9/18/2024 - 9/24/2024"/><s v="9/25/2024 - 10/1/2024"/><s v="10/2/2024 - 10/8/2024"/><s v="10/9/2024 - 10/15/2024"/><s v="10/16/2024 - 10/22/2024"/><s v="10/23/2024 - 10/29/2024"/><s v="10/30/2024 - 11/5/2024"/><s v="11/6/2024 - 11/12/2024"/><s v="11/13/2024 - 11/19/2024"/><s v="11/20/2024 - 11/26/2024"/><s v="11/27/2024 - 12/3/2024"/><s v="12/4/2024 - 12/10/2024"/><s v="12/11/2024 - 12/17/2024"/><s v="12/18/2024 - 12/24/2024"/><s v="12/25/2024 - 12/31/2024"/><s v="1/1/2025 - 1/7/2025"/><s v="1/8/2025 - 1/14/2025"/><s v="1/15/2025 - 1/21/2025"/><s v="1/22/2025 - 1/28/2025"/><s v="1/29/2025 - 2/4/2025"/><s v="2/5/2025 - 2/11/2025"/><s v="2/12/2025 - 2/18/2025"/><s v="2/19/2025 - 2/25/2025"/><s v="2/26/2025 - 3/4/2025"/><s v="3/5/2025 - 3/11/2025"/><s v="3/12/2025 - 3/18/2025"/><s v="3/19/2025 - 3/25/2025"/><s v="3/26/2025 - 4/1/2025"/><s v="4/2/2025 - 4/8/2025"/><s v="4/9/2025 - 4/15/2025"/><s v="4/16/2025 - 4/22/2025"/><s v="4/23/2025 - 4/29/2025"/><s v="4/30/2025 - 5/6/2025"/><s v="5/7/2025 - 5/13/2025"/><s v="5/14/2025 - 5/20/2025"/><s v="5/21/2025 - 5/27/2025"/><s v="5/28/2025 - 6/3/2025"/><s v="6/4/2025 - 6/10/2025"/><s v="6/11/2025 - 6/17/2025"/><s v="6/18/2025 - 6/24/2025"/><s v="6/25/2025 - 7/1/2025"/><s v="7/2/2025 - 7/8/2025"/><s v="7/9/2025 - 7/15/2025"/><s v="7/16/2025 - 7/22/2025"/><s v="7/23/2025 - 7/29/2025"/><s v="7/30/2025 - 8/5/2025"/><s v="8/6/2025 - 8/12/2025"/><s v="8/13/2025 - 8/19/2025"/><s v="8/20/2025 - 8/26/2025"/><s v="8/27/2025 - 9/2/2025"/><s v="9/3/2025 - 9/9/2025"/><s v="9/10/2025 - 9/16/2025"/><s v="9/17/2025 - 9/23/2025"/><s v="9/24/2025 - 9/30/2025"/><s v="10/1/2025 - 10/7/2025"/><s v="10/8/2025 - 10/14/2025"/><s v="10/15/2025 - 10/21/2025"/><s v="10/22/2025 - 10/28/2025"/><s v="10/29/2025 - 11/4/2025"/><s v="11/5/2025 - 11/11/2025"/><s v="11/12/2025 - 11/18/2025"/><s v="11/19/2025 - 11/25/2025"/><s v="11/26/2025 - 12/2/2025"/><s v="12/3/2025 - 12/9/2025"/><s v="12/10/2025 - 12/16/2025"/><s v="12/17/2025 - 12/23/2025"/><s v="12/24/2025 - 12/30/2025"/><s v="12/31/2025 - 1/3/2026"/><s v="&gt;1/3/2026"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+dates_7	part	xl/pivotCache/pivotCacheRecords.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheRecords xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" count="10"><r><x v="0"/><n v="2.5"/><n v="10"/></r><r><x v="1"/><n v="0.75"/><n v="20"/></r><r><x v="2"/><n v="13.25"/><n v="30"/></r><r><x v="3"/><n v="40"/><n v="40"/></r><r><x v="4"/><n v="75"/><n v="50"/></r><r><x v="5"/><n v="12.5"/><n v="60"/></r><r><x v="6"/><n v="22.5"/><n v="70"/></r><r><x v="7"/><n v="30"/><n v="80"/></r><r><x v="8"/><n v="52.5"/><n v="90"/></r><r><x v="9"/><n v="3"/><n v="100"/></r></pivotCacheRecords>
+dates_7	part	xl/pivotTables/pivotTable.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{1D2A514A-E6DC-45D3-A224-8C21CC5FF9A1}" name="PT" cacheId="9" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B14" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="4"><pivotField numFmtId="164" showAll="0"><items count="11"><item x="1"/><item x="2"/><item x="5"/><item x="3"/><item x="8"/><item x="9"/><item x="6"/><item x="7"/><item x="0"/><item x="4"/><item t="default"/></items></pivotField><pivotField showAll="0"/><pivotField dataField="1" showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="191"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item x="10"/><item x="11"/><item x="12"/><item x="13"/><item x="14"/><item x="15"/><item x="16"/><item x="17"/><item x="18"/><item x="19"/><item x="20"/><item x="21"/><item x="22"/><item x="23"/><item x="24"/><item x="25"/><item x="26"/><item x="27"/><item x="28"/><item x="29"/><item x="30"/><item x="31"/><item x="32"/><item x="33"/><item x="34"/><item x="35"/><item x="36"/><item x="37"/><item x="38"/><item x="39"/><item x="40"/><item x="41"/><item x="42"/><item x="43"/><item x="44"/><item x="45"/><item x="46"/><item x="47"/><item x="48"/><item x="49"/><item x="50"/><item x="51"/><item x="52"/><item x="53"/><item x="54"/><item x="55"/><item x="56"/><item x="57"/><item x="58"/><item x="59"/><item x="60"/><item x="61"/><item x="62"/><item x="63"/><item x="64"/><item x="65"/><item x="66"/><item x="67"/><item x="68"/><item x="69"/><item x="70"/><item x="71"/><item x="72"/><item x="73"/><item x="74"/><item x="75"/><item x="76"/><item x="77"/><item x="78"/><item x="79"/><item x="80"/><item x="81"/><item x="82"/><item x="83"/><item x="84"/><item x="85"/><item x="86"/><item x="87"/><item x="88"/><item x="89"/><item x="90"/><item x="91"/><item x="92"/><item x="93"/><item x="94"/><item x="95"/><item x="96"/><item x="97"/><item x="98"/><item x="99"/><item x="100"/><item x="101"/><item x="102"/><item x="103"/><item x="104"/><item x="105"/><item x="106"/><item x="107"/><item x="108"/><item x="109"/><item x="110"/><item x="111"/><item x="112"/><item x="113"/><item x="114"/><item x="115"/><item x="116"/><item x="117"/><item x="118"/><item x="119"/><item x="120"/><item x="121"/><item x="122"/><item x="123"/><item x="124"/><item x="125"/><item x="126"/><item x="127"/><item x="128"/><item x="129"/><item x="130"/><item x="131"/><item x="132"/><item x="133"/><item x="134"/><item x="135"/><item x="136"/><item x="137"/><item x="138"/><item x="139"/><item x="140"/><item x="141"/><item x="142"/><item x="143"/><item x="144"/><item x="145"/><item x="146"/><item x="147"/><item x="148"/><item x="149"/><item x="150"/><item x="151"/><item x="152"/><item x="153"/><item x="154"/><item x="155"/><item x="156"/><item x="157"/><item x="158"/><item x="159"/><item x="160"/><item x="161"/><item x="162"/><item x="163"/><item x="164"/><item x="165"/><item x="166"/><item x="167"/><item x="168"/><item x="169"/><item x="170"/><item x="171"/><item x="172"/><item x="173"/><item x="174"/><item x="175"/><item x="176"/><item x="177"/><item x="178"/><item x="179"/><item x="180"/><item x="181"/><item x="182"/><item x="183"/><item x="184"/><item x="185"/><item x="186"/><item x="187"/><item x="188"/><item x="189"/><item t="default"/></items></pivotField></pivotFields><rowFields count="1"><field x="3"/></rowFields><rowItems count="11"><i><x v="1"/></i><i><x v="84"/></i><i><x v="92"/></i><i><x v="96"/></i><i><x v="101"/></i><i><x v="107"/></i><i><x v="110"/></i><i><x v="135"/></i><i><x v="142"/></i><i><x v="188"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+dates_7	cell	1,3	'Row Labels'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+dates_7	cell	2,3	'Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+dates_7	cell	1,4	'6/1/2022 - 6/7/2022'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_7	cell	2,4	10.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_7	cell	1,5	'1/3/2024 - 1/9/2024'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_7	cell	2,5	20.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_7	cell	1,6	'2/28/2024 - 3/5/2024'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_7	cell	2,6	30.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_7	cell	1,7	'3/27/2024 - 4/2/2024'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_7	cell	2,7	60.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_7	cell	1,8	'5/1/2024 - 5/7/2024'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_7	cell	2,8	40.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_7	cell	1,9	'6/12/2024 - 6/18/2024'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_7	cell	2,9	90.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_7	cell	1,10	'7/3/2024 - 7/9/2024'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_7	cell	2,10	100.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_7	cell	1,11	'12/25/2024 - 12/31/2024'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_7	cell	2,11	70.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_7	cell	1,12	'2/12/2025 - 2/18/2025'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_7	cell	2,12	80.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_7	cell	1,13	'12/31/2025 - 1/3/2026'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_7	cell	2,13	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_7	cell	1,14	'Grand Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_7	cell	2,14	550.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_fixed	part	xl/pivotCache/pivotCacheDefinition.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="10" xr:uid="{D14357B4-FB60-4629-BC0E-A90459B7F28B}"><cacheSource type="worksheet"><worksheetSource ref="A1:C11" sheet="Data"/></cacheSource><cacheFields count="4"><cacheField name="Date" numFmtId="164"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2022-06-01T00:00:00" maxDate="2026-01-03T00:00:00" count="10"><d v="2022-06-01T00:00:00"/><d v="2024-01-05T00:00:00"/><d v="2024-02-29T00:00:00"/><d v="2024-05-01T00:00:00"/><d v="2026-01-02T00:00:00"/><d v="2024-03-31T00:00:00"/><d v="2024-12-31T00:00:00"/><d v="2025-02-14T00:00:00"/><d v="2024-06-15T00:00:00"/><d v="2024-07-04T00:00:00"/></sharedItems><fieldGroup par="3"/></cacheField><cacheField name="Num" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="0.75" maxValue="75"/></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="10" maxValue="100"/></cacheField><cacheField name="Years (Date)" numFmtId="0" databaseField="0"><fieldGroup base="0"><rangePr autoStart="0" autoEnd="0" groupBy="years" startDate="2023-03-15T00:00:00" endDate="2025-02-12T00:00:00"/><groupItems count="5"><s v="&lt;3/15/2023"/><s v="2023"/><s v="2024"/><s v="2025"/><s v="&gt;2/12/2025"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+dates_fixed	part	xl/pivotCache/pivotCacheRecords.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheRecords xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" count="10"><r><x v="0"/><n v="2.5"/><n v="10"/></r><r><x v="1"/><n v="0.75"/><n v="20"/></r><r><x v="2"/><n v="13.25"/><n v="30"/></r><r><x v="3"/><n v="40"/><n v="40"/></r><r><x v="4"/><n v="75"/><n v="50"/></r><r><x v="5"/><n v="12.5"/><n v="60"/></r><r><x v="6"/><n v="22.5"/><n v="70"/></r><r><x v="7"/><n v="30"/><n v="80"/></r><r><x v="8"/><n v="52.5"/><n v="90"/></r><r><x v="9"/><n v="3"/><n v="100"/></r></pivotCacheRecords>
+dates_fixed	part	xl/pivotTables/pivotTable.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{16869789-545F-4AE8-A052-69CF5D5E7189}" name="PT" cacheId="14" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B7" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="4"><pivotField numFmtId="164" showAll="0"><items count="11"><item x="1"/><item x="2"/><item x="5"/><item x="3"/><item x="8"/><item x="9"/><item x="6"/><item x="7"/><item x="0"/><item x="4"/><item t="default"/></items></pivotField><pivotField showAll="0"/><pivotField dataField="1" showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="6"><item x="1"/><item x="2"/><item x="3"/><item x="0"/><item x="4"/><item t="default"/></items></pivotField></pivotFields><rowFields count="1"><field x="3"/></rowFields><rowItems count="4"><i><x v="1"/></i><i><x v="3"/></i><i><x v="4"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+dates_fixed	cell	1,3	'Row Labels'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+dates_fixed	cell	2,3	'Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+dates_fixed	cell	1,4	'2024'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_fixed	cell	2,4	410.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_fixed	cell	1,5	'<3/15/2023'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_fixed	cell	2,5	10.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_fixed	cell	1,6	'>2/12/2025'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_fixed	cell	2,6	130.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+dates_fixed	cell	1,7	'Grand Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+dates_fixed	cell	2,7	550.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+numbers_10	part	xl/pivotCache/pivotCacheDefinition.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="10" xr:uid="{30908A06-EAF3-4055-B658-6A103F155310}"><cacheSource type="worksheet"><worksheetSource ref="A1:C11" sheet="Data"/></cacheSource><cacheFields count="3"><cacheField name="Date" numFmtId="164"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2022-06-01T00:00:00" maxDate="2026-01-03T00:00:00"/></cacheField><cacheField name="Num" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="0.75" maxValue="75" count="10"><n v="2.5"/><n v="0.75"/><n v="13.25"/><n v="40"/><n v="75"/><n v="12.5"/><n v="22.5"/><n v="30"/><n v="52.5"/><n v="3"/></sharedItems><fieldGroup base="1"><rangePr startNum="0.75" endNum="75" groupInterval="10"/><groupItems count="10"><s v="&lt;0.75"/><s v="0.75-10.75"/><s v="10.75-20.75"/><s v="20.75-30.75"/><s v="30.75-40.75"/><s v="40.75-50.75"/><s v="50.75-60.75"/><s v="60.75-70.75"/><s v="70.75-80.75"/><s v="&gt;80.75"/></groupItems></fieldGroup></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="10" maxValue="100"/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+numbers_10	part	xl/pivotCache/pivotCacheRecords.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheRecords xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" count="10"><r><d v="2022-06-01T00:00:00"/><x v="0"/><n v="10"/></r><r><d v="2024-01-05T00:00:00"/><x v="1"/><n v="20"/></r><r><d v="2024-02-29T00:00:00"/><x v="2"/><n v="30"/></r><r><d v="2024-05-01T00:00:00"/><x v="3"/><n v="40"/></r><r><d v="2026-01-02T00:00:00"/><x v="4"/><n v="50"/></r><r><d v="2024-03-31T00:00:00"/><x v="5"/><n v="60"/></r><r><d v="2024-12-31T00:00:00"/><x v="6"/><n v="70"/></r><r><d v="2025-02-14T00:00:00"/><x v="7"/><n v="80"/></r><r><d v="2024-06-15T00:00:00"/><x v="8"/><n v="90"/></r><r><d v="2024-07-04T00:00:00"/><x v="9"/><n v="100"/></r></pivotCacheRecords>
+numbers_10	part	xl/pivotTables/pivotTable.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{C5CF274C-1FF4-494F-8100-1C07DFF59AEC}" name="PT" cacheId="19" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B10" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="3"><pivotField numFmtId="164" showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="11"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item x="5"/><item x="6"/><item x="7"/><item x="8"/><item x="9"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="1"/></rowFields><rowItems count="7"><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i><x v="4"/></i><i><x v="6"/></i><i><x v="8"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+numbers_10	cell	1,3	'Row Labels'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+numbers_10	cell	2,3	'Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+numbers_10	cell	1,4	'0.75-10.75'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+numbers_10	cell	2,4	130.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+numbers_10	cell	1,5	'10.75-20.75'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+numbers_10	cell	2,5	90.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+numbers_10	cell	1,6	'20.75-30.75'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+numbers_10	cell	2,6	150.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+numbers_10	cell	1,7	'30.75-40.75'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+numbers_10	cell	2,7	40.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+numbers_10	cell	1,8	'50.75-60.75'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+numbers_10	cell	2,8	90.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+numbers_10	cell	1,9	'70.75-80.75'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+numbers_10	cell	2,9	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+numbers_10	cell	1,10	'Grand Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+numbers_10	cell	2,10	550.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+numbers_fixed	part	xl/pivotCache/pivotCacheDefinition.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="10" xr:uid="{38142017-2C21-4886-8E30-A8EE9988F16B}"><cacheSource type="worksheet"><worksheetSource ref="A1:C11" sheet="Data"/></cacheSource><cacheFields count="3"><cacheField name="Date" numFmtId="164"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2022-06-01T00:00:00" maxDate="2026-01-03T00:00:00"/></cacheField><cacheField name="Num" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="0.75" maxValue="75" count="10"><n v="2.5"/><n v="0.75"/><n v="13.25"/><n v="40"/><n v="75"/><n v="12.5"/><n v="22.5"/><n v="30"/><n v="52.5"/><n v="3"/></sharedItems><fieldGroup base="1"><rangePr autoStart="0" autoEnd="0" startNum="0" endNum="60" groupInterval="25"/><groupItems count="5"><s v="&lt;0"/><s v="0-25"/><s v="25-50"/><s v="50-75"/><s v="&gt;75"/></groupItems></fieldGroup></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="10" maxValue="100"/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+numbers_fixed	part	xl/pivotCache/pivotCacheRecords.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheRecords xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" count="10"><r><d v="2022-06-01T00:00:00"/><x v="0"/><n v="10"/></r><r><d v="2024-01-05T00:00:00"/><x v="1"/><n v="20"/></r><r><d v="2024-02-29T00:00:00"/><x v="2"/><n v="30"/></r><r><d v="2024-05-01T00:00:00"/><x v="3"/><n v="40"/></r><r><d v="2026-01-02T00:00:00"/><x v="4"/><n v="50"/></r><r><d v="2024-03-31T00:00:00"/><x v="5"/><n v="60"/></r><r><d v="2024-12-31T00:00:00"/><x v="6"/><n v="70"/></r><r><d v="2025-02-14T00:00:00"/><x v="7"/><n v="80"/></r><r><d v="2024-06-15T00:00:00"/><x v="8"/><n v="90"/></r><r><d v="2024-07-04T00:00:00"/><x v="9"/><n v="100"/></r></pivotCacheRecords>
+numbers_fixed	part	xl/pivotTables/pivotTable.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{1C0F61F7-A5AF-4ACE-8AC7-E4ADEB7D904C}" name="PT" cacheId="24" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B8" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="3"><pivotField numFmtId="164" showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="6"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item x="4"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="1"/></rowFields><rowItems count="5"><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i><x v="4"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+numbers_fixed	cell	1,3	'Row Labels'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+numbers_fixed	cell	2,3	'Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+numbers_fixed	cell	1,4	'0-25'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+numbers_fixed	cell	2,4	290.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+numbers_fixed	cell	1,5	'25-50'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+numbers_fixed	cell	2,5	120.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+numbers_fixed	cell	1,6	'50-75'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+numbers_fixed	cell	2,6	90.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+numbers_fixed	cell	1,7	'>75'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+numbers_fixed	cell	2,7	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+numbers_fixed	cell	1,8	'Grand Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+numbers_fixed	cell	2,8	550.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	part	xl/pivotCache/pivotCacheDefinition.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="8" refreshedVersion="8" minRefreshableVersion="3" recordCount="10" xr:uid="{4B24D1D2-8C0B-4164-ABC3-E8C5D395735B}"><cacheSource type="worksheet"><worksheetSource ref="A1:C11" sheet="Data"/></cacheSource><cacheFields count="4"><cacheField name="Date" numFmtId="164"><sharedItems containsSemiMixedTypes="0" containsNonDate="0" containsDate="1" containsString="0" minDate="2022-06-01T00:00:00" maxDate="2026-01-03T00:00:00"/></cacheField><cacheField name="Num" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" minValue="0.75" maxValue="75" count="12"><n v="2.5"/><n v="0.75"/><n v="13.25"/><n v="40"/><n v="75"/><n v="12.5"/><n v="22.5"/><n v="30"/><n v="52.5"/><n v="3"/><n v="7" u="1"/><n v="58.75" u="1"/></sharedItems><fieldGroup par="3"/></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="10" maxValue="100"/></cacheField><cacheField name="Num2" numFmtId="0" databaseField="0"><fieldGroup base="1"><discretePr count="12"><x v="7"/><x v="8"/><x v="0"/><x v="1"/><x v="9"/><x v="3"/><x v="4"/><x v="5"/><x v="6"/><x v="7"/><x v="7"/><x v="2"/></discretePr><groupItems count="10"><n v="13.25"/><n v="40"/><n v="58.75"/><n v="12.5"/><n v="22.5"/><n v="30"/><n v="52.5"/><s v="Group1"/><n v="0.75"/><n v="75"/></groupItems></fieldGroup></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+discrete	part	xl/pivotCache/pivotCacheRecords.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheRecords xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" count="10"><r><d v="2022-06-01T00:00:00"/><x v="0"/><n v="10"/></r><r><d v="2024-01-05T00:00:00"/><x v="1"/><n v="20"/></r><r><d v="2024-02-29T00:00:00"/><x v="2"/><n v="30"/></r><r><d v="2024-05-01T00:00:00"/><x v="3"/><n v="40"/></r><r><d v="2026-01-02T00:00:00"/><x v="4"/><n v="50"/></r><r><d v="2024-03-31T00:00:00"/><x v="5"/><n v="60"/></r><r><d v="2024-12-31T00:00:00"/><x v="6"/><n v="70"/></r><r><d v="2025-02-14T00:00:00"/><x v="7"/><n v="80"/></r><r><d v="2024-06-15T00:00:00"/><x v="8"/><n v="90"/></r><r><d v="2024-07-04T00:00:00"/><x v="9"/><n v="100"/></r></pivotCacheRecords>
+discrete	part	xl/pivotTables/pivotTable.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{80010899-6A98-465A-B13A-E5E5205A03FD}" name="PT" cacheId="29" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" multipleFieldFilters="0"><location ref="A3:B23" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="4"><pivotField numFmtId="164" showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="13"><item x="0"/><item x="9"/><item m="1" x="10"/><item x="5"/><item x="2"/><item x="6"/><item x="7"/><item x="3"/><item x="8"/><item m="1" x="11"/><item x="1"/><item x="4"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="11"><item x="7"/><item x="3"/><item x="0"/><item x="4"/><item x="5"/><item x="1"/><item x="6"/><item x="2"/><item x="8"/><item x="9"/><item t="default"/></items></pivotField></pivotFields><rowFields count="2"><field x="3"/><field x="1"/></rowFields><rowItems count="20"><i><x/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i><x v="1"/></i><i r="1"><x v="3"/></i><i><x v="2"/></i><i r="1"><x v="4"/></i><i><x v="3"/></i><i r="1"><x v="5"/></i><i><x v="4"/></i><i r="1"><x v="6"/></i><i><x v="5"/></i><i r="1"><x v="7"/></i><i><x v="6"/></i><i r="1"><x v="8"/></i><i><x v="8"/></i><i r="1"><x v="10"/></i><i><x v="9"/></i><i r="1"><x v="11"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+discrete	cell	1,3	'Row Labels'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+discrete	cell	2,3	'Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+discrete	cell	1,4	'Group1'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+discrete	cell	2,4	110.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,5	2.5	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+discrete	cell	2,5	10.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,6	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+discrete	cell	2,6	100.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,7	12.5	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+discrete	cell	2,7	60.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,8	12.5	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+discrete	cell	2,8	60.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,9	13.25	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+discrete	cell	2,9	30.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,10	13.25	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+discrete	cell	2,10	30.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,11	22.5	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+discrete	cell	2,11	70.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,12	22.5	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+discrete	cell	2,12	70.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,13	30.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+discrete	cell	2,13	80.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,14	30.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+discrete	cell	2,14	80.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,15	40.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+discrete	cell	2,15	40.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,16	40.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+discrete	cell	2,16	40.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,17	52.5	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+discrete	cell	2,17	90.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,18	52.5	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+discrete	cell	2,18	90.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,19	0.75	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+discrete	cell	2,19	20.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,20	0.75	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+discrete	cell	2,20	20.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,21	75.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+discrete	cell	2,21	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,22	75.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+discrete	cell	2,22	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+discrete	cell	1,23	'Grand Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+discrete	cell	2,23	550.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
