@@ -451,6 +451,16 @@ def test_grouped_dates_and_numbers(case, platform):
     assert ours == plain(_for_mac(_normal(rows)))
 
 
+def test_dates_excel_grouped_on_its_own():
+    """The grouping a ticked date field gets (capture ``pivot_autogroup``), refreshed (Windows)."""
+    rows = _rows(CAPTURES / "windows" / "pivot_autogroup.tsv", "auto")
+    out = io.BytesIO()
+    with xlio.edit.open(pivot_group.FILES / "auto.grouped.xlsx") as package:
+        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        package.save_to(out)
+    assert _normal(pivot_refresh.records(out.getvalue())) == _normal(rows)
+
+
 def test_a_field_grouped_by_hand_is_refused():
     rows = _rows(CAPTURES / "pivot_group.tsv", "discrete")
     path = pivot_group.FILES / "discrete.grouped.xlsx"

@@ -299,3 +299,14 @@ def test_a_range_on_the_source_field_itself():
     assert years.group.range is not None
     assert years.group.range.interval == 1
     assert cache.unparsed == ()
+
+
+def test_dates_excel_groups_on_its_own():
+    """A date field ticked in the field list (capture ``pivot_autogroup``, Windows): the form
+    of a grouping by months, quarters and years, the date field kept on the rows, innermost."""
+    with xlio.open(GROUPED / "auto.grouped.xlsx") as book:
+        (table,) = book["Pivot"].pivot_tables
+    names = [f.name for f in table.cache.fields]
+    assert names[3:] == ["Months (Date)", "Quarters (Date)", "Years (Date)"]
+    assert table.cache.fields[0].group == xlio.FieldGroup(parent=5)
+    assert table.row_fields == (5, 4, 3, 0)
