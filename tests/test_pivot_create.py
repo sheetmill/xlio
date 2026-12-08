@@ -1,0 +1,206 @@
+"""``add_pivot_table`` against the pivot tables Excel makes (``pivot_create``, ``pivot_refresh``).
+
+Capture ``pivot_refresh`` keeps each table Excel for Windows built by the object model
+(``tests/files/pivot_refresh/<case>.before.xlsx``): xlio builds the same table on the same base,
+its computation read back from Excel's, and writes the same cache definition, records, table
+definition and cells, but for what the dialog writes differently (``createdVersion`` 8 and the
+cache's ``autoRefresh`` extension: capture ``tests/captures/windows/pivot_create.tsv``, case
+``dialog``), the revision ids and the cache's id. Capture ``pivot_build`` gives the tables
+Excel builds beside a value and a count's number format.
+"""
+
+from __future__ import annotations
+
+import io
+import re
+from pathlib import Path
+
+import pytest
+from capture import pivot_build, pivot_refresh
+
+import xlio
+import xlio.edit
+from tests.test_pivot_refresh import FILES, _normal, _refresh
+
+CAPTURE = Path(__file__).parent / "captures" / "windows" / "pivot_create.tsv"
+
+
+def _capture(case: str) -> dict[str, str]:
+    out = {}
+    for line in CAPTURE.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#") or line.startswith("case\t"):
+            continue
+        fields = line.split("\t")
+        if fields[0] == case:
+            out[fields[2]] = fields[3]
+    return out
+
+
+def _plain(rows: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
+    """Without revision ids, number formats' text as Excel saves it."""
+    out = []
+    for row in rows:
+        text = re.sub(r'\sxr:uid="\{[^}]*\}"', "", "\t".join(row))
+        text = text.replace("yyyy\\-mm\\-dd", "yyyy-mm-dd")  # XlsxWriter's base, as saved
+        out.append(tuple(text.split("\t")))
+    return out
+
+
+def _as_the_dialog(rows: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
+    """Excel's object-model build as the dialog writes it (case ``dialog``)."""
+    dialog = _capture("dialog")["xl/pivotCache/pivotCacheDefinition1.xml"]
+    m = re.search(r'<ext uri="\{DA1E1B2C[^"]*".*?</ext>', dialog)
+    assert m is not None
+    out = []
+    for row in rows:
+        text = "\t".join(row)
+        text = re.sub(r'\bcreatedVersion="6"', 'createdVersion="8"', text)
+        text = re.sub(r'(<ext uri="\{F4336242)', lambda g: m[0] + g[1], text)
+        out.append(tuple(text.split("\t")))
+    return out
+
+
+def _build(base: Path, case: str, **given: object) -> tuple[str, bytes]:
+    spec = {**pivot_refresh.CASES[case], **given.pop("spec", {})}  # type: ignore[dict-item]
+    refresh = _refresh(FILES / f"{case}.before.xlsx")
+    names = list(refresh.source)
+    rows = len(refresh.source[names[0]]) + 1
+    source = f"Data!A1:{chr(ord('A') + len(names) - 1)}{rows}"
+    out = io.BytesIO()
+    with xlio.edit.open(base) as package:
+        name = package.sheet("Pivot").add_pivot_table(
+            source, refresh, row=3, column=1, rows=spec["rows"], columns=spec["cols"],
+            values=spec["values"], **given,
+        )  # fmt: skip
+        package.save_to(out)
+    return name, out.getvalue()
+
+
+@pytest.fixture(scope="module")
+def bases(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
+    pytest.importorskip("xlsxwriter")
+    return pivot_refresh.bases(tmp_path_factory.mktemp("bases"))
+
+
+@pytest.mark.parametrize("case", list(pivot_refresh.CASES))
+def test_a_table_as_excel_builds_it(bases, case):
+    name, data = _build(bases[case], case, name="PT")
+    assert name == "PT"
+    mixed = case == "order"  # a known deviation: dates among numbers (CAPTURING.md)
+    excel = _plain(_as_the_dialog(
+        _normal(pivot_refresh.records((FILES / f"{case}.before.xlsx").read_bytes()), mixed)
+    ))  # fmt: skip
+    ours = _plain(_normal(pivot_refresh.records(data), mixed))
+    assert [r for r in ours if r[0] == "part"] == [r for r in excel if r[0] == "part"]
+    assert [r for r in ours if r[0] == "cell"] == [r for r in excel if r[0] == "cell"]
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
+    pytest.importorskip("xlsxwriter")
+    return pivot_build.bases(tmp_path_factory.mktemp("built"))
+
+
+@pytest.mark.parametrize("case", ["below", "above", "right", "far", "count"])
+def test_a_table_beside_a_value_and_a_count(built, case):
+    """Fitting columns is off where a value lies below the table's top in its columns."""
+    base = pivot_build.CASES[case][0]
+    spec = {"values": [("Amount", "count")]} if case == "count" else {}
+    _, data = _build(built[case], base, name="PT", spec=spec)
+    excel = _plain(_as_the_dialog(_normal([
+        line.split("\t")[1:]
+        for line in (CAPTURE.parent / "pivot_build.tsv").read_text(encoding="utf-8").splitlines()
+        if line.split("\t", 1)[0] == case
+    ])))  # fmt: skip
+    ours = _plain(_normal(pivot_refresh.records(data)))
+    assert [r for r in ours if r[0] == "part"] == [r for r in excel if r[0] == "part"]
+    if case != "count":  # the values are the refresh's: sums here
+        assert [r for r in ours if r[0] == "cell"] == [r for r in excel if r[0] == "cell"]
+
+
+def _basic(bases: dict[str, Path], **given: object) -> tuple[bytes, list[str]]:
+    refresh = given.pop("refresh", None) or _refresh(FILES / "basic.before.xlsx")
+    out = io.BytesIO()
+    with xlio.edit.open(bases["basic"]) as package:
+        sheet = package.sheet("Pivot")
+        names = [
+            sheet.add_pivot_table(
+                "Data!A1:D9", refresh, row=row, column=1, rows=["Region"],
+                columns=["Product"], values=[("Amount", "sum")], **given,
+            )
+            for row in given.pop("rows_at", (3,))  # type: ignore[attr-defined]
+        ]  # fmt: skip
+        package.save_to(out)
+    return out.getvalue(), names
+
+
+def test_names_caches_and_parts(bases):
+    data, names = _basic(bases, rows_at=(3, 12))
+    assert names == ["PivotTable1", "PivotTable2"]
+    with xlio.open(io.BytesIO(data)) as book:
+        tables = book["Pivot"].pivot_tables
+        assert [(t.name, t.cache.id, t.location.ref) for t in tables] == [
+            ("PivotTable1", 1, "A3:E8"), ("PivotTable2", 2, "A12:E17"),
+        ]  # fmt: skip
+        assert tables[0].cache.part != tables[1].cache.part
+        assert tables[0].cache.source == xlio.PivotSource("worksheet", "Data", "A1:D9")
+        assert [len(list(t.cache.records())) for t in tables] == [8, 8]
+    import zipfile
+
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        types = z.read("[Content_Types].xml").decode()
+        assert types.count("pivotCacheDefinition+xml") == 2
+        assert types.count("pivotCacheRecords+xml") == 2
+        assert types.count("pivotTable+xml") == 2
+
+
+def test_refusals(bases):
+    import dataclasses
+
+    refresh = _refresh(FILES / "basic.before.xlsx")
+    with xlio.edit.open(bases["basic"]) as package:
+        sheet = package.sheet("Pivot")
+
+        def add(source="Data!A1:D9", r=refresh, **given):
+            spec = {"row": 3, "column": 1, "rows": ["Region"], "columns": ["Product"],
+                    "values": [("Amount", "sum")], **given}  # fmt: skip
+            return sheet.add_pivot_table(source, r, **spec)
+
+        with pytest.raises(KeyError):
+            add("Nope!A1:D9")
+        with pytest.raises(ValueError, match="header row"):
+            add("Data!A1:D1")
+        with pytest.raises(ValueError, match="4 fields for 3 columns"):
+            add("Data!A1:C9")
+        with pytest.raises(ValueError, match="needs 9 records"):
+            add("Data!A1:D10")
+        with pytest.raises(ValueError, match="no field 'Nope'"):
+            add(rows=["Nope"])
+        with pytest.raises(ValueError, match="without row fields"):
+            add(rows=[])
+        with pytest.raises(ValueError, match="placed twice"):
+            add(columns=["Region"])
+        with pytest.raises(ValueError, match="given twice"):
+            add(values=[("Amount", "sum"), ("Amount", "sum")])
+        with pytest.raises(ValueError, match="two or more data fields"):
+            add(values=[("Amount", "sum"), ("Units", "sum")])
+        with pytest.raises(ValueError, match="summarized by average"):
+            add(values=[("Amount", "average")])
+        with pytest.raises(ValueError, match="no items for field 'Product'"):
+            add(r=dataclasses.replace(refresh, items={"Region": refresh.items["Region"]}))
+        with pytest.raises(ValueError, match="one grand total, last"):
+            add(r=dataclasses.replace(refresh, row_lines=refresh.row_lines[:-1]))
+        with pytest.raises(ValueError, match="past its field's items"):
+            add(r=dataclasses.replace(refresh, row_lines=[((9,), "item"), ((), "grand")]))
+        with pytest.raises(ValueError, match="outside the table's lines"):
+            add(r=dataclasses.replace(refresh, values={(99, 0, 0): 1}))
+        with pytest.raises(ValueError, match="over a value in H20"):
+            add(row=18, column=6)
+        sheet.set(30, 2, "x")
+        with pytest.raises(ValueError, match="over a value in B30"):
+            add(row=28)
+        assert add(name="Mine") == "Mine"
+        with pytest.raises(ValueError, match="holds a pivot table named 'MINE'"):
+            add(name="MINE", row=40)
+        with pytest.raises(ValueError, match="would cover A3:E8"):
+            add(row=5)

@@ -29,6 +29,12 @@ Windows):
   other cells are removed, ``location`` is that cell with offsets 0, autofitting on update is
   turned off (``useAutoFormatting``; one case), and the cache, items and lines are the refresh's.
 
+A new table (``xlio.edit.Sheet.add_pivot_table``) is written as the Insert > PivotTable dialog
+writes one before its first refresh (``tests/captures/windows/pivot_create.tsv``, case
+``dialog``): its cache definition, an empty records part and a table definition with the fields
+placed; the refresh writer then fills them as above, which gives the tables Excel builds (capture
+``pivot_refresh``, ``<case>.before.xlsx``).
+
 Known deviation: in a field mixing numbers and dates Excel's ``minDate`` and ``maxDate`` follow
 no rule found (capture ``pivot_refresh``, case ``order``); xlio writes the earliest date and the
 latest (a whole day's, a day later) as for dates alone.
@@ -46,7 +52,18 @@ from xlio._errors import ErrorCode
 from xlio._pivot import CacheValue, PivotItem, PivotTable
 from xlio._write import number_text
 
-__all__ = ["Layout", "LineKind", "PivotRefresh", "cache_xml", "layout", "records_xml", "table_xml"]
+__all__ = [
+    "Layout",
+    "LineKind",
+    "PivotRefresh",
+    "cache_xml",
+    "layout",
+    "new_cache_xml",
+    "new_records_xml",
+    "new_table_xml",
+    "records_xml",
+    "table_xml",
+]
 
 LineKind = Literal["item", "subtotal", "grand"]
 
@@ -510,3 +527,135 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
         col_items = '<colItems count="1"><i/></colItems>'
     return re.sub(rb"<colItems\b.*?</colItems>|<colItems\b[^>]*/>", lambda _: col_items.encode(),
                   data, count=1, flags=re.S)  # fmt: skip
+
+
+# A new table ----------------------------------------------------------------------------------
+
+_DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
+_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+_RELS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+_MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+_XR = "http://schemas.microsoft.com/office/spreadsheetml/2014/revision"
+_HEAD = f'xmlns="{_MAIN}" xmlns:r="{_RELS}" xmlns:mc="{_MC}" mc:Ignorable="xr" xmlns:xr="{_XR}"'
+_TABLE_HEAD = f'xmlns="{_MAIN}" xmlns:mc="{_MC}" mc:Ignorable="xr" xmlns:xr="{_XR}"'
+CACHE_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml"
+RECORDS_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheRecords+xml"
+TABLE_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml"
+# The extensions the Insert > PivotTable dialog writes (capture pivot_create, case dialog).
+_CACHE_EXTENSIONS = (
+    '<extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" '
+    'xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">'
+    "<x14:pivotCacheDefinition/></ext>"
+    '<ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" '
+    'xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo">'
+    "<xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature>"
+    "</xxpvi:cacheVersionInfo></ext>"
+    '<ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" '
+    'xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh">'
+    "<xlpar:autoRefresh>1</xlpar:autoRefresh></ext>"
+    '<ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" '
+    'xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean">'
+    "<xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst>"
+)
+_TABLE_EXTENSIONS = (
+    '<extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" '
+    'xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">'
+    '<x14:pivotTableDefinition hideValuesRow="1" '
+    'xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext>'
+    '<ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" '
+    'xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout">'
+    "<xpdl:pivotTableDefinition16/></ext></extLst>"
+)
+RECORDS_PLACEHOLDER = "rId0"
+
+
+def new_cache_xml(sheet: str, ref: str, names: Sequence[str], formats: Sequence[int],
+                  uid: str) -> bytes:  # fmt: skip
+    """A new cache definition before its refresh, as the Insert > PivotTable dialog writes one.
+
+    Its relationship to the records is :data:`RECORDS_PLACEHOLDER`, for the caller to replace.
+    """
+    fields = "".join(
+        f'<cacheField name="{_esc(n)}" numFmtId="{f}"><sharedItems/></cacheField>'
+        for n, f in zip(names, formats, strict=True)
+    )
+    return (
+        f'{_DECLARATION}<pivotCacheDefinition {_HEAD} r:id="{RECORDS_PLACEHOLDER}" '
+        'refreshedBy="" refreshedDate="0" createdVersion="8" refreshedVersion="8" '
+        f'minRefreshableVersion="3" recordCount="0" xr:uid="{uid}">'
+        f'<cacheSource type="worksheet"><worksheetSource ref="{ref}" sheet="{_esc(sheet)}"/>'
+        f'</cacheSource><cacheFields count="{len(names)}">{fields}</cacheFields>'
+        f"{_CACHE_EXTENSIONS}</pivotCacheDefinition>"
+    ).encode()
+
+
+def new_records_xml() -> bytes:
+    """A new, empty records part."""
+    return f'{_DECLARATION}<pivotCacheRecords {_HEAD} count="0"/>'.encode()
+
+
+def data_field_name(field_name: str, function: Literal["sum", "count"]) -> str:
+    """The name Excel gives a new data field (``Sum of Amount``)."""
+    return f"{'Sum' if function == 'sum' else 'Count'} of {field_name}"
+
+
+def new_table_xml(
+    name: str,
+    top_left: str,
+    names: Sequence[str],
+    formats: Sequence[int],
+    rows: Sequence[int],
+    columns: Sequence[int],
+    values: Sequence[tuple[int, Literal["sum", "count"]]],
+    uid: str,
+) -> bytes:
+    """A new table definition before its refresh, as the Insert > PivotTable dialog writes one.
+
+    Its ``cacheId`` is 0, for the caller to replace; its items and lines are the refresh's.
+    """
+    fields = []
+    data = {f for f, _ in values}
+    for k in range(len(names)):
+        a = ""
+        if k in rows:
+            a += ' axis="axisRow"'
+        elif k in columns:
+            a += ' axis="axisCol"'
+        if k in data:
+            a += ' dataField="1"'
+        if formats[k]:
+            a += f' numFmtId="{formats[k]}"'
+        items = '<items count="1"><item t="default"/></items>' if k in rows or k in columns else ""
+        fields.append(f'<pivotField{a} showAll="0">{items}</pivotField>' if items else
+                      f'<pivotField{a} showAll="0"/>')  # fmt: skip
+    out = [
+        f'{_DECLARATION}<pivotTableDefinition {_TABLE_HEAD} xr:uid="{uid}" name="{_esc(name)}" '
+        'cacheId="0" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" '
+        'applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" '
+        'dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" '
+        'useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" '
+        'multipleFieldFilters="0">',
+        f'<location ref="{top_left}" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/>',
+        f'<pivotFields count="{len(names)}">{"".join(fields)}</pivotFields>',
+        f'<rowFields count="{len(rows)}">'
+        + "".join(f'<field x="{r}"/>' for r in rows)
+        + "</rowFields>",
+        '<rowItems count="0"/>',
+    ]
+    shown = list(columns) if columns else ([-2] if len(values) > 1 else [])
+    if shown:
+        out.append(f'<colFields count="{len(shown)}">'
+                   + "".join(f'<field x="{c}"/>' for c in shown) + "</colFields>")  # fmt: skip
+    out.append('<colItems count="1"><i/></colItems>')
+    out.append(f'<dataFields count="{len(values)}">')
+    for f, function in values:
+        subtotal = ' subtotal="count"' if function == "count" else ""
+        number_format = f' numFmtId="{formats[f]}"' if formats[f] else ""
+        out.append(f'<dataField name="{_esc(data_field_name(names[f], function))}" fld="{f}"'
+                   f'{subtotal} baseField="0" baseItem="0"{number_format}/>')  # fmt: skip
+    out.append(
+        '</dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" '
+        'showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>'
+    )
+    out.append(f"{_TABLE_EXTENSIONS}</pivotTableDefinition>")
+    return "".join(out).encode()

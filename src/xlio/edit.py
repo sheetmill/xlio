@@ -26,6 +26,7 @@ import os
 import re
 import shutil
 import tempfile
+import uuid
 import xml.etree.ElementTree
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
@@ -72,7 +73,22 @@ from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
 from xlio._pictures_write import PictureBox, PictureStep, image_size, image_type
 from xlio._pictures_write import prepare as prepare_pictures
-from xlio._pivot_write import PivotRefresh, cache_xml, layout, records_xml, table_xml
+from xlio._pivot import read_cache, read_pivot_table
+from xlio._pivot_write import (
+    CACHE_TYPE,
+    RECORDS_PLACEHOLDER,
+    RECORDS_TYPE,
+    TABLE_TYPE,
+    PivotRefresh,
+    cache_xml,
+    data_field_name,
+    layout,
+    new_cache_xml,
+    new_records_xml,
+    new_table_xml,
+    records_xml,
+    table_xml,
+)
 from xlio._protection import SheetProtection, WorkbookProtection, workbook_element
 from xlio._protection import sheet_stage as protection_stage
 from xlio._restyle import Change, ColorSpec, StylesEdit, differential
@@ -311,6 +327,8 @@ class Sheet:
         self._sheet_part: Callable[[str], str] | None = None
         self._pivot_steps: list[_PivotStep] = []
         self._find_pivot: Callable[[str, str], _PivotStep] | None = None
+        self._pivot_adds: list[_PivotAdd] = []
+        self._pivot_room: Callable[[str], _PivotRoom] | None = None
         self._styles: Callable[[], Styles] | None = None
         self._stored_cells: Callable[[str, str], list[tuple[int, int]]] | None = None
 
@@ -1093,18 +1111,19 @@ class Sheet:
         """Refresh a pivot table of this sheet from its source, as Excel writes a refresh.
 
         For the core subset (one source range in the workbook, row and column fields, sum and
-        count, compact layout, no grouping, no filters, items in their manual order), written
-        as Excel writes a refresh, the same on both platforms (capture ``pivot_refresh``, Excel
-        for Mac, and ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache
-        definition (refresh stamps, record count, each field's number format and shared items
-        with their flags), the records, the table's location, items and lines, and its cells
-        with Excel's formats, the old range's cells the new one leaves removed. A table that
-        would grow over a cell holding a value is not drawn, as Excel does it (capture
-        ``pivot_spill``, both platforms): its top-left cell holds ``#SPILL!`` with the extent it
-        needed, the old range's other cells are removed, its location is that one cell, and the
-        cache, items and lines are the refresh's all the same. ``refresh`` is
-        the computation's result (``xlrecalc.pivot.compute``'s, field for field) with the
-        source it read; xlio computes nothing but the layout and the cache's flags.
+        count, compact layout, with the outline flag or without (capture ``pivot_build``), no
+        grouping, no filters, items in their manual order), written as Excel writes a refresh,
+        the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
+        ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache definition
+        (refresh stamps, record count, each field's number format and shared items with their
+        flags), the records, the table's location, items and lines, and its cells with Excel's
+        formats, the old range's cells the new one leaves removed. A table that would grow over
+        a cell holding a value is not drawn, as Excel does it (capture ``pivot_spill``, both
+        platforms): its top-left cell holds ``#SPILL!`` with the extent it needed, the old
+        range's other cells are removed, its location is that one cell, and the cache, items
+        and lines are the refresh's all the same. ``refresh`` is the computation's result
+        (``xlrecalc.pivot.compute``'s, field for field) with the source it read; xlio computes
+        nothing but the layout and the cache's flags.
 
         Args:
             name: The pivot table's name, case aside.
@@ -1172,6 +1191,128 @@ class Sheet:
         when = refresh.refreshed or datetime.datetime.now()
         self._pivot_steps.append(step._replace(refresh=refresh, layout=at, when=when))
         return new_ref
+
+    def add_pivot_table(
+        self,
+        source: str,
+        refresh: PivotRefresh,
+        *,
+        row: int,
+        column: int,
+        rows: Sequence[str] = (),
+        columns: Sequence[str] = (),
+        values: Sequence[tuple[str, Literal["sum", "count"]]],
+        name: str | None = None,
+    ) -> str:
+        """Make a pivot table of a range of the workbook, as the Insert > PivotTable dialog does.
+
+        For the core subset (row and column fields, sum and count, compact layout, items in
+        their build order), written as Excel for Windows writes a table it makes
+        (``tests/captures/windows/pivot_create.tsv``; Excel for Mac's AppleScript makes none):
+        its own cache (a definition and its records, related from the workbook and listed in
+        its ``pivotCaches`` with the next ``cacheId``), the table part related from this
+        sheet, made by the dialog (``createdVersion`` 8), style ``PivotStyleLight16``, data
+        fields named ``Sum of Amount`` and ``Count of Amount`` with their source field's number
+        format; the cache, items, lines and cells then written as :meth:`refresh_pivot` writes
+        a refresh, which the tables Excel builds match (capture ``pivot_refresh``). Excel also
+        fits the table's columns to their contents; the widths are the caller's
+        (:meth:`set_columns`). Excel names a table ``PivotTableN`` by a count kept per
+        session; here ``name=None`` takes the first such name no pivot table of the workbook
+        holds.
+
+        Args:
+            source: The range with its header row, sheet-qualified (``"Data!A1:D9"``). Its
+                fields are ``refresh.source``'s keys, in the range's column order.
+            refresh: The table's computation (``xlrecalc.pivot.compute``'s, field for field),
+                its items in Excel's build order.
+            row: The table's top row, 1-based.
+            column: The table's left column, 1-based.
+            rows: The row fields, outermost first.
+            columns: The column fields, outermost first.
+            values: The data fields: each a field and its function.
+            name: The table's name; ``None`` for the first free ``PivotTableN``.
+
+        Returns:
+            The table's name.
+
+        Raises:
+            KeyError: No sheet of the source's name.
+            ValueError: A table outside the core subset (no row field, two row fields with
+                column fields, two data fields with column fields, one data field twice), a
+                ``refresh`` that does not agree with
+                the source, fields and values given, a name this sheet's pivot tables hold, or a
+                table over a cell holding a value or a formula, a table, another pivot table or
+                merged cells.
+        """
+        from xlio._clear import parse_box
+
+        if (self._pivot_room is None or self._styles is None or self._stored_cells is None
+                or self._sheet_part is None):  # fmt: skip
+            raise ValueError("a sheet not from a package")
+        sheet, bang, ref = source.rpartition("!")
+        if len(sheet) >= 2 and sheet[0] == sheet[-1] == "'":
+            sheet = sheet[1:-1].replace("''", "'")
+        box = parse_box(ref) if bang and sheet else None
+        if box is None or box[0] == box[2]:
+            raise ValueError(f"not a sheet's range with its header row: {source!r}")
+        self._sheet_part(sheet)
+        if row < 1 or column < 1:
+            raise ValueError(f"a pivot table at row {row}, column {column}, off the sheet")
+        names = list(refresh.source)
+        formats = [refresh.number_formats.get(n, 0) for n in names]
+        indexes = _check_build(names, box, refresh, rows, columns, values, formats)
+        room = self._pivot_room(self.name)
+        if name is None:
+            n = 1
+            while f"PivotTable{n}".casefold() in room.book_names:
+                n += 1
+            name = f"PivotTable{n}"
+        elif not name or name.casefold() in room.sheet_names:
+            raise ValueError(f"this sheet holds a pivot table named {name!r}")
+        top_left = ref_of((row, column, row, column))
+        uid = _new_uid()
+        cache_data = new_cache_xml(sheet, ref_of(box), names, formats, uid)
+        table_data = new_table_xml(name, top_left, names, formats, *indexes, _new_uid())
+        fromstring = xml.etree.ElementTree.fromstring
+        table = read_pivot_table(fromstring(table_data), "",
+                                 read_cache(fromstring(cache_data), "", None))  # fmt: skip
+        _check_pivot(table, refresh)
+        at = layout(table, refresh, room.date1904)
+        new = moved((at.top, at.left, at.bottom, at.right), 0, 0)  # on the grid
+        taken = [b for b in (*room.boxes, *(a.box for a in self._pivot_adds),
+                             *(t.box for t in self._tables), *(c.box for c in self._table_copies))
+                 if _overlaps(b, new)]  # fmt: skip
+        if taken:
+            raise ValueError(f"a pivot table at {ref_of(new)} would cover {ref_of(taken[0])}")
+        filled = [(r, c) for r, c in self._stored_cells(self.name, ref_of(new))]
+        filled += [
+            (r, c) for (r, c), cell in self._cells.items()
+            if new[0] <= r <= new[2] and new[1] <= c <= new[3]
+            and isinstance(cell, Edit) and (cell.value is not None or cell.formula is not None)
+        ]  # fmt: skip
+        if filled:
+            raise ValueError(f"a pivot table at {ref_of(new)} over a value in "
+                             f"{ref_of((*filled[0], *filled[0]))}")  # fmt: skip
+        # Excel fits no columns holding a value from the table's top row down (capture
+        # pivot_build: a value below the table turns fitting off, one above or to the right not)
+        down = ref_of((new[0], new[1], _MAX_ROWS, new[3]))
+        beside = [p for p in self._stored_cells(self.name, down) if p not in self._cells]
+        beside += [
+            (r, c) for (r, c), cell in self._cells.items()
+            if r >= new[0] and new[1] <= c <= new[3] and isinstance(cell, Edit)
+            and (cell.value is not None or cell.formula is not None)
+        ]  # fmt: skip
+        if beside:
+            table_data = re.sub(rb'\s+useAutoFormatting="1"', b"", table_data, count=1)
+        styles = self._styles()._edit
+        base = styles.records["cellXfs"][0] if styles.records["cellXfs"] else "<xf/>"
+        for (r, c), (value, role, level, number_format) in sorted(at.cells.items()):
+            style = styles._index("cellXfs", _pivot_xf(base, role, level, number_format))
+            self.set(r, c, value, style=style)
+        when = refresh.refreshed or datetime.datetime.now()
+        self._pivot_adds.append(_PivotAdd(name, new, cache_data, table_data, table, refresh,
+                                          at, when))  # fmt: skip
+        return name
 
     def copy_table(self, source_sheet: str, table: str, *, name: str, row: int, column: int) -> str:
         """Copy a stored table to this sheet, as Excel pastes a range holding the whole table.
@@ -1341,7 +1482,8 @@ class Sheet:
                     or self._page is not None or self._autofilter is not None
                     or self._sort_state is not None or self._outline_props is not None
                     or self._table_copies or self._comment_copies
-                    or self._drawing_copies or self._pivot_steps)  # fmt: skip
+                    or self._drawing_copies or self._pivot_steps
+                    or self._pivot_adds)  # fmt: skip
 
 
 class _PivotStep(NamedTuple):
@@ -1355,12 +1497,122 @@ class _PivotStep(NamedTuple):
     when: datetime.datetime | None = None
 
 
+class _PivotAdd(NamedTuple):
+    name: str
+    box: Box
+    cache: bytes
+    table_data: bytes
+    table: xlio.PivotTable
+    refresh: PivotRefresh
+    layout: Any
+    when: datetime.datetime
+
+
+class _PivotRoom(NamedTuple):
+    """What a new pivot table on a sheet must keep clear of."""
+
+    book_names: set[str]
+    """The workbook's pivot tables' names, casefolded."""
+    sheet_names: set[str]
+    """The sheet's."""
+    boxes: list[Box]
+    """The sheet's tables, pivot tables and merged cells."""
+    date1904: bool
+
+
+_MAX_ROWS = 1_048_576
+
+
+def _new_uid() -> str:
+    return "{" + str(uuid.uuid4()).upper() + "}"
+
+
+def _overlaps(a: Box, b: Box) -> bool:
+    return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
+
+
+def _check_build(
+    names: list[str],
+    box: Box,
+    refresh: PivotRefresh,
+    rows: Sequence[str],
+    columns: Sequence[str],
+    values: Sequence[tuple[str, str]],
+    formats: list[int],
+) -> tuple[list[int], list[int], list[tuple[int, Literal["sum", "count"]]]]:
+    """Refuse a new table outside the core subset, or a ``refresh`` that does not fit it.
+
+    Returns the row fields', column fields' and data fields' indexes.
+    """
+    if len(names) != box[3] - box[1] + 1:
+        raise ValueError(f"the refresh's source has {len(names)} fields for "
+                         f"{box[3] - box[1] + 1} columns")  # fmt: skip
+    if len({n.casefold() for n in names}) != len(names) or not all(names):
+        raise ValueError("the source's fields need names, each its own")
+    if any(len(refresh.source[n]) != box[2] - box[0] for n in names):
+        raise ValueError(f"the refresh's source needs {box[2] - box[0]} records in each field")
+    index = {n: k for k, n in enumerate(names)}
+    for n in (*rows, *columns, *(f for f, _ in values)):
+        if n not in index:
+            raise ValueError(f"no field {n!r} in the source")
+    if not rows:
+        raise ValueError("a pivot table without row fields")
+    if len(set(rows) | set(columns)) != len(rows) + len(columns):
+        raise ValueError("a field placed twice among the rows and columns")
+    if not values:
+        raise ValueError("a pivot table without data fields")
+    if len(set(values)) != len(values):
+        raise ValueError("a data field given twice")
+    data: list[tuple[int, Literal["sum", "count"]]] = []
+    for n, function in values:
+        if function not in ("sum", "count"):
+            raise ValueError(f"a data field summarized by {function}")
+        data.append((index[n], "sum" if function == "sum" else "count"))
+    if columns and len(rows) > 1:
+        raise ValueError("a pivot table with two row fields and column fields")
+    if columns and len(values) > 1:
+        raise ValueError("a pivot table with column fields and two or more data fields")
+    taken = {n.casefold() for n in names}
+    for k, function in data:
+        if data_field_name(names[k], function).casefold() in taken:
+            raise ValueError(
+                f"a data field named as a field: {data_field_name(names[k], function)!r}"
+            )
+    for n in (*rows, *columns):
+        items = refresh.items.get(n)
+        shared = refresh.shared_items.get(n)
+        if items is None or shared is None:
+            raise ValueError(f"the refresh gives no items for field {n!r}")
+        for item in items:
+            if item.type != "data" or item.index is None or not 0 <= item.index < len(shared):
+                raise ValueError(f"an item of field {n!r} that is not one of its shared items")
+    for lines, fields, axis in ((refresh.row_lines, rows, "row"),
+                                (refresh.column_lines, columns, "column")):  # fmt: skip
+        if not lines or lines[-1] != ((), "grand") or ((), "grand") in lines[:-1]:
+            raise ValueError(f"the refresh's {axis} lines need one grand total, last")
+        for members, kind in lines[:-1]:
+            if kind not in ("item", "subtotal") or not 0 < len(members) <= len(fields):
+                raise ValueError(f"a {axis} line {members!r} that is not of the fields given")
+            for level, position in enumerate(members):
+                count = sum(1 for i in refresh.items[fields[level]] if i.type == "data")
+                if not 0 <= position < count:
+                    raise ValueError(f"a {axis} line {members!r} past its field's items")
+    width = len(refresh.column_lines) if columns else len(values)
+    for i, j, d in refresh.values:
+        if not (0 <= i < len(refresh.row_lines) and 0 <= (j if columns else d) < width
+                and (d == 0 if columns else j == 0)):  # fmt: skip
+            raise ValueError(f"a value at {(i, j, d)!r} outside the table's lines")
+    return ([index[n] for n in rows], [index[n] for n in columns], data)
+
+
 def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     """Refuse a pivot table outside the core subset, or a refresh that does not fit it."""
     source = table.cache.source
     if source is None or source.type != "worksheet" or source.ref is None:
         raise ValueError("a pivot table whose source is not a range of the workbook")
-    if not table.compact or table.outline:
+    # outline="1" beside compact changes nothing a refresh writes (capture pivot_build)
+    placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
+    if not table.compact or any(not (f.compact and f.outline) for f in placed):
         raise ValueError("a pivot table not in compact layout")
     if table.page_fields:
         raise ValueError("a pivot table with page fields")
@@ -1414,6 +1666,64 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep) -> None:
     if p.records is not None and edit.exists(p.records):
         edit.set(p.records, records_xml(edit.read(p.records), p.refresh, names, count))
     edit.set(p.part, table_xml(edit.read(p.part), p.table, p.refresh, p.layout))
+
+
+_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+
+
+def _add_pivot(edit: PackageEdit, workbook: str, sheet: str, a: _PivotAdd) -> None:
+    """A new pivot table's parts and relationships, and its cache listed in the workbook."""
+    cache = edit.free_name("xl/pivotCache/pivotCacheDefinition{}.xml")
+    records = edit.free_name("xl/pivotCache/pivotCacheRecords{}.xml")
+    part = edit.free_name("xl/pivotTables/pivotTable{}.xml")
+    names = [f.name for f in a.table.cache.fields]
+    count = len(a.refresh.source[names[0]])
+    edit.add(cache, a.cache, CACHE_TYPE)
+    edit.add(records, records_xml(new_records_xml(), a.refresh, names, count), RECORDS_TYPE)
+    rid = edit.relate(cache, records, f"{_REL}/pivotCacheRecords")
+    data = a.cache.replace(f'r:id="{RECORDS_PLACEHOLDER}"'.encode(), f'r:id="{rid}"'.encode(), 1)
+    edit.set(cache, cache_xml(data, a.refresh, names, count, a.when))
+    book = edit.read(workbook)
+    ids = [
+        int(i) for i in re.findall(rb"<(?:[\w.-]+:)?pivotCache\b[^>]*?\bcacheId=\"(\d+)\"", book)
+    ]
+    cache_id = max(ids, default=0) + 1
+    book_rid = edit.relate(workbook, cache, f"{_REL}/pivotCacheDefinition")
+    edit.set(workbook, _with_pivot_cache(edit.read(workbook), cache_id, book_rid))
+    table = a.table_data.replace(b'cacheId="0"', f'cacheId="{cache_id}"'.encode(), 1)
+    edit.add(part, table_xml(table, a.table, a.refresh, a.layout), TABLE_TYPE)
+    edit.relate(part, cache, f"{_REL}/pivotCacheDefinition")
+    edit.relate(sheet, part, f"{_REL}/pivotTable")
+
+
+# The workbook's children after pivotCaches (ECMA-376 Part 1, 18.2.27).
+_AFTER_PIVOT_CACHES = (b"smartTagPr", b"smartTagTypes", b"webPublishing", b"fileRecoveryPr",
+                       b"webPublishObjects", b"extLst")  # fmt: skip
+
+
+def _with_pivot_cache(book: bytes, cache_id: int, rid: str) -> bytes:
+    """The workbook part with ``<pivotCache cacheId="cache_id" r:id="rid"/>`` listed."""
+    root = re.search(rb"<(?P<p>[\w.-]+:)?workbook\b[^>]*>", book)
+    if root is None:
+        raise ValueError("the workbook part is not as Excel writes it")
+    prefix = root["p"] or b""
+    declared = re.search(rb'xmlns:([\w.-]+)="' + _REL.encode() + rb'"', root[0])
+    if declared is not None:
+        entry = b'<%spivotCache cacheId="%d" %s:id="%s"/>' % (prefix, cache_id, declared[1],
+                                                              rid.encode())  # fmt: skip
+    else:
+        entry = b'<%spivotCache cacheId="%d" xmlns:r="%s" r:id="%s"/>' % (
+            prefix, cache_id, _REL.encode(), rid.encode())  # fmt: skip
+    end = re.search(rb"</" + re.escape(prefix) + rb"pivotCaches>", book)
+    if end is not None:
+        return book[: end.start()] + entry + book[end.start() :]
+    made = b"<%spivotCaches>%s</%spivotCaches>" % (prefix, entry, prefix)
+    for tag in _AFTER_PIVOT_CACHES:
+        found = re.compile(rb"<" + re.escape(prefix) + tag + rb"\b").search(book, root.end())
+        if found is not None:
+            return book[: found.start()] + made + book[found.start() :]
+    last = book.rindex(b"</")
+    return book[:last] + made + book[last:]
 
 
 def _given(change: ColumnChange | RowChange) -> dict[str, object]:
@@ -1551,6 +1861,7 @@ class Package:
             sheet._find_table = self._find_table
             sheet._sheet_part = self._cells_part
             sheet._find_pivot = self._pivot_step
+            sheet._pivot_room = self._pivot_room
             sheet._styles = lambda: self.styles
             sheet._stored_cells = self._stored_cells
             self._sheets[name] = sheet
@@ -1577,6 +1888,35 @@ class Package:
                     raise ValueError(f"pivot table {name!r} shares its cache with {sharing[0]!r}")
                 return _PivotStep(table, table.part, cache, records, reading.date1904)
         raise KeyError(f"no pivot table named {name!r} on sheet {sheet!r}")
+
+    def _pivot_room(self, sheet: str) -> _PivotRoom:
+        """What a new pivot table on ``sheet`` keeps clear of, and the workbook's date system."""
+        from xlio._clear import parse_box
+
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        reading = self._reading
+        book: set[str] = set()
+        here: set[str] = set()
+        boxes: list[Box] = []
+        for s in reading.sheets:
+            if s.kind != "worksheet":
+                continue
+            for t in s.pivot_tables:
+                book.add(t.name.casefold())
+                if s.name == sheet:
+                    here.add(t.name.casefold())
+                    if (b := parse_box(t.location.ref)) is not None:
+                        boxes.append(b)
+        for other in self._sheets.values():
+            book |= {a.name.casefold() for a in other._pivot_adds}
+        mine = self._sheets.get(sheet)
+        if mine is not None:
+            here |= {a.name.casefold() for a in mine._pivot_adds}
+        stored = reading[sheet]
+        boxes += [b for t in stored.tables if (b := parse_box(t.ref)) is not None]
+        boxes += [b for m in stored.merges if (b := parse_box(m)) is not None]
+        return _PivotRoom(book, here, boxes, reading.date1904)
 
     def _stored_cells(self, sheet: str, ref: str) -> list[tuple[int, int]]:
         """The stored cells of ``ref`` on ``sheet`` holding a value or a formula."""
@@ -1910,6 +2250,8 @@ class Package:
             ))  # fmt: skip
         for p in s._pivot_steps:
             _write_pivot(edit, p)
+        for a in s._pivot_adds:
+            _add_pivot(edit, self.workbook_part, s.part, a)
         stages += [
             prepare_comment_copies(edit, s.part, dataclasses.replace(c, platform=self.platform))
             for c in s._comment_copies

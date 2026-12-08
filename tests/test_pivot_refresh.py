@@ -18,7 +18,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from capture import pivot_refresh, pivot_spill
+from capture import pivot_build, pivot_refresh, pivot_spill
 
 import xlio
 import xlio.edit
@@ -167,6 +167,30 @@ def test_refusals():
             sheet.refresh_pivot("PT", dataclasses.replace(refresh, source={}))
         with pytest.raises(ValueError, match="axis fields"):
             sheet.refresh_pivot("PT", dataclasses.replace(refresh, items={}))
+
+
+def _build_rows(path: Path, case: str) -> list[tuple[str, ...]]:
+    rows = [
+        tuple(line.split("\t")[1:])
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line and not line.startswith(("#", "case\t")) and line.split("\t", 1)[0] == case
+    ]
+    return _for_mac(_normal([list(r) for r in rows]))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize(("case", "base"), [("outline", "basic"), ("outline_nest", "nest")])
+def test_a_compact_table_flagged_outline_refreshes_as_one_without(case, base, platform):
+    """Excel's refresh of a compact table flagged ``outline="1"`` (capture ``pivot_build``)."""
+    refresh = _refresh(FILES / f"{base}.after.xlsx")
+    flagged = pivot_build.flagged((FILES / f"{base}.before.xlsx").read_bytes())
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(flagged)) as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(out)
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    expected = _build_rows(folder / "pivot_build.tsv", case)
+    assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == expected
 
 
 SPILL = Path(__file__).parent / "files" / "pivot_spill"

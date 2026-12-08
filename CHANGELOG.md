@@ -45,11 +45,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   index returned, for a colour filter (`ColorFilter(dxf_id=...)`); each is its own, as Excel gives
   each colour filter one (a solid fill of the colour over white, for a font colour too).
 - `xlio.edit.Sheet.refresh_pivot(name, refresh)` with `xlio.edit.PivotRefresh`: a pivot table of the
-  core subset (one source range, row and column fields, sum and count, compact layout) refreshed
+  core subset (one source range, row and column fields, sum and count, compact layout, flagged
+  `outline` or not) refreshed
   from a computed result as Excel writes a refresh: the cache definition with its shared items and
   flags, the records, the table's items, lines and location, and its cells with Excel's formats;
   returns the table's new range. A table that would grow over a value is left as Excel leaves it,
   `#SPILL!` in its top-left cell.
+- `xlio.edit.Sheet.add_pivot_table(source, refresh, *, row, column, rows=(), columns=(), values,
+  name=None)`: a pivot table of the core subset made from a range of the workbook, as Excel's
+  Insert > PivotTable dialog makes one (its own cache, `createdVersion` 8, `PivotStyleLight16`,
+  `Sum of` and `Count of` data fields with their field's number format, fitting columns on update
+  unless a value lies below the table in its columns), its cache, items, lines and cells written
+  from the computed result as a refresh writes them; `name=None` takes the first `PivotTableN` the
+  workbook does not hold. A table over a value, a table, another pivot table or merged cells is
+  refused; the columns' widths are the caller's.
 - `xlio.edit.Sheet.copy_table(source_sheet, table, *, name, row, column)`,
   `copy_comments(source_sheet, area, *, rows, columns, column_width, row_height)` (the sizes in points,
   to place the copied notes' boxes) and `copy_drawings(source_sheet, area, *,
