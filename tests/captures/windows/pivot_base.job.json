@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261207-214530-pivot-base",
+  "package": "xlio",
+  "purpose": "pivot_load: build a pivot table from a range, as Insert > PivotTable records it, and save an .xlsx copy (the base of the suite's cases)",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 600,
+    "step_seconds": 120
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "data.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:C7",
+          "destination": "Pivot!A3",
+          "name": "PivotTable1",
+          "rows": [
+            "Region"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "pivot_base.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

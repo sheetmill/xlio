@@ -142,6 +142,11 @@ def problems(data: bytes) -> list[str]:
                     found.append(f"{where}: a home-directory path")
                 if LOGIN is not None and LOGIN.search(text):
                     found.append(f"{where}: the login name")
+            found += [
+                f"{name}: refreshedBy {r!r}"
+                for r in re.findall(rb'\brefreshedBy="([^"]*)"', body)
+                if r != b"user"
+            ]
             if name in ("docProps/custom.xml", "docMetadata/LabelInfo.xml"):
                 found.append(f"{name}: present")
             found += [
@@ -169,7 +174,7 @@ def problems(data: bytes) -> list[str]:
 
 
 def test_every_committed_workbook_is_checked():
-    assert len(COMMITTED) == 20
+    assert len(COMMITTED) == 21
 
 
 @pytest.mark.parametrize("path", COMMITTED, ids=lambda p: str(p.relative_to(Path(__file__).parent)))
