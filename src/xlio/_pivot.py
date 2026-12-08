@@ -651,7 +651,12 @@ def _line(element: ET.Element) -> PivotLine:
 
 
 def _field(element: ET.Element, cache: CacheField | None, unparsed: list[Unparsed]) -> PivotField:
-    shared = cache.items if cache is not None and not cache.grouped else ()
+    if cache is None:
+        shared: tuple[CacheValue, ...] = ()
+    elif cache.group is not None and cache.group.items:  # grouped: its items are the groups
+        shared = cache.group.items
+    else:
+        shared = cache.items
     items = []
     for group in element:
         if local(group.tag) != "items":

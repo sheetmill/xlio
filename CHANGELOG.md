@@ -52,7 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   column fields, two or more data fields with one column field at most, sum, count, average, max
   and min, fields sorted by their items, compact
   layout flagged `outline` or not, or tabular form, automatic subtotals on, off or at the bottom,
-  grand totals on or off, page fields showing every item or one, items hidden; a table with
+  grand totals on or off, page fields showing every item or one, items hidden, dates and numbers
+  grouped by ranges (`PivotRefresh.groups`); a table with
   formats of its own is refused) refreshed
   from a computed result as Excel writes a refresh: the cache definition with its shared items and
   flags, the records, the table's items, lines and location, and its cells with Excel's formats;

@@ -52,7 +52,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from xlio._errors import ErrorCode
-from xlio._pivot import CacheValue, PivotItem, PivotTable
+from xlio._pivot import CacheValue, FieldGroup, GroupRange, PivotItem, PivotTable
 from xlio._write import number_text
 
 __all__ = [
@@ -102,6 +102,11 @@ class PivotRefresh:
             of the field has, else 0); a field left out keeps its own.
         refreshed: When it was refreshed (``refreshedDate``, local time); ``None``: the clock at
             the call.
+        groups: Each field grouped by ranges, by name, as the refresh leaves it: the stored
+            group with the computed items and bounds (``xlrecalc``'s ``GroupResult``). A grouped
+            field's items index its group's ``items``; ``source`` holds only the fields with
+            records (``CacheField.database_field``), and ``shared_items`` each such field on an
+            axis or grouped.
     """
 
     source: Mapping[str, Sequence[CacheValue]]
@@ -113,6 +118,7 @@ class PivotRefresh:
     refreshed_by: str | None
     number_formats: Mapping[str, int] = field(default_factory=dict)
     refreshed: datetime.datetime | None = None
+    groups: Mapping[str, FieldGroup] = field(default_factory=dict)
 
 
 # Values ---------------------------------------------------------------------------------------
@@ -280,6 +286,14 @@ def cache_xml(
             assert open_tag is not None
             element = _set_attr(open_tag[0], b"numFmtId", str(number_format)) + (
                 element[open_tag.end() :])  # fmt: skip
+        group = refresh.groups.get(name)
+        if group is not None:
+            element = _first(rb"<fieldGroup\b[^>]*?(?:/>|>.*?</fieldGroup>)", element,
+                             _group_xml(element, group))  # fmt: skip
+        if name not in refresh.source:  # a field grouping adds: no records, no shared items
+            out += data[at : m.start()] + element
+            at = m.end()
+            continue
         values = refresh.source[name]
         shared = refresh.shared_items.get(name)
         if shared is None:
@@ -293,6 +307,40 @@ def cache_xml(
         out += data[at : m.start()] + element
         at = m.end()
     return out + data[at:]
+
+
+def _when(value: float | datetime.datetime | None) -> str:
+    return _iso(value) if isinstance(value, datetime.datetime) else number_text(float(value or 0))
+
+
+def _range_xml(span: GroupRange) -> str:
+    """A ``rangePr`` as Excel writes it."""
+    a = ""
+    if not span.auto_start:
+        a += ' autoStart="0"'
+    if not span.auto_end:
+        a += ' autoEnd="0"'
+    if span.group_by != "range":
+        a += f' groupBy="{span.group_by}"'
+    dates = isinstance(span.start, datetime.datetime) or isinstance(span.end, datetime.datetime)
+    kind = "Date" if dates else "Num"
+    if span.start is not None:
+        a += f' start{kind}="{_when(span.start)}"'
+    if span.end is not None:
+        a += f' end{kind}="{_when(span.end)}"'
+    if span.interval != 1:
+        a += f' groupInterval="{number_text(span.interval)}"'
+    return f"<rangePr{a}/>"
+
+
+def _group_xml(element: bytes, group: FieldGroup) -> bytes:
+    """The field's ``fieldGroup`` with ``group``'s range and items, ``par`` and ``base`` kept."""
+    old = re.search(rb"<fieldGroup\b[^>]*?(/?)>", element)
+    head = old[0].rstrip(b"/>").rstrip(b">") + b">" if old else b"<fieldGroup>"
+    span = _range_xml(group.range) if group.range is not None else ""
+    items = "".join(item_xml(v) for v in group.items)
+    body = f'{span}<groupItems count="{len(group.items)}">{items}</groupItems>'
+    return head + body.encode() + b"</fieldGroup>"
 
 
 def records_xml(data: bytes, refresh: PivotRefresh, names: Sequence[str], count: int) -> bytes:
@@ -309,6 +357,8 @@ def records_xml(data: bytes, refresh: PivotRefresh, names: Sequence[str], count:
     for r in range(count):
         cells = []
         for name in names:
+            if name not in refresh.source:  # a field grouping adds has no records
+                continue
             value = refresh.source[name][r]
             if name in index:
                 k = index[name].get(identity(value))

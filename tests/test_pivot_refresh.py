@@ -24,6 +24,7 @@ from capture import (
     pivot_fields,
     pivot_filters,
     pivot_functions,
+    pivot_group,
     pivot_pages,
     pivot_refresh,
     pivot_shared,
@@ -115,8 +116,10 @@ def _captured(
 
 def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefresh:
     cache = table.cache
-    names = [f.name for f in cache.fields]
+    names = [f.name for f in cache.fields if f.database_field]
     source = {n: [r[k] for r in records] for k, n in enumerate(names)}
+    stored = [k for k, f in enumerate(cache.fields) if f.database_field]
+    grouped = [k for k in stored if cache.fields[k].group is not None]
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
     rows = [i for i in table.row_fields if i >= 0]
@@ -143,8 +146,19 @@ def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefr
                 values[i, 0, d] = cells.get((first + i, start + d))
     return PivotRefresh(
         source=source,
-        items={names[i]: [x for x in table.fields[i].items if x.type == "data"] for i in axis},
-        shared_items={names[i]: cache.fields[i].items for i in axis},
+        items={
+            cache.fields[i].name: [x for x in table.fields[i].items if x.type == "data"]
+            for i in {*axis, *grouped}
+        },
+        shared_items={
+            cache.fields[i].name: cache.fields[i].items
+            for i in {*(i for i in axis if i in stored), *grouped}
+        },
+        groups={
+            f.name: f.group
+            for f in cache.fields
+            if f.group is not None and f.group.range is not None
+        },
         row_lines=row_lines,
         column_lines=column_lines,
         values=values,
@@ -417,6 +431,31 @@ def test_tables_sharing_a_cache(platform):
 
     ours = by_table(_for_mac(_normal(pivot_shared.records(out.getvalue()))))
     assert ours == by_table(_for_mac(_normal(rows)))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", [c for c in pivot_group.CASES if c != "discrete"])
+def test_grouped_dates_and_numbers(case, platform):
+    """Fields grouped by ranges refreshed (capture ``pivot_group``)."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_group.tsv", case)
+    out = io.BytesIO()
+    with xlio.edit.open(pivot_group.FILES / f"{case}.grouped.xlsx", platform=platform) as package:
+        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        package.save_to(out)
+
+    def plain(rows: list) -> list:  # ">" in an attribute: Windows escapes it, the Mac does not
+        return [tuple("\t".join(r).replace("&gt;", ">").split("\t")) for r in rows]
+
+    ours = plain(_for_mac(_normal(pivot_refresh.records(out.getvalue()))))
+    assert ours == plain(_for_mac(_normal(rows)))
+
+
+def test_a_field_grouped_by_hand_is_refused():
+    rows = _rows(CAPTURES / "pivot_group.tsv", "discrete")
+    path = pivot_group.FILES / "discrete.grouped.xlsx"
+    with xlio.edit.open(path) as package, pytest.raises(ValueError, match="grouped by hand"):
+        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
 
 
 SPILL = Path(__file__).parent / "files" / "pivot_spill"

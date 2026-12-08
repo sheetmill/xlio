@@ -1117,11 +1117,13 @@ class Sheet:
         (capture ``pivot_fields``), compact layout, with the outline flag or without (capture
         ``pivot_build``), or tabular form without dates or number formats on its rows (capture
         ``pivot_tabular``), automatic subtotals on, off or at the bottom and grand totals on or off
-        (capture ``pivot_totals``), page fields showing every item or one (captures
-        ``pivot_pages``, ``pivot_filters``), items hidden (capture ``pivot_filters``), no
-        grouping, items in their manual order or sorted
-        by themselves (capture ``pivot_fields``)), written as Excel writes a refresh, the same on
-        both platforms (capture ``pivot_refresh``, Excel for Mac, and
+        (capture ``pivot_totals``), dates and numbers grouped by ranges (``refresh.groups``; capture
+        ``pivot_group``; Excel for Windows drops the cache's ``autoRefresh`` extension the dialog
+        writes, Excel for Mac keeps it, as the package's platform says; groups made by hand are
+        refused), page fields showing every item or one (captures ``pivot_pages``,
+        ``pivot_filters``), items hidden (capture ``pivot_filters``), no grouping, items in their
+        manual order or sorted by themselves (capture ``pivot_fields``)), written as Excel writes a
+        refresh, the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
         ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache definition
         (refresh stamps, record count, each field's number format and shared items with their
         flags), the records, the table's location, items and lines, and its cells with Excel's
@@ -1667,9 +1669,13 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
         raise ValueError("a pivot table with its values before a column field")
     if len([i for i in table.column_fields if i >= 0]) > 1 and len(table.data_fields) > 1:
         raise ValueError("a pivot table with two column fields and two or more data fields")
-    for f in table.cache.fields:
-        if f.grouped or f.formula is not None:
-            raise ValueError(f"a grouped or calculated field ({f.name!r})")
+    for f in table.cache.fields:  # grouped by ranges (capture pivot_group)
+        if f.formula is not None:
+            raise ValueError(f"a calculated field ({f.name!r})")
+        if f.group is not None and f.group.discrete:
+            raise ValueError(f"a field grouped by hand ({f.name!r})")
+        if f.group is not None and f.group.range is not None and f.name not in refresh.groups:
+            raise ValueError(f"the refresh gives no groups for field {f.name!r}")
     if any(u.path == "pivotField/autoSortScope" for u in table.unparsed):
         raise ValueError("a field sorted by values")
     formats = ("pivotTableDefinition/formats", "pivotTableDefinition/conditionalFormats")
@@ -1678,14 +1684,19 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     for pf in table.fields:  # sorted by its items, the caller's order: capture pivot_fields
         if set(pf.subtotals) - {"default"}:
             raise ValueError(f"a field with subtotals by function ({pf.name!r})")
-    names = [f.name for f in table.cache.fields]
+    names = [f.name for f in table.cache.fields if f.database_field]
     lengths = {len(refresh.source.get(n, ())) for n in names}
     if any(n not in refresh.source for n in names) or len(lengths) != 1:
         raise ValueError("the refresh's source needs every cache field's column, of one length")
+    if set(refresh.groups) - {f.name for f in table.cache.fields if f.group is not None}:
+        raise ValueError("the refresh groups a field the cache does not group")
     pages = [p.field for p in table.page_fields]
     axis = {table.fields[i].name for i in (*table.row_fields, *table.column_fields, *pages)
             if i >= 0}  # fmt: skip
-    if set(refresh.items) != axis or set(refresh.shared_items) != axis:
+    stored = {f.name for f in table.cache.fields if f.database_field}
+    listed = (axis & stored) | {f.name for f in table.cache.fields
+                                if f.database_field and f.group is not None}  # fmt: skip
+    if set(refresh.items) != axis | listed or set(refresh.shared_items) != listed:
         raise ValueError("the refresh's items are not the pivot table's axis fields'")
 
 
@@ -1707,15 +1718,20 @@ def _pivot_xf(base: str, role: str, level: int, number_format: int) -> str:
     return head + "/>"
 
 
-def _write_pivot(edit: PackageEdit, p: _PivotStep) -> None:
+def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") -> None:
     """The refresh's cache definition, records and table definition, written into ``edit``."""
     assert p.refresh is not None
     assert p.when is not None
     names = [f.name for f in p.table.cache.fields]
-    count = len(p.refresh.source[names[0]]) if names else 0
+    stored = [f.name for f in p.table.cache.fields if f.database_field]
+    count = len(p.refresh.source[stored[0]]) if stored else 0
     if p.writes_cache:
         cache = p.cache_refresh or p.refresh
-        edit.set(p.cache, cache_xml(edit.read(p.cache), cache, names, count, p.when))
+        data = cache_xml(edit.read(p.cache), cache, names, count, p.when)
+        if platform == "windows":  # Excel for Windows' refresh drops it (capture pivot_group)
+            data = re.sub(rb'<ext uri="\{DA1E1B2C-A1EE-400B-A0BD-712935E3C959\}".*?</ext>', b"",
+                          data, flags=re.S)  # fmt: skip
+        edit.set(p.cache, data)
         if p.records is not None and edit.exists(p.records):
             edit.set(p.records, records_xml(edit.read(p.records), cache, names, count))
     edit.set(p.part, table_xml(edit.read(p.part), p.table, p.refresh, p.layout))
@@ -2308,7 +2324,7 @@ class Package:
                 lambda k: styles.add_dxf(styles.records["dxfs"][k]),
             ))  # fmt: skip
         for p in s._pivot_steps:
-            _write_pivot(edit, p)
+            _write_pivot(edit, p, self.platform)
         for a in s._pivot_adds:
             _add_pivot(edit, self.workbook_part, s.part, a)
         stages += [
