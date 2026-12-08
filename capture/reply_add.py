@@ -127,6 +127,8 @@ def mac() -> Path:
                 f"open workbook workbook file name {_quoted(str(src))}\n"
                 'activate object worksheet "Data" of active workbook\nactivate\n'
                 'select range "A1" of active sheet\nend tell\ndelay 1',
+                'tell application "Microsoft Excel"\nactivate\nselect range "A1" of active sheet\n'
+                "end tell\ndelay 2",
                 'tell application "System Events" to keystroke "m" using {command down, '
                 "shift down}\ndelay 2",
                 f'tell application "System Events" to keystroke {_quoted(text)}\ndelay 1',
@@ -135,7 +137,7 @@ def mac() -> Path:
                 'tell application "System Events" to key code 53\ndelay 1',  # Escape
             ]
             for n, script in enumerate(steps):
-                if n and (why := _stopped()):  # keys only with Excel frontmost
+                if n > 1 and (why := _stopped()):  # keys only with Excel frontmost
                     break
                 done = _osascript(script)
                 if done.returncode:
