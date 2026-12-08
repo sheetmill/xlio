@@ -59,14 +59,17 @@ def bases(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     return outline.bases(tmp_path_factory.mktemp("outline"))
 
 
-@pytest.mark.parametrize("platform", ["mac"])
+@pytest.mark.parametrize("platform", ["mac", "windows"])
 @pytest.mark.parametrize("case", list(outline.CASES))
 def test_outline_as_excel_writes_it(bases, platform, case):
     out = io.BytesIO()
     with xlio.edit.open(bases[case]) as package:
         sheet = package.sheet("Data")
         if "columns" in case:  # Excel's save states the default width a new <col> takes
-            width = re.search(r'defaultColWidth="([^"]*)"', _captured(platform)[case][1][2])
+            rows = _captured(platform)[case]
+            width = re.search(r'defaultColWidth="([^"]*)"', rows[1][2]) or re.search(
+                r'width="([^"]*)"', next(r[2] for r in rows if r[0] == "col")
+            )  # Windows' save states none: the width its new <col> takes
             assert width is not None
             sheet.set_sheet_format(SheetFormat(default_column_width=float(width[1])))
         for kind, first, last, change in EDITS[case]:

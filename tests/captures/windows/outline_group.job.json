@@ -1,0 +1,344 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261208-004748-outline-group",
+  "package": "xlio",
+  "purpose": "outline_group: open a workbook, group rows or columns (Data > Group by keys) and hide their detail, and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!A2:A4",
+          "keys": [
+            {
+              "chord": [
+                "shift",
+                "space"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "shift",
+                "alt",
+                "right"
+              ]
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!A2:A6",
+          "keys": [
+            {
+              "chord": [
+                "shift",
+                "space"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "shift",
+                "alt",
+                "right"
+              ]
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!A3:A4",
+          "keys": [
+            {
+              "chord": [
+                "shift",
+                "space"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "shift",
+                "alt",
+                "right"
+              ]
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!B1:D1",
+          "keys": [
+            {
+              "chord": [
+                "ctrl",
+                "space"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "shift",
+                "alt",
+                "right"
+              ]
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!A2:A4",
+          "keys": [
+            {
+              "chord": [
+                "shift",
+                "space"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "shift",
+                "alt",
+                "right"
+              ]
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!A2",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "a",
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!B1:D1",
+          "keys": [
+            {
+              "chord": [
+                "ctrl",
+                "space"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "shift",
+                "alt",
+                "right"
+              ]
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!B1",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "a",
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!A3:A5",
+          "keys": [
+            {
+              "chord": [
+                "shift",
+                "space"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "shift",
+                "alt",
+                "right"
+              ]
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "Data!A3",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "a",
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

@@ -158,6 +158,7 @@ records, without paths.
 | `pivot_read` | `capture/pivot_read.py write`, `read`, `mac` | four pivot tables Excel built from one range (rows and columns; two row and two data fields; a page field; a count) and `GETPIVOTDATA` formulas on them, Windows, and Windows' copy recalculated on the Mac: the parts, the cells and each formula's value |
 | `protect` | `capture/protect.py mac`, `write`, `read` | sheets protected through Review > Protect Sheet by keys (Windows) and the object model (both platforms), with and without a password and with actions allowed, a workbook's structure protected, and sheets holding the legacy or an iterated SHA-512 hash unprotected: the protection elements and the hashes Excel takes |
 | `outline_group` | `capture/outline_group.py mac`, `write`, `read` | rows, nested rows and columns grouped by Data > Group and collapsed by Hide Detail (keys on Windows, keys and the Data menu on the Mac), also with summary rows above, both platforms: the lines' outline levels, the collapsed marks and the sheet's levels |
+| `page_setup` | `capture/page_setup.py mac`, `write`, `read` | one group of page setup properties per case set through the object model, both platforms (the Mac's AppleScript sets no orientation, paper size or automatic page count): the page setup elements and whether a printer settings part is added |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
@@ -285,7 +286,9 @@ from the job's result:
 - `protect` (`capture/protect.py write`, `read`), with its Mac twin `protect.tsv` (`mac`; no keys, and
   only the three allowed actions AppleScript names), read in `tests/test_protection.py`;
 - `outline_group` (`capture/outline_group.py write`, `read`), with its Mac twin `outline_group.tsv` (`mac`), read in
-  `tests/test_outline_write.py`.
+  `tests/test_outline_write.py`;
+- `page_setup` (`capture/page_setup.py write`, `read`), with its Mac twin `page_setup.tsv` (`mac`), read in
+  `tests/test_page_write.py`.
 
 Where Windows is not captured, the reader follows the Mac.
 

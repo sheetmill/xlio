@@ -1,0 +1,422 @@
+# suite: page_setup
+# generator: capture/page_setup.py
+# method: the job beside this file opens a copy of the base (built by
+#   capture/page_setup.py), sets each case's page setup properties (page_setup)
+#   and saves an .xlsx copy
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 5427,
+#      "sha256": "b92c373335d9e5c24d753ab23cbee713095ce735d06a6484ab76fb814f6b6ecd"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 5427,
+#      "sha256": "b92c373335d9e5c24d753ab23cbee713095ce735d06a6484ab76fb814f6b6ecd"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 5427,
+#      "sha256": "b92c373335d9e5c24d753ab23cbee713095ce735d06a6484ab76fb814f6b6ecd"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 5427,
+#      "sha256": "b92c373335d9e5c24d753ab23cbee713095ce735d06a6484ab76fb814f6b6ecd"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 5427,
+#      "sha256": "b92c373335d9e5c24d753ab23cbee713095ce735d06a6484ab76fb814f6b6ecd"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 5427,
+#      "sha256": "b92c373335d9e5c24d753ab23cbee713095ce735d06a6484ab76fb814f6b6ecd"
+#     },
+#     "case06.xlsx": {
+#      "bytes": 5427,
+#      "sha256": "b92c373335d9e5c24d753ab23cbee713095ce735d06a6484ab76fb814f6b6ecd"
+#     },
+#     "case07.xlsx": {
+#      "bytes": 5427,
+#      "sha256": "b92c373335d9e5c24d753ab23cbee713095ce735d06a6484ab76fb814f6b6ecd"
+#     },
+#     "case08.xlsx": {
+#      "bytes": 5427,
+#      "sha256": "b92c373335d9e5c24d753ab23cbee713095ce735d06a6484ab76fb814f6b6ecd"
+#     },
+#     "case09.xlsx": {
+#      "bytes": 5427,
+#      "sha256": "b92c373335d9e5c24d753ab23cbee713095ce735d06a6484ab76fb814f6b6ecd"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4902,
+#      "sha256": "a38427635a9f0793af2dd46bd537a4d332d9f972498c81bbba66e25f66d95d2f"
+#     }
+#    },
+#    "job_id": "xlio-20261208-005023-page-setup",
+#    "manifest_sha256": "c5fc786bffc7c4bebd1229ff634e00a708cf31051a4a6d6de5926ca6a59b11d0",
+#    "runner_version": "0.1.90"
+#   }
+case	kind	index	xml
+landscape	sheet	sheetPr	absent
+landscape	sheet	printOptions	absent
+landscape	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+landscape	sheet	pageSetup	<pageSetup paperSize="9" orientation="landscape" r:id="rId1"/>
+landscape	sheet	headerFooter	absent
+landscape	rels	kinds	printerSettings
+a4	sheet	sheetPr	absent
+a4	sheet	printOptions	absent
+a4	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+a4	sheet	pageSetup	<pageSetup paperSize="9" orientation="portrait" r:id="rId1"/>
+a4	sheet	headerFooter	absent
+a4	rels	kinds	printerSettings
+zoom	sheet	sheetPr	absent
+zoom	sheet	printOptions	absent
+zoom	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+zoom	sheet	pageSetup	<pageSetup paperSize="9" scale="75" orientation="portrait" r:id="rId1"/>
+zoom	sheet	headerFooter	absent
+zoom	rels	kinds	printerSettings
+fit wide	sheet	sheetPr	<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+fit wide	sheet	printOptions	absent
+fit wide	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+fit wide	sheet	pageSetup	<pageSetup paperSize="9" fitToHeight="0" orientation="portrait" r:id="rId1"/>
+fit wide	sheet	headerFooter	absent
+fit wide	rels	kinds	printerSettings
+margins	sheet	sheetPr	absent
+margins	sheet	printOptions	absent
+margins	sheet	pageMargins	<pageMargins left="0.5" right="0.5" top="1" bottom="1" header="0.25" footer="0.25"/>
+margins	sheet	pageSetup	<pageSetup paperSize="9" orientation="portrait" r:id="rId1"/>
+margins	sheet	headerFooter	absent
+margins	rels	kinds	printerSettings
+headers	sheet	sheetPr	absent
+headers	sheet	printOptions	absent
+headers	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+headers	sheet	pageSetup	<pageSetup paperSize="9" orientation="portrait" r:id="rId1"/>
+headers	sheet	headerFooter	<headerFooter><oddHeader>&amp;C&amp;P</oddHeader><oddFooter>&amp;L&amp;D&amp;RPage &amp;P of &amp;N</oddFooter></headerFooter>
+headers	rels	kinds	printerSettings
+options	sheet	sheetPr	absent
+options	sheet	printOptions	<printOptions horizontalCentered="1" verticalCentered="1" headings="1" gridLines="1"/>
+options	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+options	sheet	pageSetup	<pageSetup paperSize="9" orientation="portrait" r:id="rId1"/>
+options	sheet	headerFooter	absent
+options	rels	kinds	printerSettings
+first page	sheet	sheetPr	absent
+first page	sheet	printOptions	absent
+first page	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+first page	sheet	pageSetup	<pageSetup paperSize="9" firstPageNumber="3" orientation="portrait" useFirstPageNumber="1" r:id="rId1"/>
+first page	sheet	headerFooter	absent
+first page	rels	kinds	printerSettings
+order	sheet	sheetPr	absent
+order	sheet	printOptions	absent
+order	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+order	sheet	pageSetup	<pageSetup paperSize="9" pageOrder="overThenDown" orientation="portrait" r:id="rId1"/>
+order	sheet	headerFooter	absent
+order	rels	kinds	printerSettings
+mono draft	sheet	sheetPr	absent
+mono draft	sheet	printOptions	absent
+mono draft	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+mono draft	sheet	pageSetup	<pageSetup paperSize="9" orientation="portrait" blackAndWhite="1" draft="1" r:id="rId1"/>
+mono draft	sheet	headerFooter	absent
+mono draft	rels	kinds	printerSettings

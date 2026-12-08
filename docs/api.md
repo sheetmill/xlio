@@ -505,6 +505,9 @@ An editing layer over xlio's reading and writing; it may change in any minor rel
 .. autoclass:: xlio.edit.SheetFormat
    :members:
 
+.. autoclass:: xlio.edit.PageSetupChange
+   :members:
+
 .. autoclass:: xlio.edit.NoteBox
    :members:
 

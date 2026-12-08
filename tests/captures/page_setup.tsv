@@ -1,0 +1,49 @@
+# suite: page_setup (capture/page_setup.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-08; method: the base built by capture/page_setup.py, each case's properties set through AppleScript's page setup object, and an .xlsx copy saved
+case	kind	index	xml
+landscape	refused		80:134: execution error: Microsoft Excel got an error: Can’t set orientation of page setup object of worksheet "Data" of active workbook to landscape. (-10006)\n
+a4	refused		84:94: syntax error: A property can’t go after this identifier. (-2740)\n
+zoom	sheet	sheetPr	absent
+zoom	sheet	printOptions	absent
+zoom	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+zoom	sheet	pageSetup	<pageSetup scale="75" orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+zoom	sheet	headerFooter	absent
+zoom	rels	kinds	none
+fit wide	refused		133:189: execution error: Microsoft Excel got an error: Can’t set fit to pages tall of page setup object of worksheet "Data" of active workbook to false. (-10006)\n
+margins	sheet	sheetPr	absent
+margins	sheet	printOptions	absent
+margins	sheet	pageMargins	<pageMargins left="0.5" right="0.5" top="1" bottom="1" header="0.25" footer="0.25"/>
+margins	sheet	pageSetup	<pageSetup orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+margins	sheet	headerFooter	absent
+margins	rels	kinds	none
+headers	sheet	sheetPr	absent
+headers	sheet	printOptions	absent
+headers	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+headers	sheet	pageSetup	<pageSetup orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+headers	sheet	headerFooter	<headerFooter><oddHeader>&amp;C&amp;P</oddHeader><oddFooter>&amp;L&amp;D&amp;RPage &amp;P of &amp;N</oddFooter></headerFooter>
+headers	rels	kinds	none
+options	sheet	sheetPr	absent
+options	sheet	printOptions	<printOptions horizontalCentered="1" verticalCentered="1" headings="1" gridLines="1"/>
+options	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+options	sheet	pageSetup	<pageSetup orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+options	sheet	headerFooter	absent
+options	rels	kinds	none
+first page	sheet	sheetPr	absent
+first page	sheet	printOptions	absent
+first page	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+first page	sheet	pageSetup	<pageSetup firstPageNumber="3" orientation="portrait" useFirstPageNumber="1" horizontalDpi="0" verticalDpi="0"/>
+first page	sheet	headerFooter	absent
+first page	rels	kinds	none
+order	sheet	sheetPr	absent
+order	sheet	printOptions	absent
+order	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+order	sheet	pageSetup	<pageSetup pageOrder="overThenDown" orientation="portrait" horizontalDpi="0" verticalDpi="0"/>
+order	sheet	headerFooter	absent
+order	rels	kinds	none
+mono draft	sheet	sheetPr	absent
+mono draft	sheet	printOptions	absent
+mono draft	sheet	pageMargins	<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+mono draft	sheet	pageSetup	<pageSetup orientation="portrait" blackAndWhite="1" draft="1" horizontalDpi="0" verticalDpi="0"/>
+mono draft	sheet	headerFooter	absent
+mono draft	rels	kinds	none

@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   collapsed lines as Data > Group and Hide Detail write them, the sheet's `outlineLevelRow` and
   `outlineLevelCol` kept at the deepest level. A new `<col>` takes the default width the same
   edit gives the sheet.
+- `xlio.edit.Sheet.set_page_setup(PageSetupChange)`: paper, orientation, scale and fitting, the
+  first page number, page order, black and white, draft, notes and errors in print, margins, print
+  options, headers and footers, written as Excel writes them; what Excel takes from the machine's
+  printer (a paper size, resolutions, a printer settings part) is not written.
 - Sheet and workbook protection: `Sheet.protection` and `Workbook.protection` read
   `sheetProtection` and `workbookProtection` (`SheetProtection`, `WorkbookProtection`, with the
   password's `PasswordHash`, whose `verify` checks a password against Excel's iterated SHA-512 hash

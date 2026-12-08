@@ -57,6 +57,8 @@ from xlio._named_styles import style_format
 from xlio._notes_write import NoteBox, NoteStep, ReplyStep, add_replies
 from xlio._notes_write import prepare as prepare_notes
 from xlio._package import ReadLimits
+from xlio._page_write import PageSetupChange
+from xlio._page_write import stage as page_stage
 from xlio._panes import stage as freeze_stage
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
@@ -109,6 +111,7 @@ __all__ = [
     "ColumnChange",
     "NoteBox",
     "Package",
+    "PageSetupChange",
     "PictureBox",
     "RowChange",
     "Sheet",
@@ -271,6 +274,7 @@ class Sheet:
         self._panes: tuple[int, int] | None = None
         self._replies: list[ReplyStep] = []
         self._protection: tuple[SheetProtection | None] | None = None
+        self._page: PageSetupChange | None = None
         self._stored_tables: Callable[[], dict[str, tuple[str, list[str]]]] | None = None
         self._drawing_ids: Callable[[], int] | None = None
         self._table_name: Callable[[str | None], str] | None = None
@@ -945,6 +949,21 @@ class Sheet:
         """
         self._panes = (0, 0)
 
+    def set_page_setup(self, change: PageSetupChange) -> None:
+        """Change the sheet's page setup, margins, print options, headers and footers.
+
+        Written as Excel writes them (capture ``page_setup``, alike on both platforms): the
+        given properties in ``pageSetup`` (with ``orientation``, which Excel always writes),
+        ``pageMargins``, ``printOptions`` and ``headerFooter``, and ``fitToPage`` in ``sheetPr``.
+        What Excel takes from the machine's printer (a paper size, resolutions, a printer
+        settings part) is not written. A later call's given fields replace an earlier one's.
+        The print area and titles are names (:meth:`Workbook.set_name`).
+
+        Args:
+            change: The properties to set.
+        """
+        self._page = change if self._page is None else self._page.merged(change)
+
     def set_protection(self, protection: SheetProtection | None) -> None:
         """Protect the sheet, or (``None``) unprotect it, as Excel protects one.
 
@@ -1000,7 +1019,8 @@ class Sheet:
         return bool(self._clears or self._links or self._tables or self._validations
                     or self._formats or self._notes or self._pictures
                     or self._sparklines or self._panes is not None
-                    or self._replies or self._protection is not None)  # fmt: skip
+                    or self._replies or self._protection is not None
+                    or self._page is not None)  # fmt: skip
 
 
 def _without_table_part(data: bytes, rid: str) -> bytes:
@@ -1388,6 +1408,8 @@ class Package:
             stages.append(freeze_stage(*s._panes))
         if s._protection is not None:
             stages.append(protection_stage(s._protection[0]))
+        if s._page is not None:
+            stages.append(page_stage(s._page))
         if s._notes:
             stages.append(prepare_notes(edit, s.part, self.workbook_part, s._notes,
                                         self.platform))  # fmt: skip
