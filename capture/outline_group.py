@@ -1,8 +1,8 @@
 """What Excel writes when Data > Group groups rows or columns and Hide Detail collapses them.
 
-    uv run python -m capture.outline write JOB_ID OUT_DIR     # the job folder, for Windows
-    uv run python -m capture.outline read JOB_DIR RESULT_DIR  # .../windows/outline.tsv
-    uv run python -m capture.outline mac                      # tests/captures/outline.tsv
+    uv run python -m capture.outline_group write JOB_ID OUT_DIR     # the Windows job's folder
+    uv run python -m capture.outline_group read JOB_DIR RESULT_DIR  # windows/outline_group.tsv
+    uv run python -m capture.outline_group mac                      # outline_group.tsv
 
 Each case's base (XlsxWriter's, sheet ``Data``, texts in A1:A10 and B1:F1; for ``above``, summary
 rows above their detail) takes a person's keys on whole rows or columns selected from their
@@ -31,7 +31,7 @@ from capture.paths import write_capture
 from capture.probe import CAPTURES, CONTAINER, excel_version
 from capture.text_entry import _osascript, _quoted, _stopped
 
-SUITE = "outline"
+SUITE = "outline_group"
 GROUP = "group"
 HIDE = "hide"
 # case -> (base, commands: each (cells selected, command))
@@ -111,11 +111,11 @@ def windows_write(job_id: str, out: Path) -> Path:
 
 
 def windows_read(job: Path, result: Path) -> Path:
-    """``tests/captures/windows/outline.tsv`` and its job."""
+    """``tests/captures/windows/outline_group.tsv`` and its job."""
     method = ["method: the job beside this file opens a copy of each case's base (built by",
-              "  capture/outline.py), groups rows or columns and hides their detail by keys, and",
-              "  saves an .xlsx copy"]  # fmt: skip
-    return apply_job.read(SUITE, "capture/outline.py", method, job, result, _steps(), records)
+              "  capture/outline_group.py), groups rows or columns and hides their detail by",
+              "  keys, and saves an .xlsx copy"]  # fmt: skip
+    return apply_job.read(SUITE, "capture/outline_group.py", method, job, result, _steps(), records)
 
 
 def _lines(cells: str) -> str:
@@ -145,13 +145,13 @@ def _command(cells: str, command: str) -> str:
 
 
 def mac() -> Path:
-    """The Mac capture: ``tests/captures/outline.tsv``."""
+    """The Mac capture: ``tests/captures/outline_group.tsv``."""
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     built = bases(CONTAINER / "outline_bases")
     lines = []
     for k, (case, (_, commands)) in enumerate(CASES.items()):
-        src, out = CONTAINER / f"xlio_outline_in{k}.xlsx", CONTAINER / f"xlio_outline_out{k}.xlsx"
+        src, out = CONTAINER / f"xlio_group_in{k}.xlsx", CONTAINER / f"xlio_group_out{k}.xlsx"
         src.write_bytes(built[case].read_bytes())
         out.unlink(missing_ok=True)
         a, b = _quoted(src.name), _quoted(out.name)
@@ -182,11 +182,12 @@ def mac() -> Path:
             out.unlink(missing_ok=True)
         print(case, flush=True)
     head = [
-        f"# suite: {SUITE} (capture/outline.py mac); Excel {excel_version()} for Mac, en_US",
+        f"# suite: {SUITE} (capture/outline_group.py mac); Excel {excel_version()} for Mac, en_US",
         edition_line(),
         f"# captured: {datetime.date.today()}; method: each case's base built by "
-        "capture/outline.py, lines selected through AppleScript, grouped by Command+Shift+K and "
-        "collapsed by Data > Group and Outline > Hide Detail (System Events), and an .xlsx copy "
+        "capture/outline_group.py, lines selected through AppleScript, grouped by "
+        "Command+Shift+K and collapsed by Data > Group and Outline > Hide Detail (System "
+        "Events), and an .xlsx copy "
         "saved",
         "\t".join(apply_job.COLUMNS),
     ]
