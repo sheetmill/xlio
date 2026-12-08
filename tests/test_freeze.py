@@ -14,6 +14,7 @@ import pytest
 from capture import freeze
 
 import xlio.edit
+from xlio._panes import view
 
 CAPTURES = Path(__file__).parent / "captures"
 SAME_AS = {"refrozen": "three two", "over a split": "both"}
@@ -30,7 +31,7 @@ def bases(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     return freeze.bases(tmp_path_factory.mktemp("freeze"))
 
 
-@pytest.mark.parametrize("platform", ["mac"])
+@pytest.mark.parametrize("platform", ["mac", "windows"])
 @pytest.mark.parametrize("case", list(freeze.CASES))
 def test_freeze_writes_excels_view(bases, platform, case):
     _, rows, columns = freeze.CASES[case]
@@ -42,7 +43,8 @@ def test_freeze_writes_excels_view(bases, platform, case):
             sheet.freeze(rows, columns)
         out = io.BytesIO()
         package.save_to(out)
-    captured = _captured(CAPTURES / "freeze_ui.tsv")
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    captured = _captured(folder / "freeze_ui.tsv")
     assert freeze.records(out.getvalue())[0][2] == captured[SAME_AS.get(case, case)]
 
 
@@ -68,3 +70,15 @@ def test_freeze_refuses_what_leaves_nothing(rows, columns):
     plain = Path(__file__).parent / "files" / "excel" / "pivot_base.xlsx"
     with xlio.edit.open(plain) as package, pytest.raises(ValueError, match=r"freeze|frozen"):
         package.sheet("Data").freeze(rows, columns)
+
+
+def test_unfreeze_keeps_the_active_panes_selection():
+    """Windows' Unfreeze Panes on a frozen sheet with C4 active (case ``refrozen``)."""
+    frozen = (
+        '<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane xSplit="1" ySplit="1" '
+        'topLeftCell="B2" activePane="bottomRight" state="frozen"/><selection pane="topRight" '
+        'activeCell="B1" sqref="B1"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/>'
+        '<selection pane="bottomRight" activeCell="C4" sqref="C4"/></sheetView></sheetViews>'
+    )
+    excel = _captured(CAPTURES / "windows" / "freeze_ui.tsv")["refrozen"]
+    assert view(frozen.encode(), b"", 0, 0) == excel.encode()

@@ -1,0 +1,229 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261208-002754-protect",
+  "package": "xlio",
+  "purpose": "protect: open a workbook, protect its sheet (Review > Protect Sheet by keys, or the object model) or its structure, or unprotect it, and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "r",
+            {
+              "wait": 1
+            },
+            "p",
+            {
+              "wait": 1
+            },
+            "s",
+            {
+              "wait": 2
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "r",
+            {
+              "wait": 1
+            },
+            "p",
+            {
+              "wait": 1
+            },
+            "s",
+            {
+              "wait": 2
+            },
+            "secret",
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            },
+            "secret",
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "protect",
+          "sheet": "Data"
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "protect",
+          "sheet": "Data",
+          "password": "secret"
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "protect",
+          "sheet": "Data",
+          "password": "secret",
+          "allow_formatting_cells": true,
+          "allow_inserting_rows": true,
+          "allow_deleting_columns": true,
+          "allow_sorting": true,
+          "allow_filtering": true,
+          "allow_using_pivot_tables": true
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "protect",
+          "workbook": true,
+          "password": "secret",
+          "structure": true
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "unprotect",
+          "sheet": "Data",
+          "password": "secret"
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "unprotect",
+          "sheet": "Data",
+          "password": "secret"
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

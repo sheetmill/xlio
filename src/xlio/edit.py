@@ -913,7 +913,8 @@ class Sheet:
         """Freeze the first ``rows`` rows and ``columns`` columns, as View > Freeze Panes does.
 
         Written as Excel writes Freeze Panes from the sheet scrolled to A1 with the first cell
-        below and right of the frozen part selected (capture ``freeze_ui``): in the sheet's
+        below and right of the frozen part selected (capture ``freeze_ui``, alike on both
+        platforms): in the sheet's
         first view, a frozen ``pane`` split there, a selection on each pane's first cell, and
         the view scrolled to A1. A pane or split the view holds is replaced. A later call
         replaces an earlier one.
@@ -935,7 +936,8 @@ class Sheet:
     def unfreeze(self) -> None:
         """Remove the frozen pane or split of the sheet's first view, as Unfreeze Panes does.
 
-        Written as Excel writes it (capture ``freeze_ui``): the pane and its selections go.
+        Written as Excel writes it (capture ``freeze_ui``): the pane and its selections go, the
+        active pane's kept as the view's own selection unless it is A1.
         """
         self._panes = (0, 0)
 

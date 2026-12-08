@@ -1,0 +1,117 @@
+# suite: pivot_read (capture/pivot_read.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-08; method: tests/files/excel/pivot_read.xlsx (Excel for Windows' copy) opened with alerts off, recalculated in full, Gets!A1:A10 read, and an .xlsx copy saved
+kind	index	value
+get	=GETPIVOTDATA("Amount",P1!$A$3,"Region","East","Quarter",1)	10.0	10
+get	=GETPIVOTDATA("Amount",P1!$A$3)	780.0	780
+get	=GETPIVOTDATA("Sum of Amount",P1!$A$3,"Region","West")	280.0	280
+get	=GETPIVOTDATA("Amount",P1!$A$3,"region","EAST","Quarter","2")	140.0	140
+get	=GETPIVOTDATA("Amount",P1!$A$3,"Region","South")	missing value	#REF!
+get	=GETPIVOTDATA("Sum of Amount",P2!$A$3,"Region","East","Item","apples")	200.0	200
+get	=GETPIVOTDATA("Count of Amount",P2!$A$3,"Region","East")	missing value	#REF!
+get	=GETPIVOTDATA("Amount",P3!$A$3,"Item","pears")	240.0	240
+get	=GETPIVOTDATA("Item",P4!$A$3,"Region","North")	3.0	3
+get	=GETPIVOTDATA("Amount",P1!$A$3,"Quarter",4)	270.0	270
+part	xl/pivotCache/pivotCacheDefinition1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="6" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="{E9A1DE19-A54E-4CDB-8617-D58F3D7F63A2}"><cacheSource type="worksheet"><worksheetSource ref="A1:D13" sheet="Data"/></cacheSource><cacheFields count="4"><cacheField name="Region" numFmtId="0"><sharedItems count="3"><s v="East"/><s v="West"/><s v="North"/></sharedItems></cacheField><cacheField name="Item" numFmtId="0"><sharedItems/></cacheField><cacheField name="Quarter" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="1" maxValue="4" count="4"><n v="1"/><n v="2"/><n v="3"/><n v="4"/></sharedItems></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="10" maxValue="120"/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+part	xl/pivotCache/pivotCacheDefinition2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="6" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="{E09D793C-813A-4BE1-8CF4-FB76CE02788A}"><cacheSource type="worksheet"><worksheetSource ref="A1:D13" sheet="Data"/></cacheSource><cacheFields count="4"><cacheField name="Region" numFmtId="0"><sharedItems count="3"><s v="East"/><s v="West"/><s v="North"/></sharedItems></cacheField><cacheField name="Item" numFmtId="0"><sharedItems count="3"><s v="apples"/><s v="pears"/><s v="plums"/></sharedItems></cacheField><cacheField name="Quarter" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="1" maxValue="4"/></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="10" maxValue="120"/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+part	xl/pivotCache/pivotCacheDefinition3.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="6" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="{08BDE73A-9B50-4EA4-8FD3-DA4600649B17}"><cacheSource type="worksheet"><worksheetSource ref="A1:D13" sheet="Data"/></cacheSource><cacheFields count="4"><cacheField name="Region" numFmtId="0"><sharedItems/></cacheField><cacheField name="Item" numFmtId="0"><sharedItems count="3"><s v="apples"/><s v="pears"/><s v="plums"/></sharedItems></cacheField><cacheField name="Quarter" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="1" maxValue="4" count="4"><n v="1"/><n v="2"/><n v="3"/><n v="4"/></sharedItems></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="10" maxValue="120"/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+part	xl/pivotCache/pivotCacheDefinition4.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="6" refreshedVersion="8" minRefreshableVersion="3" recordCount="12" xr:uid="{D92361E8-04F1-4CED-8655-C53E86DF203A}"><cacheSource type="worksheet"><worksheetSource ref="A1:D13" sheet="Data"/></cacheSource><cacheFields count="4"><cacheField name="Region" numFmtId="0"><sharedItems count="3"><s v="East"/><s v="West"/><s v="North"/></sharedItems></cacheField><cacheField name="Item" numFmtId="0"><sharedItems/></cacheField><cacheField name="Quarter" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="1" maxValue="4"/></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="10" maxValue="120"/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{3C0B7BD9-465F-4C6E-943B-88D07A0AE9A1}" name="Grid" cacheId="0" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField showAll="0"/><pivotField axis="axisCol" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="4"><i><x/></i><i><x v="1"/></i><i><x v="2"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="2"/></colFields><colItems count="5"><i><x/></i><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i t="grand"><x/></i></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+part	xl/pivotTables/pivotTable2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{6C0B24EE-AC1E-495F-A76E-DDDC18C882B8}" name="Nested" cacheId="1" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="A3:C16" firstHeaderRow="0" firstDataRow="1" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="1"/><item x="2"/><item t="default"/></items></pivotField><pivotField showAll="0"/><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="13"><i><x/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i><x v="1"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i><x v="2"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="-2"/></colFields><colItems count="2"><i><x/></i><i i="1"><x v="1"/></i></colItems><dataFields count="2"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/><dataField name="Count of Amount2" fld="3" subtotal="count" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+part	xl/pivotTables/pivotTable3.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{DBD79451-264F-4366-BBFE-E155EB865397}" name="Paged" cacheId="2" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="A3:B7" firstHeaderRow="1" firstDataRow="1" firstDataCol="1" rowPageCount="1" colPageCount="1"/><pivotFields count="4"><pivotField showAll="0"/><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="1"/><item x="2"/><item t="default"/></items></pivotField><pivotField axis="axisPage" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="1"/></rowFields><rowItems count="4"><i><x/></i><i><x v="1"/></i><i><x v="2"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><pageFields count="1"><pageField fld="2" hier="-1"/></pageFields><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+part	xl/pivotTables/pivotTable4.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{520D6D5B-1F98-4A25-8B56-112ACF7A7929}" name="Counted" cacheId="3" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="A3:B7" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/><pivotField showAll="0"/><pivotField showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="4"><i><x/></i><i><x v="1"/></i><i><x v="2"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Count of Item" fld="1" subtotal="count" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+cell	P1!1,3	'Sum of Amount'
+cell	P1!2,3	'Column Labels'
+cell	P1!1,4	'Row Labels'
+cell	P1!2,4	1.0
+cell	P1!3,4	2.0
+cell	P1!4,4	3.0
+cell	P1!5,4	4.0
+cell	P1!6,4	'Grand Total'
+cell	P1!1,5	'East'
+cell	P1!2,5	10.0
+cell	P1!3,5	140.0
+cell	P1!4,5	60.0
+cell	P1!5,5	80.0
+cell	P1!6,5	290.0
+cell	P1!1,6	'North'
+cell	P1!2,6	100.0
+cell	P1!3,6	40.0
+cell	P1!5,6	70.0
+cell	P1!6,6	210.0
+cell	P1!1,7	'West'
+cell	P1!2,7	20.0
+cell	P1!3,7	90.0
+cell	P1!4,7	50.0
+cell	P1!5,7	120.0
+cell	P1!6,7	280.0
+cell	P1!1,8	'Grand Total'
+cell	P1!2,8	130.0
+cell	P1!3,8	270.0
+cell	P1!4,8	110.0
+cell	P1!5,8	270.0
+cell	P1!6,8	780.0
+cell	P2!1,3	'Row Labels'
+cell	P2!2,3	'Sum of Amount'
+cell	P2!3,3	'Count of Amount2'
+cell	P2!1,4	'East'
+cell	P2!2,4	290.0
+cell	P2!3,4	5.0
+cell	P2!1,5	'apples'
+cell	P2!2,5	200.0
+cell	P2!3,5	3.0
+cell	P2!1,6	'pears'
+cell	P2!2,6	30.0
+cell	P2!3,6	1.0
+cell	P2!1,7	'plums'
+cell	P2!2,7	60.0
+cell	P2!3,7	1.0
+cell	P2!1,8	'North'
+cell	P2!2,8	210.0
+cell	P2!3,8	3.0
+cell	P2!1,9	'apples'
+cell	P2!2,9	40.0
+cell	P2!3,9	1.0
+cell	P2!1,10	'pears'
+cell	P2!2,10	70.0
+cell	P2!3,10	1.0
+cell	P2!1,11	'plums'
+cell	P2!2,11	100.0
+cell	P2!3,11	1.0
+cell	P2!1,12	'West'
+cell	P2!2,12	280.0
+cell	P2!3,12	4.0
+cell	P2!1,13	'apples'
+cell	P2!2,13	50.0
+cell	P2!3,13	1.0
+cell	P2!1,14	'pears'
+cell	P2!2,14	140.0
+cell	P2!3,14	2.0
+cell	P2!1,15	'plums'
+cell	P2!2,15	90.0
+cell	P2!3,15	1.0
+cell	P2!1,16	'Grand Total'
+cell	P2!2,16	780.0
+cell	P2!3,16	12.0
+cell	P3!1,1	'Quarter'
+cell	P3!2,1	'(All)'
+cell	P3!1,3	'Row Labels'
+cell	P3!2,3	'Sum of Amount'
+cell	P3!1,4	'apples'
+cell	P3!2,4	290.0
+cell	P3!1,5	'pears'
+cell	P3!2,5	240.0
+cell	P3!1,6	'plums'
+cell	P3!2,6	250.0
+cell	P3!1,7	'Grand Total'
+cell	P3!2,7	780.0
+cell	P4!1,3	'Row Labels'
+cell	P4!2,3	'Count of Item'
+cell	P4!1,4	'East'
+cell	P4!2,4	5.0
+cell	P4!1,5	'North'
+cell	P4!2,5	3.0
+cell	P4!1,6	'West'
+cell	P4!2,6	4.0
+cell	P4!1,7	'Grand Total'
+cell	P4!2,7	12.0

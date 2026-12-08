@@ -1,0 +1,16 @@
+# suite: protect (capture/protect.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-08; method: each case's base built by capture/protect.py, protected or unprotected through AppleScript (protect worksheet, protect workbook, unprotect), and an .xlsx copy saved
+case	kind	index	xml
+om default	sheet	sheetProtection	<sheetProtection sheet="1" objects="1" scenarios="1"/>
+om default	book	workbookProtection	absent
+om password	sheet	sheetProtection	<sheetProtection algorithmName="SHA-512" hashValue="/ddE0CNnm4h/mhDZntCxCWZG7mG2D60uVYiXFvYMh0d21GyLrNOan8zyJ2xaqL4Lzc7LKg4b1gRxY8JN1+pJVw==" saltValue="LnZZK9fM8Rtcd+WVI8hSYA==" spinCount="100000" sheet="1" objects="1" scenarios="1"/>
+om password	book	workbookProtection	absent
+om allow	sheet	sheetProtection	<sheetProtection algorithmName="SHA-512" hashValue="ltXkROwtO5R04Sz1juylymV1kvgO3JnIQ7CjYT0aQk5OJjyCP5PwD7dVQumU3O4INR7Z/qZncD8Ae28+gXFRSA==" saltValue="wbJM/QO3MV4/d30MPWq7Fw==" spinCount="100000" sheet="1" objects="1" scenarios="1" formatCells="0" insertRows="0" deleteColumns="0"/>
+om allow	book	workbookProtection	absent
+workbook	sheet	sheetProtection	absent
+workbook	book	workbookProtection	<workbookProtection workbookAlgorithmName="SHA-512" workbookHashValue="nI4bbRBt/8QP/bPSCPKfW5UXV/z1M8/blwTMVA7RMs5BWU90919jfZdaPreru0nfYNytNJgR+83j+Iecd1HEzw==" workbookSaltValue="mNc92j+hyofSifCplPgwoQ==" workbookSpinCount="100000" lockStructure="1"/>
+unprotect legacy	sheet	sheetProtection	absent
+unprotect legacy	book	workbookProtection	absent
+unprotect sha512	sheet	sheetProtection	absent
+unprotect sha512	book	workbookProtection	absent
