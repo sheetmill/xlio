@@ -12,7 +12,8 @@ no password and with ``secret`` (Windows only: Alt R P S, the password typed and
 the object model's protection of the sheet (``Worksheet.Protect``, the job format's ``protect``,
 an operation of the format's version after the one ``capture/apply_job.py`` cites; the Mac's
 ``protect worksheet``), without and with ``secret``, and with formatting cells, inserting rows,
-deleting columns, sorting, filtering and pivot tables allowed; the workbook's structure protected
+deleting columns, sorting, filtering and pivot tables allowed (the Mac: the first three, its
+AppleScript having no term for the others); the workbook's structure protected
 with ``secret``; and each protected base unprotected with ``secret`` (refused if Excel does not
 take the stored hash). Recorded per case: the sheet's ``sheetProtection`` and the workbook's
 ``workbookProtection``, whole.
@@ -41,7 +42,8 @@ PASSWORD = "secret"
 SALT = bytes(range(16))
 ALLOW = ["formatting_cells", "inserting_rows", "deleting_columns", "sorting", "filtering",
          "using_pivot_tables"]  # fmt: skip
-_MAC_ALLOW = {name: "allow " + name.replace("_", " ") for name in ALLOW}
+# Excel's AppleScript has no terms for allowing sorting, filtering or pivot tables.
+_MAC_ALLOW = {name: "allow " + name.replace("_", " ") for name in ALLOW[:3]}
 
 
 def _keys(password: str | None) -> list[object]:
@@ -67,9 +69,8 @@ CASES: dict[str, tuple[str, list[dict[str, object]] | None, str | None]] = {
     "om password": ("plain", [_protect(password=PASSWORD)],
                     f'protect worksheet s password "{PASSWORD}"'),
     "om allow": ("plain", [_protect(password=PASSWORD, **{f"allow_{a}": True for a in ALLOW})],
-                 f'protect worksheet s password "{PASSWORD}" with '
-                 + ", ".join(list(_MAC_ALLOW.values())[:-1])
-                 + f" and {list(_MAC_ALLOW.values())[-1]}"),
+                 f'protect worksheet s password "{PASSWORD}" '
+                 + " ".join(f"{v} true" for v in _MAC_ALLOW.values())),
     "workbook": ("plain", [{"op": "protect", "workbook": True, "password": PASSWORD,
                             "structure": True}],
                  f'protect workbook active workbook password "{PASSWORD}" structure true'),
