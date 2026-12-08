@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Sheet.freeze(rows, columns)` and `unfreeze()`: frozen panes in the sheet's first view,
   as View > Freeze Panes writes them from the sheet scrolled to A1 (a pane or split the view holds
   is replaced).
+- `xlio.edit.Sheet.add_reply(row, column, text, *, author, when=None)`: a reply to a cell's threaded
+  comment, stored or added in the same edit, as Excel's Reply writes one (after the thread's last
+  reply, with a `Reply:` line in the placeholder note).
 
 ### Changed
 - `Workbook.unparsed` no longer lists the workbook's `pivotCaches`: pivot tables reach their caches

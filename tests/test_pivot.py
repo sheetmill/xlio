@@ -95,3 +95,24 @@ def test_a_pivot_whose_cache_is_missing_is_left_out():
                 dst.writestr(info, src.read(info))
     with xlio.open(io.BytesIO(out.getvalue())) as book:
         assert book["Pivot"].pivot_tables == ()
+
+
+PIVOT_READ = Path(__file__).parent / "files" / "excel" / "pivot_read.xlsx"
+
+
+def test_pivots_excel_built_in_several_shapes():
+    """Capture ``pivot_read``: Excel names a second data field on one field with a ``2``."""
+    with xlio.open(PIVOT_READ) as book:
+        grid, nested, paged, counted = (book[s].pivot_tables[0] for s in ("P1", "P2", "P3", "P4"))
+    assert (grid.location.ref, grid.row_fields, grid.column_fields) == ("A3:F8", (0,), (2,))
+    assert [line.members for line in grid.column_items][:4] == [(0,), (1,), (2,), (3,)]
+    assert [d.name for d in nested.data_fields] == ["Sum of Amount", "Count of Amount2"]
+    assert [d.function for d in nested.data_fields] == ["sum", "count"]
+    assert nested.column_fields == (-2,)
+    assert [(line.repeat, line.members) for line in nested.row_items][:4] == [
+        (0, (0,)), (1, (0,)), (1, (1,)), (1, (2,)),
+    ]  # fmt: skip
+    assert [line.data_field for line in nested.column_items] == [0, 1]
+    assert paged.page_fields == (xlio.PageField(2, None),)
+    assert counted.data_fields[0].name == "Count of Item"
+    assert grid.cache.source == xlio.PivotSource("worksheet", "Data", "A1:D13")

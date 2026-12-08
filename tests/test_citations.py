@@ -20,7 +20,9 @@ CITING = [
 POSSESSIVE = re.compile(
     r"\b(\w+)'s\s+(?:own\s+)?(?:`{1,2}[\w.]+`{1,2}\s+)?(?:probe|capture|captures|test|tests|runner)\b"
 )  # "xlrecalc's probe", "xlrecalc's ``open_calc`` capture"
-CAPTURES = {p.stem for p in (ROOT / "tests" / "captures").glob("*.tsv")}
+CAPTURES = {p.stem for p in (ROOT / "tests" / "captures").glob("*.tsv")} | {
+    p.stem for p in (ROOT / "tests" / "captures" / "windows").glob("*.tsv")
+}
 NAMED = re.compile(r"\bcaptured?\s+`{0,2}([a-z][a-z_]*)`{0,2}")
 WORDS = {"by", "for", "from", "with", "refers", "a", "the", "in", "as"}
 

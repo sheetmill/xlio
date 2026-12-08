@@ -21,8 +21,9 @@ What Excel writes for a note its scripting adds (``AddComment``) and for a threa
   reused by name), and a placeholder note whose author is ``tc={id}``, whose revision id is the
   thread's and whose text is Excel's notice.
 
-Not captured, and done as stated: replies (each a ``threadedComment`` with ``parentId``, and in
-the placeholder's text a ``Reply:`` line as Excel writes for each); the order of comments on
+Replies are written as Excel's Reply writes them (capture ``reply_add``, Windows): each a
+``threadedComment`` with the thread's ``parentId`` after the thread's last reply, and in the
+placeholder's text a ``Reply:`` line. Not captured, and done as stated: the order of comments on
 different rows and columns (row by row); the VML block number of a part made beside another
 sheet's (one past the workbook's highest).
 """
@@ -507,3 +508,62 @@ def prepare(
         return b"<" + prefix + b'legacyDrawing r:id="' + rid.encode() + b'"/>'
 
     return {}, {"legacyDrawing": (AFTER, made)}
+
+
+@dataclass(frozen=True)
+class ReplyStep:
+    """A reply to the threaded comment on ``(row, column)``, 1-based."""
+
+    row: int
+    column: int
+    text: str
+    author: str
+    when: datetime.datetime | None = None
+
+
+def add_replies(edit: PackageEdit, part: str, workbook: str, steps: Sequence[ReplyStep]) -> None:
+    """Add ``steps``' replies to the threads of sheet ``part`` in ``edit``, as Excel adds one.
+
+    As Excel's Reply adds one (capture ``reply_add``, Windows): a ``threadedComment`` with the
+    thread's ``parentId``, after the thread's last reply, and in the thread's placeholder note a
+    ``Reply:`` line with the text. Runs after the sheet's new notes and threads are written.
+
+    Raises:
+        ValueError: The cell has no threaded comment.
+    """
+    threads_part = _target(edit, part, THREAD_REL)
+    comments = _target(edit, part, COMMENTS)
+    for step in steps:
+        ref = ref_of((step.row, step.column, step.row, step.column))
+        if threads_part is None or not edit.exists(threads_part):
+            raise ValueError(f"{ref} has no threaded comment")
+        text = edit.read(threads_part)
+        items = list(_THREAD.finditer(text))
+        root = next(
+            (m for m in items
+             if _attr(m[2], b"ref") == ref and _attr(m[2], b"parentId") is None),
+            None,
+        )  # fmt: skip
+        if root is None:
+            raise ValueError(f"{ref} has no threaded comment")
+        tid = _attr(root[2], b"id") or ""
+        last = [m for m in items if m is root or _attr(m[2], b"parentId") == tid][-1]
+        p = root[1].decode()
+        pid = _person(edit, workbook, step.author)
+        element = (f'<{p}threadedComment ref="{ref}" dT="{_when(step.when)}" personId="{pid}" '
+                   f'id="{_uid()}" parentId="{tid}"><{p}text>{_esc(step.text)}</{p}text>'
+                   f"</{p}threadedComment>").encode()  # fmt: skip
+        edit.set(threads_part, text[: last.end()] + element + text[last.end() :])
+        if comments is not None and edit.exists(comments):
+            notes = edit.read(comments)
+            for m in _COMMENT.finditer(notes):
+                if _attr(m[2], b"ref") != ref:
+                    continue
+                body = m[0]
+                close = body.rfind(b"</" + m[1] + b"t>")
+                if close >= 0:
+                    line = _esc(f"\r\nReply:\r\n    {step.text}").encode()
+                    body = body[:close] + line + body[close:]
+                    notes = notes[: m.start()] + body + notes[m.end() :]
+                    edit.set(comments, notes)
+                break

@@ -54,7 +54,7 @@ from xlio._layout import (
 from xlio._links import LinkStep
 from xlio._links import prepare as prepare_links
 from xlio._named_styles import style_format
-from xlio._notes_write import NoteBox, NoteStep
+from xlio._notes_write import NoteBox, NoteStep, ReplyStep, add_replies
 from xlio._notes_write import prepare as prepare_notes
 from xlio._package import ReadLimits
 from xlio._panes import stage as freeze_stage
@@ -266,6 +266,7 @@ class Sheet:
         self._sparklines: list[SparklineGroup] = []
         self._calculated: dict[tuple[str, str], tuple[str, str, CalculatedColumn | None]] = {}
         self._panes: tuple[int, int] | None = None
+        self._replies: list[ReplyStep] = []
         self._stored_tables: Callable[[], dict[str, tuple[str, list[str]]]] | None = None
         self._drawing_ids: Callable[[], int] | None = None
         self._table_name: Callable[[str | None], str] | None = None
@@ -787,8 +788,9 @@ class Sheet:
         author once by name (``displayName`` and ``userId`` the name, ``providerId="None"``, a
         random id), a person of that name already listed reused; and the placeholder note Excel
         writes beside it, author ``tc={id}``, with Excel's notice and the texts, its box at
-        ``box`` (a note's, as :meth:`set_note` draws it). Replies are not captured: each is a
-        threaded comment with the first's ``parentId``, and a ``Reply:`` line in the notice.
+        ``box`` (a note's, as :meth:`set_note` draws it). Each reply is a threaded comment with
+        the first's ``parentId``, and a ``Reply:`` line in the notice, as Excel writes one
+        (capture ``reply_add``, Windows; :meth:`add_reply`).
 
         Args:
             row: The cell's row, 1-based.
@@ -806,6 +808,37 @@ class Sheet:
         """
         thread = (tuple((a, t) for a, t in replies), when)
         self._note(NoteStep(row, column, text, author, box, thread))
+
+    def add_reply(
+        self,
+        row: int,
+        column: int,
+        text: str,
+        *,
+        author: str,
+        when: datetime.datetime | None = None,
+    ) -> None:
+        """Reply to the threaded comment on a cell, as Excel's Reply adds one.
+
+        Written as Excel writes a reply (capture ``reply_add``, Windows): a threaded comment
+        with the thread's ``parentId`` after the thread's last reply, its author's person
+        listed once by name as :meth:`add_comment` lists one, and in the thread's placeholder
+        note a ``Reply:`` line with the text. The thread may be stored or added in this edit;
+        replies are added in the order of the calls.
+
+        Args:
+            row: The cell's row, 1-based.
+            column: The cell's column, 1-based.
+            text: The reply's text.
+            author: Its author's name.
+            when: When it was written (``dT``, as :meth:`add_comment` takes it); ``None``: the
+                clock at the save.
+
+        Raises:
+            ValueError: A cell off the grid. At the save: a cell without a threaded comment.
+        """
+        _range_ref(row, column, row, column)
+        self._replies.append(ReplyStep(row, column, text, author, when))
 
     def _note(self, step: NoteStep) -> None:
         """Add a note (or a thread's placeholder); a note replaces any the cell has."""
@@ -947,7 +980,8 @@ class Sheet:
     def _parts_changed(self) -> bool:
         return bool(self._clears or self._links or self._tables or self._validations
                     or self._formats or self._notes or self._pictures
-                    or self._sparklines or self._panes is not None)  # fmt: skip
+                    or self._sparklines or self._panes is not None
+                    or self._replies)  # fmt: skip
 
 
 def _without_table_part(data: bytes, rid: str) -> bytes:
@@ -1336,6 +1370,8 @@ class Package:
         if s._notes:
             stages.append(prepare_notes(edit, s.part, self.workbook_part, s._notes,
                                         self.platform))  # fmt: skip
+        if s._replies:
+            add_replies(edit, s.part, self.workbook_part, s._replies)
         xr = _declares_revision(edit, s.part)
         if s._validations:
             stages.append(prepare_validations(s._validations, xr))

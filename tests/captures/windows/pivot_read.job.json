@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261207-232101-pivot-read",
+  "package": "xlio",
+  "purpose": "pivot_read: build pivot tables in several shapes from a range, write GETPIVOTDATA formulas on them, read their values and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 900,
+    "step_seconds": 120
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "data.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:D13",
+          "destination": "P1!A3",
+          "name": "Grid",
+          "rows": [
+            "Region"
+          ],
+          "columns": [
+            "Quarter"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:D13",
+          "destination": "P2!A3",
+          "name": "Nested",
+          "rows": [
+            "Region",
+            "Item"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            },
+            {
+              "field": "Amount",
+              "function": "count"
+            }
+          ]
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:D13",
+          "destination": "P3!A3",
+          "name": "Paged",
+          "rows": [
+            "Item"
+          ],
+          "filters": [
+            "Quarter"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:D13",
+          "destination": "P4!A3",
+          "name": "Counted",
+          "rows": [
+            "Region"
+          ],
+          "values": [
+            {
+              "field": "Item",
+              "function": "count"
+            }
+          ]
+        },
+        {
+          "op": "write",
+          "range": "Gets!A1:A10",
+          "formulas": [
+            [
+              "=GETPIVOTDATA(\"Amount\",P1!$A$3,\"Region\",\"East\",\"Quarter\",1)"
+            ],
+            [
+              "=GETPIVOTDATA(\"Amount\",P1!$A$3)"
+            ],
+            [
+              "=GETPIVOTDATA(\"Sum of Amount\",P1!$A$3,\"Region\",\"West\")"
+            ],
+            [
+              "=GETPIVOTDATA(\"Amount\",P1!$A$3,\"region\",\"EAST\",\"Quarter\",\"2\")"
+            ],
+            [
+              "=GETPIVOTDATA(\"Amount\",P1!$A$3,\"Region\",\"South\")"
+            ],
+            [
+              "=GETPIVOTDATA(\"Sum of Amount\",P2!$A$3,\"Region\",\"East\",\"Item\",\"apples\")"
+            ],
+            [
+              "=GETPIVOTDATA(\"Count of Amount\",P2!$A$3,\"Region\",\"East\")"
+            ],
+            [
+              "=GETPIVOTDATA(\"Amount\",P3!$A$3,\"Item\",\"pears\")"
+            ],
+            [
+              "=GETPIVOTDATA(\"Item\",P4!$A$3,\"Region\",\"North\")"
+            ],
+            [
+              "=GETPIVOTDATA(\"Amount\",P1!$A$3,\"Quarter\",4)"
+            ]
+          ]
+        },
+        {
+          "op": "read",
+          "range": "Gets!A1:A10",
+          "props": [
+            "value2",
+            "text"
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "pivot_read.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

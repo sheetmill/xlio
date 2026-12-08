@@ -1,0 +1,670 @@
+# suite: reply_add
+# generator: capture/reply_add.py
+# method: the job beside this file opens a copy of each case's base (built by
+#   capture/reply_add.py), adds threaded comments and replies by the object model
+#   and saves an .xlsx copy; accounts recorded as anonymous
+#   (capture/identity.py)
+# header (the job's result, copied whole):
+#   {
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 4949,
+#      "sha256": "cfe7b2c135126f7c8a45b4cb62393d34d94c3d48095f0d6aae8776607a738789"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 4949,
+#      "sha256": "cfe7b2c135126f7c8a45b4cb62393d34d94c3d48095f0d6aae8776607a738789"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 4949,
+#      "sha256": "cfe7b2c135126f7c8a45b4cb62393d34d94c3d48095f0d6aae8776607a738789"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 4949,
+#      "sha256": "cfe7b2c135126f7c8a45b4cb62393d34d94c3d48095f0d6aae8776607a738789"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 7508,
+#      "sha256": "9f9e3b90928562ae4e3791e8c0be7f77cd4f98012c91b2323cf0042ba9fba616"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4902,
+#      "sha256": "7e2c4019dfaf41adf3cfdaaa57837361dc0e91f14f776ab44a78600598fa064a"
+#     }
+#    },
+#    "job_id": "xlio-20261207-230604-reply-add",
+#    "manifest_sha256": "0a337a461e9a4399591c31a48a6478bb3fb79e5ec9bd88df975a6272206fc2fe",
+#    "runner_version": "0.1.87"
+#   }
+case	kind	index	xml
+one reply	sheet	hyperlinks 0	absent
+one reply	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+one reply	sheet	conditionalFormatting 0	absent
+one reply	sheet	extLst 0	absent
+one reply	cell	A1	<c r="A1"><v>1</v></c>
+one reply	cell	B1	absent
+one reply	cell	C1	absent
+one reply	cell	D1	absent
+one reply	cell	E1	absent
+one reply	cell	F1	absent
+one reply	cell	G1	absent
+one reply	cell	H1	absent
+one reply	cell	I1	absent
+one reply	cell	A2	absent
+one reply	cell	B2	absent
+one reply	cell	C2	absent
+one reply	cell	D2	absent
+one reply	cell	E2	absent
+one reply	cell	F2	absent
+one reply	cell	G2	absent
+one reply	cell	H2	absent
+one reply	cell	I2	absent
+one reply	cell	A3	absent
+one reply	cell	B3	absent
+one reply	cell	C3	absent
+one reply	cell	D3	absent
+one reply	cell	E3	absent
+one reply	cell	F3	absent
+one reply	cell	G3	absent
+one reply	cell	H3	absent
+one reply	cell	I3	absent
+one reply	cell	A4	absent
+one reply	cell	B4	absent
+one reply	cell	C4	absent
+one reply	cell	D4	absent
+one reply	cell	E4	absent
+one reply	cell	F4	absent
+one reply	cell	G4	absent
+one reply	cell	H4	absent
+one reply	cell	I4	absent
+one reply	cell	A5	absent
+one reply	cell	B5	absent
+one reply	cell	C5	absent
+one reply	cell	D5	absent
+one reply	cell	E5	absent
+one reply	cell	F5	absent
+one reply	cell	G5	absent
+one reply	cell	H5	absent
+one reply	cell	I5	absent
+one reply	cell	A6	absent
+one reply	cell	B6	absent
+one reply	cell	C6	absent
+one reply	cell	D6	absent
+one reply	cell	E6	absent
+one reply	cell	F6	absent
+one reply	cell	G6	absent
+one reply	cell	H6	absent
+one reply	cell	I6	absent
+one reply	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>tc={71146419-10A9-4CE5-9196-59B065789DAE}</author></authors><commentList><comment ref="A1" authorId="0" shapeId="0" xr:uid="{71146419-10A9-4CE5-9196-59B065789DAE}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    first\r\nReply:\r\n    second</t></text></comment></commentList></comments>
+one reply	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:1.5pt;width:108pt;height:59.25pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 2, 3, 31, 4, 1</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>0</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+one reply	part	threadedComment	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><threadedComment ref="A1" dT="2026-12-08T08:17:53.16" personId="{F42A9D2C-C92A-4F8C-B465-9D3E7BC78407}" id="{71146419-10A9-4CE5-9196-59B065789DAE}"><text>first</text></threadedComment><threadedComment ref="A1" dT="2026-12-08T08:17:53.19" personId="{F42A9D2C-C92A-4F8C-B465-9D3E7BC78407}" id="{795C1098-C7E6-4589-BE85-76B19E7F7FA2}" parentId="{71146419-10A9-4CE5-9196-59B065789DAE}"><text>second</text></threadedComment></ThreadedComments>
+one reply	part	persons	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><person displayName="Author" id="{F42A9D2C-C92A-4F8C-B465-9D3E7BC78407}" userId="Author" providerId="None"/></personList>
+one reply	count	dxfs	0
+one reply	count	cellXfs	1
+one reply	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+one reply	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/xl/threadedComments/threadedComment1.xml" ContentType="application/vnd.ms-excel.threadedcomments+xml"/><Override PartName="/xl/persons/person.xml" ContentType="application/vnd.ms-excel.person+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+one reply	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/persons/person.xml xl/styles.xml xl/theme/theme1.xml xl/threadedComments/threadedComment1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+two replies	sheet	hyperlinks 0	absent
+two replies	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+two replies	sheet	conditionalFormatting 0	absent
+two replies	sheet	extLst 0	absent
+two replies	cell	A1	<c r="A1"><v>1</v></c>
+two replies	cell	B1	absent
+two replies	cell	C1	absent
+two replies	cell	D1	absent
+two replies	cell	E1	absent
+two replies	cell	F1	absent
+two replies	cell	G1	absent
+two replies	cell	H1	absent
+two replies	cell	I1	absent
+two replies	cell	A2	absent
+two replies	cell	B2	absent
+two replies	cell	C2	absent
+two replies	cell	D2	absent
+two replies	cell	E2	absent
+two replies	cell	F2	absent
+two replies	cell	G2	absent
+two replies	cell	H2	absent
+two replies	cell	I2	absent
+two replies	cell	A3	absent
+two replies	cell	B3	absent
+two replies	cell	C3	absent
+two replies	cell	D3	absent
+two replies	cell	E3	absent
+two replies	cell	F3	absent
+two replies	cell	G3	absent
+two replies	cell	H3	absent
+two replies	cell	I3	absent
+two replies	cell	A4	absent
+two replies	cell	B4	absent
+two replies	cell	C4	absent
+two replies	cell	D4	absent
+two replies	cell	E4	absent
+two replies	cell	F4	absent
+two replies	cell	G4	absent
+two replies	cell	H4	absent
+two replies	cell	I4	absent
+two replies	cell	A5	absent
+two replies	cell	B5	absent
+two replies	cell	C5	absent
+two replies	cell	D5	absent
+two replies	cell	E5	absent
+two replies	cell	F5	absent
+two replies	cell	G5	absent
+two replies	cell	H5	absent
+two replies	cell	I5	absent
+two replies	cell	A6	absent
+two replies	cell	B6	absent
+two replies	cell	C6	absent
+two replies	cell	D6	absent
+two replies	cell	E6	absent
+two replies	cell	F6	absent
+two replies	cell	G6	absent
+two replies	cell	H6	absent
+two replies	cell	I6	absent
+two replies	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>tc={5D370AA7-4963-4FCA-862B-2DF79263C8E1}</author></authors><commentList><comment ref="A1" authorId="0" shapeId="0" xr:uid="{5D370AA7-4963-4FCA-862B-2DF79263C8E1}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    first\r\nReply:\r\n    second\r\nReply:\r\n    third</t></text></comment></commentList></comments>
+two replies	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:1.5pt;width:108pt;height:59.25pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 2, 3, 31, 4, 1</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>0</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+two replies	part	threadedComment	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><threadedComment ref="A1" dT="2026-12-08T08:17:53.42" personId="{36D22B57-CCE0-494E-B149-B251F3B7280D}" id="{5D370AA7-4963-4FCA-862B-2DF79263C8E1}"><text>first</text></threadedComment><threadedComment ref="A1" dT="2026-12-08T08:17:53.47" personId="{36D22B57-CCE0-494E-B149-B251F3B7280D}" id="{E8D05EF3-2FFC-429B-AFBF-6B263479868E}" parentId="{5D370AA7-4963-4FCA-862B-2DF79263C8E1}"><text>second</text></threadedComment><threadedComment ref="A1" dT="2026-12-08T08:17:53.52" personId="{36D22B57-CCE0-494E-B149-B251F3B7280D}" id="{47C42158-07DD-4163-85F1-6E01ED23269F}" parentId="{5D370AA7-4963-4FCA-862B-2DF79263C8E1}"><text>third</text></threadedComment></ThreadedComments>
+two replies	part	persons	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><person displayName="Author" id="{36D22B57-CCE0-494E-B149-B251F3B7280D}" userId="Author" providerId="None"/></personList>
+two replies	count	dxfs	0
+two replies	count	cellXfs	1
+two replies	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+two replies	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/xl/threadedComments/threadedComment1.xml" ContentType="application/vnd.ms-excel.threadedcomments+xml"/><Override PartName="/xl/persons/person.xml" ContentType="application/vnd.ms-excel.person+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+two replies	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/persons/person.xml xl/styles.xml xl/theme/theme1.xml xl/threadedComments/threadedComment1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+stored	sheet	hyperlinks 0	absent
+stored	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+stored	sheet	conditionalFormatting 0	absent
+stored	sheet	extLst 0	absent
+stored	cell	A1	<c r="A1"><v>1</v></c>
+stored	cell	B1	absent
+stored	cell	C1	absent
+stored	cell	D1	absent
+stored	cell	E1	absent
+stored	cell	F1	absent
+stored	cell	G1	absent
+stored	cell	H1	absent
+stored	cell	I1	absent
+stored	cell	A2	absent
+stored	cell	B2	absent
+stored	cell	C2	absent
+stored	cell	D2	absent
+stored	cell	E2	absent
+stored	cell	F2	absent
+stored	cell	G2	absent
+stored	cell	H2	absent
+stored	cell	I2	absent
+stored	cell	A3	absent
+stored	cell	B3	absent
+stored	cell	C3	absent
+stored	cell	D3	absent
+stored	cell	E3	absent
+stored	cell	F3	absent
+stored	cell	G3	absent
+stored	cell	H3	absent
+stored	cell	I3	absent
+stored	cell	A4	absent
+stored	cell	B4	absent
+stored	cell	C4	absent
+stored	cell	D4	absent
+stored	cell	E4	absent
+stored	cell	F4	absent
+stored	cell	G4	absent
+stored	cell	H4	absent
+stored	cell	I4	absent
+stored	cell	A5	absent
+stored	cell	B5	absent
+stored	cell	C5	absent
+stored	cell	D5	absent
+stored	cell	E5	absent
+stored	cell	F5	absent
+stored	cell	G5	absent
+stored	cell	H5	absent
+stored	cell	I5	absent
+stored	cell	A6	absent
+stored	cell	B6	absent
+stored	cell	C6	absent
+stored	cell	D6	absent
+stored	cell	E6	absent
+stored	cell	F6	absent
+stored	cell	G6	absent
+stored	cell	H6	absent
+stored	cell	I6	absent
+stored	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>tc={F48E3016-59BE-444F-9CB2-A2F1A39BECB7}</author></authors><commentList><comment ref="A1" authorId="0" shapeId="0" xr:uid="{F48E3016-59BE-444F-9CB2-A2F1A39BECB7}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    first\r\nReply:\r\n    second</t></text></comment></commentList></comments>
+stored	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:1.5pt;width:252pt;height:299.25pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 2, 6, 31, 20, 1</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>0</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+stored	part	threadedComment	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><threadedComment ref="A1" dT="2026-12-08T08:17:53.88" personId="{286C4DB4-D633-46DA-B1FC-29F575FBADC9}" id="{F48E3016-59BE-444F-9CB2-A2F1A39BECB7}"><text>first</text></threadedComment><threadedComment ref="A1" dT="2026-12-08T08:17:54.24" personId="{286C4DB4-D633-46DA-B1FC-29F575FBADC9}" id="{D63E4D6C-5B48-45E4-91C7-E9F6B5EDBF36}" parentId="{F48E3016-59BE-444F-9CB2-A2F1A39BECB7}"><text>second</text></threadedComment></ThreadedComments>
+stored	part	persons	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><person displayName="Author" id="{286C4DB4-D633-46DA-B1FC-29F575FBADC9}" userId="Author" providerId="None"/></personList>
+stored	count	dxfs	0
+stored	count	cellXfs	1
+stored	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+stored	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/xl/threadedComments/threadedComment1.xml" ContentType="application/vnd.ms-excel.threadedcomments+xml"/><Override PartName="/xl/persons/person.xml" ContentType="application/vnd.ms-excel.person+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+stored	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/persons/person.xml xl/styles.xml xl/theme/theme1.xml xl/threadedComments/threadedComment1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+beside	sheet	hyperlinks 0	absent
+beside	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+beside	sheet	conditionalFormatting 0	absent
+beside	sheet	extLst 0	absent
+beside	cell	A1	<c r="A1"><v>1</v></c>
+beside	cell	B1	absent
+beside	cell	C1	absent
+beside	cell	D1	absent
+beside	cell	E1	absent
+beside	cell	F1	absent
+beside	cell	G1	absent
+beside	cell	H1	absent
+beside	cell	I1	absent
+beside	cell	A2	absent
+beside	cell	B2	absent
+beside	cell	C2	absent
+beside	cell	D2	absent
+beside	cell	E2	absent
+beside	cell	F2	absent
+beside	cell	G2	absent
+beside	cell	H2	absent
+beside	cell	I2	absent
+beside	cell	A3	absent
+beside	cell	B3	absent
+beside	cell	C3	absent
+beside	cell	D3	absent
+beside	cell	E3	absent
+beside	cell	F3	absent
+beside	cell	G3	absent
+beside	cell	H3	absent
+beside	cell	I3	absent
+beside	cell	A4	absent
+beside	cell	B4	absent
+beside	cell	C4	absent
+beside	cell	D4	absent
+beside	cell	E4	absent
+beside	cell	F4	absent
+beside	cell	G4	absent
+beside	cell	H4	absent
+beside	cell	I4	absent
+beside	cell	A5	absent
+beside	cell	B5	absent
+beside	cell	C5	absent
+beside	cell	D5	absent
+beside	cell	E5	absent
+beside	cell	F5	absent
+beside	cell	G5	absent
+beside	cell	H5	absent
+beside	cell	I5	absent
+beside	cell	A6	absent
+beside	cell	B6	absent
+beside	cell	C6	absent
+beside	cell	D6	absent
+beside	cell	E6	absent
+beside	cell	F6	absent
+beside	cell	G6	absent
+beside	cell	H6	absent
+beside	cell	I6	absent
+beside	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>tc={9B8068B3-C9BB-481E-B211-6FC989C0CE1A}</author><author>tc={FABA7F6B-DEC7-4D76-A984-B4217437EA57}</author></authors><commentList><comment ref="A1" authorId="0" shapeId="0" xr:uid="{9B8068B3-C9BB-481E-B211-6FC989C0CE1A}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    first\r\nReply:\r\n    second</t></text></comment><comment ref="B2" authorId="1" shapeId="0" xr:uid="{FABA7F6B-DEC7-4D76-A984-B4217437EA57}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    other</t></text></comment></commentList></comments>
+beside	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:1.5pt;width:108pt;height:59.25pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 2, 3, 31, 4, 1</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>0</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1026" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:107.25pt;margin-top:7.5pt;width:108pt;height:59.25pt;z-index:2;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 15, 0, 10, 4, 31, 4, 9</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>1</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+beside	part	threadedComment	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><threadedComment ref="A1" dT="2026-12-08T08:17:54.43" personId="{29EB8AAA-751F-4CFA-886A-5D76E02FEE29}" id="{9B8068B3-C9BB-481E-B211-6FC989C0CE1A}"><text>first</text></threadedComment><threadedComment ref="A1" dT="2026-12-08T08:17:54.47" personId="{29EB8AAA-751F-4CFA-886A-5D76E02FEE29}" id="{44EF4FE7-F550-439C-80EB-7B9F474456CB}" parentId="{9B8068B3-C9BB-481E-B211-6FC989C0CE1A}"><text>second</text></threadedComment><threadedComment ref="B2" dT="2026-12-08T08:17:54.45" personId="{29EB8AAA-751F-4CFA-886A-5D76E02FEE29}" id="{FABA7F6B-DEC7-4D76-A984-B4217437EA57}"><text>other</text></threadedComment></ThreadedComments>
+beside	part	persons	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><person displayName="Author" id="{29EB8AAA-751F-4CFA-886A-5D76E02FEE29}" userId="Author" providerId="None"/></personList>
+beside	count	dxfs	0
+beside	count	cellXfs	1
+beside	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+beside	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/xl/threadedComments/threadedComment1.xml" ContentType="application/vnd.ms-excel.threadedcomments+xml"/><Override PartName="/xl/persons/person.xml" ContentType="application/vnd.ms-excel.person+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+beside	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/persons/person.xml xl/styles.xml xl/theme/theme1.xml xl/threadedComments/threadedComment1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml
+xlio thread	sheet	hyperlinks 0	absent
+xlio thread	sheet	legacyDrawing 0	<legacyDrawing r:id="rId1"/>
+xlio thread	sheet	conditionalFormatting 0	absent
+xlio thread	sheet	extLst 0	absent
+xlio thread	cell	A1	<c r="A1"><v>1</v></c>
+xlio thread	cell	B1	absent
+xlio thread	cell	C1	absent
+xlio thread	cell	D1	absent
+xlio thread	cell	E1	absent
+xlio thread	cell	F1	absent
+xlio thread	cell	G1	absent
+xlio thread	cell	H1	absent
+xlio thread	cell	I1	absent
+xlio thread	cell	A2	absent
+xlio thread	cell	B2	absent
+xlio thread	cell	C2	absent
+xlio thread	cell	D2	absent
+xlio thread	cell	E2	absent
+xlio thread	cell	F2	absent
+xlio thread	cell	G2	absent
+xlio thread	cell	H2	absent
+xlio thread	cell	I2	absent
+xlio thread	cell	A3	absent
+xlio thread	cell	B3	absent
+xlio thread	cell	C3	absent
+xlio thread	cell	D3	absent
+xlio thread	cell	E3	absent
+xlio thread	cell	F3	absent
+xlio thread	cell	G3	absent
+xlio thread	cell	H3	absent
+xlio thread	cell	I3	absent
+xlio thread	cell	A4	absent
+xlio thread	cell	B4	absent
+xlio thread	cell	C4	absent
+xlio thread	cell	D4	absent
+xlio thread	cell	E4	absent
+xlio thread	cell	F4	absent
+xlio thread	cell	G4	absent
+xlio thread	cell	H4	absent
+xlio thread	cell	I4	absent
+xlio thread	cell	A5	absent
+xlio thread	cell	B5	absent
+xlio thread	cell	C5	absent
+xlio thread	cell	D5	absent
+xlio thread	cell	E5	absent
+xlio thread	cell	F5	absent
+xlio thread	cell	G5	absent
+xlio thread	cell	H5	absent
+xlio thread	cell	I5	absent
+xlio thread	cell	A6	absent
+xlio thread	cell	B6	absent
+xlio thread	cell	C6	absent
+xlio thread	cell	D6	absent
+xlio thread	cell	E6	absent
+xlio thread	cell	F6	absent
+xlio thread	cell	G6	absent
+xlio thread	cell	H6	absent
+xlio thread	cell	I6	absent
+xlio thread	part	comments	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>tc={96AC401D-FD94-488F-80F7-BEA29F29427D}</author></authors><commentList><comment ref="A1" authorId="0" shapeId="0" xr:uid="{96AC401D-FD94-488F-80F7-BEA29F29427D}"><text><t>[Threaded comment]\r\n\r\nYour version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924\r\n\r\nComment:\r\n    first\r\nReply:\r\n    second</t></text></comment></commentList></comments>
+xlio thread	part	vmlDrawing	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:59.25pt;margin-top:1.5pt;width:252pt;height:299.25pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    1, 15, 0, 2, 6, 31, 20, 1</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>0</x:Row>\r\n   <x:Column>0</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+xlio thread	part	threadedComment	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><threadedComment ref="A1" dT="2026-12-08T07:06:04.53" personId="{D06CEE65-CB4B-4ACF-85B9-EDD18D2F6C82}" id="{96AC401D-FD94-488F-80F7-BEA29F29427D}"><text>first</text></threadedComment><threadedComment ref="A1" dT="2026-12-08T08:17:54.63" personId="{07FCEF94-1887-4C9D-BD8E-CD2D9564AB8F}" id="{32B8773B-2B52-4F2A-98A9-55868F5BC865}" parentId="{96AC401D-FD94-488F-80F7-BEA29F29427D}"><text>second</text></threadedComment></ThreadedComments>
+xlio thread	part	persons	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<personList xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><person displayName="Writer" id="{D06CEE65-CB4B-4ACF-85B9-EDD18D2F6C82}" userId="Writer" providerId="None"/><person displayName="Author" id="{07FCEF94-1887-4C9D-BD8E-CD2D9564AB8F}" userId="Author" providerId="None"/></personList>
+xlio thread	count	dxfs	0
+xlio thread	count	cellXfs	1
+xlio thread	rels		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2017/10/relationships/threadedComment" Target="../threadedComments/threadedComment1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing1.vml"/></Relationships>
+xlio thread	types		<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/comments1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/><Override PartName="/xl/threadedComments/threadedComment1.xml" ContentType="application/vnd.ms-excel.threadedcomments+xml"/><Override PartName="/xl/persons/person.xml" ContentType="application/vnd.ms-excel.person+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+xlio thread	parts		[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/persons/person.xml xl/styles.xml xl/theme/theme1.xml xl/threadedComments/threadedComment1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml

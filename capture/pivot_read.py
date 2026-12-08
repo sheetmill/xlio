@@ -190,7 +190,7 @@ def windows_read(job: Path, result: Path) -> Path:
     FILE.write_bytes(saved)
     rows = [["pivot", str(k), json.dumps(b, sort_keys=True)] for k, b in enumerate(built)]
     rows += [
-        ["get", GETS[k], f"{_value(v[0])}\t{t[0].get('v', '')}"]
+        ["get", GETS[k], f"{_value(v[0])}\t{t[0] if isinstance(t[0], str) else t[0].get('v', '')}"]
         for k, (v, t) in enumerate(zip(read["value2"], read["text"], strict=True))
     ]
     rows += records(saved)

@@ -154,6 +154,8 @@ records, without paths.
 | `pivot_load` | `capture/pivot_load.py base-write`, `base-read`, `mac`, `write`, `read` | a pivot table Excel built (`pivot_base`, Windows), its cache stale or marked `refreshOnLoad`, parts of its definition removed, opened on both platforms: whether Excel refreshes it on opening, and what it saves; one file per case run alone (`pivot_load_<case>`), and on Windows `pivot_load_quiet` |
 | `pivot_shown` | `capture/pivot_load.py mac-shown`, `shown-write`, `shown-read` | cases of `pivot_load` opened as a double-click opens them (Mac) or with alerts on (Windows): whether Excel shows anything; one file per case (`pivot_shown_<case>`) |
 | `freeze`, `freeze_ui` | `capture/freeze.py mac`, `write`, `read`; `ui-mac`, `ui-write`, `ui-read` | panes frozen and unfrozen from a sheet scrolled to A1, by the object model's split and freeze (`freeze`: the Mac writes `frozenSplit`) and by View > Freeze Panes (`freeze_ui`: `frozen`), both platforms: the sheet's views |
+| `reply_add` | `capture/reply_add.py write`, `read` | replies added to threaded comments through the object model (one, two, to a stored thread, beside a later thread, to a thread xlio wrote), Windows: the threads, the placeholder notes and the persons |
+| `pivot_read` | `capture/pivot_read.py write`, `read`, `mac` | four pivot tables Excel built from one range (rows and columns; two row and two data fields; a page field; a count) and `GETPIVOTDATA` formulas on them, Windows, and Windows' copy recalculated on the Mac: the parts, the cells and each formula's value |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
@@ -271,7 +273,13 @@ from the job's result:
 - `pivot_base` (`capture/pivot_load.py base-write`, `base-read`): the pivot Excel built for `pivot_load`, kept as
   `tests/files/excel/pivot_base.xlsx`; `pivot_load`, `pivot_load_<case>` and `pivot_load_quiet` (`write`, `read`), with
   their Mac twins of the same names (`mac`), and `pivot_shown_<case>` (`shown-write`, `shown-read`; Mac: `mac-shown`),
-  all read in `tests/test_pivot_load.py`.
+  all read in `tests/test_pivot_load.py`;
+- `reply_add` (`capture/reply_add.py write`, `read`), without a Mac twin yet (Excel's AppleScript has no
+  threaded comments), read in `tests/test_replies.py`;
+- `pivot_read` (`capture/pivot_read.py write`, `read`), with its Mac twin `pivot_read.tsv` (`mac`, on
+  Windows' copy), read in `tests/test_pivot.py`;
+- `freeze` and `freeze_ui` (`capture/freeze.py write`, `read`; `ui-write`, `ui-read`), with their Mac twins
+  of the same names (`mac`, `ui-mac`), read in `tests/test_freeze.py`.
 
 Where Windows is not captured, the reader follows the Mac.
 
