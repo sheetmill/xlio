@@ -956,6 +956,39 @@ class Workbook:
         return read_persons(self.parts.xml(part)) if part is not None else {}
 
     @functools.cached_property
+    def external_books(self) -> tuple[str | None, ...]:
+        """The workbook each external link reads, in the order formulas number them.
+
+        ``external_books[n - 1]`` is the workbook a formula's ``[n]`` names (``[1]Sheet1!A1``,
+        ``[2]!EUROCONVERT``): the target of the link's ``externalBook`` relationship as stored
+        (``EUROTOOL.XLAM``, a path or a URL), in the order of the workbook's
+        ``externalReferences``. ``None`` for a link to no workbook (a DDE or OLE link), or one
+        whose part or relationship leads nowhere.
+        """
+        rels = {r.id: r for r in self.parts.relationships(self.workbook_part)}
+        out: list[str | None] = []
+        for element in self._book.root:
+            if local(element.tag) != "externalReferences":
+                continue
+            for ref in element:
+                if local(ref.tag) != "externalReference":
+                    continue
+                rid = next((v for k, v in ref.attrib.items() if local(k) == "id"), None)
+                rel = rels.get(rid or "")
+                out.append(self._external_book(rel.target_part if rel is not None else None))
+        return tuple(out)
+
+    def _external_book(self, part: str | None) -> str | None:
+        if part is None or part not in self.parts:
+            return None
+        book = next((c for c in self.parts.xml(part) if local(c.tag) == "externalBook"), None)
+        if book is None:
+            return None
+        rid = next((v for k, v in book.attrib.items() if local(k) == "id"), None)
+        target = next((r for r in self.parts.relationships(part) if r.id == rid), None)
+        return target.target if target is not None else None
+
+    @functools.cached_property
     def external_links(self) -> tuple[str, ...]:
         """The parts of the workbook's links to other workbooks (``externalLink``).
 

@@ -615,3 +615,38 @@ def test_a_workbook_says_when_it_is_closed(tmp_path):
     with xlio.read_csv(csv) as wb:
         assert not wb.closed
     assert wb.closed
+
+
+def test_external_books_in_the_order_formulas_number_them():
+    """``[1]`` and ``[2]`` follow ``externalReferences``, not the relationships' order."""
+    workbook_rels = rels(
+        ("rId1", f"{DOC}/worksheet", "worksheets/sheet1.xml"),
+        ("rId4", f"{DOC}/externalLink", "externalLinks/externalLink1.xml"),
+        ("rId5", f"{DOC}/externalLink", "externalLinks/externalLink2.xml"),
+        ("rId6", f"{DOC}/externalLink", "externalLinks/externalLink3.xml"),
+    )
+
+    def link(body: str) -> str:
+        return f'<externalLink xmlns="{MAIN}" xmlns:r="{REL}">{body}</externalLink>'
+
+    def target(path: str) -> str:
+        return (f'<Relationships xmlns="{PKG}"><Relationship Id="rId1" '
+                f'Type="{DOC}/externalLinkPath" Target="{path}" TargetMode="External"/>'
+                "</Relationships>")  # fmt: skip
+
+    data = package(
+        workbook_extra='<externalReferences><externalReference r:id="rId5"/>'
+        '<externalReference r:id="rId4"/><externalReference r:id="rId6"/>'
+        '<externalReference r:id="rId9"/></externalReferences>',
+        extra_parts={
+            WORKBOOK_RELS: workbook_rels,
+            "xl/externalLinks/externalLink1.xml": link('<externalBook r:id="rId1"/>'),
+            "xl/externalLinks/_rels/externalLink1.xml.rels": target("EUROTOOL.XLAM"),
+            "xl/externalLinks/externalLink2.xml": link('<externalBook r:id="rId1"/>'),
+            "xl/externalLinks/_rels/externalLink2.xml.rels": target("file:///C:/Data/Rates.xlsx"),
+            "xl/externalLinks/externalLink3.xml": link('<ddeLink ddeService="Excel"/>'),
+        },
+    )
+    assert opened(data).external_books == (
+        "file:///C:/Data/Rates.xlsx", "EUROTOOL.XLAM", None, None)  # fmt: skip
+    assert opened(package()).external_books == ()
