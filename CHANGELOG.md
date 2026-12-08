@@ -37,6 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `style` on `xlio.edit.ColumnChange` and `RowChange` (a line's cell format set outright),
   `xlio.edit.Sheet.reset_columns` and `reset_rows` (lines back to the sheet's defaults, as Excel
   leaves lines cut away), and `set_outline_properties(summary_below=, summary_right=)`.
+- `xlio.edit.Styles.add_differential(dxf)`: a differential format added to the workbook's list, its
+  index returned, for a colour filter (`ColorFilter(dxf_id=...)`); each is its own, as Excel gives
+  each colour filter one (a solid fill of the colour over white, for a font colour too).
 - `xlio.edit.Sheet.refresh_pivot(name, refresh)` with `xlio.edit.PivotRefresh`: a pivot table of the
   core subset (one source range, row and column fields, sum and count, compact layout) refreshed
   from a computed result as Excel writes a refresh: the cache definition with its shared items and

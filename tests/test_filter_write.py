@@ -7,13 +7,14 @@ Excel's, but for the ``xr:uid`` revision id Excel gives the filter.
 
 from __future__ import annotations
 
+import dataclasses
 import io
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
-from capture import filter_off, filter_sort
+from capture import filter_color, filter_off, filter_sort
 
 import xlio.edit
 from xlio._tables import read_autofilter, read_sort_state
@@ -124,3 +125,45 @@ def test_a_color_filter_without_a_fill_entry():
         '<filterColumn colId="1"><colorFilter cellColor="0"/></filterColumn></autoFilter>'
     )
     assert read_autofilter(_element(element)).columns == columns
+
+
+def _color(case: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    text = (CAPTURES / "windows" / "filter_color.tsv").read_text(encoding="utf-8")
+    for line in text.splitlines():
+        if line.startswith(case + "\t"):
+            _, _, index, xml = line.split("\t", 3)
+            out[index] = xml
+    return out
+
+
+@pytest.mark.parametrize("case", ["fill", "two fills", "font", "fill and font"])
+def test_colour_filters_with_their_own_formats(tmp_path, case):
+    """Each colour filter its own dxf, as Excel writes them (capture ``filter_color``, Windows)."""
+    from xlio._styles import read_differential_formats
+
+    excel = _color(case)
+    dxfs = read_differential_formats(ET.fromstring(
+        excel["dxfs"].replace("<dxfs", f'<dxfs xmlns="{MAIN}"', 1)))  # fmt: skip
+    autofilter = read_autofilter(_element(excel["autoFilter"]))
+    base = filter_color.bases(tmp_path)[case]
+    out = io.BytesIO()
+    with xlio.edit.open(base) as package:
+        ids = {}
+        # Excel's save lists the dxf made last first: add them in that order to compare
+        for column in reversed(autofilter.columns):
+            assert column.color is not None
+            assert column.color.dxf_id is not None
+            ids[column.column_id] = package.styles.add_differential(dxfs[column.color.dxf_id])
+        columns = tuple(
+            dataclasses.replace(c, color=dataclasses.replace(c.color, dxf_id=ids[c.column_id]))
+            for c in autofilter.columns if c.color is not None
+        )  # fmt: skip
+        sheet = package.sheet("Data")
+        sheet.set_autofilter(dataclasses.replace(autofilter, columns=columns))
+        for row in excel["hidden"].split():
+            sheet.set_rows(int(row), int(row), RowChange(hidden=True))
+        package.save_to(out)
+    ours = {r[1]: r[2] for r in filter_color.records(out.getvalue())}
+    for key in ("autoFilter", "_FilterDatabase", "hidden", "dxfs"):
+        assert _plain(ours[key]) == _plain(excel[key]), key

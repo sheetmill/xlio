@@ -35,7 +35,7 @@ import xlio
 from xlio._book import Book
 from xlio._calculated import CalculatedColumn
 from xlio._calculated import apply as apply_calculated
-from xlio._cf_write import FormatStep
+from xlio._cf_write import FormatStep, dxf_record
 from xlio._cf_write import prepare as prepare_formats
 from xlio._clear import Box, ClearStep, _touched, cut, cut_validation, ref_of
 from xlio._clear import prepare as prepare_clears
@@ -189,6 +189,16 @@ class Styles:
         which a rule's format does not take, are left out.
         """
         return differential(change)
+
+    def add_differential(self, dxf: xlio.DifferentialFormat) -> int:
+        """Add a differential format (``dxf``) to the workbook's list; returns its index.
+
+        Appended whether or not the list holds an identical one, as Excel gives each colour
+        filter and each conditional format's rule its own (captures ``filter_color``, Windows,
+        and ``add_parts``), and written as :meth:`differential`'s formats are. For a colour
+        filter's ``ColorFilter(dxf_id=...)``, from :meth:`differential` or a ``dxf`` read.
+        """
+        return self._edit.add_dxf(dxf_record(dxf, self._edit.dxf_number_format))
 
     def style_format(self, base: int, name: str) -> int:
         """The index of the cell format of a cell in format ``base`` with a named style applied.
