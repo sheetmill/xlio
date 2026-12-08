@@ -1116,8 +1116,9 @@ class Sheet:
         (capture ``pivot_fields``), compact layout, with the outline flag or without (capture
         ``pivot_build``), or tabular form without dates or number formats on its rows (capture
         ``pivot_tabular``), automatic subtotals on, off or at the bottom and grand totals on or off
-        (capture ``pivot_totals``), page fields showing every item (capture ``pivot_pages``), no
-        grouping, no filters, items in their manual order or sorted
+        (capture ``pivot_totals``), page fields showing every item or one (captures
+        ``pivot_pages``, ``pivot_filters``), items hidden (capture ``pivot_filters``), no
+        grouping, items in their manual order or sorted
         by themselves (capture ``pivot_fields``)), written as Excel writes a refresh, the same on
         both platforms (capture ``pivot_refresh``, Excel for Mac, and
         ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache definition
@@ -1192,6 +1193,10 @@ class Sheet:
                     self._cells[r, c] = Blank(0)
                     continue
                 value, role, level, number_format = found
+                style = styles._index("cellXfs", _pivot_xf(base, role, level, number_format))
+                self.set(r, c, value, style=style)
+        for (r, c), (value, role, level, number_format) in at.cells.items():
+            if r < new[0]:  # the page fields above the table (capture pivot_filters)
                 style = styles._index("cellXfs", _pivot_xf(base, role, level, number_format))
                 self.set(r, c, value, style=style)
         when = refresh.refreshed or datetime.datetime.now()
@@ -1620,8 +1625,6 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     tabular = not table.compact and not any(f.compact or f.outline for f in placed)
     if not (compact or tabular):  # tabular form: capture pivot_tabular
         raise ValueError("a pivot table neither in compact nor in tabular form")
-    if any(p.item is not None for p in table.page_fields):  # every item shown: pivot_pages
-        raise ValueError("a pivot table filtered by a page field")
     for d in table.data_fields:  # average, max and min: capture pivot_fields
         if d.function not in ("sum", "count", "average", "max", "min") or (
             d.show_data_as != "normal"
@@ -1639,8 +1642,6 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     if any(u.path == "pivotField/autoSortScope" for u in table.unparsed):
         raise ValueError("a field sorted by values")
     for pf in table.fields:  # sorted by its items, the caller's order: capture pivot_fields
-        if any(i.hidden for i in pf.items):
-            raise ValueError(f"a field with hidden items ({pf.name!r})")
         if set(pf.subtotals) - {"default"}:
             raise ValueError(f"a field with subtotals by function ({pf.name!r})")
     names = [f.name for f in table.cache.fields]

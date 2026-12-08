@@ -489,12 +489,14 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
             if isinstance(got, datetime.datetime):
                 got = serial(got, date1904)
             cells[row, first_column + j] = (got, "value", 0, data[d].number_format or 0)
-    # the page fields above the table, every item shown, a blank row between (capture
-    # pivot_pages)
+    # the page fields above the table, a blank row between: "(All)", or the item shown
+    # (captures pivot_pages, pivot_filters)
     for k, page in enumerate(table.page_fields):
         row = top - 1 - len(table.page_fields) + k
-        cells[row, left] = (table.fields[page.field].name, "button", 0, 0)
-        cells[row, left + 1] = ("(All)", "plain", 0, 0)
+        name = table.fields[page.field].name
+        cells[row, left] = (name, "button", 0, 0)
+        chosen = "(All)" if page.item is None else _label(item(name, page.item), date1904)
+        cells[row, left + 1] = (chosen, "plain", 0, 0)
     bottom = first_row + len(refresh.row_lines) - 1
     return Layout(top, left, bottom, first_column - 1 + width, header_row, data_row, span, cells,
                   len(table.page_fields))  # fmt: skip

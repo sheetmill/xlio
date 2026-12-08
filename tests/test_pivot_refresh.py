@@ -22,6 +22,7 @@ from capture import (
     pivot_build,
     pivot_combos,
     pivot_fields,
+    pivot_filters,
     pivot_pages,
     pivot_refresh,
     pivot_source,
@@ -340,6 +341,19 @@ def test_page_fields(case, platform):
         package.save_to(out)
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
     rows = _rows(folder / "pivot_pages.tsv", case)
+    assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_filters.CASES))
+def test_hidden_items_and_a_page_item(case, platform):
+    """Items hidden, a page field showing one item (capture ``pivot_filters``)."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_filters.tsv", case)
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(pivot_filters._base(case))) as package:
+        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        package.save_to(out)
     assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
 
 
