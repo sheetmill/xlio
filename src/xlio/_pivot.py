@@ -42,6 +42,12 @@ DataFunction = Literal[
 SortType = Literal["manual", "ascending", "descending"]
 """How a field's items are ordered (``sortType``)."""
 
+GroupBy = Literal["range", "seconds", "minutes", "hours", "days", "months", "quarters", "years"]
+"""What a field's items are grouped by (``groupBy``): ``range`` for numbers, a period for dates."""
+_GROUP_BY: tuple[GroupBy, ...] = (
+    "range", "seconds", "minutes", "hours", "days", "months", "quarters", "years",
+)  # fmt: skip
+
 Axis = Literal["axisRow", "axisCol", "axisPage", "axisValues"]
 SourceType = Literal["worksheet", "external", "consolidation", "scenario"]
 _SOURCES: tuple[SourceType, ...] = ("worksheet", "external", "consolidation", "scenario")
@@ -225,6 +231,57 @@ class PivotSource:
 
 
 @dataclass(frozen=True, slots=True)
+class GroupRange:
+    """How a grouped field's items are grouped by ranges (``rangePr``).
+
+    Excel groups dates by periods into fields it adds, numbers by steps in place (captures
+    ``pivot_group``): the groups run from ``start`` to ``end`` by ``interval``,
+    values outside them under ``<start`` and ``>end``.
+
+    Attributes:
+        group_by: Numbers by ``range``, dates by a period (``groupBy``).
+        start: The first group's start (``startNum``, or ``startDate`` for dates), or ``None``.
+        end: The last group's end (``endNum`` or ``endDate``), or ``None``.
+        interval: The step (``groupInterval``): numbers, or days.
+        auto_start: The start follows the data on a refresh (``autoStart``).
+        auto_end: The end follows the data on a refresh (``autoEnd``).
+    """
+
+    group_by: GroupBy = "range"
+    start: float | datetime.datetime | None = None
+    end: float | datetime.datetime | None = None
+    interval: float = 1
+    auto_start: bool = True
+    auto_end: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class FieldGroup:
+    """A cache field's grouping (``fieldGroup``).
+
+    A field Excel adds when it groups dates (``Years (Date)``) or by hand (``Num2``) has a
+    ``base``, the field grouped, and the groups' ``items``; the field grouped names the coarsest
+    such field as its ``parent``; numbers grouped by steps are grouped in place (their own
+    ``base``). Group membership is computed, never stored in the records.
+
+    Attributes:
+        parent: The field grouping this one's items, by index (``par``), or ``None``.
+        base: The field whose values this one groups, by index (``base``), or ``None``.
+        range: Grouping by ranges (``rangePr``), or ``None``.
+        discrete: Grouping by hand (``discretePr``): each of the base field's shared items' group,
+            an index into ``items``.
+        items: The groups (``groupItems``): texts for ranges (``<start``, the groups, ``>end``);
+            by hand, the values left alone, then the groups' names.
+    """
+
+    parent: int | None = None
+    base: int | None = None
+    range: GroupRange | None = None
+    discrete: tuple[int, ...] = ()
+    items: tuple[CacheValue, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class CacheField:
     """A field of a pivot cache (``cacheField``).
 
@@ -233,7 +290,7 @@ class CacheField:
         items: Its shared items, in file order (the values its records and items point to).
         number_format: Its number format's id.
         formula: A calculated field's formula, or ``None``.
-        grouped: The field is grouped (``fieldGroup``; kept in the cache's ``unparsed``).
+        grouped: The field takes part in a grouping (``fieldGroup``: see ``group``).
         contains_blank: Its values include blanks (``sharedItems containsBlank``).
         contains_date: They include dates (``containsDate``).
         contains_integer: Its numbers are all whole (``containsInteger``).
@@ -248,6 +305,9 @@ class CacheField:
         max_value: The greatest number, or ``None`` (``maxValue``).
         min_date: The earliest date, or ``None`` (``minDate``).
         max_date: The latest date, or ``None`` (``maxDate``; a whole day's, the day after).
+        group: Its grouping (``fieldGroup``), or ``None``.
+        database_field: It has a column of the source, and values in the records
+            (``databaseField``); a field grouping adds has none.
     """
 
     name: str
@@ -268,6 +328,8 @@ class CacheField:
     max_value: float | None = None
     min_date: datetime.datetime | None = None
     max_date: datetime.datetime | None = None
+    group: FieldGroup | None = None
+    database_field: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -422,6 +484,39 @@ def _flags(shared: ET.Element | None) -> dict[str, Any]:
     return out
 
 
+def _number_or_date(number: str | None, date: str | None) -> float | datetime.datetime | None:
+    if date is not None:
+        return _date(date)
+    return double(number) if number is not None else None
+
+
+def _group(element: ET.Element, unparsed: list[Unparsed]) -> FieldGroup:
+    """A ``fieldGroup`` element; children not modeled listed in ``unparsed``."""
+    span: GroupRange | None = None
+    discrete: tuple[int, ...] = ()
+    items: tuple[CacheValue, ...] = ()
+    for c in element:
+        name = local(c.tag)
+        if name == "rangePr":
+            get = c.get
+            span = GroupRange(
+                choice(get("groupBy"), _GROUP_BY, "range"),
+                _number_or_date(get("startNum"), get("startDate")),
+                _number_or_date(get("endNum"), get("endDate")),
+                float(double(get("groupInterval")) or 1),
+                flag(get("autoStart"), True),
+                flag(get("autoEnd"), True),
+            )
+        elif name == "discretePr":
+            discrete = tuple(unsigned(x.get("v"), 0) for x in c if local(x.tag) == "x")
+        elif name == "groupItems":
+            items = tuple(_value(i) for i in c)
+        else:
+            unparsed.append(Unparsed(f"fieldGroup/{name}", c))
+    return FieldGroup(integer(element.get("par")), integer(element.get("base")), span, discrete,
+                      items)  # fmt: skip
+
+
 _CHUNK = 1 << 16
 
 
@@ -498,6 +593,7 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
                     continue
                 items: tuple[CacheValue, ...] = ()
                 grouped = False
+                group: FieldGroup | None = None
                 shared: ET.Element | None = None
                 for c in f:
                     if local(c.tag) == "sharedItems":
@@ -505,7 +601,7 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
                         shared = c
                     elif local(c.tag) == "fieldGroup":
                         grouped = True
-                        unparsed.append(Unparsed("cacheField/fieldGroup", c))
+                        group = _group(c, unparsed)
                     else:
                         unparsed.append(Unparsed(f"cacheField/{local(c.tag)}", c))
                 fields.append(
@@ -516,6 +612,8 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
                         f.get("formula"),
                         grouped,
                         **_flags(shared),
+                        group=group,
+                        database_field=flag(f.get("databaseField"), True),
                     )
                 )
         if name not in _CACHE_MODELED:

@@ -217,3 +217,85 @@ def test_records_are_bounded():
     assert len(list(read_records(io.BytesIO(data), "p", fields, 20))) == 10
     with pytest.raises(LimitError):
         list(read_records(io.BytesIO(data), "p", fields, 19))
+
+
+GROUPED = Path(__file__).parent / "files" / "pivot_group"
+
+
+def _cache(case: str) -> xlio.PivotCache:
+    with xlio.open(GROUPED / f"{case}.grouped.xlsx") as book:
+        (table,) = book["Pivot"].pivot_tables
+        return table.cache
+
+
+def test_dates_grouped_by_periods_add_fields():
+    """Capture ``pivot_group``, case ``dates_ymq``."""
+    cache = _cache("dates_ymq")
+    names = [f.name for f in cache.fields]
+    assert names == ["Date", "Num", "Amount", "Months (Date)", "Quarters (Date)", "Years (Date)"]
+    date = cache.fields[0]
+    assert date.group == xlio.FieldGroup(parent=5)
+    assert date.database_field
+    start, end = datetime.datetime(2023, 11, 20), datetime.datetime(2025, 2, 15)
+    for field, period in zip(cache.fields[3:], ("months", "quarters", "years"), strict=True):
+        assert not field.database_field
+        assert field.items == ()
+        assert field.group is not None
+        assert field.group.base == 0
+        assert field.group.range == xlio.GroupRange(period, start, end)
+    years = cache.fields[5].group
+    assert years is not None
+    assert years.items == ("<11/20/23", "2023", "2024", "2025", ">2/15/25")
+    assert [u.path for u in cache.unparsed] == ["pivotCacheDefinition/extLst"]
+    with xlio.open(GROUPED / "dates_ymq.grouped.xlsx") as book:  # records: the source's fields
+        assert len(next(iter(book["Pivot"].pivot_tables[0].cache.records()))) == 3
+
+
+def test_numbers_grouped_in_place_and_by_hand():
+    numbers = _cache("numbers_10").fields[1]
+    assert numbers.group == xlio.FieldGroup(
+        base=1, range=xlio.GroupRange("range", 2.5, 58.75, 10),
+        items=numbers.group.items if numbers.group else (),
+    )  # fmt: skip
+    assert numbers.group is not None
+    assert numbers.group.items[:2] == ("<2.5", "2.5-12.5")
+    fixed = _cache("numbers_fixed").fields[1].group
+    assert fixed is not None
+    assert fixed.range == xlio.GroupRange("range", 0, 60, 25, auto_start=False, auto_end=False)
+    cache = _cache("discrete")
+    assert cache.fields[1].group == xlio.FieldGroup(parent=3)
+    by_hand = cache.fields[3]
+    assert (by_hand.name, by_hand.database_field) == ("Num2", False)
+    assert by_hand.group is not None
+    assert by_hand.group.base == 1
+    assert by_hand.group.range is None
+    assert len(by_hand.group.discrete) == len(cache.fields[1].items)
+    assert by_hand.group.items[-1] == "Group1"
+
+
+def test_a_range_on_the_source_field_itself():
+    """The corpus's other form: ``rangePr`` on a database field, ``Years`` added unsuffixed."""
+    root = ET.fromstring(
+        f'<pivotCacheDefinition xmlns="{MAIN}"><cacheFields count="2">'
+        '<cacheField name="When" numFmtId="14"><sharedItems containsSemiMixedTypes="0" '
+        'containsNonDate="0" containsDate="1" containsString="0"/><fieldGroup par="1" base="0">'
+        '<rangePr groupBy="months" startDate="2024-01-01T00:00:00" endDate="2024-12-31T00:00:00"/>'
+        '<groupItems count="2"><s v="&lt;1/1/2024"/><s v="Jan"/></groupItems></fieldGroup>'
+        '</cacheField><cacheField name="Years" numFmtId="0" databaseField="0"><fieldGroup base="0">'
+        '<rangePr groupBy="years" startDate="2024-01-01T00:00:00" endDate="2024-12-31T00:00:00"/>'
+        '<groupItems count="1"><s v="2024"/></groupItems></fieldGroup></cacheField></cacheFields>'
+        "</pivotCacheDefinition>"
+    )
+    cache = read_cache(root, "p", None)
+    when, years = cache.fields
+    assert when.database_field
+    assert not years.database_field
+    assert when.group is not None
+    assert years.group is not None
+    assert (when.group.parent, when.group.base) == (1, 0)
+    assert when.group.range is not None
+    assert when.group.range.group_by == "months"
+    assert when.group.items == ("<1/1/2024", "Jan")
+    assert years.group.range is not None
+    assert years.group.range.interval == 1
+    assert cache.unparsed == ()

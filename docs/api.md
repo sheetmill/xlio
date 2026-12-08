@@ -229,6 +229,14 @@
 .. autoclass:: xlio.CacheField
    :members:
 
+.. autoclass:: xlio.FieldGroup
+   :members:
+
+.. autoclass:: xlio.GroupRange
+   :members:
+
+.. autodata:: xlio.GroupBy
+
 .. autodata:: xlio.CacheValue
 
 .. autodata:: xlio.SubtotalFunction
