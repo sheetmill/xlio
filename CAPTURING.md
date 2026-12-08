@@ -167,6 +167,7 @@ records, without paths.
 | `pivot_spill` | `capture/pivot_spill.py write`, `read`, `mac` | pivot tables a refresh would grow over a value (a column further, a row further, both), as `pivot_refresh` builds, keeps and refreshes them: what it records, each cell's `vm`, and the metadata and rich value parts |
 | `filter_color` | `capture/filter_color.py write`, `read` | a list filtered by cell colour, by the same fill on two columns, by font colour, and by a fill and a font colour, through the object model, Windows only (Excel for Mac's AppleScript filters by no colour): as `filter_sort` records, and the `dxfs` |
 | `note_copy` | `capture/note_copy.py mac`, `write`, `read` | five notes with boxes at offsets from 0 to 63 pixels and of several sizes, copied by the object model to the same sheet and to another, both platforms: every sheet's VML part (where Excel places a copied note's box) |
+| `pivot_create` | `capture/pivot_create.py write`, `read` | pivot tables made by the object model (without a name; two from one range; dates on the rows) and an empty one by keys through the Insert > PivotTable dialog, Windows only (Excel for Mac's AppleScript makes no pivot table): the workbook's sheets, `pivotCaches` and relationships, the content types, and every pivot part |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
@@ -312,7 +313,9 @@ from the job's result:
 - `filter_color` (`capture/filter_color.py write`, `read`), without a Mac twin (Excel for Mac's AppleScript
   filters by no colour), read in `tests/test_filter_write.py`;
 - `note_copy` (`capture/note_copy.py write`, `read`), with its Mac twin `note_copy.tsv` (`mac`), read in
-  `tests/test_copies.py`.
+  `tests/test_copies.py`;
+- `pivot_create` (`capture/pivot_create.py write`, `read`), without a Mac twin (Excel for Mac's AppleScript
+  makes no pivot table); read by no test yet.
 
 Where Windows is not captured, the reader follows the Mac.
 
