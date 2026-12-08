@@ -148,6 +148,7 @@ def mac_refreshes(
     base: Callable[[str], bytes],
     ref: Callable[[str], str],
     method: str,
+    records: Callable[[bytes], list[list[str]]] = pivot_refresh.records,
 ) -> Path:
     """``tests/captures/<suite>.tsv``: each case's base opened in Excel for Mac, sheet
     ``Next``'s ``ref`` copied over ``Data``, the pivot table refreshed and a copy saved."""
@@ -179,7 +180,7 @@ def mac_refreshes(
             if why or not out.exists():
                 lines.append("\t".join([case, "refused", "", (why or "no copy")[:300]]))
             else:
-                lines += ["\t".join([case, *r]) for r in pivot_refresh.records(out.read_bytes())]
+                lines += ["\t".join([case, *r]) for r in records(out.read_bytes())]
         finally:
             _osascript('tell application "Microsoft Excel"\n'
                        f"if exists workbook {a} then close workbook {a} saving no\n"
