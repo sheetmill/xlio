@@ -2,15 +2,16 @@
 
 Read as the file stores them, values spelled as the file spells them; elements not modeled
 (grouping, formats, conditional formats, filters, extensions) are kept in ``unparsed``. The
-cache's records are not read here.
+cache's records are streamed on demand (``PivotCache.records``).
 """
 
 from __future__ import annotations
 
 import datetime
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
-from typing import Literal, TypeAlias
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass, field
+from typing import Any, BinaryIO, Literal, TypeAlias, cast
 
 from xlio._errors import ErrorCode
 from xlio._types import Unparsed, choice, double, flag, integer, local, unsigned
@@ -37,6 +38,9 @@ DataFunction = Literal[
     "varp",
 ]  # fmt: skip
 """How a data field summarizes its values, as the file names it."""
+
+SortType = Literal["manual", "ascending", "descending"]
+"""How a field's items are ordered (``sortType``)."""
 
 Axis = Literal["axisRow", "axisCol", "axisPage", "axisValues"]
 SourceType = Literal["worksheet", "external", "consolidation", "scenario"]
@@ -88,6 +92,7 @@ class PivotItem:
         caption: A name given to the item (``n``), or ``None``.
         hidden: Hidden by a filter (``h``).
         show_details: Its details shown (``sd``).
+        missing: No record holds it now (``m``): an item a refresh keeps though its value is gone.
     """
 
     type: ItemType
@@ -96,6 +101,7 @@ class PivotItem:
     caption: str | None = None
     hidden: bool = False
     show_details: bool = True
+    missing: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,6 +120,8 @@ class PivotField:
         subtotal_top: Subtotals above the items.
         show_all: Items without data shown.
         number_format: Its number format's id (``numFmtId``), or ``None``.
+        sort_type: How its items are ordered (``sortType``): ``manual`` keeps them in the order
+            stored, which a refresh keeps.
     """
 
     name: str
@@ -127,6 +135,7 @@ class PivotField:
     subtotal_top: bool = True
     show_all: bool = True
     number_format: int | None = None
+    sort_type: SortType = "manual"
 
 
 @dataclass(frozen=True, slots=True)
@@ -225,6 +234,20 @@ class CacheField:
         number_format: Its number format's id.
         formula: A calculated field's formula, or ``None``.
         grouped: The field is grouped (``fieldGroup``; kept in the cache's ``unparsed``).
+        contains_blank: Its values include blanks (``sharedItems containsBlank``).
+        contains_date: They include dates (``containsDate``).
+        contains_integer: Its numbers are all whole (``containsInteger``).
+        contains_mixed_types: They are of more than one type (``containsMixedTypes``).
+        contains_non_date: They include values other than dates (``containsNonDate``).
+        contains_number: They include numbers (``containsNumber``).
+        contains_semi_mixed_types: They include text, or blanks among other values
+            (``containsSemiMixedTypes``).
+        contains_string: They include text (``containsString``).
+        long_text: Some text is longer than 255 characters (``longText``).
+        min_value: The least number, or ``None`` (``minValue``).
+        max_value: The greatest number, or ``None`` (``maxValue``).
+        min_date: The earliest date, or ``None`` (``minDate``).
+        max_date: The latest date, or ``None`` (``maxDate``; a whole day's, the day after).
     """
 
     name: str
@@ -232,6 +255,19 @@ class CacheField:
     number_format: int = 0
     formula: str | None = None
     grouped: bool = False
+    contains_blank: bool = False
+    contains_date: bool = False
+    contains_integer: bool = False
+    contains_mixed_types: bool = False
+    contains_non_date: bool = True
+    contains_number: bool = False
+    contains_semi_mixed_types: bool = True
+    contains_string: bool = True
+    long_text: bool = False
+    min_value: float | None = None
+    max_value: float | None = None
+    min_date: datetime.datetime | None = None
+    max_date: datetime.datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -262,6 +298,21 @@ class PivotCache:
     refreshed_version: int = 0
     part: str = ""
     unparsed: tuple[Unparsed, ...] = ()
+    _records: Callable[[], Iterator[tuple[CacheValue, ...]]] | None = field(
+        default=None, repr=False, compare=False
+    )
+
+    def records(self) -> Iterator[tuple[CacheValue, ...]]:
+        """The cache's records (``pivotCacheRecords``), streamed one at a time, in file order.
+
+        Each a value per field, a shared item's index resolved to the item. Nothing without a
+        records part (a cache saved without its data).
+
+        Raises:
+            LimitError: The records hold more values than ``ReadLimits.max_cells``.
+            PackageError: The part is refused.
+        """
+        return self._records() if self._records is not None else iter(())
 
 
 @dataclass(frozen=True, slots=True)
@@ -336,6 +387,86 @@ def _value(item: ET.Element) -> CacheValue:
     return text
 
 
+_FLAGS = {
+    "contains_blank": ("containsBlank", False),
+    "contains_date": ("containsDate", False),
+    "contains_integer": ("containsInteger", False),
+    "contains_mixed_types": ("containsMixedTypes", False),
+    "contains_non_date": ("containsNonDate", True),
+    "contains_number": ("containsNumber", False),
+    "contains_semi_mixed_types": ("containsSemiMixedTypes", True),
+    "contains_string": ("containsString", True),
+    "long_text": ("longText", False),
+}
+
+
+def _date(text: str | None) -> datetime.datetime | None:
+    if text is None:
+        return None
+    try:
+        return datetime.datetime.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def _flags(shared: ET.Element | None) -> dict[str, Any]:
+    """A ``sharedItems`` element's flags and bounds, as ``CacheField`` takes them."""
+    if shared is None:
+        return {}
+    out: dict[str, Any] = {k: flag(shared.get(a), d) for k, (a, d) in _FLAGS.items()}
+    out["min_value"] = double(shared.get("minValue")) if shared.get("minValue") else None
+    out["max_value"] = double(shared.get("maxValue")) if shared.get("maxValue") else None
+    out["min_date"] = _date(shared.get("minDate"))
+    out["max_date"] = _date(shared.get("maxDate"))
+    return out
+
+
+_CHUNK = 1 << 16
+
+
+def read_records(
+    stream: BinaryIO, part: str, fields: tuple[CacheField, ...], limit: int
+) -> Iterator[tuple[CacheValue, ...]]:
+    """The records of a ``pivotCacheRecords`` part, streamed one ``<r>`` at a time."""
+    from xlio._package import LimitError, PackageError
+
+    parser: ET.XMLPullParser[ET.Element] = ET.XMLPullParser(events=("start", "end"))
+    root: ET.Element | None = None
+    seen = 0
+    with stream:
+        try:
+            while True:
+                chunk = stream.read(_CHUNK)
+                if chunk:
+                    parser.feed(chunk)
+                else:
+                    parser.close()
+                for pair in parser.read_events():
+                    event, element = cast(tuple[str, ET.Element], pair)
+                    if root is None:
+                        root = element
+                        continue
+                    if event != "end" or local(element.tag) != "r":
+                        continue
+                    record: list[CacheValue] = []
+                    for k, value in enumerate(element):
+                        if local(value.tag) == "x":
+                            items = fields[k].items if k < len(fields) else ()
+                            index = unsigned(value.get("v"), 0)
+                            record.append(items[index] if index < len(items) else None)
+                        else:
+                            record.append(_value(value))
+                    seen += max(len(record), 1)
+                    if seen > limit:
+                        raise LimitError(f"{part}: more than the limit of {limit} values")
+                    root.clear()
+                    yield tuple(record)
+                if not chunk:
+                    return
+        except ET.ParseError as exc:
+            raise PackageError(f"{part}: {exc}") from exc
+
+
 _CACHE_MODELED = frozenset({"cacheSource", "cacheFields"})
 
 
@@ -366,9 +497,11 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
                     continue
                 items: tuple[CacheValue, ...] = ()
                 grouped = False
+                shared: ET.Element | None = None
                 for c in f:
                     if local(c.tag) == "sharedItems":
                         items = tuple(_value(i) for i in c)
+                        shared = c
                     elif local(c.tag) == "fieldGroup":
                         grouped = True
                         unparsed.append(Unparsed("cacheField/fieldGroup", c))
@@ -379,6 +512,7 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
                         unsigned(f.get("numFmtId"), 0),
                         f.get("formula"),
                         grouped,
+                        **_flags(shared),
                     )
                 )
         if name not in _CACHE_MODELED:
@@ -439,6 +573,7 @@ def _field(element: ET.Element, cache: CacheField | None) -> PivotField:
                     item.get("n"),
                     flag(item.get("h"), False),
                     flag(item.get("sd"), True),
+                    flag(item.get("m"), False),
                 )
             )
     subtotals: list[SubtotalFunction] = (
@@ -458,6 +593,7 @@ def _field(element: ET.Element, cache: CacheField | None) -> PivotField:
         flag(element.get("subtotalTop"), True),
         flag(element.get("showAll"), True),
         integer(element.get("numFmtId")),
+        choice(element.get("sortType"), ("manual", "ascending", "descending"), "manual"),
     )
 
 

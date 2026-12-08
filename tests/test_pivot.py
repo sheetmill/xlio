@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
+import pytest
 from capture import pivot_load
 
 import xlio
@@ -116,3 +117,71 @@ def test_pivots_excel_built_in_several_shapes():
     assert paged.page_fields == (xlio.PageField(2, None),)
     assert counted.data_fields[0].name == "Count of Item"
     assert grid.cache.source == xlio.PivotSource("worksheet", "Data", "A1:D13")
+
+
+def test_records_stream_as_the_source_holds_them():
+    """The cache's records, shared items resolved, against the source range Excel read."""
+    book = xlio.open(Path(__file__).parent / "files" / "excel" / "pivot_read.xlsx")
+    (table, *_) = book["P1"].pivot_tables
+    source = [
+        tuple(c.value for c in row)
+        for row in _rows(book["Data"], table.cache.source.ref)  # type: ignore[union-attr]
+    ][1:]
+    assert list(table.cache.records()) == source
+    assert table.cache.record_count == len(source)
+
+
+def _rows(sheet: xlio.Sheet, ref: str) -> list[list[xlio.Cell]]:
+    rows: dict[int, list[xlio.Cell]] = {}
+    for cell in sheet.cells(ref):
+        rows.setdefault(cell.row, []).append(cell)
+    return [rows[r] for r in sorted(rows)]
+
+
+def test_shared_items_flags_and_bounds():
+    root = ET.fromstring(
+        '<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        '<cacheFields count="3"><cacheField name="T"><sharedItems containsBlank="1" count="2">'
+        '<s v="a"/><m/></sharedItems></cacheField>'
+        '<cacheField name="N" numFmtId="0"><sharedItems containsSemiMixedTypes="0" '
+        'containsString="0" containsNumber="1" containsInteger="1" minValue="1" maxValue="11"/>'
+        '</cacheField><cacheField name="D" numFmtId="14"><sharedItems containsSemiMixedTypes="0" '
+        'containsNonDate="0" containsDate="1" containsString="0" minDate="2024-01-05T00:00:00" '
+        'maxDate="2024-03-01T00:00:00" count="1"><d v="2024-01-05T00:00:00"/></sharedItems>'
+        "</cacheField></cacheFields></pivotCacheDefinition>"
+    )
+    text, number, date = read_cache(root, "p", None).fields
+    assert (text.contains_blank, text.contains_string, text.contains_number) == (True, True, False)
+    assert (number.contains_semi_mixed_types, number.contains_string, number.contains_integer,
+            number.min_value, number.max_value) == (False, False, True, 1.0, 11.0)  # fmt: skip
+    assert (date.contains_non_date, date.contains_date, date.min_date, date.max_date) == (
+        False, True, datetime.datetime(2024, 1, 5), datetime.datetime(2024, 3, 1))  # fmt: skip
+
+
+def test_a_missing_item_and_a_sorted_field():
+    from xlio._pivot import _field
+
+    element = ET.fromstring(
+        '<pivotField xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        'axis="axisRow" sortType="ascending"><items count="3"><item x="0"/><item m="1" x="1"/>'
+        '<item t="default"/></items></pivotField>'
+    )
+    field = _field(element, xlio.CacheField("R", ("East", "North")))
+    assert field.sort_type == "ascending"
+    assert [(i.value, i.missing) for i in field.items] == [("East", False), ("North", True),
+                                                           (None, False)]  # fmt: skip
+
+
+def test_records_are_bounded():
+    from xlio._package import LimitError
+    from xlio._pivot import read_records
+
+    data = (
+        b'<pivotCacheRecords xmlns="x">'
+        + b'<r><n v="1"/><n v="2"/></r>' * 10
+        + b"</pivotCacheRecords>"
+    )
+    fields = (xlio.CacheField("a", ()), xlio.CacheField("b", ()))
+    assert len(list(read_records(io.BytesIO(data), "p", fields, 20))) == 10
+    with pytest.raises(LimitError):
+        list(read_records(io.BytesIO(data), "p", fields, 19))

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import io
 import os
@@ -30,7 +31,7 @@ from xlio._drawing import Drawing, Vml, read_drawing, read_vml
 from xlio._errors import STORED, ErrorCode
 from xlio._formulas import FormulaCell
 from xlio._package import LimitError, Package, PackageError, ReadLimits
-from xlio._pivot import PivotCache, PivotTable, read_cache, read_pivot_table
+from xlio._pivot import PivotCache, PivotTable, read_cache, read_pivot_table, read_records
 from xlio._print import PageBreak, PageSetup, PrintArea, PrintTitles, print_area, print_titles
 from xlio._protection import (
     SheetProtection,
@@ -935,6 +936,16 @@ class Workbook:
                     if rid is not None and rid == ids.get(part):
                         cache_id = integer(c.get("cacheId"))
             found = read_cache(self.parts.xml(part), part, cache_id)
+            records = next(
+                (r.target_part for r in self.parts.relationships(part)
+                 if r.type.endswith("/pivotCacheRecords") and r.target_part in self.parts),
+                None,
+            )  # fmt: skip
+            if records is not None:
+                parts, fields = self.parts, found.fields
+                limit = self._book.package.limits.max_cells
+                found = dataclasses.replace(found, _records=lambda: read_records(
+                    parts.open(records), records, fields, limit))  # fmt: skip
             self._pivot_caches[part] = found
         return found
 

@@ -13,7 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `PivotLine`, `DataField`, `PageField`, `PivotStyleInfo`, `PivotSource`, `CacheField`, with the
   types `CacheValue` and `SubtotalFunction`): the location, fields and their items with the cached
   values they show, the rows and columns of the body as stored, the data fields, the style, and
-  the cache's source, fields, shared items and `refreshOnLoad`. The cache's records are not read.
+  the cache's source, fields, shared items with their flags and bounds, and `refreshOnLoad`; an
+  item's missing flag and a field's `sort_type`; and `PivotCache.records()`, the cache's records
+  streamed under `ReadLimits.max_cells`.
 - `xlio.edit.Sheet.freeze(rows, columns)` and `unfreeze()`: frozen panes in the sheet's first view,
   as View > Freeze Panes writes them from the sheet scrolled to A1 (a pane or split the view holds
   is replaced).
