@@ -178,6 +178,7 @@ records, without paths.
 | `pivot_filters` | `capture/pivot_filters.py write`, `read`, `mac` | tables Excel built (captures `pivot_refresh`, cases `basic` and `nest`, and `pivot_pages`, case `page`) with an item of a row, column or inner row field hidden, or the page field showing one item, refreshed after their source changed, on both platforms: the pivot parts and sheet `Pivot`'s cells |
 | `pivot_widths` | `capture/pivot_widths.py write`, `read`, `mac` | which cells Excel measures fitting a pivot table's columns: a build under a long text in one of its columns (Windows), refreshes with a long text above the table and with the table two columns narrower (both platforms): sheet `Pivot`'s `<cols>` and the table's location |
 | `pivot_shared` | `capture/pivot_shared.py write`, `read`, `mac` | two pivot tables on one cache (the table Excel built in capture `pivot_refresh`, case `basic`, and a second one pointed at its cache), one of them refreshed after the source changed, on both platforms: every pivot part and sheet `Pivot`'s cells |
+| `pivot_functions` | `capture/pivot_functions.py write`, `read`, `mac` | pivot tables Excel for Windows built with data fields summarized by average, max and min, kept before the refresh in `tests/files/pivot_functions/`, their source changed and the table refreshed, on Windows by the object model and on the Mac by AppleScript on the same kept workbooks: the pivot parts and sheet `Pivot`'s cells |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
@@ -345,7 +346,9 @@ from the job's result:
 - `pivot_widths` (`capture/pivot_widths.py write`, `read`), with its Mac twin `pivot_widths.tsv` (`mac`, the
   refreshes); read by no test: the widths are the caller's;
 - `pivot_shared` (`capture/pivot_shared.py write`, `read`), with its Mac twin `pivot_shared.tsv` (`mac`), read in
-  `tests/test_pivot_refresh.py`.
+  `tests/test_pivot_refresh.py`;
+- `pivot_functions` (`capture/pivot_functions.py write`, `read`), with its Mac twin `pivot_functions.tsv` (`mac`, on
+  the kept Windows copies), read in `tests/test_pivot_create.py` and `tests/test_pivot_refresh.py`.
 
 Where Windows is not captured, the reader follows the Mac.
 

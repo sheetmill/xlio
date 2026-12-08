@@ -4,7 +4,7 @@
     uv run python -m capture.pivot_pages read JOB_DIR RESULT_DIR  # windows/pivot_pages.tsv
     uv run python -m capture.pivot_pages mac                      # pivot_pages.tsv
 
-As ``capture/pivot_pages.py`` does, on its data, for tables with page fields, every item
+As ``capture/pivot_combos.py`` does, on its data, for tables with page fields, every item
 shown: one page field with a row field; with a row and a column field; two page fields; a page
 field with two data fields. Each case's base (XlsxWriter's) holds the source on
 sheet ``Data`` and the changed source on ``Next``. On Windows the job's ``pivot_table`` builds the
