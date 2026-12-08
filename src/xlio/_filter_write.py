@@ -40,7 +40,7 @@ def _column(p: str, column: FilterColumn) -> str:
             inner += (f"<{p}dateGroupItem" + "".join(f' {k}="{v}"' for k, v in parts
                                                      if v is not None)
                       + f' dateTimeGrouping="{g.grouping}"/>')  # fmt: skip
-        body += f"<{p}filters{blank}>{inner}</{p}filters>"
+        body += f"<{p}filters{blank}>{inner}</{p}filters>" if inner else f"<{p}filters{blank}/>"
     if column.custom:
         joined = ' and="1"' if column.custom_and else ""
         inner = ""

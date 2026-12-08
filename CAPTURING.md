@@ -162,6 +162,7 @@ records, without paths.
 | `filter_sort` | `capture/filter_sort.py mac`, `write`, `read` | a list filtered through the object model (drop-downs, comparisons, values, top two, above average, two columns) and sorted, alone and while filtered, both platforms (the Mac's AppleScript takes no values or top filter): `autoFilter`, `sortState`, the `_FilterDatabase` name and the rows hidden |
 | `line_reset` | `capture/line_reset.py mac`, `write`, `read` | whole columns and rows with widths, heights, formats and an outline level of their own, cut and pasted elsewhere, both platforms: what Excel leaves of the lines cut and writes for those pasted to |
 | `copies` | `capture/copies.py mac`, `write`, `read` | a range holding a whole table (a calculated column, a totals row), part of a table, a note, a threaded comment, a picture and a text box, copied on its sheet, to another, twice and in part, by keys and by the object model, both platforms: every sheet's formulas and table, comments, threaded comments, VML and drawing parts, the persons, the differential formats and the package's parts |
+| `filter_off` | `capture/filter_off.py mac`, `write`, `read` | a list's filter removed by keys (Ctrl+Shift+L, Command+Shift+F) and by the object model (the Mac's AppleScript leaves the filter on), the drop-downs alone removed by keys, and blanks alone filtered, both platforms: recorded as `filter_sort` |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
@@ -297,7 +298,9 @@ from the job's result:
 - `line_reset` (`capture/line_reset.py write`, `read`), with its Mac twin `line_reset.tsv` (`mac`), read in
   `tests/test_line_reset.py`;
 - `copies` (`capture/copies.py write`, `read`), with its Mac twin `copies.tsv` (`mac`), read in
-  `tests/test_copies.py`.
+  `tests/test_copies.py`;
+- `filter_off` (`capture/filter_off.py write`, `read`), with its Mac twin `filter_off.tsv` (`mac`), read in
+  `tests/test_filter_write.py`.
 
 Where Windows is not captured, the reader follows the Mac.
 

@@ -1,0 +1,20 @@
+# suite: filter_off (capture/filter_off.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-08; method: the base built by capture/filter_off.py, the list filtered through AppleScript (autofilter range) and the filter removed through AppleScript or by Command+Shift+F (System Events), and an .xlsx copy saved
+case	kind	index	xml
+removed by object	sheet	autoFilter	<autoFilter ref="A1:C7" xr:uid="{00000000-0001-0000-0000-000000000000}"><filterColumn colId="1"><customFilters><customFilter operator="greaterThan" val="2"/></customFilters></filterColumn></autoFilter>
+removed by object	sheet	sortState	absent
+removed by object	book	_FilterDatabase	<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!$A$1:$C$7</definedName>
+removed by object	rows	hidden	4
+removed by keys	sheet	autoFilter	absent
+removed by keys	sheet	sortState	absent
+removed by keys	book	_FilterDatabase	<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!$A$1:$C$7</definedName>
+removed by keys	rows	hidden	none
+drop-downs removed by keys	sheet	autoFilter	absent
+drop-downs removed by keys	sheet	sortState	absent
+drop-downs removed by keys	book	_FilterDatabase	<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!$A$1:$C$7</definedName>
+drop-downs removed by keys	rows	hidden	none
+blanks	sheet	autoFilter	<autoFilter ref="A1:C7" xr:uid="{00000000-0001-0000-0000-000000000000}"><filterColumn colId="2"><filters blank="1"/></filterColumn></autoFilter>
+blanks	sheet	sortState	absent
+blanks	book	_FilterDatabase	<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!$A$1:$C$7</definedName>
+blanks	rows	hidden	2 3 4 6 7

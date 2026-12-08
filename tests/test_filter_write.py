@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
-from capture import filter_sort
+from capture import filter_off, filter_sort
 
 import xlio.edit
 from xlio._tables import read_autofilter, read_sort_state
@@ -66,8 +66,21 @@ def test_filters_and_sorts_as_excel_writes_them(tmp_path, platform, case):
         assert _plain(ours[key]) == _plain(excel[key]), key
 
 
-def test_removing_a_filter_removes_its_name(tmp_path):
-    base = filter_sort.bases(tmp_path)["on"]
+def _off(platform: str) -> dict[str, dict[str, str]]:
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    out: dict[str, dict[str, str]] = {}
+    for line in (folder / "filter_off.tsv").read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith(("#", "case\t")):
+            case, _, index, xml = line.split("\t", 3)
+            out.setdefault(case, {})[index] = xml
+    return out
+
+
+@pytest.mark.parametrize("platform", ["mac", "windows"])
+def test_removing_a_filter_keeps_its_name(tmp_path, platform):
+    """Excel keeps ``_xlnm._FilterDatabase`` when a filter is removed (capture ``filter_off``)."""
+    excel = _off(platform)["removed by keys"]
+    base = filter_off.bases(tmp_path)["removed by keys"]
     on, off = io.BytesIO(), io.BytesIO()
     with xlio.edit.open(base) as package:
         package.sheet("Data").set_autofilter(xlio.AutoFilter("A1:C7"))
@@ -76,7 +89,25 @@ def test_removing_a_filter_removes_its_name(tmp_path):
         package.sheet("Data").set_autofilter(None)
         package.save_to(off)
     records = {r[1]: r[2] for r in filter_sort.records(off.getvalue())}
-    assert (records["autoFilter"], records["_FilterDatabase"]) == ("absent", "absent")
+    for key in ("autoFilter", "_FilterDatabase"):
+        assert records[key] == excel[key], key
+
+
+@pytest.mark.parametrize("platform", ["mac", "windows"])
+def test_a_filter_of_blanks_alone(tmp_path, platform):
+    """``<filters blank="1"/>``, self-closed, as Excel writes it (capture ``filter_off``)."""
+    excel = _off(platform)["blanks"]
+    base = filter_off.bases(tmp_path)["blanks"]
+    out = io.BytesIO()
+    with xlio.edit.open(base) as package:
+        sheet = package.sheet("Data")
+        sheet.set_autofilter(read_autofilter(_element(excel["autoFilter"])))
+        for row in excel["hidden"].split():
+            sheet.set_rows(int(row), int(row), RowChange(hidden=True))
+        package.save_to(out)
+    ours = {r[1]: r[2] for r in filter_sort.records(out.getvalue())}
+    for key in ("autoFilter", "_FilterDatabase", "hidden"):
+        assert _plain(ours[key]) == _plain(excel[key]), key
 
 
 def test_a_color_filter_without_a_fill_entry():

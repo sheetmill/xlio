@@ -19,7 +19,6 @@ found with :meth:`Styles.cell_format`.
 
 from __future__ import annotations
 
-import contextlib
 import dataclasses
 import datetime
 import io
@@ -1015,8 +1014,9 @@ class Sheet:
         Written as Excel writes an AutoFilter (capture ``filter_sort``, alike on both
         platforms): the sheet's ``autoFilter`` with each column's criteria (and a sort state
         inside it, where given), and the workbook's hidden ``_xlnm._FilterDatabase`` name for
-        the range, which Excel keeps with every sheet filter. Which rows the criteria hide is
-        the caller's: hide them with :meth:`set_rows`, as Excel hides them.
+        the range, which Excel keeps with every sheet filter and keeps when the filter is removed
+        (capture ``filter_off``, both platforms, by keys and by the object model). Which rows
+        the criteria hide is the caller's: hide them with :meth:`set_rows`, as Excel hides them.
 
         Args:
             autofilter: The filter, its range given, or ``None``.
@@ -1027,14 +1027,10 @@ class Sheet:
         if autofilter is not None and autofilter.ref is None:
             raise ValueError("an AutoFilter needs its range")
         self._autofilter = (autofilter,)
-        if self._book is not None:
-            if autofilter is None:
-                with contextlib.suppress(KeyError):
-                    self._book().apply(DeleteName("_xlnm._FilterDatabase", self.name))
-            else:
-                absolute = re.sub(r"([A-Za-z]+)(\d+)", r"$\1$\2", autofilter.ref or "")
-                text = f"{_quoted_sheet(self.name)}!{absolute}"
-                self._book().apply(SetName("_xlnm._FilterDatabase", text, self.name, None, True))
+        if self._book is not None and autofilter is not None:
+            absolute = re.sub(r"([A-Za-z]+)(\d+)", r"$\1$\2", autofilter.ref or "")
+            text = f"{_quoted_sheet(self.name)}!{absolute}"
+            self._book().apply(SetName("_xlnm._FilterDatabase", text, self.name, None, True))
 
     def set_sort_state(self, state: xlio.SortState | None) -> None:
         """Record the sort last applied to a range of the sheet, or (``None``) remove it.
