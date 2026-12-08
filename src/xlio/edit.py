@@ -1227,11 +1227,13 @@ class Sheet:
         platforms and by both routes (captures ``copies`` and
         ``tests/captures/windows/copies.tsv``): in cell order, a note with its author and text
         and a new revision id; a thread with new ids, its replies, person, time and text kept,
-        and a new placeholder note. The note's box is the source's, its ``x:Anchor`` moved by
-        the offset (its offsets in pixels kept), and its position in points (the ``style``) by
-        the distance from the source's anchor cell to the copy's, measured with the sizes the
-        caller gives. Excel for Mac gives a thread's placeholder note a box of its own (a known
-        deviation). The cells' values are the caller's.
+        and a new placeholder note. The note's box keeps the source's size and goes to the
+        default place for its new cell, as Excel places it on the edit's platform (captures
+        ``note_copy`` and ``copies``): the next column at 15 units, the row above at 10 units on
+        Windows and 5 on the Mac, units pixels on Windows and points on the Mac; its anchor's far
+        corner and its position in points measured with the sizes the caller gives. Excel for
+        Mac gives a thread's placeholder its own size, 104 by 69 points. The cells' values are
+        the caller's.
 
         Args:
             source_sheet: The sheet holding the notes, as stored.
@@ -1908,7 +1910,10 @@ class Package:
             ))  # fmt: skip
         for p in s._pivot_steps:
             _write_pivot(edit, p)
-        stages += [prepare_comment_copies(edit, s.part, c) for c in s._comment_copies]
+        stages += [
+            prepare_comment_copies(edit, s.part, dataclasses.replace(c, platform=self.platform))
+            for c in s._comment_copies
+        ]
         stages += [prepare_drawing_copies(edit, s.part, d) for d in s._drawing_copies]
         return stages
 

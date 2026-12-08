@@ -1,0 +1,376 @@
+# suite: note_copy
+# generator: capture/note_copy.py
+# method: the job beside this file opens a copy of the base (built by
+#   capture/note_copy.py), copies a range holding notes (copy_range) and saves an
+#   .xlsx copy; accounts recorded as anonymous (capture/identity.py)
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Tahoma",
+#       "head_revision": 7.05,
+#       "style": "Bold",
+#       "version": "Version 7.05"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Tahoma",
+#       "head_revision": 7.05,
+#       "style": "Regular",
+#       "version": "Version 7.05"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       215.9,
+#       279.4
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 7637,
+#      "sha256": "fef0225d58d269d52b4e5d4c5c0fbc34f48daf4c938fc7e7829d84aa8a2c36f5"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 7637,
+#      "sha256": "fef0225d58d269d52b4e5d4c5c0fbc34f48daf4c938fc7e7829d84aa8a2c36f5"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4903,
+#      "sha256": "bc2557a6888c00484cf358ddd7a992c69164215922a68ee096489186aef104ee"
+#     }
+#    },
+#    "job_id": "xlio-20261208-103935-note-copy",
+#    "manifest_sha256": "c49b5e8daa74dd2cecc21ce56fbaacc937086115d40dc05428bc1db94327f9b0",
+#    "runner_version": "0.1.91"
+#   }
+case	kind	index	xml
+same	Data	formulas	none
+same	Data	tableParts	absent
+same	Data	drawing	absent
+same	Data	legacyDrawing	<legacyDrawing r:id="rId1"/>
+same	Data	comments xl/comments1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>Ann</author></authors><commentList><comment ref="B2" authorId="0" shapeId="0" xr:uid="{86A4CAF3-D850-4CEF-8860-2208BB245825}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 2</t></r></text></comment><comment ref="E4" authorId="0" shapeId="0" xr:uid="{D24CC5DF-EA3D-4AAB-9000-46CBF810FEB2}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 2</t></r></text></comment><comment ref="B6" authorId="0" shapeId="0" xr:uid="{3F39096C-DAE0-4F4C-941D-5EE32810A2BE}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 6</t></r></text></comment><comment ref="E8" authorId="0" shapeId="0" xr:uid="{54405E87-8EB7-45F7-B5CF-8E4D05B28782}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 6</t></r></text></comment><comment ref="B10" authorId="0" shapeId="0" xr:uid="{5214BD8B-AA27-46D4-9B37-CDE51F9C3F2D}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 10</t></r></text></comment><comment ref="E12" authorId="0" shapeId="0" xr:uid="{95F340FB-A126-452A-946E-5704C4A799E7}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 10</t></r></text></comment><comment ref="B14" authorId="0" shapeId="0" xr:uid="{6830ECAB-4234-44E6-AB86-E20F81AE22A9}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 14</t></r></text></comment><comment ref="E16" authorId="0" shapeId="0" xr:uid="{3DDF8403-E03A-45EB-AFDE-005BE04A62D8}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 14</t></r></text></comment><comment ref="B18" authorId="0" shapeId="0" xr:uid="{2BB16C6E-B636-4E2E-8D03-FAC91132DB2A}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 18</t></r></text></comment><comment ref="E20" authorId="0" shapeId="0" xr:uid="{41D997C6-83DD-4F4F-B676-8C7862DD7DB9}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 18</t></r></text></comment></commentList></comments>
+same	Data	vmlDrawing xl/drawings/vmlDrawing1.vml	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:107.25pt;margin-top:7.5pt;width:108pt;height:59.25pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 15, 0, 10, 4, 31, 4, 9</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>1</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1026" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:96pt;margin-top:60pt;width:96pt;height:60pt;z-index:2;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 0, 4, 0, 4, 0, 8, 0</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>5</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1027" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:101.25pt;margin-top:122.25pt;width:105.75pt;height:1in;z-index:3;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 7, 8, 3, 4, 20, 12, 19</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>9</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1028" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:126pt;margin-top:192.75pt;width:117.75pt;height:48pt;z-index:4;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 40, 12, 17, 5, 5, 16, 1</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>13</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1029" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:191.25pt;margin-top:254.25pt;width:104.25pt;height:57pt;\r\n  z-index:5;visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    3, 63, 16, 19, 6, 10, 20, 15</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>17</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1030" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:251.25pt;margin-top:37.5pt;width:108pt;height:59.25pt;z-index:6;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    5, 15, 2, 10, 7, 31, 6, 9</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>3</x:Row>\r\n   <x:Column>4</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1031" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:251.25pt;margin-top:97.5pt;width:96pt;height:60pt;z-index:7;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    5, 15, 6, 10, 7, 15, 10, 10</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>7</x:Row>\r\n   <x:Column>4</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1032" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:251.25pt;margin-top:157.5pt;width:105.75pt;height:1in;z-index:8;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    5, 15, 10, 10, 7, 28, 15, 6</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>11</x:Row>\r\n   <x:Column>4</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1033" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:251.25pt;margin-top:217.5pt;width:117.75pt;height:48pt;z-index:9;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    5, 15, 14, 10, 7, 44, 17, 14</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>15</x:Row>\r\n   <x:Column>4</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1034" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:251.25pt;margin-top:277.5pt;width:104.25pt;height:57pt;z-index:10;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    5, 15, 18, 10, 7, 26, 22, 6</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>19</x:Row>\r\n   <x:Column>4</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+same	Other	formulas	none
+same	Other	tableParts	absent
+same	Other	drawing	absent
+same	Other	legacyDrawing	absent
+same	book	persons	absent
+same	book	definedNames	absent
+same	styles	dxfs	<dxfs count="0"/>
+same	styles	cellXfs count	1
+same	package	parts	[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/drawings/vmlDrawing1.vml xl/sharedStrings.xml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/sheet1.xml xl/worksheets/sheet2.xml
+other	Data	formulas	none
+other	Data	tableParts	absent
+other	Data	drawing	absent
+other	Data	legacyDrawing	<legacyDrawing r:id="rId1"/>
+other	Data	comments xl/comments1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>Ann</author></authors><commentList><comment ref="B2" authorId="0" shapeId="0" xr:uid="{86A4CAF3-D850-4CEF-8860-2208BB245825}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 2</t></r></text></comment><comment ref="B6" authorId="0" shapeId="0" xr:uid="{3F39096C-DAE0-4F4C-941D-5EE32810A2BE}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 6</t></r></text></comment><comment ref="B10" authorId="0" shapeId="0" xr:uid="{5214BD8B-AA27-46D4-9B37-CDE51F9C3F2D}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 10</t></r></text></comment><comment ref="B14" authorId="0" shapeId="0" xr:uid="{6830ECAB-4234-44E6-AB86-E20F81AE22A9}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 14</t></r></text></comment><comment ref="B18" authorId="0" shapeId="0" xr:uid="{2BB16C6E-B636-4E2E-8D03-FAC91132DB2A}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 18</t></r></text></comment></commentList></comments>
+other	Data	vmlDrawing xl/drawings/vmlDrawing1.vml	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="1"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s1025" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:107.25pt;margin-top:7.5pt;width:108pt;height:59.25pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 15, 0, 10, 4, 31, 4, 9</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>1</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1026" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:96pt;margin-top:60pt;width:96pt;height:60pt;z-index:2;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 0, 4, 0, 4, 0, 8, 0</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>5</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1027" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:101.25pt;margin-top:122.25pt;width:105.75pt;height:1in;z-index:3;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 7, 8, 3, 4, 20, 12, 19</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>9</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1028" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:126pt;margin-top:192.75pt;width:117.75pt;height:48pt;z-index:4;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    2, 40, 12, 17, 5, 5, 16, 1</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>13</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s1029" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:191.25pt;margin-top:254.25pt;width:104.25pt;height:57pt;\r\n  z-index:5;visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    3, 63, 16, 19, 6, 10, 20, 15</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>17</x:Row>\r\n   <x:Column>1</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+other	Other	formulas	none
+other	Other	tableParts	absent
+other	Other	drawing	absent
+other	Other	legacyDrawing	<legacyDrawing r:id="rId1"/>
+other	Other	comments xl/comments2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision"><authors><author>Ann</author></authors><commentList><comment ref="C6" authorId="0" shapeId="0" xr:uid="{4DD94DE5-966D-4AAF-98E1-8FB2ABD536BA}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 2</t></r></text></comment><comment ref="C10" authorId="0" shapeId="0" xr:uid="{A1A8FE75-7066-469A-A189-0F17F13DFD96}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 6</t></r></text></comment><comment ref="C14" authorId="0" shapeId="0" xr:uid="{C1966810-F7CD-403D-938E-F987AD61EE47}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 10</t></r></text></comment><comment ref="C18" authorId="0" shapeId="0" xr:uid="{6FCF2BB7-6B31-41EE-9FB2-3C2D4A259A03}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 14</t></r></text></comment><comment ref="C22" authorId="0" shapeId="0" xr:uid="{06550EB8-8C0D-496E-B670-739C13C6617C}"><text><r><rPr><b/><sz val="9"/><color indexed="81"/><rFont val="Tahoma"/><charset val="1"/></rPr><t>note 18</t></r></text></comment></commentList></comments>
+other	Other	vmlDrawing xl/drawings/vmlDrawing2.vml	<xml xmlns:v="urn:schemas-microsoft-com:vml"\r\n xmlns:o="urn:schemas-microsoft-com:office:office"\r\n xmlns:x="urn:schemas-microsoft-com:office:excel">\r\n <o:shapelayout v:ext="edit">\r\n  <o:idmap v:ext="edit" data="2"/>\r\n </o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202"\r\n  path="m,l,21600r21600,l21600,xe">\r\n  <v:stroke joinstyle="miter"/>\r\n  <v:path gradientshapeok="t" o:connecttype="rect"/>\r\n </v:shapetype><v:shape id="_x0000_s2049" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:155.25pt;margin-top:67.5pt;width:108pt;height:59.25pt;z-index:1;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    3, 15, 4, 10, 5, 31, 8, 9</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>5</x:Row>\r\n   <x:Column>2</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s2050" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:155.25pt;margin-top:127.5pt;width:96pt;height:60pt;z-index:2;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    3, 15, 8, 10, 5, 15, 12, 10</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>9</x:Row>\r\n   <x:Column>2</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s2051" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:155.25pt;margin-top:187.5pt;width:105.75pt;height:1in;z-index:3;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    3, 15, 12, 10, 5, 28, 17, 6</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>13</x:Row>\r\n   <x:Column>2</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s2052" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:155.25pt;margin-top:247.5pt;width:117.75pt;height:48pt;z-index:4;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    3, 15, 16, 10, 5, 44, 19, 14</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>17</x:Row>\r\n   <x:Column>2</x:Column>\r\n  </x:ClientData>\r\n </v:shape><v:shape id="_x0000_s2053" type="#_x0000_t202" style='position:absolute;\r\n  margin-left:155.25pt;margin-top:307.5pt;width:104.25pt;height:57pt;z-index:5;\r\n  visibility:hidden' fillcolor="infoBackground [80]" strokecolor="none [81]"\r\n  o:insetmode="auto">\r\n  <v:fill color2="infoBackground [80]"/>\r\n  <v:shadow color="none [81]" obscured="t"/>\r\n  <v:path o:connecttype="none"/>\r\n  <v:textbox style='mso-direction-alt:auto'>\r\n   <div style='text-align:left'></div>\r\n  </v:textbox>\r\n  <x:ClientData ObjectType="Note">\r\n   <x:MoveWithCells/>\r\n   <x:SizeWithCells/>\r\n   <x:Anchor>\r\n    3, 15, 20, 10, 5, 26, 24, 6</x:Anchor>\r\n   <x:AutoFill>False</x:AutoFill>\r\n   <x:Row>21</x:Row>\r\n   <x:Column>2</x:Column>\r\n  </x:ClientData>\r\n </v:shape></xml>
+other	book	persons	absent
+other	book	definedNames	absent
+other	styles	dxfs	<dxfs count="0"/>
+other	styles	cellXfs count	1
+other	package	parts	[Content_Types].xml _rels/.rels docProps/app.xml docProps/core.xml xl/_rels/workbook.xml.rels xl/comments1.xml xl/comments2.xml xl/drawings/vmlDrawing1.vml xl/drawings/vmlDrawing2.vml xl/sharedStrings.xml xl/styles.xml xl/theme/theme1.xml xl/workbook.xml xl/worksheets/_rels/sheet1.xml.rels xl/worksheets/_rels/sheet2.xml.rels xl/worksheets/sheet1.xml xl/worksheets/sheet2.xml

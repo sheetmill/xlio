@@ -316,18 +316,7 @@ class CommentCopy:
     sheet: str = ""
     column_width: Size | None = None
     row_height: Size | None = None
-
-    def shift(self, size: Size | None, line: int, step: int) -> float:
-        """How far, in points, line ``line`` of the source sheet is from ``line + step`` here."""
-        if size is None or (not step and self.source_sheet == self.sheet):
-            return 0.0
-        to = line + step
-        if self.source_sheet == self.sheet:
-            lo, hi = sorted((line, to))
-            total = sum(size(self.sheet, k) for k in range(lo, hi))
-            return total if to > line else -total
-        return sum(size(self.sheet, k) for k in range(1, to)) - sum(
-            size(self.source_sheet, k) for k in range(1, line))  # fmt: skip
+    platform: str = "windows"
 
 
 def _inside(box: Box, at: tuple[int, int]) -> bool:
@@ -357,8 +346,34 @@ def _shape_for(vml: bytes, at: tuple[int, int]) -> bytes | None:
     return None
 
 
-def _moved_shape(shape: bytes, vml: bytes, copy: CommentCopy, at: tuple[int, int]) -> bytes:
-    rows, columns = copy.rows, copy.columns
+# A copied note's box, as Excel places it (captures note_copy and copies, both platforms): at the
+# default place for its new cell (the next column at 15 units, the row above at 10 units on
+# Windows and 5 on the Mac; a note on row 1 at the top row at 2, capture add_parts), the source
+# box's size kept; units are pixels on Windows (three quarters of a point) and points on the Mac.
+# Excel for Mac gives a thread's placeholder its own size, 104 by 69 points (capture copies).
+_UNIT = {"windows": 0.75, "mac": 1.0}
+_TOP_OFFSET = {"windows": 10, "mac": 5}
+_MAC_PLACEHOLDER = (104.0, 69.0)
+
+
+def _walk(size: Callable[[int], float], line: int, offset: float, length: float) -> tuple[int, int]:
+    """The line and offset ``length`` units past ``offset`` units into ``line`` (0-based)."""
+    remaining = length
+    while remaining > size(line) - offset:
+        remaining -= size(line) - offset
+        line, offset = line + 1, 0.0
+    return line, round(offset + remaining)
+
+
+def _number(value: float) -> bytes:
+    value = round(value, 6)
+    return (repr(value)[:-2] if value.is_integer() else repr(value)).encode()
+
+
+def _moved_shape(
+    shape: bytes, vml: bytes, copy: CommentCopy, at: tuple[int, int], thread: bool
+) -> bytes:
+    """The source's note box for the copy on ``at`` (row, column), as Excel places it."""
     ids = [int(x) for x in re.findall(rb'<v:shape\b[^>]*?\bid="_x0000_s(\d+)"', vml)]
     if ids:
         n = max(ids) + 1
@@ -368,33 +383,40 @@ def _moved_shape(shape: bytes, vml: bytes, copy: CommentCopy, at: tuple[int, int
     z = max([int(x) for x in re.findall(rb"z-index:\s*(-?\d+)", vml)], default=0) + 1
     shape = re.sub(rb'\bid="_x0000_s\d+"', b'id="_x0000_s%d"' % n, shape, count=1)
     shape = re.sub(rb"z-index:\s*-?\d+", b"z-index:%d" % z, shape, count=1)
-
-    numbers = re.search(rb"<x:Anchor>\s*([^<]*?)</x:Anchor>", shape, re.S)
-    first = [int(x) for x in re.findall(rb"-?\d+", numbers[1])] if numbers else []
-    left_line, top_line = (first[0] + 1, first[2] + 1) if len(first) == 8 else at[::-1]
-    shifts = {
-        b"left": copy.shift(copy.column_width, left_line, columns),
-        b"top": copy.shift(copy.row_height, top_line, rows),
+    platform = copy.platform if copy.platform in _UNIT else "windows"
+    unit = _UNIT[platform]
+    sizes = {
+        m[1]: float(m[2]) * (72.0 if m[3] == b"in" else 1.0)
+        for m in re.finditer(rb"\b(width|height):\s*(-?[\d.]+)(pt|in)", shape)
     }
+    width, height = sizes.get(b"width", 0.0), sizes.get(b"height", 0.0)
+    if thread and platform == "mac":
+        width, height = _MAC_PLACEHOLDER
+    column_width = copy.column_width or (lambda sheet, k: 48.0)
+    row_height = copy.row_height or (lambda sheet, k: 15.0)
 
-    def margin(m: re.Match[bytes]) -> bytes:
-        value = round(float(m[2]) + shifts[m[1]], 6)
-        text = repr(value)[:-2] if value.is_integer() else repr(value)
-        return b"margin-" + m[1] + b":" + text.encode() + b"pt"
+    def columns(k: int) -> float:  # 0-based, in units
+        return column_width(copy.sheet, k + 1) / unit
 
-    shape = re.sub(rb"margin-(left|top):\s*(-?[\d.]+)pt", margin, shape)
+    def rows(k: int) -> float:
+        return row_height(copy.sheet, k + 1) / unit
 
-    def anchor(m: re.Match[bytes]) -> bytes:
-        numbers = [int(x) for x in re.findall(rb"-?\d+", m[2])]
-        if len(numbers) != 8:
-            return m[0]
-        for k, step in ((0, columns), (2, rows), (4, columns), (6, rows)):
-            numbers[k] = max(numbers[k] + step, 0)
-        return m[1] + ", ".join(str(x) for x in numbers).encode() + m[3]
-
-    shape = re.sub(rb"(<x:Anchor>\s*)([^<]*?)(</x:Anchor>)", anchor, shape, flags=re.S)
-    shape = re.sub(rb"(<x:Row>\s*)\d+", lambda m: m[1] + b"%d" % (at[0] - 1), shape)
-    return re.sub(rb"(<x:Column>\s*)\d+", lambda m: m[1] + b"%d" % (at[1] - 1), shape)
+    row, column = at
+    left = (column, 15)
+    top = (row - 2, _TOP_OFFSET[platform]) if row > 1 else (0, 2)
+    right = _walk(columns, left[0], left[1], width / unit)
+    bottom = _walk(rows, top[0], top[1], height / unit)
+    margin_left = sum(column_width(copy.sheet, k) for k in range(1, left[0] + 1)) + left[1] * unit
+    margin_top = sum(row_height(copy.sheet, k) for k in range(1, top[0] + 1)) + top[1] * unit
+    values = {b"margin-left": margin_left, b"margin-top": margin_top, b"width": width,
+              b"height": height}  # fmt: skip
+    shape = re.sub(rb"\b(margin-left|margin-top|width|height):\s*(-?[\d.]+)(?:pt|in)",
+                   lambda m: m[1] + b":" + _number(values[m[1]]) + b"pt", shape)  # fmt: skip
+    anchor = b", ".join(b"%d" % x for x in (*left, *top, *right, *bottom))
+    shape = re.sub(rb"(<x:Anchor>\s*)[^<]*?(</x:Anchor>)",
+                   lambda m: m[1] + anchor + m[2], shape, flags=re.S)  # fmt: skip
+    shape = re.sub(rb"(<x:Row>\s*)\d+", lambda m: m[1] + b"%d" % (row - 1), shape)
+    return re.sub(rb"(<x:Column>\s*)\d+", lambda m: m[1] + b"%d" % (column - 1), shape)
 
 
 def copy_comments(edit: PackageEdit, part: str, copy: CommentCopy) -> Stage:
@@ -446,7 +468,7 @@ def copy_comments(edit: PackageEdit, part: str, copy: CommentCopy) -> Stage:
         text = _add_comment(text, step, inner.decode(), author, uid)
         shape = _shape_for(source_vml, at)
         if shape is not None:
-            new = _moved_shape(shape, shapes, copy, to)
+            new = _moved_shape(shape, shapes, copy, to, uid is not None)
             close = shapes.rindex(b"</xml>")
             shapes = shapes[:close] + new + shapes[close:]
     edit.set(comments, _authors_in_use_order(text))

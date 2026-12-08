@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import io
 import re
+import tempfile
+import zipfile
 from pathlib import Path
 
 import pytest
-from capture import copies
+from capture import copies, note_copy
 
 import xlio
 import xlio.edit
@@ -23,8 +25,6 @@ CAPTURES = Path(__file__).parent / "captures"
 NAMES = {"table same": ["Sales3"], "table other": ["Sales3"], "table twice": ["Sales3", "Sales4"],
          "everything": ["Sales3"]}  # fmt: skip
 SOURCES = ("E2", "E4")
-# The base's sheets at Excel for Windows' default sizes: 48 points a column, 15 a row.
-WINDOWS_SIZES = {"column_width": lambda sheet, k: 48.0, "row_height": lambda sheet, k: 15.0}
 UID = re.compile(r"\{[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}\}")
 
 
@@ -59,7 +59,7 @@ def _ours(tmp_path: Path, name: str) -> list[tuple[str, str, str]]:
             if name in NAMES:
                 sheet.copy_table("Data", "Sales", name=NAMES[name][k], row=to[0] + 0,
                                  column=to[1])  # fmt: skip
-            sheet.copy_comments("Data", source, rows=rows, columns=columns, **WINDOWS_SIZES)
+            sheet.copy_comments("Data", source, rows=rows, columns=columns, **SIZES["windows"])
             sheet.copy_drawings("Data", source, rows=rows, columns=columns)
         package.save_to(out)
     return [(r[0], r[1], r[2]) for r in copies.records(out.getvalue())]
@@ -178,14 +178,97 @@ def test_copies_as_excel_pastes_them(tmp_path, platform, name):
         assert ours_anchors == excel_anchors, sheet
 
 
-@pytest.mark.parametrize("name", ["notes same", "notes other"])
-def test_a_note_box_moves_as_excel_moves_it(tmp_path, name):
-    """The copy's box moves by the distance between the cells, at the sheets' sizes."""
-    excel = _shapes(_parts(_captured("windows")["notes same by keys"], "vmlDrawing")["Data"])
-    ours = _shapes(_parts(_ours(tmp_path, "notes same"), "vmlDrawing")["Data"])
-    assert [(s[3] - ours[0][3], s[4] - ours[0][4]) for s in ours[2:]] == [
-        (s[3] - excel[0][3], s[4] - excel[0][4]) for s in excel[2:]
-    ]
+SIZES = {
+    "windows": {"column_width": lambda sheet, k: 48.0, "row_height": lambda sheet, k: 15.0},
+    "mac": {"column_width": lambda sheet, k: 53.0, "row_height": lambda sheet, k: 15.0},
+}  # each platform's default sizes, in points, as each lays out the base's sheets
+
+
+def _with_sizes(data: bytes, sizes: dict[tuple[str, str], tuple[str, str]]) -> bytes:
+    """``data`` with each source note's box given a size, by (row, column) as VML numbers them."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            body = src.read(info)
+            if info.filename.endswith(".vml"):
+
+                def one(m: re.Match[bytes]) -> bytes:
+                    row = re.search(rb"<x:Row>(\d+)", m[0])
+                    col = re.search(rb"<x:Column>(\d+)", m[0])
+                    assert row is not None
+                    assert col is not None
+                    w, h = sizes[row[1].decode(), col[1].decode()]
+                    shape = re.sub(rb"width:[\d.]+(?:pt|in)", b"width:" + w.encode() + b"pt", m[0])
+                    return re.sub(
+                        rb"height:[\d.]+(?:pt|in)", b"height:" + h.encode() + b"pt", shape
+                    )
+
+                body = re.sub(rb"<v:shape .*?</v:shape>", one, body, flags=re.S)
+            dst.writestr(info, body)
+    return out.getvalue()
+
+
+def _boxes(records: list[tuple[str, str, str]], sheet: str) -> list[tuple[str, ...]]:
+    """(row, column, anchor, left, top, width, height) of each note box on ``sheet``."""
+    out = []
+    xml = _parts(records, "vmlDrawing").get(sheet, "")
+    for shape in re.findall(r"<v:shape .*?</v:shape>", xml, re.S):
+        anchor = re.search(r"<x:Anchor>(.*?)</x:Anchor>", shape, re.S)
+        assert anchor is not None
+        style = {
+            k: str(float(v) * (72 if u == "in" else 1))
+            for k, v, u in re.findall(
+                r"(margin-left|margin-top|width|height):([\d.]+)(pt|in)", shape
+            )
+        }
+        out.append((re.search(r"<x:Row>(\d+)", shape)[1], re.search(r"<x:Column>(\d+)", shape)[1],  # type: ignore[index]
+                    re.sub(r"\s|\\r\\n", "", anchor[1]),
+                    *(str(float(style.get(k, "0"))) for k in ("margin-left", "margin-top", "width",
+                                                              "height"))))  # fmt: skip
+    return out
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(note_copy.CASES))
+def test_a_copied_note_box_as_excel_places_it(tmp_path, platform, case):
+    """At the default place for its new cell, the source's size kept (capture ``note_copy``)."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    excel: list[tuple[str, str, str]] = []
+    for line in (folder / "note_copy.tsv").read_text(encoding="utf-8").splitlines():
+        if line.startswith(case + "\t"):
+            _, kind, index, xml = line.split("\t", 3)
+            excel.append((kind, index, xml))
+    sources = {(b[0], b[1]): (b[5].removesuffix(".0"), b[6].removesuffix(".0"))
+               for b in _boxes(excel, "Data") if b[1] == "1"}  # fmt: skip
+    base = note_copy.bases(tmp_path)[case].read_bytes()
+    dest_sheet, _, cell = note_copy.CASES[case].partition("!")
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(_with_sizes(base, sources)), platform=platform) as package:
+        from xlio._clear import parse_box
+
+        to = parse_box(cell)
+        assert to is not None
+        package.sheet(dest_sheet).copy_comments(
+            "Data", note_copy.AREA, rows=to[0] - 1, columns=to[1] - 2, **SIZES[platform]
+        )
+        package.save_to(out)
+    ours = [(r[0], r[1], r[2]) for r in copies.records(out.getvalue())]
+    copied = [b for b in _boxes(ours, dest_sheet) if b[1] != "1"]
+    assert copied == [b for b in _boxes(excel, dest_sheet) if b[1] != "1"]
+
+
+def test_a_copied_thread_box_on_the_mac():
+    """Excel for Mac's placeholder size, 104 by 69 points (capture ``copies``, K4)."""
+    excel = _captured("mac")["notes same by keys"]
+    (box,) = [b for b in _boxes(excel, "Data") if (b[0], b[1]) == ("3", "10")]
+    tmp = io.BytesIO()
+    base = copies.bases(Path(tempfile.mkdtemp()))["notes same by keys"]
+    with xlio.edit.open(base, platform="mac") as package:
+        package.sheet("Data").copy_comments("Data", "E4", rows=0, columns=6, **SIZES["mac"])
+        package.save_to(tmp)
+    ours = [(r[0], r[1], r[2]) for r in copies.records(tmp.getvalue())]
+    (copied,) = [b for b in _boxes(ours, "Data") if (b[0], b[1]) == ("3", "10")]
+    assert copied == box
 
 
 def test_a_table_formula_names_the_copy():
@@ -207,12 +290,12 @@ def test_refusals(tmp_path):
         with pytest.raises(ValueError, match="holds"):
             sheet.copy_table("Data", "Sales", name="sales", row=20, column=1)
         with pytest.raises(ValueError, match="leaves"):
-            sheet.copy_comments("Data", "E1:E5", rows=-5, columns=0, **WINDOWS_SIZES)
+            sheet.copy_comments("Data", "E1:E5", rows=-5, columns=0, **SIZES["windows"])
         sheet.copy_table("Data", "Sales", name="Over", row=3, column=2)
         with pytest.raises(ValueError, match="overlaps"):
             package.save_to(io.BytesIO())
     with xlio.edit.open(base) as package:
-        package.sheet("Data").copy_comments("Data", "E1:E5", rows=0, columns=0, **WINDOWS_SIZES)
+        package.sheet("Data").copy_comments("Data", "E1:E5", rows=0, columns=0, **SIZES["windows"])
         with pytest.raises(ValueError, match="has a note"):
             package.save_to(io.BytesIO())
 
@@ -223,7 +306,7 @@ def test_the_copies_read_back(tmp_path):
     with xlio.edit.open(base) as package:
         other = package.sheet("Other")
         other.copy_table("Data", "Sales", name="Copied", row=1, column=1)
-        other.copy_comments("Data", "A1:I11", rows=0, columns=0, **WINDOWS_SIZES)
+        other.copy_comments("Data", "A1:I11", rows=0, columns=0, **SIZES["windows"])
         other.copy_drawings("Data", "A1:I11", rows=0, columns=0)
         package.save(out)
     book = xlio.open(out)

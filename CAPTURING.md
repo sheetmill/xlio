@@ -166,6 +166,7 @@ records, without paths.
 | `pivot_refresh` | `capture/pivot_refresh.py write`, `read`, `mac` | pivot tables Excel for Windows built (rows and columns; two data fields; mixed item types; sums and counts over text, blanks and errors; a shrinking and a growing table; dates with number formats; two row fields; two column fields; two refreshes in turn), kept before the refresh in `tests/files/pivot_refresh/`, their source changed and the table refreshed, on Windows by the object model and on the Mac by AppleScript on the same kept workbooks: the cache definition, records, table part and the sheet's cells with their formats |
 | `pivot_spill` | `capture/pivot_spill.py write`, `read`, `mac` | pivot tables a refresh would grow over a value (a column further, a row further, both), as `pivot_refresh` builds, keeps and refreshes them: what it records, each cell's `vm`, and the metadata and rich value parts |
 | `filter_color` | `capture/filter_color.py write`, `read` | a list filtered by cell colour, by the same fill on two columns, by font colour, and by a fill and a font colour, through the object model, Windows only (Excel for Mac's AppleScript filters by no colour): as `filter_sort` records, and the `dxfs` |
+| `note_copy` | `capture/note_copy.py mac`, `write`, `read` | five notes with boxes at offsets from 0 to 63 pixels and of several sizes, copied by the object model to the same sheet and to another, both platforms: every sheet's VML part (where Excel places a copied note's box) |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
@@ -309,7 +310,9 @@ from the job's result:
 - `pivot_spill` (`capture/pivot_spill.py write`, `read`), with its Mac twin `pivot_spill.tsv` (`mac`), read in
   `tests/test_pivot_refresh.py`;
 - `filter_color` (`capture/filter_color.py write`, `read`), without a Mac twin (Excel for Mac's AppleScript
-  filters by no colour), read in `tests/test_filter_write.py`.
+  filters by no colour), read in `tests/test_filter_write.py`;
+- `note_copy` (`capture/note_copy.py write`, `read`), with its Mac twin `note_copy.tsv` (`mac`), read in
+  `tests/test_copies.py`.
 
 Where Windows is not captured, the reader follows the Mac.
 
@@ -404,10 +407,6 @@ calculated column's data format.
   `1899-12-31T03:45:03` and `1899-12-31T01:30:04` for dates of 2024 and 2025 among numbers), by
   no rule found; xlio writes them as for a field of dates alone (the earliest date, and the latest,
   a day later when it is a whole day).
-- **A copied threaded comment keeps its source's note box on the Mac too**, by `xlio.edit`
-  (`Sheet.copy_comments`). Excel for Mac gives the placeholder note of a thread it pastes a box of
-  its own size and place (capture `copies`: 104 by 69 points beside the cell); xlio moves the
-  source's box, as Excel for Windows does.
 
 ## Test workbooks
 
