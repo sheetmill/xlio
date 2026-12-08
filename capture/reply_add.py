@@ -134,8 +134,8 @@ def mac() -> Path:
                 "delay 2",
                 'tell application "System Events" to key code 53\ndelay 1',  # Escape
             ]
-            for script in steps:
-                if why := _stopped():
+            for n, script in enumerate(steps):
+                if n and (why := _stopped()):  # keys only with Excel frontmost
                     break
                 done = _osascript(script)
                 if done.returncode:
