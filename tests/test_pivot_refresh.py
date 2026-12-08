@@ -24,6 +24,7 @@ from capture import (
     pivot_refresh,
     pivot_source,
     pivot_spill,
+    pivot_tabular,
     pivot_totals,
 )
 
@@ -94,7 +95,11 @@ def _captured(rows: list[list[str]]) -> PivotRefresh:
     for r in rows:
         if r[0] == "cell":
             column, row = map(int, r[1].split(","))
-            cells[row, column] = ast.literal_eval(r[2])
+            text = r[2]
+            error = re.fullmatch(r"ErrorCode\.(\w+)", text)
+            cells[row, column] = (
+                getattr(xlio.ErrorCode, error[1]) if error else ast.literal_eval(text)
+            )
     return _refresh_of(table, records, cells)
 
 
@@ -114,16 +119,17 @@ def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefr
     box = parse_box(table.location.ref)
     assert box is not None
     first = box[0] + table.location.first_data_row
+    start = box[1] + table.location.first_data_column
     values = {}
     per = len(table.data_fields) if cols and -2 in table.column_fields else 1
     for i in range(len(row_lines)):
         if cols:
             for j in range(len(column_lines)):
                 for d in range(per):
-                    values[i, j, d] = cells.get((first + i, box[1] + 1 + j * per + d))
+                    values[i, j, d] = cells.get((first + i, start + j * per + d))
         else:
             for d in range(len(table.data_fields)):
-                values[i, 0, d] = cells.get((first + i, box[1] + 1 + d))
+                values[i, 0, d] = cells.get((first + i, start + d))
     return PivotRefresh(
         source=source,
         items={names[i]: [x for x in table.fields[i].items if x.type == "data"] for i in axis},
@@ -291,6 +297,19 @@ def test_nested_rows_and_data_fields_beside_column_fields(case, platform):
         package.save_to(out)
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
     rows = _rows(folder / "pivot_combos.tsv", case)
+    assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_tabular.CASES))
+def test_tabular_form(case, platform):
+    """Excel's refresh of tables shown in tabular form (capture ``pivot_tabular``)."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_tabular.tsv", case)
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(pivot_tabular._base(case))) as package:
+        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        package.save_to(out)
     assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
 
 

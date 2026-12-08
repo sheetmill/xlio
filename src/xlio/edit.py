@@ -1113,7 +1113,8 @@ class Sheet:
         For the core subset (one source range in the workbook, by its reference or by a table's
         or a defined name's (capture ``pivot_source``), row and column fields (two or more data
         fields with one column field at most: capture ``pivot_combos``), sum and
-        count, compact layout, with the outline flag or without (capture ``pivot_build``),
+        count, compact layout, with the outline flag or without (capture ``pivot_build``), or
+        tabular form without dates or number formats on its rows (capture ``pivot_tabular``),
         automatic subtotals on, off or at the bottom and grand totals on or off (capture
         ``pivot_totals``), no grouping, no filters, items in their manual order), written as
         Excel writes a refresh,
@@ -1614,8 +1615,10 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
         raise ValueError("a pivot table whose source is not a range of the workbook")
     # outline="1" beside compact changes nothing a refresh writes (capture pivot_build)
     placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
-    if not table.compact or any(not (f.compact and f.outline) for f in placed):
-        raise ValueError("a pivot table not in compact layout")
+    compact = table.compact and all(f.compact and f.outline for f in placed)
+    tabular = not table.compact and not any(f.compact or f.outline for f in placed)
+    if not (compact or tabular):  # tabular form: capture pivot_tabular
+        raise ValueError("a pivot table neither in compact nor in tabular form")
     if table.page_fields:
         raise ValueError("a pivot table with page fields")
     for d in table.data_fields:

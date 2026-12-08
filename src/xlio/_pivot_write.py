@@ -1,9 +1,11 @@
 """A pivot table refreshed from its source, as Excel writes a refresh (the core subset).
 
 Behind ``xlio.edit.Sheet.refresh_pivot``. The core subset: one source range in the workbook, row and
-column fields, sum and count, compact layout, automatic subtotals on, off or at the bottom, grand
-totals on or off, no grouping, no filters, items in their manual order. What Excel writes when it
-refreshes such a table, the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
+column fields, sum and count, compact layout or tabular form (each row field in a column of its own,
+the fields' names as headers, labels plain, subtotals below their groups: capture
+``pivot_tabular``), automatic subtotals on, off or at the bottom, grand totals on or off, no
+grouping, no filters, items in their manual order. What Excel writes when it refreshes such a table,
+the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
 ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows):
 
 - **The cache definition:** ``refreshedDate`` (the time, as a serial date), ``refreshedBy``,
@@ -384,15 +386,30 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     # with two or more data fields, each column line spans one column per data field, their
     # names in a row of their own (capture pivot_combos)
     per = len(data) if cols and len(data) > 1 else 1
+    # tabular form: each row field in a column of its own, the fields' names as the headers,
+    # labels plain and subtotals below their groups (capture pivot_tabular)
+    tabular = not table.compact
+    if tabular and per > 1:
+        raise ValueError("a pivot table in tabular form with data fields beside column fields")
+    span = len(rows) if tabular else 1  # the columns of row labels
+    first_column = left + span
     if cols:
         if per == 1:
             cells[top, left] = (data[0].name, "button", 0, 0)
-        cells[top, left + 1] = ("Column Labels", "button", 0, 0)
+        if tabular:
+            for k, name in enumerate(cols):
+                cells[top, first_column + k] = (name, "button", 0, 0)
+        else:
+            cells[top, left + 1] = ("Column Labels", "button", 0, 0)
         heads = len(cols) + (1 if per > 1 else 0)
-        cells[top + heads, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
+        if tabular:
+            for k, name in enumerate(rows):
+                cells[top + heads, left + k] = (name, "button", 0, 0)
+        else:
+            cells[top + heads, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
         previous: tuple[int, ...] = ()
         for j, (members, kind) in enumerate(refresh.column_lines):
-            column = left + 1 + j * per
+            column = first_column + j * per
             if kind == "grand":
                 for d in range(per):
                     text = grand if per == 1 else f"Total {data[d].name}"
@@ -414,16 +431,39 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
         width = len(refresh.column_lines) * per
         header_row, data_row = 1, 1 + heads
     else:
-        cells[top, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
+        if tabular:
+            for k, name in enumerate(rows):
+                cells[top, left + k] = (name, "button", 0, 0)
+        else:
+            cells[top, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
         for d, df in enumerate(data):
-            cells[top, left + 1 + d] = (df.name, "plain", 0, 0)
+            cells[top, first_column + d] = (df.name, "plain", 0, 0)
         first_row = top + 1
         width = max(len(data), 1)
         header_row, data_row = (1 if len(data) == 1 else 0), 1
+    shown_before: tuple[int, ...] = ()
     for i, (members, kind) in enumerate(refresh.row_lines):
         row = first_row + i
         if kind == "grand":
-            cells[row, left] = (grand, "row", 0, formats[rows[0]] if rows else 0)
+            number_format = 0 if tabular else (formats[rows[0]] if rows else 0)
+            cells[row, left] = (grand, "plain" if tabular else "row", 0, number_format)
+        elif tabular:
+            if kind == "subtotal":
+                level = len(members) - 1
+                text = _label(item(rows[level], members[-1]), date1904)
+                cells[row, left + level] = (f"{text} Total", "plain", 0, 0)
+                shown_before = ()
+            else:
+                for level, position in enumerate(members):
+                    if shown_before[: level + 1] != members[: level + 1]:
+                        shown = item(rows[level], position)
+                        if formats[rows[level]] or (
+                            shown is not None and isinstance(shown.value, datetime.datetime)
+                        ):
+                            raise ValueError("a pivot table in tabular form with dates or "
+                                             "number formats on its rows")  # fmt: skip
+                        cells[row, left + level] = (_label(shown, date1904), "plain", 0, 0)
+                shown_before = members
         else:
             level = len(members) - 1
             shown = item(rows[level], members[-1])
@@ -446,9 +486,9 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
             got = refresh.values.get((i, c, d))
             if isinstance(got, datetime.datetime):
                 got = serial(got, date1904)
-            cells[row, left + 1 + j] = (got, "value", 0, data[d].number_format or 0)
+            cells[row, first_column + j] = (got, "value", 0, data[d].number_format or 0)
     bottom = first_row + len(refresh.row_lines) - 1
-    return Layout(top, left, bottom, left + width, header_row, data_row, 1, cells)
+    return Layout(top, left, bottom, first_column - 1 + width, header_row, data_row, span, cells)
 
 
 def _lines(
@@ -564,7 +604,7 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
     rows = refresh.row_lines
     bottom = frozenset(
         k for k, i in enumerate(i for i in table.row_fields if i >= 0)
-        if not table.fields[i].subtotal_top
+        if not table.fields[i].subtotal_top or not table.compact
     )  # fmt: skip
     row_items = (
         f'<rowItems count="{len(rows)}">{_lines(rows, 0, rows=True, bottom=bottom)}</rowItems>'

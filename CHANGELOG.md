@@ -46,8 +46,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   each colour filter one (a solid fill of the colour over white, for a font colour too).
 - `xlio.edit.Sheet.refresh_pivot(name, refresh)` with `xlio.edit.PivotRefresh`: a pivot table of the
   core subset (one source range, by reference or by a table's or a defined name's, row and
-  column fields, two or more data fields with one column field at most, sum and count, compact layout, flagged
-  `outline` or not, automatic subtotals on, off or at the bottom, grand totals on or off) refreshed
+  column fields, two or more data fields with one column field at most, sum and count, compact
+  layout flagged `outline` or not, or tabular form, automatic subtotals on, off or at the bottom,
+  grand totals on or off) refreshed
   from a computed result as Excel writes a refresh: the cache definition with its shared items and
   flags, the records, the table's items, lines and location, and its cells with Excel's formats;
   returns the table's new range. A table that would grow over a value is left as Excel leaves it,
