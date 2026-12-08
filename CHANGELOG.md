@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Sheet.add_reply(row, column, text, *, author, when=None)`: a reply to a cell's threaded
   comment, stored or added in the same edit, as Excel's Reply writes one (after the thread's last
   reply, with a `Reply:` line in the placeholder note).
+- `outline_level` and `collapsed` on `xlio.edit.ColumnChange` and `RowChange`: grouped and
+  collapsed lines as Data > Group and Hide Detail write them, the sheet's `outlineLevelRow` and
+  `outlineLevelCol` kept at the deepest level. A new `<col>` takes the default width the same
+  edit gives the sheet.
 - Sheet and workbook protection: `Sheet.protection` and `Workbook.protection` read
   `sheetProtection` and `workbookProtection` (`SheetProtection`, `WorkbookProtection`, with the
   password's `PasswordHash`, whose `verify` checks a password against Excel's iterated SHA-512 hash

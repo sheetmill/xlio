@@ -75,6 +75,10 @@ class ColumnChange:
         hidden: Hidden; a hidden column keeps a width of its own.
         format: The columns' format, merged into each one's and into each cell the columns
             hold, each from its own; a column's empty cells get none.
+        outline_level: The columns' outline level (``outlineLevel``), 0 to 7; 0 removes it.
+            The sheet's ``outlineLevelCol`` follows the deepest, as Excel keeps it (capture
+            ``outline_group``).
+        collapsed: The column marks a collapsed group beside it (``collapsed``).
     """
 
     width: float | None = None
@@ -82,6 +86,12 @@ class ColumnChange:
     best_fit: bool | None = None
     hidden: bool | None = None
     format: StyleChange | None = None
+    outline_level: int | None = None
+    collapsed: bool | None = None
+
+    def __post_init__(self) -> None:
+        if self.outline_level is not None and not 0 <= self.outline_level <= 7:
+            raise ValueError("an outline level is 0 to 7")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -101,6 +111,10 @@ class RowChange:
             ``col_spans``: 0.5 on Windows, 0.35 on the Mac, for Calibri 24). ``None`` keeps the
             row's, or gives a row added the sheet's. Not written in a sheet that does not
             declare the namespace.
+        outline_level: The rows' outline level (``outlineLevel``), 0 to 7; 0 removes it. The
+            sheet's ``outlineLevelRow`` follows the deepest, as Excel keeps it (capture
+            ``outline_group``).
+        collapsed: The row marks a collapsed group beside it (``collapsed``).
     """
 
     height: float | None = None
@@ -108,6 +122,12 @@ class RowChange:
     hidden: bool | None = None
     format: StyleChange | None = None
     descent: float | None = None
+    outline_level: int | None = None
+    collapsed: bool | None = None
+
+    def __post_init__(self) -> None:
+        if self.outline_level is not None and not 0 <= self.outline_level <= 7:
+            raise ValueError("an outline level is 0 to 7")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -165,7 +185,9 @@ _FORMAT_ORDER = ("baseColWidth", "defaultColWidth", "defaultRowHeight", "customH
                  "outlineLevelCol")  # fmt: skip
 
 
-def _sheet_format(change: SheetFormat) -> Callable[[bytes | None, bytes], bytes | None]:
+def _sheet_format(
+    change: SheetFormat, levels: Mapping[str, str | None] | None = None
+) -> Callable[[bytes | None, bytes], bytes | None]:
     def hook(element: bytes | None, prefix: bytes) -> bytes | None:
         attrs: dict[str, str] = {}
         if element is not None:
@@ -185,6 +207,11 @@ def _sheet_format(change: SheetFormat) -> Callable[[bytes | None, bytes], bytes 
             attrs["customHeight"] = "1"
         elif change.custom_height is False:
             attrs.pop("customHeight", None)
+        for key, level in (levels or {}).items():
+            if level is None:
+                attrs.pop(key, None)
+            else:
+                attrs[key] = level
         if "defaultRowHeight" not in attrs:
             raise ValueError("the sheet has no default row height: give default_row_height")
         keys = [k for k in _FORMAT_ORDER if k in attrs] + [
@@ -391,6 +418,15 @@ class _Columns:
             if attrs.get("width") == "0":
                 attrs.pop("width")
                 attrs.pop("customWidth", None)
+        if change.outline_level is not None:
+            if change.outline_level:
+                attrs["outlineLevel"] = str(change.outline_level)
+            else:
+                attrs.pop("outlineLevel", None)
+        if change.collapsed:
+            attrs["collapsed"] = "1"
+        elif change.collapsed is False:
+            attrs.pop("collapsed", None)
         if "width" not in attrs and (new or change.hidden is False):
             if self.default_width is None:
                 raise ValueError("the sheet writes no default column width: give default_width")
@@ -540,16 +576,52 @@ def plan(
             attrs["customHeight"] = None if row.custom_height is False else "1"
         if row.descent is not None:
             attrs["x14ac:dyDescent"] = _number(row.descent)
+        if row.outline_level is not None:
+            attrs["outlineLevel"] = str(row.outline_level) if row.outline_level else None
+        if row.collapsed is not None:
+            attrs["collapsed"] = "1" if row.collapsed else None
         rows[r] = attrs
     columns = None
     if change.columns:
         default = sheet.format.raw_default_col_width
+        if change.sheet_format and change.sheet_format.default_column_width is not None:
+            default = _number(change.sheet_format.default_column_width)  # the edit's own
         if default is None and change.default_width is not None:
             default = _number(change.default_width)
         columns = _Columns(change.columns, styles, default)
     merges = _merges(added, removed) if added or removed else None
-    sheet_format = _sheet_format(change.sheet_format) if change.sheet_format else None
+    levels = _outline_levels(sheet, change)
+    sheet_format = (
+        _sheet_format(change.sheet_format or SheetFormat(), levels)
+        if change.sheet_format or levels
+        else None
+    )
     return cells, Layout(rows, columns, merges, sheet_format), drop_chain
+
+
+def _outline_levels(sheet: xlio.Sheet, change: SheetChange) -> dict[str, str | None]:
+    """``outlineLevelRow`` and ``outlineLevelCol`` where the change sets lines' levels."""
+    out: dict[str, str | None] = {}
+    rows = {r: c.outline_level for r, c in change.rows.items() if c.outline_level is not None}
+    if rows:
+        kept = [f.outline_level for r, f in sheet.rows.items() if r not in rows]
+        deepest = max([*kept, *rows.values()], default=0)
+        out["outlineLevelRow"] = str(deepest) if deepest else None
+    columns = [(lo, hi, c.outline_level) for (lo, hi), c in change.columns.items()
+               if c.outline_level is not None]  # fmt: skip
+    if columns:
+
+        def covered(lo: int, hi: int) -> bool:
+            at = lo
+            for a, b, _ in sorted(columns):
+                if a <= at <= b:
+                    at = b + 1
+            return at > hi
+
+        kept = [r.outline_level for r in sheet.columns if not covered(r.min, r.max)]
+        deepest = max([*kept, *(level for _, _, level in columns)], default=0)
+        out["outlineLevelCol"] = str(deepest) if deepest else None
+    return out
 
 
 def relayout(

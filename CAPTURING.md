@@ -157,6 +157,7 @@ records, without paths.
 | `reply_add` | `capture/reply_add.py write`, `read` | replies added to threaded comments through the object model (one, two, to a stored thread, beside a later thread, to a thread xlio wrote), Windows: the threads, the placeholder notes and the persons |
 | `pivot_read` | `capture/pivot_read.py write`, `read`, `mac` | four pivot tables Excel built from one range (rows and columns; two row and two data fields; a page field; a count) and `GETPIVOTDATA` formulas on them, Windows, and Windows' copy recalculated on the Mac: the parts, the cells and each formula's value |
 | `protect` | `capture/protect.py mac`, `write`, `read` | sheets protected through Review > Protect Sheet by keys (Windows) and the object model (both platforms), with and without a password and with actions allowed, a workbook's structure protected, and sheets holding the legacy or an iterated SHA-512 hash unprotected: the protection elements and the hashes Excel takes |
+| `outline_group` | `capture/outline_group.py mac`, `write`, `read` | rows, nested rows and columns grouped by Data > Group and collapsed by Hide Detail (keys on Windows, keys and the Data menu on the Mac), also with summary rows above, both platforms: the lines' outline levels, the collapsed marks and the sheet's levels |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
@@ -282,7 +283,9 @@ from the job's result:
 - `freeze` and `freeze_ui` (`capture/freeze.py write`, `read`; `ui-write`, `ui-read`), with their Mac twins
   of the same names (`mac`, `ui-mac`), read in `tests/test_freeze.py`;
 - `protect` (`capture/protect.py write`, `read`), with its Mac twin `protect.tsv` (`mac`; no keys, and
-  only the three allowed actions AppleScript names), read in `tests/test_protection.py`.
+  only the three allowed actions AppleScript names), read in `tests/test_protection.py`;
+- `outline_group` (`capture/outline_group.py write`, `read`), with its Mac twin `outline_group.tsv` (`mac`), read in
+  `tests/test_outline_write.py`.
 
 Where Windows is not captured, the reader follows the Mac.
 
