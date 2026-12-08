@@ -171,6 +171,7 @@ records, without paths.
 | `pivot_build` | `capture/pivot_build.py write`, `read`, `mac` | pivot tables built by the object model beside one value (below the table in a column it covers, above it, to the right in its header row, far off), a count of a field with a number format, Windows only; and tables Excel built (capture `pivot_refresh`, cases `basic` and `nest`) flagged `outline="1" outlineData="1"` and refreshed after their source changed, on both platforms: the pivot parts and sheet `Pivot`'s cells |
 | `pivot_totals` | `capture/pivot_totals.py write`, `read`, `mac` | tables Excel built (capture `pivot_refresh`, cases `basic`, `nest`, `nestcol`) with an outer field's subtotals off or at the bottom, or the grand totals for rows, columns or both off, refreshed after their source changed, on both platforms: the pivot parts and sheet `Pivot`'s cells |
 | `pivot_source` | `capture/pivot_source.py write`, `read`, `mac` | the table Excel built (capture `pivot_refresh`, case `basic`) with its source range made a table or a defined name and its cache's source that name, refreshed after the source changed, on both platforms: the pivot parts and sheet `Pivot`'s cells |
+| `pivot_combos` | `capture/pivot_combos.py write`, `read`, `mac` | pivot tables Excel for Windows built (two row fields with a column field; two data fields with a column field; two row fields with two data fields; all three), kept before the refresh in `tests/files/pivot_combos/`, their source changed and the table refreshed, on Windows by the object model and on the Mac by AppleScript on the same kept workbooks: the pivot parts and sheet `Pivot`'s cells |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
@@ -324,7 +325,9 @@ from the job's result:
 - `pivot_totals` (`capture/pivot_totals.py write`, `read`), with its Mac twin `pivot_totals.tsv` (`mac`), read in
   `tests/test_pivot_refresh.py`;
 - `pivot_source` (`capture/pivot_source.py write`, `read`), with its Mac twin `pivot_source.tsv` (`mac`), read in
-  `tests/test_pivot_refresh.py`.
+  `tests/test_pivot_refresh.py`;
+- `pivot_combos` (`capture/pivot_combos.py write`, `read`), with its Mac twin `pivot_combos.tsv` (`mac`, on the kept
+  Windows copies), read in `tests/test_pivot_refresh.py` and `tests/test_pivot_create.py`.
 
 Where Windows is not captured, the reader follows the Mac.
 
