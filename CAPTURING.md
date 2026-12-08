@@ -366,6 +366,20 @@ calculated column's data format.
   or more for print and stores it resampled to about 220 ppi (a JPEG or a smaller PNG) where that is
   smaller than the file given, and BMP and WebP as PNG; `add_picture` writes the mark only when
   asked (`cstate`) and stores the bytes it is given, refusing BMP and WebP (it re-encodes nothing).
+- **No printer-derived page setup values**, by `xlio.edit` (`Sheet.set_page_setup`). Excel writes
+  what it takes from the machine's printer with any page setup (capture `page_setup`): Excel for
+  Windows its printer's paper size (`paperSize`) and a printer settings part with its relationship,
+  Excel for Mac resolutions of 0 (`horizontalDpi`, `verticalDpi`). xlio writes only the properties
+  given (and `orientation`, which Excel always writes), adds no printer settings part, and keeps such
+  values the sheet holds: they describe a machine, not the workbook.
+- **An AutoFilter is written without its revision id, and a values filter's values in the order
+  given**, by `xlio.edit` (`Sheet.set_autofilter`). Excel gives a sheet's `autoFilter` an `xr:uid`
+  and writes a values filter's values in an order of its own (capture `filter_sort`: `High` before
+  `Low`, given `Low` and `High`); xlio writes no `xr:uid` and keeps the caller's order.
+- **Freezing a sheet that is frozen or split already replaces its pane**, by `xlio.edit`
+  (`Sheet.freeze`). Excel's Freeze Panes on such a sheet keeps the pane it finds (capture
+  `freeze_ui`: on Windows it unfreezes, on the Mac a split stays as split); `freeze(rows,
+  columns)` freezes the rows and columns its arguments name, from a sheet scrolled to A1.
 
 ## Test workbooks
 
