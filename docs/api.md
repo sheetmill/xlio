@@ -178,6 +178,47 @@
    :members:
 ```
 
+## Pivot tables
+
+```{eval-rst}
+.. autoclass:: xlio.PivotTable
+   :members:
+
+.. autoclass:: xlio.PivotLocation
+   :members:
+
+.. autoclass:: xlio.PivotField
+   :members:
+
+.. autoclass:: xlio.PivotItem
+   :members:
+
+.. autoclass:: xlio.PivotLine
+   :members:
+
+.. autoclass:: xlio.DataField
+   :members:
+
+.. autoclass:: xlio.PageField
+   :members:
+
+.. autoclass:: xlio.PivotStyleInfo
+   :members:
+
+.. autoclass:: xlio.PivotCache
+   :members:
+
+.. autoclass:: xlio.PivotSource
+   :members:
+
+.. autoclass:: xlio.CacheField
+   :members:
+
+.. autodata:: xlio.CacheValue
+
+.. autodata:: xlio.SubtotalFunction
+```
+
 ## Tables, table styles and filters
 
 ```{eval-rst}

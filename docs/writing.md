@@ -13,7 +13,7 @@ them), a chart, a text box, notes, threaded comments and their persons, rich val
 `metadata.xml`, tables, conditional formats in both forms (with Excel 2010's extension), data
 validation in both forms, sparklines, a dynamic array, an in-cell checkbox, a form-control button,
 the calculation chain and a VBA project (an `.xlsm` saved by Excel for Windows). Parts `patch`
-never reads, such as pivot tables, slicers, external links or custom XML, are copied the same way,
+never writes, such as pivot tables, slicers, external links or custom XML, are copied the same way,
 as stored bytes; no Excel-saved sample of those is tested yet.
 
 `patch` computes nothing. The cached results of formulas it is not given stay as Excel saved them,

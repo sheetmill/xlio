@@ -1,0 +1,566 @@
+"""Pivot tables: a sheet's pivot table parts and the cache definitions they read from.
+
+Read as the file stores them, values spelled as the file spells them; elements not modeled
+(grouping, formats, conditional formats, filters, extensions) are kept in ``unparsed``. The
+cache's records are not read here.
+"""
+
+from __future__ import annotations
+
+import datetime
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from typing import Literal, TypeAlias
+
+from xlio._errors import ErrorCode
+from xlio._types import Unparsed, choice, double, flag, integer, local, unsigned
+
+CacheValue: TypeAlias = "str | float | bool | datetime.datetime | ErrorCode | None"
+"""A cache's item: text (``s``), a number (``n``), a boolean (``b``), a date (``d``), an error
+(``e``; an error text Excel does not show is kept as text) or a missing value (``m``, ``None``)."""
+
+SubtotalFunction = Literal[
+    "default", "sum", "countA", "avg", "max", "min", "product", "count", "stdDev", "stdDevP",
+    "var", "varP",
+]  # fmt: skip
+"""A field's subtotal function, as the file names it (``default``: the data field's own)."""
+
+ItemType = Literal[
+    "data", "default", "sum", "countA", "avg", "max", "min", "product", "count", "stdDev",
+    "stdDevP", "var", "varP", "grand", "blank",
+]  # fmt: skip
+"""What an item or a line is: an item of the field (``data``), a subtotal, the grand total, or a
+blank line."""
+
+DataFunction = Literal[
+    "sum", "count", "average", "max", "min", "product", "countNums", "stdDev", "stdDevp", "var",
+    "varp",
+]  # fmt: skip
+"""How a data field summarizes its values, as the file names it."""
+
+Axis = Literal["axisRow", "axisCol", "axisPage", "axisValues"]
+SourceType = Literal["worksheet", "external", "consolidation", "scenario"]
+_SOURCES: tuple[SourceType, ...] = ("worksheet", "external", "consolidation", "scenario")
+_AXES: tuple[Axis, ...] = ("axisRow", "axisCol", "axisPage", "axisValues")
+_ITEM_TYPES: tuple[ItemType, ...] = (
+    "data", "default", "sum", "countA", "avg", "max", "min", "product", "count", "stdDev",
+    "stdDevP", "var", "varP", "grand", "blank",
+)  # fmt: skip
+_DATA_FUNCTIONS: tuple[DataFunction, ...] = (
+    "sum", "count", "average", "max", "min", "product", "countNums", "stdDev", "stdDevp", "var",
+    "varp",
+)  # fmt: skip
+_SUBTOTALS: tuple[SubtotalFunction, ...] = (
+    "sum", "countA", "avg", "max", "min", "product", "count", "stdDev", "stdDevP", "var", "varP",
+)  # fmt: skip
+
+
+@dataclass(frozen=True, slots=True)
+class PivotLocation:
+    """Where a pivot table is drawn (``location``).
+
+    Attributes:
+        ref: The range of its body, the page fields above it left out.
+        first_header_row: The header row, counted from the range's first row (0).
+        first_data_row: The first row of values, counted the same way.
+        first_data_column: The first column of values, counted from the range's first column.
+        rows_per_page: Page fields per column of the page area (``rowPageCount``).
+        columns_per_page: Page fields per row of the page area (``colPageCount``).
+    """
+
+    ref: str
+    first_header_row: int
+    first_data_row: int
+    first_data_column: int
+    rows_per_page: int = 0
+    columns_per_page: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class PivotItem:
+    """An item of a pivot field (``item``).
+
+    Attributes:
+        type: What the item is (``t``; ``data`` for an item of the field's values).
+        index: The cache field's item it shows (``x``), or ``None``.
+        value: That item's value, or ``None`` for a total, a missing value or an item the cache
+            does not hold.
+        caption: A name given to the item (``n``), or ``None``.
+        hidden: Hidden by a filter (``h``).
+        show_details: Its details shown (``sd``).
+    """
+
+    type: ItemType
+    index: int | None
+    value: CacheValue
+    caption: str | None = None
+    hidden: bool = False
+    show_details: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class PivotField:
+    """A field of a pivot table (``pivotField``), joined with the cache field it reads.
+
+    Attributes:
+        name: The cache field's name (the source column's header).
+        caption: A name given to the field in the pivot table (its ``name``), or ``None``.
+        axis: The area it is placed in, or ``None``.
+        data_field: It is summarized as a data field.
+        items: Its items, in the order shown.
+        subtotals: Its subtotal functions; ``default`` while ``defaultSubtotal`` holds.
+        compact: Shown in compact form.
+        outline: Shown in outline form.
+        subtotal_top: Subtotals above the items.
+        show_all: Items without data shown.
+        number_format: Its number format's id (``numFmtId``), or ``None``.
+    """
+
+    name: str
+    caption: str | None
+    axis: Axis | None
+    data_field: bool
+    items: tuple[PivotItem, ...]
+    subtotals: tuple[SubtotalFunction, ...]
+    compact: bool = True
+    outline: bool = True
+    subtotal_top: bool = True
+    show_all: bool = True
+    number_format: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PivotLine:
+    """A row or column of a pivot table's body (``i`` in ``rowItems`` or ``colItems``).
+
+    Attributes:
+        type: What the line is: ``data`` for items, a subtotal function, ``grand`` or ``blank``.
+        repeat: How many leading members it repeats from the line before (``r``).
+        members: The rest, each an index into the items of the axis's next field (``x v``).
+        data_field: The data field it shows, where the values field is on this axis (``i``).
+    """
+
+    type: ItemType
+    repeat: int
+    members: tuple[int, ...]
+    data_field: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class DataField:
+    """A data field (``dataField``).
+
+    Attributes:
+        name: Its caption (``Sum of Amount``).
+        field: The pivot field it summarizes, by index (``fld``).
+        function: How it summarizes (``subtotal``).
+        show_data_as: How its values are shown (``showDataAs``, ``normal`` by default).
+        base_field: The field a shown-as calculation refers to (``baseField``).
+        base_item: The item it refers to (``baseItem``).
+        number_format: Its number format's id (``numFmtId``), or ``None``.
+    """
+
+    name: str
+    field: int
+    function: DataFunction = "sum"
+    show_data_as: str = "normal"
+    base_field: int = -1
+    base_item: int = 1048832
+    number_format: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PageField:
+    """A field in the page area (``pageField``).
+
+    Attributes:
+        field: The pivot field, by index (``fld``).
+        item: The item chosen, by index, or ``None`` for all.
+        name: Its OLAP name (``name``), or ``None``.
+        caption: Its caption (``cap``), or ``None``.
+    """
+
+    field: int
+    item: int | None = None
+    name: str | None = None
+    caption: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PivotStyleInfo:
+    """A pivot table's style and its options (``pivotTableStyleInfo``)."""
+
+    name: str | None
+    show_row_headers: bool = False
+    show_column_headers: bool = False
+    show_row_stripes: bool = False
+    show_column_stripes: bool = False
+    show_last_column: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class PivotSource:
+    """Where a cache reads its data (``cacheSource`` and its ``worksheetSource``).
+
+    Attributes:
+        type: The kind of source.
+        sheet: The source sheet's name, or ``None``.
+        ref: The source range, or ``None``.
+        name: A table or defined name the source is given by, or ``None``.
+    """
+
+    type: SourceType
+    sheet: str | None = None
+    ref: str | None = None
+    name: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class CacheField:
+    """A field of a pivot cache (``cacheField``).
+
+    Attributes:
+        name: Its name (the source column's header).
+        items: Its shared items, in file order (the values its records and items point to).
+        number_format: Its number format's id.
+        formula: A calculated field's formula, or ``None``.
+        grouped: The field is grouped (``fieldGroup``; kept in the cache's ``unparsed``).
+    """
+
+    name: str
+    items: tuple[CacheValue, ...]
+    number_format: int = 0
+    formula: str | None = None
+    grouped: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class PivotCache:
+    """A pivot cache's definition (``pivotCacheDefinition``).
+
+    Attributes:
+        id: The workbook's id for it (``cacheId`` in ``pivotCaches``), or ``None``.
+        source: Where it reads its data, or ``None``.
+        fields: Its fields.
+        refresh_on_load: Excel refreshes it when it opens the workbook (``refreshOnLoad``;
+            capture ``pivot_load``).
+        save_data: Its records are saved with it (``saveData``).
+        record_count: The count of its records, or ``None``.
+        created_version: The version of the program that made it.
+        refreshed_version: The version of the program that last refreshed it.
+        part: The definition's part.
+        unparsed: Its elements not modeled.
+    """
+
+    id: int | None
+    source: PivotSource | None
+    fields: tuple[CacheField, ...]
+    refresh_on_load: bool = False
+    save_data: bool = True
+    record_count: int | None = None
+    created_version: int = 0
+    refreshed_version: int = 0
+    part: str = ""
+    unparsed: tuple[Unparsed, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class PivotTable:
+    """A pivot table (a pivot table part, through the sheet's relationships).
+
+    Attributes:
+        name: Its name.
+        cache: The cache it reads from.
+        location: Where it is drawn.
+        fields: Its fields, one per cache field.
+        row_fields: The fields on rows, by index; ``-2`` is the values field.
+        column_fields: The fields on columns, the same way.
+        page_fields: The fields in the page area.
+        data_fields: Its data fields.
+        row_items: The rows of its body, as stored.
+        column_items: Its columns, as stored.
+        data_caption: The values field's caption (``dataCaption``).
+        grand_total_caption: The grand totals' caption, or ``None`` (Excel's own).
+        row_header_caption: The row labels' caption, or ``None`` (Excel's own).
+        row_grand_totals: Grand totals shown for rows.
+        column_grand_totals: Grand totals shown for columns.
+        compact: Compact form.
+        outline: Outline form.
+        data_on_rows: The values field is on rows.
+        style: Its style, or ``None``.
+        part: Its part.
+        unparsed: Its elements not modeled.
+    """
+
+    name: str
+    cache: PivotCache
+    location: PivotLocation
+    fields: tuple[PivotField, ...]
+    row_fields: tuple[int, ...]
+    column_fields: tuple[int, ...]
+    page_fields: tuple[PageField, ...]
+    data_fields: tuple[DataField, ...]
+    row_items: tuple[PivotLine, ...]
+    column_items: tuple[PivotLine, ...]
+    data_caption: str
+    grand_total_caption: str | None = None
+    row_header_caption: str | None = None
+    row_grand_totals: bool = True
+    column_grand_totals: bool = True
+    compact: bool = True
+    outline: bool = False
+    data_on_rows: bool = False
+    style: PivotStyleInfo | None = None
+    part: str = ""
+    unparsed: tuple[Unparsed, ...] = ()
+
+
+def _value(item: ET.Element) -> CacheValue:
+    kind, text = local(item.tag), item.get("v")
+    if kind == "m" or text is None:
+        return None
+    if kind == "n":
+        return double(text)
+    if kind == "b":
+        return flag(text, False)
+    if kind == "e":
+        try:
+            return ErrorCode(text)
+        except ValueError:
+            return text
+    if kind == "d":
+        try:
+            return datetime.datetime.fromisoformat(text)
+        except ValueError:
+            return text
+    return text
+
+
+_CACHE_MODELED = frozenset({"cacheSource", "cacheFields"})
+
+
+def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
+    """A cache definition part's root element."""
+    get = root.get
+    source = None
+    fields: list[CacheField] = []
+    unparsed = []
+    for child in root:
+        name = local(child.tag)
+        if name == "cacheSource":
+            sheet = next((c for c in child if local(c.tag) == "worksheetSource"), None)
+            source = PivotSource(
+                choice(child.get("type"), _SOURCES, "worksheet"),
+                sheet.get("sheet") if sheet is not None else None,
+                sheet.get("ref") if sheet is not None else None,
+                sheet.get("name") if sheet is not None else None,
+            )
+            unparsed += [
+                Unparsed(f"cacheSource/{local(c.tag)}", c)
+                for c in child
+                if local(c.tag) != "worksheetSource"
+            ]
+        elif name == "cacheFields":
+            for f in child:
+                if local(f.tag) != "cacheField":
+                    continue
+                items: tuple[CacheValue, ...] = ()
+                grouped = False
+                for c in f:
+                    if local(c.tag) == "sharedItems":
+                        items = tuple(_value(i) for i in c)
+                    elif local(c.tag) == "fieldGroup":
+                        grouped = True
+                        unparsed.append(Unparsed("cacheField/fieldGroup", c))
+                fields.append(
+                    CacheField(
+                        f.get("name", ""),
+                        items,
+                        unsigned(f.get("numFmtId"), 0),
+                        f.get("formula"),
+                        grouped,
+                    )
+                )
+        if name not in _CACHE_MODELED:
+            unparsed.append(Unparsed(f"pivotCacheDefinition/{name}", child))
+    return PivotCache(
+        cache_id,
+        source,
+        tuple(fields),
+        flag(get("refreshOnLoad"), False),
+        flag(get("saveData"), True),
+        integer(get("recordCount")),
+        unsigned(get("createdVersion"), 0),
+        unsigned(get("refreshedVersion"), 0),
+        part,
+        tuple(unparsed),
+    )
+
+
+def _signed(text: str | None, default: int) -> int:
+    value = integer(text)
+    return value if value is not None else default
+
+
+def _indexes(element: ET.Element) -> tuple[int, ...]:
+    return tuple(_signed(c.get("x"), 0) for c in element if local(c.tag) == "field")
+
+
+def _line(element: ET.Element) -> PivotLine:
+    return PivotLine(
+        choice(element.get("t"), _ITEM_TYPES, "data"),
+        unsigned(element.get("r"), 0),
+        tuple(unsigned(x.get("v"), 0) for x in element if local(x.tag) == "x"),
+        unsigned(element.get("i"), 0),
+    )
+
+
+def _field(element: ET.Element, cache: CacheField | None) -> PivotField:
+    shared = cache.items if cache is not None and not cache.grouped else ()
+    items = []
+    for group in element:
+        if local(group.tag) != "items":
+            continue
+        for item in group:
+            if local(item.tag) != "item":
+                continue
+            kind = choice(item.get("t"), _ITEM_TYPES, "data")
+            index = integer(item.get("x"))
+            value = (
+                shared[index]
+                if kind == "data" and index is not None and 0 <= index < len(shared)
+                else None
+            )
+            items.append(
+                PivotItem(
+                    kind,
+                    index,
+                    value,
+                    item.get("n"),
+                    flag(item.get("h"), False),
+                    flag(item.get("sd"), True),
+                )
+            )
+    subtotals: list[SubtotalFunction] = (
+        ["default"] if flag(element.get("defaultSubtotal"), True) else []
+    )
+    subtotals += [s for s in _SUBTOTALS if flag(element.get(f"{s}Subtotal"), False)]
+    axis = element.get("axis")
+    return PivotField(
+        cache.name if cache is not None else "",
+        element.get("name"),
+        choice(axis, _AXES, "axisRow") if axis in _AXES else None,
+        flag(element.get("dataField"), False),
+        tuple(items),
+        tuple(subtotals),
+        flag(element.get("compact"), True),
+        flag(element.get("outline"), True),
+        flag(element.get("subtotalTop"), True),
+        flag(element.get("showAll"), True),
+        integer(element.get("numFmtId")),
+    )
+
+
+_TABLE_MODELED = frozenset({
+    "location", "pivotFields", "rowFields", "colFields", "pageFields", "dataFields", "rowItems",
+    "colItems", "pivotTableStyleInfo",
+})  # fmt: skip
+
+
+def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTable:
+    """A pivot table part's root element, read with the cache it names."""
+    get = root.get
+    location = PivotLocation("", 0, 0, 0)
+    fields: list[PivotField] = []
+    rows: tuple[int, ...] = ()
+    columns: tuple[int, ...] = ()
+    pages: list[PageField] = []
+    data: list[DataField] = []
+    row_items: tuple[PivotLine, ...] = ()
+    column_items: tuple[PivotLine, ...] = ()
+    style = None
+    unparsed = []
+    for child in root:
+        name = local(child.tag)
+        if name == "location":
+            location = PivotLocation(
+                child.get("ref", ""),
+                unsigned(child.get("firstHeaderRow"), 0),
+                unsigned(child.get("firstDataRow"), 0),
+                unsigned(child.get("firstDataCol"), 0),
+                unsigned(child.get("rowPageCount"), 0),
+                unsigned(child.get("colPageCount"), 0),
+            )
+        elif name == "pivotFields":
+            found = [f for f in child if local(f.tag) == "pivotField"]
+            fields = [
+                _field(f, cache.fields[k] if k < len(cache.fields) else None)
+                for k, f in enumerate(found)
+            ]
+        elif name == "rowFields":
+            rows = _indexes(child)
+        elif name == "colFields":
+            columns = _indexes(child)
+        elif name == "pageFields":
+            pages = [
+                PageField(
+                    unsigned(p.get("fld"), 0),
+                    integer(p.get("item")),
+                    p.get("name"),
+                    p.get("cap"),
+                )
+                for p in child
+                if local(p.tag) == "pageField"
+            ]
+        elif name == "dataFields":
+            data = [
+                DataField(
+                    d.get("name", ""),
+                    unsigned(d.get("fld"), 0),
+                    choice(d.get("subtotal"), _DATA_FUNCTIONS, "sum"),
+                    d.get("showDataAs", "normal"),
+                    _signed(d.get("baseField"), -1),
+                    unsigned(d.get("baseItem"), 1048832),
+                    integer(d.get("numFmtId")),
+                )
+                for d in child
+                if local(d.tag) == "dataField"
+            ]
+        elif name == "rowItems":
+            row_items = tuple(_line(i) for i in child if local(i.tag) == "i")
+        elif name == "colItems":
+            column_items = tuple(_line(i) for i in child if local(i.tag) == "i")
+        elif name == "pivotTableStyleInfo":
+            style = PivotStyleInfo(
+                child.get("name"),
+                flag(child.get("showRowHeaders"), False),
+                flag(child.get("showColHeaders"), False),
+                flag(child.get("showRowStripes"), False),
+                flag(child.get("showColStripes"), False),
+                flag(child.get("showLastColumn"), False),
+            )
+        if name not in _TABLE_MODELED:
+            unparsed.append(Unparsed(f"pivotTableDefinition/{name}", child))
+    return PivotTable(
+        get("name", ""),
+        cache,
+        location,
+        tuple(fields),
+        rows,
+        columns,
+        tuple(pages),
+        tuple(data),
+        row_items,
+        column_items,
+        get("dataCaption", "Values"),
+        get("grandTotalCaption"),
+        get("rowHeaderCaption"),
+        flag(get("rowGrandTotals"), True),
+        flag(get("colGrandTotals"), True),
+        flag(get("compact"), True),
+        flag(get("outline"), False),
+        flag(get("dataOnRows"), False),
+        style,
+        part,
+        tuple(unparsed),
+    )

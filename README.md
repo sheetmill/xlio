@@ -36,8 +36,8 @@ xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
 ## What it covers
 
 - `open` reads a workbook lazily: its sheets' cells (values typed as Excel reads them, formulas,
-  rich values behind the cells), styles and theme, tables, conditional formats, views, print
-  settings, calculation settings, the drawing (pictures with their outline and effects, shapes,
+  rich values behind the cells), styles and theme, tables, pivot tables (their definitions and
+  caches, without the records), conditional formats, views, print settings, calculation settings, the drawing (pictures with their outline and effects, shapes,
   charts' frames, group shapes with their members, each with its box in its group's), notes and
   threaded comments, and every element it does not model, listed. `check` tells whether Excel
   would open a file without a repair.

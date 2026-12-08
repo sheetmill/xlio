@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `Sheet.pivot_tables`: a sheet's pivot tables read from their parts, each with the cache it reads
+  from (`PivotTable`, `PivotCache` and their parts: `PivotLocation`, `PivotField`, `PivotItem`,
+  `PivotLine`, `DataField`, `PageField`, `PivotStyleInfo`, `PivotSource`, `CacheField`, with the
+  types `CacheValue` and `SubtotalFunction`): the location, fields and their items with the cached
+  values they show, the rows and columns of the body as stored, the data fields, the style, and
+  the cache's source, fields, shared items and `refreshOnLoad`. The cache's records are not read.
+
 ### Changed
+- `Workbook.unparsed` no longer lists the workbook's `pivotCaches`: pivot tables reach their caches
+  through `Sheet.pivot_tables`.
 - The README, the documentation and `SECURITY.md` name the sheetmill renderer by its current name,
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 

@@ -30,6 +30,7 @@ from xlio._drawing import Drawing, Vml, read_drawing, read_vml
 from xlio._errors import STORED, ErrorCode
 from xlio._formulas import FormulaCell
 from xlio._package import LimitError, Package, PackageError, ReadLimits
+from xlio._pivot import PivotCache, PivotTable, read_cache, read_pivot_table
 from xlio._print import PageBreak, PageSetup, PrintArea, PrintTitles, print_area, print_titles
 from xlio._rich import RichString
 from xlio._richvalue import RichValue, read_rich_values
@@ -232,7 +233,9 @@ class WorkbookProperties:
         )
 
 
-_WORKBOOK_MODELED = frozenset({"sheets", "definedNames", "calcPr", "bookViews", "workbookPr"})
+_WORKBOOK_MODELED = frozenset(
+    {"sheets", "definedNames", "calcPr", "bookViews", "workbookPr", "pivotCaches"}
+)
 
 
 class Parts:
@@ -616,6 +619,29 @@ class Sheet:
                 out.append(read_table(parts.xml(part), part))
         return tuple(out)
 
+    @functools.cached_property
+    def pivot_tables(self) -> tuple[PivotTable, ...]:
+        """The sheet's pivot tables, each read from its part with its cache, in file order.
+
+        A pivot table part whose relationship, or whose cache's, leads nowhere is left out.
+        """
+        parts = self._workbook.parts
+        out = []
+        for r in self.relationships:
+            part = r.target_part
+            if not r.type.endswith("/pivotTable") or part is None or part not in parts:
+                continue
+            cache_part = next(
+                (c.target_part for c in parts.relationships(part)
+                 if c.type.endswith("/pivotCacheDefinition")),
+                None,
+            )  # fmt: skip
+            if cache_part is None or cache_part not in parts:
+                continue
+            cache = self._workbook._pivot_cache(cache_part)
+            out.append(read_pivot_table(parts.xml(part), part, cache))
+        return tuple(out)
+
     def cells(self, ref: str | None = None, *, rich: bool = False) -> Iterator[Cell]:
         """The sheet's cells, streamed in file order, values as Excel reads them.
 
@@ -779,6 +805,7 @@ class Workbook:
         )
         """Dynamic-array and rich-value metadata."""
         self.workbook_part: str = book.workbook_part
+        self._pivot_caches: dict[str, PivotCache] = {}
         """The name of the workbook part."""
         content_type = self.parts.content_type(book.workbook_part) or ""
         self.kind: WorkbookKind = _WORKBOOK_KINDS.get(content_type, "workbook")
@@ -865,6 +892,27 @@ class Workbook:
             for e in self._book.root
             if local(e.tag) not in _WORKBOOK_MODELED
         )
+
+    def _pivot_cache(self, part: str) -> PivotCache:
+        """The cache definition in ``part``, read once, with the id the workbook gives it."""
+        found = self._pivot_caches.get(part)
+        if found is None:
+            ids = {
+                r.target_part: r.id
+                for r in self.parts.relationships(self.workbook_part)
+                if r.type.endswith("/pivotCacheDefinition")
+            }
+            cache_id = None
+            for element in self._book.root:
+                if local(element.tag) != "pivotCaches":
+                    continue
+                for c in element:
+                    rid = next((v for k, v in c.attrib.items() if local(k) == "id"), None)
+                    if rid is not None and rid == ids.get(part):
+                        cache_id = integer(c.get("cacheId"))
+            found = read_cache(self.parts.xml(part), part, cache_id)
+            self._pivot_caches[part] = found
+        return found
 
     @functools.cached_property
     def persons(self) -> Mapping[str, Person]:
