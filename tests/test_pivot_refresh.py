@@ -18,7 +18,14 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from capture import pivot_build, pivot_refresh, pivot_source, pivot_spill, pivot_totals
+from capture import (
+    pivot_build,
+    pivot_combos,
+    pivot_refresh,
+    pivot_source,
+    pivot_spill,
+    pivot_totals,
+)
 
 import xlio
 import xlio.edit
@@ -31,11 +38,18 @@ CASES = [c for c in pivot_refresh.CASES if c != "return"]
 
 def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: int, rows: bool):
     """Each line and its kind: ``subtotal`` for a line holding a parent's totals."""
-    placed = [table.fields[i] for i in (table.row_fields if rows else table.column_fields)]
+    axis = table.row_fields if rows else table.column_fields
+    placed = [table.fields[i] for i in axis if i >= 0]
+    inner = len(axis) > 1 and axis[-1] == -2  # the values field last: each line once per field
     out = []
     previous: tuple[int, ...] = ()
     for line in lines:
         members = previous[: line.repeat] + line.members
+        previous = members
+        if inner and line.data_field:
+            continue
+        if inner and line.type != "grand":
+            members = members[:-1]
         if line.type == "grand":
             out.append(((), "grand"))
         elif line.type == "default":
@@ -46,7 +60,6 @@ def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: in
             field = placed[len(members) - 1]
             on = "default" in field.subtotals and field.subtotal_top
             out.append((members, "subtotal" if on else "item"))
-        previous = members
     return out
 
 
@@ -102,10 +115,12 @@ def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefr
     assert box is not None
     first = box[0] + table.location.first_data_row
     values = {}
+    per = len(table.data_fields) if cols and -2 in table.column_fields else 1
     for i in range(len(row_lines)):
         if cols:
             for j in range(len(column_lines)):
-                values[i, j, 0] = cells.get((first + i, box[1] + 1 + j))
+                for d in range(per):
+                    values[i, j, d] = cells.get((first + i, box[1] + 1 + j * per + d))
         else:
             for d in range(len(table.data_fields)):
                 values[i, 0, d] = cells.get((first + i, box[1] + 1 + d))
@@ -262,6 +277,20 @@ def test_a_source_given_by_name(case, platform):
     with xlio.edit.open(io.BytesIO(pivot_source._base(case))) as package:
         package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
         package.save_to(out)
+    assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_combos.CASES))
+def test_nested_rows_and_data_fields_beside_column_fields(case, platform):
+    """Excel's refresh of the tables it built in capture ``pivot_combos``, on both platforms."""
+    refresh = _refresh(pivot_combos.FILES / f"{case}.after.xlsx")
+    out = io.BytesIO()
+    with xlio.edit.open(pivot_combos.FILES / f"{case}.before.xlsx") as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(out)
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_combos.tsv", case)
     assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
 
 

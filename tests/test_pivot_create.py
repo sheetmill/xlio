@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 import pytest
-from capture import pivot_build, pivot_refresh
+from capture import pivot_build, pivot_combos, pivot_refresh
 
 import xlio
 import xlio.edit
@@ -60,9 +60,9 @@ def _as_the_dialog(rows: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
     return out
 
 
-def _build(base: Path, case: str, **given: object) -> tuple[str, bytes]:
-    spec = {**pivot_refresh.CASES[case], **given.pop("spec", {})}  # type: ignore[dict-item]
-    refresh = _refresh(FILES / f"{case}.before.xlsx")
+def _build(base: Path, case: str, suite=pivot_refresh, **given: object) -> tuple[str, bytes]:
+    spec = {**suite.CASES[case], **given.pop("spec", {})}  # type: ignore[dict-item]
+    refresh = _refresh(suite.FILES / f"{case}.before.xlsx")
     names = list(refresh.source)
     rows = len(refresh.source[names[0]]) + 1
     source = f"Data!A1:{chr(ord('A') + len(names) - 1)}{rows}"
@@ -182,8 +182,8 @@ def test_refusals(bases):
             add(columns=["Region"])
         with pytest.raises(ValueError, match="given twice"):
             add(values=[("Amount", "sum"), ("Amount", "sum")])
-        with pytest.raises(ValueError, match="two or more data fields"):
-            add(values=[("Amount", "sum"), ("Units", "sum")])
+        with pytest.raises(ValueError, match="two column fields and two or more data fields"):
+            add(columns=["Product", "Units"], values=[("Amount", "sum"), ("Units", "sum")])
         with pytest.raises(ValueError, match="summarized by average"):
             add(values=[("Amount", "average")])
         with pytest.raises(ValueError, match="no items for field 'Product'"):
@@ -204,3 +204,31 @@ def test_refusals(bases):
             add(name="MINE", row=40)
         with pytest.raises(ValueError, match="would cover A3:E8"):
             add(row=5)
+
+
+@pytest.fixture(scope="module")
+def combos(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
+    pytest.importorskip("xlsxwriter")
+    return pivot_combos.bases(tmp_path_factory.mktemp("combos"))
+
+
+@pytest.mark.parametrize("case", list(pivot_combos.CASES))
+def test_nested_rows_and_data_fields_beside_column_fields(combos, case):
+    """The tables Excel built in capture ``pivot_combos``, data fields named as it names them."""
+    _, data = _build(combos[case], case, suite=pivot_combos, name="PT")
+    before = (pivot_combos.FILES / f"{case}.before.xlsx").read_bytes()
+    excel = _plain(_as_the_dialog(_normal(pivot_refresh.records(before))))
+    ours = _plain(_normal(pivot_refresh.records(data)))
+    assert [r for r in ours if r[0] == "part"] == [r for r in excel if r[0] == "part"]
+    assert [r for r in ours if r[0] == "cell"] == [r for r in excel if r[0] == "cell"]
+
+
+def test_data_field_names():
+    from xlio._pivot_write import data_field_names
+
+    source = {"V": [1, "x"], "N": [1.5, 2], "D": [None, 1]}
+    assert data_field_names([("V", "sum"), ("V", "count")], source) == ["Sum of V", "Count of V"]
+    assert data_field_names([("N", "sum"), ("N", "count"), ("N", "sum")], source) == [
+        "Sum of N", "Count of N2", "Sum of N2",
+    ]  # fmt: skip
+    assert data_field_names([("D", "sum")], source) == ["Sum of D"]

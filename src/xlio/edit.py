@@ -81,7 +81,7 @@ from xlio._pivot_write import (
     TABLE_TYPE,
     PivotRefresh,
     cache_xml,
-    data_field_name,
+    data_field_names,
     layout,
     new_cache_xml,
     new_records_xml,
@@ -1111,7 +1111,8 @@ class Sheet:
         """Refresh a pivot table of this sheet from its source, as Excel writes a refresh.
 
         For the core subset (one source range in the workbook, by its reference or by a table's
-        or a defined name's (capture ``pivot_source``), row and column fields, sum and
+        or a defined name's (capture ``pivot_source``), row and column fields (two or more data
+        fields with one column field at most: capture ``pivot_combos``), sum and
         count, compact layout, with the outline flag or without (capture ``pivot_build``),
         automatic subtotals on, off or at the bottom and grand totals on or off (capture
         ``pivot_totals``), no grouping, no filters, items in their manual order), written as
@@ -1215,9 +1216,12 @@ class Sheet:
         its own cache (a definition and its records, related from the workbook and listed in
         its ``pivotCaches`` with the next ``cacheId``), the table part related from this
         sheet, made by the dialog (``createdVersion`` 8), style ``PivotStyleLight16``, data
-        fields named ``Sum of Amount`` and ``Count of Amount`` with their source field's number
-        format; the cache, items, lines and cells then written as :meth:`refresh_pivot` writes
-        a refresh, which the tables Excel builds match (capture ``pivot_refresh``). Excel also
+        fields with their source field's number format, named as Excel names fields added in
+        turn (``Sum of Amount``, ``Count of Amount2`` for the same field again; captures
+        ``pivot_refresh`` and ``pivot_combos``), two or more of them beside the column field's
+        items; the cache, items, lines and cells then written as :meth:`refresh_pivot` writes
+        a refresh, which the tables Excel builds match (captures ``pivot_refresh`` and
+        ``pivot_combos``). Excel also
         fits the table's columns to their contents; the widths are the caller's
         (:meth:`set_columns`). Excel names a table ``PivotTableN`` by a count kept per
         session; here ``name=None`` takes the first such name no pivot table of the workbook
@@ -1240,12 +1244,11 @@ class Sheet:
 
         Raises:
             KeyError: No sheet of the source's name.
-            ValueError: A table outside the core subset (no row field, two row fields with
-                column fields, two data fields with column fields, one data field twice), a
-                ``refresh`` that does not agree with
-                the source, fields and values given, a name this sheet's pivot tables hold, or a
-                table over a cell holding a value or a formula, a table, another pivot table or
-                merged cells.
+            ValueError: A table outside the core subset (no row field, two data fields with
+                two column fields, one data field twice), a ``refresh`` that does not agree
+                with the source, fields and values given, a name this sheet's pivot tables
+                hold, or a table over a cell holding a value or a formula, a table, another
+                pivot table or merged cells.
         """
         from xlio._clear import parse_box
 
@@ -1275,7 +1278,12 @@ class Sheet:
         top_left = ref_of((row, column, row, column))
         uid = _new_uid()
         cache_data = new_cache_xml(sheet, ref_of(box), names, formats, uid)
-        table_data = new_table_xml(name, top_left, names, formats, *indexes, _new_uid())
+        value_names = data_field_names(values, refresh.source)
+        clash = [n for n in value_names if n.casefold() in {f.casefold() for f in names}]
+        if clash:
+            raise ValueError(f"a data field named as a field: {clash[0]!r}")
+        table_data = new_table_xml(name, top_left, names, formats, *indexes, value_names,
+                                   _new_uid())  # fmt: skip
         fromstring = xml.etree.ElementTree.fromstring
         table = read_pivot_table(fromstring(table_data), "",
                                  read_cache(fromstring(cache_data), "", None))  # fmt: skip
@@ -1571,16 +1579,8 @@ def _check_build(
         if function not in ("sum", "count"):
             raise ValueError(f"a data field summarized by {function}")
         data.append((index[n], "sum" if function == "sum" else "count"))
-    if columns and len(rows) > 1:
-        raise ValueError("a pivot table with two row fields and column fields")
-    if columns and len(values) > 1:
-        raise ValueError("a pivot table with column fields and two or more data fields")
-    taken = {n.casefold() for n in names}
-    for k, function in data:
-        if data_field_name(names[k], function).casefold() in taken:
-            raise ValueError(
-                f"a data field named as a field: {data_field_name(names[k], function)!r}"
-            )
+    if len(columns) > 1 and len(values) > 1:
+        raise ValueError("a pivot table with two column fields and two or more data fields")
     for n in (*rows, *columns):
         items = refresh.items.get(n)
         shared = refresh.shared_items.get(n)
@@ -1600,10 +1600,9 @@ def _check_build(
                 count = sum(1 for i in refresh.items[fields[level]] if i.type == "data")
                 if not 0 <= position < count:
                     raise ValueError(f"a {axis} line {members!r} past its field's items")
-    width = len(refresh.column_lines) if columns else len(values)
+    across = len(refresh.column_lines) if columns else 1
     for i, j, d in refresh.values:
-        if not (0 <= i < len(refresh.row_lines) and 0 <= (j if columns else d) < width
-                and (d == 0 if columns else j == 0)):  # fmt: skip
+        if not (0 <= i < len(refresh.row_lines) and 0 <= j < across and 0 <= d < len(values)):
             raise ValueError(f"a value at {(i, j, d)!r} outside the table's lines")
     return ([index[n] for n in rows], [index[n] for n in columns], data)
 
@@ -1622,8 +1621,12 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     for d in table.data_fields:
         if d.function not in ("sum", "count") or d.show_data_as != "normal":
             raise ValueError(f"a data field summarized by {d.function} ({d.show_data_as})")
-    if len([i for i in table.row_fields if i >= 0]) > 1 and table.column_fields:
-        raise ValueError("a pivot table with two row fields and column fields")
+    if -2 in table.row_fields or table.column_fields.count(-2) > 1:
+        raise ValueError("a pivot table with its values on the rows")
+    if -2 in table.column_fields[:-1]:
+        raise ValueError("a pivot table with its values before a column field")
+    if len([i for i in table.column_fields if i >= 0]) > 1 and len(table.data_fields) > 1:
+        raise ValueError("a pivot table with two column fields and two or more data fields")
     for f in table.cache.fields:
         if f.grouped or f.formula is not None:
             raise ValueError(f"a grouped or calculated field ({f.name!r})")

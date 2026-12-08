@@ -357,7 +357,8 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     """The compact layout's cells for ``refresh`` of ``table`` at its location's top left.
 
     Raises:
-        ValueError: Two or more data fields with column fields (not in the core subset).
+        ValueError: Two or more data fields with two or more column fields (not in the core
+            subset).
     """
     from xlio._clear import parse_box
 
@@ -369,8 +370,8 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     rows = [names[i] for i in table.row_fields if i >= 0]
     cols = [names[i] for i in table.column_fields if i >= 0]
     data = table.data_fields
-    if cols and len(data) > 1:
-        raise ValueError("a pivot table with column fields and two or more data fields")
+    if cols and len(data) > 1 and len(cols) > 1:
+        raise ValueError("a pivot table with two column fields and two or more data fields")
     formats = {f.name: f.number_format or 0 for f in table.fields}
     below = {f.name for f in table.fields if not f.subtotal_top}
     grand = table.grand_total_caption or "Grand Total"
@@ -380,16 +381,22 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
         items = [i for i in refresh.items[field_name] if i.type == "data"]
         return items[position] if 0 <= position < len(items) else None
 
+    # with two or more data fields, each column line spans one column per data field, their
+    # names in a row of their own (capture pivot_combos)
+    per = len(data) if cols and len(data) > 1 else 1
     if cols:
-        cells[top, left] = (data[0].name, "button", 0, 0)
+        if per == 1:
+            cells[top, left] = (data[0].name, "button", 0, 0)
         cells[top, left + 1] = ("Column Labels", "button", 0, 0)
-        heads = len(cols)
+        heads = len(cols) + (1 if per > 1 else 0)
         cells[top + heads, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
         previous: tuple[int, ...] = ()
         for j, (members, kind) in enumerate(refresh.column_lines):
-            column = left + 1 + j
+            column = left + 1 + j * per
             if kind == "grand":
-                cells[top + 1, column] = (grand, "plain", 0, 0)
+                for d in range(per):
+                    text = grand if per == 1 else f"Total {data[d].name}"
+                    cells[top + 1, column + d] = (text, "plain", 0, 0)
             elif kind == "subtotal":
                 level = len(members) - 1
                 text = _label(item(cols[level], members[-1]), date1904)
@@ -399,9 +406,12 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
                     if previous[: level + 1] != members[: level + 1]:
                         value = _label(item(cols[level], position), date1904)
                         cells[top + 1 + level, column] = (value, "plain", 0, 0)
+                if per > 1:
+                    for d in range(per):
+                        cells[top + heads, column + d] = (data[d].name, "plain", 0, 0)
             previous = members if kind == "item" else ()
         first_row = top + 1 + heads
-        width = len(refresh.column_lines)
+        width = len(refresh.column_lines) * per
         header_row, data_row = 1, 1 + heads
     else:
         cells[top, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
@@ -432,7 +442,7 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
                 )
             cells[row, left] = (value, "row", level, number_format)
         for j in range(width):
-            c, d = (j, 0) if cols else (0, j)
+            c, d = (j // per, j % per) if cols else (0, j)
             got = refresh.values.get((i, c, d))
             if isinstance(got, datetime.datetime):
                 got = serial(got, date1904)
@@ -476,6 +486,30 @@ def _lines(
         out.append(f'<i r="{r}">{body}</i>' if r else f"<i>{body}</i>")
         previous = members
     return "".join(out)
+
+
+def _data_lines(lines: Sequence[tuple[tuple[int, ...], LineKind]], count: int) -> str:
+    """``colItems`` for column lines each shown once per data field.
+
+    The values field is last among the column fields (capture ``pivot_combos``).
+    """
+    out = []
+    previous: tuple[int, ...] = ()
+    for members, kind in lines:
+        for d in range(count):
+            i = f' i="{d}"' if d else ""
+            if kind == "grand":
+                out.append(f'<i t="grand"{i}><x/></i>')
+                previous = ()
+                continue
+            line = (*members, d)
+            r = 0
+            while r < len(line) - 1 and r < len(previous) and previous[r] == line[r]:
+                r += 1
+            body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in line[r:])
+            out.append(f'<i r="{r}"{i}>{body}</i>' if r else f"<i{i}>{body}</i>")
+            previous = line
+    return f'<colItems count="{len(out)}">' + "".join(out) + "</colItems>"
 
 
 def _items_xml(items: Sequence[PivotItem], tail: Sequence[bytes]) -> bytes:
@@ -538,7 +572,9 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
     data = re.sub(rb"<rowItems\b.*?</rowItems>|<rowItems\b[^>]*/>", lambda _: row_items.encode(),
                   data, count=1, flags=re.S)  # fmt: skip
     values_axis = len(table.data_fields) if -2 in table.column_fields else 0
-    if values_axis:
+    if values_axis and len(table.column_fields) > 1:  # each line once per data field
+        col_items = _data_lines(refresh.column_lines, values_axis)
+    elif values_axis:
         col_items = _lines(refresh.column_lines, values_axis)
     elif table.column_fields:
         lines = refresh.column_lines
@@ -614,9 +650,31 @@ def new_records_xml() -> bytes:
     return f'{_DECLARATION}<pivotCacheRecords {_HEAD} count="0"/>'.encode()
 
 
-def data_field_name(field_name: str, function: Literal["sum", "count"]) -> str:
-    """The name Excel gives a new data field (``Sum of Amount``)."""
-    return f"{'Sum' if function == 'sum' else 'Count'} of {field_name}"
+def data_field_names(
+    values: Sequence[tuple[str, Literal["sum", "count"]]],
+    source: Mapping[str, Sequence[CacheValue]],
+) -> list[str]:
+    """The names Excel gives new data fields, added in order (``Sum of Amount``).
+
+    A field is added summarized by its default function, ``Sum`` for a field of numbers and
+    dates only, else ``Count``, named for it with a number when the name is taken
+    (``Sum of Amount2``); a function then set changes the name's first word only (captures
+    ``pivot_refresh``, case ``agg``, and ``pivot_combos``).
+    """
+    out: list[str] = []
+    for field_name, function in values:
+        numbers = all(
+            isinstance(v, (int, float, datetime.datetime)) and not isinstance(v, bool)
+            for v in source[field_name]
+        )
+        name = f"{'Sum' if numbers else 'Count'} of {field_name}"
+        taken = {n.casefold() for n in out}
+        k = 1
+        while (name if k == 1 else f"{name}{k}").casefold() in taken:
+            k += 1
+        tail = f" of {field_name}" + ("" if k == 1 else str(k))
+        out.append(("Sum" if function == "sum" else "Count") + tail)
+    return out
 
 
 def new_table_xml(
@@ -627,6 +685,7 @@ def new_table_xml(
     rows: Sequence[int],
     columns: Sequence[int],
     values: Sequence[tuple[int, Literal["sum", "count"]]],
+    value_names: Sequence[str],
     uid: str,
 ) -> bytes:
     """A new table definition before its refresh, as the Insert > PivotTable dialog writes one.
@@ -662,16 +721,16 @@ def new_table_xml(
         + "</rowFields>",
         '<rowItems count="0"/>',
     ]
-    shown = list(columns) if columns else ([-2] if len(values) > 1 else [])
+    shown = [*columns, *([-2] if len(values) > 1 else [])]  # the values field last
     if shown:
         out.append(f'<colFields count="{len(shown)}">'
                    + "".join(f'<field x="{c}"/>' for c in shown) + "</colFields>")  # fmt: skip
     out.append('<colItems count="1"><i/></colItems>')
     out.append(f'<dataFields count="{len(values)}">')
-    for f, function in values:
+    for (f, function), value_name in zip(values, value_names, strict=True):
         subtotal = ' subtotal="count"' if function == "count" else ""
         number_format = f' numFmtId="{formats[f]}"' if formats[f] else ""
-        out.append(f'<dataField name="{_esc(data_field_name(names[f], function))}" fld="{f}"'
+        out.append(f'<dataField name="{_esc(value_name)}" fld="{f}"'
                    f'{subtotal} baseField="0" baseItem="0"{number_format}/>')  # fmt: skip
     out.append(
         '</dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" '
