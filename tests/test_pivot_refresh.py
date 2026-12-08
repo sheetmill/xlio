@@ -18,7 +18,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from capture import pivot_build, pivot_refresh, pivot_spill, pivot_totals
+from capture import pivot_build, pivot_refresh, pivot_source, pivot_spill, pivot_totals
 
 import xlio
 import xlio.edit
@@ -250,6 +250,19 @@ def test_subtotals_and_grand_totals_changed(case, platform):
         package.save_to(out)
     ours = _for_mac(_normal(pivot_refresh.records(out.getvalue())))
     assert ours == _for_mac(_normal(rows))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_source.CASES))
+def test_a_source_given_by_name(case, platform):
+    """A table's or a defined name's range as the source (capture ``pivot_source``)."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_source.tsv", case)
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(pivot_source._base(case))) as package:
+        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        package.save_to(out)
+    assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
 
 
 SPILL = Path(__file__).parent / "files" / "pivot_spill"

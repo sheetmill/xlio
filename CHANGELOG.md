@@ -45,7 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   index returned, for a colour filter (`ColorFilter(dxf_id=...)`); each is its own, as Excel gives
   each colour filter one (a solid fill of the colour over white, for a font colour too).
 - `xlio.edit.Sheet.refresh_pivot(name, refresh)` with `xlio.edit.PivotRefresh`: a pivot table of the
-  core subset (one source range, row and column fields, sum and count, compact layout, flagged
+  core subset (one source range, by reference or by a table's or a defined name's, row and
+  column fields, sum and count, compact layout, flagged
   `outline` or not, automatic subtotals on, off or at the bottom, grand totals on or off) refreshed
   from a computed result as Excel writes a refresh: the cache definition with its shared items and
   flags, the records, the table's items, lines and location, and its cells with Excel's formats;

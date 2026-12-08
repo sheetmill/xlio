@@ -1110,7 +1110,8 @@ class Sheet:
     def refresh_pivot(self, name: str, refresh: PivotRefresh) -> str:
         """Refresh a pivot table of this sheet from its source, as Excel writes a refresh.
 
-        For the core subset (one source range in the workbook, row and column fields, sum and
+        For the core subset (one source range in the workbook, by its reference or by a table's
+        or a defined name's (capture ``pivot_source``), row and column fields, sum and
         count, compact layout, with the outline flag or without (capture ``pivot_build``),
         automatic subtotals on, off or at the bottom and grand totals on or off (capture
         ``pivot_totals``), no grouping, no filters, items in their manual order), written as
@@ -1610,7 +1611,7 @@ def _check_build(
 def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     """Refuse a pivot table outside the core subset, or a refresh that does not fit it."""
     source = table.cache.source
-    if source is None or source.type != "worksheet" or source.ref is None:
+    if source is None or source.type != "worksheet" or (source.ref is None and source.name is None):
         raise ValueError("a pivot table whose source is not a range of the workbook")
     # outline="1" beside compact changes nothing a refresh writes (capture pivot_build)
     placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
