@@ -166,10 +166,42 @@ def test_a_missing_item_and_a_sorted_field():
         'axis="axisRow" sortType="ascending"><items count="3"><item x="0"/><item m="1" x="1"/>'
         '<item t="default"/></items></pivotField>'
     )
-    field = _field(element, xlio.CacheField("R", ("East", "North")))
+    field = _field(element, xlio.CacheField("R", ("East", "North")), [])
     assert field.sort_type == "ascending"
     assert [(i.value, i.missing) for i in field.items] == [("East", False), ("North", True),
                                                            (None, False)]  # fmt: skip
+
+
+def test_the_children_of_fields_not_modeled_are_listed():
+    from xlio._pivot import read_pivot_table
+
+    cache = read_cache(
+        ET.fromstring(
+            f'<pivotCacheDefinition xmlns="{MAIN}"><cacheFields count="2">'
+            '<cacheField name="R"><sharedItems/><mpMap v="1"/><extLst/></cacheField>'
+            '<cacheField name="V"><sharedItems/></cacheField></cacheFields></pivotCacheDefinition>'
+        ),
+        "c",
+        None,
+    )
+    assert [u.path for u in cache.unparsed] == ["cacheField/mpMap", "cacheField/extLst"]
+    table = read_pivot_table(
+        ET.fromstring(
+            f'<pivotTableDefinition xmlns="{MAIN}" name="P"><pivotFields count="2">'
+            '<pivotField axis="axisRow"><items count="1"><item t="default"/></items>'
+            "<autoSortScope><pivotArea/></autoSortScope><extLst/></pivotField>"
+            '<pivotField dataField="1"/></pivotFields>'
+            '<pageFields count="1"><pageField fld="0"><extLst/></pageField></pageFields>'
+            '<dataFields count="1"><dataField fld="1"><extLst/></dataField></dataFields>'
+            "</pivotTableDefinition>"
+        ),
+        "t",
+        cache,
+    )
+    assert [u.path for u in table.unparsed] == [
+        "pivotField/autoSortScope", "pivotField/extLst", "pageField/extLst", "dataField/extLst",
+    ]  # fmt: skip
+    assert [i.type for i in table.fields[0].items] == ["default"]
 
 
 def test_records_are_bounded():

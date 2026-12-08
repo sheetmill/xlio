@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   values they show, the rows and columns of the body as stored, the data fields, the style, and
   the cache's source, fields, shared items with their flags and bounds, and `refreshOnLoad`; an
   item's missing flag and a field's `sort_type`; and `PivotCache.records()`, the cache's records
-  streamed under `ReadLimits.max_cells`.
+  streamed under `ReadLimits.max_cells`. The elements of a field not modeled (a pivot field's
+  `autoSortScope`, a data field's `extLst`, a cache field's `mpMap`) are listed in `unparsed`.
 - `xlio.edit.Sheet.freeze(rows, columns)` and `unfreeze()`: frozen panes in the sheet's first view,
   as View > Freeze Panes writes them from the sheet scrolled to A1 (a pane or split the view holds
   is replaced).

@@ -285,7 +285,7 @@ class PivotCache:
         created_version: The version of the program that made it.
         refreshed_version: The version of the program that last refreshed it.
         part: The definition's part.
-        unparsed: Its elements not modeled.
+        unparsed: Its elements not modeled, its fields' among them (``cacheField/fieldGroup``).
     """
 
     id: int | None
@@ -340,7 +340,8 @@ class PivotTable:
         data_on_rows: The values field is on rows.
         style: Its style, or ``None``.
         part: Its part.
-        unparsed: Its elements not modeled.
+        unparsed: Its elements not modeled, its fields' among them (``pivotField/autoSortScope``,
+            ``dataField/extLst``).
     """
 
     name: str
@@ -505,6 +506,8 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
                     elif local(c.tag) == "fieldGroup":
                         grouped = True
                         unparsed.append(Unparsed("cacheField/fieldGroup", c))
+                    else:
+                        unparsed.append(Unparsed(f"cacheField/{local(c.tag)}", c))
                 fields.append(
                     CacheField(
                         f.get("name", ""),
@@ -549,11 +552,12 @@ def _line(element: ET.Element) -> PivotLine:
     )
 
 
-def _field(element: ET.Element, cache: CacheField | None) -> PivotField:
+def _field(element: ET.Element, cache: CacheField | None, unparsed: list[Unparsed]) -> PivotField:
     shared = cache.items if cache is not None and not cache.grouped else ()
     items = []
     for group in element:
         if local(group.tag) != "items":
+            unparsed.append(Unparsed(f"pivotField/{local(group.tag)}", group))
             continue
         for item in group:
             if local(item.tag) != "item":
@@ -615,7 +619,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
     row_items: tuple[PivotLine, ...] = ()
     column_items: tuple[PivotLine, ...] = ()
     style = None
-    unparsed = []
+    unparsed: list[Unparsed] = []
     for child in root:
         name = local(child.tag)
         if name == "location":
@@ -630,7 +634,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         elif name == "pivotFields":
             found = [f for f in child if local(f.tag) == "pivotField"]
             fields = [
-                _field(f, cache.fields[k] if k < len(cache.fields) else None)
+                _field(f, cache.fields[k] if k < len(cache.fields) else None, unparsed)
                 for k, f in enumerate(found)
             ]
         elif name == "rowFields":
@@ -662,7 +666,14 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
                 for d in child
                 if local(d.tag) == "dataField"
             ]
-        elif name == "rowItems":
+        if name in ("pageFields", "dataFields"):
+            unparsed += [
+                Unparsed(f"{local(f.tag)}/{local(c.tag)}", c)
+                for f in child
+                if local(f.tag) in ("pageField", "dataField")
+                for c in f
+            ]
+        if name == "rowItems":
             row_items = tuple(_line(i) for i in child if local(i.tag) == "i")
         elif name == "colItems":
             column_items = tuple(_line(i) for i in child if local(i.tag) == "i")
