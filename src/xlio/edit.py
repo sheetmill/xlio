@@ -1111,8 +1111,10 @@ class Sheet:
         """Refresh a pivot table of this sheet from its source, as Excel writes a refresh.
 
         For the core subset (one source range in the workbook, row and column fields, sum and
-        count, compact layout, with the outline flag or without (capture ``pivot_build``), no
-        grouping, no filters, items in their manual order), written as Excel writes a refresh,
+        count, compact layout, with the outline flag or without (capture ``pivot_build``),
+        automatic subtotals on, off or at the bottom and grand totals on or off (capture
+        ``pivot_totals``), no grouping, no filters, items in their manual order), written as
+        Excel writes a refresh,
         the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
         ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache definition
         (refresh stamps, record count, each field's number format and shared items with their
@@ -1629,6 +1631,8 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
             raise ValueError(f"a sorted field ({pf.name!r})")
         if any(i.hidden for i in pf.items):
             raise ValueError(f"a field with hidden items ({pf.name!r})")
+        if set(pf.subtotals) - {"default"}:
+            raise ValueError(f"a field with subtotals by function ({pf.name!r})")
     names = [f.name for f in table.cache.fields]
     lengths = {len(refresh.source.get(n, ())) for n in names}
     if any(n not in refresh.source for n in names) or len(lengths) != 1:

@@ -1,10 +1,10 @@
 """A pivot table refreshed from its source, as Excel writes a refresh (the core subset).
 
-Behind ``xlio.edit.Sheet.refresh_pivot``. The core subset: one source range in the workbook, row
-and column fields, sum and count, compact layout, no grouping, no filters, items in their manual
-order. What Excel writes when it refreshes such a table, the same on both platforms (capture
-``pivot_refresh``, Excel for Mac, and ``tests/captures/windows/pivot_refresh.tsv``, Excel for
-Windows):
+Behind ``xlio.edit.Sheet.refresh_pivot``. The core subset: one source range in the workbook, row and
+column fields, sum and count, compact layout, automatic subtotals on, off or at the bottom, grand
+totals on or off, no grouping, no filters, items in their manual order. What Excel writes when it
+refreshes such a table, the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
+``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows):
 
 - **The cache definition:** ``refreshedDate`` (the time, as a serial date), ``refreshedBy``,
   ``recordCount``, each field's ``numFmtId`` (the number format all its source cells share, else
@@ -18,12 +18,13 @@ Windows):
 - **The table:** ``location`` (its range and offsets), each axis field's items (``m="1"`` for an
   item no record holds), ``rowItems`` and ``colItems`` (each line's members after those it repeats
   from the line before, ``r``), the rest kept.
-- **The cells:** the compact layout's labels (``Row Labels``, ``Column Labels``, the data
-  fields' names, ``Grand Total``, ``<item> Total``) and items (text as text, numbers and dates as
-  numbers, ``TRUE``, ``FALSE`` and errors as text, a blank as ``(blank)``), each value cell, an
-  empty one keeping its format; the formats Excel gives them (the header buttons
-  ``pivotButton``, row labels left-aligned and indented by level with their field's number
-  format, values with the data field's); the cells of the old range the new one leaves removed.
+- **The cells:** the compact layout's labels (``Row Labels``, ``Column Labels``, the data fields'
+  names, ``Grand Total``, ``<item> Total``: a row subtotal at the bottom of its group is a line of
+  its own, ``t="default"`` as a column's, capture ``pivot_totals``) and items (text as text, numbers
+  and dates as numbers, ``TRUE``, ``FALSE`` and errors as text, a blank as ``(blank)``), each value
+  cell, an empty one keeping its format; the formats Excel gives them (the header buttons
+  ``pivotButton``, row labels left-aligned and indented by level with their field's number format,
+  values with the data field's); the cells of the old range the new one leaves removed.
 - **A table that would grow over a value** (capture ``pivot_spill``): not drawn; its top-left
   cell holds ``#SPILL!`` (``#VALUE!`` with a rich value of the extent it needed), the old range's
   other cells are removed, ``location`` is that cell with offsets 0, autofitting on update is
@@ -83,7 +84,9 @@ class PivotRefresh:
             missing=...)``, ``index`` into the field's ``shared_items``.
         shared_items: Each axis field's shared items, in the cache's order.
         row_lines: The rows, top to bottom: each line's member positions in its fields' items,
-            outermost first, and its kind.
+            outermost first, and its kind: ``subtotal`` for a line holding a parent's totals (at
+            the top of its group, or below it where the field's subtotals are at the bottom),
+            ``item`` for any other line of items (a parent's without totals among them).
         column_lines: The columns, left to right; without column fields one grand line.
         values: ``(row line, column line, data field)`` to its value; ``None`` an empty cell.
         refreshed_by: The name written as who refreshed it (``refreshedBy``), as the caller gives
@@ -369,6 +372,7 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     if cols and len(data) > 1:
         raise ValueError("a pivot table with column fields and two or more data fields")
     formats = {f.name: f.number_format or 0 for f in table.fields}
+    below = {f.name for f in table.fields if not f.subtotal_top}
     grand = table.grand_total_caption or "Grand Total"
     cells: dict[tuple[int, int], tuple[Any, str, int, int]] = {}
 
@@ -414,6 +418,8 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
             level = len(members) - 1
             shown = item(rows[level], members[-1])
             value = _label(shown, date1904)
+            if kind == "subtotal" and rows[level] in below:  # capture pivot_totals
+                value = f"{value} Total"
             number_format = formats[rows[level]]
             if (
                 not number_format
@@ -436,8 +442,16 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
 
 
 def _lines(
-    lines: Sequence[tuple[tuple[int, ...], LineKind]], values_axis: int, *, rows: bool = False
+    lines: Sequence[tuple[tuple[int, ...], LineKind]],
+    values_axis: int,
+    *,
+    rows: bool = False,
+    bottom: frozenset[int] = frozenset(),
 ) -> str:
+    """``rowItems``' or ``colItems``' lines.
+
+    ``bottom``: the levels whose rows' subtotals are lines of their own, below their groups.
+    """
     out = []
     previous: tuple[int, ...] = ()
     if values_axis:
@@ -450,7 +464,7 @@ def _lines(
             out.append('<i t="grand"><x/></i>')
             previous = ()
             continue
-        if kind == "subtotal" and not rows:
+        if kind == "subtotal" and (not rows or len(members) - 1 in bottom):
             body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in members)
             out.append(f'<i t="default">{body}</i>')
             previous = ()
@@ -514,7 +528,13 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
         cursor = m.end()
     data = out + data[cursor:]
     rows = refresh.row_lines
-    row_items = f'<rowItems count="{len(rows)}">{_lines(rows, 0, rows=True)}</rowItems>'
+    bottom = frozenset(
+        k for k, i in enumerate(i for i in table.row_fields if i >= 0)
+        if not table.fields[i].subtotal_top
+    )  # fmt: skip
+    row_items = (
+        f'<rowItems count="{len(rows)}">{_lines(rows, 0, rows=True, bottom=bottom)}</rowItems>'
+    )
     data = re.sub(rb"<rowItems\b.*?</rowItems>|<rowItems\b[^>]*/>", lambda _: row_items.encode(),
                   data, count=1, flags=re.S)  # fmt: skip
     values_axis = len(table.data_fields) if -2 in table.column_fields else 0

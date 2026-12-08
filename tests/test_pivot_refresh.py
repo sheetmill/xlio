@@ -18,7 +18,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from capture import pivot_build, pivot_refresh, pivot_spill
+from capture import pivot_build, pivot_refresh, pivot_spill, pivot_totals
 
 import xlio
 import xlio.edit
@@ -30,6 +30,8 @@ CASES = [c for c in pivot_refresh.CASES if c != "return"]
 
 
 def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: int, rows: bool):
+    """Each line and its kind: ``subtotal`` for a line holding a parent's totals."""
+    placed = [table.fields[i] for i in (table.row_fields if rows else table.column_fields)]
     out = []
     previous: tuple[int, ...] = ()
     for line in lines:
@@ -38,8 +40,12 @@ def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: in
             out.append(((), "grand"))
         elif line.type == "default":
             out.append((members, "subtotal"))
-        else:
-            out.append((members, "item" if len(members) == fields else "subtotal"))
+        elif len(members) == fields:
+            out.append((members, "item"))
+        else:  # a parent's line: its totals, when they are on and shown at the top
+            field = placed[len(members) - 1]
+            on = "default" in field.subtotals and field.subtotal_top
+            out.append((members, "subtotal" if on else "item"))
         previous = members
     return out
 
@@ -48,9 +54,40 @@ def _refresh(path: Path) -> PivotRefresh:
     """What Excel's refresh in ``path`` gives, as ``refresh_pivot`` takes it."""
     book = xlio.open(path)
     (table,) = book["Pivot"].pivot_tables
+    records = list(table.cache.records())
+    cells = {(c.row, c.column): c.value for c in book["Pivot"].cells()}
+    return _refresh_of(table, records, cells)
+
+
+def _captured(rows: list[list[str]]) -> PivotRefresh:
+    """What Excel's refresh recorded in a capture's rows gives (its parts and cells)."""
+    import ast
+
+    from xlio._pivot import read_cache, read_pivot_table, read_records
+
+    parts = {r[1]: r[2] for r in rows if r[0] == "part"}
+
+    def xml(name: str) -> bytes:
+        text = parts[name]
+        return text[text.index("<", 1) if text.startswith("<?") else 0 :].encode()
+
+    import xml.etree.ElementTree as ET
+
+    cache = read_cache(ET.fromstring(xml("xl/pivotCache/pivotCacheDefinition.xml")), "c", None)
+    table = read_pivot_table(ET.fromstring(xml("xl/pivotTables/pivotTable.xml")), "t", cache)
+    stream = io.BytesIO(xml("xl/pivotCache/pivotCacheRecords.xml"))
+    records = list(read_records(stream, "r", cache.fields, 1 << 20))
+    cells = {}
+    for r in rows:
+        if r[0] == "cell":
+            column, row = map(int, r[1].split(","))
+            cells[row, column] = ast.literal_eval(r[2])
+    return _refresh_of(table, records, cells)
+
+
+def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefresh:
     cache = table.cache
     names = [f.name for f in cache.fields]
-    records = list(cache.records())
     source = {n: [r[k] for r in records] for k, n in enumerate(names)}
     axis = [i for i in (*table.row_fields, *table.column_fields) if i >= 0]
     rows = [i for i in table.row_fields if i >= 0]
@@ -59,7 +96,6 @@ def _refresh(path: Path) -> PivotRefresh:
     column_lines = [((), "grand")]
     if cols:
         column_lines = _lines(table, table.column_items, len(cols), False)
-    cells = {(c.row, c.column): c.value for c in book["Pivot"].cells()}
     from xlio._clear import parse_box
 
     box = parse_box(table.location.ref)
@@ -191,6 +227,29 @@ def test_a_compact_table_flagged_outline_refreshes_as_one_without(case, base, pl
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
     expected = _build_rows(folder / "pivot_build.tsv", case)
     assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == expected
+
+
+def _rows(path: Path, case: str) -> list[list[str]]:
+    return [
+        line.split("\t")[1:]
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line and not line.startswith(("#", "case\t")) and line.split("\t", 1)[0] == case
+    ]
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_totals.CASES))
+def test_subtotals_and_grand_totals_changed(case, platform):
+    """Subtotals off or at the bottom, grand totals off (capture ``pivot_totals``)."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_totals.tsv", case)
+    refresh = _captured(rows)
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(pivot_totals._base(case))) as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(out)
+    ours = _for_mac(_normal(pivot_refresh.records(out.getvalue())))
+    assert ours == _for_mac(_normal(rows))
 
 
 SPILL = Path(__file__).parent / "files" / "pivot_spill"
