@@ -2,8 +2,8 @@
 
     uv run python -m capture.pivot_load base-write JOB_ID OUT_DIR   # Excel builds the base pivot
     uv run python -m capture.pivot_load base-read JOB_DIR RESULT_DIR  # files/excel/pivot_base.xlsx
-    uv run python -m capture.pivot_load write JOB_ID OUT_DIR        # the cases' Windows job
-    uv run python -m capture.pivot_load read JOB_DIR RESULT_DIR     # windows/pivot_load.tsv
+    uv run python -m capture.pivot_load write JOB_ID OUT_DIR GROUP  # main, or one case alone
+    uv run python -m capture.pivot_load read JOB_DIR RESULT_DIR     # windows/pivot_load*.tsv
     uv run python -m capture.pivot_load shown-write JOB_ID OUT_DIR CASE  # one case, alerts on
     uv run python -m capture.pivot_load shown-read JOB_DIR RESULT_DIR    # windows/pivot_shown_*.tsv
     uv run python -m capture.pivot_load mac                         # captures/pivot_load.tsv
@@ -25,15 +25,22 @@ Each case (:data:`CASES`) is the base changed in the ways its name lists, from t
 (the cache definition's ``refreshOnLoad="1"``, Excel's "Refresh data when opening the file");
 ``no records`` (the records part removed with its relationship and content type, the cache's
 ``r:id`` dropped and ``saveData="0"`` set, as Excel writes a cache saved without its data);
-``no cells`` (the pivot's rendered cells, ``Pivot!A3:B7``, removed from the sheet); ``bare`` (no
-records and no cells, and the cache's shared items, the row field's items and the pivot's row
-and column items removed: a definition nothing has computed); ``small`` (the pivot's location
-``A3:B4``). Excel opens each case with alerts off; while it is open, the values of
-``Pivot!A1:C10`` and the workbook's saved flag are read, and an ``.xlsx`` copy is saved.
+``no cells`` (the pivot's rendered cells, ``Pivot!A3:B7``, removed from the sheet); ``no
+lines`` (the pivot's row and column items, ``rowItems`` and ``colItems``, removed); ``no items``
+(the row field's items removed as well); ``bare`` (no records, no cells, no items or lines, and
+the cache's shared items emptied: a definition nothing has computed); ``small`` (the pivot's
+location ``A3:B4``). Excel opens each case with alerts off; while it is open, the values of
+``Pivot!A1:C10`` are read at once and again 30 s later (on Windows across a ``press_keys`` step
+of waits only, which lets Excel go on with its own work), then the workbook's saved flag, and
+an ``.xlsx`` copy is saved; ``press_keys`` is the operation listed at
+https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+On Windows the cases that keep the pivot's lines run in one job
+(``main``) and each other case in a job of its own, since Excel may stop while opening one.
 Recorded per case: the values and flag read while open (``open``); from the copy, the cache
 definition, its records and the pivot table parts whole (``part``; the cache's ``refreshedDate``
 as ``base`` when it is the base's, else ``new``), the cells of ``Pivot!A1:C10`` as xlio reads them
-(``cell``) and the workbook's ``pivotCaches`` (``book``).
+(``cell``) and the workbook's ``pivotCaches`` (``book``). A case Excel quit while opening is
+recorded as ``Excel quit`` on the Mac, and on Windows by the job's status and error.
 
 ``shown`` asks whether Excel shows anything when it opens a case: on Windows a job of one case
 opened with alerts on (a box Excel shows stops the job and is pictured in its result); on the Mac
@@ -168,11 +175,13 @@ CASES: dict[str, tuple[str, ...]] = {
     "item flag": ("item", "flag"),
     "no records flag": ("stale", "no records", "flag"),
     "no cells flag": ("stale", "no cells", "flag"),
+    "no lines flag": ("stale", "no cells", "no lines", "flag"),
+    "no items flag": ("stale", "no cells", "no items", "flag"),
     "bare flag": ("stale", "bare", "flag"),
     "bare": ("stale", "bare"),
     "bare small flag": ("stale", "bare", "small", "flag"),
 }
-SHOWN = ("stale flag", "bare flag")
+SHOWN = ("stale flag", "no items flag", "bare flag")
 READ = "A1:C10"
 REFS = [f"{c}{r}" for r in range(1, 11) for c in "ABC"]
 CACHE = "xl/pivotCache/pivotCacheDefinition1.xml"
@@ -221,17 +230,13 @@ def variant(base: bytes, changes: tuple[str, ...]) -> bytes:
         cache = re.sub(
             rb"<sharedItems\b[^>]*/>|<sharedItems\b.*?</sharedItems>", b"<sharedItems/>", cache
         )
-        table = _sub(rb"<items count=\"4\">.*?</items>", b"", table)
+    if "no items" in changes or "bare" in changes:
         table = _sub(
-            rb'<pivotField axis="axisRow" showAll="0">',
+            rb'<pivotField axis="axisRow" showAll="0"><items count="4">.*?</items></pivotField>',
             b'<pivotField axis="axisRow" showAll="0"/>',
             table,
         )
-        table = _sub(
-            rb'<pivotField axis="axisRow" showAll="0"/></pivotField>',
-            b'<pivotField axis="axisRow" showAll="0"/>',
-            table,
-        )
+    if {"no lines", "no items", "bare"} & set(changes):
         table = _sub(rb"<rowItems\b.*?</rowItems><colItems\b.*?</colItems>", b"", table)
     if "small" in changes:
         table = _sub(rb'<location ref="A3:B7"', b'<location ref="A3:B4"', table)
@@ -269,6 +274,10 @@ def records(data: bytes) -> list[list[str]]:
                 xml = xml[: date.start(1)] + mark + xml[date.end(1) :]
         out.append(["part", name, _one_line(xml) if xml is not None else "absent"])
     with xlio.open(io.BytesIO(data)) as book:
+        names = [sheet.name for sheet in book]
+        if "Pivot" not in names:
+            out.append(["book", "sheets", " ".join(names)])
+            return out
         cells = {f"{'ABC'[c.column - 1]}{c.row}": c for c in book["Pivot"].cells() if c.column <= 3}
         for ref in REFS:
             cell = cells.get(ref)
@@ -287,61 +296,142 @@ def _built(folder: Path, cases: list[str]) -> dict[str, Path]:
     return built
 
 
+_WAIT = {"op": "press_keys", "keys": [{"wait": 5}] * 6}  # 30 s for Excel to go on
 _STEPS = [
+    {"op": "read", "range": f"Pivot!{READ}", "props": ["value2"]},
+    _WAIT,
     {"op": "read", "range": f"Pivot!{READ}", "props": ["value2"]},
     {"op": "workbook", "get": ["saved"]},
 ]
+SOLO = [c for c in CASES if {"no lines", "no items", "bare"} & set(CASES[c])]
+MAIN = [c for c in CASES if c not in SOLO]
 
 
-def windows_write(job_id: str, out: Path) -> Path:
-    """The cases' Windows job: each opened, ``Pivot!A1:C10`` and the saved flag read, saved."""
+def _suite(group: str) -> str:
+    return SUITE if group == "main" else f"{SUITE}_{group.replace(' ', '_')}"
+
+
+def windows_write(job_id: str, out: Path, group: str) -> Path:
+    """A Windows job: ``main`` (the cases that keep the pivot's lines) or one other case alone.
+
+    Each case is opened, ``Pivot!A1:C10`` read at once and again 30 s later (a ``press_keys`` of
+    waits only), the saved flag read, and an ``.xlsx`` copy saved.
+    """
+    cases = MAIN if group == "main" else [group]
+    if group != "main" and group not in SOLO:
+        raise SystemExit(f"a group is main or one of {SOLO}")
     purpose = (
-        f"{SUITE}: open a workbook holding a pivot table whose cache is stale or asks for "
-        "a refresh on opening, read its cells and saved flag, and save an .xlsx copy"
+        f"{_suite(group)}: open a workbook holding a pivot table whose cache is stale or asks "
+        "for a refresh on opening, read its cells at once and 30 s later, read its saved flag, "
+        "and save an .xlsx copy"
     )
-    built = _built(out / f"{job_id}.bases", list(CASES))
-    return apply_job.write(job_id, out, purpose, dict.fromkeys(CASES, _STEPS), built)
+    built = _built(out / f"{job_id}.bases", cases)
+    return apply_job.write(job_id, out, purpose, dict.fromkeys(cases, _STEPS), built)
 
 
-def _shown_value(cell: object) -> str:
-    if cell is None:
+def _shown_value(cell: dict[str, str]) -> str:
+    """A cell of a ``read`` step's ``value2`` grid as the Mac capture writes it."""
+    kind = cell.get("t")
+    if kind == "empty":
         return ""
-    if isinstance(cell, bool) or not isinstance(cell, (int, float)):
-        return str(cell)
-    return repr(float(cell))
+    if kind == "number":
+        return repr(float(cell["repr"]))
+    return str(cell.get("v", cell))
+
+
+def _grid(prefix: str, grid: list[list[dict[str, str]]]) -> list[list[str]]:
+    return [
+        ["open", f"{prefix} row {r}", "\t".join(_shown_value(v) for v in row).rstrip("\t")]
+        for r, row in enumerate(grid, 1)
+    ]
+
+
+def _opened(steps: list[dict[str, object]]) -> list[list[str]]:
+    """The records of a case's steps while open (after ``open``: read, wait, read, saved)."""
+    out = []
+    reads = [st for st in steps if isinstance(st.get("result"), dict) and "value2" in st["result"]]  # type: ignore[operator]
+    for prefix, st in zip(("at once", "after 30 s"), reads, strict=False):
+        out += _grid(prefix, st["result"]["value2"])  # type: ignore[index]
+    for st in steps:
+        result = st.get("result")
+        if isinstance(result, dict) and "saved" in result:
+            out.append(["open", "saved", str(result["saved"])])
+    return out
 
 
 def windows_read(job: Path, result: Path) -> Path:
-    """``tests/captures/windows/pivot_load.tsv`` and its job."""
+    """``tests/captures/windows/<suite>.tsv`` and its job, for any of the suite's jobs.
+
+    A job that did not end ok (Excel stopped while a case was open) is recorded as it ended:
+    its status, each step's status, the error, and the records of the copy where one was saved.
+    """
     outcome = json.loads((result / "result.json").read_text(encoding="utf-8"))
-    opened: dict[str, list[list[str]]] = {}
-    for case, wb in zip(CASES, outcome["workbooks"], strict=True):
-        steps = wb["steps"]
-        if all(st["status"] == "ok" for st in steps):
-            grid, saved = steps[1]["result"]["value2"], steps[2]["result"]["saved"]
-            opened[case] = [["open", "saved", str(saved)]] + [
-                ["open", f"row {r}", "\t".join(_shown_value(v) for v in row).rstrip("\t")]
-                for r, row in enumerate(grid, 1)
-            ]
-
-    def case_records(case: str, data: bytes) -> list[list[str]]:
-        return opened.get(case, []) + records(data)
-
+    manifest = json.loads((job / "job.json").read_text(encoding="utf-8"))
+    suite = manifest["purpose"].split(":", 1)[0]
+    group = "main" if suite == SUITE else next(c for c in SOLO if _suite(c) == suite)
+    cases = MAIN if group == "main" else [group]
     method = [
         "method: the job beside this file opens a copy of each case's base (built by",
         "  capture/pivot_load.py from tests/files/excel/pivot_base.xlsx) with alerts off,",
-        "  reads Pivot!A1:C10 (Value2) and the workbook's Saved flag, and saves an .xlsx copy",
+        "  reads Pivot!A1:C10 (Value2) at once and 30 s later and the workbook's Saved flag,",
+        "  and saves an .xlsx copy",
     ]
-    return apply_job.read(
-        SUITE,
-        "capture/pivot_load.py",
-        method,
-        job,
-        result,
-        dict.fromkeys(CASES, _STEPS),
-        records,
-        case_records=case_records,
-    )
+    if outcome.get("status") == "ok":
+
+        def case_records(case: str, data: bytes) -> list[list[str]]:
+            k = cases.index(case)
+            return _opened(outcome["workbooks"][k]["steps"]) + records(data)
+
+        return apply_job.read(
+            suite, "capture/pivot_load.py", method, job, result,
+            dict.fromkeys(cases, _STEPS), records, case_records=case_records,
+        )  # fmt: skip
+    return _ended(suite, method, job, result, outcome, cases)
+
+
+def _ended(
+    suite: str,
+    method: list[str],
+    job: Path,
+    result: Path,
+    outcome: dict[str, object],
+    cases: list[str],
+) -> Path:
+    header = outcome["header"]
+    manifest = (job / "job.json").read_bytes()
+    if header["manifest_sha256"] != hashlib.sha256(manifest).hexdigest():  # type: ignore[index]
+        sys.exit("the result's manifest_sha256 is not this job's manifest")
+    rows = [["", "job", "status", str(outcome.get("status"))]]
+    error = outcome.get("error")
+    if isinstance(error, dict):
+        rows.append(["", "job", "error", f"{error.get('step')}: {error.get('message')}"])
+    cleanup = outcome.get("cleanup")
+    if isinstance(cleanup, dict) and "excel_exited" in cleanup:
+        rows.append(["", "job", "excel_exited", str(cleanup["excel_exited"])])
+    for case, wb in zip(cases, outcome.get("workbooks") or [], strict=False):  # type: ignore[call-overload]
+        for k, st in enumerate(wb["steps"]):
+            text = st["status"]
+            if st.get("error"):
+                text += " " + str(st["error"].get("message"))
+            rows.append([case, "step", str(k), text])
+        rows += [[case, *r] for r in _opened(wb["steps"])]
+        saved = result / "artifacts" / apply_job._saved(cases.index(case))
+        if saved.exists():
+            rows += [[case, *r] for r in records(saved.read_bytes())]
+    text = json.dumps(header, indent=1, sort_keys=True, ensure_ascii=False)
+    lines = [
+        f"# suite: {suite}",
+        "# generator: capture/pivot_load.py",
+        *("# " + line for line in method),
+        "# header (the job's result, copied whole):",
+        *("#   " + line for line in text.splitlines()),
+        "\t".join(apply_job.COLUMNS),
+        *("\t".join(r) for r in rows),
+    ]
+    windows = CAPTURES / "windows"
+    write_capture(windows / f"{suite}.tsv", lines)
+    (windows / f"{suite}.job.json").write_bytes(manifest)
+    return windows / f"{suite}.tsv"
 
 
 def shown_write(job_id: str, out: Path, case: str) -> Path:
@@ -432,36 +522,65 @@ def _mac_value(text: str) -> str:
         return text
 
 
+def _excel_running() -> bool:
+    return subprocess.run(["pgrep", "-x", "Microsoft Excel"], capture_output=True).returncode == 0
+
+
+def _mac_read(prefix: str) -> tuple[str, list[list[str]]]:
+    read = _osascript(_READ_OPEN)
+    if read.returncode:
+        return _one_line(read.stderr), []
+    saved, *grid = read.stdout.rstrip("\n").split("\n")
+    rows = [
+        [
+            "open",
+            f"{prefix} row {r}",
+            "\t".join(_mac_value(v) for v in line.split("\t")).rstrip("\t"),
+        ]
+        for r, line in enumerate(grid, 1)
+    ]
+    return "", [*rows, ["open", "saved", "True" if saved == "true" else "False"]]
+
+
 def _mac_case(src: Path, out: Path) -> tuple[str, list[list[str]]]:
-    """Open ``src``, read it, save ``out``; why it stopped (or ``""``) and the open records."""
+    """Open ``src``, read it at once and 30 s later, save ``out``; why it stopped, and records.
+
+    Excel quitting while it opens the case stops it (``Excel quit``), before any later command
+    would start Excel again.
+    """
     name, copy = _quoted(src.name), _quoted(out.name)
     try:
         opened = _osascript(
             'tell application "Microsoft Excel"\nset display alerts to false\n'
             f"open workbook workbook file name {_quoted(str(src))}\nend tell\ndelay 3"
         )
+        if not _excel_running():
+            return "Excel quit", []
         if opened.returncode:
             return _one_line(opened.stderr), []
-        read = _osascript(_READ_OPEN)
-        if read.returncode:
-            return _one_line(read.stderr), []
-        saved, *grid = read.stdout.rstrip("\n").split("\n")
-        rows = [["open", "saved", "True" if saved == "true" else "False"]] + [
-            ["open", f"row {r}", "\t".join(_mac_value(v) for v in line.split("\t")).rstrip("\t")]
-            for r, line in enumerate(grid, 1)
-        ]
+        why, first = _mac_read("at once")
+        if why:
+            return why, []
+        time.sleep(30)
+        if not _excel_running():
+            return "Excel quit", []
+        why, later = _mac_read("after 30 s")
+        if why:
+            return why, []
+        rows = [r for r in first if r[1] != "saved"] + later
         done = _osascript(
             'tell application "Microsoft Excel" to save workbook as active '
             f"workbook filename {_quoted(str(out))} file format workbook normal file format"
         )
         return (_one_line(done.stderr) if done.returncode else ""), rows
     finally:
-        _osascript(
-            'tell application "Microsoft Excel"\n'
-            f"if exists workbook {name} then close workbook {name} saving no\n"
-            f"if exists workbook {copy} then close workbook {copy} saving no\n"
-            "set display alerts to true\nend tell"
-        )
+        if _excel_running():
+            _osascript(
+                'tell application "Microsoft Excel"\n'
+                f"if exists workbook {name} then close workbook {name} saving no\n"
+                f"if exists workbook {copy} then close workbook {copy} saving no\n"
+                "set display alerts to true\nend tell"
+            )
 
 
 def _head(suite: str, action: str, method: str) -> list[str]:
@@ -536,6 +655,9 @@ def mac_shown() -> Path:
         try:
             subprocess.run(["open", "-a", "Microsoft Excel", str(src)], check=True, timeout=60)
             time.sleep(10)
+            if not _excel_running():
+                lines.append("\t".join([case, "excel", "quit"]))
+                continue
             seen = _osascript(_WINDOWS_SEEN)
             rows = [line.split("\t", 1) for line in seen.stdout.splitlines() if line]
             if seen.returncode:
@@ -549,11 +671,12 @@ def mac_shown() -> Path:
                 rows.append(["error", _one_line(read.stderr)])
             lines += ["\t".join([case, r[0], r[1] if len(r) > 1 else ""]) for r in rows]
         finally:
-            _osascript(
-                'tell application "Microsoft Excel"\n'
-                f"if exists workbook {_quoted(src.name)} then close workbook "
-                f"{_quoted(src.name)} saving no\nend tell"
-            )
+            if _excel_running():
+                _osascript(
+                    'tell application "Microsoft Excel"\n'
+                    f"if exists workbook {_quoted(src.name)} then close workbook "
+                    f"{_quoted(src.name)} saving no\nend tell"
+                )
             src.unlink(missing_ok=True)
         print(case, flush=True)
     head = _head(
@@ -572,7 +695,7 @@ if __name__ == "__main__":
     cli.main(__doc__, {
         "base-write": (base_write, ["job_id", "out:path"], "write the base's Windows job folder"),
         "base-read": (base_read, ["job:path", "result:path"], "keep the base from its result"),
-        "write": (windows_write, ["job_id", "out:path"], "write the cases' Windows job folder"),
+        "write": (windows_write, ["job_id", "out:path", "group*"], "a Windows job folder"),
         "read": (windows_read, ["job:path", "result:path"], "read the cases' Windows result"),
         "shown-write": (shown_write, ["job_id", "out:path", "case*"], "a case opened, alerts on"),
         "shown-read": (shown_read, ["job:path", "result:path"], "read a shown job's result"),
