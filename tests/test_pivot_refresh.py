@@ -14,6 +14,7 @@ import dataclasses
 import datetime
 import io
 import re
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -211,3 +212,15 @@ def test_two_refreshes_in_turn(platform):
         assert _for_mac(ours) == _mac("return", False)
     else:
         assert ours == _normal(pivot_refresh.records((FILES / "return.after.xlsx").read_bytes()))
+
+
+def test_a_refresh_without_an_author_leaves_refreshed_by_out():
+    refresh = dataclasses.replace(_refresh(FILES / "basic.after.xlsx"), refreshed_by=None)
+    out = io.BytesIO()
+    with xlio.edit.open(FILES / "basic.before.xlsx") as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(out)
+    with zipfile.ZipFile(out) as z:
+        cache = z.read("xl/pivotCache/pivotCacheDefinition1.xml")
+    assert b"refreshedBy" not in cache
+    assert b'refreshedDate="' in cache

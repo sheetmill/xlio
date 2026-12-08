@@ -71,7 +71,9 @@ class PivotRefresh:
         values: ``(row line, column line, data field)`` to its value; ``None`` an empty cell.
         refreshed_by: The name written as who refreshed it (``refreshedBy``), as the caller gives
             it: the author an editing tool is told to write, never read from the machine's
-            account.
+            account. ``None`` leaves the attribute out (it is optional), rather than credit the
+            file's last refresher with this one; Excel opens such a cache and saves it without
+            one.
         number_formats: A cache field's number format id by name (the format every source cell
             of the field has, else 0); a field left out keeps its own.
         refreshed: When it was refreshed (``refreshedDate``, local time); ``None``: the clock at
@@ -84,7 +86,7 @@ class PivotRefresh:
     row_lines: Sequence[tuple[tuple[int, ...], LineKind]]
     column_lines: Sequence[tuple[tuple[int, ...], LineKind]]
     values: Mapping[tuple[int, int, int], CacheValue]
-    refreshed_by: str
+    refreshed_by: str | None
     number_formats: Mapping[str, int] = field(default_factory=dict)
     refreshed: datetime.datetime | None = None
 
@@ -235,7 +237,10 @@ def cache_xml(
     if root is None:
         raise ValueError("the pivot cache definition is not as Excel writes it")
     head = root[0]
-    head = _set_attr(head, b"refreshedBy", refresh.refreshed_by)
+    if refresh.refreshed_by is None:  # an attribute the schema leaves optional
+        head = re.sub(rb'\s+refreshedBy="[^"]*"', b"", head, count=1)
+    else:
+        head = _set_attr(head, b"refreshedBy", refresh.refreshed_by)
     head = _set_attr(head, b"refreshedDate", repr(serial(now)))
     head = _set_attr(head, b"recordCount", str(records))
     data = data[: root.start()] + head + data[root.end() :]
