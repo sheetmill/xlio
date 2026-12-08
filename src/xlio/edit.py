@@ -29,7 +29,7 @@ import tempfile
 import xml.etree.ElementTree
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
-from typing import BinaryIO, Literal
+from typing import Any, BinaryIO, Literal, NamedTuple
 
 import xlio
 from xlio._book import Book
@@ -72,6 +72,7 @@ from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
 from xlio._pictures_write import PictureBox, PictureStep, image_size, image_type
 from xlio._pictures_write import prepare as prepare_pictures
+from xlio._pivot_write import PivotRefresh, cache_xml, layout, records_xml, table_xml
 from xlio._protection import SheetProtection, WorkbookProtection, workbook_element
 from xlio._protection import sheet_stage as protection_stage
 from xlio._restyle import Change, ColorSpec, StylesEdit, differential
@@ -103,7 +104,7 @@ from xlio._theme import read_theme
 from xlio._types import cell_ref
 from xlio._validation import prepare as prepare_validations
 from xlio._workbook import SheetState as SheetStateValue
-from xlio._write import Cell, Edit, FileValue, Fill, Layout, Restyle, apply
+from xlio._write import Blank, Cell, Edit, FileValue, Fill, Layout, Restyle, apply
 
 _Source = str | os.PathLike[str] | BinaryIO
 ClearKind = Literal["hyperlinks", "notes", "conditional_formats", "data_validations"]
@@ -122,6 +123,7 @@ __all__ = [
     "Package",
     "PageSetupChange",
     "PictureBox",
+    "PivotRefresh",
     "RowChange",
     "Sheet",
     "SheetFormat",
@@ -296,6 +298,10 @@ class Sheet:
         self._drawing_copies: list[DrawingCopy] = []
         self._find_table: Callable[[str, str], tuple[str, str, Box]] | None = None
         self._sheet_part: Callable[[str], str] | None = None
+        self._pivot_steps: list[_PivotStep] = []
+        self._find_pivot: Callable[[str, str], _PivotStep] | None = None
+        self._styles: Callable[[], Styles] | None = None
+        self._stored_cells: Callable[[str, str], list[tuple[int, int]]] | None = None
 
     def _style_of(self, at: tuple[int, int]) -> int | None:
         old = self._cells.get(at)
@@ -1072,6 +1078,76 @@ class Sheet:
         """
         self._protection = (protection,)
 
+    def refresh_pivot(self, name: str, refresh: PivotRefresh) -> str:
+        """Refresh a pivot table of this sheet from its source, as Excel writes a refresh.
+
+        For the core subset (one source range in the workbook, row and column fields, sum and
+        count, compact layout, no grouping, no filters, items in their manual order), written
+        as Excel writes a refresh, the same on both platforms (capture ``pivot_refresh``, Excel
+        for Mac, and ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache
+        definition (refresh stamps, record count, each field's number format and shared items
+        with their flags), the records, the table's location, items and lines, and its cells
+        with Excel's formats, the old range's cells the new one leaves removed. ``refresh`` is
+        the computation's result (``xlrecalc.pivot.compute``'s, field for field) with the
+        source it read; xlio computes nothing but the layout and the cache's flags.
+
+        Args:
+            name: The pivot table's name, case aside.
+            refresh: What the refresh gives.
+
+        Returns:
+            The table's new range (``A3:F8``).
+
+        Raises:
+            KeyError: The sheet has no pivot table of that name.
+            ValueError: A pivot table outside the core subset (the message names what), a
+                ``refresh`` that does not fit its fields, or one that grows the table over a
+                cell holding a value (not built yet).
+        """
+        from xlio._clear import parse_box
+
+        if self._find_pivot is None or self._styles is None or self._stored_cells is None:
+            raise ValueError("a sheet not from a package")
+        step = self._find_pivot(self.name, name)
+        table = step.table
+        _check_pivot(table, refresh)
+        at = layout(table, refresh, step.date1904)
+        old = parse_box(table.location.ref) or (at.top, at.left, at.top, at.left)
+        new = (at.top, at.left, at.bottom, at.right)
+        new_ref = _range_ref(*new)
+        grown = [
+            (r, c)
+            for r, c in self._stored_cells(self.name, new_ref)
+            if not (old[0] <= r <= old[2] and old[1] <= c <= old[3])
+        ]
+        grown += [
+            (r, c)
+            for (r, c), cell in self._cells.items()
+            if new[0] <= r <= new[2] and new[1] <= c <= new[3]
+            and not (old[0] <= r <= old[2] and old[1] <= c <= old[3])
+            and isinstance(cell, Edit) and (cell.value is not None or cell.formula is not None)
+        ]  # fmt: skip
+        if grown:
+            raise ValueError("the refresh grows the table over cells holding values (not built)")
+        styles = self._styles()._edit
+        base = styles.records["cellXfs"][0] if styles.records["cellXfs"] else "<xf/>"
+        for r in range(min(old[0], new[0]), max(old[2], new[2]) + 1):
+            for c in range(min(old[1], new[1]), max(old[3], new[3]) + 1):
+                inside = (old[0] <= r <= old[2] and old[1] <= c <= old[3]) or (
+                    new[0] <= r <= new[2] and new[1] <= c <= new[3])  # fmt: skip
+                if not inside:
+                    continue
+                found = at.cells.get((r, c))
+                if found is None:
+                    self._cells[r, c] = Blank(0)
+                    continue
+                value, role, level, number_format = found
+                style = styles._index("cellXfs", _pivot_xf(base, role, level, number_format))
+                self.set(r, c, value, style=style)
+        when = refresh.refreshed or datetime.datetime.now()
+        self._pivot_steps.append(step._replace(refresh=refresh, layout=at, when=when))
+        return new_ref
+
     def copy_table(self, source_sheet: str, table: str, *, name: str, row: int, column: int) -> str:
         """Copy a stored table to this sheet, as Excel pastes a range holding the whole table.
 
@@ -1223,7 +1299,79 @@ class Sheet:
                     or self._page is not None or self._autofilter is not None
                     or self._sort_state is not None or self._outline_props is not None
                     or self._table_copies or self._comment_copies
-                    or self._drawing_copies)  # fmt: skip
+                    or self._drawing_copies or self._pivot_steps)  # fmt: skip
+
+
+class _PivotStep(NamedTuple):
+    table: xlio.PivotTable
+    part: str
+    cache: str
+    records: str | None
+    date1904: bool
+    refresh: PivotRefresh | None = None
+    layout: Any = None
+    when: datetime.datetime | None = None
+
+
+def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
+    """Refuse a pivot table outside the core subset, or a refresh that does not fit it."""
+    source = table.cache.source
+    if source is None or source.type != "worksheet" or source.ref is None:
+        raise ValueError("a pivot table whose source is not a range of the workbook")
+    if not table.compact or table.outline:
+        raise ValueError("a pivot table not in compact layout")
+    if table.page_fields:
+        raise ValueError("a pivot table with page fields")
+    for d in table.data_fields:
+        if d.function not in ("sum", "count") or d.show_data_as != "normal":
+            raise ValueError(f"a data field summarized by {d.function} ({d.show_data_as})")
+    if len([i for i in table.row_fields if i >= 0]) > 1 and table.column_fields:
+        raise ValueError("a pivot table with two row fields and column fields")
+    for f in table.cache.fields:
+        if f.grouped or f.formula is not None:
+            raise ValueError(f"a grouped or calculated field ({f.name!r})")
+    for pf in table.fields:
+        if pf.sort_type != "manual":
+            raise ValueError(f"a sorted field ({pf.name!r})")
+        if any(i.hidden for i in pf.items):
+            raise ValueError(f"a field with hidden items ({pf.name!r})")
+    names = [f.name for f in table.cache.fields]
+    lengths = {len(refresh.source.get(n, ())) for n in names}
+    if any(n not in refresh.source for n in names) or len(lengths) != 1:
+        raise ValueError("the refresh's source needs every cache field's column, of one length")
+    axis = {table.fields[i].name for i in (*table.row_fields, *table.column_fields) if i >= 0}
+    if set(refresh.items) != axis or set(refresh.shared_items) != axis:
+        raise ValueError("the refresh's items are not the pivot table's axis fields'")
+
+
+def _pivot_xf(base: str, role: str, level: int, number_format: int) -> str:
+    """The cell format Excel gives a pivot table's cell of ``role``."""
+    attrs = dict(re.findall(r'(\w+)="([^"]*)"', base))
+    head = (f'<xf numFmtId="{number_format}" fontId="{attrs.get("fontId", "0")}" '
+            f'fillId="{attrs.get("fillId", "0")}" borderId="{attrs.get("borderId", "0")}" '
+            f'xfId="{attrs.get("xfId", "0")}"')  # fmt: skip
+    if role == "button":
+        return head + ' pivotButton="1"/>'
+    if role == "value":
+        return head + ' applyNumberFormat="1"/>'
+    if role == "row":
+        indent = f' indent="{level}"' if level else ""
+        applied = ' applyNumberFormat="1"' if number_format else ""
+        return (head + applied + ' applyAlignment="1"><alignment horizontal="left"'
+                + indent + "/></xf>")  # fmt: skip
+    return head + "/>"
+
+
+def _write_pivot(edit: PackageEdit, p: _PivotStep) -> None:
+    """The refresh's cache definition, records and table definition, written into ``edit``."""
+    assert p.refresh is not None
+    assert p.when is not None
+    names = [f.name for f in p.table.cache.fields]
+    count = len(p.refresh.source[names[0]]) if names else 0
+    edit.set(p.cache, cache_xml(edit.read(p.cache), p.refresh, names, count, p.when))
+    if p.records is not None and edit.exists(p.records):
+        edit.set(p.records, records_xml(edit.read(p.records), p.refresh, names, count))
+    edit.set(p.part, table_xml(edit.read(p.part), p.table, p.refresh, p.layout))
 
 
 def _given(change: ColumnChange | RowChange) -> dict[str, object]:
@@ -1360,8 +1508,43 @@ class Package:
             sheet._stored_tables = lambda: self._tables_of(name)
             sheet._find_table = self._find_table
             sheet._sheet_part = self._cells_part
+            sheet._find_pivot = self._pivot_step
+            sheet._styles = lambda: self.styles
+            sheet._stored_cells = self._stored_cells
             self._sheets[name] = sheet
         return self._sheets[name]
+
+    def _pivot_step(self, sheet: str, name: str) -> _PivotStep:
+        """The stored pivot table ``name`` on ``sheet`` and its parts."""
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        reading = self._reading
+        for table in reading[sheet].pivot_tables:
+            if table.name.casefold() == name.casefold():
+                cache = table.cache.part
+                records = next(
+                    (r.target_part for r in reading.parts.relationships(cache)
+                     if r.type.endswith("/pivotCacheRecords") and r.target_part is not None),
+                    None,
+                )  # fmt: skip
+                sharing = [
+                    t.name for s in reading.sheets if s.kind == "worksheet"
+                    for t in s.pivot_tables if t.cache.part == cache and t.part != table.part
+                ]  # fmt: skip
+                if sharing:
+                    raise ValueError(f"pivot table {name!r} shares its cache with {sharing[0]!r}")
+                return _PivotStep(table, table.part, cache, records, reading.date1904)
+        raise KeyError(f"no pivot table named {name!r} on sheet {sheet!r}")
+
+    def _stored_cells(self, sheet: str, ref: str) -> list[tuple[int, int]]:
+        """The stored cells of ``ref`` on ``sheet`` holding a value or a formula."""
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        return [
+            (c.row, c.column)
+            for c in self._reading[sheet].cells(ref)
+            if c.value is not None or c.formula is not None
+        ]
 
     def _cells_part(self, name: str) -> str:
         """The part of the sheet holding cells named ``name``."""
@@ -1683,6 +1866,8 @@ class Package:
                 edit, s.part, s._table_copies, taken, ids, boxes,
                 lambda k: styles.add_dxf(styles.records["dxfs"][k]),
             ))  # fmt: skip
+        for p in s._pivot_steps:
+            _write_pivot(edit, p)
         stages += [prepare_comment_copies(edit, s.part, c) for c in s._comment_copies]
         stages += [prepare_drawing_copies(edit, s.part, d) for d in s._drawing_copies]
         return stages

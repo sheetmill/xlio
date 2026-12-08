@@ -1,0 +1,498 @@
+"""A pivot table refreshed from its source, as Excel writes a refresh (the core subset).
+
+Behind ``xlio.edit.Sheet.refresh_pivot``. The core subset: one source range in the workbook, row
+and column fields, sum and count, compact layout, no grouping, no filters, items in their manual
+order. What Excel writes when it refreshes such a table, the same on both platforms (capture
+``pivot_refresh``, Excel for Mac, and ``tests/captures/windows/pivot_refresh.tsv``, Excel for
+Windows):
+
+- **The cache definition:** ``refreshedDate`` (the time, as a serial date), ``refreshedBy``,
+  ``recordCount``, each field's ``numFmtId`` (the number format all its source cells share, else
+  0) and ``sharedItems``: a field on an axis lists its items (the refresh's, a value no record
+  holds now marked ``u="1"``) with ``count``; every field gets the flags its values call for
+  (``containsBlank``, ``containsNumber``, ..., ``minValue``, ``maxValue``, ``minDate``,
+  ``maxDate``: the latest date, a day later when it is a whole day). The rest is kept, ``extLst``
+  included.
+- **The records:** one ``<r>`` per source row, an axis field's value as its shared item's index
+  (``<x v="i"/>``), the others inline.
+- **The table:** ``location`` (its range and offsets), each axis field's items (``m="1"`` for an
+  item no record holds), ``rowItems`` and ``colItems`` (each line's members after those it repeats
+  from the line before, ``r``), the rest kept.
+- **The cells:** the compact layout's labels (``Row Labels``, ``Column Labels``, the data
+  fields' names, ``Grand Total``, ``<item> Total``) and items (text as text, numbers and dates as
+  numbers, ``TRUE``, ``FALSE`` and errors as text, a blank as ``(blank)``), each value cell, an
+  empty one keeping its format; the formats Excel gives them (the header buttons
+  ``pivotButton``, row labels left-aligned and indented by level with their field's number
+  format, values with the data field's); the cells of the old range the new one leaves removed.
+
+Known deviation: in a field mixing numbers and dates Excel's ``minDate`` and ``maxDate`` follow
+no rule found (capture ``pivot_refresh``, case ``order``); xlio writes the earliest date and the
+latest (a whole day's, a day later) as for dates alone.
+"""
+
+from __future__ import annotations
+
+import datetime
+import re
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Literal
+
+from xlio._errors import ErrorCode
+from xlio._pivot import CacheValue, PivotItem, PivotTable
+from xlio._write import number_text
+
+__all__ = ["Layout", "LineKind", "PivotRefresh", "cache_xml", "layout", "records_xml", "table_xml"]
+
+LineKind = Literal["item", "subtotal", "grand"]
+
+
+@dataclass(frozen=True)
+class PivotRefresh:
+    """What a refresh of a pivot table gives, for :meth:`xlio.edit.Sheet.refresh_pivot`.
+
+    It takes ``xlrecalc.pivot.compute``'s result field for field (errors as
+    :class:`xlio.ErrorCode`, items as :class:`xlio.PivotItem`), with the source it read.
+
+    Attributes:
+        source: Every cache field's column of the source range by the field's name, top to
+            bottom: a ``datetime`` for a cell its number format shows as a date, ``None`` for a
+            blank.
+        items: Each axis field's items, in item order: ``PivotItem("data", index, value,
+            missing=...)``, ``index`` into the field's ``shared_items``.
+        shared_items: Each axis field's shared items, in the cache's order.
+        row_lines: The rows, top to bottom: each line's member positions in its fields' items,
+            outermost first, and its kind.
+        column_lines: The columns, left to right; without column fields one grand line.
+        values: ``(row line, column line, data field)`` to its value; ``None`` an empty cell.
+        refreshed_by: The name written as who refreshed it (``refreshedBy``), as the caller gives
+            it: the author an editing tool is told to write, never read from the machine's
+            account.
+        number_formats: A cache field's number format id by name (the format every source cell
+            of the field has, else 0); a field left out keeps its own.
+        refreshed: When it was refreshed (``refreshedDate``, local time); ``None``: the clock at
+            the call.
+    """
+
+    source: Mapping[str, Sequence[CacheValue]]
+    items: Mapping[str, Sequence[PivotItem]]
+    shared_items: Mapping[str, Sequence[CacheValue]]
+    row_lines: Sequence[tuple[tuple[int, ...], LineKind]]
+    column_lines: Sequence[tuple[tuple[int, ...], LineKind]]
+    values: Mapping[tuple[int, int, int], CacheValue]
+    refreshed_by: str
+    number_formats: Mapping[str, int] = field(default_factory=dict)
+    refreshed: datetime.datetime | None = None
+
+
+# Values ---------------------------------------------------------------------------------------
+
+
+def _upper(c: str) -> str:
+    u = c.upper()
+    return u if len(u) == 1 else c
+
+
+def identity(value: CacheValue) -> tuple[Any, ...]:
+    """The key equal for values that are one item: text by each letter's simple upper case."""
+    if value is None:
+        return ("blank",)
+    if isinstance(value, bool):
+        return ("bool", value)
+    if isinstance(value, ErrorCode):
+        return ("error", value.text)
+    if isinstance(value, datetime.datetime):
+        return ("date", value)
+    if isinstance(value, str):
+        return ("text", "".join(_upper(c) for c in value))
+    return ("number", float(value))
+
+
+def _esc(text: str) -> str:
+    return (
+        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    )
+
+
+def _iso(value: datetime.datetime) -> str:
+    return value.replace(microsecond=0).isoformat(timespec="seconds")
+
+
+def item_xml(value: CacheValue, extra: str = "") -> str:
+    """A cache value as a shared item or an inline record value."""
+    if value is None:
+        return f"<m{extra}/>"
+    if isinstance(value, bool):
+        return f'<b v="{int(value)}"{extra}/>'
+    if isinstance(value, ErrorCode):
+        return f'<e v="{_esc(value.text)}"{extra}/>'
+    if isinstance(value, datetime.datetime):
+        return f'<d v="{_iso(value)}"{extra}/>'
+    if isinstance(value, str):
+        return f'<s v="{_esc(value)}"{extra}/>'
+    return f'<n v="{number_text(float(value))}"{extra}/>'
+
+
+def serial(value: datetime.datetime, date1904: bool = False) -> float:
+    """A date as Excel's serial number (1900: before March 1900 one less, 1900 a leap year)."""
+    if date1904:
+        base = datetime.datetime(1904, 1, 1)
+    elif value < datetime.datetime(1900, 3, 1):
+        base = datetime.datetime(1899, 12, 31)
+    else:
+        base = datetime.datetime(1899, 12, 30)
+    return (value - base) / datetime.timedelta(days=1)
+
+
+def flags(values: Sequence[CacheValue], *, count: int | None) -> str:
+    """A field's ``sharedItems`` attributes for ``values``, as Excel writes them."""
+    kinds = set()
+    numbers: list[float] = []
+    dates: list[datetime.datetime] = []
+    long_text = False
+    for v in values:
+        if v is None:
+            kinds.add("blank")
+        elif isinstance(v, bool):
+            kinds.add("bool")
+        elif isinstance(v, ErrorCode):
+            kinds.add("error")
+        elif isinstance(v, datetime.datetime):
+            kinds.add("date")
+            dates.append(v)
+        elif isinstance(v, str):
+            kinds.add("text")
+            long_text = long_text or len(v) > 255
+        else:
+            kinds.add("number")
+            numbers.append(float(v))
+    typed = kinds - {"blank"}
+    stringy = bool(kinds & {"text", "bool", "error"})
+    a: list[tuple[str, str]] = []
+    if not stringy and "blank" not in kinds and typed:
+        a.append(("containsSemiMixedTypes", "0"))
+    if "date" in kinds and not (typed - {"date"}):
+        a.append(("containsNonDate", "0"))
+    if "date" in kinds:
+        a.append(("containsDate", "1"))
+    if not stringy and typed:
+        a.append(("containsString", "0"))
+    if "blank" in kinds:
+        a.append(("containsBlank", "1"))
+    if len(typed) > 1:
+        a.append(("containsMixedTypes", "1"))
+    if numbers and not dates:
+        a.append(("containsNumber", "1"))
+        if all(n.is_integer() for n in numbers):
+            a.append(("containsInteger", "1"))
+        a += [("minValue", number_text(min(numbers))), ("maxValue", number_text(max(numbers)))]
+    if dates:
+        latest = max(dates)
+        whole = latest == datetime.datetime(latest.year, latest.month, latest.day)
+        last = latest + datetime.timedelta(days=1) if whole else latest
+        a += [("minDate", _iso(min(dates))), ("maxDate", _iso(last))]
+    if count is not None:
+        a.append(("count", str(count)))
+    if long_text:
+        a.append(("longText", "1"))
+    return "".join(f' {k}="{v}"' for k, v in a)
+
+
+# The cache ------------------------------------------------------------------------------------
+
+
+_FIELD = re.compile(rb"<cacheField\b[^>]*?(?:/>|>.*?</cacheField>)", re.S)
+
+
+def _set_attr(element: bytes, name: bytes, value: str) -> bytes:
+    pattern = rb"\s" + re.escape(name) + rb'="[^"]*"'
+    new = b" " + name + b'="' + _esc(value).encode() + b'"'
+    if re.search(pattern, element):
+        return re.sub(pattern, lambda _: new, element, count=1)
+    end = len(element) - (2 if element.endswith(b"/>") else 1)
+    return element[:end] + new + element[end:]
+
+
+def _first(pattern: bytes, data: bytes, new: bytes) -> bytes:
+    """``data`` with the first match of ``pattern`` replaced by ``new`` (taken as is)."""
+    m = re.search(pattern, data, re.S)
+    return data if m is None else data[: m.start()] + new + data[m.end() :]
+
+
+def cache_xml(
+    data: bytes,
+    refresh: PivotRefresh,
+    names: Sequence[str],
+    records: int,
+    now: datetime.datetime,
+) -> bytes:
+    """The cache definition ``data`` as Excel writes it after ``refresh``."""
+    root = re.search(rb"<pivotCacheDefinition\b[^>]*>", data)
+    if root is None:
+        raise ValueError("the pivot cache definition is not as Excel writes it")
+    head = root[0]
+    head = _set_attr(head, b"refreshedBy", refresh.refreshed_by)
+    head = _set_attr(head, b"refreshedDate", repr(serial(now)))
+    head = _set_attr(head, b"recordCount", str(records))
+    data = data[: root.start()] + head + data[root.end() :]
+    fields = list(_FIELD.finditer(data))
+    if len(fields) != len(names):
+        raise ValueError("the cache's fields are not the definition's")
+    out, at = b"", 0
+    for name, m in zip(names, fields, strict=True):
+        element = m[0]
+        number_format = refresh.number_formats.get(name)
+        if number_format is not None:
+            open_tag = re.match(rb"<cacheField\b[^>]*>", element)
+            assert open_tag is not None
+            element = _set_attr(open_tag[0], b"numFmtId", str(number_format)) + (
+                element[open_tag.end() :])  # fmt: skip
+        values = refresh.source[name]
+        shared = refresh.shared_items.get(name)
+        if shared is None:
+            items = f"<sharedItems{flags(values, count=None)}/>"
+        else:
+            present = {identity(v) for v in values}
+            body = "".join(item_xml(v, "" if identity(v) in present else ' u="1"') for v in shared)
+            items = f"<sharedItems{flags(values, count=len(shared))}>{body}</sharedItems>"
+        element = _first(rb"<sharedItems\b[^>]*?(?:/>|>.*?</sharedItems>)", element,
+                         items.encode())  # fmt: skip
+        out += data[at : m.start()] + element
+        at = m.end()
+    return out + data[at:]
+
+
+def records_xml(data: bytes, refresh: PivotRefresh, names: Sequence[str], count: int) -> bytes:
+    """The records part ``data`` with the refresh's records."""
+    root = re.search(rb"<pivotCacheRecords\b[^>]*?(/?)>", data)
+    if root is None:
+        raise ValueError("the pivot cache records are not as Excel writes them")
+    head = _set_attr(root[0][:-2] + b">" if root[1] else root[0], b"count", str(count))
+    index = {
+        name: {identity(v): k for k, v in reversed(list(enumerate(shared)))}
+        for name, shared in refresh.shared_items.items()
+    }
+    rows = []
+    for r in range(count):
+        cells = []
+        for name in names:
+            value = refresh.source[name][r]
+            if name in index:
+                k = index[name].get(identity(value))
+                if k is None:
+                    raise ValueError(f"{value!r} of field {name!r} is none of its shared items")
+                cells.append(f'<x v="{k}"/>')
+            else:
+                cells.append(item_xml(value))
+        rows.append("<r>" + "".join(cells) + "</r>")
+    return data[: root.start()] + head + "".join(rows).encode() + b"</pivotCacheRecords>"
+
+
+# The table ------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Layout:
+    """Where a refreshed table's cells go: its range, offsets, and each cell and its role."""
+
+    top: int
+    left: int
+    bottom: int
+    right: int
+    header_row: int
+    data_row: int
+    data_column: int
+    cells: dict[tuple[int, int], tuple[Any, str, int, int]]
+    """(row, column) -> (value, role, level, number format id); role ``button``, ``plain``,
+    ``row`` (a row label), ``value``."""
+
+
+def _label(item: PivotItem | None, date1904: bool) -> Any:
+    if item is None:
+        return None
+    if item.caption is not None:
+        return item.caption
+    v = item.value
+    if v is None:
+        return "(blank)"
+    if isinstance(v, bool):
+        return "TRUE" if v else "FALSE"
+    if isinstance(v, ErrorCode):
+        return v.text
+    if isinstance(v, datetime.datetime):
+        return serial(v, date1904)
+    return v
+
+
+def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
+    """The compact layout's cells for ``refresh`` of ``table`` at its location's top left.
+
+    Raises:
+        ValueError: Two or more data fields with column fields (not in the core subset).
+    """
+    from xlio._clear import parse_box
+
+    box = parse_box(table.location.ref)
+    if box is None:
+        raise ValueError("the pivot table has no location")
+    top, left = box[0], box[1]
+    names = [f.name for f in table.fields]
+    rows = [names[i] for i in table.row_fields if i >= 0]
+    cols = [names[i] for i in table.column_fields if i >= 0]
+    data = table.data_fields
+    if cols and len(data) > 1:
+        raise ValueError("a pivot table with column fields and two or more data fields")
+    formats = {f.name: f.number_format or 0 for f in table.fields}
+    grand = table.grand_total_caption or "Grand Total"
+    cells: dict[tuple[int, int], tuple[Any, str, int, int]] = {}
+
+    def item(field_name: str, position: int) -> PivotItem | None:
+        items = [i for i in refresh.items[field_name] if i.type == "data"]
+        return items[position] if 0 <= position < len(items) else None
+
+    if cols:
+        cells[top, left] = (data[0].name, "button", 0, 0)
+        cells[top, left + 1] = ("Column Labels", "button", 0, 0)
+        heads = len(cols)
+        cells[top + heads, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
+        previous: tuple[int, ...] = ()
+        for j, (members, kind) in enumerate(refresh.column_lines):
+            column = left + 1 + j
+            if kind == "grand":
+                cells[top + 1, column] = (grand, "plain", 0, 0)
+            elif kind == "subtotal":
+                level = len(members) - 1
+                text = _label(item(cols[level], members[-1]), date1904)
+                cells[top + 1 + level, column] = (f"{text} Total", "plain", 0, 0)
+            else:
+                for level, position in enumerate(members):
+                    if previous[: level + 1] != members[: level + 1]:
+                        value = _label(item(cols[level], position), date1904)
+                        cells[top + 1 + level, column] = (value, "plain", 0, 0)
+            previous = members if kind == "item" else ()
+        first_row = top + 1 + heads
+        width = len(refresh.column_lines)
+        header_row, data_row = 1, 1 + heads
+    else:
+        cells[top, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
+        for d, df in enumerate(data):
+            cells[top, left + 1 + d] = (df.name, "plain", 0, 0)
+        first_row = top + 1
+        width = max(len(data), 1)
+        header_row, data_row = (1 if len(data) == 1 else 0), 1
+    for i, (members, kind) in enumerate(refresh.row_lines):
+        row = first_row + i
+        if kind == "grand":
+            cells[row, left] = (grand, "row", 0, formats[rows[0]] if rows else 0)
+        else:
+            level = len(members) - 1
+            shown = item(rows[level], members[-1])
+            value = _label(shown, date1904)
+            number_format = formats[rows[level]]
+            if (
+                not number_format
+                and shown is not None
+                and shown.caption is None
+                and isinstance(shown.value, datetime.datetime)
+            ):
+                number_format = (
+                    14  # a date in a field without a format (capture pivot_refresh, order)
+                )
+            cells[row, left] = (value, "row", level, number_format)
+        for j in range(width):
+            c, d = (j, 0) if cols else (0, j)
+            got = refresh.values.get((i, c, d))
+            if isinstance(got, datetime.datetime):
+                got = serial(got, date1904)
+            cells[row, left + 1 + j] = (got, "value", 0, data[d].number_format or 0)
+    bottom = first_row + len(refresh.row_lines) - 1
+    return Layout(top, left, bottom, left + width, header_row, data_row, 1, cells)
+
+
+def _lines(
+    lines: Sequence[tuple[tuple[int, ...], LineKind]], values_axis: int, *, rows: bool = False
+) -> str:
+    out = []
+    previous: tuple[int, ...] = ()
+    if values_axis:
+        for d in range(values_axis):
+            x = f'<x v="{d}"/>' if d else "<x/>"
+            out.append(f'<i i="{d}">{x}</i>' if d else f"<i>{x}</i>")
+        return f'<colItems count="{len(out)}">' + "".join(out) + "</colItems>"
+    for members, kind in lines:
+        if kind == "grand":
+            out.append('<i t="grand"><x/></i>')
+            previous = ()
+            continue
+        if kind == "subtotal" and not rows:
+            body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in members)
+            out.append(f'<i t="default">{body}</i>')
+            previous = ()
+            continue
+        r = 0
+        while r < len(members) - 1 and r < len(previous) and previous[r] == members[r]:
+            r += 1
+        body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in members[r:])
+        out.append(f'<i r="{r}">{body}</i>' if r else f"<i>{body}</i>")
+        previous = members
+    return "".join(out)
+
+
+def _items_xml(items: Sequence[PivotItem], tail: Sequence[bytes]) -> bytes:
+    out = []
+    for item in items:
+        a = ""
+        if item.caption is not None:
+            a += f' n="{_esc(item.caption)}"'
+        if item.hidden:
+            a += ' h="1"'
+        if not item.show_details:
+            a += ' sd="0"'
+        if item.missing:
+            a += ' m="1"'
+        if item.index is not None:
+            a += f' x="{item.index}"'
+        out.append(f"<item{a}/>")
+    body = "".join(out).encode() + b"".join(tail)
+    return b'<items count="%d">' % (len(out) + len(tail)) + body + b"</items>"
+
+
+def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout) -> bytes:
+    """The table definition ``data`` as Excel writes it after ``refresh``."""
+    from xlio._clear import ref_of
+
+    location = (f'<location ref="{ref_of((at.top, at.left, at.bottom, at.right))}" '
+                f'firstHeaderRow="{at.header_row}" firstDataRow="{at.data_row}" '
+                f'firstDataCol="{at.data_column}"')  # fmt: skip
+    data = re.sub(rb"<location\b[^>]*?(?=/?>)", lambda _: location.encode(), data, count=1)
+    fields = list(re.finditer(rb"<pivotField\b[^>]*?(?:/>|>.*?</pivotField>)", data, re.S))
+    out, cursor = b"", 0
+    for f, m in zip(table.fields, fields, strict=False):
+        element = m[0]
+        if f.name in refresh.items:
+            tail = [
+                t[0]
+                for t in re.finditer(rb"<item\b[^>]*?/>", element)
+                if re.search(rb'\bt="', t[0])
+            ]
+            data_items = [i for i in refresh.items[f.name] if i.type == "data"]
+            items = _items_xml(data_items, tail)
+            if re.search(rb"<items\b", element):
+                element = _first(rb"<items\b.*?</items>|<items\b[^>]*/>", element, items)
+        out += data[cursor : m.start()] + element
+        cursor = m.end()
+    data = out + data[cursor:]
+    rows = refresh.row_lines
+    row_items = f'<rowItems count="{len(rows)}">{_lines(rows, 0, rows=True)}</rowItems>'
+    data = re.sub(rb"<rowItems\b.*?</rowItems>|<rowItems\b[^>]*/>", lambda _: row_items.encode(),
+                  data, count=1, flags=re.S)  # fmt: skip
+    values_axis = len(table.data_fields) if -2 in table.column_fields else 0
+    if values_axis:
+        col_items = _lines(refresh.column_lines, values_axis)
+    elif table.column_fields:
+        lines = refresh.column_lines
+        col_items = f'<colItems count="{len(lines)}">{_lines(lines, 0)}</colItems>'
+    else:
+        col_items = '<colItems count="1"><i/></colItems>'
+    return re.sub(rb"<colItems\b.*?</colItems>|<colItems\b[^>]*/>", lambda _: col_items.encode(),
+                  data, count=1, flags=re.S)  # fmt: skip

@@ -163,6 +163,7 @@ records, without paths.
 | `line_reset` | `capture/line_reset.py mac`, `write`, `read` | whole columns and rows with widths, heights, formats and an outline level of their own, cut and pasted elsewhere, both platforms: what Excel leaves of the lines cut and writes for those pasted to |
 | `copies` | `capture/copies.py mac`, `write`, `read` | a range holding a whole table (a calculated column, a totals row), part of a table, a note, a threaded comment, a picture and a text box, copied on its sheet, to another, twice and in part, by keys and by the object model, both platforms: every sheet's formulas and table, comments, threaded comments, VML and drawing parts, the persons, the differential formats and the package's parts |
 | `filter_off` | `capture/filter_off.py mac`, `write`, `read` | a list's filter removed by keys (Ctrl+Shift+L, Command+Shift+F) and by the object model (the Mac's AppleScript leaves the filter on), the drop-downs alone removed by keys, and blanks alone filtered, both platforms: recorded as `filter_sort` |
+| `pivot_refresh` | `capture/pivot_refresh.py write`, `read`, `mac` | pivot tables Excel for Windows built (rows and columns; two data fields; mixed item types; sums and counts over text, blanks and errors; a shrinking and a growing table; dates with number formats; two row fields; two column fields; two refreshes in turn), kept before the refresh in `tests/files/pivot_refresh/`, their source changed and the table refreshed, on Windows by the object model and on the Mac by AppleScript on the same kept workbooks: the cache definition, records, table part and the sheet's cells with their formats |
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
@@ -300,7 +301,9 @@ from the job's result:
 - `copies` (`capture/copies.py write`, `read`), with its Mac twin `copies.tsv` (`mac`), read in
   `tests/test_copies.py`;
 - `filter_off` (`capture/filter_off.py write`, `read`), with its Mac twin `filter_off.tsv` (`mac`), read in
-  `tests/test_filter_write.py`.
+  `tests/test_filter_write.py`;
+- `pivot_refresh` (`capture/pivot_refresh.py write`, `read`), with its Mac twin `pivot_refresh.tsv` (`mac`),
+  read in `tests/test_pivot_refresh.py`.
 
 Where Windows is not captured, the reader follows the Mac.
 
@@ -389,6 +392,16 @@ calculated column's data format.
   (`Sheet.freeze`). Excel's Freeze Panes on such a sheet keeps the pane it finds (capture
   `freeze_ui`: on Windows it unfreezes, on the Mac a split stays as split); `freeze(rows,
   columns)` freezes the rows and columns its arguments name, from a sheet scrolled to A1.
+- **A pivot cache field mixing numbers and dates gets the earliest and latest date as its bounds**,
+  by `xlio.edit` (`Sheet.refresh_pivot`). Excel writes `minDate` and `maxDate` for such a field
+  that are no date of its data, the same on both platforms (capture `pivot_refresh`, case `order`:
+  `1899-12-31T03:45:03` and `1899-12-31T01:30:04` for dates of 2024 and 2025 among numbers), by
+  no rule found; xlio writes them as for a field of dates alone (the earliest date, and the latest,
+  a day later when it is a whole day).
+- **A copied threaded comment keeps its source's note box on the Mac too**, by `xlio.edit`
+  (`Sheet.copy_comments`). Excel for Mac gives the placeholder note of a thread it pastes a box of
+  its own size and place (capture `copies`: 104 by 69 points beside the cell); xlio moves the
+  source's box, as Excel for Windows does.
 
 ## Test workbooks
 

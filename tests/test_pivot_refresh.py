@@ -1,0 +1,177 @@
+"""``refresh_pivot`` against Excel's own refreshes (capture ``pivot_refresh``).
+
+Each case's refresh, as Excel made it (``tests/files/pivot_refresh/<case>.after.xlsx``), is read
+back into a :class:`xlio.edit.PivotRefresh` (the source as the cache's records, the items, the
+lines and the values Excel shows) and written by xlio on the table before the refresh
+(``<case>.before.xlsx``): the cache definition, the records, the table definition and the cells
+with their formats come out as Excel's, but for the refresh time and the cache's id, which Excel
+gives anew on every save.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import datetime
+import io
+import re
+from pathlib import Path
+
+import pytest
+from capture import pivot_refresh
+
+import xlio
+import xlio.edit
+from xlio.edit import PivotRefresh
+
+FILES = Path(__file__).parent / "files" / "pivot_refresh"
+CAPTURES = Path(__file__).parent / "captures"
+CASES = [c for c in pivot_refresh.CASES if c != "return"]
+
+
+def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: int, rows: bool):
+    out = []
+    previous: tuple[int, ...] = ()
+    for line in lines:
+        members = previous[: line.repeat] + line.members
+        if line.type == "grand":
+            out.append(((), "grand"))
+        elif line.type == "default":
+            out.append((members, "subtotal"))
+        else:
+            out.append((members, "item" if len(members) == fields else "subtotal"))
+        previous = members
+    return out
+
+
+def _refresh(path: Path) -> PivotRefresh:
+    """What Excel's refresh in ``path`` gives, as ``refresh_pivot`` takes it."""
+    book = xlio.open(path)
+    (table,) = book["Pivot"].pivot_tables
+    cache = table.cache
+    names = [f.name for f in cache.fields]
+    records = list(cache.records())
+    source = {n: [r[k] for r in records] for k, n in enumerate(names)}
+    axis = [i for i in (*table.row_fields, *table.column_fields) if i >= 0]
+    rows = [i for i in table.row_fields if i >= 0]
+    cols = [i for i in table.column_fields if i >= 0]
+    row_lines = _lines(table, table.row_items, len(rows), True)
+    column_lines = [((), "grand")]
+    if cols:
+        column_lines = _lines(table, table.column_items, len(cols), False)
+    cells = {(c.row, c.column): c.value for c in book["Pivot"].cells()}
+    from xlio._clear import parse_box
+
+    box = parse_box(table.location.ref)
+    assert box is not None
+    first = box[0] + table.location.first_data_row
+    values = {}
+    for i in range(len(row_lines)):
+        if cols:
+            for j in range(len(column_lines)):
+                values[i, j, 0] = cells.get((first + i, box[1] + 1 + j))
+        else:
+            for d in range(len(table.data_fields)):
+                values[i, 0, d] = cells.get((first + i, box[1] + 1 + d))
+    return PivotRefresh(
+        source=source,
+        items={names[i]: [x for x in table.fields[i].items if x.type == "data"] for i in axis},
+        shared_items={names[i]: cache.fields[i].items for i in axis},
+        row_lines=row_lines,
+        column_lines=column_lines,
+        values=values,
+        refreshed_by="user",
+        number_formats={f.name: f.number_format for f in cache.fields},
+    )
+
+
+def _normal(rows: list[list[str]], bounds: bool = False) -> list[tuple[str, ...]]:
+    """Rows without the cache's id; with ``bounds``, without a field's date bounds."""
+    out = []
+    for row in rows:
+        text = re.sub(r'\bcacheId="\d+"', 'cacheId="*"', "\t".join(row))
+        if bounds:
+            text = re.sub(r'\s(?:minDate|maxDate)="[^"]*"', "", text)
+        out.append(tuple(text.split("\t")))
+    return out
+
+
+def _mac(case: str, bounds: bool) -> list[tuple[str, ...]]:
+    text = (CAPTURES / "pivot_refresh.tsv").read_text(encoding="utf-8")
+    rows = [
+        line.split("\t")[1:]
+        for line in text.splitlines()
+        if line and not line.startswith(("#", "case\t")) and line.split("\t", 1)[0] == case
+    ]
+    return _for_mac(_normal(rows, bounds))
+
+
+def _for_mac(rows: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
+    """Without revision ids, and the cache extension Excel for Mac's save drops."""
+    out = []
+    for row in rows:
+        text = re.sub(r'\s?xr:uid="\{[^}]*\}"', "", "\t".join(row))
+        text = re.sub(r'<ext uri="\{9F748A41[^"]*"[^>]*>.*?</ext>', "", text)
+        out.append(tuple(text.split("\t")))
+    return out
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_the_mac_refreshes_as_windows_does(case):
+    """Excel for Mac's refresh of the same table (capture ``pivot_refresh``) gives xlio's too."""
+    refresh = _refresh(FILES / f"{case}.after.xlsx")
+    out = io.BytesIO()
+    with xlio.edit.open(FILES / f"{case}.before.xlsx") as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(out)
+    mixed = case == "order"
+    assert _for_mac(_normal(pivot_refresh.records(out.getvalue()), mixed)) == _mac(case, mixed)
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_a_refresh_as_excel_writes_it(case):
+    refresh = _refresh(FILES / f"{case}.after.xlsx")
+    out = io.BytesIO()
+    with xlio.edit.open(FILES / f"{case}.before.xlsx") as package:
+        ref = package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(out)
+    mixed = case == "order"  # a known deviation: dates among numbers (CAPTURING.md)
+    excel = _normal(pivot_refresh.records((FILES / f"{case}.after.xlsx").read_bytes()), mixed)
+    ours = _normal(pivot_refresh.records(out.getvalue()), mixed)
+    assert [r for r in ours if r[0] == "part"] == [r for r in excel if r[0] == "part"]
+    assert [r for r in ours if r[0] == "cell"] == [r for r in excel if r[0] == "cell"]
+    (table,) = xlio.open(FILES / f"{case}.after.xlsx")["Pivot"].pivot_tables
+    assert ref == table.location.ref
+
+
+def test_a_field_of_dates_among_numbers_takes_its_dates_bounds():
+    """The known deviation: the earliest date, and the latest a day later (a whole day)."""
+    refresh = _refresh(FILES / "order.after.xlsx")
+    out = io.BytesIO()
+    with xlio.edit.open(FILES / "order.before.xlsx") as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(out)
+    (table,) = xlio.open(out)["Pivot"].pivot_tables
+    key = table.cache.fields[0]
+    assert (key.min_date, key.max_date) == (
+        datetime.datetime(2024, 3, 1), datetime.datetime(2025, 1, 2))  # fmt: skip
+
+
+def test_refusals():
+    refresh = _refresh(FILES / "basic.after.xlsx")
+    with xlio.edit.open(FILES / "basic.before.xlsx") as package:
+        sheet = package.sheet("Pivot")
+        with pytest.raises(KeyError):
+            sheet.refresh_pivot("Nope", refresh)
+        with pytest.raises(ValueError, match="every cache field"):
+            sheet.refresh_pivot("PT", dataclasses.replace(refresh, source={}))
+        with pytest.raises(ValueError, match="axis fields"):
+            sheet.refresh_pivot("PT", dataclasses.replace(refresh, items={}))
+
+
+def test_growing_over_a_value_is_refused_until_built():
+    refresh = _refresh(FILES / "grow.after.xlsx")
+    with xlio.edit.open(FILES / "grow.before.xlsx") as package:
+        sheet = package.sheet("Pivot")
+        sheet.set(9, 5, "in the way")  # E9: inside the new range, outside the old
+        with pytest.raises(ValueError, match="grows"):
+            sheet.refresh_pivot("PT", refresh)
