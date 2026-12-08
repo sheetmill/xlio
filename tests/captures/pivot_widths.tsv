@@ -1,0 +1,17 @@
+# suite: pivot_widths (capture/pivot_widths.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-08; method: each refresh case's base (the copy kept from capture pivot_refresh's Windows job, a long text above its pivot table or a narrower source on Next) opened, the changed source copied over the pivot's source and the pivot table refreshed through AppleScript (copy range, refresh table), and an .xlsx copy saved
+case	kind	index	xml
+refresh_above	location		<location ref="A3:F8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+refresh_above	col	1	<col min="1" max="1" width="13" bestFit="1" customWidth="1"/>
+refresh_above	col	2	<col min="2" max="2" width="14.83203125" bestFit="1" customWidth="1"/>
+refresh_above	col	3	<col min="3" max="3" width="6.6640625" bestFit="1" customWidth="1"/>
+refresh_above	col	4	<col min="4" max="4" width="6.33203125" bestFit="1" customWidth="1"/>
+refresh_above	col	5	<col min="5" max="5" width="7.83203125" bestFit="1" customWidth="1"/>
+refresh_above	col	6	<col min="6" max="6" width="10" bestFit="1" customWidth="1"/>
+refresh_narrower	location		<location ref="A3:C8" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/>
+refresh_narrower	col	1	<col min="1" max="1" width="13" bestFit="1" customWidth="1"/>
+refresh_narrower	col	2	<col min="2" max="2" width="14.83203125" bestFit="1" customWidth="1"/>
+refresh_narrower	col	3	<col min="3" max="3" width="10" bestFit="1" customWidth="1"/>
+refresh_narrower	col	4	<col min="4" max="4" width="6.83203125" bestFit="1" customWidth="1"/>
+refresh_narrower	col	5	<col min="5" max="5" width="11.33203125" bestFit="1" customWidth="1"/>
