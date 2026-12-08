@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261208-141200-line-thick",
+  "package": "xlio",
+  "purpose": "line_thick: open a workbook, give whole rows or columns a built-in cell style with thick borders, and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "style",
+          "range": "Data!3:3",
+          "name": "Heading 1"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "style",
+          "range": "Data!B:B",
+          "name": "Heading 1"
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "style",
+          "range": "Data!3:3",
+          "name": "Heading 1"
+        },
+        {
+          "op": "style",
+          "range": "Data!3:3",
+          "name": "Normal"
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

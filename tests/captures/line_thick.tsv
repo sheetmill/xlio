@@ -1,0 +1,38 @@
+# suite: line_thick (capture/line_thick.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-08; method: the base built by capture/line_thick.py, whole lines given a built-in cell style through AppleScript (style object), and an .xlsx copy saved
+case	kind	index	xml
+row	row	1	<row r="1" spans="1:6" x14ac:dyDescent="0.2">
+row	row	2	<row r="2" spans="1:6" x14ac:dyDescent="0.2">
+row	row	3	<row r="3" spans="1:6" s="1" customFormat="1" ht="21" thickBot="1" x14ac:dyDescent="0.3">
+row	row	4	<row r="4" spans="1:6" ht="30" customHeight="1" thickTop="1" x14ac:dyDescent="0.2">
+row	row	5	<row r="5" spans="1:6" x14ac:dyDescent="0.2">
+row	row	6	<row r="6" spans="1:6" x14ac:dyDescent="0.2">
+row	row	7	<row r="7" spans="1:6" x14ac:dyDescent="0.2">
+row	row	8	<row r="8" spans="1:6" x14ac:dyDescent="0.2">
+row	row	9	<row r="9" spans="1:6" x14ac:dyDescent="0.2">
+row	row	10	<row r="10" spans="1:6" x14ac:dyDescent="0.2">
+row	sheet	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultColWidth="8.83203125" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
+column	col	0	<col min="2" max="2" width="8.83203125" style="1"/>
+column	row	1	<row r="1" spans="1:6" ht="21" thickBot="1" x14ac:dyDescent="0.3">
+column	row	2	<row r="2" spans="1:6" thickTop="1" thickBot="1" x14ac:dyDescent="0.3">
+column	row	3	<row r="3" spans="1:6" thickTop="1" thickBot="1" x14ac:dyDescent="0.3">
+column	row	4	<row r="4" spans="1:6" ht="30" customHeight="1" thickTop="1" thickBot="1" x14ac:dyDescent="0.3">
+column	row	5	<row r="5" spans="1:6" thickTop="1" thickBot="1" x14ac:dyDescent="0.3">
+column	row	6	<row r="6" spans="1:6" thickTop="1" thickBot="1" x14ac:dyDescent="0.3">
+column	row	7	<row r="7" spans="1:6" thickTop="1" thickBot="1" x14ac:dyDescent="0.3">
+column	row	8	<row r="8" spans="1:6" thickTop="1" thickBot="1" x14ac:dyDescent="0.3">
+column	row	9	<row r="9" spans="1:6" thickTop="1" thickBot="1" x14ac:dyDescent="0.3">
+column	row	10	<row r="10" spans="1:6" thickTop="1" thickBot="1" x14ac:dyDescent="0.3">
+column	sheet	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultColWidth="8.83203125" defaultRowHeight="22" thickTop="1" thickBottom="1" x14ac:dyDescent="0.3"/>
+row_undone	row	1	<row r="1" spans="1:6" x14ac:dyDescent="0.2">
+row_undone	row	2	<row r="2" spans="1:6" x14ac:dyDescent="0.2">
+row_undone	row	3	<row r="3" spans="1:6" x14ac:dyDescent="0.2">
+row_undone	row	4	<row r="4" spans="1:6" ht="30" customHeight="1" x14ac:dyDescent="0.2">
+row_undone	row	5	<row r="5" spans="1:6" x14ac:dyDescent="0.2">
+row_undone	row	6	<row r="6" spans="1:6" x14ac:dyDescent="0.2">
+row_undone	row	7	<row r="7" spans="1:6" x14ac:dyDescent="0.2">
+row_undone	row	8	<row r="8" spans="1:6" x14ac:dyDescent="0.2">
+row_undone	row	9	<row r="9" spans="1:6" x14ac:dyDescent="0.2">
+row_undone	row	10	<row r="10" spans="1:6" x14ac:dyDescent="0.2">
+row_undone	sheet	sheetFormatPr	<sheetFormatPr baseColWidth="10" defaultColWidth="8.83203125" defaultRowHeight="15" x14ac:dyDescent="0.2"/>
