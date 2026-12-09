@@ -120,7 +120,8 @@ class PivotField:
         axis: The area it is placed in, or ``None``.
         data_field: It is summarized as a data field.
         items: Its items, in the order shown.
-        subtotals: Its subtotal functions; ``default`` while ``defaultSubtotal`` holds.
+        subtotals: Its subtotal functions: ``default`` while ``defaultSubtotal`` holds, which
+            it does unless it says otherwise or another function is named.
         compact: Shown in compact form.
         outline: Shown in outline form.
         subtotal_top: Subtotals above the items.
@@ -169,7 +170,10 @@ class DataField:
         name: Its caption (``Sum of Amount``).
         field: The pivot field it summarizes, by index (``fld``).
         function: How it summarizes (``subtotal``).
-        show_data_as: How its values are shown (``showDataAs``, ``normal`` by default).
+        show_data_as: How its values are shown (``showDataAs``, ``normal`` by default), or by the
+            x14 extension's ``pivotShowAs`` where present: ``percentOfParentRow``,
+            ``percentOfParentCol``, ``percentOfParent``, ``percentOfRunningTotal``,
+            ``rankAscending``, ``rankDescending``.
         base_field: The field a shown-as calculation refers to (``baseField``).
         base_item: The item it refers to (``baseItem``).
         number_format: Its number format's id (``numFmtId``), or ``None``.
@@ -637,6 +641,26 @@ def _signed(text: str | None, default: int) -> int:
     return value if value is not None else default
 
 
+_DATA_FIELD_EXT = "{E15A36E0-9728-4e99-A89B-3F7291B0FE68}"  # x14:dataField, Excel's case
+
+
+def _show_as(element: ET.Element) -> str:
+    """A data field's way of showing its values.
+
+    ``pivotShowAs`` in its x14 extension (the six forms Excel stores there), else
+    ``showDataAs``.
+    """
+    for ext_list in (c for c in element if local(c.tag) == "extLst"):
+        for ext in (e for e in ext_list if local(e.tag) == "ext"):
+            if ext.get("uri") != _DATA_FIELD_EXT:
+                continue
+            for x14 in (x for x in ext if local(x.tag) == "dataField"):
+                shown = x14.get("pivotShowAs")
+                if shown:
+                    return shown
+    return element.get("showDataAs", "normal")
+
+
 def _indexes(element: ET.Element) -> tuple[int, ...]:
     return tuple(_signed(c.get("x"), 0) for c in element if local(c.tag) == "field")
 
@@ -683,10 +707,14 @@ def _field(element: ET.Element, cache: CacheField | None, unparsed: list[Unparse
                     flag(item.get("m"), False),
                 )
             )
-    subtotals: list[SubtotalFunction] = (
-        ["default"] if flag(element.get("defaultSubtotal"), True) else []
-    )
-    subtotals += [s for s in _SUBTOTALS if flag(element.get(f"{s}Subtotal"), False)]
+    named: list[SubtotalFunction] = [
+        s for s in _SUBTOTALS if flag(element.get(f"{s}Subtotal"), False)
+    ]
+    # Excel writes a field's functions without defaultSubtotal="0": a named function replaces
+    # the automatic subtotal unless the file says it holds
+    default = flag(element.get("defaultSubtotal"), not named)
+    subtotals: list[SubtotalFunction] = ["default"] if default else []
+    subtotals += named
     axis = element.get("axis")
     return PivotField(
         cache.name if cache is not None else "",
@@ -761,7 +789,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
                     d.get("name", ""),
                     unsigned(d.get("fld"), 0),
                     choice(d.get("subtotal"), _DATA_FUNCTIONS, "sum"),
-                    d.get("showDataAs", "normal"),
+                    _show_as(d),
                     _signed(d.get("baseField"), -1),
                     unsigned(d.get("baseItem"), 1048832),
                     integer(d.get("numFmtId")),

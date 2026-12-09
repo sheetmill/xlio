@@ -310,3 +310,51 @@ def test_dates_excel_groups_on_its_own():
     assert names[3:] == ["Months (Date)", "Quarters (Date)", "Years (Date)"]
     assert table.cache.fields[0].group == xlio.FieldGroup(parent=5)
     assert table.row_fields == (5, 4, 3, 0)
+
+
+def _changed(old: bytes, new: bytes) -> bytes:
+    """``pivot_base.xlsx`` with its table part's ``old`` replaced by ``new``."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(BASE) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            part = src.read(info)
+            if info.filename == "xl/pivotTables/pivotTable1.xml":
+                assert old in part
+                part = part.replace(old, new, 1)
+            dst.writestr(info, part)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("attributes", "subtotals"),
+    [
+        (b' sumSubtotal="1"', ("sum",)),  # as Excel writes a field's functions
+        (b' maxSubtotal="1" minSubtotal="1"', ("max", "min")),
+        (b' defaultSubtotal="1" sumSubtotal="1"', ("default", "sum")),
+        (b' defaultSubtotal="0"', ()),
+        (b"", ("default",)),
+    ],
+)
+def test_a_fields_subtotal_functions_replace_the_automatic_one(attributes, subtotals):
+    data = _changed(b'<pivotField axis="axisRow" showAll="0"',
+                    b'<pivotField axis="axisRow" showAll="0"' + attributes)  # fmt: skip
+    region = _table(data).fields[0]
+    assert region.subtotals == subtotals
+
+
+@pytest.mark.parametrize(
+    "shown",
+    ["percentOfParentRow", "percentOfParentCol", "percentOfParent", "percentOfRunningTotal",
+     "rankAscending", "rankDescending"],
+)  # fmt: skip
+def test_the_values_shown_as_in_the_x14_extension(shown):
+    ext = (
+        b'<extLst><ext uri="{E15A36E0-9728-4e99-A89B-3F7291B0FE68}" '
+        b'xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">'
+        b'<x14:dataField pivotShowAs="' + shown.encode() + b'"/></ext></extLst>'
+    )
+    data = _changed(b'<dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0"/>',
+                    b'<dataField name="Sum of Amount" fld="2" baseField="0" baseItem="0">'
+                    + ext + b"</dataField>")  # fmt: skip
+    (field,) = _table(data).data_fields
+    assert field.show_data_as == shown
