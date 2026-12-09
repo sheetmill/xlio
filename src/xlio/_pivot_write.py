@@ -647,11 +647,43 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     # tabular form: each row field in a column of its own, the fields' names as the headers,
     # labels plain and subtotals below their groups (capture pivot_tabular)
     tabular = tabular_form(table)
-    if tabular and per > 1:
+    first = bool(cols) and table.column_fields[0] == -2  # the values field before its column
+    if tabular and per > 1 and not first:
         raise ValueError("a pivot table in tabular form with data fields beside column fields")
     span = max(len(rows), 1) if tabular else 1  # the columns of row labels
     first_column = left + span
-    if cols:
+    col_lines = pairs(refresh.column_lines)
+    slots = [(j // per, j % per) for j in range(len(col_lines) * per)] if cols else []
+    if first:  # each data field a block of the column items, its grand total after them all
+        items = [j for j, (_, kind) in enumerate(col_lines) if kind != "grand"]
+        totals = [j for j, (_, kind) in enumerate(col_lines) if kind == "grand"]
+        slots = [(j, d) for d in range(len(data)) for j in items]
+        slots += [(j, d) for d in range(len(data)) for j in totals]
+        if tabular:  # the Values button and the column field's (capture pivot_values_first)
+            cells[top, first_column] = (table.data_caption, "button", 0, 0)
+            cells[top, first_column + 1] = (cols[0], "button", 0, 0)
+        else:
+            cells[top, first_column] = ("Column Labels", "button", 0, 0)
+        for k, (j, d) in enumerate(slots):
+            members, kind = col_lines[j]
+            if kind == "grand":
+                cells[top + 1, first_column + k] = (f"Total {data[d].name}", "plain", 0, 0)
+                continue
+            if j == items[0]:
+                cells[top + 1, first_column + k] = (data[d].name, "plain", 0, 0)
+            label = _label(item(cols[0], members[0]), date1904)
+            cells[top + 2, first_column + k] = (label, "plain", 0, 0)
+        heads = 2
+        if tabular:
+            for k, name in enumerate(rows):
+                head = row_caption if k == 0 and table.compact else name
+                cells[top + heads, left + k] = (head, "button", 0, 0)
+        elif rows:
+            cells[top + heads, left] = (row_caption, "button", 0, 0)
+        first_row = top + 1 + heads
+        width = len(slots)
+        header_row, data_row = 1, 1 + heads
+    elif cols:
         if per == 1 and rows:  # without row fields the name is beside the values
             cells[top, left] = (data[0].name, "button", 0, 0)
         if tabular:
@@ -768,7 +800,7 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
                 )
             cells[row, left] = (value, "row", level, number_format)
         for j in range(width):
-            c, d = (j // per, j % per) if cols else (0, j)
+            c, d = slots[j] if cols else (0, j)
             got = refresh.values.get((i, c, d))
             if isinstance(got, datetime.datetime):
                 got = serial(got, date1904)
@@ -1252,6 +1284,30 @@ def _data_lines(lines: Sequence[tuple[tuple[int, ...], str]], count: int) -> str
     return f'<colItems count="{len(out)}">' + "".join(out) + "</colItems>"
 
 
+def _first_lines(lines: Sequence[tuple[tuple[int, ...], str]], count: int) -> str:
+    """``colItems`` with the values field before the column field.
+
+    Each data field's block of the column lines, then each data field's grand total (capture
+    ``pivot_values_first``).
+    """
+    out = []
+    previous: tuple[int, ...] = ()
+    for d in range(count):
+        i = f' i="{d}"' if d else ""
+        for members, kind in lines:
+            if kind == "grand":
+                continue
+            line = (d, *members)
+            r = _common(previous, line) if previous else 0
+            r = min(r, len(line) - 1)
+            body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in line[r:])
+            out.append(f'<i r="{r}"{i}>{body}</i>' if r else f"<i{i}>{body}</i>")
+            previous = line
+    out.extend(f'<i t="grand" i="{d}"><x/></i>' if d else '<i t="grand"><x/></i>'
+               for d in range(count))  # fmt: skip
+    return f'<colItems count="{len(out)}">' + "".join(out) + "</colItems>"
+
+
 def _items_xml(items: Sequence[PivotItem], tail: Sequence[bytes]) -> bytes:
     out = []
     for item in items:
@@ -1364,7 +1420,9 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
     data = re.sub(rb"<rowItems\b.*?</rowItems>|<rowItems\b[^>]*/>", lambda _: row_items.encode(),
                   data, count=1, flags=re.S)  # fmt: skip
     values_axis = len(table.data_fields) if -2 in table.column_fields else 0
-    if values_axis and len(table.column_fields) > 1:  # each line once per data field
+    if values_axis and table.column_fields[0] == -2 and len(table.column_fields) > 1:
+        col_items = _first_lines(pairs(refresh.column_lines), values_axis)
+    elif values_axis and len(table.column_fields) > 1:  # each line once per data field
         col_items = _data_lines(pairs(refresh.column_lines), values_axis)
     elif values_axis:
         col_items = _lines(pairs(refresh.column_lines), values_axis)

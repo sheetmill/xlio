@@ -112,9 +112,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`sortType` and the sort scope removed, `rankBy="0"`). With the values on the rows, a column
   field beside them lays each line's values across its items, and the values field between two
   row fields lays the inner field's items in a column of their own under its button, the data
-  fields' names beside their first items; the values field first on the rows, before a column
-  field, beside two column fields, and subtotal functions shown on such tables' lines stay
-  refused.
+  fields' names beside their first items; the values field first on the rows, beside two column
+  fields, and subtotal functions shown on such tables' lines stay refused. The values field
+  before a column field (one column field), compact or in tabular form, lays each data field's
+  block of the column items with its name above it and its grand total after all the blocks, the
+  Values button and the column field's on top in tabular form (capture `pivot_values_first`).
   A pivot part whose elements carry a namespace prefix (`<x:pivotCacheDefinition>`, as other
   programs write it) is refreshed and written as Excel writes the part, without one; it was
   refused before. A table that would grow over a value is left as Excel leaves it,

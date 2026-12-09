@@ -38,6 +38,7 @@ from capture import (
     pivot_tabular,
     pivot_tabular_formats,
     pivot_totals,
+    pivot_values_first,
 )
 
 import xlio
@@ -65,7 +66,8 @@ def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: in
     placed = [table.fields[i] for i in axis if i >= 0]
     if rows and not placed and -2 not in axis:  # no row fields: one line, as compute gives it
         return [((), "grand")]
-    inner = len(axis) > 1 and axis[-1] == -2  # the values field last: each line once per field
+    inner = len(axis) > 1 and -2 in axis  # the values field among them: each line once per field
+    place = list(axis).index(-2) if inner else 0
     out = []
     previous: tuple[int, ...] = ()
     for line in lines:
@@ -74,7 +76,7 @@ def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: in
         if inner and line.data_field:
             continue
         if inner and line.type == "data":  # a subtotal's line names no data field
-            members = members[:-1]
+            members = members[:place] + members[place + 1 :]
         if line.type == "grand":
             out.append(((), "grand"))
         elif line.type == "default":
@@ -202,7 +204,16 @@ def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefr
     values = {}
     per = len(table.data_fields) if cols and -2 in table.column_fields else 1
     for i in range(len(row_lines)):
-        if cols:
+        if cols and table.column_fields[0] == -2:  # each data field a block (values_first)
+            kinds = [kind for _, kind in column_lines]
+            items = [j for j, k in enumerate(kinds) if k != "grand"]
+            for d in range(per):
+                for n, j in enumerate(items):
+                    values[i, j, d] = cells.get((first + i, start + d * len(items) + n))
+                values[i, kinds.index("grand"), d] = cells.get(
+                    (first + i, start + per * len(items) + d)
+                )
+        elif cols:
             for j in range(len(column_lines)):
                 for d in range(per):
                     values[i, j, d] = cells.get((first + i, start + j * per + d))
@@ -606,7 +617,7 @@ def _years(refresh: PivotRefresh) -> PivotRefresh:
 
 _OPTIONS_REFUSED: dict[str, str] = {
     **dict.fromkeys(
-        ["v_cols_first_inner", "cv_cols_first_inner", "cv_cols_mid_inner"],
+        ["cv_cols_first_inner", "cv_cols_mid_inner"],
         "values before a column field",
     ),
     "cv_rows_first_inner": "between two row fields",
@@ -631,6 +642,15 @@ def _resaved(rows: list[str]) -> list[str]:
 
     pattern = r"<(pivotField|dataField|pivotTableDefinition)((?:\s[\w:]+=\"[^\"]*\")*)\s*(/?>)"
     return [re.sub(pattern, field, r) for r in rows]
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_values_first.CASES))
+def test_the_values_field_before_a_column_field(case, platform):
+    """Each data field a block of the column items, its grand total after them all; in tabular
+    form the Values button and the column field's (capture ``pivot_values_first``)."""
+    ours, excel = _layouts(case, platform, pivot_values_first)
+    assert ours == excel
 
 
 def test_empty_tables_of_other_shapes_are_refused():

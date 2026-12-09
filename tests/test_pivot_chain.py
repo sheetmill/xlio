@@ -42,6 +42,7 @@ from capture import (
     pivot_shapes,
     pivot_tabular,
     pivot_totals,
+    pivot_values_first,
 )
 
 import xlio
@@ -323,6 +324,7 @@ def _chain(
 _SUITES = [
     pivot_totals, pivot_tabular, pivot_fields, pivot_filters, pivot_combos, pivot_functions,
     pivot_pages, pivot_group, pivot_page_formats, pivot_layouts, pivot_shapes, pivot_options,
+    pivot_values_first,
 ]  # fmt: skip
 _REFUSED = {"discrete", "empty_pages"}  # grouped by hand; page fields alone
 _COMPUTE_REFUSES = {  # a value shown relative to a column field with subtotals, two data fields
