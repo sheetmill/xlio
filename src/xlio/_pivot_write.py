@@ -125,12 +125,12 @@ class PivotRefresh:
             field's items index its group's ``items``; ``source`` holds only the fields with
             records (``CacheField.database_field``), and ``shared_items`` each such field on an
             axis or grouped.
-        item_texts: Each row field's items by name, in the order of ``items``, as the pivot
+        item_texts: Each axis field's items by name, in the order of ``items``, as the pivot
             shows them (the field's number format, or ``m/d/yyyy`` for a date in a field
             without one; the workbook's regional settings), computed by the caller (through
             xlformat). Needed where Excel writes an item as text: a subtotal's label of a field
-            holding dates or numbers (``31-Dec-23 Total``); refused, naming the field, when
-            missing there.
+            holding dates or numbers (``31-Dec-23 Total``, ``2023 Max``); refused, naming the
+            field, when missing there.
     """
 
     source: Mapping[str, Sequence[CacheValue]]
@@ -678,10 +678,12 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
                 for d in range(per):
                     text = grand if per == 1 else f"Total {data[d].name}"
                     cells[top + 1, column + d] = (text, "plain", 0, 0)
-            elif kind == "subtotal":
+            elif kind == "subtotal" or kind in FUNCTIONS:  # "2023 Max" (pivot_options)
                 level = len(members) - 1
-                text = _label(item(cols[level], members[-1]), date1904)
-                cells[top + 1 + level, column] = (f"{text} Total", "plain", 0, 0)
+                label = _label(item(cols[level], members[-1]), date1904)
+                text = _text(refresh, cols[level], members[-1], label)
+                word = "Total" if kind == "subtotal" else function_word(kind)
+                cells[top + 1 + level, column] = (f"{text} {word}", "plain", 0, 0)
             else:
                 for level, position in enumerate(members):
                     if previous[: level + 1] != members[: level + 1]:
@@ -717,6 +719,11 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
                 cells[row, left] = (grand, "label" if number_format else "plain", 0, number_format)
             else:
                 cells[row, left] = (grand, "row", 0, number_format)
+        elif kind in FUNCTIONS:  # "East Count", indented as its field (pivot_options)
+            level = len(members) - 1
+            label = _label(item(rows[level], members[-1]), date1904)
+            text = _text(refresh, rows[level], members[-1], label)
+            cells[row, left] = (f"{text} {function_word(kind)}", "row", level, 0)
         elif tabular:
             if kind == "subtotal":
                 level = len(members) - 1
@@ -1042,6 +1049,14 @@ def _lines(
             body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in members)
             out.append(f'<i t="default">{body}</i>')
             previous = ()
+            continue
+        if kind in FUNCTIONS:  # its members after those it shares, one at least (pivot_options)
+            r = 0
+            while r < len(members) - 1 and r < len(previous) and previous[r] == members[r]:
+                r += 1
+            body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in members[r:])
+            out.append(f'<i t="{kind}" r="{r}">{body}</i>' if r else f'<i t="{kind}">{body}</i>')
+            previous = members
             continue
         r = 0
         while r < len(members) - 1 and r < len(previous) and previous[r] == members[r]:

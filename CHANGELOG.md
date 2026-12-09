@@ -102,9 +102,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Data fields shown as another value (every Show Values As form) are refreshed, their cells with
   the data field's own number format, as Excel writes them; a field sorted by a data field's
   values keeps its items and its sort scope, its lines in the refresh's order; a field's one
-  subtotal function at the top of its groups takes the automatic subtotal's place. A subtotal
-  function on a line of its own (two or more, below the groups, or the innermost field's) is
-  refused.
+  subtotal function at the top of its groups takes the automatic subtotal's place, and a function
+  on a line of its own (two or more, below the groups, the innermost field's after every group) is
+  written as Excel names it (`<i t="countA">`, "East Count", "2023 Max"; `PivotRefresh.item_texts`
+  for a column field's dates and numbers too). Subtotals by function in tabular form or beside
+  the values on the rows, and pivot formats beside them, are refused.
   A pivot part whose elements carry a namespace prefix (`<x:pivotCacheDefinition>`, as other
   programs write it) is refreshed and written as Excel writes the part, without one; it was
   refused before. A table that would grow over a value is left as Excel leaves it,

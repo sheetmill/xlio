@@ -350,6 +350,10 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
     (table,) = xlio.open(_before(suite, case))["Pivot"].pivot_tables
     data = suite._base(case) if hasattr(suite, "_base") else b""
     refresh = _chain(table, excel, platform, _sorts(data, table) if data else None)
+    if suite is pivot_options:  # the years' texts, the caller's (through xlformat)
+        from tests.test_pivot_refresh import _years
+
+        refresh = _years(refresh)
     for name in ("items", "shared_items"):
         ours, theirs = getattr(refresh, name), getattr(excel, name)
         assert {k: list(v) for k, v in ours.items()} == {k: list(v) for k, v in theirs.items()}

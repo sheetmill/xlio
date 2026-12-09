@@ -49,6 +49,7 @@ from typing import Any
 
 from xlio._pivot import PivotTable
 from xlio._pivot_write import (
+    FUNCTIONS,
     Layout,
     PivotRefresh,
     chosen_items,
@@ -569,6 +570,8 @@ def _check(
         raise ValueError("pivot formats on a table with two or more column fields")
     if not [i for i in table.row_fields if i >= 0]:
         raise ValueError("pivot formats on a table without row fields")
+    if any(line.type in FUNCTIONS for line in (*refresh.row_lines, *refresh.column_lines)):
+        raise ValueError("pivot formats on a table with subtotals by function")
     pages = {p.field for p in table.page_fields}
     if -2 in table.row_fields and not tabular_form(table):
         raise ValueError("pivot formats on a table with its values on the rows, compact")

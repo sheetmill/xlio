@@ -83,10 +83,8 @@ def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: in
             out.append((members, line.type))
         elif len(members) == fields:
             out.append((members, "item"))
-        else:  # a parent's line: its totals, when they are on and shown at the top
-            field = placed[len(members) - 1]
-            on = bool(field.subtotals) and field.subtotal_top  # one function: its place
-            out.append((members, "subtotal" if on else "item"))
+        else:  # a parent's line, its totals' when on at the top (refresh_pivot reads it)
+            out.append((members, "item"))
     return out
 
 
@@ -494,13 +492,17 @@ def test_tabular_rows_of_dates_and_numbers(case, platform):
     assert ours == _builtin(_for_mac(_normal(rows)))
 
 
-def _layouts(case: str, platform: str, suite: Any = pivot_layouts) -> tuple[list, list]:
-    """Ours and Excel's records for a case of capture ``pivot_layouts`` (or ``suite``)."""
+def _layouts(
+    case: str, platform: str, suite: Any = pivot_layouts, change: Any = None
+) -> tuple[list, list]:
+    """Ours and Excel's records for a case of capture ``pivot_layouts`` (or ``suite``), the
+    refresh Excel's (``change`` applied to it)."""
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
     rows = _rows(folder / f"{suite.SUITE}.tsv", case)
     data = suite._base(case)
+    refresh = _captured(rows)
     with xlio.edit.open(io.BytesIO(data), platform=platform) as package:
-        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        package.sheet("Pivot").refresh_pivot("PT", change(refresh) if change else refresh)
         out = io.BytesIO()
         package.save_to(out)
     ours = _for_mac(_normal(suite.records(out.getvalue())))
@@ -583,16 +585,17 @@ def test_values_shown_as_subtotals_by_a_function_sorted_by_values(case, platform
         with pytest.raises(ValueError, match=refused):
             _layouts(case, platform, pivot_options)
         return
-    ours, excel = _layouts(case, platform, pivot_options)
+    ours, excel = _layouts(case, platform, pivot_options, _years)
     assert _resaved(ours) == _resaved(excel)
 
 
-_OPTIONS_REFUSED = dict.fromkeys(
-    ["sub_three", "sub_all", "sub_inner", "sub_inner_two", "sub_and_show", "b_sub_sum",
-     "b_sub_run_region", "b_sub_of_region_0", "b_sub_parent_row", "c1_sub_inner",
-     "c1_sub_inner_two"],
-    "subtotals by function",
-)  # fmt: skip
+def _years(refresh: PivotRefresh) -> PivotRefresh:
+    """The years' texts, as their General format shows them (``2023 Max``)."""
+    years = [str(int(i.value)) for i in refresh.items.get("Year", ())]
+    return dataclasses.replace(refresh, item_texts={"Year": years} if years else {})
+
+
+_OPTIONS_REFUSED: dict[str, str] = {}
 
 
 def _resaved(rows: list[str]) -> list[str]:

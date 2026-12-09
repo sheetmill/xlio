@@ -1162,8 +1162,8 @@ class Sheet:
         ``pivot_filters``, ``pivot_shapes``), items hidden (capture ``pivot_filters``), the values
         field on the rows (captures ``pivot_layouts``, ``pivot_shapes``), no row or column fields
         (capture ``pivot_shapes``), data fields shown as another value, fields sorted by a data
-        field's values, and one subtotal function at the top of a field's groups (capture
-        ``pivot_options``), items in their manual order
+        field's values, and subtotals by function (capture ``pivot_options``), items in their
+        manual order
         or sorted by themselves (capture ``pivot_fields``), formats of the table's own
         (``<formats>``, kept and laid on the cells they cover: ``tests/files/pivot_formats``; the
         other shapes refused by name)), written as Excel writes a
@@ -1756,14 +1756,10 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
             raise ValueError(f"the refresh gives no groups for field {f.name!r}")
     if any(u.path == "pivotTableDefinition/conditionalFormats" for u in table.unparsed):
         raise ValueError("a pivot table with conditional formats of its own")
-    innermost = {axis[-1] for axis in (rows, cols) if axis}
-    for k, pf in enumerate(table.fields):  # sorted by its items: capture pivot_fields
-        functions = set(pf.subtotals) - {"default"}
-        # one function at the top of its groups takes the automatic subtotal's place; on a
-        # line of its own Excel names it (t="sum"): capture pivot_options
-        alone = tabular or not pf.subtotal_top
-        if len(functions) > 1 or (functions and (k in innermost or alone)):
-            raise ValueError(f"a field with subtotals by function ({pf.name!r})")
+    for pf in table.fields:  # subtotals by function: capture pivot_options
+        if set(pf.subtotals) - {"default"} and (tabular or -2 in table.row_fields):
+            raise ValueError(f"a field with subtotals by function ({pf.name!r}) in tabular "
+                             "form or beside the values on the rows")  # fmt: skip
     names = [f.name for f in table.cache.fields if f.database_field]
     lengths = {len(refresh.source.get(n, ())) for n in names}
     if any(n not in refresh.source for n in names) or len(lengths) != 1:
