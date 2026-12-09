@@ -22,6 +22,7 @@ import pytest
 from capture import (
     pivot_axis_formats,
     pivot_build,
+    pivot_classic,
     pivot_col_formats,
     pivot_collapsed_formats,
     pivot_combos,
@@ -867,6 +868,14 @@ def test_merged_labels_beside_two_data_fields_pages_and_formats(case, platform):
     """Merged item labels beside the values field on the columns, page fields and pivot formats
     (capture ``pivot_merge_more``)."""
     ours, excel = _layouts(case, platform, pivot_merge_more)
+    assert _resaved(ours) == _resaved(excel)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_classic.CASES))
+def test_classic_layout_and_compact_indents(case, platform):
+    """The classic layout and compact indents other than 0 (capture ``pivot_classic``)."""
+    ours, excel = _layouts(case, platform, pivot_classic)
     assert _resaved(ours) == _resaved(excel)
 
 

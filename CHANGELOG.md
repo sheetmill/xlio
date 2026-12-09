@@ -136,7 +136,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   their group or across their empty neighbors and centered, the buttons and the label areas'
   empty cells too, the table's earlier merged ranges undone; a row field's blank line after each
   of its items (`insertBlankRow`) is laid out by xlio after the group's last line, the refresh's
-  lines given without them.
+  lines given without them. The classic layout (`gridDropZones`) changes no cell; a compact
+  indent other than 0 indents each level by that many characters and one more, and a refresh
+  drops the default `indent="1"` as Excel does (capture `pivot_classic`).
   A table with its values field on the rows (after its row fields) shows each line once per data
   field as Excel lays it out (in compact form each item on a line of its own, a parent's
   subtotals after its group), its formats too in tabular form, a format on the grand column

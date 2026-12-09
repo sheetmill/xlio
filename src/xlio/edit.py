@@ -1220,6 +1220,10 @@ class Sheet:
                                  "own (not modeled yet)")  # fmt: skip
             refresh = blank_lines(refresh, options.blank)
         at = layout(table, refresh, step.date1904, options.repeat)
+        if options.indent:  # each level indent + 1 characters (capture pivot_classic)
+            for at_cell, (value, role, level, number_format) in list(at.cells.items()):
+                if role == "row" and level:
+                    at.cells[at_cell] = (value, role, level * (options.indent + 1), number_format)
         for at_cell, (value, role, level, number_format) in list(at.cells.items()):
             if role != "value":
                 continue
@@ -1761,6 +1765,8 @@ class _Options(NamedTuple):
     """The fields whose item labels are repeated on each line (``fillDownLabels``)."""
     merge: bool = False
     """Item labels merged over their lines and centered (``mergeItem``)."""
+    indent: int = 0
+    """The compact form's indent per level, less one (``indent``: Excel's default is 1)."""
     blank: tuple[int, ...] = ()
     """The row fields' levels with a blank line after each of their groups (``insertBlankRow``)."""
 
@@ -1788,7 +1794,8 @@ def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
     if blank and -2 in table.row_fields:
         raise ValueError("a pivot table with blank lines after items beside the values on the "
                          "rows (not modeled yet)")  # fmt: skip
-    return _Options(empty, error, frozenset(repeat), merge, tuple(sorted(blank)))
+    return _Options(empty, error, frozenset(repeat), merge, int(a.get("indent", "1")),
+                    tuple(sorted(blank)))  # fmt: skip
 
 
 def _merges_inside(merges: Sequence[str], table: xlio.PivotTable) -> tuple[str, ...]:
@@ -2064,6 +2071,9 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
         if p.records is not None and edit.exists(p.records):
             edit.set(p.records, records_xml(edit.read(p.records), cache, names, count))
     data = table_xml(edit.read(p.part), p.table, p.refresh, p.layout)
+    data = re.sub(
+        rb'(<(?:\w+:)?pivotTableDefinition\b[^>]*?)\sindent="1"', rb"\1", data, count=1
+    )  # the default, which Excel's refresh drops (capture pivot_classic)
     if p.formats:  # renumbered (captures pivot_missing_formats, pivot_more_formats), column
         from xlio._pivot_formats import positioned_xml, remapped_xml  # records placed
 
