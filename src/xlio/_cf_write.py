@@ -98,9 +98,9 @@ def _font(f: Font) -> str:
     for name, on in (("b", f.bold), ("i", f.italic), ("strike", f.strike),
                      ("condense", f.condense), ("extend", f.extend), ("outline", f.outline),
                      ("shadow", f.shadow)):  # fmt: skip
-        if on:
-            c[name] = f"<{name}/>"
-    if f.underline is not None and f.underline != "none":
+        if on is not None:  # off as the file writes it: <b val="0"/>
+            c[name] = f"<{name}/>" if on else f'<{name} val="0"/>'
+    if f.underline is not None:  # "none" written: a dxf's underline turned off
         c["u"] = "<u/>" if f.underline == "single" else f'<u val="{f.underline}"/>'
     if f.vert_align is not None:
         c["vertAlign"] = f'<vertAlign val="{f.vert_align}"/>'
@@ -191,9 +191,10 @@ def _protection(p: Protection) -> str:
 def dxf_record(d: DifferentialFormat, number_format: Callable[[str], tuple[int, str]]) -> str:
     """``<dxf>`` for ``d``, children in the schema's order, each as Excel writes it in a dxf.
 
-    A font's flags are written when set (``<b/>``): a ``dxf`` that turns bold off
-    (``<b val="0"/>``) is read as one that leaves it, and written so. ``number_format`` gives
-    a code's id and code in a dxf, as Excel writes them, when ``d`` has a code but no id.
+    A font's flags are written as given: ``<b/>`` for ``True``, ``<b val="0"/>`` for
+    ``False``, nothing for ``None``; an underline of ``none`` as ``<u val="none"/>``.
+    ``number_format`` gives a code's id and code in a dxf, as Excel writes them, when ``d`` has
+    a code but no id.
 
     Raises:
         ValueError: A number format id without its code.

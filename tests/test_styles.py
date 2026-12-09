@@ -80,6 +80,40 @@ def test_check_reads_the_font_sizes_of_fonts_and_differential_formats():
         )
 
 
+_FLAGS = ("bold", "italic", "strike", "outline", "shadow", "condense", "extend")
+_OFF = ('<b val="0"/><i val="0"/><strike val="0"/><condense val="0"/><extend val="0"/>'
+        '<outline val="0"/><shadow val="0"/><u val="none"/>')  # fmt: skip
+
+
+def test_a_font_flag_is_on_off_or_not_given():
+    """``<b/>`` True, ``<b val="0"/>`` False, absent None; in cell fonts and in differential
+    formats alike."""
+    book = with_styles(
+        f'<fonts count="3"><font/><font>{_OFF}</font><font><b/><i val="1"/></font></fonts>'
+        f'<dxfs count="1"><dxf><font>{_OFF}</font></dxf></dxfs>'
+    )
+    absent, off, on = book.styles.fonts
+    assert all(getattr(absent, f) is None for f in _FLAGS)
+    assert all(getattr(off, f) is False for f in _FLAGS)
+    assert off.underline == "none"
+    assert (on.bold, on.italic, on.strike) == (True, True, None)
+    dxf = book.styles.differential_formats[0].font
+    assert dxf is not None
+    assert all(getattr(dxf, f) is False for f in _FLAGS)
+
+
+def test_a_differential_font_is_written_whole():
+    """Every flag given, off ones as ``<b val="0"/>``, and ``<u val="none"/>``, as a sort key's
+    or a rule's font that turns them off."""
+    from xlio._cf_write import dxf_record
+
+    off = xlio.Font(**dict.fromkeys(_FLAGS, False), underline="none")
+    record = dxf_record(xlio.DifferentialFormat(font=off), lambda code: (164, code))
+    assert record == f"<dxf><font>{_OFF}</font></dxf>"
+    on = dxf_record(xlio.DifferentialFormat(font=xlio.Font(bold=True)), lambda c: (164, c))
+    assert on == "<dxf><font><b/></font></dxf>"
+
+
 def _parts(body: str) -> dict[str, str]:
     return {
         "xl/styles.xml": f'<styleSheet xmlns="{MAIN}">{body}</styleSheet>',
@@ -331,8 +365,8 @@ def test_styles_excel_saved_agree_with_openpyxl(name):
         for cell in wb.sheets[0].cells():
             fmt = styles.cell_format(cell.style)
             theirs = ws.cell(cell.row, cell.column)
-            assert (fmt.font.name, fmt.font.size, fmt.font.bold) == (
-                theirs.font.name, theirs.font.size, bool(theirs.font.bold),
+            assert (fmt.font.name, fmt.font.size, bool(fmt.font.bold)) == (
+                theirs.font.name, theirs.font.size, bool(theirs.font.bold),  # absent: None, False
             )  # fmt: skip
             assert (fmt.fill.pattern or "none") == (theirs.fill.patternType or "none")
             if fmt.number_format is not None:

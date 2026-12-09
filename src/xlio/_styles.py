@@ -163,9 +163,9 @@ def _rotation(text: str | None) -> int:
     return value if 0 <= value <= 255 else 0
 
 
-def _val_flag(element: ET.Element | None) -> bool:
-    """A ``CT_BooleanProperty`` (``<b/>``, ``<b val="0"/>``): present means true."""
-    return element is not None and flag(element.get("val"), True)
+def _val_flag(element: ET.Element | None) -> bool | None:
+    """A ``CT_BooleanProperty``: ``<b/>`` true, ``<b val="0"/>`` false, absent ``None``."""
+    return None if element is None else flag(element.get("val"), True)
 
 
 def _children(element: ET.Element) -> dict[str, ET.Element]:
@@ -186,7 +186,11 @@ class Font:
             refused); in a run, its magnitude
             clamped to 1 to 409.55; in a differential format, its magnitude up to 409.55 (0, or
             a size past it, is refused; captures ``package``, ``attributes`` and ``edges``).
-        bold: Bold.
+        bold: Bold: ``True`` (``<b/>``), ``False`` where the file turns it off
+            (``<b val="0"/>``), ``None`` where it does not say. The other flags (``italic``,
+            ``strike``, ``outline``, ``shadow``, ``condense``, ``extend``) read the same way. In
+            a cell's font off and absent draw alike; in a differential format (a conditional
+            format's, a sort key's) ``False`` turns the flag off over the cell's own.
         italic: Italic.
         underline: The underline, or ``None`` when absent (``<u/>`` alone is ``single``).
         strike: Struck through.
@@ -205,19 +209,19 @@ class Font:
 
     name: str | None = None
     size: float | None = None
-    bold: bool = False
-    italic: bool = False
+    bold: bool | None = None
+    italic: bool | None = None
     underline: Underline | None = None
-    strike: bool = False
+    strike: bool | None = None
     color: Color | None = None
     vert_align: VertAlign | None = None
     scheme: FontScheme | None = None
     family: int | None = None
     charset: int | None = None
-    outline: bool = False
-    shadow: bool = False
-    condense: bool = False
-    extend: bool = False
+    outline: bool | None = None
+    shadow: bool | None = None
+    condense: bool | None = None
+    extend: bool | None = None
     raw_size: str | None = None
     source: ET.Element | None = field(default=None, compare=False, repr=False)
 

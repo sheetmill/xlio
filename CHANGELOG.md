@@ -152,6 +152,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `xlio.edit.Sheet.set_protection` and `xlio.edit.Workbook.set_protection` write them as Excel does.
 
 ### Changed
+- `xlio.Font`'s flags (`bold`, `italic`, `strike`, `outline`, `shadow`, `condense`, `extend`) are
+  `bool | None`, `None` by default: `True` where the file sets the flag (`<b/>`), `False` where it
+  turns it off (`<b val="0"/>`), `None` where it does not say. Before, `False` stood for both.
+  Code reading `if font.bold:` sees no change; code comparing a flag with `False`, or comparing
+  two fonts, now tells a font that turns bold off from one that says nothing (in a cell's font the
+  two draw alike; in a differential format `False` turns the flag off over the cell's own). A
+  differential format's font is written as given: `<b val="0"/>` for `False`, and an underline of
+  `none` as `<u val="none"/>` (it was dropped); `xlio.edit.Change(bold=False)` in a conditional
+  format writes `<b val="0"/>`, turning bold off where it wrote nothing before.
 - `Workbook.unparsed` no longer lists the workbook's `pivotCaches` and `workbookProtection`, nor
   `Sheet.unparsed` a sheet's `sheetProtection`: they are read as `Sheet.pivot_tables`,
   `Workbook.protection` and `Sheet.protection`.

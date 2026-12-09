@@ -148,9 +148,12 @@ class Change:
             22 depend on the locale (ECMA-376 Part 1, 18.8.30).
         font_name: The font's name (``"Arial"``).
         size: The font size in points.
-        bold: Bold.
+        bold: Bold: ``True`` sets it, ``False`` removes it from a cell's font; in a
+            conditional format's differential format ``False`` is written ``<b val="0"/>``,
+            turning bold off over the cell's own. ``italic`` and ``strike`` likewise.
         italic: Italic.
-        underline: The underline (``"single"``, ``"double"``, ...; ``"none"`` removes it).
+        underline: The underline (``"single"``, ``"double"``, ...; ``"none"`` removes it, in a
+            differential format written ``<u val="none"/>``).
         strike: Struck through.
         color: The font color.
         vert_align: ``"superscript"``, ``"subscript"``, or ``"baseline"`` (neither).
@@ -666,10 +669,10 @@ def differential(change: Change) -> DifferentialFormat:
         font = Font(
             name=change.font_name,
             size=change.size,
-            bold=bool(change.bold),
-            italic=bool(change.italic),
+            bold=change.bold,
+            italic=change.italic,
             underline=change.underline,
-            strike=bool(change.strike),
+            strike=change.strike,
             color=_as_color(change.color) if change.color is not None else None,
             vert_align=None if change.vert_align == "baseline" else change.vert_align,
         )
