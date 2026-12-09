@@ -814,6 +814,17 @@ def test_outline_form_and_no_data_fields(case, platform):
     assert _resaved(ours) == _resaved(excel)
 
 
+def test_a_refresh_leaving_no_columns_is_refused():
+    """Column fields alone, no data fields, and no column lines: no cell to lay out."""
+    rows = _rows(CAPTURES / "windows" / "pivot_outline.tsv", "nodata_cols")
+    refresh = dataclasses.replace(_captured(rows), column_lines=[])
+    with (
+        xlio.edit.open(io.BytesIO(pivot_outline._base("nodata_cols"))) as package,
+        pytest.raises(ValueError, match="no columns"),
+    ):
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+
+
 def test_empty_tables_of_other_shapes_are_refused():
     """Page fields alone (Excel shrinks the location to its corner and keeps the cells under
     it), and an empty table elsewhere than the dialog's location."""

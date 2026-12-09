@@ -792,6 +792,8 @@ def layout(
             cells[row, first_column + j] = (got, "value", 0, data[d].number_format or 0)
     _page_cells(table, refresh, date1904, item, cells, top, left)
     bottom = first_row + len(shown_lines) - 1
+    if first_column - 1 + width < left:  # no column a cell could take
+        raise ValueError("a pivot table whose refresh leaves it no columns")
     return Layout(top, left, bottom, first_column - 1 + width, header_row, data_row, span, cells,
                   len(table.page_fields))  # fmt: skip
 
