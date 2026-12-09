@@ -491,15 +491,15 @@ def _layouts(case: str, platform: str, suite: Any = pivot_layouts) -> tuple[list
         out = io.BytesIO()
         package.save_to(out)
     ours = _for_mac(_normal(suite.records(out.getvalue())))
+    return _flipped(ours), _flipped(_for_mac(_normal(rows)))
 
-    def flipped(rows: list) -> list:
-        """Without what the bases' changes wrote and Excel's save writes anew: ``dataOnRows``'
-        place, the format records (kept as the base has them; the cells are compared)."""
-        text = "\n".join("\t".join(r) for r in rows).replace(' dataOnRows="1"', "")
-        text = re.sub(r"<formats\b.*?</formats>", "", text)
-        return text.split("\n")
 
-    return flipped(ours), flipped(_for_mac(_normal(rows)))
+def _flipped(rows: list) -> list:
+    """Without what the bases' changes wrote and Excel's save writes anew: ``dataOnRows``' place,
+    the format records (kept as the base has them; the cells are compared)."""
+    text = "\n".join("\t".join(r) for r in rows).replace(' dataOnRows="1"', "")
+    text = re.sub(r"<formats\b.*?</formats>", "", text)
+    return text.split("\n")
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
