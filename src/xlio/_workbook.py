@@ -40,6 +40,16 @@ from xlio._protection import (
 )
 from xlio._rich import RichString
 from xlio._richvalue import RichValue, read_rich_values
+from xlio._slicers import (
+    Slicer,
+    SlicerCache,
+    Timeline,
+    TimelineCache,
+    read_slicer_cache,
+    read_slicers,
+    read_timeline_cache,
+    read_timelines,
+)
 from xlio._sparklines import SparklineGroup, read_sparkline_groups
 from xlio._structure import (
     ColumnRange,
@@ -661,6 +671,20 @@ class Sheet:
             out.append(read_pivot_table(parts.xml(part), part, cache))
         return tuple(out)
 
+    @functools.cached_property
+    def slicers(self) -> tuple[Slicer, ...]:
+        """The slicers on the sheet, in file order: :attr:`Workbook.slicer_caches` by name."""
+        parts = self._workbook.parts
+        return tuple(s for part in self._related("/slicer") for s in read_slicers(parts.xml(part)))
+
+    @functools.cached_property
+    def timelines(self) -> tuple[Timeline, ...]:
+        """The timelines on the sheet, in file order: :attr:`Workbook.timeline_caches` by name."""
+        parts = self._workbook.parts
+        return tuple(
+            t for part in self._related("/timeline") for t in read_timelines(parts.xml(part))
+        )
+
     def cells(self, ref: str | None = None, *, rich: bool = False) -> Iterator[Cell]:
         """The sheet's cells, streamed in file order, values as Excel reads them.
 
@@ -948,6 +972,49 @@ class Workbook:
                     parts.open(records), records, fields, limit))  # fmt: skip
             self._pivot_caches[part] = found
         return found
+
+    def _sheet_names(self) -> dict[int, str]:
+        """The sheets' names by ``sheetId``, as slicer and timeline caches name a sheet."""
+        out = {}
+        for element in self._book.root:
+            if local(element.tag) == "sheets":
+                for s in element:
+                    number = integer(s.get("sheetId"))
+                    if number is not None and s.get("name") is not None:
+                        out[number] = s.get("name", "")
+        return out
+
+    def _all_related(self, suffix: str) -> list[str]:
+        """The parts the workbook part relates to by a type ending in ``suffix``, in order."""
+        return [
+            r.target_part
+            for r in self.parts.relationships(self.workbook_part)
+            if r.type.endswith(suffix) and r.target_part is not None and r.target_part in self.parts
+        ]
+
+    @functools.cached_property
+    def slicer_caches(self) -> tuple[SlicerCache, ...]:
+        """The slicers' caches: the items each has chosen, and the pivot tables it filters.
+
+        In the order of the workbook's relationships.
+        """
+        names = self._sheet_names()
+        return tuple(
+            read_slicer_cache(self.parts.xml(part), part, names)
+            for part in self._all_related("/slicerCache")
+        )
+
+    @functools.cached_property
+    def timeline_caches(self) -> tuple[TimelineCache, ...]:
+        """The timelines' caches: the dates each has chosen, and the pivot tables it filters.
+
+        In the order of the workbook's relationships.
+        """
+        names = self._sheet_names()
+        return tuple(
+            read_timeline_cache(self.parts.xml(part), part, names)
+            for part in self._all_related("/timelineCache")
+        )
 
     @functools.cached_property
     def persons(self) -> Mapping[str, Person]:

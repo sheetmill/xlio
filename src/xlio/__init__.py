@@ -54,6 +54,7 @@ from xlio._pivot import (
     ALL_ITEMS,
     CacheField,
     CacheValue,
+    CalculatedItem,
     DataField,
     FieldGroup,
     GroupBy,
@@ -61,6 +62,7 @@ from xlio._pivot import (
     PageField,
     PivotCache,
     PivotField,
+    PivotFilter,
     PivotItem,
     PivotLine,
     PivotLocation,
@@ -88,6 +90,7 @@ from xlio._protection import (
 )
 from xlio._rich import PhoneticProperties, PhoneticRun, RichString, Run
 from xlio._richvalue import ImageValue, RichValue
+from xlio._slicers import Slicer, SlicerCache, SlicerItem, Timeline, TimelineCache
 from xlio._sparklines import SparklineGroup
 from xlio._structure import (
     ColumnRange,
@@ -183,6 +186,7 @@ __all__ = [
     "CachedValues",
     "CalcProperties",
     "CalculatedColumn",
+    "CalculatedItem",
     "Cell",
     "CellEdit",
     "CellFormat",
@@ -255,6 +259,7 @@ __all__ = [
     "Picture",
     "PivotCache",
     "PivotField",
+    "PivotFilter",
     "PivotItem",
     "PivotLine",
     "PivotLocation",
@@ -283,6 +288,9 @@ __all__ = [
     "SheetProtection",
     "SheetState",
     "SheetView",
+    "Slicer",
+    "SlicerCache",
+    "SlicerItem",
     "SortCondition",
     "SortState",
     "SparklineGroup",
@@ -299,6 +307,8 @@ __all__ = [
     "TextValue",
     "Theme",
     "ThreadedComment",
+    "Timeline",
+    "TimelineCache",
     "Top10",
     "Translate",
     "Underline",

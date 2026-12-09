@@ -1,7 +1,7 @@
 """Pivot tables: a sheet's pivot table parts and the cache definitions they read from.
 
 Read as the file stores them, values spelled as the file spells them; elements not modeled
-(grouping, formats, conditional formats, filters, extensions) are kept in ``unparsed``. The
+(formats, conditional formats, extensions) are kept in ``unparsed``. The
 cache's records are streamed on demand (``PivotCache.records``).
 """
 
@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any, BinaryIO, Literal, TypeAlias, cast
 
 from xlio._errors import ErrorCode
+from xlio._tables import AutoFilter, read_autofilter
 from xlio._types import Unparsed, choice, double, flag, integer, local, unsigned
 
 CacheValue: TypeAlias = "str | float | bool | datetime.datetime | ErrorCode | None"
@@ -99,6 +100,7 @@ class PivotItem:
         hidden: Hidden by a filter (``h``).
         show_details: Its details shown (``sd``).
         missing: No record holds it now (``m``): an item a refresh keeps though its value is gone.
+        calculated: A calculated item (``f``; its formula in :attr:`PivotTable.calculated_items`).
     """
 
     type: ItemType
@@ -108,6 +110,7 @@ class PivotItem:
     hidden: bool = False
     show_details: bool = True
     missing: bool = False
+    calculated: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -273,6 +276,48 @@ class PageField:
 
 
 @dataclass(frozen=True, slots=True)
+class PivotFilter:
+    """A filter on a field of a pivot table (``filter``): by label, value, date or Top 10.
+
+    The items hidden one by one, or by a slicer, are not filters: :attr:`PivotItem.hidden`.
+
+    Attributes:
+        field: The pivot field, by index (``fld``).
+        filter_type: What it compares, as the file names it (``type``: ``captionEqual``,
+            ``valueGreaterThan``, ``dateBetween``, ``count``, ...).
+        id: Its id in the table.
+        eval_order: When it is applied among the filters (``evalOrder``).
+        name: Its name, or ``None``; a timeline's filter has the field's.
+        auto_filter: The comparison and its values, as an autofilter of one column, or ``None``.
+        whole_day: Dates compared by whole days (the ``x15`` extension's ``useWholeDay``).
+    """
+
+    field: int
+    filter_type: str
+    id: int
+    eval_order: int = 0
+    name: str | None = None
+    auto_filter: AutoFilter | None = None
+    whole_day: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class CalculatedItem:
+    """A calculated item (``calculatedItem``): an item of a field that is a formula.
+
+    Attributes:
+        field: The field it is an item of, by index.
+        name: The item's name.
+        formula: Its formula as stored, without ``=``: items as ``Region[East]``, or by their
+            place (``Region[1]``, ``Region[-1]``).
+    """
+
+    field: int
+    name: str
+    formula: str
+
+
+@dataclass(frozen=True, slots=True)
 class PivotStyleInfo:
     """A pivot table's style and its options (``pivotTableStyleInfo``)."""
 
@@ -418,6 +463,8 @@ class PivotCache:
         created_version: The version of the program that made it.
         refreshed_version: The version of the program that last refreshed it.
         part: The definition's part.
+        pivot_cache_id: The number slicer and timeline caches name it by (``pivotCacheId`` in
+            its ``x14`` extension), or ``None``; not :attr:`id`.
         unparsed: Its elements not modeled, its fields' among them (``cacheField/fieldGroup``).
     """
 
@@ -431,6 +478,8 @@ class PivotCache:
     refreshed_version: int = 0
     part: str = ""
     unparsed: tuple[Unparsed, ...] = ()
+    pivot_cache_id: int | None = None
+    _calculated: tuple[CalculatedItem, ...] = field(default=(), repr=False)
     _records: Callable[[], Iterator[tuple[CacheValue, ...]]] | None = field(
         default=None, repr=False, compare=False
     )
@@ -477,6 +526,9 @@ class PivotTable:
         part: Its part.
         unparsed: Its elements not modeled, its fields' among them (``pivotField/extLst``
             beyond repeated labels, ``dataField/extLst``).
+        filters: Its filters by label, value, date or Top 10, in file order; a timeline's is one.
+        calculated_items: The calculated items of its fields (its cache's ``calculatedItems``),
+            in file order, the solve order: where two meet, the later one is computed.
     """
 
     name: str
@@ -500,6 +552,8 @@ class PivotTable:
     style: PivotStyleInfo | None = None
     part: str = ""
     unparsed: tuple[Unparsed, ...] = ()
+    filters: tuple[PivotFilter, ...] = ()
+    calculated_items: tuple[CalculatedItem, ...] = ()
 
 
 def _value(item: ET.Element) -> CacheValue:
@@ -636,7 +690,40 @@ def read_records(
             raise PackageError(f"{part}: {exc}") from exc
 
 
-_CACHE_MODELED = frozenset({"cacheSource", "cacheFields"})
+_CACHE_MODELED = frozenset({"cacheSource", "cacheFields", "calculatedItems"})
+_CACHE_EXT = "{725AE2AE-9491-48be-B2B4-4EB974FC3084}"  # x14:pivotCacheDefinition, Excel's case
+
+
+def _slicer_id(ext_list: ET.Element) -> int | None:
+    """The cache's number for slicers and timelines, in its ``x14`` extension, or ``None``."""
+    for ext in ext_list:
+        if ext.get("uri") == _CACHE_EXT:
+            for x14 in (x for x in ext if local(x.tag) == "pivotCacheDefinition"):
+                return integer(x14.get("pivotCacheId"))
+    return None
+
+
+def _calculated(
+    element: ET.Element, fields: Sequence[CacheField], unparsed: list[Unparsed]
+) -> Iterator[CalculatedItem]:
+    """The ``calculatedItems``: each its formula and the item its ``pivotArea`` names."""
+    for c in element:
+        references = [r for r in c.iter() if local(r.tag) == "reference"]
+        xs = [x for r in references for x in r if local(x.tag) == "x"]
+        k = integer(references[0].get("field")) if len(references) == 1 else None
+        item = integer(xs[0].get("v")) if len(xs) == 1 else None
+        formula = c.get("formula")
+        if (
+            formula is not None
+            and k is not None
+            and 0 <= k < len(fields)
+            and item is not None
+            and 0 <= item < len(fields[k].items)
+            and isinstance(name := fields[k].items[item], str)
+        ):
+            yield CalculatedItem(k, name, formula)
+        else:
+            unparsed.append(Unparsed(f"calculatedItems/{local(c.tag)}", c))
 
 
 def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
@@ -644,7 +731,9 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
     get = root.get
     source = None
     fields: list[CacheField] = []
-    unparsed = []
+    unparsed: list[Unparsed] = []
+    slicer_id = None
+    calculated: tuple[CalculatedItem, ...] = ()
     for child in root:
         name = local(child.tag)
         if name == "cacheSource":
@@ -689,6 +778,10 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
                         database_field=flag(f.get("databaseField"), True),
                     )
                 )
+        elif name == "calculatedItems":
+            calculated = tuple(_calculated(child, fields, unparsed))
+        elif name == "extLst":
+            slicer_id = _slicer_id(child)
         if name not in _CACHE_MODELED:
             unparsed.append(Unparsed(f"pivotCacheDefinition/{name}", child))
     return PivotCache(
@@ -702,6 +795,8 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
         unsigned(get("refreshedVersion"), 0),
         part,
         tuple(unparsed),
+        slicer_id,
+        calculated,
     )
 
 
@@ -787,6 +882,7 @@ def _field(element: ET.Element, cache: CacheField | None, unparsed: list[Unparse
                     flag(item.get("h"), False),
                     flag(item.get("sd"), True),
                     flag(item.get("m"), False),
+                    flag(item.get("f"), False),
                 )
             )
     named: list[SubtotalFunction] = [
@@ -883,9 +979,40 @@ def _sort_scope(element: ET.Element) -> PivotSortScope | None:
     return PivotSortScope(data, tuple(line)) if data is not None else None
 
 
+_FILTER_EXT = "{0605FD5F-26C8-4aeb-8148-2DB25E43C511}"  # x15:pivotFilter, Excel's case
+
+
+def _filter(element: ET.Element, unparsed: list[Unparsed]) -> PivotFilter:
+    auto_filter = None
+    whole_day = False
+    for c in element:
+        if local(c.tag) == "autoFilter":
+            auto_filter = read_autofilter(c)
+            continue
+        inner = [x for ext in c for x in ext]
+        if (
+            local(c.tag) == "extLst"
+            and [e.get("uri") for e in c] == [_FILTER_EXT]
+            and len(inner) == 1
+            and local(inner[0].tag) == "pivotFilter"
+        ):
+            whole_day = flag(inner[0].get("useWholeDay"), False)
+        else:
+            unparsed.append(Unparsed(f"filter/{local(c.tag)}", c))
+    return PivotFilter(
+        unsigned(element.get("fld"), 0),
+        element.get("type", "unknown"),
+        unsigned(element.get("id"), 0),
+        _signed(element.get("evalOrder"), 0),
+        element.get("name"),
+        auto_filter,
+        whole_day,
+    )
+
+
 _TABLE_MODELED = frozenset({
     "location", "pivotFields", "rowFields", "colFields", "pageFields", "dataFields", "rowItems",
-    "colItems", "pivotTableStyleInfo",
+    "colItems", "pivotTableStyleInfo", "filters",
 })  # fmt: skip
 
 
@@ -901,6 +1028,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
     row_items: tuple[PivotLine, ...] = ()
     column_items: tuple[PivotLine, ...] = ()
     style = None
+    filters: tuple[PivotFilter, ...] = ()
     unparsed: list[Unparsed] = []
     for child in root:
         name = local(child.tag)
@@ -959,6 +1087,8 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
             row_items = tuple(_line(i) for i in child if local(i.tag) == "i")
         elif name == "colItems":
             column_items = tuple(_line(i) for i in child if local(i.tag) == "i")
+        elif name == "filters":
+            filters = tuple(_filter(f, unparsed) for f in child if local(f.tag) == "filter")
         elif name == "pivotTableStyleInfo":
             style = PivotStyleInfo(
                 child.get("name"),
@@ -992,4 +1122,6 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         style,
         part,
         tuple(unparsed),
+        filters,
+        cache._calculated,
     )

@@ -29,6 +29,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is a build's "not given"); `DataField.show_data_as` reads the six forms Excel stores in the data
   field's x14 extension (`percentOfParentRow`, `percentOfParentCol`, `percentOfParent`,
   `percentOfRunningTotal`, `rankAscending`, `rankDescending`).
+- Slicers and timelines read: `Workbook.slicer_caches` and `Workbook.timeline_caches`
+  (`SlicerCache` with its `SlicerItem`s, `TimelineCache`: the pivot tables each filters, the items
+  or dates chosen; a data model's slicer cache is listed, `olap` true, its selection in
+  `unparsed`), `Sheet.slicers` and `Sheet.timelines` (`Slicer`, its `row_height` in points, and
+  `Timeline`), and `PivotCache.pivot_cache_id`, the number those caches name a pivot cache by.
+- `PivotTable.filters` (`PivotFilter`): a pivot table's filters by label, value, date or Top 10, a
+  timeline's among them; `PivotTable.calculated_items` (`CalculatedItem`, in the solve order) and
+  `PivotItem.calculated`.
 - `xlio.cache_field_names(headers)`: the names a pivot cache gives a source's fields, a repeated
   header numbered as Excel numbers it (`Units`, `Units2`), for `PivotRefresh.source` and
   `xlrecalc.pivot.compute`'s inputs.

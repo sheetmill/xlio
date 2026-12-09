@@ -213,6 +213,12 @@
 .. autoclass:: xlio.PivotSortScope
    :members:
 
+.. autoclass:: xlio.PivotFilter
+   :members:
+
+.. autoclass:: xlio.CalculatedItem
+   :members:
+
 .. autoclass:: xlio.PivotLine
    :members:
 
@@ -241,6 +247,21 @@
    :members:
 
 .. autodata:: xlio.GroupBy
+
+.. autoclass:: xlio.SlicerCache
+   :members:
+
+.. autoclass:: xlio.SlicerItem
+   :members:
+
+.. autoclass:: xlio.Slicer
+   :members:
+
+.. autoclass:: xlio.TimelineCache
+   :members:
+
+.. autoclass:: xlio.Timeline
+   :members:
 
 .. autodata:: xlio.CacheValue
 
