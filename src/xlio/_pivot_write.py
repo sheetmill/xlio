@@ -258,6 +258,28 @@ def _first(pattern: bytes, data: bytes, new: bytes) -> bytes:
     return data if m is None else data[: m.start()] + new + data[m.end() :]
 
 
+_MAIN_NS = b"http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+
+
+def unprefixed(data: bytes) -> bytes:
+    """A part written with a prefix on the main namespace's elements, as Excel writes it.
+
+    Other programs write ``<x:pivotCacheDefinition xmlns:x="...">``; Excel writes the parts it
+    saves without one, the namespace the default. Unchanged when the root has no prefix, its
+    prefix is not the main namespace's, or the root already declares a default namespace.
+    """
+    root = re.match(rb"\s*(?:<\?xml\b[^>]*\?>)?\s*<([\w.-]+):[\w.-]+\b[^>]*>", data)
+    if root is None:
+        return data
+    prefix = re.escape(root[1])
+    declared = re.compile(rb"\sxmlns:" + prefix + b'="' + re.escape(_MAIN_NS) + b'"')
+    if not declared.search(root[0]) or re.search(rb'\sxmlns="', root[0]):
+        return data
+    head = declared.sub(b' xmlns="' + _MAIN_NS + b'"', root[0], count=1)
+    data = head + data[root.end() :]
+    return re.sub(rb"<(/?)" + prefix + rb":", rb"<\1", data)
+
+
 def cache_xml(
     data: bytes,
     refresh: PivotRefresh,
@@ -266,6 +288,7 @@ def cache_xml(
     now: datetime.datetime,
 ) -> bytes:
     """The cache definition ``data`` as Excel writes it after ``refresh``."""
+    data = unprefixed(data)
     root = re.search(rb"<pivotCacheDefinition\b[^>]*>", data)
     if root is None:
         raise ValueError("the pivot cache definition is not as Excel writes it")
@@ -348,6 +371,7 @@ def _group_xml(element: bytes, group: FieldGroup) -> bytes:
 
 def records_xml(data: bytes, refresh: PivotRefresh, names: Sequence[str], count: int) -> bytes:
     """The records part ``data`` with the refresh's records."""
+    data = unprefixed(data)
     root = re.search(rb"<pivotCacheRecords\b[^>]*?(/?)>", data)
     if root is None:
         raise ValueError("the pivot cache records are not as Excel writes them")
@@ -856,6 +880,8 @@ def _items_xml(items: Sequence[PivotItem], tail: Sequence[bytes]) -> bytes:
 def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout) -> bytes:
     """The table definition ``data`` as Excel writes it after ``refresh``."""
     from xlio._clear import ref_of
+
+    data = unprefixed(data)
 
     location = (f'<location ref="{ref_of((at.top, at.left, at.bottom, at.right))}" '
                 f'firstHeaderRow="{at.header_row}" firstDataRow="{at.data_row}" '

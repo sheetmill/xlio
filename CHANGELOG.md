@@ -85,7 +85,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Pivot formats on the page area are laid as Excel lays them (a page field's button, its item
   cell, page references as conditions); a chosen page item that leaves the data moves to the next
   item with data, wrapping to the first, never to (All). A page field with several items chosen,
-  page fields across columns, and values-field references with page conditions are refused. A table that would grow over a value is left as Excel leaves it,
+  page fields across columns, and values-field references with page conditions are refused.
+  A pivot part whose elements carry a namespace prefix (`<x:pivotCacheDefinition>`, as other
+  programs write it) is refreshed and written as Excel writes the part, without one; it was
+  refused before. A table that would grow over a value is left as Excel leaves it,
   `#SPILL!` in its top-left cell.
 - `thick_top` and `thick_bottom` on `xlio.edit.RowChange` (`thickTop`, `thickBot`) and on
   `xlio.edit.SheetFormat` (`thickTop`, `thickBottom`), `False` removing them: the marks Excel

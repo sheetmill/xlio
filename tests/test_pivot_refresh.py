@@ -725,3 +725,30 @@ def test_a_refresh_without_an_author_leaves_refreshed_by_out():
         cache = z.read("xl/pivotCache/pivotCacheDefinition1.xml")
     assert b"refreshedBy" not in cache
     assert b'refreshedDate="' in cache
+
+
+def test_a_cache_part_written_with_a_prefix_refreshes_as_excel_writes_it():
+    """A cache definition whose elements carry a prefix (``<x:pivotCacheDefinition>``, as
+    other programs write them) is written as Excel writes the part, without one."""
+    main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    prefixed = io.BytesIO()
+    with (
+        zipfile.ZipFile(FILES / "basic.before.xlsx") as src,
+        zipfile.ZipFile(prefixed, "w") as dst,
+    ):
+        for info in src.infolist():
+            part = src.read(info)
+            if info.filename == "xl/pivotCache/pivotCacheDefinition1.xml":
+                text = part.decode().replace(f'xmlns="{main}"', f'xmlns:x="{main}"', 1)
+                text = re.sub(r"<(/?)(?![\w.-]+:)(?=\w)", r"<\1x:", text)
+                part = text.encode()
+            dst.writestr(info, part)
+    refresh = _refresh(FILES / "basic.after.xlsx")
+    outs = []
+    for data in (prefixed.getvalue(), (FILES / "basic.before.xlsx").read_bytes()):
+        out = io.BytesIO()
+        with xlio.edit.open(io.BytesIO(data)) as package:
+            package.sheet("Pivot").refresh_pivot("PT", refresh)
+            package.save_to(out)
+        outs.append(_normal(pivot_refresh.records(out.getvalue())))
+    assert outs[0] == outs[1]
