@@ -304,7 +304,9 @@ class MergeStep(NamedTuple):
     with it gave the cell one; ``None`` takes the cell's format as the earlier steps leave it.
     """
 
-    kind: Literal["merge", "unmerge"]
+    kind: Literal["merge", "unmerge", "mark", "unmark"]
+    """``mark`` and ``unmark``: a merged range added or undone, its cells left as they are (a
+    pivot table's merged labels, whose cells its refresh writes)."""
     ref: str
     base: int | None = None
 
@@ -532,6 +534,20 @@ def _apply_merges(
         g = parse_range(step.ref)
         r1, c1, r2, c2 = g
         top = (r1, c1)
+        if step.kind == "unmark":
+            if g in merged:
+                merged.remove(g)
+                if g in added:
+                    added.remove(g)
+                else:
+                    removed.append(g)
+            continue
+        if step.kind == "mark":
+            if any(_overlap(g, m) for m in merged):
+                raise ValueError(f"{name}: merged ranges overlap")
+            merged.append(g)
+            added.append(g)
+            continue
         if step.kind == "unmerge":
             if g not in merged:
                 raise ValueError(f"{name}: {g} is not a merged range")

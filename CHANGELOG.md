@@ -56,7 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   each colour filter one (a solid fill of the colour over white, for a font colour too).
 - `xlio.edit.Sheet.refresh_pivot(name, refresh)` with `xlio.edit.PivotRefresh`: a pivot table of the
   core subset (one source range of the workbook (a range of another workbook is refused; so are
-  merged item labels and blank lines after items of an outer row field), by
+  blank lines after items of an outer row field), by
   reference or by a table's or a defined name's, row and
   column fields, two or more data fields beside them, sum, count, average, max
   and min, fields sorted by their items, compact
@@ -104,7 +104,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shown (`showMissing="0"`) the empty value cells are written as 0; with a text for error values
   (`showError`) error cells hold that text, or nothing without one; a field's repeated item labels
   (`fillDownLabels`) are written on each of its lines in tabular form (capture
-  `pivot_layout_options`).
+  `pivot_layout_options`); merged item labels (`mergeItem`, one data field) are merged down
+  their group or across their empty neighbors and centered, the buttons and the label areas'
+  empty cells too, the table's earlier merged ranges undone.
   A table with its values field on the rows (after its row fields) shows each line once per data
   field as Excel lays it out (in compact form each item on a line of its own, a parent's
   subtotals after its group), its formats too in tabular form, a format on the grand column

@@ -338,29 +338,40 @@ def test_a_field_of_dates_among_numbers_takes_its_dates_bounds():
         datetime.datetime(2024, 3, 1), datetime.datetime(2025, 1, 2))  # fmt: skip
 
 
-@pytest.mark.parametrize(
-    ("old", "new", "message"),
-    [
-        (b'<pivotTableDefinition ', b'<pivotTableDefinition mergeItem="1" ', "mergeItem"),
-    ],
-)  # fmt: skip
-def test_layout_options_not_modeled_are_refused(old, new, message):
-    """Options that change a table's cells, refused by name until captured."""
-    refresh = _refresh(FILES / "basic.after.xlsx")
+def test_merged_labels_refreshed_again():
+    """A refresh undoes the table's merged labels before it merges them anew."""
+    rows = _rows(CAPTURES / "windows" / "pivot_layout_options.tsv", "merge_tab")
+    refresh = _captured(rows)
+    first = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(pivot_layout_options._base("merge_tab"))) as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(first)
+    second = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(first.getvalue())) as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(second)
+    merges = [r[1] for r in rows if r[0] == "merge"]
+    assert sorted(xlio.open(io.BytesIO(first.getvalue()))["Pivot"].merges) == merges
+    assert sorted(xlio.open(io.BytesIO(second.getvalue()))["Pivot"].merges) == merges
+
+
+def test_merged_labels_beside_two_data_fields_are_refused():
+    """Merged item labels are captured beside one data field only."""
+    refresh = _refresh(FILES / "basic.after.xlsx")  # checked after the table's options
     changed = io.BytesIO()
     with (
-        zipfile.ZipFile(FILES / "basic.before.xlsx") as src,
+        zipfile.ZipFile(pivot_options.FILES / "rc.xlsx") as src,
         zipfile.ZipFile(changed, "w") as dst,
     ):
         for info in src.infolist():
             part = src.read(info)
             if info.filename == "xl/pivotTables/pivotTable1.xml":
-                assert old in part
-                part = part.replace(old, new, 1)
+                part = part.replace(b' name="PT"', b' mergeItem="1" name="PT"', 1)
+                assert b"mergeItem" in part
             dst.writestr(info, part)
     with (
         xlio.edit.open(io.BytesIO(changed.getvalue())) as package,
-        pytest.raises(ValueError, match=message),
+        pytest.raises(ValueError, match="mergeItem"),
     ):
         package.sheet("Pivot").refresh_pivot("PT", refresh)
 
@@ -806,7 +817,6 @@ def test_layout_options(case, platform):
 
 
 _OPTIONS_NOT_MODELED = {
-    **dict.fromkeys(["merge_tab", "merge_cmp", "merge_cols"], "mergeItem"),
     **dict.fromkeys(["blank_cmp", "blank_tab"], "insertBlankRow"),
 }  # captured, not laid out yet
 

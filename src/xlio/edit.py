@@ -1218,6 +1218,12 @@ class Sheet:
                 at.cells[at_cell] = (0, role, level, number_format)
             elif isinstance(value, xlio.ErrorCode) and options.error_text is not None:
                 at.cells[at_cell] = (options.error_text or None, role, level, number_format)
+        merges: list[str] = []
+        if options.merge:
+            if step.formats:
+                raise ValueError("a pivot table with merged item labels and formats of its own "
+                                 "(not modeled yet)")  # fmt: skip
+            merges = [_range_ref(*m) for m in _merged_labels(at, tabular_form(table))]
         old = parse_box(table.location.ref) or (at.top, at.left, at.top, at.left)
         new = (at.top, at.left, at.bottom, at.right)
         new_ref = _range_ref(*new)
@@ -1283,6 +1289,10 @@ class Sheet:
                 for dxf, outer in covered.get((r, c), ()):  # type all (pivot_formats_pages)
                     xf = restyle(styles, xf, styles.records["dxfs"][dxf], outer)
                 self.set(r, c, value, style=styles._index("cellXfs", xf))
+        # the table's merged labels: the old ones undone, the new ones made (their cells written
+        # above)
+        self._steps += [MergeStep("unmark", m) for m in step.merges]
+        self._steps += [MergeStep("mark", m) for m in merges]
         when = refresh.refreshed or datetime.datetime.now()
         self._pivot_steps.append(step._replace(refresh=refresh, layout=at, when=when))
         return new_ref
@@ -1611,6 +1621,8 @@ class _PivotStep(NamedTuple):
     """The cache drops missing items (``missingItemsLimit="0"``)."""
     options: Any = None
     """The table's layout options (``_Options``)."""
+    merges: tuple[str, ...] = ()
+    """The sheet's merged ranges inside the table's location before the refresh."""
 
 
 class _PivotAdd(NamedTuple):
@@ -1740,6 +1752,8 @@ class _Options(NamedTuple):
     """Error values written as this text (``showError``, ``errorCaption``; "" for none)."""
     repeat: frozenset[str] = frozenset()
     """The fields whose item labels are repeated on each line (``fillDownLabels``)."""
+    merge: bool = False
+    """Item labels merged over their lines and centered (``mergeItem``)."""
 
 
 def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
@@ -1750,8 +1764,10 @@ def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
             a row field not the innermost.
     """
     a = root.attrib
-    if a.get("mergeItem") == "1":
-        raise ValueError("a pivot table with merged item labels (mergeItem) (not modeled yet)")
+    merge = a.get("mergeItem") == "1"
+    if merge and (len(table.data_fields) > 1 or table.page_fields):  # beside one data field only
+        raise ValueError("a pivot table with merged item labels (mergeItem) beside two or more "
+                         "data fields or page fields (not modeled yet)")  # fmt: skip
     ns = root.tag[: root.tag.index("}") + 1] if root.tag.startswith("{") else ""
     rows = [i for i in table.row_fields if i >= 0]
     repeat = set()
@@ -1763,7 +1779,93 @@ def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
             repeat.add(table.fields[k].name)
     error = (a.get("errorCaption") or "") if a.get("showError") == "1" else None
     empty = "missingCaption" in a or a.get("showMissing") == "0"
-    return _Options(empty, error, frozenset(repeat))
+    return _Options(empty, error, frozenset(repeat), merge)
+
+
+def _merges_inside(merges: Sequence[str], table: xlio.PivotTable) -> tuple[str, ...]:
+    """The merged ranges inside a pivot table's location."""
+    from xlio._clear import parse_box
+
+    box = parse_box(table.location.ref)
+    if box is None:
+        return ()
+    inside = []
+    for m in merges:
+        b = parse_box(m)
+        if (
+            b is not None
+            and box[0] <= b[0]
+            and b[2] <= box[2]
+            and box[1] <= b[1]
+            and b[3] <= box[3]
+        ):
+            inside.append(m)
+    return tuple(inside)
+
+
+def _merged_labels(at: Any, tabular: bool) -> list[tuple[int, int, int, int]]:
+    """A table's merged labels' ranges (``mergeItem``; capture ``pivot_layout_options``).
+
+    Its cells are restyled as Excel styles them.
+
+    The buttons centered; in the column header rows and the row-label columns of tabular form,
+    each label centered (vertically too, wrapped) and each empty cell centered. A label merges
+    down over the empty cells of its group, or across where the cells beside it are empty (a
+    subtotal's or the grand total's); the innermost field's labels merge with nothing.
+    """
+    cells = at.cells
+    first_row, first_column = at.top + at.data_row, at.left + at.data_column
+    labels = range(at.left, first_column)  # the row-label columns
+    for k, (value, role, level, number_format) in list(cells.items()):
+        if role == "button":
+            cells[k] = (value, "button_center", level, number_format)
+    area = [(r, c) for r in range(at.top, first_row) for c in range(at.left, at.right + 1)]
+    if tabular:
+        area += [(r, c) for r in range(first_row, at.bottom + 1) for c in labels]
+    for k in area:
+        value, role, level, number_format = cells.get(k, (None, "plain", 0, 0))
+        if role == "button_center":
+            continue
+        cells[k] = (value, "merged" if value is not None else "center", 0, number_format)
+
+    def empty(r: int, c: int) -> bool:
+        return cells.get((r, c), (None,))[0] is None
+
+    out: list[tuple[int, int, int, int]] = []
+    last_head = first_row - 1  # the column fields' deepest labels' row
+    for r in range(at.top + 1, last_head):  # column labels above the deepest
+        for c in range(first_column, at.right + 1):
+            if empty(r, c):
+                continue
+            if empty(r + 1, c):  # a subtotal's or the grand total's: down the header rows
+                end = r + 1
+                while end + 1 <= last_head and empty(end + 1, c):
+                    end += 1
+                out.append((r, c, end, c))
+                continue
+            end = c
+            while end + 1 <= at.right and empty(r, end + 1) and not empty(r + 1, end + 1):
+                end += 1
+            if end > c:
+                out.append((r, c, r, end))
+    if tabular:
+        last = first_column - 1
+        for r in range(first_row, at.bottom + 1):
+            for c in range(at.left, last):  # the innermost field's column merges nothing
+                if empty(r, c):
+                    continue
+                if empty(r, c + 1):  # a subtotal's or the grand total's line: across
+                    end = c + 1
+                    while end + 1 <= last and empty(r, end + 1):
+                        end += 1
+                    out.append((r, c, r, end))
+                    continue
+                end = r
+                while end + 1 <= at.bottom and empty(end + 1, c) and not empty(end + 1, c + 1):
+                    end += 1
+                if end > r:
+                    out.append((r, c, end, c))
+    return out
 
 
 def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
@@ -1856,6 +1958,13 @@ def _pivot_xf(base: str, role: str, level: int, number_format: int) -> str:
             f'xfId="{attrs.get("xfId", "0")}"')  # fmt: skip
     if role == "button":
         return head + ' pivotButton="1"/>'
+    if role == "button_center":  # merged labels' tables (capture pivot_layout_options)
+        return head + ' pivotButton="1" applyAlignment="1"><alignment horizontal="center"/></xf>'
+    if role == "merged":
+        return (head + ' applyAlignment="1"><alignment horizontal="center" vertical="center" '
+                'wrapText="1"/></xf>')  # fmt: skip
+    if role == "center":
+        return head + ' applyAlignment="1"><alignment horizontal="center"/></xf>'
     if role in ("value", "label"):  # label: a tabular row label with its field's format
         return head + ' applyNumberFormat="1"/>'
     if role == "row":
@@ -2125,7 +2234,8 @@ class Package:
                     drops = limit is not None and int(limit) == 0
                 return _PivotStep(table, table.part, cache, records, reading.date1904,
                                   sharing=tuple(sharing), formats=formats,
-                                  drops_missing=drops, options=options)  # fmt: skip
+                                  drops_missing=drops, options=options,
+                                  merges=_merges_inside(reading[sheet].merges, table))  # fmt: skip
         raise KeyError(f"no pivot table named {name!r} on sheet {sheet!r}")
 
     def _pivot_room(self, sheet: str) -> _PivotRoom:
