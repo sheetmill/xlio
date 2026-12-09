@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from capture import pivot_formats
 from capture.pivot_formats import (
     _ALL,
     _DAT,
@@ -143,3 +144,23 @@ def test_a_differential_border_is_refused():
             dst.writestr(info, body)
     with pytest.raises(ValueError, match="setting border"):
         _ours(out.getvalue(), "compact", "windows")
+
+
+def _captured(platform: str) -> dict[str, dict[str, tuple[str, ...]]]:
+    folder = Path(__file__).parent / "captures" / ("windows" if platform == "windows" else "")
+    out: dict[str, dict[str, tuple[str, ...]]] = {}
+    for line in (folder / "pivot_formats.tsv").read_text(encoding="utf-8").splitlines():
+        if line.startswith(("#", "case\t")):
+            continue
+        case, kind, cell, *rest = line.split("\t")
+        assert kind == "cell"
+        out.setdefault(case, {})[cell] = tuple(rest)
+    return out
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_formats.CASES))
+def test_differential_fills_as_excel_lays_them(case, platform):
+    """No pattern as no fill; a solid fill's colors swapped (capture ``pivot_formats``)."""
+    ours = _ours(pivot_formats._base(case), "compact", platform)
+    assert cells(ours) == _captured(platform)[case]

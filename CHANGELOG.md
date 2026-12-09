@@ -72,7 +72,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Tabular form takes dates and numbers on its rows, with their field's number format (a date
   without one as `m/d/yyyy`), the grand total's label with the outer field's; a subtotal label of a
   date or number (its formatted text) is refused, in compact layout too. Excel for Windows keeps
-  the cache's `autoRefresh` extension on refresh unless the cache groups fields. A table that would grow over a value is left as Excel leaves it,
+  the cache's `autoRefresh` extension on refresh unless the cache groups fields.
+  A pivot format's differential fill of no pattern clears the cell's fill, and a solid one giving
+  both colors is laid with them swapped, as Excel lays them. A table that would grow over a value is left as Excel leaves it,
   `#SPILL!` in its top-left cell.
 - `thick_top` and `thick_bottom` on `xlio.edit.RowChange` (`thickTop`, `thickBot`) and on
   `xlio.edit.SheetFormat` (`thickTop`, `thickBottom`), `False` removing them: the marks Excel

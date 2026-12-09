@@ -20,16 +20,17 @@ Excel for Windows' refresh of each input, which Excel for Mac's matches cell for
   ``defaultSubtotal`` the subtotal line's label. ``offset`` narrows the area to a cell or range of
   the rectangle it covers (``IV``: every column).
 - **What a cell gets.** The format the pivot gives it, then each record's differential format that
-  covers it, in the records' order (a later one wins what both set): a solid fill's ``bgColor``
-  as the cell fill's ``fgColor``, font properties on a copy of the cell's font, a number format
-  in the data field's place (a code the workbook lacks added from 164); the pivot's alignment kept;
+  covers it, in the records' order (a later one wins what both set): a solid fill with its
+  colors swapped (its ``bgColor`` the cell fill's ``fgColor``), no pattern as no fill, font
+  properties on a copy of the cell's font, a number format in the data field's place (a code
+  the workbook lacks added from 164); the pivot's alignment kept;
   a header button so formatted is no longer drawn as one (``pivotButton`` left out).
 
 Anything else is refused by its shape (``ValueError``), as are areas whose cells have not been
 captured: outline form, two or more column fields, page fields, data fields beside a column
 field, collapsed items, items that move on the refresh, records naming items that are not data
 items, missing items dropped (``missingItemsLimit="0"``), and differential formats setting
-borders, alignment, protection or a pattern other than solid.
+borders, alignment, protection or a pattern other than solid or none.
 """
 
 from __future__ import annotations
@@ -504,16 +505,28 @@ def _font(base: str, change: str) -> str:
 
 
 def _fill(change: str) -> str:
+    """A differential fill as the cell's.
+
+    No pattern is no fill; a solid one has its colors swapped, the differential ``bgColor`` the
+    cell's ``fgColor`` and its ``fgColor`` (indexed 64 without one) the cell's ``bgColor``
+    (capture ``pivot_formats``, both platforms).
+    """
     pattern = re.search(r"<patternFill\b([^>]*)(?:/>|>(.*?)</patternFill>)", change, re.S)
     if pattern is None:
         raise ValueError("a pivot format's fill of another kind")
     kind = re.search(r'patternType="([^"]*)"', pattern[1])
     colors = dict(_elements(pattern[2] or ""))
-    if (kind is not None and kind[1] != "solid") or set(colors) != {"bgColor"}:
-        raise ValueError("a pivot format's fill other than solid")
-    color = colors["bgColor"].replace("<bgColor", "<fgColor", 1)
-    return (f'<fill><patternFill patternType="solid">{color}<bgColor indexed="64"/>'
-            "</patternFill></fill>")  # fmt: skip
+    if kind is not None and kind[1] == "none":
+        return '<fill><patternFill patternType="none"/></fill>'
+    if (
+        (kind is not None and kind[1] != "solid")
+        or "bgColor" not in colors
+        or (set(colors) - {"bgColor", "fgColor"})
+    ):
+        raise ValueError("a pivot format's fill other than solid or none")
+    front = colors["bgColor"].replace("<bgColor", "<fgColor", 1)
+    back = colors.get("fgColor", '<fgColor indexed="64"/>').replace("<fgColor", "<bgColor", 1)
+    return f'<fill><patternFill patternType="solid">{front}{back}</patternFill></fill>'
 
 
 def restyle(styles: Any, xf: str, dxf: str) -> str:
