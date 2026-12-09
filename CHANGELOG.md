@@ -202,7 +202,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   which moves down where the rows above cannot hold them; one item chosen, or several), data
   fields by any of the eleven functions or given as `xlio.DataField`s (shown as another value,
   their names and number formats), the values field on the rows or columns at any place,
-  compact, outline or tabular form, grand totals off, texts for empty cells and errors, merged
+  compact, outline or tabular form, fields grouped (`refresh.groups`: a source field's own
+  ranges, or the fields grouping adds), grand totals off, texts for empty cells and errors, merged
   labels, a style, and each field's settings given as the reader's `xlio.PivotField` (caption,
   subtotals, their place, items without data, number format, order, sort by values, repeated
   labels, blank lines), what a build derives (axis, data field, items, and where `None`, the

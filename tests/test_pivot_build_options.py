@@ -3,9 +3,10 @@
 Each table Excel wrote in a refresh capture (both platforms) is read back with xlio's reader and
 built again by ``add_pivot_table`` from the reader's own types (its fields as
 :class:`xlio.PivotField`, its data fields as :class:`xlio.DataField`, its placement and table
-options), on a workbook holding its source: the table definition and the sheet's cells come out
-as Excel's, but for what a build writes otherwise than a refresh (``createdVersion`` 8, the
-revision id, the cache's id, and fitting columns on update where the sheet's cells say so).
+options), on a workbook holding its source: the cache and table definitions and the sheet's
+cells come out as Excel's (grouped fields too: capture ``pivot_group``), but for what a build
+writes otherwise than a refresh (``createdVersion`` 8, the revision ids, the cache's id and
+extensions, and fitting columns on update where the sheet's cells say so).
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from capture import (
     pivot_combos,
     pivot_filters,
     pivot_functions,
+    pivot_group,
     pivot_layout_options,
     pivot_layouts,
     pivot_merge_more,
@@ -44,7 +46,7 @@ from xlio._pivot_write import tabular_form
 from xlio.edit import PivotRefresh
 
 SUITES = [
-    pivot_combos, pivot_filters, pivot_functions, pivot_layout_options, pivot_layouts,
+    pivot_combos, pivot_filters, pivot_functions, pivot_group, pivot_layout_options, pivot_layouts,
     pivot_merge_more, pivot_options, pivot_outline, pivot_pages, pivot_shapes, pivot_tabular,
     pivot_tabular_functions, pivot_totals, pivot_values_first, pivot_values_rows,
 ]  # fmt: skip
@@ -189,6 +191,18 @@ def _built(table: xlio.PivotTable, root: ET.Element, refresh: PivotRefresh, base
     return out.getvalue()
 
 
+def _cache_as_built(text: str) -> str:
+    """A cache definition without what the refresh, the platform's save and the build's route
+    write anew: the refresh stamps, the extensions (the dialog's ``autoRefresh``, the Mac's
+    version info), ``>`` as the Mac writes it in attributes."""
+    text = text[text.index("<pivotCacheDefinition") :]
+    text = re.sub(r'\s?xr:uid="\{[^}]*\}"', "", text)
+    text = re.sub(r'\s(refreshedBy|refreshedDate|createdVersion|refreshedVersion)="[^"]*"', "",
+                  text)  # fmt: skip
+    text = re.sub(r"<extLst>.*?</extLst>", "", text)
+    return text.replace("&gt;", ">")
+
+
 def _as_built(text: str) -> str:
     """Excel's table part as a build writes it."""
     text = re.sub(r'\s?xr:uid="\{[^}]*\}"', "", text)
@@ -237,6 +251,8 @@ def test_a_table_built_with_excel_s_settings(suite, platform, case, tmp_path):
     assert _as_built(mine[table_part][mine[table_part].index("<", 1) :]) == _as_built(
         excel[table_part]
     )
+    cache_part = "xl/pivotCache/pivotCacheDefinition.xml"
+    assert _cache_as_built(mine[cache_part]) == _cache_as_built(excel[cache_part])
     inside = _inside(table)
     assert ["\t".join(r[1:]) for r in ours if r[0] == "cell"] == [
         "\t".join(r[1:]) for r in rows if r[0] == "cell" and inside(r[1])

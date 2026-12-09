@@ -1474,16 +1474,43 @@ _TABLE_EXTENSIONS = (
 RECORDS_PLACEHOLDER = "rId0"
 
 
-def new_cache_xml(sheet: str, ref: str, names: Sequence[str], formats: Sequence[int],
-                  uid: str) -> bytes:  # fmt: skip
+def new_cache_xml(
+    sheet: str,
+    ref: str,
+    names: Sequence[str],
+    formats: Sequence[int],
+    uid: str,
+    groups: Mapping[str, FieldGroup] | None = None,
+) -> bytes:
     """A new cache definition before its refresh, as the Insert > PivotTable dialog writes one.
 
     Its relationship to the records is :data:`RECORDS_PLACEHOLDER`, for the caller to replace.
+    ``groups``: the grouped fields by name, those grouping adds (not among ``names``) after the
+    source's, as Excel writes them (``tests/files/pivot_group``): an added field without records
+    (``databaseField="0"``) and its base; a source field grouped itself, its base; a source field
+    other fields group, the last of them as its parent (``par``). Their ranges and items are the
+    refresh's.
     """
-    fields = "".join(
-        f'<cacheField name="{_esc(n)}" numFmtId="{f}"><sharedItems/></cacheField>'
-        for n, f in zip(names, formats, strict=True)
-    )
+    groups = groups or {}
+    added = [n for n in groups if n not in names]
+    every = [*names, *added]
+    parents = {groups[n].base: every.index(n) for n in added if groups[n].base is not None}
+    out = []
+    for k, n in enumerate(every):
+        head = f'<cacheField name="{_esc(n)}" numFmtId="{formats[k] if k < len(names) else 0}"'
+        group = groups.get(n)
+        if k >= len(names):
+            out.append(f'{head} databaseField="0"><fieldGroup base="{group.base}"/>'
+                       "</cacheField>" if group is not None and group.base is not None else
+                       f'{head} databaseField="0"><fieldGroup/></cacheField>')  # fmt: skip
+        elif group is not None:
+            out.append(f'{head}><sharedItems/><fieldGroup base="{k}"/></cacheField>')
+        elif k in parents:
+            out.append(f'{head}><sharedItems/><fieldGroup par="{parents[k]}"/></cacheField>')
+        else:
+            out.append(f"{head}><sharedItems/></cacheField>")
+    fields = "".join(out)
+    names = every
     return (
         f'{_DECLARATION}<pivotCacheDefinition {_HEAD} r:id="{RECORDS_PLACEHOLDER}" '
         'refreshedBy="" refreshedDate="0" createdVersion="8" refreshedVersion="8" '
@@ -1541,6 +1568,8 @@ class TableBuild:
     """The page fields and each one's chosen item (a position), or ``None``."""
     data: Sequence[DataField]
     """The data fields, named."""
+    itemized: frozenset[int] = frozenset()
+    """The fields whose items the refresh gives: those on an axis and the grouped ones."""
     multiple: frozenset[int] = frozenset()
     """The page fields with several items chosen (``multipleItemSelectionAllowed``)."""
     data_on_rows: bool = False
@@ -1597,7 +1626,7 @@ def _new_field_xml(k: int, f: PivotField, build: TableBuild) -> str:
         a += ' defaultSubtotal="0"'
     a += "".join(f' {s}Subtotal="1"' for s in functions)
     body = ""
-    if f.axis in _AXIS_OF:  # its items are the refresh's, the subtotals' after them
+    if f.axis in _AXIS_OF or k in build.itemized:  # the refresh's items, then the subtotals
         tail = ['<item t="default"/>'] if "default" in f.subtotals else []
         tail += [f'<item t="{s}"/>' for s in functions]
         body += (

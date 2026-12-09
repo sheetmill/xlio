@@ -1334,7 +1334,11 @@ class Sheet:
 
         A page field shows the items ``refresh`` leaves shown: all of them, one (Excel's
         chosen item, written without hidden items), or several (the field's multiple
-        selection, the others hidden).
+        selection, the others hidden). Fields are grouped as ``refresh.groups`` gives them, as
+        Excel writes grouped fields (``tests/files/pivot_group``): a source field grouped by
+        ranges itself, or fields grouping adds, without records, after the source's (named
+        among the rows, columns and fields like the others; the source field they group
+        their parent's).
 
         Args:
             source: The range with its header row, sheet-qualified (``"Data!A1:D9"``). Its
@@ -1348,7 +1352,8 @@ class Sheet:
             pages: The page fields, top first.
             values: The data fields: each a field and its function, or a
                 :class:`xlio.DataField` (its ``field`` the source's column, counted from 0,
-                its ``name`` the data field's, ``base_field`` -1 and ``base_item`` 1048832, as
+                its ``name`` the data field's (``""``: the name Excel gives it, as a file
+                without one reads), ``base_field`` -1 and ``base_item`` 1048832, as
                 read where the file gives none, written as Excel builds them, 0).
             fields: Settings of the fields, by name, each as the reader gives them
                 (:class:`xlio.PivotField`, its ``name`` the key). ``None``, and ``()`` for
@@ -1398,6 +1403,9 @@ class Sheet:
             raise ValueError(f"a pivot table at row {row}, column {column}, off the sheet")
         names = list(refresh.source)
         formats = [refresh.number_formats.get(n, 0) for n in names]
+        if any(n in names and g.base not in (None, names.index(n))
+               for n, g in refresh.groups.items()):  # fmt: skip
+            raise ValueError("a source field grouped on another")
         build, refresh = _resolve_build(
             names, box, refresh, formats, rows, columns, pages, values, fields, form,
             values_axis, values_position,
@@ -1420,7 +1428,7 @@ class Sheet:
         if not build.rows and not build.columns and not build.data:  # the dialog's frame
             top_left = ref_of((top, column, top + 17, column + 2))  # (capture pivot_shapes)
         uid = _new_uid()
-        cache_data = new_cache_xml(sheet, ref_of(box), names, formats, uid)
+        cache_data = new_cache_xml(sheet, ref_of(box), names, formats, uid, refresh.groups)
         table_data = new_table_xml(name, top_left, build, _new_uid())
         fromstring = xml.etree.ElementTree.fromstring
         root = fromstring(table_data)
@@ -1748,6 +1756,9 @@ def _resolve_build(
         raise ValueError(f"the refresh's source needs {box[2] - box[0]} records in each field")
     if form not in ("compact", "outline", "tabular"):
         raise ValueError(f"a pivot table in {form!r} form")
+    sources = len(names)
+    names = [*names, *(n for n in refresh.groups if n not in names)]  # grouping adds these
+    formats = [*formats, *[0] * (len(names) - sources)]
     index = {n: k for k, n in enumerate(names)}
     for n in (*rows, *columns, *pages, *fields):
         if n not in index:
@@ -1766,7 +1777,7 @@ def _resolve_build(
             if field_name not in index:
                 raise ValueError(f"no field {field_name!r} in the source")
         else:
-            if not 0 <= v.field < len(names):
+            if not 0 <= v.field < sources:
                 raise ValueError(f"a data field of column {v.field}, outside the source")
             field_name, function = names[v.field], v.function
         if function not in functions:
@@ -1779,11 +1790,9 @@ def _resolve_build(
         if isinstance(v, tuple):
             data.append(xlio.DataField(auto, k, function, number_format=formats[k] or None))
         else:
-            if not v.name:
-                raise ValueError("a data field without a name")
-            data.append(dataclasses.replace(v, number_format=(
+            data.append(dataclasses.replace(v, name=v.name or auto, number_format=(
                 formats[k] or None) if v.number_format is None else v.number_format))  # fmt: skip
-    taken = {f.casefold() for f in names}
+    taken = {f.casefold() for f in names[:sources]}
     clash = [d.name for d in data if d.name.casefold() in taken]
     if clash:
         raise ValueError(f"a data field named as a field: {clash[0]!r}")
@@ -1808,7 +1817,8 @@ def _resolve_build(
         position = at if at < len(target) - 1 else None
     for n in (*rows, *columns, *pages):
         items = refresh.items.get(n)
-        shared = refresh.shared_items.get(n)
+        group = refresh.groups.get(n)  # a grouped field's items index its groups
+        shared = group.items if group is not None else refresh.shared_items.get(n)
         if items is None or shared is None:
             raise ValueError(f"the refresh gives no items for field {n!r}")
         for item in items:
@@ -1866,7 +1876,8 @@ def _resolve_build(
         else:
             chosen.append((k, None))
             multiple.add(k)
-    build = TableBuild(resolved, row_fields, column_fields, chosen, data,
+    itemized = frozenset(index[n] for n in refresh.items if n in index)
+    build = TableBuild(resolved, row_fields, column_fields, chosen, data, itemized,
                        frozenset(multiple), data_on_rows=on_rows and len(data) > 1,
                        data_position=position, form=form)  # fmt: skip
     return build, dataclasses.replace(refresh, items=page_items)

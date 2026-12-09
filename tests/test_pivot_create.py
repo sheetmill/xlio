@@ -307,7 +307,6 @@ def test_settings_that_contradict_the_build(bases):
             ),
             ({"form": "classic"}, "in 'classic' form"),
             ({"values": [xlio.DataField("Region", 3)]}, "named as a field"),
-            ({"values": [xlio.DataField("", 3)]}, "without a name"),
             ({"values": [xlio.DataField("A", 9)]}, "column 9, outside"),
             ({"row_grand_totals": False}, "row lines need no grand total"),
         ]
