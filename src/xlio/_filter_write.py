@@ -11,6 +11,8 @@ are written as given.
 
 from __future__ import annotations
 
+import re
+
 from xlio._hooks import ORDER, Hook, Insert, Stage
 from xlio._tables import AutoFilter, FilterColumn, SortState
 
@@ -143,3 +145,27 @@ def sort_state_stage(state: SortState | None) -> Stage:
     """The hook and insert that set (``None``: remove) a sheet's own ``sortState``."""
     make = None if state is None else (lambda p: sort_state_element(p, state, declare=True))
     return _replace("sortState", make)
+
+
+def table_sort_xml(data: bytes, state: SortState | None) -> bytes:
+    """A table part with its own ``sortState`` set (``None``: removed).
+
+    Placed after the table's ``autoFilter`` (before ``tableColumns`` without one), the
+    namespace ``xlrd2`` declared on it, as Excel writes a table a person sorts; a sort state
+    inside the ``autoFilter`` is left alone.
+    """
+    root = re.search(rb"<(?P<p>[\w.-]+:)?table\b[^>]*>", data)
+    if root is None:
+        raise ValueError("the table part is not as Excel writes it")
+    prefix = root["p"] or b""
+    p = re.escape(prefix)
+    start = root.end()
+    autofilter = re.compile(rb"\s*<" + p + rb"autoFilter\b(?:[^>]*/>|.*?</" + p
+                            + rb"autoFilter>)", re.S).match(data, start)  # fmt: skip
+    if autofilter is not None:
+        start = autofilter.end()
+    own = re.compile(rb"\s*<" + p + rb"sortState\b(?:[^>]*/>|.*?</" + p + rb"sortState>)",
+                     re.S).match(data, start)  # fmt: skip
+    end = own.end() if own is not None else start
+    made = b"" if state is None else sort_state_element(prefix.decode(), state, True).encode()
+    return data[:start] + made + data[end:]

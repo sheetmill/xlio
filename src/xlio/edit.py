@@ -47,7 +47,7 @@ from xlio._copy_write import copy_drawings as prepare_drawing_copies
 from xlio._copy_write import prepare_tables as prepare_table_copies
 from xlio._datavalidation import DataValidation
 from xlio._edit import PackageEdit
-from xlio._filter_write import autofilter_stage, sort_state_stage
+from xlio._filter_write import autofilter_stage, sort_state_stage, table_sort_xml
 from xlio._hooks import Stage, combine
 from xlio._layout import (
     ColumnChange,
@@ -319,6 +319,7 @@ class Sheet:
         self._outline_props: dict[str, bool] | None = None
         self._autofilter: tuple[xlio.AutoFilter | None] | None = None
         self._sort_state: tuple[xlio.SortState | None] | None = None
+        self._table_sorts: dict[str, xlio.SortState | None] = {}
         self._stored_tables: Callable[[], dict[str, tuple[str, list[str]]]] | None = None
         self._drawing_ids: Callable[[], int] | None = None
         self._table_name: Callable[[str | None], str] | None = None
@@ -1082,6 +1083,34 @@ class Sheet:
         """
         self._sort_state = (state,)
 
+    def set_table_sort_state(self, table: str, state: xlio.SortState | None) -> None:
+        """Record the sort last applied to a table of this sheet, or (``None``) remove it.
+
+        Written in the table's part as Excel writes it when a person sorts a table (Data >
+        Sort, or the table's filter button): its own ``sortState`` after its ``autoFilter``,
+        the ``xlrd2`` namespace declared on it; the sheet's own ``sortState`` is left alone. The
+        rows themselves are the caller's to move.
+
+        Args:
+            table: The table's name, case aside.
+            state: The sort state, its range within the table, or ``None``.
+
+        Raises:
+            KeyError: The sheet has no table of that name.
+            ValueError: A range outside the table's.
+        """
+        from xlio._clear import parse_box
+
+        if self._find_table is None:
+            raise ValueError("a sheet not from a package")
+        part, _, box = self._find_table(self.name, table)
+        if state is not None:
+            ref = parse_box(state.ref)
+            if ref is None or not (box[0] <= ref[0] and ref[2] <= box[2]
+                                   and box[1] <= ref[1] and ref[3] <= box[3]):  # fmt: skip
+                raise ValueError(f"the sort range {state.ref} is not within table {table!r}")
+        self._table_sorts[part] = state
+
     def set_page_setup(self, change: PageSetupChange) -> None:
         """Change the sheet's page setup, margins, print options, headers and footers.
 
@@ -1527,7 +1556,7 @@ class Sheet:
                     or self._sort_state is not None or self._outline_props is not None
                     or self._table_copies or self._comment_copies
                     or self._drawing_copies or self._pivot_steps
-                    or self._pivot_adds)  # fmt: skip
+                    or self._pivot_adds or self._table_sorts)  # fmt: skip
 
 
 class _PivotStep(NamedTuple):
@@ -2353,6 +2382,8 @@ class Package:
             ))  # fmt: skip
         for p in s._pivot_steps:
             _write_pivot(edit, p, self.platform)
+        for part, state in s._table_sorts.items():
+            edit.set(part, table_sort_xml(edit.read(part), state))
         for a in s._pivot_adds:
             _add_pivot(edit, self.workbook_part, s.part, a)
         stages += [

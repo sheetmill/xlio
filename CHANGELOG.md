@@ -38,6 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sheet's AutoFilter with its criteria, and the sort state of a range (the `xlrd2` namespace
   declared on it), written as Excel writes them, with the hidden `_xlnm._FilterDatabase` name Excel keeps for a sheet's filter, even once it
   is removed; which rows a filter hides is the caller's.
+- `xlio.edit.Sheet.set_table_sort_state(table, state)`: a table's own sort state (`None`
+  removes it), in the table's part after its `autoFilter`, as Excel writes it when a person sorts
+  a table; the rows are the caller's to move.
 - `style` on `xlio.edit.ColumnChange` and `RowChange` (a line's cell format set outright),
   `xlio.edit.Sheet.reset_columns` and `reset_rows` (lines back to the sheet's defaults, as Excel
   leaves lines cut away), and `set_outline_properties(summary_below=, summary_right=)`.
