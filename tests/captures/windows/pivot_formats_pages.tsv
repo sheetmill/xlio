@@ -1,0 +1,748 @@
+# suite: pivot_formats_pages
+# generator: capture/pivot_formats_pages.py
+# method: the job beside this file opens a copy of each case's template (written by
+#   capture/pivot_formats_pages.py), copies a changed source over the pivot's source,
+#   refreshes the pivot table (copy_range, refresh_pivot) and saves an .xlsx copy
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       210.0,
+#       297.0
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 11516,
+#      "sha256": "ec08f2b4211afce854f42c855248c45774d9ebb8fe9853591dd97e51e6006c5e"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 11523,
+#      "sha256": "5f32a563bf05c86a7266283ace46e8a4a7b23882d0f9e1a01087484d7d4e6808"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 11522,
+#      "sha256": "11cab5f3c4c58500bafe0cd4432b11360a59b574c6e8e312de0896c6481ec21b"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 11526,
+#      "sha256": "5ea1372c0fa17f84abd397c17a0c59ecb94184d0b2d4cb3a3153ccc6b182ce5f"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 11526,
+#      "sha256": "ddfd1468bd622820d2ad6762a87e8056208d502f3d4b0ee6b8d8c00104546b34"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 11535,
+#      "sha256": "c6debf2bac624007f17726d12db42902d79ecf243ff5aaf4a9a004563c0428f5"
+#     },
+#     "case06.xlsx": {
+#      "bytes": 11533,
+#      "sha256": "aed080e465535f52a6ce5c676e87a69af829c8c366efe634c43295cd23abb6e3"
+#     },
+#     "case07.xlsx": {
+#      "bytes": 11513,
+#      "sha256": "e31e3e49b61a90bb0f6b236dea3fb4e79223cb8909d27e7c874a529d7f4614e1"
+#     },
+#     "case08.xlsx": {
+#      "bytes": 11520,
+#      "sha256": "f01333d436af5beb5216a9e27318a8f074690b2528d5f0dfc5336a119fbddcf3"
+#     },
+#     "case09.xlsx": {
+#      "bytes": 11529,
+#      "sha256": "9e6a06052504f6234b037c676c4deb0b3ae3aa94bba65d2cdd4b04d4272f18ad"
+#     },
+#     "case10.xlsx": {
+#      "bytes": 11531,
+#      "sha256": "8936ea2abd9dbd046a22f8bf6e358ed673180ff52b14153cd30991bd2882359c"
+#     },
+#     "case11.xlsx": {
+#      "bytes": 11431,
+#      "sha256": "b5e13f8372618c6e4187d0aafa9be112a2f178573e9a43b7c6ed0c478ddc4d1d"
+#     },
+#     "case12.xlsx": {
+#      "bytes": 11448,
+#      "sha256": "b54e4571673e0eb36798daef95c677e39f708e752a32032cb8f23cb31d790a2f"
+#     },
+#     "case13.xlsx": {
+#      "bytes": 11436,
+#      "sha256": "9b78cb8ea461ded7a7d6f5949942c905312d3a8792c1063f608c529d16d194d2"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4902,
+#      "sha256": "a956f4435dd02bb4635860e5c0a5ea058fed9ae77d4654cbedd5a0cc4b6a378a"
+#     }
+#    },
+#    "job_id": "xlio-20261208-171903-pivot-formats-pages",
+#    "manifest_sha256": "18be66852f21478f4d3e2821bc524d5f712e00e47c96c003f60dcb1e4567b5c0",
+#    "runner_version": "0.1.93"
+#   }
+case	kind	index	xml
+pc_all_both	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_both	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_both	cell	1,3	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_both	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_both	cell	3,3	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_both	cell	4,3	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_both	cell	5,3	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_both	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_both	cell	2,4	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_both	cell	3,4	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_both	cell	4,4	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_both	cell	5,4	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_both	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+pc_all_both	cell	2,5	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	3,5	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	4,5	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	5,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+pc_all_both	cell	2,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	3,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	4,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	5,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+pc_all_both	cell	2,7	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	3,7	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	5,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+pc_all_both	cell	2,8	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	3,8	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	4,8	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_both	cell	5,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_all_labels	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_labels	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_labels	cell	1,3	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_labels	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_labels	cell	3,3	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_labels	cell	4,3	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_labels	cell	5,3	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_labels	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_labels	cell	2,4	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_labels	cell	3,4	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_labels	cell	4,4	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_labels	cell	5,4	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_all_labels	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+pc_all_labels	cell	2,5	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	3,5	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	4,5	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	5,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+pc_all_labels	cell	2,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	3,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	4,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	5,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+pc_all_labels	cell	2,7	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	3,7	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	5,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+pc_all_labels	cell	2,8	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	3,8	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	4,8	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_all_labels	cell	5,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_values	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_values	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_values	cell	1,3	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_values	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_values	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_values	cell	2,4	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_values	cell	3,4	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_values	cell	4,4	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_values	cell	5,4	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_values	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_values	cell	2,5	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	3,5	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	4,5	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	5,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_values	cell	2,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	3,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	4,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	5,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_values	cell	2,7	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	3,7	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	5,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_values	cell	2,8	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	3,8	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	4,8	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_values	cell	5,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_origin	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_origin	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_origin	cell	1,3	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_origin	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_origin	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_origin	cell	2,4	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_origin	cell	3,4	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_origin	cell	4,4	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_origin	cell	5,4	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_origin	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_origin	cell	2,5	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	3,5	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	4,5	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	5,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_origin	cell	2,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	3,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	4,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	5,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_origin	cell	2,7	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	3,7	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	5,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_origin	cell	2,8	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	3,8	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	4,8	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_origin	cell	5,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_topright	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_topright	cell	1,3	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_topright	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_topright	cell	3,3	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_topright	cell	4,3	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_topright	cell	5,3	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_topright	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_topright	cell	2,4	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_topright	cell	3,4	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_topright	cell	4,4	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_topright	cell	5,4	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_topright	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_topright	cell	2,5	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	3,5	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	4,5	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	5,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_topright	cell	2,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	3,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	4,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	5,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_topright	cell	2,7	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	3,7	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	5,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_topright	cell	2,8	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	3,8	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	4,8	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_topright	cell	5,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_row_label	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_row_label	cell	1,3	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_row_label	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_row_label	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_row_label	cell	2,4	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_row_label	cell	3,4	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_row_label	cell	4,4	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_row_label	cell	5,4	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_row_label	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+pc_row_label	cell	2,5	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	3,5	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	4,5	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	5,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_row_label	cell	2,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	3,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	4,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	5,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_row_label	cell	2,7	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	3,7	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	5,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_row_label	cell	2,8	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	3,8	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	4,8	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_label	cell	5,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_col_label	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_col_label	cell	1,3	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_col_label	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_col_label	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_col_label	cell	2,4	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_col_label	cell	3,4	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_col_label	cell	4,4	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_col_label	cell	5,4	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_col_label	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_col_label	cell	2,5	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	3,5	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	4,5	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	5,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_col_label	cell	2,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	3,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	4,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	5,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_col_label	cell	2,7	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	3,7	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	5,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_col_label	cell	2,8	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	3,8	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	4,8	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_label	cell	5,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_grand_row	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_grand_row	cell	1,3	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_grand_row	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_grand_row	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_grand_row	cell	2,4	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_grand_row	cell	3,4	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_grand_row	cell	4,4	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_grand_row	cell	5,4	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_grand_row	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_grand_row	cell	2,5	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	3,5	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	4,5	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	5,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_grand_row	cell	2,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	3,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	4,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	5,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_grand_row	cell	2,7	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	3,7	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	5,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_row	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+pc_grand_row	cell	2,8	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_grand_row	cell	3,8	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_grand_row	cell	4,8	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_grand_row	cell	5,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+pc_grand_col	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_grand_col	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_grand_col	cell	1,3	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_grand_col	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_grand_col	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_grand_col	cell	2,4	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_grand_col	cell	3,4	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_grand_col	cell	4,4	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_grand_col	cell	5,4	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_grand_col	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_grand_col	cell	2,5	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	3,5	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	4,5	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	5,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_grand_col	cell	2,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	3,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	4,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	5,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_grand_col	cell	2,7	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	3,7	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	5,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_grand_col	cell	2,8	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	3,8	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	4,8	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_grand_col	cell	5,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_row_button	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_row_button	cell	1,3	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_row_button	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_row_button	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_row_button	cell	2,4	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_row_button	cell	3,4	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_row_button	cell	4,4	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_row_button	cell	5,4	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_row_button	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_row_button	cell	2,5	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	3,5	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	4,5	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	5,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_row_button	cell	2,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	3,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	4,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	5,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_row_button	cell	2,7	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	3,7	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	5,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_row_button	cell	2,8	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	3,8	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	4,8	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_row_button	cell	5,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_col_button	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_col_button	cell	1,3	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_col_button	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+pc_col_button	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+pc_col_button	cell	2,4	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_col_button	cell	3,4	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_col_button	cell	4,4	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_col_button	cell	5,4	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+pc_col_button	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_col_button	cell	2,5	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	3,5	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	4,5	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	5,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_col_button	cell	2,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	3,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	4,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	5,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_col_button	cell	2,7	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	3,7	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	5,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+pc_col_button	cell	2,8	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	3,8	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	4,8	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+pc_col_button	cell	5,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+p2_all_both	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+p2_all_both	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+p2_all_both	cell	1,2	'Channel'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+p2_all_both	cell	2,2	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+p2_all_both	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+p2_all_both	cell	2,4	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill
+p2_all_both	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+p2_all_both	cell	2,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+p2_all_both	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+p2_all_both	cell	2,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+p2_all_both	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+p2_all_both	cell	2,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+p2_all_both	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+p2_all_both	cell	2,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+p2_row_label	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+p2_row_label	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+p2_row_label	cell	1,2	'Channel'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+p2_row_label	cell	2,2	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+p2_row_label	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+p2_row_label	cell	2,4	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+p2_row_label	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+p2_row_label	cell	2,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+p2_row_label	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+p2_row_label	cell	2,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+p2_row_label	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>	<alignment horizontal="left"/>	applyAlignment applyFill
+p2_row_label	cell	2,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+p2_row_label	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+p2_row_label	cell	2,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+p2_values	cell	1,1	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+p2_values	cell	2,1	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+p2_values	cell	1,2	'Channel'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+p2_values	cell	2,2	'(All)'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+p2_values	cell	1,4	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+p2_values	cell	2,4	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+p2_values	cell	1,5	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+p2_values	cell	2,5	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+p2_values	cell	1,6	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+p2_values	cell	2,6	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+p2_values	cell	1,7	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+p2_values	cell	2,7	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
+p2_values	cell	1,8	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+p2_values	cell	2,8	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="solid"><fgColor rgb="FFFF0000"/><bgColor indexed="64"/></patternFill></fill>		applyFill applyNumberFormat
