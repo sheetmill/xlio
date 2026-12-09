@@ -40,6 +40,7 @@ from capture import (
     pivot_tabular_functions,
     pivot_totals,
     pivot_values_first,
+    pivot_values_rows,
 )
 
 import xlio
@@ -76,7 +77,7 @@ def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: in
         previous = members
         if inner and line.data_field:
             continue
-        if inner and line.type == "data":  # a subtotal's line names no data field
+        if inner and line.type != "grand" and len(members) > place:  # the data member out
             members = members[:place] + members[place + 1 :]
         if line.type == "grand":
             out.append(((), "grand"))
@@ -156,11 +157,9 @@ def _values_on_rows(table: xlio.PivotTable, cells: dict) -> tuple[list, dict]:
         d = line.data_field
         if line.type == "grand":
             logical = ((), "grand")
-        elif line.type == "default":
-            logical = (members, "subtotal")
-        elif line.type != "data":  # a subtotal function's line, without the data member
+        elif line.type != "data":  # a subtotal's line, without the data member inside it
             cut = members[:place] + members[place + 1 :] if len(members) > place else members
-            logical = (cut, line.type)
+            logical = (cut, "subtotal" if line.type == "default" else line.type)
         elif len(members) <= place:  # an item's own line (compact form): no values
             seen[members, "item"] = len(lines)
             lines.append((members, "item"))
@@ -168,18 +167,36 @@ def _values_on_rows(table: xlio.PivotTable, cells: dict) -> tuple[list, dict]:
         else:  # the data field's member at the values field's place
             logical = (members[:place] + members[place + 1 :], "item")
             d = members[place]
-        if logical[1] == "item":  # an item's first data field starts its line
-            if logical not in seen:
-                seen[logical] = len(lines)
-                lines.append(logical)
-            at = seen[logical]
-        else:
-            if d == 0:
-                lines.append(logical)
-            at = len(lines) - 1
+        if logical not in seen:  # a line's first data field starts it
+            seen[logical] = len(lines)
+            lines.append(logical)
+        at = seen[logical]
         for j in range(width):
             values[at, j, d] = cells.get((first + s, column + j))
     return lines, values
+
+
+def _column_slots(table: xlio.PivotTable) -> list[tuple[int, int]]:
+    """Each sheet column's (column line, data field) where the values field is among the column
+    fields, the lines numbered as ``_lines`` gives them."""
+    place = list(table.column_fields).index(-2)
+    seen: dict = {}
+    out = []
+    previous: tuple[int, ...] = ()
+    for line in table.column_items:
+        members = previous[: line.repeat] + line.members
+        previous = members
+        d = line.data_field
+        if line.type == "grand":
+            key: tuple = ((), "grand")
+        else:
+            if line.type == "data" and len(members) > place:
+                d = members[place]
+            cut = members[:place] + members[place + 1 :] if len(members) > place else members
+            key = (cut, line.type)
+        seen.setdefault(key, len(seen))
+        out.append((seen[key], d))
+    return out
 
 
 def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefresh:
@@ -203,22 +220,14 @@ def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefr
     first = box[0] + table.location.first_data_row
     start = box[1] + table.location.first_data_column
     values = {}
-    per = len(table.data_fields) if cols and -2 in table.column_fields else 1
+    slots = _column_slots(table) if cols and -2 in table.column_fields else []
     for i in range(len(row_lines)):
-        if cols and table.column_fields[0] == -2:  # each data field a block (values_first)
-            kinds = [kind for _, kind in column_lines]
-            items = [j for j, k in enumerate(kinds) if k != "grand"]
-            for d in range(per):
-                for n, j in enumerate(items):
-                    values[i, j, d] = cells.get((first + i, start + d * len(items) + n))
-                if "grand" in kinds:  # the column grand totals on
-                    values[i, kinds.index("grand"), d] = cells.get(
-                        (first + i, start + per * len(items) + d)
-                    )
+        if slots:  # the values field among the column fields: each column's line and field
+            for k, (j, d) in enumerate(slots):
+                values[i, j, d] = cells.get((first + i, start + k))
         elif cols:
             for j in range(len(column_lines)):
-                for d in range(per):
-                    values[i, j, d] = cells.get((first + i, start + j * per + d))
+                values[i, j, 0] = cells.get((first + i, start + j))
         else:
             for d in range(len(table.data_fields)):
                 values[i, 0, d] = cells.get((first + i, start + d))
@@ -641,12 +650,6 @@ def _years(refresh: PivotRefresh) -> PivotRefresh:
 
 _OPTIONS_REFUSED: dict[str, str] = {
     **dict.fromkeys(
-        ["cv_cols_first_inner", "cv_cols_mid_inner"],
-        "values before a column field",
-    ),
-    "cv_rows_first_inner": "between two row fields",
-    "cv_rows_inner": "beside column fields",
-    **dict.fromkeys(
         ["v_rows_mid_inner", "v_rows_last_outer", "v_rows_mid_outer", "v_rows_first_inner"],
         "values on the rows and subtotals by function",
     ),
@@ -683,6 +686,15 @@ def test_subtotals_by_function_in_tabular_form(case, platform):
     """A function's line below its group, named even when alone ("East Sum"); the innermost
     field's in its own column (capture ``pivot_tabular_functions``)."""
     ours, excel = _layouts(case, platform, pivot_tabular_functions)
+    assert _resaved(ours) == _resaved(excel)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_values_rows.CASES))
+def test_the_values_field_among_the_fields(case, platform):
+    """The values field first on the rows, between them in tabular form, beside page fields or
+    two column fields, between column fields (capture ``pivot_values_rows``)."""
+    ours, excel = _layouts(case, platform, pivot_values_rows)
     assert _resaved(ours) == _resaved(excel)
 
 

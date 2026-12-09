@@ -1756,9 +1756,6 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
             raise ValueError(f"a data field summarized by {d.function} ({d.show_data_as})")
     if table.row_fields.count(-2) > 1 or table.column_fields.count(-2) > 1:
         raise ValueError("a pivot table with its values field twice")
-    first = len(table.column_fields) == 2 and table.column_fields[0] == -2  # pivot_values_first
-    if -2 in table.column_fields[:-1] and not first:
-        raise ValueError("a pivot table with its values before a column field")
     for f in table.cache.fields:  # grouped by ranges (capture pivot_group)
         if f.formula is not None:
             raise ValueError(f"a calculated field ({f.name!r})")

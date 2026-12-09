@@ -110,14 +110,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the values on the rows, and pivot formats beside them, are refused. Data fields summarized by
   product, a count of numbers, standard deviations or variances are refreshed; a sort by values
   whose data field is shown relative to a previous or next item is dropped as Excel drops it
-  (`sortType` and the sort scope removed, `rankBy="0"`). With the values on the rows, a column
-  field beside them lays each line's values across its items, and the values field between two
-  row fields lays the inner field's items in a column of their own under its button, the data
-  fields' names beside their first items; the values field first on the rows, beside two column
-  fields, and subtotal functions shown on such tables' lines stay refused. The values field
-  before a column field (one column field), compact or in tabular form, lays each data field's
-  block of the column items with its name above it and its grand total after all the blocks, the
-  Values button and the column field's on top in tabular form (capture `pivot_values_first`).
+  (`sortType` and the sort scope removed, `rankBy="0"`). The values field is laid out anywhere
+  among the row or the column fields, compact or in tabular form, beside page fields and any
+  number of fields on the other axis, as Excel lays it out: as a field whose items are the data
+  fields (captures `pivot_values_first`, `pivot_values_rows`). The lines under each item of the
+  fields before it come once per data field, in a block each; on the rows in compact form the
+  fields after it take a column of their own, headed by the first one's name, each data field's
+  name beside its block's first line; in tabular form it has its own column under a Values
+  button. A subtotal of a field before it is shown once per data field ("East Sum of Amount"),
+  of a field after it within each block ("East Total"); the grand total once per data field.
+  Subtotal functions shown on lines with the values on the rows stay refused.
   In tabular form a subtotal function is a line of its own below its group, named even when
   alone ("East Sum"), the innermost field's in its own column ("A Sum"); two or more data fields
   after one column field show a Values button beside the column field's (capture

@@ -55,6 +55,7 @@ from typing import Any, Literal
 
 from xlio._errors import ErrorCode
 from xlio._pivot import (
+    ALL_ITEMS,
     CacheValue,
     FieldGroup,
     GroupRange,
@@ -627,7 +628,6 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     cols = [names[i] for i in table.column_fields if i >= 0]
     data = table.data_fields
     formats = {f.name: f.number_format or 0 for f in table.fields}
-    source_names = [f.name for f in table.cache.fields]
     below = {f.name for f in table.fields if not f.subtotal_top}
     grand = table.grand_total_caption or "Grand Total"
     row_caption = table.row_header_caption or "Row Labels"
@@ -641,40 +641,19 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
         return _values_on_rows(table, refresh, date1904, item, cells, (top, left))
     if not rows and not cols:  # capture pivot_shapes, cases empty_*
         return _no_fields(table, refresh, date1904, cells, (top, left, box[2], box[3]))
-    # with two or more data fields, each column line spans one column per data field, their
-    # names in a row of their own (capture pivot_combos)
-    per = len(data) if cols and len(data) > 1 else 1
     # tabular form: each row field in a column of its own, the fields' names as the headers,
     # labels plain and subtotals below their groups (capture pivot_tabular)
     tabular = tabular_form(table)
-    first = bool(cols) and table.column_fields[0] == -2  # the values field before its column
-    if tabular and per > 1 and not first and len(cols) > 1:
-        raise ValueError("a pivot table in tabular form with data fields beside two or more "
-                         "column fields")  # fmt: skip
     span = max(len(rows), 1) if tabular else 1  # the columns of row labels
     first_column = left + span
-    col_lines = pairs(refresh.column_lines)
-    slots = [(j // per, j % per) for j in range(len(col_lines) * per)] if cols else []
-    if first:  # each data field a block of the column items, its grand total after them all
-        items = [j for j, (_, kind) in enumerate(col_lines) if kind != "grand"]
-        totals = [j for j, (_, kind) in enumerate(col_lines) if kind == "grand"]
-        slots = [(j, d) for d in range(len(data)) for j in items]
-        slots += [(j, d) for d in range(len(data)) for j in totals]
-        if tabular:  # the Values button and the column field's (capture pivot_values_first)
-            cells[top, first_column] = (table.data_caption, "button", 0, 0)
-            cells[top, first_column + 1] = (cols[0], "button", 0, 0)
-        else:
-            cells[top, first_column] = ("Column Labels", "button", 0, 0)
-        for k, (j, d) in enumerate(slots):
-            members, kind = col_lines[j]
-            if kind == "grand":
-                cells[top + 1, first_column + k] = (f"Total {data[d].name}", "plain", 0, 0)
-                continue
-            if j == items[0]:
-                cells[top + 1, first_column + k] = (data[d].name, "plain", 0, 0)
-            label = _label(item(cols[0], members[0]), date1904)
-            cells[top + 2, first_column + k] = (label, "plain", 0, 0)
-        heads = 2
+    slots: list[tuple[int, int]] = []
+    if cols:
+        # with two or more data fields the values field is one of the column fields, its items
+        # the data fields (captures pivot_combos, pivot_values_first, pivot_values_rows)
+        if len(data) == 1 and rows:  # without row fields the name is beside the values
+            cells[top, left] = (data[0].name, "button", 0, 0)
+        slots = _column_heads(table, refresh, date1904, item, cells, top, first_column, tabular)
+        heads = len(cols) + (1 if len(data) > 1 else 0)
         if tabular:
             for k, name in enumerate(rows):
                 head = row_caption if k == 0 and table.compact else name
@@ -683,57 +662,6 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
             cells[top + heads, left] = (row_caption, "button", 0, 0)
         first_row = top + 1 + heads
         width = len(slots)
-        header_row, data_row = 1, 1 + heads
-    elif cols:
-        if per == 1 and rows:  # without row fields the name is beside the values
-            cells[top, left] = (data[0].name, "button", 0, 0)
-        if tabular:
-            for k, name in enumerate(cols):
-                # the table's own compact flag on: each axis's first header is its caption
-                # (tests/files/pivot_formats, base_tab)
-                head = "Column Labels" if k == 0 and table.compact else name
-                cells[top, first_column + k] = (head, "button", 0, 0)
-            if per > 1:  # the Values button after them (capture pivot_tabular_functions)
-                cells[top, first_column + len(cols)] = (table.data_caption, "button", 0, 0)
-        else:
-            cells[top, left + 1] = ("Column Labels", "button", 0, 0)
-        heads = len(cols) + (1 if per > 1 else 0)
-        if tabular:
-            for k, name in enumerate(rows):
-                head = row_caption if k == 0 and table.compact else name
-                cells[top + heads, left + k] = (head, "button", 0, 0)
-        else:
-            if rows:
-                cells[top + heads, left] = (row_caption, "button", 0, 0)
-        previous: tuple[int, ...] = ()
-        for j, (members, kind) in enumerate(pairs(refresh.column_lines)):
-            column = first_column + j * per
-            if kind == "grand":
-                for d in range(per):
-                    text = grand if per == 1 else f"Total {data[d].name}"
-                    cells[top + 1, column + d] = (text, "plain", 0, 0)
-            elif kind == "subtotal" or kind in FUNCTIONS:  # "2023 Max" (pivot_options)
-                level = len(members) - 1
-                label = _label(item(cols[level], members[-1]), date1904)
-                text = _text(refresh, cols[level], members[-1], label)
-                word = "Total" if kind == "subtotal" else function_word(kind)
-                if per == 1:
-                    cells[top + 1 + level, column] = (f"{text} {word}", "plain", 0, 0)
-                for d in range(per if per > 1 else 0):  # each data field's: "East Sum of
-                    head = data[d].name if kind == "subtotal" else (  # Amount" (pivot_options)
-                        f"{word} of {source_names[data[d].field]}")  # fmt: skip
-                    cells[top + 1 + level, column + d] = (f"{text} {head}", "plain", 0, 0)
-            else:
-                for level, position in enumerate(members):
-                    if previous[: level + 1] != members[: level + 1]:
-                        value = _label(item(cols[level], position), date1904)
-                        cells[top + 1 + level, column] = (value, "plain", 0, 0)
-                if per > 1:
-                    for d in range(per):
-                        cells[top + heads, column + d] = (data[d].name, "plain", 0, 0)
-            previous = members if kind == "item" else ()
-        first_row = top + 1 + heads
-        width = len(refresh.column_lines) * per
         header_row, data_row = 1, 1 + heads
     else:
         if tabular:
@@ -811,8 +739,119 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
             if isinstance(got, datetime.datetime):
                 got = serial(got, date1904)
             cells[row, first_column + j] = (got, "value", 0, data[d].number_format or 0)
-    # the page fields above the table, a blank row between: "(All)", or the item shown
-    # (captures pivot_pages, pivot_filters)
+    _page_cells(table, refresh, date1904, item, cells, top, left)
+    bottom = first_row + len(refresh.row_lines) - 1
+    return Layout(top, left, bottom, first_column - 1 + width, header_row, data_row, span, cells,
+                  len(table.page_fields))  # fmt: skip
+
+
+def _column_fields(table: PivotTable) -> list[int]:
+    """The column fields, with the values field (-2) among them.
+
+    It is there where two or more data fields are shown across, last where the definition does
+    not place it.
+    """
+    fields = list(table.column_fields)
+    if len(table.data_fields) > 1 and -2 not in fields and -2 not in table.row_fields:
+        fields.append(-2)
+    return fields
+
+
+def value_columns(
+    table: PivotTable, refresh: PivotRefresh
+) -> list[tuple[int, tuple[int, ...], str, int | None]]:
+    """The column lines as Excel shows them, as :func:`value_rows` gives the row lines."""
+    fields = _column_fields(table)
+    lines = pairs(refresh.column_lines)
+    if -2 not in fields:
+        return [(j, members, kind, 0) for j, (members, kind) in enumerate(lines)]
+    return _value_lines(lines, fields.index(-2), len(fields) - 1, len(table.data_fields),
+                        own_lines=False, tops=False)  # fmt: skip
+
+
+def _column_heads(
+    table: PivotTable,
+    refresh: PivotRefresh,
+    date1904: bool,
+    item: Any,
+    cells: dict[tuple[int, int], tuple[Any, str, int, int]],
+    top: int,
+    first_column: int,
+    tabular: bool,
+) -> list[tuple[int, int]]:
+    """The column fields' buttons and the column lines' labels above the values.
+
+    Returns each sheet column's (column line, data field). The values field is laid out as a
+    column field whose items are the data fields: its names in a row of their own, a subtotal
+    of a field before it once per data field (``East Sum of Amount``, ``2023 Max of Amount``),
+    of one after it ``East Total``, the grand total once per data field (``Total Sum of
+    Amount``) (captures ``pivot_combos``, ``pivot_options``, ``pivot_values_first``,
+    ``pivot_values_rows``).
+    """
+    names = [f.name for f in table.fields]
+    fields = _column_fields(table)
+    place = fields.index(-2) if -2 in fields else len(fields)
+    data = table.data_fields
+    source_names = [f.name for f in table.cache.fields]
+    grand = table.grand_total_caption or "Grand Total"
+    if tabular:
+        for k, i in enumerate(fields):
+            # the table's own compact flag on: each axis's first header is its caption
+            # (tests/files/pivot_formats, base_tab); the Values button among them
+            name = table.data_caption if i == -2 else names[i]
+            head = "Column Labels" if k == 0 and table.compact and i != -2 else name
+            cells[top, first_column + k] = (head, "button", 0, 0)
+    else:
+        cells[top, first_column] = ("Column Labels", "button", 0, 0)
+
+    def name_of(f: int) -> str:
+        return names[fields[f]]
+
+    slots: list[tuple[int, int]] = []
+    shown: tuple[int, ...] = ()
+    for k, (j, members, kind, d) in enumerate(value_columns(table, refresh)):
+        column = first_column + k
+        slots.append((j, d or 0))
+        if kind == "grand":
+            text = grand if place == len(fields) else f"Total {data[d or 0].name}"
+            cells[top + 1, column] = (text, "plain", 0, 0)
+            shown = ()
+        elif kind == "subtotal" or kind in FUNCTIONS:  # "2023 Max" (pivot_options)
+            f = len(members) - 1
+            label = _label(item(name_of(f), members[-1]), date1904)
+            text = _text(refresh, name_of(f), members[-1], label)
+            word = "Total" if kind == "subtotal" else function_word(kind)
+            across = place < len(members) and members[place] == ALL_ITEMS
+            if (f < place or across) and place < len(
+                fields
+            ):  # each data field's: "East Sum of Amount" (pivot_options)
+                word = data[d or 0].name if kind == "subtotal" else (
+                    f"{word} of {source_names[data[d or 0].field]}")  # fmt: skip
+            cells[top + 1 + f, column] = (f"{text} {word}", "plain", 0, 0)
+            shown = members[: place + 1] if f > place else ()
+        else:
+            for f, position in enumerate(members):
+                if shown[: f + 1] != members[: f + 1]:
+                    value = data[position].name if f == place else (
+                        _label(item(name_of(f), position), date1904))  # fmt: skip
+                    cells[top + 1 + f, column] = (value, "plain", 0, 0)
+            shown = members
+    return slots
+
+
+def _page_cells(
+    table: PivotTable,
+    refresh: PivotRefresh,
+    date1904: bool,
+    item: Any,
+    cells: dict[tuple[int, int], tuple[Any, str, int, int]],
+    top: int,
+    left: int,
+) -> None:
+    """The page fields above the table, a blank row between.
+
+    Each shows "(All)", or the item shown (captures ``pivot_pages``, ``pivot_filters``).
+    """
     for k, page in enumerate(table.page_fields):
         row = top - 1 - len(table.page_fields) + k
         name = table.fields[page.field].name
@@ -821,9 +860,6 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
         cell = page_text(refresh.items.get(name, ())) if picked is None else picked
         chosen = cell if isinstance(cell, str) else _label(item(name, cell), date1904)
         cells[row, left + 1] = (chosen, "plain", 0, 0)
-    bottom = first_row + len(refresh.row_lines) - 1
-    return Layout(top, left, bottom, first_column - 1 + width, header_row, data_row, span, cells,
-                  len(table.page_fields))  # fmt: skip
 
 
 _GRAY, _WHITE = '<color rgb="FFABABAB"/>', '<color indexed="65"/>'
@@ -888,254 +924,6 @@ def _no_fields(
                   cells, 0)  # fmt: skip
 
 
-def _values_on_rows(
-    table: PivotTable,
-    refresh: PivotRefresh,
-    date1904: bool,
-    item: Any,
-    cells: dict[tuple[int, int], tuple[Any, str, int, int]],
-    corner: tuple[int, int],
-) -> Layout:
-    """The layout of a table whose values field is on the rows, after its row fields.
-
-    As Excel lays it out (captures ``pivot_layouts``, ``pivot_shapes``): each line once per data
-    field; in compact form each item on a line of its own, indented by level, the data fields'
-    names under the innermost indented one more, a parent's subtotals after its group (at the
-    top of it, its line holds only its label); in tabular form a column of the names under a
-    ``Values`` button, the item beside the first; a parent's subtotal and the grand total once
-    per data field, ``East Sum of Amount`` and ``Total Sum of Amount``.
-
-    Raises:
-        ValueError: The values field not last on the rows, or column fields beside it.
-    """
-    top, left = corner
-    names = [f.name for f in table.fields]
-    rows = [names[i] for i in table.row_fields if i >= 0]
-    data = table.data_fields
-    tabular = tabular_form(table)
-    cols = [names[i] for i in table.column_fields if i >= 0]
-    if any(k in FUNCTIONS for _, k in pairs(refresh.row_lines)):
-        raise ValueError("a pivot table with its values on the rows and subtotals by function "
-                         "on its row lines")  # fmt: skip
-    mid = list(table.row_fields).index(-2) < len(table.row_fields) - 1
-    if mid and (len(table.row_fields) != 3 or table.row_fields[1] != -2 or tabular):
-        raise ValueError("a pivot table with its values on the rows before a row field, but "
-                         "between two row fields in compact form")  # fmt: skip
-    if len(cols) > 1 or (cols and tabular):
-        raise ValueError("a pivot table with its values on the rows beside column fields or "
-                         "before a row field")  # fmt: skip
-    column_lines: list[tuple[tuple[int, ...], str]] = (
-        pairs(refresh.column_lines) if cols else [((), "grand")]
-    )
-    width = len(column_lines)
-    if mid:
-        return _values_between(table, refresh, date1904, item, cells, corner, column_lines)
-    if table.page_fields:
-        raise ValueError("a pivot table with its values on the rows and page fields")
-    if not rows:
-        raise ValueError("a pivot table with its values on the rows and no row fields")
-    formats = {f.name: f.number_format or 0 for f in table.fields}
-    span = len(rows) + 1 if tabular else 1
-    first_column = left + span
-    if tabular:
-        for k, name in enumerate(rows):
-            caption = (
-                (table.row_header_caption or "Row Labels") if k == 0 and table.compact else name
-            )
-            cells[top, left + k] = (caption, "button", 0, 0)
-        cells[top, left + len(rows)] = (table.data_caption, "button", 0, 0)
-    else:  # one column field: its button above, its items beside the row caption (v_rows_last)
-        heads = 1 if cols else 0
-        cells[top + heads, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
-        if cols:
-            cells[top, first_column] = ("Column Labels", "button", 0, 0)
-        for j, (members, kind) in enumerate(column_lines if cols else ()):
-            text = (table.grand_total_caption or "Grand Total") if kind == "grand" else (
-                _label(item(cols[0], members[0]), date1904))  # fmt: skip
-            cells[top + 1, first_column + j] = (text, "plain", 0, 0)
-    row = top + 1 + (1 if cols else 0)
-    shown: tuple[int, ...] = ()
-
-    def value(i: int, d: int) -> None:
-        for j in range(width):
-            got = refresh.values.get((i, j, d))
-            if isinstance(got, datetime.datetime):
-                got = serial(got, date1904)
-            cells[row, first_column + j] = (got, "value", 0, data[d].number_format or 0)
-
-    for i, members, kind in value_row_order(pairs(refresh.row_lines)):
-        if kind == "grand":
-            for d in range(len(data)):
-                role = "plain" if tabular else "row"
-                cells[row, left] = (f"Total {data[d].name}", role, 0, 0)
-                value(i, d)
-                row += 1
-            continue
-        level = len(members) - 1
-        if kind == "subtotal":
-            label = _label(item(rows[level], members[-1]), date1904)
-            text = _text(refresh, rows[level], members[-1], label)
-            for d in range(len(data)):
-                at = (row, left + level) if tabular else (row, left)
-                cells[at] = (f"{text} {data[d].name}", "plain" if tabular else "row", 0, 0)
-                value(i, d)
-                row += 1
-            shown = ()
-            continue
-        if not tabular:  # the item on a line of its own, its cells empty
-            label = item(rows[level], members[-1])
-            number_format = formats[rows[level]] or (14 if _dated(label) else 0)
-            cells[row, left] = (_label(label, date1904), "row", level, number_format)
-            for j in range(width):
-                cells[row, first_column + j] = (None, "value", 0, data[0].number_format or 0)
-            row += 1
-            if len(members) < len(rows):  # a parent's line: its values are its subtotals'
-                continue
-        for d in range(len(data)):
-            if tabular:
-                for k, position in enumerate(members):
-                    if d == 0 and shown[: k + 1] != members[: k + 1]:
-                        label = item(rows[k], position)
-                        number_format = formats[rows[k]] or (14 if _dated(label) else 0)
-                        role = "label" if number_format else "plain"
-                        cells[row, left + k] = (_label(label, date1904), role, 0, number_format)
-                cells[row, left + len(rows)] = (data[d].name, "plain", 0, 0)
-            else:
-                cells[row, left] = (data[d].name, "row", len(rows), 0)
-            value(i, d)
-            row += 1
-        shown = members
-    return Layout(top, left, row - 1, first_column + width - 1, 1, 2 if cols else 1, span, cells,
-                  0)  # fmt: skip
-
-
-def _values_between(
-    table: PivotTable,
-    refresh: PivotRefresh,
-    date1904: bool,
-    item: Any,
-    cells: dict[tuple[int, int], tuple[Any, str, int, int]],
-    corner: tuple[int, int],
-    column_lines: list[tuple[tuple[int, ...], str]],
-) -> Layout:
-    """The layout of a compact table whose values field is between its two row fields.
-
-    As Excel lays it out (capture ``pivot_options``, case ``v_rows_mid``): the outer field's
-    items and the data fields' names in the first column, the inner field's items in a column of
-    their own under its button, each data field's name on its first inner item's row; a
-    parent's subtotals after its group and the grand total once per data field.
-    """
-    top, left = corner
-    names = [f.name for f in table.fields]
-    outer, inner = names[table.row_fields[0]], names[table.row_fields[2]]
-    data = table.data_fields
-    cols = bool([i for i in table.column_fields if i >= 0])
-    width = len(column_lines)
-    first_column = left + 2
-    heads = 1 if cols else 0
-    cells[top + heads, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
-    cells[top + heads, left + 1] = (inner, "button", 0, 0)
-    if cols:
-        cells[top, first_column] = ("Column Labels", "button", 0, 0)
-        col_field = names[next(i for i in table.column_fields if i >= 0)]
-        for j, (members, kind) in enumerate(column_lines):
-            text = (table.grand_total_caption or "Grand Total") if kind == "grand" else (
-                _label(item(col_field, members[0]), date1904))  # fmt: skip
-            cells[top + 1, first_column + j] = (text, "plain", 0, 0)
-    formats = {f.name: f.number_format or 0 for f in table.fields}
-    row = top + 1 + heads
-
-    def values(i: int | None, d: int) -> None:
-        for j in range(width):
-            got = None if i is None else refresh.values.get((i, j, d))
-            if isinstance(got, datetime.datetime):
-                got = serial(got, date1904)
-            cells[row, first_column + j] = (got, "value", 0, data[d].number_format or 0)
-
-    leaves: list[tuple[int, tuple[int, ...]]] = []
-
-    def flush() -> None:
-        nonlocal row
-        for d in range(len(data)):
-            for n, (i, members) in enumerate(leaves):
-                if n == 0:
-                    cells[row, left] = (data[d].name, "row", 1, 0)
-                label = item(inner, members[-1])
-                number_format = formats[inner] or (14 if _dated(label) else 0)
-                cells[row, left + 1] = (_label(label, date1904), "row", 0, number_format)
-                values(i, d)
-                row += 1
-        leaves.clear()
-
-    for i, members, kind in value_row_order(pairs(refresh.row_lines)):
-        if kind == "item" and len(members) == 2:
-            leaves.append((i, members))
-            continue
-        flush()
-        if kind == "grand" or kind == "subtotal":
-            for d in range(len(data)):
-                if kind == "grand":
-                    text = f"Total {data[d].name}"
-                else:
-                    label = _label(item(outer, members[0]), date1904)
-                    text = f"{_text(refresh, outer, members[0], label)} {data[d].name}"
-                cells[row, left] = (text, "row", 0, 0)
-                values(i, d)
-                row += 1
-            continue
-        label = item(outer, members[0])  # the outer item's own line, its cells empty
-        number_format = formats[outer] or (14 if _dated(label) else 0)
-        cells[row, left] = (_label(label, date1904), "row", 0, number_format)
-        values(None, 0)
-        row += 1
-    flush()
-    return Layout(top, left, row - 1, first_column + width - 1, 1, 1 + heads, 2, cells, 0)
-
-
-def _between_row_lines(lines: Sequence[tuple[tuple[int, ...], str]], count: int) -> str:
-    """``rowItems`` for :func:`_values_between`.
-
-    Each inner line under each data field, the data field's member between the outer item's and
-    the inner one's.
-    """
-
-    def x(v: int) -> str:
-        return f'<x v="{v}"/>' if v else "<x/>"
-
-    out: list[str] = []
-    previous: tuple[int, ...] = ()
-    leaves: list[tuple[int, ...]] = []
-
-    def flush() -> None:
-        nonlocal previous
-        for d in range(count):
-            for members in leaves:
-                full = (members[0], d, members[1])
-                r = _common(previous, full)
-                more = f' i="{d}"' if d else ""
-                attrs = (f' r="{r}"' if r else "") + more
-                out.append(f"<i{attrs}>" + "".join(map(x, full[r:])) + "</i>")
-                previous = full
-        leaves.clear()
-
-    for _, members, kind in value_row_order(lines):
-        if kind == "item" and len(members) == 2:
-            leaves.append(members)
-            continue
-        flush()
-        if kind in ("subtotal", "grand"):
-            t = "default" if kind == "subtotal" else "grand"
-            for d in range(count):
-                more = f' i="{d}"' if d else ""
-                out.append(f'<i t="{t}"{more}>' + "".join(map(x, members or (0,))) + "</i>")
-            previous = ()
-            continue
-        out.append(f"<i>{x(members[0])}</i>")
-        previous = members
-    flush()
-    return f'<rowItems count="{len(out)}">' + "".join(out) + "</rowItems>"
-
-
 def _common(a: tuple[int, ...], b: tuple[int, ...]) -> int:
     """How many leading members ``b`` shares with ``a`` (a line's ``r``)."""
     n = 0
@@ -1144,75 +932,224 @@ def _common(a: tuple[int, ...], b: tuple[int, ...]) -> int:
     return n
 
 
-def value_row_order(
-    lines: Sequence[tuple[tuple[int, ...], str]],
-) -> list[tuple[int, tuple[int, ...], str]]:
-    """With the values on the rows, each line by its index, in the order Excel shows them.
+def value_rows(
+    table: PivotTable, refresh: PivotRefresh
+) -> list[tuple[int, tuple[int, ...], str, int | None]]:
+    """With the values on the rows, each line as Excel shows it: ``(index, members, kind, d)``.
 
-    A parent's subtotal line given at the top of its group (compute's ``subtotal_top``) is
-    shown as the parent's own line there and its subtotals after the group, as Excel lays out
-    a table with its values on the rows (capture ``pivot_shapes``, case ``nest_compact``).
+    Excel lays the values field out as a row field whose items are the data fields (capture
+    ``pivot_values_rows``): ``members`` hold data field ``d``'s place among the row fields'
+    where the line lies inside the values field. The lines under each item of the fields before
+    the values field come once per data field, in a block each; a subtotal of a field before
+    it once per data field after its group, its item's own line holding no values (capture
+    ``pivot_shapes``, case ``nest_compact``); the grand total once per data field. Kinds:
+    ``item``, ``parent`` (an item's own line, ``d`` ``None`` outside the values field),
+    ``subtotal``, ``grand``.
     """
-    out: list[tuple[int, tuple[int, ...], str]] = []
+    return _value_lines(pairs(refresh.row_lines), list(table.row_fields).index(-2),
+                        len(table.row_fields) - 1, len(table.data_fields),
+                        own_lines=not tabular_form(table), tops=True)  # fmt: skip
+
+
+def _value_lines(
+    lines: Sequence[tuple[tuple[int, ...], str]],
+    place: int,
+    depth: int,
+    count: int,
+    *,
+    own_lines: bool,
+    tops: bool,
+) -> list[tuple[int, tuple[int, ...], str, int | None]]:
+    """Lines of an axis with the values field at ``place`` among its ``depth`` fields.
+
+    ``own_lines``: an item's own line before its children (compact rows); ``tops``: a subtotal
+    given at the top of its group is its parent's line (rows).
+    """
+    ordered: list[tuple[int, tuple[int, ...], str]] = []
     waiting: list[tuple[int, tuple[int, ...]]] = []  # subtotals moved after their groups
 
     def close(members: tuple[int, ...] | None) -> None:
         while waiting and (members is None or members[: len(waiting[-1][1])] != waiting[-1][1]):
             k, m = waiting.pop()
-            out.append((k, m, "subtotal"))
+            ordered.append((k, m, "subtotal"))
 
     for k, (members, kind) in enumerate(lines):
         close(members if kind != "grand" else None)
-        if kind == "subtotal" and k + 1 < len(lines):
-            after = lines[k + 1][0]
-            if len(after) > len(members) and after[: len(members)] == members:  # at the top
-                out.append((k, members, "item"))
+        after = lines[k + 1][0] if k + 1 < len(lines) else ()
+        on_top = len(after) > len(members) and after[: len(members)] == members
+        if kind == "subtotal" and on_top and tops:  # its totals at the top of its group
+            ordered.append((k, members, "parent"))
+            if len(members) <= place:  # outside the values field: after the group
                 waiting.append((k, members))
-                continue
-        out.append((k, members, kind))
+            continue
+        if kind == "item" and len(members) < depth and own_lines:
+            kind = "parent"
+        ordered.append((k, members, kind))
     close(None)
+    out: list[tuple[int, tuple[int, ...], str, int | None]] = []
+    block: list[tuple[int, tuple[int, ...], str]] = []
+
+    def flush() -> None:
+        for d in range(count):
+            for k, m, kind in block:
+                out.append((k, (*m[:place], d, *m[place:]), kind, d))
+        block.clear()
+
+    for k, members, kind in ordered:
+        if kind == "grand":
+            flush()
+            out.extend((k, (), "grand", d) for d in range(count))
+        elif members and members[0] == ALL_ITEMS:  # every item of the outer fields: once per
+            flush()  # data field, its member every item too (capture pivot_options, cv_cols_*)
+            out.extend((k, (*members[:place], ALL_ITEMS, *members[place:]), kind, d)
+                       for d in range(count))  # fmt: skip
+        elif len(members) > place:  # inside the values field
+            if block and block[0][1][:place] != members[:place]:
+                flush()
+            block.append((k, members, kind))
+        elif kind == "subtotal" or kind in FUNCTIONS:
+            flush()
+            out.extend((k, members, kind, d) for d in range(count))
+        else:
+            flush()
+            if own_lines:  # compact form: the item on a line of its own, without values
+                out.append((k, members, "parent", None))
+            if len(members) == depth:  # the values field last: each data field's line
+                out.extend((k, (*members, d), "item", d) for d in range(count))
+    flush()
     return out
 
 
-def _value_row_lines(
-    lines: Sequence[tuple[tuple[int, ...], str]], count: int, tabular: bool, depth: int
+def _value_rows_xml(
+    lines: Sequence[tuple[int, tuple[int, ...], str, int | None]], tag: str = "rowItems"
 ) -> str:
-    """``rowItems`` for lines each shown once per data field, under ``depth`` row fields.
-
-    The values field is last on the rows (captures ``pivot_layouts``, ``pivot_shapes``).
-    """
+    """``rowItems`` (or ``colItems``) for :func:`value_rows`' (:func:`value_columns`') lines."""
 
     def x(v: int) -> str:
         return f'<x v="{v}"/>' if v else "<x/>"
 
     out: list[str] = []
     previous: tuple[int, ...] = ()
-    for _, members, kind in value_row_order(lines):
-        if kind != "item":
-            first = (members or (0,)) if kind == "subtotal" else (0,)
-            t = "default" if kind == "subtotal" else "grand"
-            for d in range(count):
-                more = f' i="{d}"' if d else ""
-                out.append(f'<i t="{t}"{more}>' + "".join(map(x, first)) + "</i>")
+    for _, members, kind, d in lines:
+        more = f' i="{d}"' if d else ""
+        if kind == "grand":
+            out.append(f'<i t="grand"{more}><x/></i>')
             previous = ()
             continue
-        if not tabular:  # the item's own line, then each data field's
-            r = _common(previous, members)
-            out.append((f'<i r="{r}">' if r else "<i>") + "".join(map(x, members[r:])) + "</i>")
-            previous = members
-            if len(members) < depth:  # a parent's own line
-                continue
-        for d in range(count):
-            full = (*members, d)
-            if d or not tabular:
-                r = len(members)
-                more = f' i="{d}"' if d else ""
-                out.append(f'<i r="{r}"{more}>{x(d)}</i>')
+        r = min(_common(previous, members), len(members) - 1)
+        t = ' t="default"' if kind == "subtotal" else f' t="{kind}"' if kind in FUNCTIONS else ""
+        out.append(f"<i{t}" + (f' r="{r}"' if r else "") + more + ">"
+                   + "".join(map(x, members[r:])) + "</i>")  # fmt: skip
+        previous = members
+    return f'<{tag} count="{len(out)}">' + "".join(out) + f"</{tag}>"
+
+
+def _values_on_rows(
+    table: PivotTable,
+    refresh: PivotRefresh,
+    date1904: bool,
+    item: Any,
+    cells: dict[tuple[int, int], tuple[Any, str, int, int]],
+    corner: tuple[int, int],
+) -> Layout:
+    """The layout of a table whose values field is on the rows (:func:`value_rows`' lines).
+
+    As Excel lays it out (captures ``pivot_layouts``, ``pivot_shapes``, ``pivot_options``,
+    ``pivot_values_rows``): in compact form the fields up to the values field in the first
+    column, indented by level, those after it in a second column headed by the first one's
+    name; the values field's names beside their block's first line, or on lines of their own
+    where it is last; in tabular form each field in a column of its own, the values field's
+    under a ``Values`` button. A subtotal of a field before the values field reads ``East Sum
+    of Amount``, of one after it ``East Total``; the grand total ``Total Sum of Amount``.
+
+    Raises:
+        ValueError: Subtotals by function on the row lines, or no row fields.
+    """
+    top, left = corner
+    names = [f.name for f in table.fields]
+    rows = [names[i] for i in table.row_fields if i >= 0]
+    place = list(table.row_fields).index(-2)
+    data = table.data_fields
+    tabular = tabular_form(table)
+    cols = [names[i] for i in table.column_fields if i >= 0]
+    if any(k in FUNCTIONS for _, k in pairs(refresh.row_lines)):
+        raise ValueError("a pivot table with its values on the rows and subtotals by function "
+                         "on its row lines")  # fmt: skip
+    if not rows:
+        raise ValueError("a pivot table with its values on the rows and no row fields")
+    formats = {f.name: f.number_format or 0 for f in table.fields}
+    span = len(rows) + 1 if tabular else (1 if place == len(rows) else 2)
+    first_column = left + span
+    width = len(refresh.column_lines) if cols else 1
+    heads = len(cols)
+    if cols:
+        _column_heads(table, refresh, date1904, item, cells, top, first_column, tabular)
+    if tabular:
+        for f in range(len(rows) + 1):
+            name = table.data_caption if f == place else rows[f if f < place else f - 1]
+            head = (table.row_header_caption or "Row Labels") if f == 0 and table.compact else name
+            cells[top + heads, left + f] = (head, "button", 0, 0)
+    else:
+        cells[top + heads, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
+        if place < len(rows):
+            cells[top + heads, left + 1] = (rows[place], "button", 0, 0)
+
+    def column(f: int) -> int:  # a field's column of labels, by its place among the fields
+        return left + (f if tabular else 0 if f <= place else 1)
+
+    def indent(f: int) -> int:
+        return 0 if tabular else f if f <= place else f - place - 1
+
+    def label(f: int, position: int) -> tuple[Any, int]:
+        name = rows[f if f < place else f - 1]
+        shown = item(name, position)
+        number_format = formats[name] or (14 if _dated(shown) else 0)
+        return _label(shown, date1904), number_format
+
+    row = top + heads + 1
+    shown: tuple[int, ...] = ()
+    for i, members, kind, d in value_rows(table, refresh):
+        if kind == "grand":
+            assert d is not None
+            cells[row, left] = (f"Total {data[d].name}", "plain" if tabular else "row", 0, 0)
+        elif kind == "subtotal":
+            assert d is not None
+            f = len(members) - 1
+            text = _text(refresh, rows[f if f < place else f - 1], members[-1],
+                         label(f, members[-1])[0])  # fmt: skip
+            word = data[d].name if f < place else "Total"
+            role = "plain" if tabular else "row"
+            cells[row, column(f)] = (f"{text} {word}", role, indent(f), 0)
+            shown = members[: place + 1] if f > place else ()  # the data field's name stays
+        elif tabular:
+            for f, position in enumerate(members):
+                if shown[: f + 1] != members[: f + 1]:
+                    if f == place:
+                        cells[row, column(f)] = (data[position].name, "plain", 0, 0)
+                    else:
+                        value, number_format = label(f, position)
+                        role = "label" if number_format else "plain"
+                        cells[row, column(f)] = (value, role, 0, number_format)
+            shown = members
+        else:
+            f = len(members) - 1
+            if f == place:
+                cells[row, column(f)] = (data[members[f]].name, "row", indent(f), 0)
             else:
-                r = _common(previous, full)
-                out.append((f'<i r="{r}">' if r else "<i>") + "".join(map(x, full[r:])) + "</i>")
-            previous = full
-    return f'<rowItems count="{len(out)}">' + "".join(out) + "</rowItems>"
+                value, number_format = label(f, members[f])
+                cells[row, column(f)] = (value, "row", indent(f), number_format)
+            if d is not None and f > place and shown[: place + 1] != members[: place + 1]:
+                cells[row, column(place)] = (data[d].name, "row", indent(place), 0)
+            shown = members
+        for j in range(width):
+            got = None if d is None else refresh.values.get((i, j, d))
+            if isinstance(got, datetime.datetime):
+                got = serial(got, date1904)
+            cells[row, first_column + j] = (got, "value", 0, data[d or 0].number_format or 0)
+        row += 1
+    _page_cells(table, refresh, date1904, item, cells, top, left)
+    return Layout(top, left, row - 1, first_column + width - 1, 1, 1 + heads if cols else 1,
+                  span, cells, len(table.page_fields))  # fmt: skip
 
 
 def _lines(
@@ -1258,60 +1195,6 @@ def _lines(
         out.append(f'<i r="{r}">{body}</i>' if r else f"<i>{body}</i>")
         previous = members
     return "".join(out)
-
-
-def _data_lines(lines: Sequence[tuple[tuple[int, ...], str]], count: int) -> str:
-    """``colItems`` for column lines each shown once per data field.
-
-    The values field is last among the column fields (capture ``pivot_combos``).
-    """
-    out = []
-    previous: tuple[int, ...] = ()
-    for members, kind in lines:
-        for d in range(count):
-            i = f' i="{d}"' if d else ""
-            if kind == "grand":
-                out.append(f'<i t="grand"{i}><x/></i>')
-                previous = ()
-                continue
-            if kind == "subtotal" or kind in FUNCTIONS:  # once per data field (pivot_options)
-                t = "default" if kind == "subtotal" else kind
-                body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in members)
-                out.append(f'<i t="{t}"{i}>{body}</i>')
-                previous = ()
-                continue
-            line = (*members, d)
-            r = 0
-            while r < len(line) - 1 and r < len(previous) and previous[r] == line[r]:
-                r += 1
-            body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in line[r:])
-            out.append(f'<i r="{r}"{i}>{body}</i>' if r else f"<i{i}>{body}</i>")
-            previous = line
-    return f'<colItems count="{len(out)}">' + "".join(out) + "</colItems>"
-
-
-def _first_lines(lines: Sequence[tuple[tuple[int, ...], str]], count: int) -> str:
-    """``colItems`` with the values field before the column field.
-
-    Each data field's block of the column lines, then each data field's grand total (capture
-    ``pivot_values_first``).
-    """
-    out = []
-    previous: tuple[int, ...] = ()
-    for d in range(count):
-        i = f' i="{d}"' if d else ""
-        for members, kind in lines:
-            if kind == "grand":
-                continue
-            line = (d, *members)
-            r = _common(previous, line) if previous else 0
-            r = min(r, len(line) - 1)
-            body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in line[r:])
-            out.append(f'<i r="{r}"{i}>{body}</i>' if r else f"<i{i}>{body}</i>")
-            previous = line
-    out.extend(f'<i t="grand" i="{d}"><x/></i>' if d else '<i t="grand"><x/></i>'
-               for d in range(count))  # fmt: skip
-    return f'<colItems count="{len(out)}">' + "".join(out) + "</colItems>"
 
 
 def _items_xml(items: Sequence[PivotItem], tail: Sequence[bytes]) -> bytes:
@@ -1418,18 +1301,12 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
     if not [i for i in table.row_fields if i >= 0]:  # one plain line (capture pivot_layouts)
         row_items = '<rowItems count="1"><i/></rowItems>'
     elif -2 in table.row_fields:
-        depth = len([i for i in table.row_fields if i >= 0])
-        if list(table.row_fields).index(-2) < len(table.row_fields) - 1:
-            row_items = _between_row_lines(rows, len(table.data_fields))
-        else:
-            row_items = _value_row_lines(rows, len(table.data_fields), tabular_form(table), depth)
+        row_items = _value_rows_xml(value_rows(table, refresh))
     data = re.sub(rb"<rowItems\b.*?</rowItems>|<rowItems\b[^>]*/>", lambda _: row_items.encode(),
                   data, count=1, flags=re.S)  # fmt: skip
     values_axis = len(table.data_fields) if -2 in table.column_fields else 0
-    if values_axis and table.column_fields[0] == -2 and len(table.column_fields) > 1:
-        col_items = _first_lines(pairs(refresh.column_lines), values_axis)
-    elif values_axis and len(table.column_fields) > 1:  # each line once per data field
-        col_items = _data_lines(pairs(refresh.column_lines), values_axis)
+    if values_axis and len(table.column_fields) > 1:  # the values field among the columns
+        col_items = _value_rows_xml(value_columns(table, refresh), "colItems")
     elif values_axis:
         col_items = _lines(pairs(refresh.column_lines), values_axis)
     elif table.column_fields:
