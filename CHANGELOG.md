@@ -81,7 +81,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   A table without row fields (column fields and one data field) is refreshed as Excel lays it out,
   the data field's name beside the values; a field on no axis keeps no items after a refresh.
   A table with its values field on the rows (after its row fields; one row field in compact form)
-  shows each line once per data field as Excel lays it out, its formats too in tabular form. A table that would grow over a value is left as Excel leaves it,
+  shows each line once per data field as Excel lays it out, its formats too in tabular form.
+  Pivot formats on the page area are laid as Excel lays them (a page field's button, its item
+  cell, page references as conditions); a chosen page item that leaves the data moves to the next
+  item with data, wrapping to the first, never to (All). A page field with several items chosen,
+  page fields across columns, and values-field references with page conditions are refused. A table that would grow over a value is left as Excel leaves it,
   `#SPILL!` in its top-left cell.
 - `thick_top` and `thick_bottom` on `xlio.edit.RowChange` (`thickTop`, `thickBot`) and on
   `xlio.edit.SheetFormat` (`thickTop`, `thickBottom`), `False` removing them: the marks Excel

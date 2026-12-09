@@ -7,19 +7,23 @@ Excel for Windows' refresh of each input, which Excel for Mac's matches cell for
 
 - **Which cells an area covers.** Label cells (``labelOnly``), value cells (``dataOnly``, the
   default) or both. ``type="all"``: every cell of its kind, the whole table for both, the page
-  fields' cells above it among the labels (capture ``pivot_formats_pages``); ``origin``:
-  the top row over the row-label columns; ``topRight``: the top row right of the column fields'
-  buttons; ``button``: the field's button. A normal area covers the grand row or column
-  (``grandRow``, ``grandCol``), or the lines its references match: on each axis the lines of the
-  deepest field referenced, each referenced field's item among the reference's ``x`` (none: every
-  item; ``x`` is the item's position in the field's items); an item with children has its values on
-  the line holding its totals; subtotal flags (``defaultSubtotal``, ...) take only a subtotal line
-  of its own (subtotals at the bottom, or tabular form), and a reference to the values field
-  (``-2``) picks data fields. An axis without references: every line. Labels: the deepest field's,
-  when it is the one ``selected``; an item's label in compact form (the area's ``outline`` on) is
-  its own line's cell, otherwise its column over the item's lines but its subtotal line; with
+  fields' cells above it among the labels (capture ``pivot_formats_pages``); ``origin``: the top
+  row over the row-label columns; ``topRight``: the top row right of the column fields' buttons;
+  ``button``: the field's button. A normal area covers the grand row or column (``grandRow``,
+  ``grandCol``), or the lines its references match: on each axis the lines of the deepest field
+  referenced, each referenced field's item among the reference's ``x`` (none: every item; ``x`` is
+  the item's position in the field's items); an item with children has its values on the line
+  holding its totals; subtotal flags (``defaultSubtotal``, ...) take only a subtotal line of its
+  own (subtotals at the bottom, or tabular form), and a reference to the values field (``-2``)
+  picks data fields. An axis without references: every line. Labels: the deepest field's, when it
+  is the one ``selected``; an item's label in compact form (the area's ``outline`` on) is its own
+  line's cell, otherwise its column over the item's lines but its subtotal line; with
   ``defaultSubtotal`` the subtotal line's label. ``offset`` narrows the area to a cell or range of
-  the rectangle it covers (``IV``: every column).
+  the rectangle it covers (``IV``: every column). On the page area (capture
+  ``pivot_page_formats``): a button on ``axisPage`` formats its field's name cell; a page reference
+  alone in a labels record formats the field's item cell when it names the chosen item or none
+  (``selected="0"``: a condition); beside table references, on values and on grand lines, page
+  references are conditions on the record.
 - **What a cell gets.** The format the pivot gives it, then each record's differential format that
   covers it, in the records' order (a later one wins what both set): a solid fill with its
   colors swapped (its ``bgColor`` the cell fill's ``fgColor``), no pattern as no fill, font
@@ -36,6 +40,7 @@ setting protection, alignment other than horizontal, or a pattern other than sol
 
 from __future__ import annotations
 
+import dataclasses
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping, Sequence
@@ -43,7 +48,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from xlio._pivot import PivotTable
-from xlio._pivot_write import Layout, PivotRefresh, identity, tabular_form
+from xlio._pivot_write import Layout, PivotRefresh, chosen_items, identity, tabular_form
 
 __all__ = ["PivotFormat", "cell_formats", "read_formats", "restyle"]
 
@@ -85,6 +90,7 @@ class PivotFormat:
     axis: str | None
     offset: str | None
     references: tuple[Reference, ...]
+    position: int | None = None  # fieldPosition
 
 
 def _local(tag: str) -> str:
@@ -161,6 +167,7 @@ def _area(dxf: str | None, area: ET.Element) -> PivotFormat:
         axis=a.get("axis"),
         offset=a.get("offset"),
         references=tuple(references),
+        position=int(a["fieldPosition"]) if "fieldPosition" in a else None,
     )
 
 
@@ -186,6 +193,16 @@ class _Grid:
         self.pages = [
             (at.top - 1 - at.pages + k, c) for k in range(at.pages) for c in (at.left, at.left + 1)
         ]  # each page field's name and item
+        self.page_fields = [p.field for p in table.page_fields]
+        self.chosen = chosen_items(table, refresh) if table.page_fields else []
+
+    def page_row(self, field: int) -> int:
+        return self.top - 1 - len(self.page_fields) + self.page_fields.index(field)
+
+    def page_matches(self, ref: Reference) -> bool:
+        """A page reference matches: no x, or x naming the chosen item ((All) matches no x)."""
+        chosen = self.chosen[self.page_fields.index(ref.field)]
+        return ref.items is None or (chosen is not None and chosen in ref.items)
 
     def separate(self, field: int) -> bool:
         """Whether ``field``'s totals are on a subtotal line of their own."""
@@ -372,7 +389,42 @@ def _button(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
             return set()
         level = g.cols.index(f.field)
         return {(g.top, g.first_column + (level if g.tabular else 0))}
+    if f.axis == "axisPage" and f.field in g.page_fields:  # the field by cache index
+        return {(g.page_row(f.field), g.left)}
     raise ValueError(f"a pivot area of a button on {f.axis or 'no axis'}")
+
+
+def _page_area(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
+    """A normal area with page references (capture ``pivot_page_formats``).
+
+    Beside table references, on values and on grand lines, every page reference is a condition
+    on the record; alone in a labels record a ``selected`` one formats the field's item cell
+    when it matches, a ``selected="0"`` one is a condition; subtotal flags on it format nothing.
+    """
+    pages = [r for r in f.references if r.field in g.page_fields]
+    others = tuple(r for r in f.references if r.field not in g.page_fields)
+    if any(r.field == -2 for r in others):
+        raise ValueError("a pivot area of the values field with page conditions")
+    rest = dataclasses.replace(f, references=others)
+    if others or f.grand_row or f.grand_col:  # conditions, then the rest as without them
+        if not all(g.page_matches(r) for r in pages):
+            return set()
+        cells: set[tuple[int, int]] = set()
+        if not f.label_only:
+            cells |= _values(g, rest)
+        if f.label_only or not f.data_only:
+            cells |= _labels(g, rest)
+        return cells
+    if any(r.subtotal for r in pages):
+        return set()
+    cells = set()
+    labels = f.label_only or not f.data_only
+    if labels and all(g.page_matches(r) for r in pages if not r.selected):  # the item cells
+        cells |= {(g.page_row(r.field), g.left + 1) for r in pages
+                  if r.selected and g.page_matches(r)}  # fmt: skip
+    if not f.label_only and all(g.page_matches(r) for r in pages):  # every value cell
+        cells |= {g.at(i, j, d) for i, j, d in g.values()}
+    return cells
 
 
 def _offset(cells: set[tuple[int, int]], offset: str) -> set[tuple[int, int]]:
@@ -479,6 +531,8 @@ def _cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         cells = {(g.top, c) for c in range(start, g.right + 1)}
     elif f.kind == "button":
         cells = _button(g, f)
+    elif f.kind == "normal" and any(r.field in g.page_fields for r in f.references):
+        cells = _page_area(g, f)
     elif f.kind == "normal":
         cells = set()
         if not f.label_only:
@@ -512,8 +566,12 @@ def _check(
         if any(not i.show_details for i in f.items):
             raise ValueError("pivot formats on a table with collapsed items")
     for record in formats:
-        if any(r.field in pages for r in record.references) or record.axis == "axisPage":
-            raise ValueError("a pivot format on a page field")
+        if record.kind == "button" and (record.field in pages) != (record.axis == "axisPage"):
+            raise ValueError("a pivot format on a page field's button off the page axis")
+        if record.kind == "button" and record.axis == "axisPage" and record.field is not None:
+            index = [p.field for p in table.page_fields].index(record.field)
+            if record.position not in (None, index):  # Excel rewrites it on a refresh
+                raise ValueError("a pivot format on a page field's button at another position")
         for ref in record.references:
             if ref.field == -2:
                 if ref.items is not None and max(ref.items) >= len(table.data_fields):

@@ -16,6 +16,7 @@ import io
 import re
 import zipfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 from capture import (
@@ -26,6 +27,7 @@ from capture import (
     pivot_functions,
     pivot_group,
     pivot_layouts,
+    pivot_page_formats,
     pivot_pages,
     pivot_refresh,
     pivot_shared,
@@ -475,16 +477,16 @@ def test_tabular_rows_of_dates_and_numbers(case, platform):
     assert ours == _builtin(_for_mac(_normal(rows)))
 
 
-def _layouts(case: str, platform: str) -> tuple[list, list]:
-    """Ours and Excel's records for a case of capture ``pivot_layouts``."""
+def _layouts(case: str, platform: str, suite: Any = pivot_layouts) -> tuple[list, list]:
+    """Ours and Excel's records for a case of capture ``pivot_layouts`` (or ``suite``)."""
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
-    rows = _rows(folder / "pivot_layouts.tsv", case)
-    data = pivot_layouts._base(case)
+    rows = _rows(folder / f"{suite.SUITE}.tsv", case)
+    data = suite._base(case)
     with xlio.edit.open(io.BytesIO(data), platform=platform) as package:
         package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
         out = io.BytesIO()
         package.save_to(out)
-    ours = _for_mac(_normal(pivot_layouts.records(out.getvalue())))
+    ours = _for_mac(_normal(suite.records(out.getvalue())))
 
     def flipped(rows: list) -> list:
         """Without what the bases' changes wrote and Excel's save writes anew: ``dataOnRows``'
@@ -504,6 +506,50 @@ def test_values_on_the_rows(case, platform):
     """Each line once per data field, formats on them too (capture ``pivot_layouts``)."""
     ours, excel = _layouts(case, platform)
     assert ours == excel
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_page_formats.CASES))
+def test_formats_on_page_fields_and_a_page_item_leaving(case, platform):
+    """Formats on the page area; a chosen item that leaves moves to the next with data,
+    wrapping (capture ``pivot_page_formats``)."""
+    ours, excel = _layouts(case, platform, pivot_page_formats)
+    assert ours == excel
+
+
+_P = pivot_page_formats
+_PAGE_REFUSALS = {
+    "values field with page conditions": [("red", (_P._LAB, [(4294967294, [0], ""),
+                                                             (1, [2], 'selected="0"')]))],
+    "button off the page axis": [("red", ('field="1" type="button" dataOnly="0" labelOnly="1" '
+                                          'axis="axisRow" fieldPosition="0"', []))],
+    "button at another position": [("red", (_P._BUTTON.replace('fieldPosition="0"',
+                                                               'fieldPosition="2"'), []))],
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("shape", list(_PAGE_REFUSALS))
+def test_page_shapes_not_captured_are_refused(shape, tmp_path):
+    from capture import pivot_formats
+
+    base = tmp_path / "base.xlsx"
+    base.write_bytes(_P._chosen((pivot_pages.FILES / "page_col.before.xlsx").read_bytes(), 2))
+    data = pivot_formats.template("compact", _PAGE_REFUSALS[shape], {}, base=base)
+    refresh = _refresh(pivot_pages.FILES / "page_col.after.xlsx")
+    with xlio.edit.open(io.BytesIO(data)) as package, pytest.raises(ValueError, match=shape):
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+
+
+def test_several_page_items_chosen_are_refused():
+    refresh = _refresh(pivot_pages.FILES / "page_col.after.xlsx")
+    name = "Product"
+    items = [dataclasses.replace(i, hidden=k == 0) for k, i in enumerate(refresh.items[name])]
+    hidden = dataclasses.replace(refresh, items={**refresh.items, name: items})
+    with (
+        xlio.edit.open(pivot_pages.FILES / "page_col.before.xlsx") as package,
+        pytest.raises(ValueError, match="several items chosen"),
+    ):
+        package.sheet("Pivot").refresh_pivot("PT", hidden)
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])

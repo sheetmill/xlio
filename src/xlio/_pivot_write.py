@@ -428,6 +428,31 @@ def _total(label: Any) -> str:
     return f"{label} Total"
 
 
+def chosen_items(table: PivotTable, refresh: PivotRefresh) -> list[int | None]:
+    """Each page field's chosen item after ``refresh``, by position.
+
+    The one chosen while it has data, else the next item with data, wrapping to the first;
+    never (All) (capture ``pivot_page_formats``, cases ``leave_*``).
+
+    Raises:
+        ValueError: A page field with several items chosen (some hidden), whose cell Excel
+            writes as ``(Multiple Items)`` or the one shown (not captured).
+    """
+    out: list[int | None] = []
+    for page in table.page_fields:
+        name = table.fields[page.field].name
+        items = [i for i in refresh.items.get(name, ()) if i.type == "data"]
+        if page.item is None:
+            if any(i.hidden for i in items):
+                raise ValueError("a page field with several items chosen")
+            out.append(None)
+            continue
+        n = len(items)
+        order = [(page.item + k) % n for k in range(n)] if n else []
+        out.append(next((j for j in order if not items[j].missing), page.item))
+    return out
+
+
 def tabular_form(table: PivotTable) -> bool:
     """Whether the table is in tabular form: no field on its axes compact or in outline form.
 
@@ -596,7 +621,8 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
         row = top - 1 - len(table.page_fields) + k
         name = table.fields[page.field].name
         cells[row, left] = (name, "button", 0, 0)
-        chosen = "(All)" if page.item is None else _label(item(name, page.item), date1904)
+        picked = chosen_items(table, refresh)[k]
+        chosen = "(All)" if picked is None else _label(item(name, picked), date1904)
         cells[row, left + 1] = (chosen, "plain", 0, 0)
     bottom = first_row + len(refresh.row_lines) - 1
     return Layout(top, left, bottom, first_column - 1 + width, header_row, data_row, span, cells,
@@ -631,6 +657,8 @@ def _values_on_rows(
     if table.row_fields[-1] != -2 or [i for i in table.column_fields if i >= 0]:
         raise ValueError("a pivot table with its values on the rows beside column fields or "
                          "before a row field")  # fmt: skip
+    if table.page_fields:
+        raise ValueError("a pivot table with its values on the rows and page fields")
     if not rows or (not tabular and len(rows) > 1):
         raise ValueError("a pivot table with its values on the rows under two or more row "
                          "fields in compact form")  # fmt: skip
@@ -870,6 +898,12 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
     row_items = (
         f'<rowItems count="{len(rows)}">{_lines(rows, 0, rows=True, bottom=bottom)}</rowItems>'
     )
+    for page, position in zip(table.page_fields, chosen_items(table, refresh), strict=True):
+        if position is not None and position != page.item:  # the chosen item moved on
+            data = re.sub(
+                rb'(<pageField\b[^>]*?\bfld="%d"[^>]*?\bitem=")\d+"' % page.field,
+                rb'\g<1>%d"' % position, data, count=1,
+            )  # fmt: skip
     if not [i for i in table.row_fields if i >= 0]:  # one plain line (capture pivot_layouts)
         row_items = '<rowItems count="1"><i/></rowItems>'
     elif -2 in table.row_fields:
