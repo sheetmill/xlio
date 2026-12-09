@@ -610,8 +610,13 @@ def tabular_form(table: PivotTable) -> bool:
     return not any(f.compact or f.outline for f in placed)
 
 
-def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
+def layout(
+    table: PivotTable, refresh: PivotRefresh, date1904: bool, repeat: frozenset[str] = frozenset()
+) -> Layout:
     """The compact layout's cells for ``refresh`` of ``table`` at its location's top left.
+
+    ``repeat``: the fields whose item labels are repeated on each of their lines in tabular form
+    (``fillDownLabels``; capture ``pivot_layout_options``).
 
     Raises:
         ValueError: Two or more data fields with two or more column fields (not in the core
@@ -709,7 +714,7 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
                 shown_before = ()
             else:
                 for level, position in enumerate(members):
-                    if shown_before[: level + 1] != members[: level + 1]:
+                    if shown_before[: level + 1] != members[: level + 1] or rows[level] in repeat:
                         shown = item(rows[level], position)
                         # dates and numbers with the field's format, no alignment; a date in a
                         # field without one as 14 (capture pivot_tabular_formats)

@@ -30,6 +30,7 @@ from capture import (
     pivot_functions,
     pivot_grand_formats,
     pivot_group,
+    pivot_layout_options,
     pivot_layouts,
     pivot_options,
     pivot_page_formats,
@@ -341,12 +342,6 @@ def test_a_field_of_dates_among_numbers_takes_its_dates_bounds():
     ("old", "new", "message"),
     [
         (b'<pivotTableDefinition ', b'<pivotTableDefinition mergeItem="1" ', "mergeItem"),
-        (b'<pivotTableDefinition ', b'<pivotTableDefinition showError="1" errorCaption="x" ',
-         "showError"),
-        (b'<pivotTableDefinition ', b'<pivotTableDefinition missingCaption="-" ', "missingCaption"),
-        (b'<pivotTableDefinition ', b'<pivotTableDefinition showMissing="0" ', "missingCaption"),
-        (b'<pivotField axis="axisRow"', b'<pivotField insertBlankRow="1" axis="axisRow"',
-         "insertBlankRow"),
     ],
 )  # fmt: skip
 def test_layout_options_not_modeled_are_refused(old, new, message):
@@ -780,6 +775,40 @@ def test_formats_on_grand_lines_and_the_values_alone(case, platform):
     field alone on the rows (capture ``pivot_grand_formats``)."""
     ours, excel = _layouts(case, platform, pivot_grand_formats)
     assert ours == excel
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_layout_options.CASES))
+def test_layout_options(case, platform):
+    """Texts for empty cells and error values, labels repeated or merged, blank lines (capture
+    ``pivot_layout_options``). The refresh's values as compute gives them: empty cells
+    ``None`` (as the table without the option shows them), errors as errors."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    suite = folder / "pivot_layout_options.tsv"
+
+    def computed(refresh: PivotRefresh) -> PivotRefresh:
+        if case.startswith("miss_"):  # the same table without the option: its empty cells
+            plain = _captured(_rows(suite, "fill_cmp" if not case.endswith("_tab") else "fill_tab"))
+            return dataclasses.replace(refresh, values=plain.values)
+        if case.startswith("err_"):  # the errors err_text shows as its text
+            shown = _captured(_rows(suite, "err_text")).values
+            return dataclasses.replace(refresh, values={
+                k: xlio.ErrorCode.DIV0 if shown.get(k) == "N/A" else v
+                for k, v in refresh.values.items()})  # fmt: skip
+        return refresh
+
+    if case in _OPTIONS_NOT_MODELED:
+        with pytest.raises(ValueError, match=_OPTIONS_NOT_MODELED[case]):
+            _layouts(case, platform, pivot_layout_options, computed)
+        return
+    ours, excel = _layouts(case, platform, pivot_layout_options, computed)
+    assert _resaved(ours) == _resaved(excel)
+
+
+_OPTIONS_NOT_MODELED = {
+    **dict.fromkeys(["merge_tab", "merge_cmp", "merge_cols"], "mergeItem"),
+    **dict.fromkeys(["blank_cmp", "blank_tab"], "insertBlankRow"),
+}  # captured, not laid out yet
 
 
 def test_empty_tables_of_other_shapes_are_refused():

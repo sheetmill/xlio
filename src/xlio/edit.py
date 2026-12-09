@@ -1206,7 +1206,18 @@ class Sheet:
         table = step.table
         refresh = normal_lines(table, refresh)
         _check_pivot(table, refresh)
-        at = layout(table, refresh, step.date1904)
+        options = step.options or _Options()
+        if options.repeat and -2 in table.row_fields:
+            raise ValueError("a pivot table with item labels repeated beside the values on the "
+                             "rows (not modeled yet)")  # fmt: skip
+        at = layout(table, refresh, step.date1904, options.repeat)
+        for at_cell, (value, role, level, number_format) in list(at.cells.items()):
+            if role != "value":
+                continue
+            if value is None and options.empty_zero:  # written as 0 (pivot_layout_options)
+                at.cells[at_cell] = (0, role, level, number_format)
+            elif isinstance(value, xlio.ErrorCode) and options.error_text is not None:
+                at.cells[at_cell] = (options.error_text or None, role, level, number_format)
         old = parse_box(table.location.ref) or (at.top, at.left, at.top, at.left)
         new = (at.top, at.left, at.bottom, at.right)
         new_ref = _range_ref(*new)
@@ -1598,6 +1609,8 @@ class _PivotStep(NamedTuple):
     """The table's own formats (``_pivot_formats.PivotFormat``)."""
     drops_missing: bool = False
     """The cache drops missing items (``missingItemsLimit="0"``)."""
+    options: Any = None
+    """The table's layout options (``_Options``)."""
 
 
 class _PivotAdd(NamedTuple):
@@ -1718,26 +1731,39 @@ def _merged(refreshes: list[PivotRefresh]) -> PivotRefresh:
     return dataclasses.replace(first, shared_items=shared, number_formats=formats)
 
 
-def _unmodeled_option(root: Any) -> str | None:
-    """The first layout option of a pivot table's definition that a refresh does not model.
+class _Options(NamedTuple):
+    """A table's layout options that a refresh models (capture ``pivot_layout_options``)."""
 
-    Each changes the table's cells (labels repeated or merged, texts in empty or error cells,
-    blank lines); returned by its description, ``None`` without any.
+    empty_zero: bool = False
+    """Empty value cells written as 0: a text for them (``missingCaption``) or none shown."""
+    error_text: str | None = None
+    """Error values written as this text (``showError``, ``errorCaption``; "" for none)."""
+    repeat: frozenset[str] = frozenset()
+    """The fields whose item labels are repeated on each line (``fillDownLabels``)."""
+
+
+def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
+    """The layout options of a pivot table's definition that change its cells.
+
+    Raises:
+        ValueError: An option not modeled yet: merged item labels, blank lines after the items of
+            a row field not the innermost.
     """
     a = root.attrib
     if a.get("mergeItem") == "1":
-        return "merged item labels (mergeItem)"
-    if a.get("showError") == "1":
-        return "a text for error values (showError)"
-    if "missingCaption" in a or a.get("showMissing") == "0":
-        return "a text for empty cells (missingCaption, showMissing)"
-    for e in root.iter():
-        tag = e.tag.rsplit("}", 1)[-1]
-        if tag == "pivotField" and e.get("insertBlankRow") == "1":
-            return "blank lines after items (insertBlankRow)"
-        if e.get("fillDownLabels") == "1" or e.get("fillDownLabelsDefault") == "1":
-            return "item labels repeated (fillDownLabels)"
-    return None
+        raise ValueError("a pivot table with merged item labels (mergeItem) (not modeled yet)")
+    ns = root.tag[: root.tag.index("}") + 1] if root.tag.startswith("{") else ""
+    rows = [i for i in table.row_fields if i >= 0]
+    repeat = set()
+    for k, e in enumerate(root.iter(f"{ns}pivotField")):
+        if e.get("insertBlankRow") == "1" and k in rows[:-1]:  # the innermost's: no line
+            raise ValueError("a pivot table with blank lines after items (insertBlankRow) "
+                             "(not modeled yet)")  # fmt: skip
+        if any(x.get("fillDownLabels") == "1" for x in e.iter() if x is not e):
+            repeat.add(table.fields[k].name)
+    error = (a.get("errorCaption") or "") if a.get("showError") == "1" else None
+    empty = "missingCaption" in a or a.get("showMissing") == "0"
+    return _Options(empty, error, frozenset(repeat))
 
 
 def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
@@ -2088,9 +2114,7 @@ class Package:
                                if s.tag.endswith("}worksheetSource")), None)  # fmt: skip
                 if source is not None and f"{{{_REL}}}id" in source.attrib:
                     raise ValueError("a pivot table whose source is a range of another workbook")
-                option = _unmodeled_option(reading.parts.xml(table.part))
-                if option is not None:
-                    raise ValueError(f"a pivot table with {option} (not modeled yet)")
+                options = _layout_options(reading.parts.xml(table.part), table)
                 formats: tuple[Any, ...] = ()
                 drops = False
                 if any(u.path == "pivotTableDefinition/formats" for u in table.unparsed):
@@ -2101,7 +2125,7 @@ class Package:
                     drops = limit is not None and int(limit) == 0
                 return _PivotStep(table, table.part, cache, records, reading.date1904,
                                   sharing=tuple(sharing), formats=formats,
-                                  drops_missing=drops)  # fmt: skip
+                                  drops_missing=drops, options=options)  # fmt: skip
         raise KeyError(f"no pivot table named {name!r} on sheet {sheet!r}")
 
     def _pivot_room(self, sheet: str) -> _PivotRoom:
