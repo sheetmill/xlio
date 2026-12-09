@@ -110,6 +110,12 @@ class PivotRefresh:
             field's items index its group's ``items``; ``source`` holds only the fields with
             records (``CacheField.database_field``), and ``shared_items`` each such field on an
             axis or grouped.
+        item_texts: Each row field's items by name, in the order of ``items``, as the pivot
+            shows them (the field's number format, or ``m/d/yyyy`` for a date in a field
+            without one; the workbook's regional settings), computed by the caller (through
+            xlformat). Needed where Excel writes an item as text: a subtotal's label of a field
+            holding dates or numbers (``31-Dec-23 Total``); refused, naming the field, when
+            missing there.
     """
 
     source: Mapping[str, Sequence[CacheValue]]
@@ -122,6 +128,7 @@ class PivotRefresh:
     number_formats: Mapping[str, int] = field(default_factory=dict)
     refreshed: datetime.datetime | None = None
     groups: Mapping[str, FieldGroup] = field(default_factory=dict)
+    item_texts: Mapping[str, Sequence[str]] = field(default_factory=dict)
 
 
 # Values ---------------------------------------------------------------------------------------
@@ -440,16 +447,22 @@ def _dated(item: PivotItem | None) -> bool:
     return item is not None and item.caption is None and isinstance(item.value, datetime.datetime)
 
 
-def _total(label: Any) -> str:
-    """A subtotal's label: its item's text and ``Total``.
+def _text(refresh: PivotRefresh, field: str, position: int, label: Any) -> str:
+    """An item's text in a subtotal's label.
+
+    Its own for text, else the caller's (``PivotRefresh.item_texts``: a date or number as its
+    number format shows it, the text Excel writes, capture ``pivot_tabular_formats``).
 
     Raises:
-        ValueError: An item shown as a date or number, whose text is its number format's
-            (capture ``pivot_tabular_formats``: ``31-Dec-23 Total``), which xlio does not render.
+        ValueError: A date or number whose text the refresh does not give.
     """
-    if not isinstance(label, str):
-        raise ValueError("a subtotal label of an item shown as a date or number")
-    return f"{label} Total"
+    if isinstance(label, str):
+        return label
+    texts = refresh.item_texts.get(field, ())
+    if not 0 <= position < len(texts):
+        raise ValueError(f"a subtotal label of field {field!r} needs its items' texts "
+                         "(item_texts)")  # fmt: skip
+    return texts[position]
 
 
 def chosen_items(table: PivotTable, refresh: PivotRefresh) -> list[int | None]:
@@ -598,10 +611,11 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
         elif tabular:
             if kind == "subtotal":
                 level = len(members) - 1
-                text = _label(item(rows[level], members[-1]), date1904)
+                label = _label(item(rows[level], members[-1]), date1904)
+                text = _text(refresh, rows[level], members[-1], label)
                 number_format = formats[rows[level]]
                 role = "label" if number_format else "plain"
-                cells[row, left + level] = (_total(text), role, 0, number_format)
+                cells[row, left + level] = (f"{text} Total", role, 0, number_format)
                 shown_before = ()
             else:
                 for level, position in enumerate(members):
@@ -621,7 +635,7 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
             shown = item(rows[level], members[-1])
             value = _label(shown, date1904)
             if kind == "subtotal" and rows[level] in below:  # capture pivot_totals
-                value = _total(value)
+                value = f"{_text(refresh, rows[level], members[-1], value)} Total"
             number_format = formats[rows[level]]
             if (
                 not number_format
@@ -717,9 +731,8 @@ def _values_on_rows(
             continue
         level = len(members) - 1
         if kind == "subtotal":
-            text = _label(item(rows[level], members[-1]), date1904)
-            if not isinstance(text, str):
-                raise ValueError("a subtotal label of an item shown as a date or number")
+            label = _label(item(rows[level], members[-1]), date1904)
+            text = _text(refresh, rows[level], members[-1], label)
             for d in range(len(data)):
                 cells[row, left + (level if tabular else 0)] = (f"{text} {data[d].name}",
                                                                 "plain", 0, 0)  # fmt: skip

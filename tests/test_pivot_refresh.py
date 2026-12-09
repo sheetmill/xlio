@@ -465,12 +465,18 @@ def test_tabular_rows_of_dates_and_numbers(case, platform):
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
     rows = _rows(folder / "pivot_tabular_formats.tsv", case)
     data = pivot_tabular_formats._base(case)
+    refresh = _captured(rows)
+    if case == "date_outer":  # "31-Dec-23 Total": the date as its number format shows it
+        with (
+            xlio.edit.open(io.BytesIO(data), platform=platform) as package,
+            pytest.raises(ValueError, match="field 'Day' needs its items' texts"),
+        ):
+            package.sheet("Pivot").refresh_pivot("PT", refresh)
+        days = [i.value for i in refresh.items["Day"]]
+        texts = [f"{d.day}-{d:%b}-{d:%y}" for d in days]  # d-mmm-yy, as xlformat shows them
+        refresh = dataclasses.replace(refresh, item_texts={"Day": texts})
     with xlio.edit.open(io.BytesIO(data), platform=platform) as package:
-        if case == "date_outer":  # "31-Dec-23 Total": the date as its number format shows it
-            with pytest.raises(ValueError, match="subtotal label of an item shown as a date"):
-                package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
-            return
-        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
         out = io.BytesIO()
         package.save_to(out)
     ours = _builtin(_for_mac(_normal(pivot_refresh.records(out.getvalue()))))

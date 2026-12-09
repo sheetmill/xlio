@@ -75,7 +75,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (before, either could fail with an `IndexError`).
   Tabular form takes dates and numbers on its rows, with their field's number format (a date
   without one as `m/d/yyyy`), the grand total's label with the outer field's; a subtotal label of a
-  date or number (its formatted text) is refused, in compact layout too. Excel for Windows keeps
+  date or number takes its text from the new
+  `PivotRefresh.item_texts` (the caller's, as the field's number format shows each item; refused
+  naming the field without it), in compact layout too. Excel for Windows keeps
   the cache's `autoRefresh` extension on refresh unless the cache groups fields.
   A pivot format's differential fill of no pattern clears the cell's fill, and a solid one giving
   both colors is laid with them swapped, as Excel lays them. Pivot formats are laid on tables with page fields too,
