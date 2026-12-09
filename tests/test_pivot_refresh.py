@@ -30,6 +30,7 @@ from capture import (
     pivot_page_formats,
     pivot_pages,
     pivot_refresh,
+    pivot_shapes,
     pivot_shared,
     pivot_source,
     pivot_spill,
@@ -141,7 +142,7 @@ def _values_on_rows(table: xlio.PivotTable, cells: dict) -> tuple[list, dict]:
             logical = ((), "grand")
         elif line.type == "default":
             logical = (members, "subtotal")
-        elif len(members) == count:  # the item's own line (compact form): no values
+        elif len(members) <= count:  # an item's own line (compact form): no values
             lines.append((members, "item"))
             continue
         else:
@@ -302,10 +303,7 @@ def test_refusals():
         past = [((99,), "item"), *refresh.row_lines]
         with pytest.raises(ValueError, match="row lines name an item"):
             sheet.refresh_pivot("PT", dataclasses.replace(refresh, row_lines=past))
-    for tag, message in (
-        ('<pivotField axis="axisRow"', "without row or column fields"),
-        ("<dataField ", "without data fields"),
-    ):
+    for tag, message in (("<dataField ", "without data fields"),):
         changed = io.BytesIO()
         with (
             zipfile.ZipFile(FILES / "basic.before.xlsx") as src,
@@ -546,16 +544,91 @@ def test_page_shapes_not_captured_are_refused(shape, tmp_path):
         package.sheet("Pivot").refresh_pivot("PT", refresh)
 
 
-def test_several_page_items_chosen_are_refused():
-    refresh = _refresh(pivot_pages.FILES / "page_col.after.xlsx")
-    name = "Product"
-    items = [dataclasses.replace(i, hidden=k == 0) for k, i in enumerate(refresh.items[name])]
-    hidden = dataclasses.replace(refresh, items={**refresh.items, name: items})
-    with (
-        xlio.edit.open(pivot_pages.FILES / "page_col.before.xlsx") as package,
-        pytest.raises(ValueError, match="several items chosen"),
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", ["empty_none", "empty_values", "empty_values_two"])
+def test_tables_without_row_or_column_fields(case, platform):
+    """The data fields' names over their totals; with nothing on the table, the location the
+    dialog gives an empty table, kept, its placeholder drawn as borders (capture
+    ``pivot_shapes``)."""
+    ours, excel = _layouts(case, platform, pivot_shapes)
+    if case == "empty_none":  # the base's cells of its build beside the location (column D)
+        ours, excel = ([x for x in r if not x.startswith("cell\t4,")] for r in (ours, excel))
+    assert ours == excel
+
+
+def test_empty_tables_of_other_shapes_are_refused():
+    """Page fields alone (Excel shrinks the location to its corner and keeps the cells under
+    it), and an empty table elsewhere than the dialog's location."""
+    shapes = CAPTURES / "windows" / "pivot_shapes.tsv"
+    moved = pivot_shapes._table(pivot_shapes._base("empty_none"),
+                                lambda p: p.replace(b'ref="A3:C20"', b'ref="A3:C19"'))  # fmt: skip
+    for case, data, message in (
+        ("empty_pages", pivot_shapes._base("empty_pages"), "page fields alone"),
+        ("empty_none", moved, "location is not the dialog's"),
     ):
-        package.sheet("Pivot").refresh_pivot("PT", hidden)
+        with (
+            xlio.edit.open(io.BytesIO(data)) as package,
+            pytest.raises(ValueError, match=message),
+        ):
+            package.sheet("Pivot").refresh_pivot("PT", _captured(_rows(shapes, case)))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", [c for c in pivot_shapes.CASES if c.startswith("nest_")])
+def test_the_values_on_the_rows_under_two_row_fields_compact(case, platform):
+    """Each item on a line of its own, the data fields' names under the innermost, a parent's
+    subtotals after its group (capture ``pivot_shapes``)."""
+    ours, excel = _layouts(case, platform, pivot_shapes)
+    assert ours == excel
+
+
+def test_a_parent_s_subtotals_given_at_the_top_go_after_its_group():
+    """compute's form (the parent's totals on its own line, ``subtotal_top``) is laid out as
+    Excel's form is (the parent's line, then its subtotals after its group)."""
+    rows = _rows(CAPTURES / "windows" / "pivot_shapes.tsv", "nest_compact")
+    excel = _captured(rows)
+    lines = list(excel.row_lines)
+    totals = {m: k for k, (m, kind) in enumerate(lines) if kind == "subtotal"}
+    moved: list = []
+    at = {}  # each line's new index: a parent's totals on its own line
+    for k, (members, kind) in enumerate(lines):
+        if kind == "subtotal":
+            continue
+        if kind == "item" and members in totals:
+            at[totals[members]] = len(moved)
+            moved.append((members, "subtotal"))
+        else:
+            at[k] = len(moved)
+            moved.append((members, kind))
+    values = {(at[i], j, d): v for (i, j, d), v in excel.values.items() if i in at}
+    top = dataclasses.replace(excel, row_lines=moved, values=values)
+    outs = []
+    for refresh in (excel, top):
+        with xlio.edit.open(io.BytesIO(pivot_shapes._base("nest_compact"))) as package:
+            package.sheet("Pivot").refresh_pivot("PT", refresh)
+            out = io.BytesIO()
+            package.save_to(out)
+        outs.append(_normal(pivot_refresh.records(out.getvalue())))
+    assert moved != lines
+    assert outs[0] == outs[1]  # Excel's form: test_the_values_on_the_rows_under_two_...
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", [c for c in pivot_shapes.CASES if c.startswith("grandcol_")])
+def test_the_grand_column_with_the_values_on_the_rows(case, platform):
+    """A record on the grand column: the values column's header cell, its values (capture
+    ``pivot_shapes``)."""
+    ours, excel = _layouts(case, platform, pivot_shapes)
+    assert ours == excel
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", [c for c in pivot_shapes.CASES if c.startswith("multi_")])
+def test_several_page_items_chosen(case, platform):
+    """The page cell: ``(Multiple Items)``, or the one shown item that has data (capture
+    ``pivot_shapes``)."""
+    ours, excel = _layouts(case, platform, pivot_shapes)
+    assert ours == excel
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])

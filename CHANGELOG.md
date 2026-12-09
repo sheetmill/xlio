@@ -86,12 +86,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   alignment replaces the pivot's (the indent kept), as Excel lays them.
   A table without row fields (column fields and one data field) is refreshed as Excel lays it out,
   the data field's name beside the values; a field on no axis keeps no items after a refresh.
-  A table with its values field on the rows (after its row fields; one row field in compact form)
-  shows each line once per data field as Excel lays it out, its formats too in tabular form.
+  A table with its values field on the rows (after its row fields) shows each line once per data
+  field as Excel lays it out (in compact form each item on a line of its own, a parent's
+  subtotals after its group), its formats too in tabular form, a format on the grand column
+  covering the values' header and the values. A table without row or column fields shows its
+  data fields' names over their totals; one with no data fields either keeps the location the
+  dialog gave it and its placeholder drawn as borders, as Excel saves an empty table (page fields
+  alone, or an empty table elsewhere, are refused).
   Pivot formats on the page area are laid as Excel lays them (a page field's button, its item
   cell, page references as conditions); a chosen page item that leaves the data moves to the next
-  item with data, wrapping to the first, never to (All). A page field with several items chosen,
-  page fields across columns, and values-field references with page conditions are refused.
+  item with data, wrapping to the first, never to (All). A page field with several items chosen
+  shows `(Multiple Items)`, or the one item shown that has data. Page fields across columns, and
+  values-field references with page conditions are refused.
   A pivot part whose elements carry a namespace prefix (`<x:pivotCacheDefinition>`, as other
   programs write it) is refreshed and written as Excel writes the part, without one; it was
   refused before. A table that would grow over a value is left as Excel leaves it,

@@ -457,8 +457,15 @@ def _on_rows(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     """
     fields = [r for r in f.references if r.field in g.rows]
     data = [r for r in f.references if r.field == -2]
-    if any(r.subtotal for r in f.references) or f.grand_col or (f.grand_row and f.references):
+    if any(r.subtotal for r in f.references) or (f.grand_col and (f.references or f.grand_row)):
         raise ValueError("a pivot area of this shape on a table with its values on the rows")
+    if f.grand_col:  # the values' column: its header (labels), every value (pivot_shapes)
+        cells: set[tuple[int, int]] = set()
+        if f.label_only or not f.data_only:
+            cells.add((g.header, g.first_column))
+        if not f.label_only:
+            cells |= {(row, g.first_column) for row, _, _ in g.sheet_rows()}
+        return cells
     level = {fi: k for k, fi in enumerate(g.rows)}
     picked = set(range(g.data))
     for r in data:

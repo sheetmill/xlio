@@ -84,6 +84,7 @@ from xlio._pivot_write import (
     PivotRefresh,
     cache_xml,
     data_field_names,
+    frame_border,
     layout,
     new_cache_xml,
     new_records_xml,
@@ -1153,8 +1154,10 @@ class Sheet:
         (capture ``pivot_totals``), dates and numbers grouped by ranges (``refresh.groups``; capture
         ``pivot_group``; Excel for Windows drops the cache's ``autoRefresh`` extension the dialog
         writes, Excel for Mac keeps it, as the package's platform says; groups made by hand are
-        refused), page fields showing every item or one (captures ``pivot_pages``,
-        ``pivot_filters``), items hidden (capture ``pivot_filters``), items in their manual order
+        refused), page fields showing every item, one or several (captures ``pivot_pages``,
+        ``pivot_filters``, ``pivot_shapes``), items hidden (capture ``pivot_filters``), the values
+        field on the rows (captures ``pivot_layouts``, ``pivot_shapes``), no row or column fields
+        (capture ``pivot_shapes``), items in their manual order
         or sorted by themselves (capture ``pivot_fields``), formats of the table's own
         (``<formats>``, kept and laid on the cells they cover: ``tests/files/pivot_formats``; the
         other shapes refused by name)), written as Excel writes a
@@ -1244,6 +1247,10 @@ class Sheet:
                     continue
                 value, role, level, number_format = found or (None, "plain", 0, 0)
                 xf = _pivot_xf(base, role, level, number_format)
+                if role == "frame":  # an empty table's placeholder
+                    border = styles._index("borders", frame_border(level))
+                    xf = re.sub(r'borderId="\d+"', f'borderId="{border}"', xf)
+                    xf = xf[:-2] + ' applyBorder="1"/>'  # _pivot_xf's plain form
                 for dxf, outer in dxfs or ():  # the table's own formats (_pivot_formats)
                     xf = restyle(styles, xf, styles.records["dxfs"][dxf], outer)
                 style = styles._index("cellXfs", xf)
@@ -1713,12 +1720,12 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
         raise ValueError("a pivot table neither in compact nor in tabular form")
     rows = [i for i in table.row_fields if i >= 0]
     cols = [i for i in table.column_fields if i >= 0]
-    if not rows and not cols:  # an empty table: its layout not in the captures
-        raise ValueError("a pivot table without row or column fields")
-    if not rows and len(table.data_fields) > 1:
+    if not rows and cols and len(table.data_fields) > 1:
         raise ValueError("a pivot table without row fields and with two or more data fields")
-    if not table.data_fields:
+    if not table.data_fields and (rows or cols):
         raise ValueError("a pivot table without data fields")
+    if not table.data_fields and table.page_fields:
+        raise ValueError("a pivot table with page fields alone")
     if table.location.columns_per_page > 1:  # page fields across columns (not in the captures)
         raise ValueError("a pivot table with its page fields across columns")
     for d in table.data_fields:  # average, max and min: capture pivot_fields
