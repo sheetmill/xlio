@@ -1888,12 +1888,13 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
     tabular = tabular_form(table)  # by its fields (tests/files/pivot_formats)
     compact = all(f.compact and f.outline for f in placed) and (bool(placed) or table.compact)
-    if not (compact or tabular):  # tabular form: capture pivot_tabular
-        raise ValueError("a pivot table neither in compact nor in tabular form")
+    outline = bool(placed) and all(f.outline for f in placed)  # capture pivot_outline
+    if not (compact or tabular or outline):  # tabular form: capture pivot_tabular
+        raise ValueError("a pivot table neither in compact, outline nor tabular form")
+    if outline and not compact and -2 in table.row_fields:
+        raise ValueError("a pivot table in outline form with its values on the rows")
     rows = [i for i in table.row_fields if i >= 0]
     cols = [i for i in table.column_fields if i >= 0]
-    if not table.data_fields and (rows or cols):
-        raise ValueError("a pivot table without data fields")
     if not table.data_fields and table.page_fields:
         raise ValueError("a pivot table with page fields alone")
     if table.location.columns_per_page > 1:  # page fields across columns (not in the captures)

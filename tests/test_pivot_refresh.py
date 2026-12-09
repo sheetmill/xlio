@@ -33,6 +33,7 @@ from capture import (
     pivot_layout_options,
     pivot_layouts,
     pivot_options,
+    pivot_outline,
     pivot_page_formats,
     pivot_pages,
     pivot_refresh,
@@ -392,29 +393,6 @@ def test_refusals():
         past = [xlio.PivotLine("data", 0, (99,)), *refresh.row_lines]
         with pytest.raises(ValueError, match="row lines name an item"):
             sheet.refresh_pivot("PT", dataclasses.replace(refresh, row_lines=past))
-    for tag, message in (("<dataField ", "without data fields"),):
-        changed = io.BytesIO()
-        with (
-            zipfile.ZipFile(FILES / "basic.before.xlsx") as src,
-            zipfile.ZipFile(changed, "w") as dst,
-        ):
-            for info in src.infolist():
-                part = src.read(info)
-                if info.filename == "xl/pivotTables/pivotTable1.xml":
-                    text = part.decode()
-                    if tag == "<dataField ":  # the data fields gone
-                        text = re.sub(r"<dataFields\b.*?</dataFields>", "", text, flags=re.S)
-                    else:  # the row and column fields gone
-                        for axis in ("rowFields", "colFields"):
-                            text = re.sub(rf"<{axis}\b.*?</{axis}>", "", text, flags=re.S)
-                        text = text.replace('axis="axisRow" ', "").replace('axis="axisCol" ', "")
-                    part = text.encode()
-                dst.writestr(info, part)
-        with (
-            xlio.edit.open(io.BytesIO(changed.getvalue())) as package,
-            pytest.raises(ValueError, match=message),
-        ):
-            package.sheet("Pivot").refresh_pivot("PT", refresh)
     # a source range in another workbook: worksheetSource names its external link by r:id
     changed = io.BytesIO()
     with (
@@ -826,6 +804,14 @@ def test_layout_options(case, platform):
 
 
 _OPTIONS_NOT_MODELED: dict[str, str] = {}  # captured, not laid out yet
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_outline.CASES))
+def test_outline_form_and_no_data_fields(case, platform):
+    """Outline form; row or column fields without data fields (capture ``pivot_outline``)."""
+    ours, excel = _layouts(case, platform, pivot_outline)
+    assert _resaved(ours) == _resaved(excel)
 
 
 def test_empty_tables_of_other_shapes_are_refused():

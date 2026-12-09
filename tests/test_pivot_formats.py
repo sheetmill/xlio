@@ -108,7 +108,7 @@ def test_every_case_excel_formatted_differently_is_here():
 @pytest.mark.parametrize(
     ("made", "message"),
     [
-        (("outline", [("red", (_LAB, [(0, [2], "")]))], {}), "neither in compact"),
+        (("outline", [("red", (_LAB, [(0, [2], "")]))], {}), "in outline form"),
         (("compact", [("red", (_LAB, [(0, [3], "")]))], {}), "not a data item"),
         (("compact", [("red", ('type="data" fieldPosition="0"', []))], {}), "of type data"),
         (("compact", [("red", ('outline="0" ' + _DAT, [(0, [2], _ALL), (1, [1], _ALL)]))], {}),

@@ -75,9 +75,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   down to the last header row, a column field's button a cell of its own in compact form too, and
   an area of labels without references nothing (capture `pivot_col_formats`). Tabular form is taken from the fields on the table's
   axes, as Excel takes it; with the table's own `compact` flag on, each axis's first header shows
-  its caption (`Row Labels`, `Column Labels`). A table without row or column fields, or without data fields,
-  is refused, as is a refresh whose lines go deeper than the table's fields or past their items
-  (before, either could fail with an `IndexError`).
+  its caption (`Row Labels`, `Column Labels`). A refresh whose lines go deeper than the table's
+  fields or past their items is refused (before, it could fail with an `IndexError`). Outline
+  form lays each field that is not compact's next field in a column of its own, under the field's
+  name, each item on a line of its own as in compact form; a table without data fields shows its
+  labels and no value cells, with column fields alone only its header rows (capture
+  `pivot_outline`).
   Tabular form takes dates and numbers on its rows, with their field's number format (a date
   without one as `m/d/yyyy`), the grand total's label with the outer field's; a subtotal label of a
   date or number takes its text from the new

@@ -675,8 +675,14 @@ def layout(
     # labels plain and subtotals below their groups (capture pivot_tabular)
     tabular = tabular_form(table)
     span = max(len(rows), 1) if tabular else 1  # the columns of row labels
-    if not rows and cols and len(data) > 1:  # none: the values from the table's first column
-        span = 0  # (capture pivot_axis_formats, two)
+    # outline form: a field not compact puts the next in a column of its own, its items on
+    # lines of their own as in compact form (capture pivot_outline)
+    placed_rows = [table.fields[i] for i in table.row_fields if i >= 0]
+    column_of = [sum(1 for f in placed_rows[:k] if not f.compact) for k in range(len(rows))]
+    if not tabular and rows:
+        span = column_of[-1] + 1
+    if not rows and cols and len(data) != 1:  # none: the values from the table's first column
+        span = 0  # (captures pivot_axis_formats, two; pivot_outline, nodata_cols)
     first_column = left + span
     slots: list[tuple[int, int]] = []
     if cols:
@@ -692,6 +698,9 @@ def layout(
                 cells[top + heads, left + k] = (head, "button", 0, 0)
         elif rows:
             cells[top + heads, left] = (row_caption, "button", 0, 0)
+            for k, name in enumerate(rows):  # outline form: each column's first field's name
+                if k and column_of[k] != column_of[k - 1]:
+                    cells[top + heads, left + column_of[k]] = (name, "button", 0, 0)
         first_row = top + 1 + heads
         width = len(slots)
         header_row, data_row = 1, 1 + heads
@@ -702,13 +711,17 @@ def layout(
                 cells[top, left + k] = (head, "button", 0, 0)
         else:
             cells[top, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
+            for k, name in enumerate(rows):  # outline form: each column's first field's name
+                if k and column_of[k] != column_of[k - 1]:
+                    cells[top, left + column_of[k]] = (name, "button", 0, 0)
         for d, df in enumerate(data):
             cells[top, first_column + d] = (df.name, "plain", 0, 0)
         first_row = top + 1
-        width = max(len(data), 1)
-        header_row, data_row = (1 if len(data) == 1 else 0), 1
+        width = max(len(data), 1) if data else 0
+        header_row, data_row = (1 if len(data) <= 1 else 0), 1
     shown_before: tuple[int, ...] = ()
-    for i, (members, kind) in enumerate(pairs(refresh.row_lines)):
+    shown_lines = pairs(refresh.row_lines) if rows or data else []  # none: the headers alone
+    for i, (members, kind) in enumerate(shown_lines):
         row = first_row + i
         if kind == "blank":  # its label cell empty in compact form (pivot_layout_options)
             if not tabular:
@@ -769,15 +782,16 @@ def layout(
                 number_format = (
                     14  # a date in a field without a format (capture pivot_refresh, order)
                 )
-            cells[row, left] = (value, "row", level, number_format)
-        for j in range(width):
+            first = column_of.index(column_of[level])  # its column's first field
+            cells[row, left + column_of[level]] = (value, "row", level - first, number_format)
+        for j in range(width if data else 0):  # no data fields: no value cells (pivot_outline)
             c, d = slots[j] if cols else (0, j)
             got = refresh.values.get((i, c, d))
             if isinstance(got, datetime.datetime):
                 got = serial(got, date1904)
             cells[row, first_column + j] = (got, "value", 0, data[d].number_format or 0)
     _page_cells(table, refresh, date1904, item, cells, top, left)
-    bottom = first_row + len(refresh.row_lines) - 1
+    bottom = first_row + len(shown_lines) - 1
     return Layout(top, left, bottom, first_column - 1 + width, header_row, data_row, span, cells,
                   len(table.page_fields))  # fmt: skip
 
