@@ -119,3 +119,22 @@ def test_a_table_excel_adds(case, name, style):
     ids = re.findall(r'xr:uid="(\{[^}]*\})"', ours)
     assert len(ids) == 2
     assert ids[0] == ids[1]
+
+
+def test_a_column_s_differential_formats_are_written(tmp_path):
+    """The columns' ``dataDxfId`` (and the header's and totals' ids) as given, in the schema's
+    order, after the name as Excel writes them (capture ``table_calc``)."""
+    import dataclasses
+
+    base, out = tmp_path / "plain.xlsx", tmp_path / "out.xlsx"
+    note_anchor._plain(base)
+    one = dataclasses.replace(_column("One", label="Total"), data_dxf_id=0, header_row_dxf_id=1)
+    two = dataclasses.replace(_column("Two", function="sum"), data_dxf_id=2, totals_row_dxf_id=3)
+    _add(base, out, [TableStep((1, 1, 4, 2), [one, two], totals=True)])
+    with xlio.open(out) as wb:
+        (table,) = wb["Data"].tables
+        assert [(c.header_row_dxf_id, c.data_dxf_id, c.totals_row_dxf_id)
+                for c in table.columns] == [(1, 0, None), (None, 2, 3)]  # fmt: skip
+    with zipfile.ZipFile(out) as z:
+        part = z.read("xl/tables/table1.xml").decode()
+    assert re.search(r'name="One" totalsRowLabel="Total" headerRowDxfId="1" dataDxfId="0"/>', part)

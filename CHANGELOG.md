@@ -247,6 +247,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
 ### Fixed
+- `xlio.edit.Sheet.add_table` writes its columns' `data_dxf_id`, `header_row_dxf_id` and (with totals)
+  `totals_row_dxf_id`, which it ignored.
 - `refresh_pivot` and `refresh_pivots` change nothing when they refuse: a refusal that came while
   a table's cells were laid (a pivot format's differential format, for example) could leave the
   table half written and formats added for it; now every change of the call is undone first, so

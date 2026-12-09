@@ -98,6 +98,14 @@ def table_xml(table_id: int, name: str, step: TableStep) -> bytes:
             attrs += f' totalsRowLabel="{_esc(column.totals_row_label)}"'
         if step.totals and column.totals_row_function is not None:
             attrs += f' totalsRowFunction="{column.totals_row_function}"'
+        # the differential formats in the schema's order, as Excel writes dataDxfId after the
+        # name (capture table_calc)
+        for value, attr in ((column.header_row_dxf_id, "headerRowDxfId"),
+                            (column.data_dxf_id, "dataDxfId"),
+                            (column.totals_row_dxf_id if step.totals else None,
+                             "totalsRowDxfId")):  # fmt: skip
+            if value is not None:
+                attrs += f' {attr}="{value}"'
         inner = ""
         if column.calculated_formula is not None:
             formula = _text(column.calculated_formula)

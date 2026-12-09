@@ -666,8 +666,10 @@ class Sheet:
 
         ``columns`` name the table's columns, one per column of the range, in order: their
         ``name`` (which the header cells must hold: their values are the caller's to set),
-        ``calculated_formula``, and with ``totals`` their ``totals_row_label``,
-        ``totals_row_function`` and ``totals_row_formula`` are written; ids are made. Formulas
+        ``calculated_formula``, ``header_row_dxf_id`` and ``data_dxf_id`` (differential formats
+        of the workbook, by index), and with ``totals`` their ``totals_row_label``,
+        ``totals_row_function``, ``totals_row_formula`` and ``totals_row_dxf_id`` are written;
+        ids are made. Formulas
         are in file form, without ``=``, never parsed. ``style`` is the table style; ``None``
         gives the workbook's default table style (``tableStyles defaultTableStyle``) with row
         stripes, as Excel's Create Table dialog and its object model both do (capture
