@@ -195,8 +195,22 @@ class _Grid:
     def column_of(self, level: int) -> int:
         return self.left + (level if self.tabular else 0)
 
+    @property
+    def on_rows(self) -> bool:
+        return -2 in self.table.row_fields
+
+    def sheet_rows(self) -> list[tuple[int, int, int]]:
+        """With the values on the rows: each sheet row's (row, line, data field).
+
+        In tabular form each line takes one row per data field.
+        """
+        return [(self.first_row + i * self.data + d, i, d)
+                for i in range(len(self.row_lines)) for d in range(self.data)]  # fmt: skip
+
     def values(self) -> list[tuple[int, int, int]]:
         """Every value cell: (row line, column line, data field)."""
+        if self.on_rows:
+            return [(i, 0, d) for _, i, d in self.sheet_rows()]
         if self.cols:
             return [
                 (i, j, 0) for i in range(len(self.row_lines)) for j in range(len(self.col_lines))
@@ -204,6 +218,8 @@ class _Grid:
         return [(i, 0, d) for i in range(len(self.row_lines)) for d in range(self.data)]
 
     def at(self, i: int, j: int, d: int) -> tuple[int, int]:
+        if self.on_rows:
+            return self.first_row + i * self.data + d, self.first_column
         return self.first_row + i, self.first_column + j + d
 
     def whole(self) -> set[tuple[int, int]]:
@@ -382,8 +398,68 @@ def _offset(cells: set[tuple[int, int]], offset: str) -> set[tuple[int, int]]:
     return {(r, c) for r in rows for c in columns}
 
 
+def _on_rows(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
+    """A normal area's cells on a table whose values are on the rows, in tabular form.
+
+    The values field is the deepest row level (capture ``pivot_layouts``).
+    """
+    fields = [r for r in f.references if r.field in g.rows]
+    data = [r for r in f.references if r.field == -2]
+    if any(r.subtotal for r in f.references) or f.grand_col or (f.grand_row and f.references):
+        raise ValueError("a pivot area of this shape on a table with its values on the rows")
+    level = {fi: k for k, fi in enumerate(g.rows)}
+    picked = set(range(g.data))
+    for r in data:
+        if r.items is not None:
+            picked &= set(r.items)
+    last = g.left + g.span - 1
+    out: set[tuple[int, int]] = set()
+    for row, i, d in g.sheet_rows():
+        members, kind = g.row_lines[i]
+        if f.grand_row:
+            if kind == "grand":
+                if not f.label_only:
+                    out.add((row, g.first_column))
+                if f.label_only or not f.data_only:
+                    out |= {(row, c) for c in range(g.left, last + 1)}
+            continue
+        if d not in picked:
+            continue
+        if not f.label_only:  # values
+            deepest = max((level[r.field] for r in fields), default=None)
+            if deepest is None:
+                ok = True
+            else:
+                ok = kind != "grand" and len(members) == deepest + 1 and (
+                    kind == "subtotal" or deepest == len(g.rows) - 1) and _matches(
+                    members, fields, level)  # fmt: skip
+            if ok:
+                out.add((row, g.first_column))
+        if f.label_only or not f.data_only:  # labels
+            if kind == "grand":
+                continue
+            if data and not fields:  # the data fields' names
+                out.add((row, last))
+            elif fields and not data:  # the deepest field's column over its item's lines
+                deepest = max(level[r.field] for r in fields)
+                selected = [r for r in fields if r.selected]
+                if [level[r.field] for r in selected] != [deepest]:
+                    continue
+                if kind == "item" and len(members) > deepest and _matches(members, fields, level):
+                    out.add((row, g.left + deepest))
+            else:
+                raise ValueError("a pivot area of labels of this shape on a table with its "
+                                 "values on the rows")  # fmt: skip
+    return out
+
+
 def _cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     """The cells a record covers."""
+    if g.on_rows and f.kind == "normal":
+        cells = _on_rows(g, f)
+        return cells if f.offset is None else _offset(cells, f.offset)
+    if g.on_rows and f.kind not in ("all", "origin"):
+        raise ValueError(f"a pivot area of type {f.kind} on a table with its values on the rows")
     if f.kind == "all":
         if f.references or f.grand_row or f.grand_col:
             raise ValueError("a pivot area of type all with references")
@@ -426,6 +502,8 @@ def _check(
     if not [i for i in table.row_fields if i >= 0]:
         raise ValueError("pivot formats on a table without row fields")
     pages = {p.field for p in table.page_fields}
+    if -2 in table.row_fields and not tabular_form(table):
+        raise ValueError("pivot formats on a table with its values on the rows, compact")
     if len(table.data_fields) > 1 and [i for i in table.column_fields if i >= 0]:
         raise ValueError("pivot formats on a table with data fields beside a column field")
     if drops:

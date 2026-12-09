@@ -1724,8 +1724,8 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
             d.show_data_as != "normal"
         ):
             raise ValueError(f"a data field summarized by {d.function} ({d.show_data_as})")
-    if -2 in table.row_fields or table.column_fields.count(-2) > 1:
-        raise ValueError("a pivot table with its values on the rows")
+    if table.row_fields.count(-2) > 1 or table.column_fields.count(-2) > 1:
+        raise ValueError("a pivot table with its values field twice")
     if -2 in table.column_fields[:-1]:
         raise ValueError("a pivot table with its values before a column field")
     if len([i for i in table.column_fields if i >= 0]) > 1 and len(table.data_fields) > 1:

@@ -118,6 +118,42 @@ def _captured(
     return _refresh_of(table, records, cells)
 
 
+def _values_on_rows(table: xlio.PivotTable, cells: dict) -> tuple[list, dict]:
+    """Excel's rows of a table with its values on the rows, as compute gives them: each line
+    once, its values by data field."""
+    from xlio._clear import parse_box
+
+    box = parse_box(table.location.ref)
+    assert box is not None
+    first = box[0] + table.location.first_data_row
+    column = box[1] + table.location.first_data_column
+    count = len([i for i in table.row_fields if i >= 0])
+    lines: list = []
+    values = {}
+    previous: tuple[int, ...] = ()
+    for s, line in enumerate(table.row_items):
+        members = previous[: line.repeat] + line.members
+        previous = members
+        d = line.data_field
+        if line.type == "grand":
+            logical = ((), "grand")
+        elif line.type == "default":
+            logical = (members, "subtotal")
+        elif len(members) == count:  # the item's own line (compact form): no values
+            lines.append((members, "item"))
+            continue
+        else:
+            logical = (members[:count], "item")
+            d = members[count]
+        if logical[1] == "item":  # an item's first data field starts its line
+            if not lines or lines[-1] != logical:
+                lines.append(logical)
+        elif d == 0:
+            lines.append(logical)
+        values[len(lines) - 1, 0, d] = cells.get((first + s, column))
+    return lines, values
+
+
 def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefresh:
     cache = table.cache
     names = [f.name for f in cache.fields if f.database_field]
@@ -148,6 +184,8 @@ def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefr
         else:
             for d in range(len(table.data_fields)):
                 values[i, 0, d] = cells.get((first + i, start + d))
+    if -2 in table.row_fields:
+        row_lines, values = _values_on_rows(table, cells)
     return PivotRefresh(
         source=source,
         items={
@@ -447,7 +485,25 @@ def _layouts(case: str, platform: str) -> tuple[list, list]:
         out = io.BytesIO()
         package.save_to(out)
     ours = _for_mac(_normal(pivot_layouts.records(out.getvalue())))
-    return ours, _for_mac(_normal(rows))
+
+    def flipped(rows: list) -> list:
+        """Without what the bases' changes wrote and Excel's save writes anew: ``dataOnRows``'
+        place, the format records (kept as the base has them; the cells are compared)."""
+        text = "\n".join("\t".join(r) for r in rows).replace(' dataOnRows="1"', "")
+        text = re.sub(r"<formats\b.*?</formats>", "", text)
+        return text.split("\n")
+
+    return flipped(ours), flipped(_for_mac(_normal(rows)))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize(
+    "case", [c for c in pivot_layouts.CASES if c.startswith(("rows_values", "fmt_"))]
+)
+def test_values_on_the_rows(case, platform):
+    """Each line once per data field, formats on them too (capture ``pivot_layouts``)."""
+    ours, excel = _layouts(case, platform)
+    assert ours == excel
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
