@@ -210,9 +210,10 @@ def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefr
             for d in range(per):
                 for n, j in enumerate(items):
                     values[i, j, d] = cells.get((first + i, start + d * len(items) + n))
-                values[i, kinds.index("grand"), d] = cells.get(
-                    (first + i, start + per * len(items) + d)
-                )
+                if "grand" in kinds:  # the column grand totals on
+                    values[i, kinds.index("grand"), d] = cells.get(
+                        (first + i, start + per * len(items) + d)
+                    )
         elif cols:
             for j in range(len(column_lines)):
                 for d in range(per):
