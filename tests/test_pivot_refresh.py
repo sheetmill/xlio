@@ -806,6 +806,15 @@ def test_layout_options(case, platform):
             return dataclasses.replace(refresh, values={
                 k: xlio.ErrorCode.DIV0 if shown.get(k) == "N/A" else v
                 for k, v in refresh.values.items()})  # fmt: skip
+        if case.startswith("blank_"):  # compute gives no blank lines: xlio lays them out
+            kept = [k for k, line in enumerate(refresh.row_lines) if line.type != "blank"]
+            moved = {k: n for n, k in enumerate(kept)}
+            return dataclasses.replace(
+                refresh,
+                row_lines=[refresh.row_lines[k] for k in kept],
+                values={(moved[i], j, d): v for (i, j, d), v in refresh.values.items()
+                        if i in moved},
+            )  # fmt: skip
         return refresh
 
     if case in _OPTIONS_NOT_MODELED:
@@ -816,9 +825,7 @@ def test_layout_options(case, platform):
     assert _resaved(ours) == _resaved(excel)
 
 
-_OPTIONS_NOT_MODELED = {
-    **dict.fromkeys(["blank_cmp", "blank_tab"], "insertBlankRow"),
-}  # captured, not laid out yet
+_OPTIONS_NOT_MODELED: dict[str, str] = {}  # captured, not laid out yet
 
 
 def test_empty_tables_of_other_shapes_are_refused():

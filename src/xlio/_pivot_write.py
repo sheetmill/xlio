@@ -47,6 +47,7 @@ latest (a whole day's, a day later) as for dates alone.
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
 import re
 from collections.abc import Mapping, Sequence
@@ -215,13 +216,37 @@ def whole_lines(lines: Sequence[PivotLine]) -> list[PivotLine]:
     return out
 
 
+def blank_lines(refresh: PivotRefresh, levels: Sequence[int]) -> PivotRefresh:
+    """``refresh`` with a blank line after each group of the row fields at ``levels``.
+
+    As Excel lays out a field's "Insert blank line after each item label" (``insertBlankRow``;
+    capture ``pivot_layout_options``): after the group's last line, its subtotal included, the
+    deeper fields' first; the values re-keyed to the lines' new places.
+    """
+    lines = list(refresh.row_lines)
+    out: list[PivotLine] = []
+    moved: dict[int, int] = {}
+    for k, line in enumerate(lines):
+        moved[k] = len(out)
+        out.append(line)
+        if line.type == "grand":
+            continue
+        after = lines[k + 1].members if k + 1 < len(lines) and lines[k + 1].type != "grand" else ()
+        for level in sorted(levels, reverse=True):
+            group = tuple(line.members[: level + 1])
+            if len(group) == level + 1 and tuple(after[: level + 1]) != group:
+                out.append(PivotLine("blank", 0, group))
+    values = {(moved[i], j, d): v for (i, j, d), v in refresh.values.items()}
+    return dataclasses.replace(refresh, row_lines=out, values=values)
+
+
 def pairs(lines: Sequence[PivotLine]) -> list[tuple[tuple[int, ...], str]]:
     """Normal lines (:func:`normal_lines`) as (members, kind).
 
     The kind: ``item``, ``subtotal`` (the automatic one), ``grand``, or the subtotal function's
     line type (``sum``, ...).
     """
-    kinds = {"data": "item", "default": "subtotal", "grand": "grand"}
+    kinds = {"data": "item", "default": "subtotal", "grand": "grand", "blank": "blank"}
     return [(tuple(line.members), kinds.get(line.type, line.type)) for line in lines]
 
 
@@ -685,7 +710,10 @@ def layout(
     shown_before: tuple[int, ...] = ()
     for i, (members, kind) in enumerate(pairs(refresh.row_lines)):
         row = first_row + i
-        if kind == "grand" and not rows and not span:
+        if kind == "blank":  # its label cell empty in compact form (pivot_layout_options)
+            if not tabular:
+                cells[row, left] = (None, "row", 0, 0)
+        elif kind == "grand" and not rows and not span:
             pass
         elif kind == "grand" and not rows:  # the data field's name (capture pivot_layouts)
             cells[row, left] = (data[0].name, "plain", 0, 0)
@@ -1184,6 +1212,11 @@ def _lines(
     for members, kind in lines:
         if kind == "grand":
             out.append('<i t="grand"><x/></i>')
+            previous = ()
+            continue
+        if kind == "blank":  # every member, as a subtotal's line
+            out.append('<i t="blank">' + "".join(f'<x v="{m}"/>' if m else "<x/>"
+                                                for m in members) + "</i>")  # fmt: skip
             previous = ()
             continue
         if kind == "subtotal" and (not rows or len(members) - 1 in bottom):

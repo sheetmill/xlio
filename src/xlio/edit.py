@@ -83,6 +83,7 @@ from xlio._pivot_write import (
     TABLE_TYPE,
     BuildFunction,
     PivotRefresh,
+    blank_lines,
     cache_xml,
     data_field_names,
     frame_border,
@@ -1210,6 +1211,11 @@ class Sheet:
         if options.repeat and -2 in table.row_fields:
             raise ValueError("a pivot table with item labels repeated beside the values on the "
                              "rows (not modeled yet)")  # fmt: skip
+        if options.blank:  # laid out by Excel, not computed (pivot_layout_options)
+            if step.formats:
+                raise ValueError("a pivot table with blank lines after items and formats of its "
+                                 "own (not modeled yet)")  # fmt: skip
+            refresh = blank_lines(refresh, options.blank)
         at = layout(table, refresh, step.date1904, options.repeat)
         for at_cell, (value, role, level, number_format) in list(at.cells.items()):
             if role != "value":
@@ -1754,6 +1760,8 @@ class _Options(NamedTuple):
     """The fields whose item labels are repeated on each line (``fillDownLabels``)."""
     merge: bool = False
     """Item labels merged over their lines and centered (``mergeItem``)."""
+    blank: tuple[int, ...] = ()
+    """The row fields' levels with a blank line after each of their groups (``insertBlankRow``)."""
 
 
 def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
@@ -1771,15 +1779,18 @@ def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
     ns = root.tag[: root.tag.index("}") + 1] if root.tag.startswith("{") else ""
     rows = [i for i in table.row_fields if i >= 0]
     repeat = set()
+    blank: list[int] = []
     for k, e in enumerate(root.iter(f"{ns}pivotField")):
         if e.get("insertBlankRow") == "1" and k in rows[:-1]:  # the innermost's: no line
-            raise ValueError("a pivot table with blank lines after items (insertBlankRow) "
-                             "(not modeled yet)")  # fmt: skip
+            blank.append(rows.index(k))
         if any(x.get("fillDownLabels") == "1" for x in e.iter() if x is not e):
             repeat.add(table.fields[k].name)
     error = (a.get("errorCaption") or "") if a.get("showError") == "1" else None
     empty = "missingCaption" in a or a.get("showMissing") == "0"
-    return _Options(empty, error, frozenset(repeat), merge)
+    if blank and -2 in table.row_fields:
+        raise ValueError("a pivot table with blank lines after items beside the values on the "
+                         "rows (not modeled yet)")  # fmt: skip
+    return _Options(empty, error, frozenset(repeat), merge, tuple(sorted(blank)))
 
 
 def _merges_inside(merges: Sequence[str], table: xlio.PivotTable) -> tuple[str, ...]:
