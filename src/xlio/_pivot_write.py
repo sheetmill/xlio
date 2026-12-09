@@ -745,6 +745,13 @@ def layout(
             else:
                 cells[row, left] = (f"{text} {function_word(kind)}", "row", level, 0)
         elif tabular:
+            folded = kind == "subtotal" and not getattr(
+                item(rows[len(members) - 1], members[-1]), "show_details", True
+            )
+            if (
+                folded
+            ):  # a collapsed item: its own line, labeled as an item (pivot_collapsed_formats)
+                kind = "item"
             if kind == "subtotal":
                 level = len(members) - 1
                 label = _label(item(rows[level], members[-1]), date1904)
@@ -1207,12 +1214,19 @@ def _values_on_rows(
                   span, cells, len(table.page_fields))  # fmt: skip
 
 
+def _shown(items: Sequence[PivotItem], position: int) -> bool:
+    """Whether the data item at ``position`` shows its details (not collapsed)."""
+    data = [i for i in items if i.type == "data"]
+    return not (0 <= position < len(data)) or data[position].show_details
+
+
 def _lines(
     lines: Sequence[tuple[tuple[int, ...], str]],
     values_axis: int,
     *,
     rows: bool = False,
     bottom: frozenset[int] = frozenset(),
+    folded: frozenset[tuple[int, ...]] = frozenset(),
 ) -> str:
     """``rowItems``' or ``colItems``' lines.
 
@@ -1235,7 +1249,11 @@ def _lines(
                                                 for m in members) + "</i>")  # fmt: skip
             previous = ()
             continue
-        if kind == "subtotal" and (not rows or len(members) - 1 in bottom):
+        if (
+            kind == "subtotal"
+            and (not rows or len(members) - 1 in bottom)
+            and members not in folded
+        ):
             body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in members)
             out.append(f'<i t="default">{body}</i>')
             previous = ()
@@ -1349,9 +1367,16 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
         k for k, i in enumerate(i for i in table.row_fields if i >= 0)
         if not table.fields[i].subtotal_top or not table.fields[i].outline
     )  # fmt: skip
-    row_items = (
-        f'<rowItems count="{len(rows)}">{_lines(rows, 0, rows=True, bottom=bottom)}</rowItems>'
-    )
+    placed = [table.fields[i].name for i in table.row_fields if i >= 0]
+    folded = frozenset(
+        m
+        for m, k in rows
+        if k == "subtotal"
+        and 0 < len(m) <= len(placed)
+        and not _shown(refresh.items.get(placed[len(m) - 1], ()), m[-1])
+    )  # collapsed items' lines: data lines in every form (capture pivot_collapsed_formats)
+    body = _lines(rows, 0, rows=True, bottom=bottom, folded=folded)
+    row_items = f'<rowItems count="{len(rows)}">{body}</rowItems>'
     for page, position in zip(table.page_fields, chosen_items(table, refresh), strict=True):
         if position is not None and position != page.item:  # the chosen item moved on
             data = re.sub(

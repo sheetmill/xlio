@@ -23,6 +23,7 @@ from capture import (
     pivot_axis_formats,
     pivot_build,
     pivot_col_formats,
+    pivot_collapsed_formats,
     pivot_combos,
     pivot_fields,
     pivot_filters,
@@ -823,6 +824,14 @@ def test_a_refresh_leaving_no_columns_is_refused():
         pytest.raises(ValueError, match="no columns"),
     ):
         package.sheet("Pivot").refresh_pivot("PT", refresh)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_collapsed_formats.CASES))
+def test_formats_beside_a_collapsed_item(case, platform):
+    """Formats with an item collapsed (capture ``pivot_collapsed_formats``)."""
+    ours, excel = _layouts(case, platform, pivot_collapsed_formats)
+    assert ours == excel
 
 
 def test_empty_tables_of_other_shapes_are_refused():

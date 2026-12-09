@@ -397,6 +397,12 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         if kind == "grand" or len(members) < deepest + 1 or not _matches(members, row_refs, level):
             continue
         totals = kind == "subtotal" and len(members) == deepest + 1 and g.separate(field)
+        items = [i for i in g.table.fields[field].items if i.type == "data"]
+        spot = members[deepest] if len(members) > deepest else -1
+        if totals and g.tabular and 0 <= spot < len(items) and not items[spot].show_details:
+            # a collapsed item's line in tabular form: its label across the label columns
+            out |= {(g.first_row + k, c) for c in range(g.column_of(deepest), last + 1)}
+            continue  # (capture pivot_collapsed_formats)
         if totals:
             continue
         if own:
@@ -604,9 +610,6 @@ def _check(
         raise ValueError("pivot formats on a table with data fields beside a column field")
     if drops:
         raise ValueError("pivot formats on a cache that drops missing items")
-    for f in table.fields:
-        if any(not i.show_details for i in f.items):
-            raise ValueError("pivot formats on a table with collapsed items")
     for record in formats:
         if record.kind == "button" and (record.field in pages) != (record.axis == "axisPage"):
             raise ValueError("a pivot format on a page field's button off the page axis")

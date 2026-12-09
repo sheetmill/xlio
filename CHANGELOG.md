@@ -69,8 +69,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   returns the table's new range. A table's own formats (`<formats>`: parts of the table a person
   formatted) are kept and laid on the cells they cover after the refresh, as Excel lays them
   (labels, values, grand lines, the origin, buttons, offsets; fills, fonts and number formats);
-  shapes whose cells are not captured are refused by name (outline form, page fields, collapsed
-  items, borders, ...). With two or more column fields a format of column labels selects the
+  shapes whose cells are not captured are refused by name (outline form, page fields, borders,
+  ...); beside a collapsed item, whose line in tabular form is a data line labeled as an item, its
+  label covers that line across the label columns (capture `pivot_collapsed_formats`). With two or more column fields a format of column labels selects the
   deepest referenced field's labels in its header row, a subtotal's or the grand column's label
   down to the last header row, a column field's button a cell of its own in compact form too, and
   an area of labels without references nothing (capture `pivot_col_formats`). Tabular form is taken from the fields on the table's
