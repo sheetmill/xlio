@@ -1718,6 +1718,28 @@ def _merged(refreshes: list[PivotRefresh]) -> PivotRefresh:
     return dataclasses.replace(first, shared_items=shared, number_formats=formats)
 
 
+def _unmodeled_option(root: Any) -> str | None:
+    """The first layout option of a pivot table's definition that a refresh does not model.
+
+    Each changes the table's cells (labels repeated or merged, texts in empty or error cells,
+    blank lines); returned by its description, ``None`` without any.
+    """
+    a = root.attrib
+    if a.get("mergeItem") == "1":
+        return "merged item labels (mergeItem)"
+    if a.get("showError") == "1":
+        return "a text for error values (showError)"
+    if "missingCaption" in a or a.get("showMissing") == "0":
+        return "a text for empty cells (missingCaption, showMissing)"
+    for e in root.iter():
+        tag = e.tag.rsplit("}", 1)[-1]
+        if tag == "pivotField" and e.get("insertBlankRow") == "1":
+            return "blank lines after items (insertBlankRow)"
+        if e.get("fillDownLabels") == "1" or e.get("fillDownLabelsDefault") == "1":
+            return "item labels repeated (fillDownLabels)"
+    return None
+
+
 def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     """Refuse a pivot table outside the core subset, or a refresh that does not fit it."""
     source = table.cache.source
@@ -2066,6 +2088,9 @@ class Package:
                                if s.tag.endswith("}worksheetSource")), None)  # fmt: skip
                 if source is not None and f"{{{_REL}}}id" in source.attrib:
                     raise ValueError("a pivot table whose source is a range of another workbook")
+                option = _unmodeled_option(reading.parts.xml(table.part))
+                if option is not None:
+                    raise ValueError(f"a pivot table with {option} (not modeled yet)")
                 formats: tuple[Any, ...] = ()
                 drops = False
                 if any(u.path == "pivotTableDefinition/formats" for u in table.unparsed):

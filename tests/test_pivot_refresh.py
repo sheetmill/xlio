@@ -337,6 +337,39 @@ def test_a_field_of_dates_among_numbers_takes_its_dates_bounds():
         datetime.datetime(2024, 3, 1), datetime.datetime(2025, 1, 2))  # fmt: skip
 
 
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        (b'<pivotTableDefinition ', b'<pivotTableDefinition mergeItem="1" ', "mergeItem"),
+        (b'<pivotTableDefinition ', b'<pivotTableDefinition showError="1" errorCaption="x" ',
+         "showError"),
+        (b'<pivotTableDefinition ', b'<pivotTableDefinition missingCaption="-" ', "missingCaption"),
+        (b'<pivotTableDefinition ', b'<pivotTableDefinition showMissing="0" ', "missingCaption"),
+        (b'<pivotField axis="axisRow"', b'<pivotField insertBlankRow="1" axis="axisRow"',
+         "insertBlankRow"),
+    ],
+)  # fmt: skip
+def test_layout_options_not_modeled_are_refused(old, new, message):
+    """Options that change a table's cells, refused by name until captured."""
+    refresh = _refresh(FILES / "basic.after.xlsx")
+    changed = io.BytesIO()
+    with (
+        zipfile.ZipFile(FILES / "basic.before.xlsx") as src,
+        zipfile.ZipFile(changed, "w") as dst,
+    ):
+        for info in src.infolist():
+            part = src.read(info)
+            if info.filename == "xl/pivotTables/pivotTable1.xml":
+                assert old in part
+                part = part.replace(old, new, 1)
+            dst.writestr(info, part)
+    with (
+        xlio.edit.open(io.BytesIO(changed.getvalue())) as package,
+        pytest.raises(ValueError, match=message),
+    ):
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+
+
 def test_refusals():
     refresh = _refresh(FILES / "basic.after.xlsx")
     with xlio.edit.open(FILES / "basic.before.xlsx") as package:
