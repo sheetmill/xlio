@@ -133,6 +133,11 @@ DXFS = {  # differential formats by name, of the shapes Excel's own files hold
     "box_thin": f"<dxf><border>{_sides('thin', 'left right top bottom')}</border></dxf>",
     "bottom_thin": f"<dxf><border>{_sides('thin', 'bottom')}</border></dxf>",
     "sides_bare": "<dxf><border><left/><right/><top/><bottom/></border></dxf>",
+    "box_inner": ("<dxf><border>" + _sides("thin", "left right top bottom")
+                  + '<vertical style="thin"><color indexed="64"/></vertical>'
+                  '<horizontal style="thin"><color indexed="64"/></horizontal></border></dxf>'),
+    "inner_only": ('<dxf><border><horizontal style="thin"><color indexed="64"/></horizontal>'
+                   "</border></dxf>"),
     "center": '<dxf><alignment horizontal="center" readingOrder="0"/></dxf>',
     "mixed": ('<dxf><font><b/></font><numFmt numFmtId="3" formatCode="#,##0"/>'
               '<alignment horizontal="center" readingOrder="0"/>'
