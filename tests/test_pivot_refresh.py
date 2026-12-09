@@ -36,6 +36,7 @@ from capture import (
     pivot_functions,
     pivot_grand_formats,
     pivot_group,
+    pivot_header_labels,
     pivot_layout_options,
     pivot_layouts,
     pivot_merge_more,
@@ -1294,6 +1295,30 @@ def test_each_setting_refreshed(case, platform):
     ours = ["\t".join(r) for r in _for_mac(_normal(pivot_build_options.records(out.getvalue())))]
     excel = ["\t".join(r) for r in _for_mac(_normal(rows))]
     assert _resaved(ours) == _resaved(excel)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_header_labels.CASES))
+def test_header_cells_by_the_fields_forms(case, platform):
+    """Field names or ``Row Labels`` and ``Column Labels``, outline and tabular fields mixed, as
+    Excel refreshes the tables it built so (capture ``pivot_header_labels``); and their cells as
+    built, from the table as it is."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_header_labels.tsv", case)
+    data = (pivot_header_labels.FILES / f"{case}.before.xlsx").read_bytes()
+
+    def refreshed(refresh: PivotRefresh) -> list[tuple[str, ...]]:
+        with xlio.edit.open(io.BytesIO(data), platform=platform) as package:
+            package.sheet("Pivot").refresh_pivot("PT", refresh)
+            out = io.BytesIO()
+            package.save_to(out)
+        return _for_mac(_normal(pivot_header_labels.records(out.getvalue())))
+
+    ours = ["\t".join(r) for r in refreshed(_captured(rows))]
+    assert _resaved(ours) == _resaved(["\t".join(r) for r in _for_mac(_normal(rows))])
+    stored = ["\t".join(r).split("\t") for r in pivot_header_labels.records(data)]
+    again = [r for r in refreshed(_captured(stored)) if r[0] == "cell"]
+    assert again == [r for r in _for_mac(_normal(stored)) if r[0] == "cell"]
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])

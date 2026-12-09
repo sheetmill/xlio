@@ -290,6 +290,11 @@ class PivotFilter:
         name: Its name, or ``None``; a timeline's filter has the field's.
         auto_filter: The comparison and its values, as an autofilter of one column, or ``None``.
         whole_day: Dates compared by whole days (the ``x15`` extension's ``useWholeDay``).
+        data_field: For a value or Top 10 filter, the data field whose totals it compares, by its
+            place among the table's data fields (``iMeasureFld``), or ``None``.
+        value1: The value it compares with, as the file stores it, a text (``stringValue1``), or
+            ``None``: a label or value filter's; the others' are in ``auto_filter`` alone.
+        value2: The second, where it has two (``stringValue2``), or ``None``.
     """
 
     field: int
@@ -299,6 +304,9 @@ class PivotFilter:
     name: str | None = None
     auto_filter: AutoFilter | None = None
     whole_day: bool = False
+    data_field: int | None = None
+    value1: str | None = None
+    value2: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1007,6 +1015,9 @@ def _filter(element: ET.Element, unparsed: list[Unparsed]) -> PivotFilter:
         element.get("name"),
         auto_filter,
         whole_day,
+        integer(element.get("iMeasureFld")),
+        element.get("stringValue1"),
+        element.get("stringValue2"),
     )
 
 

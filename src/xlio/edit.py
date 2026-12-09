@@ -96,8 +96,10 @@ from xlio._pivot_write import (
     new_records_xml,
     new_table_xml,
     normal_lines,
+    outer_rows,
     pairs,
     records_xml,
+    saved_form,
     table_xml,
     tabular_form,
 )
@@ -1239,9 +1241,10 @@ class Sheet:
         A calculated item (``xlio.PivotTable.calculated_items``) is given among its field's
         items and shared items, its place and name kept, its cells computed by the caller; its
         formula and the solve order stay as stored (capture ``pivot_calc_items``, both
-        platforms). What Excel refuses to refresh beside one is refused: an average, standard
-        deviation or variance, two data fields of one field, its field on the page axis and
-        subtotals by function.
+        platforms). A formula not in the form Excel saves (``East+West`` for
+        ``Region[East]+Region[West]``), which Excel would rewrite, is refused, and what Excel
+        refuses to refresh beside a calculated item: an average, standard deviation or variance,
+        two data fields of one field, its field on the page axis and subtotals by function.
 
         Args:
             name: The pivot table's name, case aside.
@@ -2363,10 +2366,14 @@ def _check_pivot(
     placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
     tabular = tabular_form(table)  # by its fields (tests/files/pivot_formats)
     compact = all(f.compact and f.outline for f in placed) and (bool(placed) or table.compact)
-    outline = bool(placed) and all(f.outline for f in placed)  # capture pivot_outline
+    outline = (  # captures pivot_outline, pivot_header_labels
+        bool(placed)
+        and all(f.outline for f in outer_rows(table))
+        and all(f.outline for f in placed if f.compact)
+    )
     if not (compact or tabular or outline):  # tabular form: capture pivot_tabular
         raise ValueError("a pivot table neither in compact, outline nor tabular form")
-    if outline and not compact and -2 in table.row_fields:
+    if not (compact or tabular) and -2 in table.row_fields:
         raise ValueError("a pivot table in outline form with its values on the rows")
     rows = [i for i in table.row_fields if i >= 0]
     cols = [i for i in table.column_fields if i >= 0]
@@ -2452,6 +2459,11 @@ def _check_calculated(table: xlio.PivotTable) -> None:
         raise ValueError("a calculated item not in the form Excel writes")
     if not table.calculated_items:
         return
+    for item in table.calculated_items:
+        if not saved_form(item.formula):
+            raise ValueError(f"the calculated item {item.name!r}, its formula {item.formula!r} not "
+                             "in the form Excel saves (Region[East]+Region[West]), which Excel "
+                             "would rewrite (not modeled yet)")  # fmt: skip
     sources = [d.field for d in table.data_fields]
     if len(set(sources)) != len(sources):
         raise ValueError("a pivot table with calculated items and two data fields of one field, "

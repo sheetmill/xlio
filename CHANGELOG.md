@@ -35,7 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `unparsed`), `Sheet.slicers` and `Sheet.timelines` (`Slicer`, its `row_height` in points, and
   `Timeline`), and `PivotCache.pivot_cache_id`, the number those caches name a pivot cache by.
 - `PivotTable.filters` (`PivotFilter`): a pivot table's filters by label, value, date or Top 10, a
-  timeline's among them; `PivotTable.calculated_items` (`CalculatedItem`, in the solve order) and
+  timeline's among them, with the data field a value filter compares (`data_field`) and the values
+  a label or value filter compares with (`value1`, `value2`); `PivotTable.calculated_items` (`CalculatedItem`, in the solve order) and
   `PivotItem.calculated`.
 - `xlio.cache_field_names(headers)`: the names a pivot cache gives a source's fields, a repeated
   header numbered as Excel numbers it (`Units`, `Units2`), for `PivotRefresh.source` and
@@ -277,7 +278,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   slicer's choice is refused.
 - `refresh_pivot` and `refresh_pivots` refresh pivot tables with calculated items (capture
   `pivot_calc_items`, both platforms): the items and their formulas are kept, where they came out as
-  plain items gone from the source; what Excel refuses to refresh beside them is refused.
+  plain items gone from the source; what Excel refuses to refresh beside them is refused, as is a
+  formula not in the form Excel saves (`East+West` for `Region[East]+Region[West]`).
+- A pivot table in outline form beside column fields, built or refreshed, heads its axes with the
+  fields' names where neither the table nor a field on an axis is compact, as Excel does (capture
+  `pivot_header_labels`, both platforms); it wrote `Row Labels` and `Column Labels`. With one
+  field compact beside others not, it writes those, and outline and tabular fields mixed are laid
+  out, where they were refused.
 - A refreshed cache field's flags and bounds count its items gone from the source, and a number
   chosen in a page field is aligned left, as Excel writes them.
 - `xlio.edit.Sheet.add_table(insert_row=True)` writes `insertRow`; the flag was lost before the save.

@@ -506,6 +506,28 @@ def cache_xml(
     return _renumbered_items(out + data[at:], refresh, names, calculated)
 
 
+_SAVED_FORMULA = re.compile(  # possessive throughout: a long text fails at once
+    r"""(?:
+        (?:'(?:[^']|'')*+'|[^\W\d][\w.]*+) \[ (?:'(?:[^']|'')*+'|[^\]'"])++ \]  # Region[East]
+        | "(?:[^"]|"")*+"                                                # a text
+        | (?:\d++(?:\.\d*+)?|\.\d++)(?:[Ee][+-]?\d++)?                  # a number
+        | [^\W\d][\w.]*+(?=\() | (?:TRUE|FALSE)\b | \#[A-Z0-9/]++[!?]?  # a function, a value
+        | [-+*/^&=<>(),%]
+    )++""",
+    re.X,
+)
+
+
+def saved_form(formula: str) -> bool:
+    """Whether a calculated item's formula is written as Excel saves one.
+
+    Every item named with its field (``Region[East]``), without spaces or a leading ``=``. Excel
+    rewrites another (``=East + 'West'``) so when it loads the file (capture
+    ``pivot_calc_items``).
+    """
+    return not formula.startswith("=") and _SAVED_FORMULA.fullmatch(formula) is not None
+
+
 def _renumbered_items(
     data: bytes, refresh: PivotRefresh, names: Sequence[str], calculated: Sequence[CalculatedItem]
 ) -> bytes:
@@ -689,16 +711,24 @@ def page_text(items: Sequence[PivotItem]) -> str | int:
     return shown[0] if len(shown) == 1 else "(Multiple Items)"
 
 
-def tabular_form(table: PivotTable) -> bool:
-    """Whether the table is in tabular form: no field on its axes compact or in outline form.
+def outer_rows(table: PivotTable) -> list[PivotField]:
+    """The row fields with another, or the values field, inside them."""
+    return [table.fields[i] for i in table.row_fields[:-1] if i >= 0]
 
-    The table's own ``compact`` and ``outline`` only seed new fields; without fields on its
-    axes, the table's own flag decides.
+
+def tabular_form(table: PivotTable) -> bool:
+    """Whether the table is in tabular form.
+
+    No field on its axes is compact, and no outer row field in outline form: the innermost row
+    field's and the column fields' outline flags lay out nothing (capture
+    ``pivot_header_labels``). The table's own ``compact`` and ``outline`` only seed new fields;
+    without fields on its axes, the table's own flag decides.
     """
     placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
     if not placed:
         return not table.compact
-    return not any(f.compact or f.outline for f in placed)
+    outer = outer_rows(table) or placed
+    return not any(f.compact for f in placed) and not any(f.outline for f in outer)
 
 
 def layout(
@@ -740,6 +770,11 @@ def layout(
     # tabular form: each row field in a column of its own, the fields' names as the headers,
     # labels plain and subtotals below their groups (capture pivot_tabular)
     tabular = tabular_form(table)
+    # no field compact, nor the table: the fields' names as the headers, in outline form too, its
+    # labels as tabular form's; else Row Labels and Column Labels (capture pivot_header_labels)
+    placed_fields = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
+    named = tabular or not (table.compact or any(f.compact for f in placed_fields))
+    plain = named and not tabular and bool(rows)
     span = max(len(rows), 1) if tabular else 1  # the columns of row labels
     # outline form: a field not compact puts the next in a column of its own, its items on
     # lines of their own as in compact form (capture pivot_outline)
@@ -756,14 +791,14 @@ def layout(
         # the data fields (captures pivot_combos, pivot_values_first, pivot_values_rows)
         if len(data) == 1 and rows:  # without row fields the name is beside the values
             cells[top, left] = (data[0].name, "button", 0, 0)
-        slots = _column_heads(table, refresh, date1904, item, cells, top, first_column, tabular)
+        slots = _column_heads(table, refresh, date1904, item, cells, top, first_column, named)
         heads = len(cols) + (1 if len(data) > 1 else 0)
         if tabular:
             for k, name in enumerate(rows):
                 head = row_caption if k == 0 and table.compact else name
                 cells[top + heads, left + k] = (head, "button", 0, 0)
-        elif rows:  # Row Labels beside column fields, compact or not (capture pivot_outline)
-            cells[top + heads, left] = (row_caption, "button", 0, 0)
+        elif rows:
+            cells[top + heads, left] = (rows[0] if plain else row_caption, "button", 0, 0)
             for k, name in enumerate(rows):  # outline form: each column's first field's name
                 if k and column_of[k] != column_of[k - 1]:
                     cells[top + heads, left + column_of[k]] = (name, "button", 0, 0)
@@ -775,10 +810,8 @@ def layout(
             for k, name in enumerate(rows):
                 head = row_caption if k == 0 and table.compact else name
                 cells[top, left + k] = (head, "button", 0, 0)
-        else:  # without column fields, the first field's name on a table not compact (capture
-            # pivot_build_options, outline; beside column fields Row Labels: pivot_outline)
-            head = row_caption if table.compact or not rows else rows[0]
-            cells[top, left] = (head, "button", 0, 0)
+        else:
+            cells[top, left] = (rows[0] if plain else row_caption, "button", 0, 0)
             for k, name in enumerate(rows):  # outline form: each column's first field's name
                 if k and column_of[k] != column_of[k - 1]:
                     cells[top, left + column_of[k]] = (name, "button", 0, 0)
@@ -788,8 +821,6 @@ def layout(
         width = max(len(data), 1) if data else 0
         header_row, data_row = (1 if len(data) <= 1 else 0), 1
     shown_before: tuple[int, ...] = ()
-    # outline form without column fields on a table not compact: its labels as tabular form's
-    plain = not tabular and not cols and not table.compact and bool(rows)
     shown_lines = pairs(refresh.row_lines) if rows or data else []  # none: the headers alone
     for i, (members, kind) in enumerate(shown_lines):
         row = first_row + i
@@ -911,10 +942,11 @@ def _column_heads(
     cells: dict[tuple[int, int], tuple[Any, str, int, int]],
     top: int,
     first_column: int,
-    tabular: bool,
+    named: bool,
 ) -> list[tuple[int, int]]:
     """The column fields' buttons and the column lines' labels above the values.
 
+    ``named``: a button for each field, by its name, instead of one ``Column Labels``.
     Returns each sheet column's (column line, data field). The values field is laid out as a
     column field whose items are the data fields: its names in a row of their own, a subtotal
     of a field before it once per data field (``East Sum of Amount``, ``2023 Max of Amount``),
@@ -928,7 +960,7 @@ def _column_heads(
     data = table.data_fields
     source_names = [f.name for f in table.cache.fields]
     grand = table.grand_total_caption or "Grand Total"
-    if tabular:
+    if named:
         for k, i in enumerate(fields):
             # the table's own compact flag on: each axis's first header is its caption
             # (tests/files/pivot_formats, base_tab); the Values button among them

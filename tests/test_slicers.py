@@ -135,7 +135,8 @@ TABLE = (
     'val="45657"/></customFilters></filterColumn></autoFilter><extLst><ext '
     'uri="{0605FD5F-26C8-4aeb-8148-2DB25E43C511}"><x15:pivotFilter '
     f'xmlns:x15="{X15}" useWholeDay="1"/></ext></extLst></filter>'
-    '<filter fld="0" type="captionEqual" id="1"><extLst><ext uri="other"/></extLst></filter>'
+    '<filter fld="0" type="valueBetween" id="1" iMeasureFld="1" stringValue1="2" '
+    'stringValue2="5"><extLst><ext uri="other"/></extLst></filter>'
     "</filters></pivotTableDefinition>"
 )
 
@@ -158,9 +159,17 @@ def test_filters_and_calculated_items():
         1, "dateBetween", 3, -1, "Date",
     )  # fmt: skip
     assert dates.whole_day
+    assert (dates.data_field, dates.value1, dates.value2) == (None, None, None)
     assert dates.auto_filter is not None
     assert [c.value for c in dates.auto_filter.columns[0].custom] == ["45352", "45657"]
-    assert label == xlio.PivotFilter(0, "captionEqual", 1)
+    assert label == xlio.PivotFilter(
+        0,
+        "valueBetween",
+        1,
+        data_field=1,
+        value1="2",
+        value2="5",
+    )
     assert [u.path for u in table.unparsed] == ["filter/extLst"]
 
 

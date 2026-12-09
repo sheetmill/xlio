@@ -194,6 +194,26 @@ records, without paths.
 | `pivot_functions` | `capture/pivot_functions.py write`, `read`, `mac` | pivot tables Excel for Windows built with data fields summarized by average, max and min, kept before the refresh in `tests/files/pivot_functions/`, their source changed and the table refreshed, on Windows by the object model and on the Mac by AppleScript on the same kept workbooks: the pivot parts and sheet `Pivot`'s cells |
 | `pivot_group` | `capture/pivot_group.py mac`, `write`, `read` | a pivot table's dates grouped by periods, by a day step and with fixed bounds, its numbers by a step and with fixed bounds, and three items grouped by hand, by AppleScript on the Mac (kept in `tests/files/pivot_group/`), then refreshed after the source changed on both platforms: the pivot parts and sheet `Pivot`'s cells |
 | `pivot_autogroup` | `capture/pivot_autogroup.py write`, `read` | Windows, with a person: a date field ticked in the PivotTable Fields pane (Excel groups it on its own; "Disable automatic grouping" not ticked), the grouped copy kept as `tests/files/pivot_group/auto.grouped.xlsx`, then refreshed after the source changed: the pivot parts and sheet `Pivot`'s cells |
+| `pivot_slicers` | `capture/pivot_slicers.py write`, `read`, `mac` | pivot tables Excel for Windows built, slicers and timelines added and chosen in as a click does (two tables on one cache, page fields, a label filter beside), kept, then refreshed after their source changed: the pivot, slicer and timeline parts and the pivot sheets' cells. The rules read from it: below |
+| `pivot_slicer_states` | `capture/pivot_slicer_states.py write`, `read`, `mac` | the kept builds of `pivot_slicers` with other states written in (a slicer and its table disagreeing, nothing chosen, every chosen item gone, a slicer or timeline over two tables or none, sort and cross-filter options), and slicers over texts, months, days and values leaving the source, refreshed: recorded as for `pivot_slicers` |
+| `pivot_calc_items` | `capture/pivot_calc_items.py cases`, `write`, `read`, `mac` | pivot tables with calculated items (xlrecalc's workbooks, https://github.com/sheetmill/xlrecalc/blob/main/capture/pivot_citem_probe.py, and this package's with items written in, one by Excel's dialog), refreshed: recorded as for `pivot_slicers`, or Excel's refusal |
+| `pivot_header_labels` | `capture/pivot_header_labels.py write`, `read`, `mac` | pivot tables Excel for Windows built in outline, compact and tabular form, single fields' forms changed, kept, then refreshed after their source changed: the pivot parts and cells. Excel heads the axes with the fields' names where neither the table (`compact`) nor any field on an axis is compact, else with `Row Labels` and `Column Labels`, on both |
+
+**Which slicer items have no data** (`nd`; both platforms). An item has data where a record holding it
+passes every other filter of a pivot table its slicer is connected to, of any one of them where
+there are several:
+
+- The other slicers of that table (`pivot_slicers`, cases `two_slicers`, `off_axis`, `copied`), a
+  page field's choice (`page_other`, `page_chosen`), a label filter (`label_other`) and items hidden by
+  hand (`pivot_slicer_states`, case `hidden_other`) count; the slicer's own choice does not. Two
+  tables: case `both_apart`.
+- A timeline's dates count too (`pivot_slicers`, cases `timeline`, `timeline_selected`,
+  `timeline_beside`; `pivot_slicer_states`, cases `timeline_both`, `timeline_disagrees`), unless a
+  slicer is on the timeline's own field: then they mark no slicer's items, though they still filter
+  the table (`pivot_slicers`, case `timeline_own_slicer`, beside case `timeline`, the same without
+  that slicer).
+- Beside a calculated item on another field every item has data (`pivot_calc_items`, case
+  `slicer_beside`), and a slicer on no table marks none (`pivot_slicer_states`, case `both_apart`).
 
 `capture/fixtures.py` is not a capture: it has Excel save workbooks XlsxWriter builds (tables
 and filters, conditional formats, drawings, notes) into `tests/files/excel/`, and with `adopt`
@@ -350,6 +370,10 @@ from the job's result:
   `tests/test_pivot_refresh.py`;
 - `pivot_source` (`capture/pivot_source.py write`, `read`), with its Mac twin `pivot_source.tsv` (`mac`), read in
   `tests/test_pivot_refresh.py`;
+- `pivot_slicers`, `pivot_slicer_states`, `pivot_calc_items` and `pivot_header_labels` (each
+  `capture/<suite>.py write`, `read`), with their Mac twins of the same names (`mac`), read in
+  `tests/test_pivot_slicers.py`, `tests/test_pivot_calc_items.py`, `tests/test_pivot_refresh.py` and
+  `tests/test_pivot_build_options.py`;
 - `pivot_combos` (`capture/pivot_combos.py write`, `read`), with its Mac twin `pivot_combos.tsv` (`mac`, on the kept
   Windows copies), read in `tests/test_pivot_refresh.py` and `tests/test_pivot_create.py`;
 - `pivot_tabular` (`capture/pivot_tabular.py write`, `read`), with its Mac twin `pivot_tabular.tsv` (`mac`), read in

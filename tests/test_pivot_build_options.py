@@ -24,6 +24,7 @@ from capture import (
     pivot_filters,
     pivot_functions,
     pivot_group,
+    pivot_header_labels,
     pivot_layout_options,
     pivot_layouts,
     pivot_merge_more,
@@ -46,7 +47,8 @@ from xlio._pivot_write import tabular_form
 from xlio.edit import PivotRefresh
 
 SUITES = [
-    pivot_combos, pivot_filters, pivot_functions, pivot_group, pivot_layout_options, pivot_layouts,
+    pivot_combos, pivot_filters, pivot_functions, pivot_group, pivot_header_labels,
+    pivot_layout_options, pivot_layouts,
     pivot_merge_more, pivot_options, pivot_outline, pivot_pages, pivot_shapes, pivot_tabular,
     pivot_tabular_functions, pivot_totals, pivot_values_first, pivot_values_rows,
 ]  # fmt: skip
@@ -99,9 +101,11 @@ def _base(path: Path, refresh: PivotRefresh) -> None:
 
 
 def _form(table: xlio.PivotTable) -> str:
-    if tabular_form(table):
+    if tabular_form(table) and not table.outline:
         return "tabular"
-    return "outline" if not table.compact and table.outline else "compact"
+    if table.compact:
+        return "compact"
+    return "outline" if table.outline else "tabular"
 
 
 def _as_given(table: xlio.PivotTable, refresh: PivotRefresh) -> PivotRefresh:

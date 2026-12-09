@@ -509,7 +509,7 @@ def test_slicers_timelines_and_calculated_items_computed(suite, case, platform, 
         with pytest.raises(xlrecalc.UnsupportedError):
             _chain(tables["Pivot", "PT"], excel["Pivot", "PT"], platform)
         return
-    if case in REFUSED:
+    if case in REFUSED or (calculated and case in items.LOOSE):
         pytest.skip("refresh_pivot refuses it")
     if case in _COMPUTE_DIFFERS:
         request.applymarker(pytest.mark.xfail(reason=_COMPUTE_DIFFERS[case], strict=True))
