@@ -3,7 +3,9 @@
 Behind ``xlio.edit.Sheet.refresh_pivot``. The core subset: one source range in the workbook, row and
 column fields, sum and count, compact layout or tabular form (each row field in a column of its own,
 the fields' names as headers, labels plain, subtotals below their groups: capture
-``pivot_tabular``), automatic subtotals on, off or at the bottom, grand totals on or off, no
+``pivot_tabular``; dates and numbers with their field's number format and no alignment, a date
+in a field without one as 14, the grand total's label with the outer field's format: capture
+``pivot_tabular_formats``), automatic subtotals on, off or at the bottom, grand totals on or off, no
 grouping, no filters, items in their manual order. What Excel writes when it refreshes such a table,
 the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
 ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows):
@@ -410,6 +412,22 @@ def _label(item: PivotItem | None, date1904: bool) -> Any:
     return v
 
 
+def _dated(item: PivotItem | None) -> bool:
+    return item is not None and item.caption is None and isinstance(item.value, datetime.datetime)
+
+
+def _total(label: Any) -> str:
+    """A subtotal's label: its item's text and ``Total``.
+
+    Raises:
+        ValueError: An item shown as a date or number, whose text is its number format's
+            (capture ``pivot_tabular_formats``: ``31-Dec-23 Total``), which xlio does not render.
+    """
+    if not isinstance(label, str):
+        raise ValueError("a subtotal label of an item shown as a date or number")
+    return f"{label} Total"
+
+
 def tabular_form(table: PivotTable) -> bool:
     """Whether the table is in tabular form: no field on its axes compact or in outline form.
 
@@ -518,31 +536,38 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     for i, (members, kind) in enumerate(refresh.row_lines):
         row = first_row + i
         if kind == "grand":
-            number_format = 0 if tabular else (formats[rows[0]] if rows else 0)
-            cells[row, left] = (grand, "plain" if tabular else "row", 0, number_format)
+            number_format = formats[rows[0]] if rows else 0
+            if tabular:  # the outer field's format (capture pivot_tabular_formats)
+                cells[row, left] = (grand, "label" if number_format else "plain", 0, number_format)
+            else:
+                cells[row, left] = (grand, "row", 0, number_format)
         elif tabular:
             if kind == "subtotal":
                 level = len(members) - 1
                 text = _label(item(rows[level], members[-1]), date1904)
-                cells[row, left + level] = (f"{text} Total", "plain", 0, 0)
+                number_format = formats[rows[level]]
+                role = "label" if number_format else "plain"
+                cells[row, left + level] = (_total(text), role, 0, number_format)
                 shown_before = ()
             else:
                 for level, position in enumerate(members):
                     if shown_before[: level + 1] != members[: level + 1]:
                         shown = item(rows[level], position)
-                        if formats[rows[level]] or (
-                            shown is not None and isinstance(shown.value, datetime.datetime)
-                        ):
-                            raise ValueError("a pivot table in tabular form with dates or "
-                                             "number formats on its rows")  # fmt: skip
-                        cells[row, left + level] = (_label(shown, date1904), "plain", 0, 0)
+                        # dates and numbers with the field's format, no alignment; a date in a
+                        # field without one as 14 (capture pivot_tabular_formats)
+                        number_format = formats[rows[level]]
+                        if not number_format and _dated(shown):
+                            number_format = 14
+                        role = "label" if number_format else "plain"
+                        cells[row, left + level] = (_label(shown, date1904), role, 0,
+                                                    number_format)  # fmt: skip
                 shown_before = members
         else:
             level = len(members) - 1
             shown = item(rows[level], members[-1])
             value = _label(shown, date1904)
             if kind == "subtotal" and rows[level] in below:  # capture pivot_totals
-                value = f"{value} Total"
+                value = _total(value)
             number_format = formats[rows[level]]
             if (
                 not number_format

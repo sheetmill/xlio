@@ -31,6 +31,7 @@ from capture import (
     pivot_source,
     pivot_spill,
     pivot_tabular,
+    pivot_tabular_formats,
     pivot_totals,
 )
 
@@ -189,11 +190,14 @@ def _mac(case: str, bounds: bool) -> list[tuple[str, ...]]:
 
 
 def _for_mac(rows: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
-    """Without revision ids, and the cache extension Excel for Mac's save drops."""
+    """Without revision ids, and the cache extension Excel for Mac's save drops; the
+    ``autoRefresh`` extension after ``dataSourceClean``, in the order the Mac's save gives."""
     out = []
     for row in rows:
         text = re.sub(r'\s?xr:uid="\{[^}]*\}"', "", "\t".join(row))
         text = re.sub(r'<ext uri="\{9F748A41[^"]*"[^>]*>.*?</ext>', "", text)
+        text = re.sub(r'(<ext uri="\{DA1E1B2C[^"]*"[^>]*>.*?</ext>)(<ext uri="\{F4336242[^"]*"'
+                      r"[^>]*>.*?</ext>)", r"\2\1", text)  # fmt: skip
         out.append(tuple(text.split("\t")))
     return out
 
@@ -393,6 +397,40 @@ def test_tabular_form(case, platform):
         package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
         package.save_to(out)
     assert _for_mac(_normal(pivot_refresh.records(out.getvalue()))) == _for_mac(_normal(rows))
+
+
+def _builtin(rows: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
+    """Excel reads a custom number format whose code is a built-in one's as the built-in:
+    the bases' ``d-mmm-yy`` (164) as 15, ``0.00`` (165) as 2."""
+    out = []
+    for r in rows:
+        text = "\t".join(r).replace('numFmtId="164"', 'numFmtId="15"')
+        text = text.replace('numFmtId="165"', 'numFmtId="2"')
+        text = text.replace("164:d-mmm-yy", "15:").replace("165:0.00", "2:")
+        # the bases' attributes in the order the tabular flip wrote them; Excel's, the schema's
+        text = re.sub(r'( outline="0")( numFmtId="\d+")', r"\2\1", text)
+        out.append(tuple(text.split("\t")))
+    return out
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_tabular_formats.CASES))
+def test_tabular_rows_of_dates_and_numbers(case, platform):
+    """Labels with their field's number format, a date without one as 14, the grand total's
+    label with the outer field's (capture ``pivot_tabular_formats``)."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_tabular_formats.tsv", case)
+    data = pivot_tabular_formats._base(case)
+    with xlio.edit.open(io.BytesIO(data), platform=platform) as package:
+        if case == "date_outer":  # "31-Dec-23 Total": the date as its number format shows it
+            with pytest.raises(ValueError, match="subtotal label of an item shown as a date"):
+                package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+            return
+        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        out = io.BytesIO()
+        package.save_to(out)
+    ours = _builtin(_for_mac(_normal(pivot_refresh.records(out.getvalue()))))
+    assert ours == _builtin(_for_mac(_normal(rows)))
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])

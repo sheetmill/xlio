@@ -1146,8 +1146,10 @@ class Sheet:
         defined name's (capture ``pivot_source``), row and column fields (two or more data fields
         with one column field at most: capture ``pivot_combos``), sum, count, average, max and min
         (capture ``pivot_fields``), compact layout, with the outline flag or without (capture
-        ``pivot_build``), or tabular form without dates or number formats on its rows (capture
-        ``pivot_tabular``), automatic subtotals on, off or at the bottom and grand totals on or off
+        ``pivot_build``), or tabular form (capture ``pivot_tabular``; dates and numbers on its
+        rows with their field's number format, capture ``pivot_tabular_formats``; a subtotal of a
+        date or number, whose label is its formatted text, refused), automatic subtotals on,
+        off or at the bottom and grand totals on or off
         (capture ``pivot_totals``), dates and numbers grouped by ranges (``refresh.groups``; capture
         ``pivot_group``; Excel for Windows drops the cache's ``autoRefresh`` extension the dialog
         writes, Excel for Mac keeps it, as the package's platform says; groups made by hand are
@@ -1777,7 +1779,7 @@ def _pivot_xf(base: str, role: str, level: int, number_format: int) -> str:
             f'xfId="{attrs.get("xfId", "0")}"')  # fmt: skip
     if role == "button":
         return head + ' pivotButton="1"/>'
-    if role == "value":
+    if role in ("value", "label"):  # label: a tabular row label with its field's format
         return head + ' applyNumberFormat="1"/>'
     if role == "row":
         indent = f' indent="{level}"' if level else ""
@@ -1797,7 +1799,9 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
     if p.writes_cache:
         cache = p.cache_refresh or p.refresh
         data = cache_xml(edit.read(p.cache), cache, names, count, p.when)
-        if platform == "windows":  # Excel for Windows' refresh drops it (capture pivot_group)
+        grouped = any(f.group is not None for f in p.table.cache.fields)
+        if platform == "windows" and grouped:  # Windows' refresh drops it from a cache that
+            # groups (capture pivot_group), and keeps it otherwise (pivot_tabular_formats)
             data = re.sub(rb'<ext uri="\{DA1E1B2C-A1EE-400B-A0BD-712935E3C959\}".*?</ext>', b"",
                           data, flags=re.S)  # fmt: skip
         edit.set(p.cache, data)
