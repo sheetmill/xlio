@@ -77,8 +77,10 @@ def _refresh(rows: list[str], number_formats: dict[str, int]) -> Any:
         source=source,
         items={f: [xlio.PivotItem("data", k, shared[f][k]) for k in order[f]] for f in rows},
         shared_items=shared,
-        row_lines=[xlio.PivotLine({"item": "data", "subtotal": "default"}.get(k, k), 0, m)
-                   for m, k in lines],
+        row_lines=[
+            xlio.PivotLine({"item": "data", "subtotal": "default"}.get(k, k), 0, m)
+            for m, k in lines
+        ],
         column_lines=[xlio.PivotLine("grand", 0, ())],
         values=values,
         refreshed_by="user",
