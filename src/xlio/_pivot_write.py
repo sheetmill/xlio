@@ -477,10 +477,10 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     tabular = tabular_form(table)
     if tabular and per > 1:
         raise ValueError("a pivot table in tabular form with data fields beside column fields")
-    span = len(rows) if tabular else 1  # the columns of row labels
+    span = max(len(rows), 1) if tabular else 1  # the columns of row labels
     first_column = left + span
     if cols:
-        if per == 1:
+        if per == 1 and rows:  # without row fields the name is beside the values
             cells[top, left] = (data[0].name, "button", 0, 0)
         if tabular:
             for k, name in enumerate(cols):
@@ -496,7 +496,8 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
                 head = row_caption if k == 0 and table.compact else name
                 cells[top + heads, left + k] = (head, "button", 0, 0)
         else:
-            cells[top + heads, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
+            if rows:
+                cells[top + heads, left] = (row_caption, "button", 0, 0)
         previous: tuple[int, ...] = ()
         for j, (members, kind) in enumerate(refresh.column_lines):
             column = first_column + j * per
@@ -535,7 +536,9 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     shown_before: tuple[int, ...] = ()
     for i, (members, kind) in enumerate(refresh.row_lines):
         row = first_row + i
-        if kind == "grand":
+        if kind == "grand" and not rows:  # the data field's name (capture pivot_layouts)
+            cells[row, left] = (data[0].name, "plain", 0, 0)
+        elif kind == "grand":
             number_format = formats[rows[0]] if rows else 0
             if tabular:  # the outer field's format (capture pivot_tabular_formats)
                 cells[row, left] = (grand, "label" if number_format else "plain", 0, number_format)
@@ -706,6 +709,12 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
             items = _items_xml(data_items, tail)
             if re.search(rb"<items\b", element):
                 element = _first(rb"<items\b.*?</items>|<items\b[^>]*/>", element, items)
+        elif f.axis is None and re.search(rb"<items\b", element):
+            # a field on no axis keeps no items (capture pivot_layouts, case columns)
+            element = re.sub(rb"<items\b.*?</items>|<items\b[^>]*/>", b"", element, count=1,
+                             flags=re.S)  # fmt: skip
+            if not re.search(rb"<\w", element[1:]):  # nothing left inside: self-closed
+                element = re.sub(rb">\s*</pivotField>$", b"/>", element)
         out += data[cursor : m.start()] + element
         cursor = m.end()
     data = out + data[cursor:]
@@ -717,6 +726,8 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
     row_items = (
         f'<rowItems count="{len(rows)}">{_lines(rows, 0, rows=True, bottom=bottom)}</rowItems>'
     )
+    if not [i for i in table.row_fields if i >= 0]:  # one plain line (capture pivot_layouts)
+        row_items = '<rowItems count="1"><i/></rowItems>'
     data = re.sub(rb"<rowItems\b.*?</rowItems>|<rowItems\b[^>]*/>", lambda _: row_items.encode(),
                   data, count=1, flags=re.S)  # fmt: skip
     values_axis = len(table.data_fields) if -2 in table.column_fields else 0

@@ -66,7 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shapes whose cells are not captured are refused by name (outline form, two column fields, page
   fields, collapsed items, borders, ...). Tabular form is taken from the fields on the table's
   axes, as Excel takes it; with the table's own `compact` flag on, each axis's first header shows
-  its caption (`Row Labels`, `Column Labels`). A table without row fields or without data fields
+  its caption (`Row Labels`, `Column Labels`). A table without row or column fields, or without data fields,
   is refused, as is a refresh whose lines go deeper than the table's fields or past their items
   (before, either could fail with an `IndexError`).
   Tabular form takes dates and numbers on its rows, with their field's number format (a date
@@ -77,7 +77,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   both colors is laid with them swapped, as Excel lays them. Pivot formats are laid on tables with page fields too,
   `type="all"` covering the page fields' cells; a format on a page field itself is refused.
   A pivot format's borders are drawn on the outline of the cells it covers, and its horizontal
-  alignment replaces the pivot's (the indent kept), as Excel lays them. A table that would grow over a value is left as Excel leaves it,
+  alignment replaces the pivot's (the indent kept), as Excel lays them.
+  A table without row fields (column fields and one data field) is refreshed as Excel lays it out,
+  the data field's name beside the values; a field on no axis keeps no items after a refresh. A table that would grow over a value is left as Excel leaves it,
   `#SPILL!` in its top-left cell.
 - `thick_top` and `thick_bottom` on `xlio.edit.RowChange` (`thickTop`, `thickBot`) and on
   `xlio.edit.SheetFormat` (`thickTop`, `thickBottom`), `False` removing them: the marks Excel

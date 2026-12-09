@@ -25,6 +25,7 @@ from capture import (
     pivot_filters,
     pivot_functions,
     pivot_group,
+    pivot_layouts,
     pivot_pages,
     pivot_refresh,
     pivot_shared,
@@ -48,6 +49,8 @@ def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: in
     """Each line and its kind: ``subtotal`` for a line holding a parent's totals."""
     axis = table.row_fields if rows else table.column_fields
     placed = [table.fields[i] for i in axis if i >= 0]
+    if rows and not placed and -2 not in axis:  # no row fields: one line, as compute gives it
+        return [((), "grand")]
     inner = len(axis) > 1 and axis[-1] == -2  # the values field last: each line once per field
     out = []
     previous: tuple[int, ...] = ()
@@ -260,7 +263,7 @@ def test_refusals():
         with pytest.raises(ValueError, match="row lines name an item"):
             sheet.refresh_pivot("PT", dataclasses.replace(refresh, row_lines=past))
     for tag, message in (
-        ('<pivotField axis="axisRow"', "without row fields"),
+        ('<pivotField axis="axisRow"', "without row or column fields"),
         ("<dataField ", "without data fields"),
     ):
         changed = io.BytesIO()
@@ -274,9 +277,10 @@ def test_refusals():
                     text = part.decode()
                     if tag == "<dataField ":  # the data fields gone
                         text = re.sub(r"<dataFields\b.*?</dataFields>", "", text, flags=re.S)
-                    else:  # the row fields gone
-                        text = re.sub(r"<rowFields\b.*?</rowFields>", "", text, flags=re.S)
-                        text = text.replace('axis="axisRow" ', "")
+                    else:  # the row and column fields gone
+                        for axis in ("rowFields", "colFields"):
+                            text = re.sub(rf"<{axis}\b.*?</{axis}>", "", text, flags=re.S)
+                        text = text.replace('axis="axisRow" ', "").replace('axis="axisCol" ', "")
                     part = text.encode()
                 dst.writestr(info, part)
         with (
@@ -431,6 +435,27 @@ def test_tabular_rows_of_dates_and_numbers(case, platform):
         package.save_to(out)
     ours = _builtin(_for_mac(_normal(pivot_refresh.records(out.getvalue()))))
     assert ours == _builtin(_for_mac(_normal(rows)))
+
+
+def _layouts(case: str, platform: str) -> tuple[list, list]:
+    """Ours and Excel's records for a case of capture ``pivot_layouts``."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_layouts.tsv", case)
+    data = pivot_layouts._base(case)
+    with xlio.edit.open(io.BytesIO(data), platform=platform) as package:
+        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        out = io.BytesIO()
+        package.save_to(out)
+    ours = _for_mac(_normal(pivot_layouts.records(out.getvalue())))
+    return ours, _for_mac(_normal(rows))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", ["columns", "columns_tab"])
+def test_a_table_without_row_fields(case, platform):
+    """The data field's name beside the values, one plain row line (``pivot_layouts``)."""
+    ours, excel = _layouts(case, platform)
+    assert ours == excel
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
