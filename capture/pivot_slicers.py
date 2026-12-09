@@ -237,7 +237,7 @@ def mac() -> Path:
     return pivot_totals.mac_refreshes(
         SUITE, "capture/pivot_slicers.py", cases,
         lambda case: (FILES / f"{case}.before.xlsx").read_bytes(), ref, method,
-        records,
+        records, '"PT"',
     )  # fmt: skip
 
 

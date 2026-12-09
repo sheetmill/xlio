@@ -10,8 +10,8 @@ cache the table does not hold, or the other way round, a slicer or timeline conn
 table or to none, the sort and cross-filter options. The other cases (``BUILT``) are built as
 ``capture/pivot_slicers.py`` builds its own (kept stripped as
 ``tests/files/pivot_slicer_states/<case>.before.xlsx``): a slicer over texts with marks and
-accents and errors, over names of months, and over names of days among other texts. The changed
-source is copied over the pivot's source, ``PT`` refreshed and an ``.xlsx`` copy saved, on
+accents and errors, over names of months, over names of days among other texts, and over
+values whose least or only one of its kind leaves. The changed source is copied over the pivot's source, ``PT`` refreshed and an ``.xlsx`` copy saved, on
 Windows by a job, on the Mac through AppleScript, and recorded, as in
 ``capture/pivot_slicers.py``.
 """
@@ -28,7 +28,7 @@ from typing import Any
 from capture import apply_job, cli, pivot_refresh, pivot_slicers, pivot_totals
 from capture.fixtures import strip
 from capture.pivot_load import anonymous
-from capture.pivot_refresh import Err
+from capture.pivot_refresh import D, Err
 from capture.pivot_slicers import _slicer
 
 SUITE = "pivot_slicer_states"
@@ -130,6 +130,12 @@ BUILT: dict[str, dict[str, Any]] = {
     "texts": _keys(_TEXTS, "ay", "a-z"),
     "months": _keys(_MONTHS, "Feb", "May"),
     "days": _keys(_DAYS, "Friday", "Tuesday"),
+    # the first date and the only fraction leaving: the cache field's bounds and flags
+    "dates_gone": _keys(
+        [D(2020, 1, 1), D(2021, 5, 5), D(2022, 2, 2), D(2022, 2, 2)], D(2020, 1, 1), D(2021, 6, 6)
+    ),
+    "numbers_gone": _keys([0.5, 3, 7, 7], 0.5, 4),
+    "text_gone": _keys([1, 3, "x", 7], "x", 4),
 }
 # case: its base and what is edited in it
 CASES: dict[str, tuple[str, list[Edit]]] = {
@@ -142,6 +148,8 @@ CASES: dict[str, tuple[str, list[Edit]]] = {
                            _option("Slicer_Code", sortOrder="descending",
                                    crossFilter="showItemsWithNoData"),
                            _option("Slicer_Product", crossFilter="none")]),
+    "sorts_down": ("off_axis", [_option("Slicer_Product", sortOrder="descending"),
+                                _option("Slicer_Region", crossFilter="showItemsWithNoData")]),
     "missing_not_shown": ("two_of_four", [_option("Slicer_Region", showMissing="0")]),
     "both": ("beside", [_connect("slicerCaches", "Slicer_Region", (PIVOT, "PT"), (COPY, "PT")),
                         _hide(COPY, 0, EAST)]),
@@ -218,6 +226,8 @@ def _steps() -> dict[str, list[dict[str, object]]]:
                 {"op": "pivot_table", "source": f"Data!{ref(case)}", "destination": "Pivot!A3",
                  "name": "PT", "rows": ["Key"], "values": [{"field": "One", "function": "sum"}]},
                 _slicer("Key"),
+                *([{"op": "timeline", "pivot": "PT", "field": "Key", "sheet": "Pivot"}]
+                  if case == "dates_gone" else []),
                 {"op": "save_as", "name": f"case{k:02d}.before.xlsx", "format": "xlsx"},
             ]  # fmt: skip
         out[case] = [
@@ -263,7 +273,7 @@ def mac() -> Path:
         "refreshed through AppleScript (copy range, refresh table), and an .xlsx copy saved"
     )
     return pivot_totals.mac_refreshes(SUITE, "capture/pivot_slicer_states.py", NAMES, before, ref,
-                                      method, pivot_slicers.records)  # fmt: skip
+                                      method, pivot_slicers.records, '"PT"')  # fmt: skip
 
 
 if __name__ == "__main__":
