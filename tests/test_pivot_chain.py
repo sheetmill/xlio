@@ -313,6 +313,11 @@ _SUITES = [
     pivot_pages, pivot_group, pivot_page_formats, pivot_layouts, pivot_shapes, pivot_options,
 ]  # fmt: skip
 _REFUSED = {"discrete", "empty_pages"}  # grouped by hand; page fields alone
+_COMPUTE_REFUSES = {  # a value shown relative to a column field with subtotals, two data fields
+    "cc_diff_region_prev", "cc_run_region", "cc_of_region_0", "cc_diff_region_0",
+    "cc_pdiff_region_next", "cc_rank_region", "cc_parent_region", "cc_run_pct_region",
+    "cc_count_run_region",
+}  # fmt: skip
 
 
 def _written(suite: Any, case: str) -> bool:
@@ -320,7 +325,7 @@ def _written(suite: Any, case: str) -> bool:
     from tests.test_pivot_refresh import _OPTIONS_REFUSED
 
     if suite is pivot_options:
-        return case not in _OPTIONS_REFUSED and pivot_options.CASES[case][0] != "cc"
+        return case not in _OPTIONS_REFUSED
     return case not in _REFUSED
 
 
@@ -349,6 +354,10 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
         excel = _excel(suite.FILES / f"{case}.after.xlsx")
     (table,) = xlio.open(_before(suite, case))["Pivot"].pivot_tables
     data = suite._base(case) if hasattr(suite, "_base") else b""
+    if suite is pivot_options and case in _COMPUTE_REFUSES:
+        with pytest.raises(xlrecalc.UnsupportedError, match="column field with subtotals"):
+            _chain(table, excel, platform, _sorts(data, table))
+        return
     refresh = _chain(table, excel, platform, _sorts(data, table) if data else None)
     if suite is pivot_options:  # the years' texts, the caller's (through xlformat)
         from tests.test_pivot_refresh import _years

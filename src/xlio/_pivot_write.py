@@ -626,9 +626,8 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     rows = [names[i] for i in table.row_fields if i >= 0]
     cols = [names[i] for i in table.column_fields if i >= 0]
     data = table.data_fields
-    if cols and len(data) > 1 and len(cols) > 1:
-        raise ValueError("a pivot table with two column fields and two or more data fields")
     formats = {f.name: f.number_format or 0 for f in table.fields}
+    source_names = [f.name for f in table.cache.fields]
     below = {f.name for f in table.fields if not f.subtotal_top}
     grand = table.grand_total_caption or "Grand Total"
     row_caption = table.row_header_caption or "Row Labels"
@@ -683,7 +682,12 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
                 label = _label(item(cols[level], members[-1]), date1904)
                 text = _text(refresh, cols[level], members[-1], label)
                 word = "Total" if kind == "subtotal" else function_word(kind)
-                cells[top + 1 + level, column] = (f"{text} {word}", "plain", 0, 0)
+                if per == 1:
+                    cells[top + 1 + level, column] = (f"{text} {word}", "plain", 0, 0)
+                for d in range(per if per > 1 else 0):  # each data field's: "East Sum of
+                    head = data[d].name if kind == "subtotal" else (  # Amount" (pivot_options)
+                        f"{word} of {source_names[data[d].field]}")  # fmt: skip
+                    cells[top + 1 + level, column + d] = (f"{text} {head}", "plain", 0, 0)
             else:
                 for level, position in enumerate(members):
                     if previous[: level + 1] != members[: level + 1]:
@@ -1079,6 +1083,12 @@ def _data_lines(lines: Sequence[tuple[tuple[int, ...], str]], count: int) -> str
             i = f' i="{d}"' if d else ""
             if kind == "grand":
                 out.append(f'<i t="grand"{i}><x/></i>')
+                previous = ()
+                continue
+            if kind == "subtotal" or kind in FUNCTIONS:  # once per data field (pivot_options)
+                t = "default" if kind == "subtotal" else kind
+                body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in members)
+                out.append(f'<i t="{t}"{i}>{body}</i>')
                 previous = ()
                 continue
             line = (*members, d)

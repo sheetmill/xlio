@@ -1149,7 +1149,8 @@ class Sheet:
 
         For the core subset (one source range in the workbook, by its reference or by a table's or a
         defined name's (capture ``pivot_source``), row and column fields (two or more data fields
-        with one column field at most: capture ``pivot_combos``), sum, count, average, max and min
+        beside column fields: captures ``pivot_combos``, ``pivot_options``), sum, count,
+        average, max and min
         (capture ``pivot_fields``), compact layout, with the outline flag or without (capture
         ``pivot_build``), or tabular form (capture ``pivot_tabular``; dates and numbers on its
         rows with their field's number format, capture ``pivot_tabular_formats``; a subtotal of a
@@ -1745,8 +1746,6 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
         raise ValueError("a pivot table with its values field twice")
     if -2 in table.column_fields[:-1]:
         raise ValueError("a pivot table with its values before a column field")
-    if len([i for i in table.column_fields if i >= 0]) > 1 and len(table.data_fields) > 1:
-        raise ValueError("a pivot table with two column fields and two or more data fields")
     for f in table.cache.fields:  # grouped by ranges (capture pivot_group)
         if f.formula is not None:
             raise ValueError(f"a calculated field ({f.name!r})")
@@ -1783,7 +1782,7 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
                 or (len(members) > len(fields))
             ):
                 raise ValueError(f"the refresh's {side} lines do not fit the table's fields")
-            if kind in FUNCTIONS and members[:-1] == (ALL_ITEMS,) * (len(members) - 1):
+            if len(members) > 1 and members[:-1] == (ALL_ITEMS,) * (len(members) - 1):
                 members = members[-1:]  # the innermost field's: every item of the outer ones
                 k0 = len(fields) - 1
             else:

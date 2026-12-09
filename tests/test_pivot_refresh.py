@@ -73,7 +73,7 @@ def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: in
         previous = members
         if inner and line.data_field:
             continue
-        if inner and line.type != "grand":
+        if inner and line.type == "data":  # a subtotal's line names no data field
             members = members[:-1]
         if line.type == "grand":
             out.append(((), "grand"))
@@ -578,9 +578,7 @@ def test_values_shown_as_subtotals_by_a_function_sorted_by_values(case, platform
     moves its lines only; one subtotal function at the top of its groups takes the automatic
     subtotal's place (capture ``pivot_options``). Refused: a subtotal function on a line of its
     own (``t="sum"``), two column fields beside two data fields."""
-    refused = _OPTIONS_REFUSED.get(case) or (
-        "two column fields" if pivot_options.CASES[case][0] == "cc" else None
-    )
+    refused = _OPTIONS_REFUSED.get(case)
     if refused:
         with pytest.raises(ValueError, match=refused):
             _layouts(case, platform, pivot_options)
