@@ -487,7 +487,9 @@ def cache_xml(
         else:
             present = {identity(v) for v in values}
             body = "".join(item_xml(v, "" if identity(v) in present else ' u="1"') for v in shared)
-            items = f"<sharedItems{flags(values, count=len(shared))}>{body}</sharedItems>"
+            # items gone from the source count in the flags and bounds (pivot_slicer_states)
+            held = [*values, *(v for v in shared if identity(v) not in present)]
+            items = f"<sharedItems{flags(held, count=len(shared))}>{body}</sharedItems>"
         element = _first(rb"<sharedItems\b[^>]*?(?:/>|>.*?</sharedItems>)", element,
                          items.encode())  # fmt: skip
         out += data[at : m.start()] + element
@@ -960,7 +962,10 @@ def _page_cells(
         picked = chosen_items(table, refresh)[k]
         cell = page_text(refresh.items.get(name, ())) if picked is None else picked
         chosen = cell if isinstance(cell, str) else _label(item(name, cell), date1904)
-        cells[row, left + 1] = (chosen, "plain", 0, 0)
+        shown = None if isinstance(cell, str) else item(name, cell)
+        # a number to the left, as a row's label (pivot_slicers, page_other)
+        number = isinstance(chosen, (int, float)) and not _dated(shown)
+        cells[row, left + 1] = (chosen, "row" if number else "plain", 0, 0)
 
 
 _GRAY, _WHITE = '<color rgb="FFABABAB"/>', '<color indexed="65"/>'
@@ -1364,6 +1369,15 @@ def _sort_dropped(element: bytes, table: PivotTable) -> bytes:
     return start + element[head.end() :]
 
 
+def _with_items(element: bytes, items: bytes) -> bytes:
+    """A pivot field without items given its first, before its other children."""
+    head = re.match(rb"<pivotField\b[^>]*?(/?)>", element)
+    assert head is not None
+    if head[1]:
+        return element[: head.end() - 2] + b">" + items + b"</pivotField>"
+    return element[: head.end()] + items + element[head.end() :]
+
+
 def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout) -> bytes:
     """The table definition ``data`` as Excel writes it after ``refresh``."""
     from xlio._clear import ref_of
@@ -1394,6 +1408,9 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
             items = _items_xml(data_items, tail)
             if re.search(rb"<items\b", element):
                 element = _first(rb"<items\b.*?</items>|<items\b[^>]*/>", element, items)
+            else:  # a field on no axis a slicer or timeline has come to filter (pivot_slicers)
+                items = _items_xml(data_items, tail or [b'<item t="default"/>'])
+                element = _with_items(element, items)
         elif f.axis is None and re.search(rb"<items\b", element):
             # a field on no axis keeps no items (capture pivot_layouts, case columns)
             element = re.sub(rb"<items\b.*?</items>|<items\b[^>]*/>", b"", element, count=1,

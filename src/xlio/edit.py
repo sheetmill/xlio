@@ -34,6 +34,7 @@ from contextlib import ExitStack, contextmanager
 from typing import Any, BinaryIO, Literal, NamedTuple, cast, get_args
 
 import xlio
+from xlio import _slicer_write
 from xlio._book import Book
 from xlio._calculated import CalculatedColumn
 from xlio._calculated import apply as apply_calculated
@@ -340,6 +341,7 @@ class Sheet:
         self._sheet_part: Callable[[str], str] | None = None
         self._pivot_steps: list[_PivotStep] = []
         self._find_pivot: Callable[[str, str, bool], _PivotStep] | None = None
+        self._edit_platform: Platform = "windows"
         self._pivot_adds: list[_PivotAdd] = []
         self._pivot_room: Callable[[str], _PivotRoom] | None = None
         self._styles: Callable[[], Styles] | None = None
@@ -1209,7 +1211,8 @@ class Sheet:
         the source's columns, each matched to the old field of its name whatever the case, an
         old field no column names leaving the table with its place on an axis, its data field
         and the formats naming it, a new column a field on no axis, every index renumbered;
-        capture ``pivot_source_change``), written as Excel writes a
+        capture ``pivot_source_change``), and slicers and timelines filtering it (captures
+        ``pivot_slicers``, ``pivot_slicer_states``: below), written as Excel writes a
         refresh, the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
         ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache definition
         (refresh stamps, record count, each field's number format and shared items with their
@@ -1221,6 +1224,17 @@ class Sheet:
         the refresh's all the same. ``refresh`` is the computation's result
         (``xlrecalc.pivot.compute``'s, field for field) with the source it read; xlio computes
         nothing but the layout and the cache's flags.
+
+        A slicer's cache, not the table, says which items of its field are shown
+        (:attr:`xlio.Workbook.slicer_caches`), and a timeline's which dates: compute the refresh
+        with them, giving the items of each such field in ``refresh.items`` and
+        ``refresh.shared_items``, on an axis or not. A slicer none of whose chosen items the
+        source still holds shows all. A refresh that shows or hides an item against its slicer is
+        refused. The slicers' items are written as Excel sorts and marks them (a new item not
+        chosen while some are, one gone no longer chosen, those without data under the tables'
+        other filters last), the timelines' bounds and the tables' date filters moved. Refused: a
+        slicer on a grouped field, one beside a label, value or other date filter, and a page
+        item chosen, its slicer's, that left the source.
 
         Args:
             name: The pivot table's name, case aside.
@@ -1237,6 +1251,7 @@ class Sheet:
         if self._find_pivot is None:
             raise ValueError("a sheet not from a package")
         step = self._find_pivot(self.name, name, False)
+        ((step, refresh),) = _slicers_applied([(step, refresh)], self._edit_platform)
         with _all_or_nothing([self]):
             return self._refresh(step, refresh)
 
@@ -1249,7 +1264,7 @@ class Sheet:
         step = _source_changed(step, refresh)
         table = step.table
         refresh = normal_lines(table, refresh)
-        _check_pivot(table, refresh)
+        _check_pivot(table, refresh, step.driven)
         options = step.options or _Options()
         if options.blank and step.formats:
             raise ValueError("a pivot table with blank lines after items and formats of its "
@@ -1760,6 +1775,18 @@ class _PivotStep(NamedTuple):
     """The cache definition as stored."""
     rebuilt: bool = False
     """``table_data`` and ``cache_data`` are rebuilt to a changed source's fields."""
+    sheet: str = ""
+    """The sheet's name."""
+    slicers: tuple[xlio.SlicerCache, ...] = ()
+    """The slicer caches of its pivot cache, whichever tables they filter."""
+    timelines: tuple[xlio.TimelineCache, ...] = ()
+    """The timeline caches, likewise."""
+    driven: frozenset[str] = frozenset()
+    """The table's fields its slicers and timelines filter."""
+    plain: frozenset[str] = frozenset()
+    """The slicer caches that do not sort by custom lists (``customListSort="0"``)."""
+    after: _slicer_write.Driven | None = None
+    """The slicer and timeline caches after the refresh, on the step that writes the cache."""
 
 
 def _source_changed(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
@@ -1778,6 +1805,9 @@ def _source_changed(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
     new = list(refresh.source)
     if new == names:
         return step
+    if step.slicers or step.timelines or step.table.filters:
+        raise ValueError("a pivot table with slicers, timelines or filters whose source changed "
+                         "its fields (not captured)")  # fmt: skip
     if any(not f.database_field for f in cache.fields):
         raise ValueError("a pivot table whose source changed its fields beside fields grouping "
                          "or a formula adds (not captured)")  # fmt: skip
@@ -2089,22 +2119,52 @@ def _as_typed(text: str) -> Any:
     return text
 
 
-def _driven_by(reading: Any, sheet: str, table: str) -> str | None:
-    """``slicer`` or ``timeline`` where one of the workbook's caches names the pivot table."""
-    ids = {}
-    for e in reading._book.root.iter():  # the workbook part, wherever it lies
-        if e.tag.endswith("}sheet") and e.get("name") is not None:
-            ids[e.get("name")] = e.get("sheetId")
-    for part in reading.parts:
-        kind = ("slicer" if part.startswith("xl/slicerCaches/") else
-                "timeline" if part.startswith("xl/timelineCaches/") else None)  # fmt: skip
-        if kind is None or not part.endswith(".xml"):
-            continue
-        for e in reading.parts.xml(part).iter():
-            if (e.tag.endswith("}pivotTable") and e.get("name", "").casefold() == table.casefold()
-                    and e.get("tabId") == ids.get(sheet)):  # fmt: skip
-                return kind
-    return None
+def _caches_of(
+    reading: xlio.Workbook, cache: xlio.PivotCache
+) -> tuple[tuple[xlio.SlicerCache, ...], tuple[xlio.TimelineCache, ...]]:
+    """The slicer and timeline caches that read a pivot cache."""
+    number = cache.pivot_cache_id
+    if number is None:
+        return (), ()
+    return (
+        tuple(s for s in reading.slicer_caches if s.pivot_cache_id == number and not s.olap),
+        tuple(t for t in reading.timeline_caches if t.pivot_cache_id == number),
+    )
+
+
+def _plain_sorts(reading: xlio.Workbook, slicers: Sequence[xlio.SlicerCache]) -> frozenset[str]:
+    """The slicer caches, by name, whose ``customListSort`` is off."""
+    return frozenset(
+        s.name for s in slicers
+        if any(e.tag.endswith("}tabular") and e.get("customListSort") in ("0", "false")
+               for e in reading.parts.xml(s.part).iter())
+    )  # fmt: skip
+
+
+def _slicers_applied(
+    group: list[tuple[_PivotStep, PivotRefresh]], platform: str
+) -> list[tuple[_PivotStep, PivotRefresh]]:
+    """The refreshes of every table on a cache as its slicers and timelines have them.
+
+    The first step carries the slicer and timeline caches to write.
+
+    Raises:
+        ValueError: A refresh that shows an item against a slicer, or a shape not captured.
+    """
+    first = group[0][0]
+    if not first.slicers and not first.timelines:
+        return group
+    if any(list(r.source) != [f.name for f in s.table.cache.fields if f.database_field]
+           for s, r in group):  # fmt: skip
+        raise ValueError("a pivot table with slicers, timelines or filters whose source changed "
+                         "its fields (not captured)")  # fmt: skip
+    members = [_slicer_write.Member(s.sheet, s.table, normal_lines(s.table, r)) for s, r in group]
+    after = _slicer_write.driven(members, first.slicers, first.timelines, platform, first.plain)
+    out = []
+    for k, ((step, _), member) in enumerate(zip(group, after.members, strict=True)):
+        carried = step._replace(after=after) if k == 0 else step
+        out.append((carried, member.refresh))
+    return out
 
 
 def _laid_out(
@@ -2282,8 +2342,13 @@ def _grouped_date_gone(cache: xlio.PivotCache, refresh: PivotRefresh) -> str | N
     return None
 
 
-def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
-    """Refuse a pivot table outside the core subset, or a refresh that does not fit it."""
+def _check_pivot(
+    table: xlio.PivotTable, refresh: PivotRefresh, driven: frozenset[str] = frozenset()
+) -> None:
+    """Refuse a pivot table outside the core subset, or a refresh that does not fit it.
+
+    ``driven``: the fields slicers and timelines filter, whose items it needs too.
+    """
     source = table.cache.source
     if source is None or source.type != "worksheet" or (source.ref is None and source.name is None):
         raise ValueError("a pivot table whose source is not a range of the workbook")
@@ -2344,8 +2409,10 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     stored = {f.name for f in table.cache.fields if f.database_field}
     listed = (axis & stored) | {f.name for f in table.cache.fields
                                 if f.database_field and f.group is not None}  # fmt: skip
+    listed |= driven & stored
     if set(refresh.items) != axis | listed or set(refresh.shared_items) != listed:
-        raise ValueError("the refresh's items are not the pivot table's axis fields'")
+        raise ValueError("the refresh's items are not the pivot table's axis fields'"
+                         + (" and its slicers' and timelines'" if driven else ""))  # fmt: skip
     for lines, fields, side in ((pairs(refresh.row_lines), rows, "row"),
                                 (pairs(refresh.column_lines), cols, "column")):  # fmt: skip
         for members, kind in lines:
@@ -2412,6 +2479,11 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
         edit.set(p.cache, data)
         if p.records is not None and edit.exists(p.records):
             edit.set(p.records, records_xml(edit.read(p.records), cache, names, count))
+        if p.after is not None:
+            for s0, s1 in zip(p.slicers, p.after.slicers, strict=True):
+                edit.set(s0.part, _slicer_write.slicer_xml(edit.read(s0.part), s0, s1))
+            for t0, t1 in zip(p.timelines, p.after.timelines, strict=True):
+                edit.set(t0.part, _slicer_write.timeline_xml(edit.read(t0.part), t0, t1))
     data = table_xml(p.table_data if p.rebuilt else edit.read(p.part), p.table, p.refresh,
                      p.layout)  # fmt: skip
     data = re.sub(
@@ -2421,6 +2493,11 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
         from xlio._pivot_formats import positioned_xml, remapped_xml  # records placed
 
         data = positioned_xml(remapped_xml(data, p.table, p.refresh), p.table)
+    if p.driven:
+        sliced = _slicer_write.driven_fields(p.sheet, p.table, p.slicers)
+        mine = [t for t in p.timelines if _slicer_write.filters_table(t, p.sheet, p.table)]
+        data = _slicer_write.page_fields(data, p.table, p.refresh, sliced)
+        data = _slicer_write.date_filters(data, p.table, mine, sliced, p.date1904)
     edit.set(p.part, data)
 
 
@@ -2618,6 +2695,7 @@ class Package:
             sheet._sheet_part = self._cells_part
             sheet._find_pivot = self._pivot_step
             sheet._pivot_room = self._pivot_room
+            sheet._edit_platform = self.platform
             sheet._styles = lambda: self.styles
             sheet._stored_cells = self._stored_cells
             self._sheets[name] = sheet
@@ -2651,9 +2729,7 @@ class Package:
                                if s.tag.endswith("}worksheetSource")), None)  # fmt: skip
                 if source is not None and f"{{{_REL}}}id" in source.attrib:
                     raise ValueError("a pivot table whose source is a range of another workbook")
-                driven = _driven_by(reading, sheet, table.name)
-                if driven:  # its filter is the slicer's or timeline's (not modeled yet)
-                    raise ValueError(f"a pivot table a {driven} drives (not modeled yet)")
+                slicers, timelines = _caches_of(reading, table.cache)
                 options = _layout_options(reading.parts.xml(table.part), table)
                 formats: tuple[Any, ...] = ()
                 drops = False
@@ -2668,7 +2744,11 @@ class Package:
                                   drops_missing=drops, options=options,
                                   merges=_merges_inside(reading[sheet].merges, table),
                                   table_data=reading.parts.read(table.part),
-                                  cache_data=reading.parts.read(cache))  # fmt: skip
+                                  cache_data=reading.parts.read(cache),
+                                  sheet=reading[sheet].name, slicers=slicers, timelines=timelines,
+                                  driven=_slicer_write.driven_fields(
+                                      reading[sheet].name, table, (*slicers, *timelines)),
+                                  plain=_plain_sorts(reading, slicers))  # fmt: skip
         raise KeyError(f"no pivot table named {name!r} on sheet {sheet!r}")
 
     def _pivot_room(self, sheet: str) -> _PivotRoom:
@@ -3180,10 +3260,12 @@ class Workbook:
         touched = list({key[0].casefold(): package.sheet(key[0]) for key in refreshes}.values())
         with _all_or_nothing(touched):  # a refusal leaves no table refreshed
             for members in caches.values():
-                merged = _merged([refreshes[k] for k in members])
-                for k, key in enumerate(members):
-                    step = steps[key]._replace(cache_refresh=merged, writes_cache=k == 0)
-                    out[key] = package.sheet(key[0])._refresh(step, refreshes[key])
+                group = [(steps[k], refreshes[k]) for k in members]
+                group = _slicers_applied(group, package.platform)
+                merged = _merged([refresh for _, refresh in group])
+                for k, (key, (step, refresh)) in enumerate(zip(members, group, strict=True)):
+                    step = step._replace(cache_refresh=merged, writes_cache=k == 0)
+                    out[key] = package.sheet(key[0])._refresh(step, refresh)
         return out
 
     def create_sheet(

@@ -1,0 +1,446 @@
+"""Slicers and timelines in a pivot refresh: what their caches do to the tables, and hold after.
+
+A slicer cache decides which items of its field the tables it names show, a timeline cache which
+dates; a refresh reads both, and rewrites the slicers' items and the timelines' bounds (captures
+``pivot_slicers`` and ``pivot_slicer_states``, both platforms).
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import datetime
+import re
+from collections.abc import Sequence
+from typing import Any, NamedTuple
+from xml.sax.saxutils import escape
+
+from xlio._collate import slicer_order
+from xlio._pivot import CacheField, PivotItem, PivotTable
+from xlio._pivot_write import PivotRefresh, chosen_items, identity, serial
+from xlio._slicers import SlicerCache, SlicerItem, TimelineCache
+
+
+class Member(NamedTuple):
+    """A pivot table refreshed, with the slicer and timeline caches of its pivot cache."""
+
+    sheet: str
+    table: PivotTable
+    refresh: PivotRefresh
+
+
+def _named(cache: SlicerCache | TimelineCache, member: Member) -> bool:
+    key = (member.sheet.casefold(), member.table.name.casefold())
+    return any((s.casefold(), t.casefold()) == key for s, t in cache.tables)
+
+
+def filters_table(cache: TimelineCache, sheet: str, table: PivotTable) -> bool:
+    """Whether the timeline cache names the pivot table."""
+    key = (sheet.casefold(), table.name.casefold())
+    return any((s.casefold(), t.casefold()) == key for s, t in cache.tables)
+
+
+def driven_fields(
+    sheet: str, table: PivotTable, caches: Sequence[SlicerCache | TimelineCache]
+) -> frozenset[str]:
+    """The fields of a table a slicer or a timeline chooses items of."""
+    member = Member(sheet, table, None)  # type: ignore[arg-type]
+    return frozenset(c.source_name for c in caches if _named(c, member))
+
+
+def _field(cache: SlicerCache | TimelineCache, member: Member) -> CacheField:
+    found = next((f for f in member.table.cache.fields if f.name == cache.source_name), None)
+    if found is None:
+        raise ValueError(f"{cache.name!r} filters a field its pivot cache lacks")
+    return found
+
+
+def _selection(
+    cache: SlicerCache, old: Sequence[Any], shared: Sequence[Any], present: set[Any]
+) -> dict[Any, bool]:
+    """Whether each shared item is chosen after the refresh.
+
+    With every item chosen, or none, all are. Otherwise an item keeps its choice while a record
+    holds it; one new, and one gone, is not chosen; with every item chosen gone, all are.
+    """
+    before = {identity(old[i.index]): i.selected for i in cache.items if i.index < len(old)}
+    keys = [identity(v) for v in shared]
+    chosen = {key: key in present and before.get(key, False) for key in keys}
+    if all(before.values()) or not any(chosen.values()):
+        return dict.fromkeys(keys, True)
+    return chosen
+
+
+def _with_selection(member: Member, name: str, chosen: dict[Any, bool]) -> Member:
+    """The member's refresh with the slicer's choice on the field's items.
+
+    Raises:
+        ValueError: The refresh shows or hides an item against the slicer.
+    """
+    items = member.refresh.items.get(name)
+    if items is None:
+        raise ValueError(f"the refresh gives no items for field {name!r}, which a slicer filters")
+    out: list[PivotItem] = []
+    for item in items:
+        if item.type == "data":
+            hidden = not chosen.get(identity(item.value), True)
+            if item.hidden != hidden and not item.missing:
+                raise ValueError(
+                    f"the refresh's item {item.value!r} of field {name!r} is "
+                    f"{'hidden' if item.hidden else 'shown'} against its slicer's choice "
+                    "(Workbook.slicer_caches), which Excel refreshes by"
+                )
+            out.append(dataclasses.replace(item, hidden=hidden))
+        else:
+            out.append(item)
+    refresh = dataclasses.replace(member.refresh, items={**member.refresh.items, name: out})
+    return member._replace(refresh=refresh)
+
+
+def _passing(
+    member: Member, own: str, slicers: Sequence[SlicerCache], timelines: Sequence[TimelineCache]
+) -> list[bool]:
+    """Which records pass a table's filters, those on the field ``own`` left out.
+
+    The items hidden and the page items chosen, and a timeline's dates, which count only while
+    no slicer is on the timeline's field (captures ``pivot_slicers``, case
+    ``timeline_own_slicer``).
+
+    Raises:
+        ValueError: A filter xlio does not compute.
+    """
+    table, refresh = member.table, member.refresh
+    source = refresh.source
+    count = len(next(iter(source.values()), ()))
+    keep = [True] * count
+    grouped = {f.name for f in table.cache.fields if f.group is not None}
+    pages = {
+        table.fields[p.field].name: position
+        for p, position in zip(table.page_fields, chosen_items(table, refresh), strict=True)
+    }
+    for name, items in refresh.items.items():
+        data = [i for i in items if i.type == "data"]
+        position = pages.get(name)
+        if position is not None:
+            out = {identity(i.value) for k, i in enumerate(data) if k != position}
+        else:
+            out = {identity(i.value) for i in data if i.hidden}
+        if name == own or not out:
+            continue
+        if name in grouped:
+            raise ValueError(f"a slicer beside items hidden of the grouped field {name!r} "
+                             "(not modeled yet)")  # fmt: skip
+        keep = [k and identity(v) not in out for k, v in zip(keep, source[name], strict=True)]
+    sliced = {s.source_name for s in slicers if _named(s, member)}
+    spans = {t.source_name: t.selection for t in timelines if _named(t, member)}
+    for f in table.filters:
+        name = table.cache.fields[f.field].name
+        if f.filter_type != "dateBetween" or name not in spans:
+            raise ValueError(f"a slicer beside a filter of the field {name!r} by {f.filter_type} "
+                             "(not modeled yet)")  # fmt: skip
+    for name, span in spans.items():
+        if name == own or name in sliced or span is None:
+            continue
+        start, end = span[0].date(), span[1].date()
+        keep = [k and isinstance(v, datetime.datetime) and start <= v.date() <= end
+                for k, v in zip(keep, source[name], strict=True)]  # fmt: skip
+    return keep
+
+
+def _items(
+    cache: SlicerCache,
+    chosen: dict[Any, bool],
+    shared: Sequence[Any],
+    tables: Sequence[Member],
+    slicers: Sequence[SlicerCache],
+    timelines: Sequence[TimelineCache],
+    order: Sequence[int],
+) -> tuple[SlicerItem, ...]:
+    """The slicer cache's items after the refresh: sorted, those without data marked and last.
+
+    An item has data where a record of it passes the other filters of one of the slicer's tables;
+    a slicer on no table marks none.
+    """
+    name = cache.source_name
+    held: set[Any] = set()
+    marks = cache.cross_filter != "none" and bool(tables)
+    if marks:
+        for member in tables:
+            keep = _passing(member, name, slicers, timelines)
+            column = member.refresh.source[name]
+            held |= {identity(v) for k, v in zip(keep, column, strict=True) if k}
+    items = [
+        SlicerItem(k, chosen[identity(shared[k])], marks and identity(shared[k]) not in held)
+        for k in order
+    ]
+    if cache.cross_filter == "showItemsWithDataAtTop":
+        items.sort(key=lambda i: i.no_data)
+    return tuple(items)
+
+
+def _bounds(dates: Sequence[datetime.datetime]) -> tuple[datetime.datetime, datetime.datetime]:
+    """A timeline's bounds: whole years around the pivot cache field's dates.
+
+    The last one counted as the cache's ``maxDate`` writes it, a whole day's as the day after.
+    """
+    last = max(dates)
+    if last == datetime.datetime(last.year, last.month, last.day):
+        last += datetime.timedelta(days=1)
+    return datetime.datetime(min(dates).year, 1, 1), datetime.datetime(last.year + 1, 1, 1)
+
+
+class Driven(NamedTuple):
+    """What a refresh makes of its tables and of the slicer and timeline caches."""
+
+    members: list[Member]
+    slicers: list[SlicerCache]
+    timelines: list[TimelineCache]
+
+
+def _page_item(member: Member, name: str, chosen: dict[Any, bool]) -> bool:
+    """Whether the field ``name`` is a page field with one item chosen, its slicer's.
+
+    Raises:
+        ValueError: The slicer's choice is another, or the item left the source (Excel then
+            shows all, where the computation's page moves on).
+    """
+    table = member.table
+    page = next((p for p in table.page_fields if table.fields[p.field].name == name), None)
+    if page is None or page.item is None:
+        return False
+    data = [i for i in member.refresh.items.get(name, ()) if i.type == "data"]
+    item = data[page.item] if page.item < len(data) else None
+    if item is None or [k for k, v in chosen.items() if v] != [identity(item.value)]:
+        raise ValueError(f"the page field {name!r} with an item chosen that its slicer does not "
+                         "choose alone, or that left the source (not modeled yet)")  # fmt: skip
+    return True
+
+
+def _slicer_after(
+    slicer: SlicerCache, members: list[Member]
+) -> tuple[dict[Any, bool], Sequence[Any]]:
+    """The slicer's choice and its field's shared items after the refresh, laid on its tables."""
+    name = slicer.source_name
+    field = _field(slicer, members[0])
+    if field.group is not None or not field.database_field:
+        raise ValueError(f"a slicer on the grouped field {name!r} (not captured)")
+    mine = [k for k, m in enumerate(members) if _named(slicer, m)]
+    given = [m.refresh.shared_items[name] for m in members if name in m.refresh.shared_items]
+    if not given:
+        raise ValueError(f"the refresh gives no shared items for field {name!r}, which a slicer "
+                         "filters")  # fmt: skip
+    if not mine and not all(i.selected for i in slicer.items):
+        raise ValueError(f"the slicer {slicer.name!r}, its items chosen, filters no pivot table "
+                         "(not captured)")  # fmt: skip
+    present = {identity(v) for v in members[0].refresh.source[name]}
+    chosen = _selection(slicer, field.items, given[0], present)
+    for k in mine:
+        if not _page_item(members[k], name, chosen):
+            members[k] = _with_selection(members[k], name, chosen)
+    return chosen, given[0]
+
+
+def driven(
+    members: Sequence[Member],
+    slicers: Sequence[SlicerCache],
+    timelines: Sequence[TimelineCache],
+    platform: str,
+    plain: frozenset[str] = frozenset(),
+) -> Driven:
+    """The refreshes of the tables on one pivot cache, and its slicers and timelines after them.
+
+    Args:
+        members: Every table on the cache, with its refresh.
+        slicers: The cache's slicer caches.
+        timelines: Its timeline caches.
+        platform: Whose order of text sorts the slicers' items.
+        plain: The slicer caches, by name, that do not sort by custom lists.
+
+    Raises:
+        ValueError: A refresh that shows an item against a slicer, or a shape not captured.
+    """
+    members = list(members)
+    choices = [_slicer_after(slicer, members) for slicer in slicers]
+    after = []
+    for slicer, (chosen, shared) in zip(slicers, choices, strict=True):
+        tables = [m for m in members if _named(slicer, m)]
+        order = slicer_order(shared, platform, descending=slicer.sort_order == "descending",
+                             lists=slicer.name not in plain)  # fmt: skip
+        items = _items(slicer, chosen, shared, tables, slicers, timelines, order)
+        names = tuple((m.sheet, m.table.name) for m in tables)
+        after.append(dataclasses.replace(slicer, items=items, tables=names))
+    bounded = []
+    for timeline in timelines:
+        field = _field(timeline, members[0])
+        names = tuple((m.sheet, m.table.name) for m in members if _named(timeline, m))
+        if not names:
+            raise ValueError(f"the timeline {timeline.name!r} filters no pivot table (not "
+                             "captured)")  # fmt: skip
+        if field.group is not None and timeline.selection is not None:
+            raise ValueError(f"a timeline's dates chosen on the grouped field {field.name!r} "
+                             "(not captured)")  # fmt: skip
+        dates = [v for v in members[0].refresh.source.get(field.name, ())
+                 if isinstance(v, datetime.datetime)]  # fmt: skip
+        bounds = _bounds(dates) if dates else timeline.bounds
+        bounded.append(dataclasses.replace(timeline, bounds=bounds, tables=names))
+    return Driven(members, after, bounded)
+
+
+# The parts ------------------------------------------------------------------------------------
+
+
+def _connections(data: bytes, kept: Sequence[int]) -> bytes:
+    """The cache part with only the ``pivotTables`` at the places ``kept``.
+
+    A connection to a table of another pivot cache goes, as Excel drops it.
+    """
+    block = re.search(rb"<((?:\w+:)?)pivotTables\b[^>]*>(.*?)</\1pivotTables>", data, re.S)
+    if block is None:
+        return data
+    tables = re.findall(rb"<(?:\w+:)?pivotTable\b[^>]*/>", block[2])
+    if len(kept) == len(tables):
+        return data
+    body = b"".join(tables[k] for k in kept)
+    return data[: block.start(2)] + body + data[block.end(2) :]
+
+
+def _kept(before: SlicerCache | TimelineCache, after: SlicerCache | TimelineCache) -> list[int]:
+    left = {(s.casefold(), t.casefold()) for s, t in after.tables}
+    return [k for k, (s, t) in enumerate(before.tables) if (s.casefold(), t.casefold()) in left]
+
+
+def slicer_xml(data: bytes, before: SlicerCache, after: SlicerCache) -> bytes:
+    """The slicer cache part as Excel writes it after a refresh."""
+    data = _connections(data, _kept(before, after))
+    found = re.search(rb"<((?:\w+:)?)tabular\b[^>]*?(/?)>", data)
+    if found is None:
+        raise ValueError(f"the slicer cache {before.name!r} is not as Excel writes it")
+    p = found[1].decode()
+    body = "".join(
+        f'<{p}i x="{i.index}"' + (' s="1"' if i.selected else "")
+        + (' nd="1"' if i.no_data else "") + "/>"
+        for i in after.items
+    )  # fmt: skip
+    items = f'<{p}items count="{len(after.items)}">{body}</{p}items>'.encode()
+    if found[2]:  # no items stored: Excel fills them in
+        return (data[: found.end() - 2] + b">" + items + b"</" + found[1] + b"tabular>"
+                + data[found.end() :])  # fmt: skip
+    old = re.compile(rb"<(?:\w+:)?items\b[^>]*?(?:/>|>.*?</(?:\w+:)?items>)", re.S)
+    m = old.search(data, found.end())
+    if m is None:
+        return data[: found.end()] + items + data[found.end() :]
+    return data[: m.start()] + items + data[m.end() :]
+
+
+def timeline_xml(data: bytes, before: TimelineCache, after: TimelineCache) -> bytes:
+    """The timeline cache part as Excel writes it after a refresh: its bounds moved."""
+    data = _connections(data, _kept(before, after))
+    if after.bounds is None:
+        return data
+    start, end = (b.isoformat().encode() for b in after.bounds)
+    return re.sub(
+        rb'(<(?:\w+:)?bounds\b)[^>]*?/>',
+        rb'\1 startDate="' + start + rb'" endDate="' + end + rb'"/>', data, count=1,
+    )  # fmt: skip
+
+
+_FILTER = re.compile(rb"<filter\b[^>]*>.*?</filter>", re.S)
+_X15 = "http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"
+
+
+def date_filters(
+    data: bytes,
+    table: PivotTable,
+    timelines: Sequence[TimelineCache],
+    sliced: frozenset[str],
+    date1904: bool,
+) -> bytes:
+    """The table's definition with its timelines' filters, as a refresh rewrites them.
+
+    Each is the timeline's dates, whatever the table held, and goes where the timeline has none
+    chosen. Its id moves on by two, by one where its field is on an axis or has a slicer.
+
+    Args:
+        data: The table's definition, refreshed.
+        table: The table as stored.
+        timelines: The timeline caches that filter it.
+        sliced: The fields its slicers filter.
+        date1904: The workbook's dates count from 1904.
+    """
+    if not timelines:
+        return data
+    block = re.search(rb"<filters\b[^>]*>(.*?)</filters>", data, re.S)
+    stored = [m[0] for m in _FILTER.finditer(block[1])] if block is not None else []
+    filters: list[bytes | None] = list(stored)
+    for timeline in timelines:
+        k = next(i for i, f in enumerate(table.cache.fields) if f.name == timeline.source_name)
+        places = [
+            i for i, f in enumerate(table.filters)
+            if f.field == k and f.filter_type == "dateBetween"
+        ]  # fmt: skip
+        if timeline.selection is None:
+            for i in places:
+                filters[i] = None
+            continue
+        last = max((f.id for f in table.filters), default=0)
+        number = table.filters[places[0]].id if places else last
+        number += 1 if table.fields[k].axis is not None or timeline.source_name in sliced else 2
+        new = _date_filter(timeline, k, number, date1904)
+        if places:
+            filters[places[0]] = new
+        else:
+            filters.append(new)
+    kept = [f for f in filters if f is not None]
+    made = b'<filters count="%d">' % len(kept) + b"".join(kept) + b"</filters>" if kept else b""
+    if block is not None:
+        return data[: block.start()] + made + data[block.end() :]
+    style = re.search(rb"<pivotTableStyleInfo\b[^>]*/>", data)  # the element before filters
+    if style is None:
+        raise ValueError("a timeline on a pivot table without a style (not modeled yet)")
+    data = data[: style.end()] + made + data[style.end() :]
+    return re.sub(rb'(<pivotTableDefinition\b[^>]*\sminRefreshableVersion=")[0-4]"', rb'\g<1>5"',
+                  data, count=1) if made else data  # fmt: skip
+
+
+def page_fields(
+    data: bytes, table: PivotTable, refresh: PivotRefresh, sliced: frozenset[str]
+) -> bytes:
+    """The table's definition with its page fields allowing the several items a slicer chose."""
+    chosen = {
+        p.field for p in table.page_fields
+        if table.fields[p.field].name in sliced
+        and any(i.hidden for i in refresh.items.get(table.fields[p.field].name, ()))
+    }  # fmt: skip
+    if not chosen:
+        return data
+    out, cursor = b"", 0
+    for k, m in enumerate(re.finditer(rb"<pivotField\b[^>]*>", data)):
+        if k in chosen:
+            out += data[cursor : m.start()] + _several_items(m[0])
+            cursor = m.end()
+    return out + data[cursor:]
+
+
+def _several_items(head: bytes) -> bytes:
+    """A pivot field's start tag allowing several items."""
+    if b"multipleItemSelectionAllowed=" in head:
+        return re.sub(rb'(multipleItemSelectionAllowed=)"[^"]*"', rb'\1"1"', head)
+    at = head.find(b" showAll=")
+    if at < 0:
+        at = len(head) - 1
+    return head[:at] + b' multipleItemSelectionAllowed="1"' + head[at:]
+
+
+def _date_filter(timeline: TimelineCache, field: int, number: int, date1904: bool) -> bytes:
+    assert timeline.selection is not None
+    start, end = (
+        int(serial(datetime.datetime(d.year, d.month, d.day), date1904)) for d in timeline.selection
+    )
+    name = escape(timeline.source_name, {'"': "&quot;"})
+    return (
+        f'<filter fld="{field}" type="dateBetween" evalOrder="-1" id="{number}" name="{name}">'
+        '<autoFilter ref="A1"><filterColumn colId="0"><customFilters and="1">'
+        f'<customFilter operator="greaterThanOrEqual" val="{start}"/>'
+        f'<customFilter operator="lessThanOrEqual" val="{end}"/></customFilters></filterColumn>'
+        '</autoFilter><extLst><ext uri="{0605FD5F-26C8-4aeb-8148-2DB25E43C511}" '
+        f'xmlns:x15="{_X15}"><x15:pivotFilter useWholeDay="1"/></ext></extLst></filter>'
+    ).encode()
