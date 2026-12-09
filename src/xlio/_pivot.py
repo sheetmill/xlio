@@ -466,8 +466,10 @@ class PivotTable:
         data_caption: The values field's caption (``dataCaption``).
         grand_total_caption: The grand totals' caption, or ``None`` (Excel's own).
         row_header_caption: The row labels' caption, or ``None`` (Excel's own).
-        row_grand_totals: Grand totals shown for rows.
-        column_grand_totals: Grand totals shown for columns.
+        row_grand_totals: The grand total row at the bottom shown (``rowGrandTotals``; the
+            line Excel's UI calls grand totals for columns).
+        column_grand_totals: The grand total column at the right shown (``colGrandTotals``;
+            Excel's UI: grand totals for rows).
         compact: Compact form.
         outline: Outline form.
         data_on_rows: The values field is on rows.

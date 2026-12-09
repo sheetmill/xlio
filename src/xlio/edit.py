@@ -1414,8 +1414,10 @@ class Sheet:
                 (capture ``pivot_outline``) or ``tabular``.
             values_axis: The values field's axis, with two or more data fields.
             values_position: Its place among that axis's fields; ``None`` for last.
-            row_grand_totals: Grand totals shown for rows.
-            column_grand_totals: Grand totals shown for columns.
+            row_grand_totals: The grand total row at the bottom (``rowGrandTotals``; Excel's
+                UI calls it grand totals for columns).
+            column_grand_totals: The grand total column at the right (``colGrandTotals``;
+                Excel's UI: grand totals for rows).
             empty_text: A text shown in empty cells (``missingCaption``), or ``None``; Excel
                 writes it into them as a cell typed with it (``-`` and a number as numbers;
                 capture ``pivot_null_string``).
