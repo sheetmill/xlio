@@ -2005,7 +2005,12 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
         edit.set(p.cache, data)
         if p.records is not None and edit.exists(p.records):
             edit.set(p.records, records_xml(edit.read(p.records), cache, names, count))
-    edit.set(p.part, table_xml(edit.read(p.part), p.table, p.refresh, p.layout))
+    data = table_xml(edit.read(p.part), p.table, p.refresh, p.layout)
+    if p.drops_missing and p.formats:  # renumbered (capture pivot_missing_formats)
+        from xlio._pivot_formats import remapped_xml
+
+        data = remapped_xml(data, p.table, p.refresh)
+    edit.set(p.part, data)
 
 
 _REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"

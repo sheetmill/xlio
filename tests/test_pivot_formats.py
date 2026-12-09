@@ -126,12 +126,6 @@ def test_shapes_not_captured_are_refused_by_name(made, message):
         _ours(data, "compact", "windows")
 
 
-def test_missing_items_dropped_are_refused():
-    data = template("compact", [("red", (_LAB, [(0, [2], "")]))], {}, miss0=True)
-    with pytest.raises(ValueError, match="drops missing items"):
-        _ours(data, "compact", "windows")
-
-
 def test_a_differential_protection_is_refused():
     data = template("compact", [("red", ('outline="0" ' + _DAT, []))], {})
     out = io.BytesIO()

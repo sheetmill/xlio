@@ -608,8 +608,6 @@ def _check(
                          "beside column fields")  # fmt: skip
     if len(table.data_fields) > 1 and [i for i in table.column_fields if i >= 0]:
         raise ValueError("pivot formats on a table with data fields beside a column field")
-    if drops:
-        raise ValueError("pivot formats on a cache that drops missing items")
     for record in formats:
         if record.kind == "button" and (record.field in pages) != (record.axis == "axisPage"):
             raise ValueError("a pivot format on a page field's button off the page axis")
@@ -627,6 +625,8 @@ def _check(
             old = [i for i in table.fields[ref.field].items if i.type == "data"]
             name = table.fields[ref.field].name
             new = [i for i in refresh.items.get(name, ()) if i.type == "data"]
+            if drops:  # renumbered to the new items already (remapped)
+                old = new
             if ref.items is not None and max(ref.items) >= len(old):
                 raise ValueError("a pivot format naming an item that is not a data item")
             if [identity(i.value) for i in new[: len(old)]] != [identity(i.value) for i in old]:
@@ -634,6 +634,72 @@ def _check(
                                  f"({name!r})")  # fmt: skip
         if record.kind == "button" and record.field is not None and record.field < 0:
             raise ValueError("a pivot area of the values field's button")
+
+
+def _moves(table: PivotTable, refresh: PivotRefresh, field: int) -> dict[int, int]:
+    """A field's items' new places after a refresh that drops missing items, by their old."""
+    old = [i for i in table.fields[field].items if i.type == "data"]
+    new = [i for i in refresh.items.get(table.fields[field].name, ()) if i.type == "data"]
+    places = {identity(i.value): k for k, i in enumerate(new)}
+    return {k: places[identity(i.value)] for k, i in enumerate(old) if identity(i.value) in places}
+
+
+def remapped(
+    table: PivotTable, refresh: PivotRefresh, formats: Sequence[PivotFormat]
+) -> list[PivotFormat | None]:
+    """The records with their items renumbered where the cache drops missing items.
+
+    As Excel rewrites them (capture ``pivot_missing_formats``): each item named by its new
+    place, a record naming only items gone dropped (``None``).
+    """
+    out: list[PivotFormat | None] = []
+    for record in formats:
+        refs: list[Reference | None] = []
+        for ref in record.references:
+            if ref.items is None or not 0 <= ref.field < len(table.fields):
+                refs.append(ref)
+                continue
+            moves = _moves(table, refresh, ref.field)
+            items = tuple(moves[x] for x in ref.items if x in moves)
+            refs.append(dataclasses.replace(ref, items=items) if items else None)
+        kept = [r for r in refs if r is not None]
+        out.append(dataclasses.replace(record, references=tuple(kept))
+                   if len(kept) == len(refs) else None)  # fmt: skip
+    return out
+
+
+def remapped_xml(data: bytes, table: PivotTable, refresh: PivotRefresh) -> bytes:
+    """The table part with its ``<formats>`` renumbered as :func:`remapped` renumbers them."""
+    found = re.search(rb"<formats\b[^>]*>(.*?)</formats>", data, re.S)
+    if found is None:
+        return data
+    blocks = re.findall(rb"<format\b.*?</format>", found[1], re.S)
+    kept = []
+    for block in blocks:
+        dropped = False
+
+        def renumber(m: re.Match[bytes]) -> bytes:
+            nonlocal dropped
+            field = int(m[2])
+            xs = [int(v) for v in re.findall(rb'<x v="(\d+)"/>', m[4])]
+            if not xs or not 0 <= field < len(table.fields):
+                return m[0]
+            moves = _moves(table, refresh, field)
+            new = [moves[x] for x in xs if x in moves]
+            if not new:
+                dropped = True
+                return m[0]
+            head = re.sub(rb'\scount="\d+"', b"", m[1]) + b' count="%d"' % len(new)
+            return head + m[3] + b"".join(b'<x v="%d"/>' % v for v in new) + b"</reference>"
+
+        block = re.sub(rb'(<reference\b[^>]*?field="(\d+)"[^>]*?)(>)(.*?)</reference>', renumber,
+                       block, flags=re.S)  # fmt: skip
+        if not dropped:
+            kept.append(block)
+    if not kept:  # none left: the list goes
+        return data[: found.start()] + data[found.end() :]
+    body = b'<formats count="%d">' % len(kept) + b"".join(kept) + b"</formats>"
+    return data[: found.start()] + body + data[found.end() :]
 
 
 def cell_formats(
@@ -651,6 +717,8 @@ def cell_formats(
     Raises:
         ValueError: A table or record outside the shapes captured (named).
     """
+    if drops_missing:  # the records' items renumbered as Excel renumbers them
+        formats = [f for f in remapped(table, refresh, formats) if f is not None]
     _check(table, refresh, formats, drops_missing)
     g = _Grid(table, refresh, at)
     out: dict[tuple[int, int], list[tuple[int, frozenset[str]]]] = {}

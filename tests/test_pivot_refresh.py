@@ -33,6 +33,7 @@ from capture import (
     pivot_group,
     pivot_layout_options,
     pivot_layouts,
+    pivot_missing_formats,
     pivot_options,
     pivot_outline,
     pivot_page_formats,
@@ -691,7 +692,10 @@ def _resaved(rows: list[str]) -> list[str]:
             attrs = [a for a in attrs if a != 'defaultSubtotal="0"']
         return f"<{m[1]} " + " ".join(sorted(attrs)) + m[3]
 
-    pattern = r"<(pivotField|dataField|pivotTableDefinition)((?:\s[\w:]+=\"[^\"]*\")*)\s*(/?>)"
+    pattern = (
+        r"<(pivotField|dataField|pivotTableDefinition|pivotCacheDefinition)"
+        r"((?:\s[\w:]+=\"[^\"]*\")*)\s*(/?>)"
+    )
     return [re.sub(pattern, field, r) for r in rows]
 
 
@@ -832,6 +836,29 @@ def test_formats_beside_a_collapsed_item(case, platform):
     """Formats with an item collapsed (capture ``pivot_collapsed_formats``)."""
     ours, excel = _layouts(case, platform, pivot_collapsed_formats)
     assert ours == excel
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_missing_formats.CASES))
+def test_formats_naming_items_a_cache_drops(case, platform):
+    """Formats naming items when the cache drops those no longer in the source (capture
+    ``pivot_missing_formats``)."""
+    ours, excel = _layouts(case, platform, pivot_missing_formats)
+    assert _resaved(ours) == _resaved(excel)
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES  # the records renumbered
+    rows = _rows(folder / "pivot_missing_formats.tsv", case)
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(pivot_missing_formats._base(case))) as package:
+        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        package.save_to(out)
+    with zipfile.ZipFile(out) as z:
+        part = z.read("xl/pivotTables/pivotTable1.xml").decode()
+    (theirs,) = [r[2] for r in rows if r[0] == "part" and r[1].startswith("xl/pivotTables/")]
+    mine, excels = (re.search(r"<formats\b.*?</formats>", t) for t in (part, theirs))
+    # a reference's count is the template's to leave out and Excel's save to write
+    assert (re.sub(r'(<reference [^>]*?) count="\d+"', r"\1", mine[0]) if mine else None) == (
+        re.sub(r'(<reference [^>]*?) count="\d+"', r"\1", excels[0]) if excels else None
+    )
 
 
 def test_empty_tables_of_other_shapes_are_refused():
