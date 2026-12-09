@@ -130,13 +130,14 @@ class PivotSortScope:
 class PivotField:
     """A field of a pivot table (``pivotField``), joined with the cache field it reads.
 
-    The reader fills every attribute; ``compact``, ``outline`` and ``show_all`` are never
-    ``None`` when read. To :meth:`xlio.edit.Sheet.add_pivot_table`, which takes the fields'
-    settings as this type, ``None`` (and ``()`` for ``items``, ``False`` for ``data_field``)
-    means "not given": the build derives ``axis``, ``data_field`` and ``items`` from its rows,
-    columns, pages and values and its computation, ``show_all`` as Excel builds a field
-    (``showAll="0"``), and ``compact`` and ``outline`` from the table's form; a value given is
-    taken as written, and one that contradicts the build is refused.
+    The reader fills every attribute; ``compact``, ``outline``, ``show_all`` and
+    ``multiple_items`` are never ``None`` when read. To :meth:`xlio.edit.Sheet.add_pivot_table`,
+    which takes the fields' settings as this type, ``None`` (and ``()`` for ``items``, ``False``
+    for ``data_field``) means "not given": the build derives ``axis``, ``data_field`` and
+    ``items`` from its rows, columns, pages and values and its computation, ``show_all`` as
+    Excel builds a field (``showAll="0"``), ``compact`` and ``outline`` from the table's form,
+    and ``multiple_items`` from the page field's items shown (two or more, one hidden at least);
+    a value given is taken as written, and one that contradicts the build is refused.
 
     Attributes:
         name: The cache field's name (the source column's header).
@@ -158,6 +159,8 @@ class PivotField:
         blank_line: A blank line after each of its items (``insertBlankRow``).
         sort_by: Its items sorted by a data field's values (``autoSortScope``), in the order
             ``sort_type`` gives, or ``None``.
+        multiple_items: A page field allowing several items to be chosen
+            (``multipleItemSelectionAllowed``).
     """
 
     name: str
@@ -175,6 +178,7 @@ class PivotField:
     repeat_labels: bool = False
     blank_line: bool = False
     sort_by: PivotSortScope | None = None
+    multiple_items: bool | None = None
 
 
 ALL_ITEMS = 1048832
@@ -782,6 +786,7 @@ def _field(element: ET.Element, cache: CacheField | None, unparsed: list[Unparse
         repeat,
         flag(element.get("insertBlankRow"), False),
         sort_by,
+        flag(element.get("multipleItemSelectionAllowed"), False),
     )
 
 

@@ -307,7 +307,7 @@ def test_settings_that_contradict_the_build(bases):
             ),
             ({"form": "classic"}, "in 'classic' form"),
             ({"values": [xlio.DataField("Region", 3)]}, "named as a field"),
-            ({"values": [xlio.DataField("A", 9)]}, "column 9, outside"),
+            ({"values": [xlio.DataField("A", 9)]}, "field 9, which the cache lacks"),
             ({"row_grand_totals": False}, "row lines need no grand total"),
         ]
         for given, message in cases:

@@ -75,17 +75,75 @@ def view(element: bytes, prefix: bytes, rows: int, columns: int) -> bytes | None
     return element[: m.start()] + tag + element[m.end() :]
 
 
-def stage(rows: int, columns: int) -> Stage:
-    """The hook (and, for a sheet without views, the insert) that freezes the first view."""
+Selection = tuple[tuple[tuple[int, int, int, int], ...], tuple[int, int]]
+"""The areas selected and the active cell."""
+
+
+def _sqref(areas: tuple[tuple[int, int, int, int], ...]) -> str:
+    return " ".join(ref_of(a) for a in areas)
+
+
+def selected(element: bytes, chosen: Selection) -> bytes | None:
+    """A ``sheetViews`` element with its first view's active pane selecting ``chosen``.
+
+    Written as Excel writes a selection (capture ``views``, ``freeze_ui``): ``activeCell`` and
+    ``sqref`` on the active pane's selection (``pane`` named where the view has panes), and
+    ``activeCellId``, the area holding the active cell, where it is not the first (not
+    captured); A1 alone on a view without panes leaves no selection.
+    """
+    m = _VIEW.search(element)
+    if m is None:
+        return None
+    p = m[1].decode()
+    inner = m[4] or b""
+    areas, (row, column) = chosen
+    active = re.search(rb'<(?:[\w.-]+:)?pane\b[^>]*?\bactivePane="(\w+)"', inner)
+    pane = active[1].decode() if active else None
+    k = next(i for i, a in enumerate(areas) if a[0] <= row <= a[2] and a[1] <= column <= a[3])
+    attrs = (f' pane="{pane}"' if pane else "") + f' activeCell="{_ref(row, column)}"'
+    attrs += (f' activeCellId="{k}"' if k else "") + f' sqref="{_sqref(areas)}"'
+    tag = f"<{p}selection{attrs}/>".encode()
+    if pane is None and areas == ((1, 1, 1, 1),):
+        tag = b""  # Excel's default selection, left out
+    found = None
+    for sel in re.finditer(rb"<(" + _P + rb")selection\b([^>]*?)/>", inner):
+        named = re.search(rb'\bpane="(\w+)"', sel[2])
+        if (named[1].decode() if named else None) == pane:
+            found = sel
+    if found is not None:
+        inner = inner[: found.start()] + tag + inner[found.end() :]
+    else:
+        last = list(re.finditer(rb"<(?:" + _P + rb")(?:pane|selection)\b[^>]*?/>", inner))
+        at = last[-1].end() if last else 0
+        inner = inner[:at] + tag + inner[at:]
+    head = b"<" + m[1] + b"sheetView" + m[2]
+    body = head + (b">" + inner + b"</" + m[1] + b"sheetView>" if inner else b"/>")
+    return element[: m.start()] + body + element[m.end() :]
+
+
+def stage(rows: int | None, columns: int | None, chosen: Selection | None = None) -> Stage:
+    """The hook (and, for a sheet without views, the insert) for the first view.
+
+    It freezes the view where ``rows`` and ``columns`` are given, and sets its selection where
+    ``chosen`` is.
+    """
 
     def hook(element: bytes, prefix: bytes) -> bytes | None:
-        return view(element, prefix, rows, columns)
+        out: bytes | None = element
+        if rows is not None and columns is not None:
+            out = view(element, prefix, rows, columns)
+        if out is not None and chosen is not None:
+            out = selected(out, chosen)
+        return out
 
     def made(prefix: bytes) -> bytes:
         p = prefix.decode()
-        body = _pane(p, rows, columns)
+        body = _pane(p, rows or 0, columns or 0)
         inner = f">{body}</{p}sheetView>" if body else "/>"
-        return f'<{p}sheetViews><{p}sheetView workbookViewId="0"{inner}</{p}sheetViews>'.encode()
+        views = f'<{p}sheetViews><{p}sheetView workbookViewId="0"{inner}</{p}sheetViews>'
+        if chosen is not None:
+            return selected(views.encode(), chosen) or views.encode()
+        return views.encode()
 
     hooks: dict[str, Hook] = {"sheetViews": hook}
     inserts: dict[str, Insert] = {"sheetViews": (("sheetFormatPr", "cols", "sheetData"), made)}

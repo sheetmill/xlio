@@ -138,3 +138,16 @@ def test_a_column_s_differential_formats_are_written(tmp_path):
     with zipfile.ZipFile(out) as z:
         part = z.read("xl/tables/table1.xml").decode()
     assert re.search(r'name="One" totalsRowLabel="Total" headerRowDxfId="1" dataDxfId="0"/>', part)
+
+
+def test_an_insert_row(tmp_path):
+    """``insert_row``: ``insertRow="1"`` after ``ref``, where the schema places it, read back."""
+    base, out = tmp_path / "plain.xlsx", tmp_path / "out.xlsx"
+    note_anchor._plain(base)
+    _add(base, out, [TableStep((1, 1, 2, 2), [_column("One"), _column("Two")], insert_row=True)])
+    with xlio.open(out) as wb:
+        (table,) = wb["Data"].tables
+        assert table.insert_row
+    with zipfile.ZipFile(out) as z:
+        assert re.search(r'ref="A1:B2" insertRow="1" totalsRowShown="0"',
+                         z.read("xl/tables/table1.xml").decode())  # fmt: skip

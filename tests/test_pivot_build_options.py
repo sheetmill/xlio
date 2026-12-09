@@ -128,9 +128,6 @@ _NOT_A_BUILD = {
     "<formats ": "formats are the table's, made after it is built",
     'rankBy="0"': "a sort Excel's refresh dropped beside a value shown relative to a neighbor",
     "fillDownLabelsDefault": "the table's default for fields added later",
-    'showMissing="0"': "empty cells without the option's text (not a build setting)",
-    "multipleItemSelectionAllowed": "a page field's multiple selection with one item or none "
-                                    "hidden, or the items hidden without it",
 }  # fmt: skip
 _FIRST = "the values field first among the columns without dataPosition, as the capture's base "
 "wrote it (a build writes it, as Excel does on the rows)"
@@ -182,6 +179,7 @@ def _built(table: xlio.PivotTable, root: ET.Element, refresh: PivotRefresh, base
             row_grand_totals=table.row_grand_totals,
             column_grand_totals=table.column_grand_totals,
             empty_text=a.get("missingCaption"),
+            show_empty=a.get("showMissing") != "0",
             error_text=(a.get("errorCaption") or "") if a.get("showError") == "1" else None,
             merge_labels=a.get("mergeItem") == "1",
             style=table.style.name if table.style is not None and table.style.name else "",
@@ -227,10 +225,8 @@ def test_a_table_built_with_excel_s_settings(suite, platform, case, tmp_path):
     excel = _parts(rows)
     table_part = "xl/pivotTables/pivotTable.xml"
     for text, why in _NOT_A_BUILD.items():
-        if text in excel[table_part] and text != "multipleItemSelectionAllowed":
+        if text in excel[table_part]:
             pytest.skip(why)
-    if not _multiple_as_built(excel[table_part], table):
-        pytest.skip(_NOT_A_BUILD["multipleItemSelectionAllowed"])
     if case in _BASES.get(suite, {}):
         pytest.skip(_BASES[suite][case])
     for f in table.fields:
@@ -259,19 +255,6 @@ def test_a_table_built_with_excel_s_settings(suite, platform, case, tmp_path):
     ]
 
 
-def _multiple_as_built(text: str, table: xlio.PivotTable) -> bool:
-    """Whether each page field is flagged for several items just where two or more are shown and
-    one hidden at least, as a build writes it."""
-    elements = re.findall(r"<pivotField\b[^>]*?(?:/>|>.*?</pivotField>)", text)
-    for page in table.page_fields:
-        items = [i for i in table.fields[page.field].items if i.type == "data"]
-        shown = [i for i in items if not i.hidden]
-        flagged = 'multipleItemSelectionAllowed="1"' in elements[page.field]
-        if flagged != (len(shown) > 1 and len(shown) < len(items)):
-            return False
-    return True
-
-
 def _inside(table: xlio.PivotTable) -> Any:
     """Whether a recorded cell (``column,row``) is the table's, its page fields' included."""
     from xlio._clear import parse_box
@@ -285,3 +268,43 @@ def _inside(table: xlio.PivotTable) -> Any:
         return top <= row <= box[2] and box[1] <= column <= box[3]
 
     return inside
+
+
+CALCULATED = Path(__file__).parent / "files" / "pivot_calc"
+
+
+@pytest.mark.parametrize("path", sorted(CALCULATED.glob("*.xlsx")), ids=lambda p: p.stem)
+def test_tables_with_calculated_fields_built_again(path, tmp_path):
+    """The tables Excel for Windows refreshed with calculated fields (``tests/files/pivot_calc``)
+    built again, each calculated field given by its formula (``calculated_fields``): the cache
+    and table definitions and the cells as Excel's."""
+    import zipfile
+
+    from capture import pivot_formats, pivot_refresh
+
+    from tests.test_pivot_refresh import _refresh_of
+
+    data = path.read_bytes()
+    book = xlio.open(io.BytesIO(data))
+    sheet = next(s for s in book if s.pivot_tables)
+    if len(sheet.pivot_tables) > 1 or any(u.path.endswith("/formats")
+                                          for u in sheet.pivot_tables[0].unparsed):  # fmt: skip
+        pytest.skip("formats, or tables sharing a cache: not a build's")
+    (table,) = sheet.pivot_tables
+    cells = {(c.row, c.column): c.value for c in sheet.cells()}
+    refresh = _as_given(table, _refresh_of(table, list(table.cache.records()), cells))
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        root = ET.fromstring(z.read(table.part))
+    base = tmp_path / "base.xlsx"
+    _base(base, refresh)
+    formulas = {f.name: f.formula for f in table.cache.fields if f.formula is not None}
+    built = _built(table, root, refresh, base, calculated_fields=formulas)
+    mine = {r[1]: r[2] for r in pivot_refresh.records(built) if r[0] == "part"}
+    excel = {r[1]: r[2] for r in pivot_refresh.records(data) if r[0] == "part"}
+    for part in ("xl/pivotTables/pivotTable.xml",):
+        assert _as_built(mine[part][mine[part].index("<", 1) :]) == _as_built(
+            excel[part][excel[part].index("<", 1) :]
+        )
+    cache = "xl/pivotCache/pivotCacheDefinition.xml"
+    assert _cache_as_built(mine[cache]) == _cache_as_built(excel[cache])
+    assert pivot_formats.records(built) == pivot_formats.records(data)  # the cells

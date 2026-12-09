@@ -41,6 +41,7 @@ class TableStep:
     style: TableStyleInfo | None = MEDIUM2
     header: bool = True
     totals: bool = False
+    insert_row: bool = False
 
 
 def _uid() -> str:
@@ -86,6 +87,8 @@ def table_xml(table_id: int, name: str, step: TableStep) -> bytes:
     )
     if not step.header:
         head += ' headerRowCount="0"'
+    if step.insert_row:  # the schema's place, after headerRowCount
+        head += ' insertRow="1"'
     head += ' totalsRowCount="1"' if step.totals else ' totalsRowShown="0"'
     body = ""
     if step.header:

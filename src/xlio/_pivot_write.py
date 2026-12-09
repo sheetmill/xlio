@@ -1483,6 +1483,7 @@ def new_cache_xml(
     formats: Sequence[int],
     uid: str,
     groups: Mapping[str, FieldGroup] | None = None,
+    calculated: Mapping[str, str] | None = None,
 ) -> bytes:
     """A new cache definition before its refresh, as the Insert > PivotTable dialog writes one.
 
@@ -1491,7 +1492,8 @@ def new_cache_xml(
     source's, as Excel writes them (``tests/files/pivot_group``): an added field without records
     (``databaseField="0"``) and its base; a source field grouped itself, its base; a source field
     other fields group, the last of them as its parent (``par``). Their ranges and items are the
-    refresh's.
+    refresh's. ``calculated``: each calculated field's formula by name, after the others, without
+    records (``databaseField="0"``).
     """
     groups = groups or {}
     added = [n for n in groups if n not in names]
@@ -1511,6 +1513,12 @@ def new_cache_xml(
             out.append(f'{head}><sharedItems/><fieldGroup par="{parents[k]}"/></cacheField>')
         else:
             out.append(f"{head}><sharedItems/></cacheField>")
+    for n, formula in (calculated or {}).items():  # after the others (tests/files/pivot_calc)
+        out.append(
+            f'<cacheField name="{_esc(n)}" numFmtId="0" formula="{_esc(formula)}" '
+            'databaseField="0"/>'
+        )
+        every.append(n)
     fields = "".join(out)
     names = every
     return (
@@ -1579,8 +1587,11 @@ class TableBuild:
     row_grand_totals: bool = True
     column_grand_totals: bool = True
     empty_text: str | None = None
+    show_empty: bool = True
     error_text: str | None = None
     merge: bool = False
+    calculated: frozenset[int] = frozenset()
+    """The calculated fields (a formula's, on no axis)."""
     form: str = "compact"
     """``compact``, ``outline`` or ``tabular``."""
     style: str = "PivotStyleLight16"
@@ -1615,8 +1626,13 @@ def _new_field_xml(k: int, f: PivotField, build: TableBuild) -> str:
         a += ' outline="0"'
     if not f.subtotal_top:
         a += ' subtotalTop="0"'
+    calculated = k in build.calculated  # no axis for it (tests/files/pivot_calc)
+    if calculated:
+        a += ' dragToRow="0" dragToCol="0"'
     if k in build.multiple:
         a += ' multipleItemSelectionAllowed="1"'
+    if calculated:
+        a += ' dragToPage="0"'
     if not f.show_all:
         a += ' showAll="0"'
     if f.blank_line:
@@ -1624,7 +1640,7 @@ def _new_field_xml(k: int, f: PivotField, build: TableBuild) -> str:
     if f.sort_type != "manual":
         a += f' sortType="{f.sort_type}"'
     functions = [s for s in _SUBTOTAL_ATTRIBUTES if s in f.subtotals]
-    if not f.subtotals:
+    if not f.subtotals or calculated:
         a += ' defaultSubtotal="0"'
     a += "".join(f' {s}Subtotal="1"' for s in functions)
     body = ""
@@ -1690,6 +1706,8 @@ def new_table_xml(name: str, top_left: str, build: TableBuild, uid: str) -> byte
         head += ' showError="1"'
     if build.empty_text:
         head += f' missingCaption="{_esc(build.empty_text)}"'
+    if not build.show_empty:  # "For empty cells show" unchecked (capture pivot_layout_options)
+        head += ' showMissing="0"'
     head += ' updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1"'
     if not build.row_grand_totals:
         head += ' rowGrandTotals="0"'

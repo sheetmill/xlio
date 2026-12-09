@@ -498,6 +498,8 @@ class Table:
         part: The table part's name.
         unparsed: The part's elements xlio does not model.
         source: The part's root element.
+        insert_row: The table's only data row is the row for new data (``insertRow``), as
+            Excel writes a table whose data rows are all removed.
     """
 
     name: str
@@ -518,6 +520,7 @@ class Table:
     part: str = ""
     unparsed: tuple[Unparsed, ...] = ()
     source: ET.Element | None = field(default=None, compare=False, repr=False)
+    insert_row: bool = False
 
     def style_regions(
         self,
@@ -640,4 +643,5 @@ def read_table(root: ET.Element, part: str) -> Table:
         part,
         tuple(unparsed),
         root,
+        flag(get("insertRow"), False),
     )

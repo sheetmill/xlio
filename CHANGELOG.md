@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is a build's "not given"); `DataField.show_data_as` reads the six forms Excel stores in the data
   field's x14 extension (`percentOfParentRow`, `percentOfParentCol`, `percentOfParent`,
   `percentOfRunningTotal`, `rankAscending`, `rankDescending`).
+- `xlio.edit.Sheet.set_selection(areas, *, active_cell=None)`: the sheet's saved selection, on the
+  first view's active pane, as Excel saves one. `Table.insert_row` (`insertRow`).
 - `xlio.edit.Sheet.freeze(rows, columns)` and `unfreeze()`: frozen panes in the sheet's first view,
   as View > Freeze Panes writes them from the sheet scrolled to A1 (a pane or split the view holds
   is replaced).
@@ -215,7 +217,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   labels, a style, and each field's settings given as the reader's `xlio.PivotField` (caption,
   subtotals, their place, items without data, number format, order, sort by values, repeated
   labels, blank lines), what a build derives (axis, data field, items, and where `None`, the
-  form's and Excel's own settings) checked against what is given; made as Excel's
+  form's and Excel's own settings) checked against what is given, calculated fields by their
+  formulas (`calculated_fields`), empty cells shown without the text (`show_empty=False`), a page
+  field's multiple selection (`PivotField.multiple_items`, read as `multipleItemSelectionAllowed`);
+  made as Excel's
   Insert > PivotTable dialog makes one (its own cache, `createdVersion` 8, `PivotStyleLight16`,
   data fields with their field's number format, named as Excel names fields added in turn
   (`Sum of Amount`, `Count of Amount2`), fitting columns on update
@@ -387,7 +392,8 @@ the calculation chain, and `Sheet.unparsed` no longer lists data validations (Ch
   format's ranges are cut as Excel cuts them.
 - `xlio.edit.Sheet.set_hyperlink(first_row, first_column, last_row, last_column, link)`,
   `add_table(first_row, first_column, last_row, last_column, *, columns, name, style, header,
-  totals)` (returning the table's name; its style by default the workbook's default table style, as
+  totals, insert_row)` (`insert_row`: the only data row the row for new data, `insertRow`;
+  returning the table's name; its style by default the workbook's default table style, as
   Excel gives one; `header=False` is refused, since Excel then inserts a header row, a cell edit for
   the caller) and `add_data_validation(areas, validation)` write a hyperlink, a table and a
   validation as Excel saves them on both platforms, each made in its schema place, with random

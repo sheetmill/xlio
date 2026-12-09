@@ -82,3 +82,39 @@ def test_unfreeze_keeps_the_active_panes_selection():
     )
     excel = _captured(CAPTURES / "windows" / "freeze_ui.tsv")["refrozen"]
     assert view(frozen.encode(), b"", 0, 0) == excel.encode()
+
+
+def test_a_selection_saved_as_excel_saves_one():
+    """``set_selection``: the active pane's selection, Excel's form (capture ``views``,
+    ``<selection activeCell="C3" sqref="B2:D4"/>``)."""
+    from xlio._panes import selected
+
+    plain = b'<sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews>'
+    assert selected(plain, (((2, 2, 4, 4),), (3, 3))) == (
+        b'<sheetViews><sheetView tabSelected="1" workbookViewId="0"><selection activeCell="C3" '
+        b'sqref="B2:D4"/></sheetView></sheetViews>'
+    )
+    two = selected(plain, (((1, 1, 1, 1), (5, 2, 6, 3)), (6, 3)))
+    assert b'<selection activeCell="C6" activeCellId="1" sqref="A1 B5:C6"/>' in (two or b"")
+    frozen = view(plain, b"", 1, 1)
+    assert frozen is not None
+    out = selected(frozen, (((3, 3, 3, 3),), (3, 3)))
+    assert b'<selection pane="bottomRight" activeCell="C3" sqref="C3"/></sheetView>' in (out or b"")
+    assert selected(plain + b"", (((1, 1, 1, 1),), (1, 1))) == plain
+
+
+def test_set_selection_round_trips(tmp_path):
+    from capture import note_anchor
+
+    base, out = tmp_path / "plain.xlsx", tmp_path / "out.xlsx"
+    note_anchor._plain(base)
+    with xlio.edit.open(base) as package:
+        sheet = package.sheet("Data")
+        with pytest.raises(ValueError, match="outside the cells selected"):
+            sheet.set_selection([(2, 2, 4, 4)], active_cell=(9, 9))
+        sheet.freeze(1, 0)
+        sheet.set_selection([(3, 1, 8, 2)])
+        package.save(out)
+    (view_,) = xlio.open(out)["Data"].views
+    assert (view_.active_cell.row, view_.active_cell.column) == (3, 1)
+    assert [s.sqref for s in view_.selections if s.pane == "bottomLeft"] == ["A3:B8"]

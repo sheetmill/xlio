@@ -321,6 +321,7 @@ class Sheet:
         self._sparklines: list[SparklineGroup] = []
         self._calculated: dict[tuple[str, str], tuple[str, str, CalculatedColumn | None]] = {}
         self._panes: tuple[int, int] | None = None
+        self._selection: Any = None
         self._replies: list[ReplyStep] = []
         self._protection: tuple[SheetProtection | None] | None = None
         self._page: PageSetupChange | None = None
@@ -661,6 +662,7 @@ class Sheet:
         style: TableStyleInfo | None = None,
         header: bool = True,
         totals: bool = False,
+        insert_row: bool = False,
     ) -> str:
         """Make a table of a range, as Excel saves one it adds; returns the table's name.
 
@@ -682,7 +684,9 @@ class Sheet:
         above the range, shifting the cells below down, and writes ``Column1``, ``Column2``, ...
         in it (capture ``table_ui``, Excel for Mac's Create Table dialog): cell edits that are the
         caller's, before a table with a header. ``totals`` says whether the range's last row is
-        the totals row.
+        the totals row. ``insert_row`` marks the only data row as the row for new data
+        (``insertRow="1"``), as Excel writes a table whose data rows are all removed; the
+        caller says when.
 
         Written as Excel saves a table (capture ``add_parts``, both platforms): a part
         ``xl/tables/tableN.xml`` (its id one past the workbook's highest, random revision ids,
@@ -700,7 +704,7 @@ class Sheet:
         if not header:
             raise ValueError("a table has a header row: insert one above the range first")
         step = TableStep((first_row, first_column, last_row, last_column), tuple(columns),
-                         name, style, header, totals)  # fmt: skip
+                         name, style, header, totals, insert_row)  # fmt: skip
         check_columns(step)
         if self._table_name is None:
             raise ValueError("a sheet not from a package")
@@ -1049,6 +1053,34 @@ class Sheet:
             raise ValueError("a frozen part leaves cells below and right of it")
         self._panes = (rows, columns)
 
+    def set_selection(self, areas: Areas, *, active_cell: tuple[int, int] | None = None) -> None:
+        """Save the sheet's selection: the cells selected and the active cell.
+
+        Written in the sheet's first view as Excel saves a selection (captures ``views``,
+        ``freeze_ui``): on its active pane where it has frozen panes, the areas in ``sqref`` in
+        the order given, the active cell in ``activeCell`` (and the index of the area holding
+        it in ``activeCellId`` where not the first, as the file format says; not captured).
+        A1 alone, Excel's default, leaves no selection. A later call replaces an earlier one.
+
+        Args:
+            areas: The areas selected, each ``(first_row, first_column, last_row,
+                last_column)``, 1-based.
+            active_cell: ``(row, column)`` inside one of them; ``None`` for the first cell of
+                the first area, as the reader takes one not given.
+
+        Raises:
+            ValueError: No area, an area off the grid, or an active cell in none of them.
+        """
+        chosen = tuple((a[0], a[1], a[2], a[3]) for a in areas)
+        if not chosen:
+            raise ValueError("a selection of no cells")
+        for a in chosen:
+            _range_ref(*a)
+        cell = active_cell if active_cell is not None else (chosen[0][0], chosen[0][1])
+        if not any(a[0] <= cell[0] <= a[2] and a[1] <= cell[1] <= a[3] for a in chosen):
+            raise ValueError(f"an active cell {cell!r} outside the cells selected")
+        self._selection = (chosen, (cell[0], cell[1]))
+
     def unfreeze(self) -> None:
         """Remove the frozen pane or split of the sheet's first view, as Unfreeze Panes does.
 
@@ -1320,9 +1352,11 @@ class Sheet:
         row_grand_totals: bool = True,
         column_grand_totals: bool = True,
         empty_text: str | None = None,
+        show_empty: bool = True,
         error_text: str | None = None,
         merge_labels: bool = False,
         style: str = "PivotStyleLight16",
+        calculated_fields: Mapping[str, str] | None = None,
         name: str | None = None,
     ) -> str:
         """Make a pivot table of a range of the workbook, as the Insert > PivotTable dialog does.
@@ -1383,10 +1417,17 @@ class Sheet:
             row_grand_totals: Grand totals shown for rows.
             column_grand_totals: Grand totals shown for columns.
             empty_text: A text shown in empty cells (``missingCaption``), or ``None``.
+            show_empty: Empty cells shown as ``empty_text`` ("For empty cells show"); unchecked
+                (``showMissing="0"``), they are written as 0 (capture
+                ``pivot_layout_options``), ``empty_text`` kept as Excel keeps it.
             error_text: A text shown for error values (``showError``; ``""`` for none), or
                 ``None`` to show the errors.
             merge_labels: Item labels merged and centered (``mergeItem``).
             style: The table's style.
+            calculated_fields: Each calculated field's formula by its name, with or without a
+                leading ``=``, as ``xlrecalc.pivot.compute`` takes them: fields of the cache
+                after the source's, on no axis, which ``values`` may name
+                (``tests/files/pivot_calc``).
             name: The table's name; ``None`` for the first free ``PivotTableN``.
 
         Returns:
@@ -1420,13 +1461,15 @@ class Sheet:
         if any(n in names and g.base not in (None, names.index(n))
                for n, g in refresh.groups.items()):  # fmt: skip
             raise ValueError("a source field grouped on another")
+        formulas = {n: f.removeprefix("=") for n, f in (calculated_fields or {}).items()}
         build, refresh = _resolve_build(
             names, box, refresh, formats, rows, columns, pages, values, fields, form,
-            values_axis, values_position,
+            values_axis, values_position, formulas,
         )  # fmt: skip
         build = dataclasses.replace(
             build, row_grand_totals=row_grand_totals, column_grand_totals=column_grand_totals,
-            empty_text=empty_text, error_text=error_text, merge=merge_labels, style=style,
+            empty_text=empty_text, show_empty=show_empty, error_text=error_text,
+            merge=merge_labels, style=style,
         )  # fmt: skip
         room = self._pivot_room(self.name)
         if name is None:
@@ -1442,7 +1485,8 @@ class Sheet:
         if not build.rows and not build.columns and not build.data:  # the dialog's frame
             top_left = ref_of((top, column, top + 17, column + 2))  # (capture pivot_shapes)
         uid = _new_uid()
-        cache_data = new_cache_xml(sheet, ref_of(box), names, formats, uid, refresh.groups)
+        cache_data = new_cache_xml(sheet, ref_of(box), names, formats, uid, refresh.groups,
+                                   formulas)  # fmt: skip
         table_data = new_table_xml(name, top_left, build, _new_uid())
         fromstring = xml.etree.ElementTree.fromstring
         root = fromstring(table_data)
@@ -1674,6 +1718,7 @@ class Sheet:
         return bool(self._clears or self._links or self._tables or self._validations
                     or self._formats or self._notes or self._pictures
                     or self._sparklines or self._panes is not None
+                    or self._selection is not None
                     or self._replies or self._protection is not None
                     or self._page is not None or self._autofilter is not None
                     or self._sort_state is not None or self._outline_props is not None
@@ -1792,6 +1837,7 @@ def _resolve_build(
     form: str,
     values_axis: str,
     values_position: int | None,
+    formulas: Mapping[str, str],
 ) -> tuple[TableBuild, PivotRefresh]:
     """A new table's settings, each one resolved, and its refresh as the build writes it.
 
@@ -1810,6 +1856,12 @@ def _resolve_build(
         raise ValueError(f"a pivot table in {form!r} form")
     sources = len(names)
     names = [*names, *(n for n in refresh.groups if n not in names)]  # grouping adds these
+    taken = {n.casefold() for n in names}
+    for n in formulas:  # then the calculated fields
+        if not n or n.casefold() in taken:
+            raise ValueError(f"a calculated field named {n!r}, a name the cache holds")
+        taken.add(n.casefold())
+    names = [*names, *formulas]
     formats = [*formats, *[0] * (len(names) - sources)]
     index = {n: k for k, n in enumerate(names)}
     for n in (*rows, *columns, *pages, *fields):
@@ -1829,13 +1881,14 @@ def _resolve_build(
             if field_name not in index:
                 raise ValueError(f"no field {field_name!r} in the source")
         else:
-            if not 0 <= v.field < sources:
-                raise ValueError(f"a data field of column {v.field}, outside the source")
+            if not 0 <= v.field < len(names):
+                raise ValueError(f"a data field of field {v.field}, which the cache lacks")
             field_name, function = names[v.field], v.function
         if function not in functions:
             raise ValueError(f"a data field summarized by {function}")
         asked.append((field_name, function))
-    named = data_field_names(asked, refresh.source)
+    # a calculated field's data field is named as one of numbers (tests/files/pivot_calc)
+    named = data_field_names(asked, {**refresh.source, **dict.fromkeys(formulas, ())})
     data = []
     for v, (field_name, function), auto in zip(values, asked, named, strict=True):
         k = index[field_name]
@@ -1868,6 +1921,8 @@ def _resolve_build(
         target.insert(at, -2)
         position = at if at < len(target) - 1 else None
     for n in (*rows, *columns, *pages):
+        if n in formulas:
+            raise ValueError(f"calculated field {n!r} on an axis (Excel puts it in the values)")
         items = refresh.items.get(n)
         group = refresh.groups.get(n)  # a grouped field's items index its groups
         shared = group.items if group is not None else refresh.shared_items.get(n)
@@ -1920,18 +1975,24 @@ def _resolve_build(
         shown = [j for j, i in enumerate(page_items[n]) if not i.hidden]
         if not shown:
             raise ValueError(f"page field {n!r} with no item shown")
-        if len(shown) == len(page_items[n]):
+        flag = resolved[k].multiple_items
+        if flag is None:  # several items chosen, one hidden at least
+            flag = 1 < len(shown) < len(page_items[n])
+        if flag:  # the items shown as given (capture pivot_shapes, multi_*)
+            chosen.append((k, None))
+            multiple.add(k)
+        elif len(shown) == len(page_items[n]):
             chosen.append((k, None))
         elif len(shown) == 1:  # one item chosen: Excel hides none (capture pivot_filters)
             chosen.append((k, shown[0]))
             page_items[n] = [dataclasses.replace(i, hidden=False) for i in page_items[n]]
-        else:
+        else:  # items hidden without the flag, as given (capture pivot_shapes, multi_unflagged)
             chosen.append((k, None))
-            multiple.add(k)
     itemized = frozenset(index[n] for n in refresh.items if n in index)
     build = TableBuild(resolved, row_fields, column_fields, chosen, data, itemized,
                        frozenset(multiple), data_on_rows=on_rows and len(data) > 1,
-                       data_position=position, form=form)  # fmt: skip
+                       data_position=position, form=form,
+                       calculated=frozenset(index[n] for n in formulas))  # fmt: skip
     return build, dataclasses.replace(refresh, items=page_items)
 
 
@@ -2871,8 +2932,9 @@ class Package:
             ))  # fmt: skip
         if s._pictures:
             stages.append(prepare_pictures(edit, s.part, s._pictures))
-        if s._panes is not None:
-            stages.append(freeze_stage(*s._panes))
+        if s._panes is not None or s._selection is not None:
+            rows, columns = s._panes if s._panes is not None else (None, None)
+            stages.append(freeze_stage(rows, columns, s._selection))
         if s._protection is not None:
             stages.append(protection_stage(s._protection[0]))
         if s._page is not None:
