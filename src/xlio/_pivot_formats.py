@@ -6,7 +6,8 @@ keeps the records as they are and formats the cells again from them (``tests/fil
 Excel for Windows' refresh of each input, which Excel for Mac's matches cell for cell):
 
 - **Which cells an area covers.** Label cells (``labelOnly``), value cells (``dataOnly``, the
-  default) or both. ``type="all"``: every cell of its kind, the whole table for both; ``origin``:
+  default) or both. ``type="all"``: every cell of its kind, the whole table for both, the page
+  fields' cells above it among the labels (capture ``pivot_formats_pages``); ``origin``:
   the top row over the row-label columns; ``topRight``: the top row right of the column fields'
   buttons; ``button``: the field's button. A normal area covers the grand row or column
   (``grandRow``, ``grandCol``), or the lines its references match: on each axis the lines of the
@@ -27,10 +28,10 @@ Excel for Windows' refresh of each input, which Excel for Mac's matches cell for
   a header button so formatted is no longer drawn as one (``pivotButton`` left out).
 
 Anything else is refused by its shape (``ValueError``), as are areas whose cells have not been
-captured: outline form, two or more column fields, page fields, data fields beside a column
-field, collapsed items, items that move on the refresh, records naming items that are not data
-items, missing items dropped (``missingItemsLimit="0"``), and differential formats setting
-borders, alignment, protection or a pattern other than solid or none.
+captured: outline form, two or more column fields, areas on page fields, data fields beside a
+column field, collapsed items, items that move on the refresh, records naming items that are
+not data items, missing items dropped (``missingItemsLimit="0"``), and differential formats
+setting borders, alignment, protection or a pattern other than solid or none.
 """
 
 from __future__ import annotations
@@ -182,6 +183,9 @@ class _Grid:
         self.first_column = at.left + at.data_column
         self.span = at.data_column  # the row-label columns
         self.header = self.first_row - 1  # the row of the row fields' buttons
+        self.pages = [
+            (at.top - 1 - at.pages + k, c) for k in range(at.pages) for c in (at.left, at.left + 1)
+        ]  # each page field's name and item
 
     def separate(self, field: int) -> bool:
         """Whether ``field``'s totals are on a subtotal line of their own."""
@@ -384,12 +388,12 @@ def _cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         if f.references or f.grand_row or f.grand_col:
             raise ValueError("a pivot area of type all with references")
         values = {g.at(i, j, d) for i, j, d in g.values()}
-        if f.label_only:
-            cells = g.whole() - values
+        if f.label_only:  # the page fields' cells too (capture pivot_formats_pages)
+            cells = g.whole() - values | set(g.pages)
         elif f.data_only:
             cells = values
         else:
-            cells = g.whole()
+            cells = g.whole() | set(g.pages)
     elif f.kind == "origin":
         cells = {(g.top, c) for c in range(g.left, g.left + g.span)}
     elif f.kind == "topRight":
@@ -421,8 +425,7 @@ def _check(
         raise ValueError("pivot formats on a table with two or more column fields")
     if not [i for i in table.row_fields if i >= 0]:
         raise ValueError("pivot formats on a table without row fields")
-    if table.page_fields:
-        raise ValueError("pivot formats on a table with page fields")
+    pages = {p.field for p in table.page_fields}
     if len(table.data_fields) > 1 and [i for i in table.column_fields if i >= 0]:
         raise ValueError("pivot formats on a table with data fields beside a column field")
     if drops:
@@ -431,6 +434,8 @@ def _check(
         if any(not i.show_details for i in f.items):
             raise ValueError("pivot formats on a table with collapsed items")
     for record in formats:
+        if any(r.field in pages for r in record.references) or record.axis == "axisPage":
+            raise ValueError("a pivot format on a page field")
         for ref in record.references:
             if ref.field == -2:
                 if ref.items is not None and max(ref.items) >= len(table.data_fields):

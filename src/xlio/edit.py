@@ -1253,8 +1253,10 @@ class Sheet:
                     self.set(r, c, value, style=style)
         for (r, c), (value, role, level, number_format) in at.cells.items():
             if r < new[0]:  # the page fields above the table (capture pivot_filters)
-                style = styles._index("cellXfs", _pivot_xf(base, role, level, number_format))
-                self.set(r, c, value, style=style)
+                xf = _pivot_xf(base, role, level, number_format)
+                for dxf in covered.get((r, c), ()):  # type all (capture pivot_formats_pages)
+                    xf = restyle(styles, xf, styles.records["dxfs"][dxf])
+                self.set(r, c, value, style=styles._index("cellXfs", xf))
         when = refresh.refreshed or datetime.datetime.now()
         self._pivot_steps.append(step._replace(refresh=refresh, layout=at, when=when))
         return new_ref

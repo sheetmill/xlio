@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from capture import pivot_formats
+from capture import pivot_formats, pivot_formats_pages, pivot_pages
 from capture.pivot_formats import (
     _ALL,
     _DAT,
@@ -114,7 +114,7 @@ def test_every_case_excel_formatted_differently_is_here():
         (("compact", [("red", ('outline="0" ' + _DAT, [(0, [2], _ALL), (1, [1], _ALL)]))], {}),
          "two references flagged"),
         (("compact", [("red", ('field="0" type="button" dataOnly="0" labelOnly="1" '
-                               'axis="axisPage" fieldPosition="0"', []))], {}), "axisPage"),
+                               'axis="axisPage" fieldPosition="0"', []))], {}), "on a page field"),
         (("compact", [("red", ('dataOnly="0" labelOnly="1" fieldPosition="0"',
                                [(0, [2], ""), (4294967294, [0], 'selected="0"')]))], {}),
          "more than one axis"),
@@ -164,3 +164,24 @@ def test_differential_fills_as_excel_lays_them(case, platform):
     """No pattern as no fill; a solid fill's colors swapped (capture ``pivot_formats``)."""
     ours = _ours(pivot_formats._base(case), "compact", platform)
     assert cells(ours) == _captured(platform)[case]
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_formats_pages.CASES))
+def test_formats_beside_page_fields(case, platform):
+    """Beside page fields; type all takes the page fields' cells (``pivot_formats_pages``)."""
+    from tests.test_pivot_refresh import _refresh
+
+    built = pivot_formats_pages.CASES[case][0]
+    refresh = _refresh(pivot_pages.FILES / f"{built}.after.xlsx")
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(pivot_formats_pages._base(case)), platform=platform) as p:
+        p.sheet("Pivot").refresh_pivot("PT", refresh)
+        p.save_to(out)
+    folder = Path(__file__).parent / "captures" / ("windows" if platform == "windows" else "")
+    rows = {}
+    for line in (folder / "pivot_formats_pages.tsv").read_text(encoding="utf-8").splitlines():
+        if not line.startswith(("#", "case\t")) and line.split("\t", 1)[0] == case:
+            _, _, cell, *rest = line.split("\t")
+            rows[cell] = tuple(rest)
+    assert cells(out.getvalue()) == rows
