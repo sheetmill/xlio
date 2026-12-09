@@ -38,8 +38,10 @@ _LAB = pivot_formats._LAB
 _DAT = 'outline="0" ' + pivot_formats._DAT
 _BOTH = 'dataOnly="0" outline="0" fieldPosition="0"'
 P = 1  # Product, the page field
-_BUTTON = ('field="1" type="button" dataOnly="0" labelOnly="1" outline="0" axis="axisPage" '
-           'fieldPosition="0"')
+_BUTTON = (
+    'field="1" type="button" dataOnly="0" labelOnly="1" outline="0" axis="axisPage" '
+    'fieldPosition="0"'
+)
 # case: (the chosen item's position, or None; the format records; Next's cells changed)
 CASES: dict[str, tuple[int | None, list[tuple[str, Any]], dict[str, str]]] = {
     "button": (2, [("red", (_BUTTON, []))], {}),
