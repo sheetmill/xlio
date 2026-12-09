@@ -27,6 +27,7 @@ from capture import (
     pivot_functions,
     pivot_group,
     pivot_layouts,
+    pivot_options,
     pivot_page_formats,
     pivot_pages,
     pivot_refresh,
@@ -72,7 +73,7 @@ def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: in
             out.append((members, "item"))
         else:  # a parent's line: its totals, when they are on and shown at the top
             field = placed[len(members) - 1]
-            on = "default" in field.subtotals and field.subtotal_top
+            on = bool(field.subtotals) and field.subtotal_top  # one function: its place
             out.append((members, "subtotal" if on else "item"))
     return out
 
@@ -554,6 +555,45 @@ def test_tables_without_row_or_column_fields(case, platform):
     if case == "empty_none":  # the base's cells of its build beside the location (column D)
         ours, excel = ([x for x in r if not x.startswith("cell\t4,")] for r in (ours, excel))
     assert ours == excel
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_options.CASES))
+def test_values_shown_as_subtotals_by_a_function_sorted_by_values(case, platform):
+    """Values shown as another value keep the data field's format; a field sorted by values
+    moves its lines only; one subtotal function at the top of its groups takes the automatic
+    subtotal's place (capture ``pivot_options``). Refused: a subtotal function on a line of its
+    own (``t="sum"``), two column fields beside two data fields."""
+    refused = _OPTIONS_REFUSED.get(case) or (
+        "two column fields" if pivot_options.CASES[case][0] == "cc" else None
+    )
+    if refused:
+        with pytest.raises(ValueError, match=refused):
+            _layouts(case, platform, pivot_options)
+        return
+    ours, excel = _layouts(case, platform, pivot_options)
+    assert _resaved(ours) == _resaved(excel)
+
+
+_OPTIONS_REFUSED = dict.fromkeys(
+    ["sub_three", "sub_all", "sub_inner", "sub_inner_two", "sub_and_show", "b_sub_sum",
+     "b_sub_run_region", "b_sub_of_region_0", "b_sub_parent_row", "c1_sub_inner",
+     "c1_sub_inner_two"],
+    "subtotals by function",
+)  # fmt: skip
+
+
+def _resaved(rows: list[str]) -> list[str]:
+    """Without what Excel's save writes anew in a hand-changed definition: a pivot field's
+    attribute order, ``defaultSubtotal="0"`` beside a subtotal function."""
+
+    def field(m: re.Match[str]) -> str:
+        attrs = re.findall(r'\s(\w+="[^"]*")', m[1])
+        if any(re.match(r"\w+Subtotal=\"1\"", a) for a in attrs):
+            attrs = [a for a in attrs if a != 'defaultSubtotal="0"']
+        return "<pivotField " + " ".join(sorted(attrs)) + m[2]
+
+    return [re.sub(r"<pivotField((?:\s\w+=\"[^\"]*\")*)\s*(/?>)", field, r) for r in rows]
 
 
 def test_empty_tables_of_other_shapes_are_refused():

@@ -98,6 +98,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   item with data, wrapping to the first, never to (All). A page field with several items chosen
   shows `(Multiple Items)`, or the one item shown that has data. Page fields across columns, and
   values-field references with page conditions are refused.
+  Data fields shown as another value (every Show Values As form) are refreshed, their cells with
+  the data field's own number format, as Excel writes them; a field sorted by a data field's
+  values keeps its items and its sort scope, its lines in the refresh's order; a field's one
+  subtotal function at the top of its groups takes the automatic subtotal's place. A subtotal
+  function on a line of its own (two or more, below the groups, or the innermost field's) is
+  refused.
   A pivot part whose elements carry a namespace prefix (`<x:pivotCacheDefinition>`, as other
   programs write it) is refreshed and written as Excel writes the part, without one; it was
   refused before. A table that would grow over a value is left as Excel leaves it,

@@ -35,6 +35,7 @@ from capture import (
     pivot_functions,
     pivot_group,
     pivot_layouts,
+    pivot_options,
     pivot_page_formats,
     pivot_pages,
     pivot_refresh,
@@ -168,9 +169,68 @@ def _shared(cache: xlio.PivotCache, k: int) -> tuple[Any, ...]:
     return f.items
 
 
-def _chain(table: xlio.PivotTable, excel: PivotRefresh, platform: str) -> PivotRefresh:
+_SHOWN = {
+    "normal": "no_calculation", "percentOfTotal": "percent_of_grand_total",
+    "percentOfCol": "percent_of_column_total", "percentOfRow": "percent_of_row_total",
+    "percent": "percent_of", "percentOfParentRow": "percent_of_parent_row_total",
+    "percentOfParentCol": "percent_of_parent_column_total",
+    "percentOfParent": "percent_of_parent_total", "difference": "difference_from",
+    "percentDiff": "percent_difference_from", "runTotal": "running_total_in",
+    "percentOfRunningTotal": "percent_running_total_in",
+    "rankAscending": "rank_smallest_to_largest", "rankDescending": "rank_largest_to_smallest",
+    "index": "index",
+}  # fmt: skip
+_FUNCTIONS = {"sum": "sum", "countA": "count", "avg": "average", "max": "max", "min": "min",
+              "product": "product", "count": "count_numbers", "stdDev": "stdev",
+              "stdDevP": "stdevp", "var": "var", "varP": "varp"}  # fmt: skip
+
+
+def _data_field(table: xlio.PivotTable, d: xlio.DataField) -> Any:
+    names = [f.name for f in table.cache.fields]
+    shown = _SHOWN[d.show_data_as]
+    item: Any = None
+    if shown in ("percent_of", "difference_from", "percent_difference_from"):
+        item = {1048828: "previous", 1048829: "next"}.get(d.base_item, d.base_item)
+    base = names[d.base_field] if shown != "no_calculation" and d.base_field >= 0 else None
+    return pivot.DataField(names[d.field], d.function, shown, base, item)
+
+
+def _subtotals(field: xlio.PivotField) -> Any:
+    if "default" in field.subtotals or not field.subtotals:
+        return bool(field.subtotals)
+    return tuple(_FUNCTIONS[f] for f in field.subtotals)
+
+
+def _sorts(data: bytes, table: xlio.PivotTable) -> dict[str, tuple[int, dict[str, int]]]:
+    """Each field sorted by a data field's values (its ``autoSortScope``): the data field, and
+    the other axis's items it sorts at, by name (the reader lists the scope as unparsed)."""
+    import re
+    import zipfile
+
+    names = [f.name for f in table.cache.fields]
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        part = next(z.read(n) for n in z.namelist() if n.startswith("xl/pivotTables/p"))
+    block = re.search(rb"<pivotFields\b.*?</pivotFields>", part, re.S)
+    assert block is not None
+    found = re.findall(rb"<pivotField\b[^>]*?(?:/>|>.*?</pivotField>)", block[0], re.S)
+    out = {}
+    for k, element in enumerate(found):
+        scope = re.search(rb"<autoSortScope>.*?</autoSortScope>", element, re.S)
+        if scope is None:
+            continue
+        refs = re.findall(rb'<reference field="(\d+)"[^>]*><x v="(\d+)"/>', scope[0])
+        by = next(int(x) for f, x in refs if int(f) == 4294967294)
+        at = {names[int(f)]: int(x) for f, x in refs if int(f) != 4294967294}
+        out[names[k]] = (by, at)
+    return out
+
+
+def _chain(
+    table: xlio.PivotTable, excel: PivotRefresh, platform: str, sorts: dict | None = None
+) -> PivotRefresh:
     """``table`` refreshed through ``compute`` from the source Excel's refresh read."""
     cache = table.cache
+    sorts = sorts or {}
     names = [f.name for f in cache.fields]
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
@@ -180,7 +240,7 @@ def _chain(table: xlio.PivotTable, excel: PivotRefresh, platform: str) -> PivotR
         {n: [_to(v) for v in column] for n, column in excel.source.items()},
         rows=[names[i] for i in table.row_fields if i >= 0],
         columns=[names[i] for i in table.column_fields if i >= 0],
-        values=[(names[d.field], d.function) for d in table.data_fields],
+        values=[_data_field(table, d) for d in table.data_fields],
         items={names[i]: [pivot.Item(_to(x.value), x.missing, x.index or 0, x.hidden,
                                      x.show_details)
                           for x in table.fields[i].items if x.type == "data"]
@@ -188,11 +248,13 @@ def _chain(table: xlio.PivotTable, excel: PivotRefresh, platform: str) -> PivotR
         shared_items={names[i]: [_to(v) for v in _shared(cache, i)] for i in (*axis, *bases)},
         platform=platform,
         fields={names[i]: pivot.Field(
-            subtotals="default" in table.fields[i].subtotals,
+            subtotals=_subtotals(table.fields[i]),
             subtotal_top=table.fields[i].subtotal_top,
             form=_form(table.fields[i]),
             sort=table.fields[i].sort_type,
             grouping=_grouping(cache, i),
+            sort_by=sorts.get(names[i], (None, None))[0],
+            sort_at=sorts.get(names[i], (None, None))[1] or None,
         ) for i in axis},
         pages={names[p.field]: p.item for p in table.page_fields},
         row_grand_totals=table.row_grand_totals,
@@ -231,10 +293,21 @@ def _chain(table: xlio.PivotTable, excel: PivotRefresh, platform: str) -> PivotR
 
 _SUITES = [
     pivot_totals, pivot_tabular, pivot_fields, pivot_filters, pivot_combos, pivot_functions,
-    pivot_pages, pivot_group, pivot_page_formats, pivot_layouts, pivot_shapes,
+    pivot_pages, pivot_group, pivot_page_formats, pivot_layouts, pivot_shapes, pivot_options,
 ]  # fmt: skip
 _REFUSED = {"discrete", "empty_pages"}  # grouped by hand; page fields alone
-_AREAS = [(m, c) for m in _SUITES for c in m.CASES if c not in _REFUSED]
+
+
+def _written(suite: Any, case: str) -> bool:
+    """Whether ``refresh_pivot`` writes the case (test_pivot_refresh lists those it refuses)."""
+    from tests.test_pivot_refresh import _OPTIONS_REFUSED
+
+    if suite is pivot_options:
+        return case not in _OPTIONS_REFUSED and pivot_options.CASES[case][0] != "cc"
+    return case not in _REFUSED
+
+
+_AREAS = [(m, c) for m in _SUITES for c in m.CASES if _written(m, c)]
 
 
 def _before(suite: Any, case: str) -> Any:
@@ -258,7 +331,8 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
     else:
         excel = _excel(suite.FILES / f"{case}.after.xlsx")
     (table,) = xlio.open(_before(suite, case))["Pivot"].pivot_tables
-    refresh = _chain(table, excel, platform)
+    data = suite._base(case) if hasattr(suite, "_base") else b""
+    refresh = _chain(table, excel, platform, _sorts(data, table) if data else None)
     for name in ("items", "shared_items"):
         ours, theirs = getattr(refresh, name), getattr(excel, name)
         assert {k: list(v) for k, v in ours.items()} == {k: list(v) for k, v in theirs.items()}
@@ -272,8 +346,10 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
         package.sheet("Pivot").refresh_pivot("PT", refresh)
         package.save_to(out)
 
+    from tests.test_pivot_refresh import _resaved
+
     def plain(rows: list) -> list:  # ">" in an attribute: Windows escapes it, the Mac does not
-        return [r.replace("&gt;", ">") for r in _flipped(_for_mac(_normal(rows)))]
+        return [r.replace("&gt;", ">") for r in _resaved(_flipped(_for_mac(_normal(rows))))]
 
     records = getattr(suite, "records", pivot_refresh.records)
     ours, theirs = plain(records(out.getvalue())), plain(rows)

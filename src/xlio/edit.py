@@ -1157,7 +1157,9 @@ class Sheet:
         refused), page fields showing every item, one or several (captures ``pivot_pages``,
         ``pivot_filters``, ``pivot_shapes``), items hidden (capture ``pivot_filters``), the values
         field on the rows (captures ``pivot_layouts``, ``pivot_shapes``), no row or column fields
-        (capture ``pivot_shapes``), items in their manual order
+        (capture ``pivot_shapes``), data fields shown as another value, fields sorted by a data
+        field's values, and one subtotal function at the top of a field's groups (capture
+        ``pivot_options``), items in their manual order
         or sorted by themselves (capture ``pivot_fields``), formats of the table's own
         (``<formats>``, kept and laid on the cells they cover: ``tests/files/pivot_formats``; the
         other shapes refused by name)), written as Excel writes a
@@ -1729,9 +1731,7 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     if table.location.columns_per_page > 1:  # page fields across columns (not in the captures)
         raise ValueError("a pivot table with its page fields across columns")
     for d in table.data_fields:  # average, max and min: capture pivot_fields
-        if d.function not in ("sum", "count", "average", "max", "min") or (
-            d.show_data_as != "normal"
-        ):
+        if d.function not in ("sum", "count", "average", "max", "min"):  # shown as any form
             raise ValueError(f"a data field summarized by {d.function} ({d.show_data_as})")
     if table.row_fields.count(-2) > 1 or table.column_fields.count(-2) > 1:
         raise ValueError("a pivot table with its values field twice")
@@ -1746,12 +1746,15 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
             raise ValueError(f"a field grouped by hand ({f.name!r})")
         if f.group is not None and f.group.range is not None and f.name not in refresh.groups:
             raise ValueError(f"the refresh gives no groups for field {f.name!r}")
-    if any(u.path == "pivotField/autoSortScope" for u in table.unparsed):
-        raise ValueError("a field sorted by values")
     if any(u.path == "pivotTableDefinition/conditionalFormats" for u in table.unparsed):
         raise ValueError("a pivot table with conditional formats of its own")
-    for pf in table.fields:  # sorted by its items, the caller's order: capture pivot_fields
-        if set(pf.subtotals) - {"default"}:
+    innermost = {axis[-1] for axis in (rows, cols) if axis}
+    for k, pf in enumerate(table.fields):  # sorted by its items: capture pivot_fields
+        functions = set(pf.subtotals) - {"default"}
+        # one function at the top of its groups takes the automatic subtotal's place; on a
+        # line of its own Excel names it (t="sum"): capture pivot_options
+        alone = tabular or not pf.subtotal_top
+        if len(functions) > 1 or (functions and (k in innermost or alone)):
             raise ValueError(f"a field with subtotals by function ({pf.name!r})")
     names = [f.name for f in table.cache.fields if f.database_field]
     lengths = {len(refresh.source.get(n, ())) for n in names}
