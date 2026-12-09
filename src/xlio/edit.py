@@ -1229,10 +1229,8 @@ class Sheet:
                 at.cells[at_cell] = (options.error_text or None, role, level, number_format)
         merges: list[str] = []
         if options.merge:
-            if step.formats:
-                raise ValueError("a pivot table with merged item labels and formats of its own "
-                                 "(not modeled yet)")  # fmt: skip
-            merges = [_range_ref(*m) for m in _merged_labels(at, tabular_form(table))]
+            has_columns = any(i >= 0 for i in table.column_fields)
+            merges = [_range_ref(*m) for m in _merged_labels(at, tabular_form(table), has_columns)]
         old = parse_box(table.location.ref) or (at.top, at.left, at.top, at.left)
         new = (at.top, at.left, at.bottom, at.right)
         new_ref = _range_ref(*new)
@@ -1776,9 +1774,6 @@ def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
     """
     a = root.attrib
     merge = a.get("mergeItem") == "1"
-    if merge and (len(table.data_fields) > 1 or table.page_fields):  # beside one data field only
-        raise ValueError("a pivot table with merged item labels (mergeItem) beside two or more "
-                         "data fields or page fields (not modeled yet)")  # fmt: skip
     ns = root.tag[: root.tag.index("}") + 1] if root.tag.startswith("{") else ""
     rows = [i for i in table.row_fields if i >= 0]
     repeat = set()
@@ -1817,7 +1812,7 @@ def _merges_inside(merges: Sequence[str], table: xlio.PivotTable) -> tuple[str, 
     return tuple(inside)
 
 
-def _merged_labels(at: Any, tabular: bool) -> list[tuple[int, int, int, int]]:
+def _merged_labels(at: Any, tabular: bool, columns: bool = True) -> list[tuple[int, int, int, int]]:
     """A table's merged labels' ranges (``mergeItem``; capture ``pivot_layout_options``).
 
     Its cells are restyled as Excel styles them.
@@ -1831,7 +1826,7 @@ def _merged_labels(at: Any, tabular: bool) -> list[tuple[int, int, int, int]]:
     first_row, first_column = at.top + at.data_row, at.left + at.data_column
     labels = range(at.left, first_column)  # the row-label columns
     for k, (value, role, level, number_format) in list(cells.items()):
-        if role == "button":
+        if role == "button" and k[0] >= at.top:  # a page field's above stays as it is
             cells[k] = (value, "button_center", level, number_format)
     area = [(r, c) for r in range(at.top, first_row) for c in range(at.left, at.right + 1)]
     if tabular:
@@ -1840,7 +1835,9 @@ def _merged_labels(at: Any, tabular: bool) -> list[tuple[int, int, int, int]]:
         value, role, level, number_format = cells.get(k, (None, "plain", 0, 0))
         if role == "button_center":
             continue
-        cells[k] = (value, "merged" if value is not None else "center", 0, number_format)
+        caption = not columns and k[1] >= first_column  # the values' caption: centered only
+        label = value is not None and not caption
+        cells[k] = (value, "merged" if label else "center", 0, number_format)
 
     def empty(r: int, c: int) -> bool:
         return cells.get((r, c), (None,))[0] is None

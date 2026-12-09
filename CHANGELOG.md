@@ -129,7 +129,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shown (`showMissing="0"`) the empty value cells are written as 0; with a text for error values
   (`showError`) error cells hold that text, or nothing without one; a field's repeated item labels
   (`fillDownLabels`) are written on each of its lines in tabular form (capture
-  `pivot_layout_options`); merged item labels (`mergeItem`, one data field) are merged down
+  `pivot_layout_options`); merged item labels (`mergeItem`; beside two data fields, page fields
+  and pivot formats too: capture `pivot_merge_more`) are merged down
   their group or across their empty neighbors and centered, the buttons and the label areas'
   empty cells too, the table's earlier merged ranges undone; a row field's blank line after each
   of its items (`insertBlankRow`) is laid out by xlio after the group's last line, the refresh's

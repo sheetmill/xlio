@@ -34,6 +34,7 @@ from capture import (
     pivot_group,
     pivot_layout_options,
     pivot_layouts,
+    pivot_merge_more,
     pivot_missing_formats,
     pivot_more_formats,
     pivot_options,
@@ -358,27 +359,6 @@ def test_merged_labels_refreshed_again():
     merges = [r[1] for r in rows if r[0] == "merge"]
     assert sorted(xlio.open(io.BytesIO(first.getvalue()))["Pivot"].merges) == merges
     assert sorted(xlio.open(io.BytesIO(second.getvalue()))["Pivot"].merges) == merges
-
-
-def test_merged_labels_beside_two_data_fields_are_refused():
-    """Merged item labels are captured beside one data field only."""
-    refresh = _refresh(FILES / "basic.after.xlsx")  # checked after the table's options
-    changed = io.BytesIO()
-    with (
-        zipfile.ZipFile(pivot_options.FILES / "rc.xlsx") as src,
-        zipfile.ZipFile(changed, "w") as dst,
-    ):
-        for info in src.infolist():
-            part = src.read(info)
-            if info.filename == "xl/pivotTables/pivotTable1.xml":
-                part = part.replace(b' name="PT"', b' mergeItem="1" name="PT"', 1)
-                assert b"mergeItem" in part
-            dst.writestr(info, part)
-    with (
-        xlio.edit.open(io.BytesIO(changed.getvalue())) as package,
-        pytest.raises(ValueError, match="mergeItem"),
-    ):
-        package.sheet("Pivot").refresh_pivot("PT", refresh)
 
 
 def test_refusals():
@@ -879,6 +859,15 @@ def test_formats_beside_the_values_field_on_the_columns(case, platform):
     ``pivot_formats_columns``)."""
     ours, excel = _layouts(case, platform, pivot_formats_columns)
     assert ours == excel
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_merge_more.CASES))
+def test_merged_labels_beside_two_data_fields_pages_and_formats(case, platform):
+    """Merged item labels beside the values field on the columns, page fields and pivot formats
+    (capture ``pivot_merge_more``)."""
+    ours, excel = _layouts(case, platform, pivot_merge_more)
+    assert _resaved(ours) == _resaved(excel)
 
 
 def test_empty_tables_of_other_shapes_are_refused():
