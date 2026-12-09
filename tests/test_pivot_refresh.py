@@ -40,6 +40,7 @@ from capture import (
     pivot_merge_more,
     pivot_missing_formats,
     pivot_more_formats,
+    pivot_null_string,
     pivot_options,
     pivot_outline,
     pivot_page_formats,
@@ -1288,3 +1289,35 @@ def test_each_setting_refreshed(case, platform):
     ours = ["\t".join(r) for r in _for_mac(_normal(pivot_build_options.records(out.getvalue())))]
     excel = ["\t".join(r) for r in _for_mac(_normal(rows))]
     assert _resaved(ours) == _resaved(excel)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", pivot_null_string.CASES)
+def test_a_text_for_empty_cells_written_as_typed(case, platform):
+    """Each text for a pivot table's empty cells, written into them as a cell typed with it
+    (capture ``pivot_null_string``): the tables Excel for Windows built, refreshed on both
+    platforms; compute's empty cells ``None``."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_null_string.tsv", case)
+    data = (pivot_null_string.FILES / f"{case}.before.xlsx").read_bytes()
+    shown = {"x": "x", "na": "n/a", "dash": 0, "dashes": "--", "zero": 0, "empty": None}[case]
+    refresh = _captured(rows)
+    refresh = dataclasses.replace(refresh, values={
+        k: None if v == shown and not isinstance(v, bool) else v
+        for k, v in refresh.values.items()})  # fmt: skip
+    with xlio.edit.open(io.BytesIO(data), platform=platform) as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        out = io.BytesIO()
+        package.save_to(out)
+    ours = ["\t".join(r) for r in _for_mac(_normal(pivot_null_string.records(out.getvalue())))]
+    excel = ["\t".join(r) for r in _for_mac(_normal(rows))]
+    assert _resaved(ours) == _resaved(excel)
+
+
+def test_a_text_for_empty_cells_that_may_read_as_a_number_is_refused():
+    from xlio.edit import _as_typed
+
+    assert (_as_typed("x"), _as_typed("-"), _as_typed("0"), _as_typed("1.5")) == ("x", 0, 0, 1.5)
+    for text in ("1,000", "5%", "1/2", "12:00"):
+        with pytest.raises(ValueError, match="not captured"):
+            _as_typed(text)

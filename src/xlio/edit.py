@@ -1416,7 +1416,9 @@ class Sheet:
             values_position: Its place among that axis's fields; ``None`` for last.
             row_grand_totals: Grand totals shown for rows.
             column_grand_totals: Grand totals shown for columns.
-            empty_text: A text shown in empty cells (``missingCaption``), or ``None``.
+            empty_text: A text shown in empty cells (``missingCaption``), or ``None``; Excel
+                writes it into them as a cell typed with it (``-`` and a number as numbers;
+                capture ``pivot_null_string``).
             show_empty: Empty cells shown as ``empty_text`` ("For empty cells show"); unchecked
                 (``showMissing="0"``), they are written as 0 (capture
                 ``pivot_layout_options``), ``empty_text`` kept as Excel keeps it.
@@ -2016,8 +2018,10 @@ def _merged(refreshes: list[PivotRefresh]) -> PivotRefresh:
 class _Options(NamedTuple):
     """A table's layout options that a refresh models (capture ``pivot_layout_options``)."""
 
-    empty_zero: bool = False
-    """Empty value cells written as 0: a text for them (``missingCaption``) or none shown."""
+    empty: Any = None
+    """What empty value cells hold, or ``None``: their text (``missingCaption``) as typed into a
+    cell, 0 where none is shown (``showMissing="0"``); captures ``pivot_layout_options``,
+    ``pivot_null_string``."""
     error_text: str | None = None
     """Error values written as this text (``showError``, ``errorCaption``; "" for none)."""
     repeat: frozenset[str] = frozenset()
@@ -2049,12 +2053,38 @@ def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
         if any(x.get("fillDownLabels") == "1" for x in e.iter() if x is not e):
             repeat.add(table.fields[k].name)
     error = (a.get("errorCaption") or "") if a.get("showError") == "1" else None
-    empty = "missingCaption" in a or a.get("showMissing") == "0"
+    empty: Any = None
+    if a.get("showMissing") == "0":
+        empty = 0
+    elif a.get("missingCaption"):
+        empty = _as_typed(a["missingCaption"])
     if blank and -2 in table.row_fields:
         raise ValueError("a pivot table with blank lines after items beside the values on the "
                          "rows (not modeled yet)")  # fmt: skip
     return _Options(empty, error, frozenset(repeat), merge, int(a.get("indent", "1")),
                     tuple(sorted(blank)))  # fmt: skip
+
+
+def _as_typed(text: str) -> Any:
+    """A pivot table's text for empty cells as Excel writes it in them: as a cell typed with it.
+
+    A number is written as one, ``-`` as 0, other text as text (capture ``pivot_null_string``).
+
+    Raises:
+        ValueError: A text Excel may read as a number, a date or a time otherwise (not captured).
+    """
+    if text.strip() == "-":
+        return 0
+    try:
+        number = float(text)
+    except ValueError:
+        number = None
+    if number is not None and re.fullmatch(r"\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*", text):
+        return number
+    if re.search(r"\d", text):
+        raise ValueError(f"a pivot table's text for empty cells {text!r} Excel may read as a "
+                         "number (not captured)")  # fmt: skip
+    return text
 
 
 def _laid_out(
@@ -2078,8 +2108,8 @@ def _laid_out(
     for at_cell, (value, role, level, number_format) in list(at.cells.items()):
         if role != "value":
             continue
-        if value is None and options.empty_zero:  # written as 0 (pivot_layout_options)
-            at.cells[at_cell] = (0, role, level, number_format)
+        if value is None and options.empty is not None:  # their text, as typed
+            at.cells[at_cell] = (options.empty, role, level, number_format)
         elif isinstance(value, xlio.ErrorCode) and options.error_text is not None:
             at.cells[at_cell] = (options.error_text or None, role, level, number_format)
     merges: list[str] = []

@@ -259,6 +259,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
 ### Fixed
+- A refresh writes a pivot table's text for empty cells into them as Excel does, as a cell typed
+  with it (capture `pivot_null_string`): text as text, `-` and a number as numbers; it wrote 0
+  for every text. A text Excel may read as a number, date or time otherwise is refused.
 - `xlio.edit.Sheet.add_table` writes its columns' `data_dxf_id`, `header_row_dxf_id` and (with totals)
   `totals_row_dxf_id`, which it ignored.
 - `refresh_pivot` and `refresh_pivots` change nothing when they refuse: a refusal that came while

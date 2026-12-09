@@ -11,6 +11,7 @@ Excel builds beside a value and a count's number format.
 
 from __future__ import annotations
 
+import dataclasses
 import io
 import re
 from pathlib import Path
@@ -374,6 +375,34 @@ def test_each_setting_as_excel_builds_it(optioned, case):
         root = ET.fromstring(z.read(table.part))
     refresh = _as_given(table, _refresh(pivot_build_options.FILES / f"{case}.before.xlsx"))
     data = _built(table, root, refresh, optioned[case])
+    excel = _plain(_as_the_dialog(_normal(pivot_refresh.records(before))))
+    ours = _plain(_normal(pivot_refresh.records(data)))
+    assert [r for r in ours if r[0] == "part"] == [r for r in excel if r[0] == "part"]
+    assert [r for r in ours if r[0] == "cell"] == [r for r in excel if r[0] == "cell"]
+
+
+@pytest.mark.parametrize("case", ["x", "na", "dash", "dashes", "zero", "empty"])
+def test_a_text_for_empty_cells_as_excel_builds_it(tmp_path, case):
+    """``empty_text``: the tables Excel built with each text (capture ``pivot_null_string``),
+    built again from the reader's types: the table and its cells as Excel's."""
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    from capture import pivot_null_string
+
+    from tests.test_pivot_build_options import _as_given, _built
+
+    path = pivot_null_string.FILES / f"{case}.before.xlsx"
+    before = path.read_bytes()
+    (table,) = xlio.open(io.BytesIO(before))["Pivot"].pivot_tables
+    with zipfile.ZipFile(io.BytesIO(before)) as z:
+        root = ET.fromstring(z.read(table.part))
+    shown = {"x": "x", "na": "n/a", "dash": 0, "dashes": "--", "zero": 0, "empty": None}[case]
+    refresh = _as_given(table, _refresh(path))
+    refresh = dataclasses.replace(refresh, values={
+        k: None if v == shown else v for k, v in refresh.values.items()})  # fmt: skip
+    base = pivot_null_string.bases(tmp_path)[case]
+    data = _built(table, root, refresh, base)
     excel = _plain(_as_the_dialog(_normal(pivot_refresh.records(before))))
     ours = _plain(_normal(pivot_refresh.records(data)))
     assert [r for r in ours if r[0] == "part"] == [r for r in excel if r[0] == "part"]
