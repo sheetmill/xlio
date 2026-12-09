@@ -243,6 +243,16 @@ def _sorts(data: bytes, table: xlio.PivotTable) -> dict[str, tuple[int, dict[str
     return out
 
 
+def _values_place(table: xlio.PivotTable) -> dict[str, Any]:
+    """Where the values field is (``dataOnRows``, its place among the axis's fields)."""
+    for axis, fields in (("rows", table.row_fields), ("columns", table.column_fields)):
+        if -2 in fields:
+            place = list(fields).index(-2)
+            return {"values_axis": axis,
+                    "values_position": None if place == len(fields) - 1 else place}  # fmt: skip
+    return {}
+
+
 def _chain(
     table: xlio.PivotTable, excel: PivotRefresh, platform: str, sorts: dict | None = None
 ) -> PivotRefresh:
@@ -277,6 +287,7 @@ def _chain(
         pages={names[p.field]: p.item for p in table.page_fields},
         row_grand_totals=table.row_grand_totals,
         column_grand_totals=table.column_grand_totals,
+        **_values_place(table),
     )  # fmt: skip
     items = {
         n: [xlio.PivotItem("data", i.shared, _back(i.value), missing=i.missing, hidden=i.hidden,
@@ -367,7 +378,7 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
     for name in ("items", "shared_items"):
         ours, theirs = getattr(refresh, name), getattr(excel, name)
         assert {k: list(v) for k, v in ours.items()} == {k: list(v) for k, v in theirs.items()}
-    if not case.startswith("nest_compact"):  # compute's form: a parent's totals at the top
+    if -2 not in table.row_fields:  # the values on the rows: a parent's totals at the top
         assert normal_lines(table, refresh).row_lines == normal_lines(table, excel).row_lines
         assert dict(refresh.values) == dict(excel.values)
     assert normal_lines(table, refresh).column_lines == normal_lines(table, excel).column_lines

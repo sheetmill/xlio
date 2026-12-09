@@ -141,7 +141,9 @@ def _values_on_rows(table: xlio.PivotTable, cells: dict) -> tuple[list, dict]:
     assert box is not None
     first = box[0] + table.location.first_data_row
     column = box[1] + table.location.first_data_column
-    count = len([i for i in table.row_fields if i >= 0])
+    width = len(table.column_items) if [i for i in table.column_fields if i >= 0] else 1
+    place = list(table.row_fields).index(-2)  # the values field's, among the row fields
+    seen: dict = {}
     lines: list = []
     values = {}
     previous: tuple[int, ...] = ()
@@ -153,18 +155,27 @@ def _values_on_rows(table: xlio.PivotTable, cells: dict) -> tuple[list, dict]:
             logical = ((), "grand")
         elif line.type == "default":
             logical = (members, "subtotal")
-        elif len(members) <= count:  # an item's own line (compact form): no values
+        elif line.type != "data":  # a subtotal function's line, without the data member
+            cut = members[:place] + members[place + 1 :] if len(members) > place else members
+            logical = (cut, line.type)
+        elif len(members) <= place:  # an item's own line (compact form): no values
+            seen[members, "item"] = len(lines)
             lines.append((members, "item"))
             continue
-        else:
-            logical = (members[:count], "item")
-            d = members[count]
+        else:  # the data field's member at the values field's place
+            logical = (members[:place] + members[place + 1 :], "item")
+            d = members[place]
         if logical[1] == "item":  # an item's first data field starts its line
-            if not lines or lines[-1] != logical:
+            if logical not in seen:
+                seen[logical] = len(lines)
                 lines.append(logical)
-        elif d == 0:
-            lines.append(logical)
-        values[len(lines) - 1, 0, d] = cells.get((first + s, column))
+            at = seen[logical]
+        else:
+            if d == 0:
+                lines.append(logical)
+            at = len(lines) - 1
+        for j in range(width):
+            values[at, j, d] = cells.get((first + s, column + j))
     return lines, values
 
 
@@ -594,38 +605,31 @@ def _years(refresh: PivotRefresh) -> PivotRefresh:
 
 
 _OPTIONS_REFUSED: dict[str, str] = {
-    **dict.fromkeys(["v_rows_last", "v_rows_mid"], "values on the rows beside column fields"),
     **dict.fromkeys(
         ["v_cols_first_inner", "cv_cols_first_inner", "cv_cols_mid_inner"],
         "values before a column field",
     ),
+    "cv_rows_first_inner": "between two row fields",
+    "cv_rows_inner": "beside column fields",
     **dict.fromkeys(
-        [
-            "v_rows_last_inner",
-            "v_rows_mid_inner",
-            "v_rows_first_inner",
-            "v_rows_last_inner_two",
-            "v_rows_last_outer",
-            "v_rows_mid_outer",
-            "cv_rows_inner",
-            "cv_rows_first_inner",
-        ],
-        "subtotals by function .* beside the values on the rows",
+        ["v_rows_mid_inner", "v_rows_last_outer", "v_rows_mid_outer", "v_rows_first_inner"],
+        "values on the rows and subtotals by function",
     ),
-}  # the values field's place: not laid out yet (fmt: skip)
+}  # the values field's place: these not laid out yet
 
 
 def _resaved(rows: list[str]) -> list[str]:
-    """Without what Excel's save writes anew in a hand-changed definition: a pivot field's
-    and a data field's attribute order, ``defaultSubtotal="0"`` beside a subtotal function."""
+    """Without what Excel's save writes anew in a hand-changed definition: a pivot field's, a
+    data field's and the definition's attribute order, ``defaultSubtotal="0"`` beside a
+    subtotal function."""
 
     def field(m: re.Match[str]) -> str:
-        attrs = re.findall(r'\s(\w+="[^"]*")', m[2])
+        attrs = re.findall(r'\s([\w:]+="[^"]*")', m[2])
         if any(re.match(r"\w+Subtotal=\"1\"", a) for a in attrs):
             attrs = [a for a in attrs if a != 'defaultSubtotal="0"']
         return f"<{m[1]} " + " ".join(sorted(attrs)) + m[3]
 
-    pattern = r"<(pivotField|dataField)((?:\s\w+=\"[^\"]*\")*)\s*(/?>)"
+    pattern = r"<(pivotField|dataField|pivotTableDefinition)((?:\s[\w:]+=\"[^\"]*\")*)\s*(/?>)"
     return [re.sub(pattern, field, r) for r in rows]
 
 

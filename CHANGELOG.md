@@ -109,8 +109,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the values on the rows, and pivot formats beside them, are refused. Data fields summarized by
   product, a count of numbers, standard deviations or variances are refreshed; a sort by values
   whose data field is shown relative to a previous or next item is dropped as Excel drops it
-  (`sortType` and the sort scope removed, `rankBy="0"`). The values field before a row field, or
-  on the rows beside column fields, stays refused.
+  (`sortType` and the sort scope removed, `rankBy="0"`). With the values on the rows, a column
+  field beside them lays each line's values across its items, and the values field between two
+  row fields lays the inner field's items in a column of their own under its button, the data
+  fields' names beside their first items; the values field first on the rows, before a column
+  field, beside two column fields, and subtotal functions shown on such tables' lines stay
+  refused.
   A pivot part whose elements carry a namespace prefix (`<x:pivotCacheDefinition>`, as other
   programs write it) is refreshed and written as Excel writes the part, without one; it was
   refused before. A table that would grow over a value is left as Excel leaves it,

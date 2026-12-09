@@ -1768,7 +1768,7 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     if any(u.path == "pivotTableDefinition/conditionalFormats" for u in table.unparsed):
         raise ValueError("a pivot table with conditional formats of its own")
     for pf in table.fields:  # subtotals by function: capture pivot_options
-        if set(pf.subtotals) - {"default"} and (tabular or -2 in table.row_fields):
+        if set(pf.subtotals) - {"default"} and tabular:
             raise ValueError(f"a field with subtotals by function ({pf.name!r}) in tabular "
                              "form or beside the values on the rows")  # fmt: skip
     names = [f.name for f in table.cache.fields if f.database_field]
