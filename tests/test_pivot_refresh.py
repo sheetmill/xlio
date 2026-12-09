@@ -21,9 +21,11 @@ from typing import Any
 import pytest
 from capture import (
     pivot_build,
+    pivot_col_formats,
     pivot_combos,
     pivot_fields,
     pivot_filters,
+    pivot_formats,
     pivot_functions,
     pivot_group,
     pivot_layouts,
@@ -696,6 +698,33 @@ def test_the_values_field_among_the_fields(case, platform):
     two column fields, between column fields (capture ``pivot_values_rows``)."""
     ours, excel = _layouts(case, platform, pivot_values_rows)
     assert _resaved(ours) == _resaved(excel)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_col_formats.CASES))
+def test_formats_beside_two_column_fields(case, platform):
+    """Formats on each axis of a table with two column fields (capture ``pivot_col_formats``)."""
+    ours, excel = _layouts(case, platform, pivot_col_formats)
+    assert ours == excel
+
+
+def test_formats_beside_the_values_field_placed_otherwise_are_refused(tmp_path):
+    """Pivot formats with the values on the rows only where it is last, without column fields
+    (the formats' captured geometry)."""
+    rows = _rows(CAPTURES / "windows" / "pivot_values_rows.tsv", "first_tab")
+    base = tmp_path / "base.xlsx"
+    base.write_bytes(pivot_values_rows._base("first_tab"))
+    data = pivot_formats.template(
+        "compact",
+        [("red", ('outline="0" collapsedLevelsAreSubtotals="1" fieldPosition="0"', []))],
+        {},
+        base=base,
+    )
+    with (
+        xlio.edit.open(io.BytesIO(data)) as package,
+        pytest.raises(ValueError, match="values on the rows, not last"),
+    ):
+        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
 
 
 def test_empty_tables_of_other_shapes_are_refused():

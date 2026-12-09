@@ -321,12 +321,13 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         if not g.cols:
             raise ValueError("a pivot area on the grand column without column fields")
         cols = [j for j, (_, kind) in enumerate(g.col_lines) if kind == "grand"]
-        return {(g.top + 1, g.first_column + j) for j in cols}
+        heads = range(g.top + 1, g.top + 1 + len(g.cols))  # down to the last header row
+        return {(row, g.first_column + j) for j in cols for row in heads}
     row_refs = [r for r in f.references if r.field in g.rows]
     col_refs = [r for r in f.references if r.field in g.cols]
     data_refs = [r for r in f.references if r.field == -2]
-    if not f.references:
-        raise ValueError("a pivot area of labels without references")
+    if not f.references:  # selects no label (capture pivot_col_formats, lab_all)
+        return set()
     if sum(map(bool, (row_refs, col_refs, data_refs))) > 1:
         raise ValueError("a pivot area of labels referring to more than one axis")
     if data_refs:
@@ -335,15 +336,30 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         (ref,) = data_refs
         picked = range(g.data) if ref.items is None else ref.items
         return {(g.top, g.first_column + d) for d in picked if 0 <= d < g.data}
-    if col_refs:
-        if any(r.subtotal for r in col_refs):
-            raise ValueError("a pivot area of column subtotal labels")
-        (ref,) = col_refs
+    if col_refs:  # the deepest referenced field's labels, in its header row, over each of
+        # its matching items' columns (capture pivot_col_formats)
+        at = {fi: k for k, fi in enumerate(g.cols)}
+        depth = max(at[r.field] for r in col_refs)
+        if not any(r.selected for r in col_refs if at[r.field] == depth):
+            return set()  # the deepest one not selected (an outer one selected or not)
+        marked = [r for r in col_refs if r.subtotal]
+        if len(marked) > 1 or (marked and at[marked[0].field] != depth):
+            raise ValueError(
+                "a pivot area of labels with subtotal flags on a field not the deepest"
+            )
+        if marked:  # a subtotal's label: its header down to the last header row
+            return {
+                (row, g.first_column + j)
+                for j, (members, kind) in enumerate(g.col_lines)
+                if kind == "subtotal" and len(members) == depth + 1
+                and _matches(members, col_refs, at)
+                for row in range(g.top + 1 + depth, g.top + 1 + len(g.cols))
+            }  # fmt: skip
         return {
-            (g.top + 1, g.first_column + j)
+            (g.top + 1 + depth, g.first_column + j)
             for j, (members, kind) in enumerate(g.col_lines)
-            if kind == "item" and (ref.items is None or members[0] in ref.items)
-        }
+            if kind == "item" and len(members) >= depth + 1 and _matches(members, col_refs, at)
+        }  # fmt: skip
     if not row_refs:
         raise ValueError("a pivot area referring to a field on no axis")
     level = {fi: k for k, fi in enumerate(g.rows)}
@@ -395,8 +411,8 @@ def _button(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     if f.axis == "axisCol":
         if f.field not in g.cols:
             return set()
-        level = g.cols.index(f.field)
-        return {(g.top, g.first_column + (level if g.tabular else 0))}
+        level = g.cols.index(f.field)  # a cell per field, compact too (pivot_col_formats)
+        return {(g.top, g.first_column + level)}
     if f.axis == "axisPage" and f.field in g.page_fields:  # the field by cache index
         return {(g.page_row(f.field), g.left)}
     raise ValueError(f"a pivot area of a button on {f.axis or 'no axis'}")
@@ -542,7 +558,8 @@ def _cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     elif f.kind == "topRight":
         if not g.cols:
             raise ValueError("a pivot area of type topRight without column fields")
-        start = g.first_column + (len(g.cols) if g.tabular else 1)
+        start = g.first_column + len(g.cols)  # right of a cell per column field, compact
+        # too (capture pivot_col_formats, topright)
         cells = {(g.top, c) for c in range(start, g.right + 1)}
     elif f.kind == "button":
         cells = _button(g, f)
@@ -566,8 +583,6 @@ def _check(
     placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
     if any(not f.compact and f.outline for f in placed):
         raise ValueError("pivot formats on a table in outline form")
-    if len([i for i in table.column_fields if i >= 0]) > 1:
-        raise ValueError("pivot formats on a table with two or more column fields")
     if not [i for i in table.row_fields if i >= 0]:
         raise ValueError("pivot formats on a table without row fields")
     if any(line.type in FUNCTIONS for line in (*refresh.row_lines, *refresh.column_lines)):
@@ -575,6 +590,10 @@ def _check(
     pages = {p.field for p in table.page_fields}
     if -2 in table.row_fields and not tabular_form(table):
         raise ValueError("pivot formats on a table with its values on the rows, compact")
+    if -2 in table.row_fields and (table.row_fields[-1] != -2 or table.column_fields):
+        # the geometry of capture pivot_layouts: the values field last, no column fields
+        raise ValueError("pivot formats on a table with its values on the rows, not last or "
+                         "beside column fields")  # fmt: skip
     if len(table.data_fields) > 1 and [i for i in table.column_fields if i >= 0]:
         raise ValueError("pivot formats on a table with data fields beside a column field")
     if drops:
