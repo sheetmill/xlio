@@ -52,10 +52,12 @@ from xlio._pivot_write import (
     FUNCTIONS,
     Layout,
     PivotRefresh,
+    _column_fields,
     chosen_items,
     identity,
     pairs,
     tabular_form,
+    value_columns,
 )
 
 __all__ = ["PivotFormat", "cell_formats", "read_formats", "restyle"]
@@ -99,6 +101,7 @@ class PivotFormat:
     offset: str | None
     references: tuple[Reference, ...]
     position: int | None = None  # fieldPosition
+    collapsed: bool = False  # collapsedLevelsAreSubtotals
 
 
 def _local(tag: str) -> str:
@@ -176,6 +179,7 @@ def _area(dxf: str | None, area: ET.Element) -> PivotFormat:
         offset=a.get("offset"),
         references=tuple(references),
         position=int(a["fieldPosition"]) if "fieldPosition" in a else None,
+        collapsed=_flag(a, "collapsedLevelsAreSubtotals", False),
     )
 
 
@@ -192,6 +196,12 @@ class _Grid:
         self.row_lines = pairs(refresh.row_lines)
         self.col_lines = pairs(refresh.column_lines)
         self.data = len(table.data_fields)
+        # the column levels, the values field (-2) one of them where it is on the columns, and
+        # each sheet column's (column line, members by level, kind, data field): the layout's
+        # (tests/files/pivot_formats_columns)
+        self.levels = _column_fields(table) if self.cols else []
+        self.vlevel = self.levels.index(-2) if -2 in self.levels else None
+        self.sheet_cols = value_columns(table, refresh) if self.cols else []
         self.tabular = tabular_form(table)
         self.top, self.left, self.bottom, self.right = at.top, at.left, at.bottom, at.right
         self.first_row = at.top + at.data_row
@@ -236,16 +246,95 @@ class _Grid:
         """Every value cell: (row line, column line, data field)."""
         if self.on_rows:
             return [(i, 0, d) for _, i, d in self.sheet_rows()]
-        if self.cols:
-            return [
-                (i, j, 0) for i in range(len(self.row_lines)) for j in range(len(self.col_lines))
-            ]
+        if self.cols:  # j: the sheet column's place
+            return [(i, k, d or 0) for i in range(len(self.row_lines))
+                    for k, (_, _, _, d) in enumerate(self.sheet_cols)]  # fmt: skip
         return [(i, 0, d) for i in range(len(self.row_lines)) for d in range(self.data)]
 
     def at(self, i: int, j: int, d: int) -> tuple[int, int]:
         if self.on_rows:
             return self.first_row + i * self.data + d, self.first_column
+        if self.cols:
+            return self.first_row + i, self.first_column + j
         return self.first_row + i, self.first_column + j + d
+
+    def member(self, k: int, level: int) -> int | None:
+        """Sheet column ``k``'s member at column level ``level``.
+
+        The data field at the values field's level; ``None`` where the line has none (a
+        subtotal's or the grand total's).
+        """
+        _, members, _, d = self.sheet_cols[k]
+        if level == self.vlevel:
+            return d or 0
+        return members[level] if level < len(members) else None
+
+    def column_picks(self, refs: Sequence[Reference], collapsed: bool) -> set[int]:
+        """The sheet columns whose values an area's column references select.
+
+        The values field's reference alone keeps every line of its data fields; references to
+        column fields keep the item lines of the matching items (an outer item's whole block,
+        not its totals, unlike the rows), or with subtotal flags their subtotal lines; with
+        ``collapsedLevelsAreSubtotals`` the lines holding the matching items' totals at the
+        deepest level referenced.
+        """
+        level = {f: k for k, f in enumerate(self.levels)}
+        kinds = [kind for _, _, kind, _ in self.sheet_cols]
+        every = range(len(self.sheet_cols))
+
+        def matches(k: int) -> bool:
+            return all(r.items is None or self.member(k, level[r.field]) in r.items
+                       for r in refs)  # fmt: skip
+
+        if not refs:
+            return set(every)
+        real = [r for r in refs if r.field != -2]
+        if not real and collapsed and self.vlevel != len(self.levels) - 1:
+            if self.vlevel != 0:  # between column fields: untested
+                raise ValueError("a pivot area of the values field between column fields")
+            return {k for k in every if kinds[k] == "grand" and matches(k)}  # outermost
+        if not real:
+            return {k for k in every if matches(k)}
+        deepest = max(level[r.field] for r in refs)
+        flagged = [r for r in refs if r.subtotal]
+        if len(flagged) > 1:
+            raise ValueError("a pivot area with two references flagged for subtotals")
+        if collapsed:  # flags make no difference
+            flagged = []
+        if flagged and level[flagged[0].field] != max(level[r.field] for r in real):
+            raise ValueError("a pivot area with subtotal flags on a field not the deepest")
+        if flagged:  # the values field below it a filter of its subtotal lines
+            deepest = level[flagged[0].field]
+        carries = [k for k in every if kinds[k] != "grand"
+                   and all(self.member(k, level[r.field]) is not None for r in refs)]  # fmt: skip
+        if collapsed:
+            if deepest == len(self.levels) - 1:  # innermost: every line carrying the item
+                pool = [
+                    k
+                    for k in every
+                    if all(self.member(k, level[r.field]) is not None for r in real)
+                ]
+                if deepest != self.vlevel:  # a real field innermost: its item lines
+                    pool = carries
+                return {k for k in pool if matches(k)}
+            if deepest == self.vlevel:  # the values field outermost: its grand lines
+                if deepest != 0:
+                    raise ValueError("a pivot area of the values field between column fields")
+                return {k for k in every if kinds[k] == "grand" and matches(k)}
+            return {k for k in carries if kinds[k] not in ("item", "grand")
+                    and self._depth(k) == deepest + 1 and matches(k)}  # fmt: skip
+        if flagged:  # its subtotal lines only
+            return {k for k in carries if kinds[k] not in ("item", "grand")
+                    and self._depth(k) == deepest + 1 and matches(k)}  # fmt: skip
+        return {k for k in carries if kinds[k] == "item" and matches(k)}
+
+    def _depth(self, k: int) -> int:
+        """How many column levels sheet column ``k``'s line names.
+
+        The values field is counted where the line is inside it; a subtotal's members end at its
+        field's level.
+        """
+        return len(self.sheet_cols[k][1])
 
     def whole(self) -> set[tuple[int, int]]:
         return {(r, c) for r in range(self.top, self.bottom + 1)
@@ -286,38 +375,86 @@ def _values(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     row_refs = [r for r in f.references if r.field in g.rows]
     col_refs = [r for r in f.references if r.field in g.cols]
     data_refs = [r for r in f.references if r.field == -2]
-    if f.grand_row and f.grand_col and f.references:
+    # beside a grand line: the values field's references filter by data field; a
+    # grand column's row references pick its rows, a grand row's column references its columns
+    others = [r for r in f.references if r.field != -2]
+    if f.grand_row and f.grand_col and others:
         raise ValueError("a pivot area on the grand row and the grand column with references")
-    off = any(r.field not in g.cols for r in f.references)  # beside the grand row: columns only
-    if f.references and (f.grand_col or (f.grand_row and off)):
+    if (f.grand_col and any(r.field not in g.rows for r in others)) or (
+        f.grand_row and any(r.field not in g.cols for r in others)
+    ):
+        raise ValueError("a pivot area on a grand line with references")
+    if f.references and (f.grand_row or f.grand_col) and not g.cols:
         raise ValueError("a pivot area on a grand line with references")
     if f.grand_col and not g.cols and g.data > 1:
         raise ValueError("a pivot area on the grand column without column fields")
     if f.grand_row:
         rows = {k for k, (_, kind) in enumerate(g.row_lines) if kind == "grand"}
-    else:
+    else:  # a grand column's too (win1 gc_rows)
         rows = _value_lines(g, g.row_lines, g.rows, row_refs)
-    if f.grand_col and g.cols:
-        cols = {k for k, (_, kind) in enumerate(g.col_lines) if kind == "grand"}
-    elif g.cols:
-        cols = _value_lines(g, g.col_lines, g.cols, col_refs)
-    else:
-        cols = {0}
     picked = set(range(g.data))
+    if g.cols:  # the columns: the values field a column level
+        refs = [*col_refs, *(data_refs if g.vlevel is not None else [])]
+        if f.grand_col:
+            cols = {k for k, (_, _, kind, _) in enumerate(g.sheet_cols) if kind == "grand"}
+            cols &= g.column_picks([r for r in refs if r.field == -2], False)
+        elif f.grand_row:  # the grand row under the columns its references pick
+            cols = g.column_picks(refs, f.collapsed)
+        else:
+            cols = g.column_picks(refs, f.collapsed)
+        if g.vlevel is None:
+            for r in data_refs:
+                if r.items is not None:
+                    picked &= set(r.items)
+        return {g.at(i, k, d) for i, k, d in g.values() if i in rows and k in cols
+                and d in picked}  # fmt: skip
+    cols = {0}
     for r in data_refs:
         if r.items is not None:
             picked &= set(r.items)
     return {g.at(i, j, d) for i, j, d in g.values() if i in rows and j in cols and d in picked}
 
 
+def _column_labels(g: _Grid, refs: Sequence[Reference], heads: range) -> set[tuple[int, int]]:
+    """The column labels an area selects.
+
+    The deepest referenced level's header row over each matching item line (an outer item's
+    whole block, a data field's caption per line), or with subtotal flags each matching
+    subtotal line's column down to the last header row.
+    """
+    level = {f: k for k, f in enumerate(g.levels)}
+    marked = [r for r in refs if r.subtotal]
+    real = [r for r in refs if r.field != -2]
+    if len(marked) > 1 or (marked and level[marked[0].field] != max(level[r.field] for r in real)):
+        raise ValueError("a pivot area of labels with subtotal flags on a field not the deepest")
+    # a subtotal's label: the values field below the flagged field a filter only
+    depth = level[marked[0].field] if marked else max(level[r.field] for r in refs)
+    if not any(r.selected for r in refs if level[r.field] == depth):
+        return set()  # the deepest one not selected (an outer one selected or not)
+
+    def matches(k: int) -> bool:
+        return all(r.items is None or g.member(k, level[r.field]) in r.items for r in refs)
+
+    out: set[tuple[int, int]] = set()
+    for k, (_, members, kind, _) in enumerate(g.sheet_cols):
+        if marked:
+            if kind not in ("item", "grand") and len(members) == depth + 1 and matches(k):
+                out |= {(row, g.first_column + k) for row in heads if row >= g.top + 1 + depth}
+        elif kind == "item" and matches(k):
+            out.add((g.top + 1 + depth, g.first_column + k))
+    return out
+
+
 def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     # the grand row and column together, or the grand row with column references: values only
     # (capture pivot_grand_formats)
     if f.grand_row and (f.grand_col or f.references):
-        if any(r.field not in g.cols for r in f.references):
+        if any(r.field not in g.cols and r.field != -2 for r in f.references):
             raise ValueError("a pivot area on a grand line with references")
         return set()
-    if f.grand_col and f.references:
+    if f.grand_col and any(r.field != -2 for r in f.references):
+        raise ValueError("a pivot area on a grand line with references")
+    if f.grand_col and f.references and not g.cols:
         raise ValueError("a pivot area on a grand line with references")
     if f.grand_row:
         rows = [k for k, (_, kind) in enumerate(g.row_lines) if kind == "grand"]
@@ -326,13 +463,29 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         if g.data > 1:  # (capture pivot_axis_formats, rows_grandcol_*)
             raise ValueError("a pivot area on the grand column without column fields")
         return {(g.top, g.first_column)}
-    if f.grand_col:
-        cols = [j for j, (_, kind) in enumerate(g.col_lines) if kind == "grand"]
-        heads = range(g.top + 1, g.top + 1 + len(g.cols))  # down to the last header row
-        return {(row, g.first_column + j) for j in cols for row in heads}
     row_refs = [r for r in f.references if r.field in g.rows]
     col_refs = [r for r in f.references if r.field in g.cols]
     data_refs = [r for r in f.references if r.field == -2]
+    if g.cols:  # the columns: the values field a column level
+        side = [*col_refs, *(data_refs if g.vlevel is not None else [])]
+        heads = range(g.top + 1, g.top + 1 + len(g.levels))  # the header rows
+        if f.grand_col:  # the grand columns' whole height, by data field
+            picks = g.column_picks([r for r in side if r.field == -2], False)
+            return {(row, g.first_column + k) for k, (_, _, kind, _) in enumerate(g.sheet_cols)
+                    if kind == "grand" and k in picks for row in heads}  # fmt: skip
+        if row_refs and side:  # the axis of the selected references (H3b)
+            rows_selected = any(r.selected for r in row_refs)
+            cols_selected = any(r.selected for r in side)
+            if rows_selected == cols_selected:
+                raise ValueError("a pivot area of labels referring to more than one axis")
+            if rows_selected:  # the other axis's unselected references ignored
+                side, col_refs, data_refs = [], [], []
+            else:
+                row_refs = []
+        if side:
+            return _column_labels(g, side, heads)
+    if f.grand_col:
+        raise ValueError("a pivot area on the grand column without column fields")
     if not f.references:  # selects no label (capture pivot_col_formats, lab_all)
         return set()
     if sum(map(bool, (row_refs, col_refs, data_refs))) > 1:
@@ -343,30 +496,6 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         (ref,) = data_refs
         picked = range(g.data) if ref.items is None else ref.items
         return {(g.top, g.first_column + d) for d in picked if 0 <= d < g.data}
-    if col_refs:  # the deepest referenced field's labels, in its header row, over each of
-        # its matching items' columns (capture pivot_col_formats)
-        at = {fi: k for k, fi in enumerate(g.cols)}
-        depth = max(at[r.field] for r in col_refs)
-        if not any(r.selected for r in col_refs if at[r.field] == depth):
-            return set()  # the deepest one not selected (an outer one selected or not)
-        marked = [r for r in col_refs if r.subtotal]
-        if len(marked) > 1 or (marked and at[marked[0].field] != depth):
-            raise ValueError(
-                "a pivot area of labels with subtotal flags on a field not the deepest"
-            )
-        if marked:  # a subtotal's label: its header down to the last header row
-            return {
-                (row, g.first_column + j)
-                for j, (members, kind) in enumerate(g.col_lines)
-                if kind == "subtotal" and len(members) == depth + 1
-                and _matches(members, col_refs, at)
-                for row in range(g.top + 1 + depth, g.top + 1 + len(g.cols))
-            }  # fmt: skip
-        return {
-            (g.top + 1 + depth, g.first_column + j)
-            for j, (members, kind) in enumerate(g.col_lines)
-            if kind == "item" and len(members) >= depth + 1 and _matches(members, col_refs, at)
-        }  # fmt: skip
     if not row_refs:
         raise ValueError("a pivot area referring to a field on no axis")
     level = {fi: k for k, fi in enumerate(g.rows)}
@@ -432,7 +561,7 @@ def _button(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     if f.axis == "axisCol":
         if f.field not in g.cols:
             return set()
-        level = g.cols.index(f.field)  # a cell per field, compact too (pivot_col_formats)
+        level = g.levels.index(f.field)  # a cell per field, compact too (pivot_col_formats)
         return {(g.top, g.first_column + level)}
     if f.axis == "axisPage" and f.field in g.page_fields:  # the field by cache index
         return {(g.page_row(f.field), g.left)}
@@ -448,7 +577,7 @@ def _page_area(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     """
     pages = [r for r in f.references if r.field in g.page_fields]
     others = tuple(r for r in f.references if r.field not in g.page_fields)
-    if any(r.field == -2 for r in others):
+    if any(r.field == -2 for r in others) and g.vlevel is None:  # among the columns: conditions
         raise ValueError("a pivot area of the values field with page conditions")
     rest = dataclasses.replace(f, references=others)
     if others or f.grand_row or f.grand_col:  # conditions, then the rest as without them
@@ -472,13 +601,30 @@ def _page_area(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     return cells
 
 
+def _pieces(cells: set[tuple[int, int]]) -> list[set[tuple[int, int]]]:
+    """The contiguous pieces of a selection (cells touching by a side)."""
+    left = set(cells)
+    out = []
+    while left:
+        piece = {left.pop()}
+        grow = list(piece)
+        while grow:
+            r, c = grow.pop()
+            for near in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+                if near in left:
+                    left.remove(near)
+                    piece.add(near)
+                    grow.append(near)
+        out.append(piece)
+    return out
+
+
 def _offset(cells: set[tuple[int, int]], offset: str) -> set[tuple[int, int]]:
-    if not cells:
-        return cells
-    top, bottom = min(r for r, _ in cells), max(r for r, _ in cells)
-    left, right = min(c for _, c in cells), max(c for _, c in cells)
-    if len(cells) != (bottom - top + 1) * (right - left + 1):
-        raise ValueError("a pivot area with an offset on cells that are not a rectangle")
+    """``offset`` applied to each contiguous piece of the selection on its own.
+
+    Relative to the piece's top left, column ``IV`` every column and row 256 every row, and
+    nothing in a piece the offset falls outside.
+    """
     corners = []
     for part in offset.split(":"):
         m = re.fullmatch(r"([A-Z]{1,3})([0-9]+)", part)
@@ -489,10 +635,18 @@ def _offset(cells: set[tuple[int, int]], offset: str) -> set[tuple[int, int]]:
             column = column * 26 + ord(ch) - 64
         corners.append((int(m[2]), column))
     (r0, c0), (r1, c1) = corners[0], corners[-1]
-    rows = range(top + r0 - 1, top + r1)
-    every = c0 == 256 or c1 == 256  # IV: every column
-    columns = range(left, right + 1) if every else range(left + c0 - 1, left + c1)
-    return {(r, c) for r in rows for c in columns}
+    out: set[tuple[int, int]] = set()
+    for piece in _pieces(cells):
+        top, bottom = min(r for r, _ in piece), max(r for r, _ in piece)
+        left, right = min(c for _, c in piece), max(c for _, c in piece)
+        if len(piece) != (bottom - top + 1) * (right - left + 1):
+            raise ValueError("a pivot area with an offset on cells that are not a rectangle")
+        rows = (range(top, bottom + 1) if 256 in (r0, r1)
+                else range(top + r0 - 1, top + r1))  # fmt: skip
+        columns = (range(left, right + 1) if 256 in (c0, c1)
+                   else range(left + c0 - 1, left + c1))  # fmt: skip
+        out |= {(r, c) for r in rows for c in columns if (r, c) in piece}
+    return out
 
 
 def _on_rows(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
@@ -580,7 +734,9 @@ def _cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         cells = {(r, c) for r in range(g.top, last + 1) for c in range(g.left, g.left + g.span)}
     elif f.kind == "topRight":
         # without column fields from the values' header (capture pivot_axis_formats)
-        start = g.first_column + len(g.cols)  # right of a cell per column field, compact
+        start = g.first_column + len(
+            g.levels or g.cols
+        )  # right of a cell per column field, compact
         # too (capture pivot_col_formats, topright)
         cells = {(g.top, c) for c in range(start, g.right + 1)}
     elif f.kind == "button":
@@ -614,8 +770,6 @@ def _check(
         # the geometry of capture pivot_layouts: the values field last, no column fields
         raise ValueError("pivot formats on a table with its values on the rows, not last or "
                          "beside column fields")  # fmt: skip
-    if len(table.data_fields) > 1 and [i for i in table.column_fields if i >= 0]:
-        raise ValueError("pivot formats on a table with data fields beside a column field")
     for record in formats:
         if record.kind == "button" and (record.field in pages) != (record.axis == "axisPage"):
             raise ValueError("a pivot format on a page field's button off the page axis")
@@ -708,6 +862,34 @@ def remapped_xml(data: bytes, table: PivotTable, refresh: PivotRefresh) -> bytes
         return data[: found.start()] + data[found.end() :]
     body = b'<formats count="%d">' % len(kept) + b"".join(kept) + b"</formats>"
     return data[: found.start()] + body + data[found.end() :]
+
+
+def positioned_xml(data: bytes, table: PivotTable) -> bytes:
+    """The table part with each column-axis record placed at its field's column index.
+
+    As a refresh rewrites ``fieldPosition`` on a record of the column axis that names a field
+    (a button's, a grand line's).
+    """
+    fields = list(table.column_fields)
+
+    def place(m: re.Match[bytes]) -> bytes:
+        area = m[0]
+        if b'axis="axisCol"' not in area:
+            return area
+        found = re.search(rb'\sfield="(-?\d+)"', area)
+        if found is None:
+            return area
+        field = int(found[1])
+        field = -2 if field == _VALUES else field
+        if field not in fields:
+            return area
+        position = b'fieldPosition="%d"' % fields.index(field)
+        if b"fieldPosition=" in area:
+            return re.sub(rb'fieldPosition="\d+"', position, area, count=1)
+        return area[:-1] + b" " + position + b">" if not area.endswith(b"/>") else (
+            area[:-2] + b" " + position + b"/>")  # fmt: skip
+
+    return re.sub(rb"<pivotArea\b[^>]*>", place, data)
 
 
 def cell_formats(

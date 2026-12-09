@@ -229,3 +229,35 @@ def test_a_refusal_while_laying_cells_leaves_nothing_written(together):
             return {i.filename: z.read(i) for i in z.infolist()}
 
     assert saved(True) == saved(False)
+
+
+COLUMNS = Path(__file__).parent / "files" / "pivot_formats_columns"
+
+
+@pytest.mark.parametrize("path", sorted(COLUMNS.glob("*.xlsx")), ids=lambda p: p.stem)
+def test_formats_beside_the_values_field_among_the_columns(path):
+    """Excel's refreshes of tables with the values field among two or more column levels, their
+    pivot formats of every shape (the values field a column level, an outer column
+    item's values its block, subtotal flags its subtotal lines, ``collapsedLevelsAreSubtotals``,
+    labels by the deepest level, offsets per piece, page conditions, ``fieldPosition``): the
+    table refreshed from its own data gives Excel's cells and records again."""
+    from tests.test_pivot_refresh import _refresh_of
+
+    data = path.read_bytes()
+    book = xlio.open(io.BytesIO(data))
+    (table,) = book["Pivot"].pivot_tables
+    cells = {(c.row, c.column): c.value for c in book["Pivot"].cells()}
+    refresh = _refresh_of(table, list(table.cache.records()), cells)
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(out)
+    assert pivot_formats.records(out.getvalue()) == pivot_formats.records(data)
+
+    def records(raw: bytes) -> str:
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            part = next(n for n in z.namelist() if n.startswith("xl/pivotTables/pivotTable"))
+            found = re.search(r"<formats\b.*?</formats>", z.read(part).decode(), re.S)
+        return re.sub(r'(<reference [^>]*?) count="\d+"', r"\1", found[0] if found else "")
+
+    assert records(out.getvalue()) == records(data)

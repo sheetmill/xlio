@@ -80,7 +80,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when none is left (capture `pivot_missing_formats`); the same renumbering follows items that
   move, in a sorted field (capture `pivot_more_formats`). A border's inner lines (`<vertical>`,
   `<horizontal>`) are drawn between the record's cells, and a format on the values field's button
-  covers the cell where it sits. With two or more column fields a format of column labels selects the
+  covers the cell where it sits. Beside two or more data fields among the column fields, formats
+  are laid with the values field a column level whose member is each line's data field: an outer
+  column item's values are its block's item lines (not its totals, unlike the rows), subtotal
+  flags select its subtotal lines with the values field a filter, `collapsedLevelsAreSubtotals`
+  the lines holding the matching items' totals at the deepest level referenced; column labels by
+  the deepest referenced level, a subtotal's and the grand columns' down the header rows;
+  references to the values field filter a grand line, a grand column's row references pick its
+  rows; offsets apply to each contiguous piece, row 256 every row; page references beside the
+  values field are conditions; a references pair on both axes labels the axis of its selected
+  ones; and a refresh places each column-axis record that names a field at that field's column
+  index (`fieldPosition`) (`tests/files/pivot_formats_columns`, Excel's refreshes). With two or more column fields a format of column labels selects the
   deepest referenced field's labels in its header row, a subtotal's or the grand column's label
   down to the last header row, a column field's button a cell of its own in compact form too, and
   an area of labels without references nothing (capture `pivot_col_formats`). Tabular form is taken from the fields on the table's

@@ -2069,10 +2069,10 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
         if p.records is not None and edit.exists(p.records):
             edit.set(p.records, records_xml(edit.read(p.records), cache, names, count))
     data = table_xml(edit.read(p.part), p.table, p.refresh, p.layout)
-    if p.formats:  # renumbered (captures pivot_missing_formats, pivot_more_formats)
-        from xlio._pivot_formats import remapped_xml
+    if p.formats:  # renumbered (captures pivot_missing_formats, pivot_more_formats), column
+        from xlio._pivot_formats import positioned_xml, remapped_xml  # records placed
 
-        data = remapped_xml(data, p.table, p.refresh)
+        data = positioned_xml(remapped_xml(data, p.table, p.refresh), p.table)
     edit.set(p.part, data)
 
 
