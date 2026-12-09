@@ -48,7 +48,7 @@ class SlicerCache:
     Attributes:
         name: Its name (``Slicer_Region``), a defined name of the workbook too.
         source_name: The pivot cache field it filters, by name (``sourceName``).
-        pivot_cache_id: The pivot cache it reads, by :attr:`PivotCache.pivot_cache_id`
+        pivot_cache_id: The pivot cache it reads, by ``PivotCache.pivot_cache_id``
             (``pivotCacheId``; not ``cacheId``), or ``None`` (a table's slicer).
         tables: The pivot tables it filters, each the sheet's name and the table's.
         items: The field's items, in the order the slicer shows them.
@@ -108,7 +108,7 @@ class TimelineCache:
     Attributes:
         name: Its name (``NativeTimeline_Date``), a defined name of the workbook too.
         source_name: The pivot cache field it filters, by name (``sourceName``).
-        pivot_cache_id: The pivot cache it reads, by :attr:`PivotCache.pivot_cache_id`, or
+        pivot_cache_id: The pivot cache it reads, by ``PivotCache.pivot_cache_id``, or
             ``None``.
         tables: The pivot tables it filters, each the sheet's name and the table's.
         filter_type: ``dateBetween`` with a selection, ``unknown`` without one.

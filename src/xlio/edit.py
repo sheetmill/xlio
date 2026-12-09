@@ -1236,7 +1236,7 @@ class Sheet:
         slicer on a grouped field, one beside a label, value or other date filter, and a page
         item chosen, its slicer's, that left the source.
 
-        A calculated item (:attr:`xlio.PivotTable.calculated_items`) is given among its field's
+        A calculated item (``xlio.PivotTable.calculated_items``) is given among its field's
         items and shared items, its place and name kept, its cells computed by the caller; its
         formula and the solve order stay as stored (capture ``pivot_calc_items``, both
         platforms). What Excel refuses to refresh beside one is refused: an average, standard

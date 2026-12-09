@@ -100,7 +100,7 @@ class PivotItem:
         hidden: Hidden by a filter (``h``).
         show_details: Its details shown (``sd``).
         missing: No record holds it now (``m``): an item a refresh keeps though its value is gone.
-        calculated: A calculated item (``f``; its formula in :attr:`PivotTable.calculated_items`).
+        calculated: A calculated item (``f``; its formula in ``PivotTable.calculated_items``).
     """
 
     type: ItemType
@@ -279,7 +279,7 @@ class PageField:
 class PivotFilter:
     """A filter on a field of a pivot table (``filter``): by label, value, date or Top 10.
 
-    The items hidden one by one, or by a slicer, are not filters: :attr:`PivotItem.hidden`.
+    The items hidden one by one, or by a slicer, are not filters: ``PivotItem.hidden``.
 
     Attributes:
         field: The pivot field, by index (``fld``).
@@ -464,7 +464,7 @@ class PivotCache:
         refreshed_version: The version of the program that last refreshed it.
         part: The definition's part.
         pivot_cache_id: The number slicer and timeline caches name it by (``pivotCacheId`` in
-            its ``x14`` extension), or ``None``; not :attr:`id`.
+            its ``x14`` extension), or ``None``; not ``id``.
         unparsed: Its elements not modeled, its fields' among them (``cacheField/fieldGroup``).
     """
 

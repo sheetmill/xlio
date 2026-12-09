@@ -673,13 +673,13 @@ class Sheet:
 
     @functools.cached_property
     def slicers(self) -> tuple[Slicer, ...]:
-        """The slicers on the sheet, in file order: :attr:`Workbook.slicer_caches` by name."""
+        """The slicers on the sheet, in file order; each names its cache in the workbook's."""
         parts = self._workbook.parts
         return tuple(s for part in self._related("/slicer") for s in read_slicers(parts.xml(part)))
 
     @functools.cached_property
     def timelines(self) -> tuple[Timeline, ...]:
-        """The timelines on the sheet, in file order: :attr:`Workbook.timeline_caches` by name."""
+        """The timelines on the sheet, in file order; each names its cache in the workbook's."""
         parts = self._workbook.parts
         return tuple(
             t for part in self._related("/timeline") for t in read_timelines(parts.xml(part))
@@ -994,7 +994,7 @@ class Workbook:
 
     @functools.cached_property
     def slicer_caches(self) -> tuple[SlicerCache, ...]:
-        """The slicers' caches: the items each has chosen, and the pivot tables it filters.
+        """The slicers' caches, each with the items chosen and the pivot tables it filters.
 
         In the order of the workbook's relationships.
         """
@@ -1006,7 +1006,7 @@ class Workbook:
 
     @functools.cached_property
     def timeline_caches(self) -> tuple[TimelineCache, ...]:
-        """The timelines' caches: the dates each has chosen, and the pivot tables it filters.
+        """The timelines' caches, each with the dates chosen and the pivot tables it filters.
 
         In the order of the workbook's relationships.
         """
