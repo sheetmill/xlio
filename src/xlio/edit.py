@@ -1707,6 +1707,12 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     compact = all(f.compact and f.outline for f in placed) and (bool(placed) or table.compact)
     if not (compact or tabular):  # tabular form: capture pivot_tabular
         raise ValueError("a pivot table neither in compact nor in tabular form")
+    rows = [i for i in table.row_fields if i >= 0]
+    cols = [i for i in table.column_fields if i >= 0]
+    if not rows:  # every layout in the captures has row fields
+        raise ValueError("a pivot table without row fields")
+    if not table.data_fields:
+        raise ValueError("a pivot table without data fields")
     for d in table.data_fields:  # average, max and min: capture pivot_fields
         if d.function not in ("sum", "count", "average", "max", "min") or (
             d.show_data_as != "normal"
@@ -1746,6 +1752,21 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
                                 if f.database_field and f.group is not None}  # fmt: skip
     if set(refresh.items) != axis | listed or set(refresh.shared_items) != listed:
         raise ValueError("the refresh's items are not the pivot table's axis fields'")
+    for lines, fields, side in ((refresh.row_lines, rows, "row"),
+                                (refresh.column_lines, cols, "column")):  # fmt: skip
+        for members, kind in lines:
+            if (
+                kind not in ("item", "subtotal", "grand")
+                or (kind == "grand") != (not members)
+                or (len(members) > len(fields))
+            ):
+                raise ValueError(f"the refresh's {side} lines do not fit the table's fields")
+            for k, position in enumerate(members):
+                name = table.fields[fields[k]].name
+                count = len([i for i in refresh.items.get(name, ()) if i.type == "data"])
+                if not 0 <= position < count:
+                    raise ValueError(f"the refresh's {side} lines name an item field {name!r} "
+                                     "lacks")  # fmt: skip
 
 
 def _pivot_xf(base: str, role: str, level: int, number_format: int) -> str:
