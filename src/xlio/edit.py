@@ -1172,7 +1172,12 @@ class Sheet:
         manual order
         or sorted by themselves (capture ``pivot_fields``), formats of the table's own
         (``<formats>``, kept and laid on the cells they cover: ``tests/files/pivot_formats``; the
-        other shapes refused by name)), written as Excel writes a
+        other shapes refused by name)), a source that renamed a header or gained a column
+        (``refresh.source`` naming other fields than the cache's: the cache's fields rebuilt to
+        the source's columns, each matched to the old field of its name whatever the case, an
+        old field no column names leaving the table with its place on an axis, its data field
+        and the formats naming it, a new column a field on no axis, every index renumbered;
+        capture ``pivot_source_change``), written as Excel writes a
         refresh, the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
         ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache definition
         (refresh stamps, record count, each field's number format and shared items with their
@@ -1209,6 +1214,7 @@ class Sheet:
 
         if self._styles is None or self._stored_cells is None:
             raise ValueError("a sheet not from a package")
+        step = _source_changed(step, refresh)
         table = step.table
         refresh = normal_lines(table, refresh)
         _check_pivot(table, refresh)
@@ -1252,6 +1258,12 @@ class Sheet:
             when = refresh.refreshed or datetime.datetime.now()
             self._pivot_steps.append(step._replace(refresh=refresh, layout=at, when=when))
             return ref_of((new[0], new[1], new[0], new[1]))
+        for at_cell, laid in covered.items():  # the formats' fonts, fills and borders added in
+            # the records' order, as Excel adds them (capture pivot_source_change, fmt_ins)
+            _, role, level, number_format = at.cells.get(at_cell) or (None, "plain", 0, 0)
+            first_xf = _pivot_xf(base, role, level, number_format)
+            for dxf, outer in laid:
+                first_xf = restyle(styles, first_xf, styles.records["dxfs"][dxf], outer)
         for r in range(min(old[0], new[0]), max(old[2], new[2]) + 1):
             for c in range(min(old[1], new[1]), max(old[3], new[3]) + 1):
                 inside = (old[0] <= r <= old[2] and old[1] <= c <= old[3]) or (
@@ -1693,6 +1705,44 @@ class _PivotStep(NamedTuple):
     """The table's layout options (``_Options``)."""
     merges: tuple[str, ...] = ()
     """The sheet's merged ranges inside the table's location before the refresh."""
+    table_data: bytes = b""
+    """The table definition as stored."""
+    cache_data: bytes = b""
+    """The cache definition as stored."""
+    rebuilt: bool = False
+    """``table_data`` and ``cache_data`` are rebuilt to a changed source's fields."""
+
+
+def _source_changed(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
+    """The step with its fields rebuilt where the refresh's source names other fields.
+
+    As Excel's refresh rebuilds them (capture ``pivot_source_change``; ``_pivot_source``).
+
+    Raises:
+        ValueError: A cache with fields grouping or a formula adds, or a rebuild not captured.
+    """
+    from xlio._pivot_formats import read_formats
+    from xlio._pivot_source import field_map, rebuilt_cache, rebuilt_table
+
+    cache = step.table.cache
+    names = [f.name for f in cache.fields if f.database_field]
+    new = list(refresh.source)
+    if new == names:
+        return step
+    if any(not f.database_field for f in cache.fields):
+        raise ValueError("a pivot table whose source changed its fields beside fields grouping "
+                         "or a formula adds (not captured)")  # fmt: skip
+    mapping = field_map(names, new)
+    fromstring = xml.etree.ElementTree.fromstring
+    cache_data = rebuilt_cache(step.cache_data, new, mapping)
+    table_data = rebuilt_table(step.table_data, mapping)
+    rebuilt = read_cache(fromstring(cache_data), step.cache, cache.id)
+    rebuilt = dataclasses.replace(rebuilt, _records=cache._records)
+    root = fromstring(table_data)
+    table = read_pivot_table(root, step.part, rebuilt)
+    formats = read_formats(root) if step.formats else ()
+    return step._replace(table=table, table_data=table_data, cache_data=cache_data, rebuilt=True,
+                         formats=formats, options=_layout_options(root, table))  # fmt: skip
 
 
 class _PivotAdd(NamedTuple):
@@ -2241,7 +2291,8 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
     count = len(p.refresh.source[stored[0]]) if stored else 0
     if p.writes_cache:
         cache = p.cache_refresh or p.refresh
-        data = cache_xml(edit.read(p.cache), cache, names, count, p.when)
+        data = cache_xml(p.cache_data if p.rebuilt else edit.read(p.cache), cache, names, count,
+                         p.when)  # fmt: skip
         grouped = any(f.group is not None for f in p.table.cache.fields)
         if platform == "windows" and grouped:  # Windows' refresh drops it from a cache that
             # groups (capture pivot_group), and keeps it otherwise (pivot_tabular_formats)
@@ -2250,7 +2301,8 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
         edit.set(p.cache, data)
         if p.records is not None and edit.exists(p.records):
             edit.set(p.records, records_xml(edit.read(p.records), cache, names, count))
-    data = table_xml(edit.read(p.part), p.table, p.refresh, p.layout)
+    data = table_xml(p.table_data if p.rebuilt else edit.read(p.part), p.table, p.refresh,
+                     p.layout)  # fmt: skip
     data = re.sub(
         rb'(<(?:\w+:)?pivotTableDefinition\b[^>]*?)\sindent="1"', rb"\1", data, count=1
     )  # the default, which Excel's refresh drops (capture pivot_classic)
@@ -2500,7 +2552,9 @@ class Package:
                 return _PivotStep(table, table.part, cache, records, reading.date1904,
                                   sharing=tuple(sharing), formats=formats,
                                   drops_missing=drops, options=options,
-                                  merges=_merges_inside(reading[sheet].merges, table))  # fmt: skip
+                                  merges=_merges_inside(reading[sheet].merges, table),
+                                  table_data=reading.parts.read(table.part),
+                                  cache_data=reading.parts.read(cache))  # fmt: skip
         raise KeyError(f"no pivot table named {name!r} on sheet {sheet!r}")
 
     def _pivot_room(self, sheet: str) -> _PivotRoom:

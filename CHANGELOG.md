@@ -120,6 +120,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   A pivot format's differential fill of no pattern clears the cell's fill, and a solid one giving
   both colors is laid with them swapped, as Excel lays them. Pivot formats are laid on tables with page fields too,
   `type="all"` covering the page fields' cells; a format on a page field itself is refused.
+  A refresh whose source renamed a header or gained a column (`PivotRefresh.source` naming
+  other fields) rebuilds the cache's fields as Excel does (capture `pivot_source_change`): matched
+  by name whatever the case, a field no column names leaving the table with its axis, data field
+  and formats, a new column a field on no axis, every index renumbered. A table's formats add
+  their fonts, fills and borders to the workbook in the records' order, as Excel adds them.
   A pivot format's borders are drawn on the outline of the cells it covers, and its alignment's
   attributes replace the pivot's (the indent kept unless given), those left at their defaults
   dropped, as Excel lays them (captures `pivot_formats`, `pivot_formats_rest`). A format on the

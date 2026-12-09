@@ -47,6 +47,7 @@ from capture import (
     pivot_shapes,
     pivot_shared,
     pivot_source,
+    pivot_source_change,
     pivot_spill,
     pivot_tabular,
     pivot_tabular_formats,
@@ -846,6 +847,42 @@ def test_formats_naming_items_a_cache_drops(case, platform):
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_source_change.CASES))
+def test_a_source_that_renamed_a_header_or_gained_a_column(case, platform):
+    """The cache's fields rebuilt to the source's (capture ``pivot_source_change``): the base's
+    source range as Excel's file holds it after the change, the refresh Excel's."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_source_change.tsv", case)
+    excel_cache = next(r[2] for r in rows if r[0] == "part" and "CacheDefinition" in r[1])
+    ref = re.search(r'<worksheetSource ref="([^"]*)"', excel_cache)
+    assert ref is not None
+    data = pivot_source_change._base(case)
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            part = src.read(info)
+            if info.filename.startswith("xl/pivotCache/pivotCacheDefinition"):
+                part = re.sub(rb'(<worksheetSource ref=")[^"]*"',
+                              rb"\g<1>" + ref[1].encode() + b'"', part)  # fmt: skip
+            dst.writestr(info, part)
+    with xlio.edit.open(io.BytesIO(out.getvalue()), platform=platform) as package:
+        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        saved = io.BytesIO()
+        package.save_to(saved)
+    ours = ["\t".join(r) for r in _for_mac(_normal(pivot_source_change.records(saved.getvalue())))]
+    excel = ["\t".join(r) for r in _for_mac(_normal(rows))]
+
+    def records(lines: list[str]) -> list[str]:
+        """The format records without what Excel's save renumbers (its differential formats,
+        by first use) or adds (a reference's count): which records stay, their fields and
+        items compared."""
+        return [re.sub(r'(<format) dxfId="\d+"|(<reference field="\d+") count="\d+"', r"\1\2",
+                       line) for line in lines]  # fmt: skip
+
+    assert records(_resaved(ours)) == records(_resaved(excel))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", list(pivot_formats_rest.CASES))
 def test_formats_on_fields_off_the_axes_and_alignments(case, platform):
     """A button or labels naming a field on no axis; alignments other than horizontal laid over
@@ -1200,3 +1237,20 @@ def test_a_cache_part_written_with_a_prefix_refreshes_as_excel_writes_it():
             package.save_to(out)
         outs.append(_normal(pivot_refresh.records(out.getvalue())))
     assert outs[0] == outs[1]
+
+
+def test_source_changes_not_captured_are_refused():
+    from xlio._pivot_source import field_map, rebuilt_table
+
+    assert field_map(["Region", "Amount"], ["region", "Color", "Sales"]) == [0, None, None]
+    with pytest.raises(ValueError, match="two fields of one name"):
+        field_map(["A"], ["Units", "units"])
+    sorted_by = (b'<pivotTableDefinition><pivotFields count="1"><pivotField axis="axisRow">'
+                 b"<autoSortScope/></pivotField></pivotFields></pivotTableDefinition>")  # fmt: skip
+    with pytest.raises(ValueError, match="sorted by values"):
+        rebuilt_table(sorted_by, [None])
+    beside = (b'<pivotTableDefinition><pivotFields count="2"><pivotField axis="axisCol"/>'
+              b'<pivotField dataField="1"/></pivotFields><colFields count="2"><field x="0"/>'
+              b'<field x="-2"/></colFields></pivotTableDefinition>')  # fmt: skip
+    with pytest.raises(ValueError, match="beside the values field"):
+        rebuilt_table(beside, [None, 1])

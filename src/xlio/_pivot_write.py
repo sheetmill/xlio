@@ -107,7 +107,9 @@ class PivotRefresh:
     Attributes:
         source: Every cache field's column of the source range by the field's name, top to
             bottom: a ``datetime`` for a cell its number format shows as a date, ``None`` for a
-            blank.
+            blank. Where the source has renamed a header or gained a column, its columns in
+            order by their headers (a repeated header numbered as Excel numbers it, ``Units2``):
+            the refresh rebuilds the cache's fields to them.
         items: Each axis field's items, in item order: ``PivotItem("data", index, value,
             missing=...)``, ``index`` into the field's ``shared_items``.
         shared_items: Each axis field's shared items, in the cache's order.
