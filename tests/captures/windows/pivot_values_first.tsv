@@ -1,0 +1,927 @@
+# suite: pivot_values_first
+# generator: capture/pivot_values_first.py
+# method: the job beside this file opens a copy of each case's base (written by
+#   capture/pivot_values_first.py from a table Excel built), copies a changed source over
+#   the pivot's source, refreshes the pivot table (copy_range, refresh_pivot) and saves an
+#   .xlsx copy
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       210.0,
+#       297.0
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 11532,
+#      "sha256": "8d31b2d21e9f462ff5de924d3f8c7124bb5c3c0bc62eb22faff0e9acf4b733a8"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 11550,
+#      "sha256": "aad78b949f35392dd197d2aacdd31c5e2b328155d90439bda31448761ec236e5"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 11726,
+#      "sha256": "4001ab50a49484a9a2a724cb37e08582ea85526ebab7fcc8d0c4431b0dcccf52"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 11746,
+#      "sha256": "b8559bef90dc6ad9abd85f82fb699605c8b3d46fef77751ee86dda65b54fcbec"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4903,
+#      "sha256": "ff3cf06e23dc9541e3b1069fbc83ca9f2ce1bfda41c144e6af296e0556f0443b"
+#     }
+#    },
+#    "job_id": "xlio-20261208-203940-pivot-values-first",
+#    "manifest_sha256": "a6765dac2361ba9953ae56eac9cdc7d45983f6a457fedf82016ecf8b261d0233",
+#    "runner_version": "0.1.95"
+#   }
+case	kind	index	xml
+first	part	xl/pivotCache/pivotCacheDefinition.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="6" refreshedVersion="8" minRefreshableVersion="3" recordCount="7" xr:uid="{9BBD71AD-4C55-4E80-899C-2151EF769BD9}"><cacheSource type="worksheet"><worksheetSource ref="A1:D8" sheet="Data"/></cacheSource><cacheFields count="4"><cacheField name="Region" numFmtId="0"><sharedItems count="3"><s v="East"/><s v="West"/><s v="North"/></sharedItems></cacheField><cacheField name="Product" numFmtId="0"><sharedItems/></cacheField><cacheField name="Channel" numFmtId="0"><sharedItems count="3"><s v="Web"/><s v="Store"/><s v="Phone"/></sharedItems></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="5" maxValue="50"/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+first	part	xl/pivotCache/pivotCacheRecords.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheRecords xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" count="7"><r><x v="0"/><s v="Apple"/><x v="0"/><n v="11"/></r><r><x v="0"/><s v="Banana"/><x v="1"/><n v="20"/></r><r><x v="1"/><s v="Apple"/><x v="0"/><n v="30"/></r><r><x v="1"/><s v="Cherry"/><x v="1"/><n v="40"/></r><r><x v="2"/><s v="Kiwi"/><x v="0"/><n v="50"/></r><r><x v="0"/><s v="Apple"/><x v="2"/><n v="5"/></r><r><x v="1"/><s v="Apple"/><x v="1"/><n v="7"/></r></pivotCacheRecords>
+first	part	xl/pivotTables/pivotTable.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{575D5220-5EB3-4D71-8388-0EEE077D0727}" name="PT" cacheId="5" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="A3:I9" firstHeaderRow="1" firstDataRow="3" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField showAll="0"/><pivotField axis="axisCol" showAll="0"><items count="4"><item x="1"/><item x="0"/><item x="2"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="4"><i><x/></i><i><x v="1"/></i><i><x v="2"/></i><i t="grand"><x/></i></rowItems><colFields count="2"><field x="-2"/><field x="2"/></colFields><colItems count="8"><i><x/><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i i="1"><x v="1"/><x/></i><i r="1" i="1"><x v="1"/></i><i r="1" i="1"><x v="2"/></i><i t="grand"><x/></i><i t="grand" i="1"><x/></i></colItems><dataFields count="2"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/><dataField name="Count of Amount2" fld="3" subtotal="count" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+first	cell	2,3	'Column Labels'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+first	cell	2,4	'Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first	cell	5,4	'Count of Amount2'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first	cell	8,4	'Total Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first	cell	9,4	'Total Count of Amount2'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first	cell	1,5	'Row Labels'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+first	cell	2,5	'Store'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first	cell	3,5	'Web'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first	cell	4,5	'Phone'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first	cell	5,5	'Store'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first	cell	6,5	'Web'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first	cell	7,5	'Phone'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first	cell	1,6	'East'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+first	cell	2,6	20.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	3,6	11.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	4,6	5.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	5,6	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	6,6	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	7,6	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	8,6	36.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	9,6	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	1,7	'North'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+first	cell	2,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	3,7	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	4,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	5,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	6,7	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	7,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	8,7	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	9,7	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	1,8	'West'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+first	cell	2,8	47.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	3,8	30.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	4,8	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	5,8	2.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	6,8	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	7,8	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	8,8	77.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	9,8	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	1,9	'Grand Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+first	cell	2,9	67.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	3,9	91.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	4,9	5.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	5,9	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	6,9	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	7,9	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	8,9	163.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	9,9	7.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+first	cell	2,4	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first	cell	5,4	'Count of Amount2'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first	cell	8,4	'Total Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first	cell	9,4	'Total Count of Amount2'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first	cell	1,5	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+first	cell	2,5	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first	cell	3,5	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first	cell	4,5	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first	cell	5,5	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first	cell	6,5	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first	cell	7,5	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first	cell	1,6	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+first	cell	2,6	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	3,6	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	4,6	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	5,6	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	6,6	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	7,6	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	8,6	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	9,6	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	1,7	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+first	cell	2,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	3,7	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	5,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	6,7	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	7,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	8,7	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	9,7	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	1,8	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+first	cell	2,8	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	3,8	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	4,8	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	5,8	2.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	6,8	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	7,8	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	8,8	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	9,8	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	1,9	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+first	cell	2,9	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	3,9	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	4,9	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	5,9	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	6,9	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	7,9	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	8,9	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first	cell	9,9	7.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	part	xl/pivotCache/pivotCacheDefinition.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="6" refreshedVersion="8" minRefreshableVersion="3" recordCount="7" xr:uid="{9BBD71AD-4C55-4E80-899C-2151EF769BD9}"><cacheSource type="worksheet"><worksheetSource ref="A1:D8" sheet="Data"/></cacheSource><cacheFields count="4"><cacheField name="Region" numFmtId="0"><sharedItems count="3"><s v="East"/><s v="West"/><s v="North"/></sharedItems></cacheField><cacheField name="Product" numFmtId="0"><sharedItems/></cacheField><cacheField name="Channel" numFmtId="0"><sharedItems count="3"><s v="Web"/><s v="Store"/><s v="Phone"/></sharedItems></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="5" maxValue="50"/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+first_tab	part	xl/pivotCache/pivotCacheRecords.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheRecords xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" count="7"><r><x v="0"/><s v="Apple"/><x v="0"/><n v="11"/></r><r><x v="0"/><s v="Banana"/><x v="1"/><n v="20"/></r><r><x v="1"/><s v="Apple"/><x v="0"/><n v="30"/></r><r><x v="1"/><s v="Cherry"/><x v="1"/><n v="40"/></r><r><x v="2"/><s v="Kiwi"/><x v="0"/><n v="50"/></r><r><x v="0"/><s v="Apple"/><x v="2"/><n v="5"/></r><r><x v="1"/><s v="Apple"/><x v="1"/><n v="7"/></r></pivotCacheRecords>
+first_tab	part	xl/pivotTables/pivotTable.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{575D5220-5EB3-4D71-8388-0EEE077D0727}" name="PT" cacheId="11" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" compact="0" compactData="0" multipleFieldFilters="0"><location ref="A3:I9" firstHeaderRow="1" firstDataRow="3" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" compact="0" outline="0" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField compact="0" outline="0" showAll="0"/><pivotField axis="axisCol" compact="0" outline="0" showAll="0"><items count="4"><item x="1"/><item x="0"/><item x="2"/><item t="default"/></items></pivotField><pivotField dataField="1" compact="0" outline="0" showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="4"><i><x/></i><i><x v="1"/></i><i><x v="2"/></i><i t="grand"><x/></i></rowItems><colFields count="2"><field x="-2"/><field x="2"/></colFields><colItems count="8"><i><x/><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i i="1"><x v="1"/><x/></i><i r="1" i="1"><x v="1"/></i><i r="1" i="1"><x v="2"/></i><i t="grand"><x/></i><i t="grand" i="1"><x/></i></colItems><dataFields count="2"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/><dataField name="Count of Amount2" fld="3" subtotal="count" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+first_tab	cell	2,3	'Values'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+first_tab	cell	3,3	'Channel'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+first_tab	cell	2,4	'Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	5,4	'Count of Amount2'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	8,4	'Total Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	9,4	'Total Count of Amount2'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	1,5	'Region'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+first_tab	cell	2,5	'Store'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	3,5	'Web'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	4,5	'Phone'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	5,5	'Store'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	6,5	'Web'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	7,5	'Phone'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	1,6	'East'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	2,6	20.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	3,6	11.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	4,6	5.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	5,6	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	6,6	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	7,6	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	8,6	36.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	9,6	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	1,7	'North'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	2,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	3,7	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	4,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	5,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	6,7	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	7,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	8,7	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	9,7	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	1,8	'West'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	2,8	47.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	3,8	30.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	4,8	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	5,8	2.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	6,8	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	7,8	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	8,8	77.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	9,8	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	1,9	'Grand Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_tab	cell	2,9	67.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	3,9	91.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	4,9	5.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	5,9	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	6,9	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	7,9	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	8,9	163.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	9,9	7.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_tab	cell	2,3	'Values'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+first_tab	cell	3,3	'Channel'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+first_tab	cell	2,4	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	5,4	'Count of Amount2'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	8,4	'Total Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	9,4	'Total Count of Amount2'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	1,5	'Region'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+first_tab	cell	2,5	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	3,5	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	4,5	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	5,5	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	6,5	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	7,5	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	1,6	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	2,6	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	3,6	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	4,6	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	5,6	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	6,6	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	7,6	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	8,6	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	9,6	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	1,7	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	2,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	3,7	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	5,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	6,7	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	7,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	8,7	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	9,7	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	1,8	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	2,8	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	3,8	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	4,8	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	5,8	2.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	6,8	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	7,8	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	8,8	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	9,8	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	1,9	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_tab	cell	2,9	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	3,9	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	4,9	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	5,9	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	6,9	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	7,9	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	8,9	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_tab	cell	9,9	7.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	part	xl/pivotCache/pivotCacheDefinition.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="6" refreshedVersion="8" minRefreshableVersion="3" recordCount="7" xr:uid="{9972D629-CA7B-43B3-B444-A4628B0622D9}"><cacheSource type="worksheet"><worksheetSource ref="A1:D8" sheet="Data"/></cacheSource><cacheFields count="4"><cacheField name="Region" numFmtId="0"><sharedItems count="3"><s v="East"/><s v="West"/><s v="North"/></sharedItems></cacheField><cacheField name="Product" numFmtId="0"><sharedItems count="4"><s v="Apple"/><s v="Banana"/><s v="Cherry"/><s v="Kiwi"/></sharedItems></cacheField><cacheField name="Channel" numFmtId="0"><sharedItems count="3"><s v="Web"/><s v="Store"/><s v="Phone"/></sharedItems></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="5" maxValue="50"/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+first_nest	part	xl/pivotCache/pivotCacheRecords.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheRecords xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" count="7"><r><x v="0"/><x v="0"/><x v="0"/><n v="11"/></r><r><x v="0"/><x v="1"/><x v="1"/><n v="20"/></r><r><x v="1"/><x v="0"/><x v="0"/><n v="30"/></r><r><x v="1"/><x v="2"/><x v="1"/><n v="40"/></r><r><x v="2"/><x v="3"/><x v="0"/><n v="50"/></r><r><x v="0"/><x v="0"/><x v="2"/><n v="5"/></r><r><x v="1"/><x v="0"/><x v="1"/><n v="7"/></r></pivotCacheRecords>
+first_nest	part	xl/pivotTables/pivotTable.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{A69BF9A3-D863-4455-84BC-25AB77BBAAED}" name="PT" cacheId="18" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="A3:I14" firstHeaderRow="1" firstDataRow="3" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField axis="axisCol" showAll="0"><items count="4"><item x="1"/><item x="0"/><item x="2"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="9"><i><x/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i><x v="1"/></i><i r="1"><x v="3"/></i><i><x v="2"/></i><i r="1"><x/></i><i r="1"><x v="2"/></i><i t="grand"><x/></i></rowItems><colFields count="2"><field x="-2"/><field x="2"/></colFields><colItems count="8"><i><x/><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i i="1"><x v="1"/><x/></i><i r="1" i="1"><x v="1"/></i><i r="1" i="1"><x v="2"/></i><i t="grand"><x/></i><i t="grand" i="1"><x/></i></colItems><dataFields count="2"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/><dataField name="Count of Amount2" fld="3" subtotal="count" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+first_nest	cell	2,3	'Column Labels'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+first_nest	cell	2,4	'Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest	cell	5,4	'Count of Amount2'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest	cell	8,4	'Total Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest	cell	9,4	'Total Count of Amount2'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest	cell	1,5	'Row Labels'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+first_nest	cell	2,5	'Store'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest	cell	3,5	'Web'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest	cell	4,5	'Phone'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest	cell	5,5	'Store'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest	cell	6,5	'Web'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest	cell	7,5	'Phone'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest	cell	1,6	'East'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+first_nest	cell	2,6	20.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	3,6	11.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	4,6	5.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	5,6	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	6,6	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	7,6	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	8,6	36.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	9,6	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	1,7	'Apple'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+first_nest	cell	2,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	3,7	11.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	4,7	5.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	5,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	6,7	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	7,7	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	8,7	16.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	9,7	2.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	1,8	'Banana'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+first_nest	cell	2,8	20.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	3,8	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	4,8	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	5,8	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	6,8	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	7,8	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	8,8	20.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	9,8	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	1,9	'North'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+first_nest	cell	2,9	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	3,9	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	4,9	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	5,9	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	6,9	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	7,9	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	8,9	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	9,9	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	1,10	'Kiwi'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+first_nest	cell	2,10	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	3,10	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	4,10	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	5,10	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	6,10	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	7,10	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	8,10	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	9,10	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	1,11	'West'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+first_nest	cell	2,11	47.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	3,11	30.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	4,11	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	5,11	2.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	6,11	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	7,11	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	8,11	77.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	9,11	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	1,12	'Apple'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+first_nest	cell	2,12	7.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	3,12	30.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	4,12	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	5,12	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	6,12	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	7,12	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	8,12	37.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	9,12	2.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	1,13	'Cherry'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>
+first_nest	cell	2,13	40.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	3,13	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	4,13	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	5,13	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	6,13	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	7,13	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	8,13	40.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	9,13	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	1,14	'Grand Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left"/></xf>
+first_nest	cell	2,14	67.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	3,14	91.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	4,14	5.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	5,14	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	6,14	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	7,14	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	8,14	163.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	9,14	7.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest	cell	2,3	'Column Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+first_nest	cell	2,4	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest	cell	5,4	'Count of Amount2'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest	cell	8,4	'Total Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest	cell	9,4	'Total Count of Amount2'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest	cell	1,5	'Row Labels'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+first_nest	cell	2,5	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest	cell	3,5	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest	cell	4,5	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest	cell	5,5	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest	cell	6,5	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest	cell	7,5	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest	cell	1,6	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+first_nest	cell	2,6	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	3,6	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	4,6	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	5,6	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	6,6	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	7,6	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	8,6	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	9,6	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	1,7	'Apple'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left" indent="1"/>	applyAlignment
+first_nest	cell	2,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	3,7	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	4,7	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	5,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	6,7	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	7,7	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	8,7	16.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	9,7	2.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	1,8	'Banana'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left" indent="1"/>	applyAlignment
+first_nest	cell	2,8	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	3,8	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	4,8	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	5,8	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	6,8	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	7,8	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	8,8	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	9,8	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	1,9	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+first_nest	cell	2,9	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	3,9	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	4,9	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	5,9	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	6,9	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	7,9	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	8,9	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	9,9	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	1,10	'Kiwi'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left" indent="1"/>	applyAlignment
+first_nest	cell	2,10	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	3,10	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	4,10	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	5,10	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	6,10	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	7,10	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	8,10	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	9,10	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	1,11	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+first_nest	cell	2,11	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	3,11	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	4,11	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	5,11	2.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	6,11	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	7,11	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	8,11	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	9,11	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	1,12	'Apple'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left" indent="1"/>	applyAlignment
+first_nest	cell	2,12	7.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	3,12	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	4,12	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	5,12	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	6,12	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	7,12	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	8,12	37.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	9,12	2.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	1,13	'Cherry'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left" indent="1"/>	applyAlignment
+first_nest	cell	2,13	40.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	3,13	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	4,13	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	5,13	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	6,13	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	7,13	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	8,13	40.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	9,13	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	1,14	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>	<alignment horizontal="left"/>	applyAlignment
+first_nest	cell	2,14	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	3,14	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	4,14	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	5,14	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	6,14	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	7,14	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	8,14	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest	cell	9,14	7.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	part	xl/pivotCache/pivotCacheDefinition.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" r:id="rId1" refreshedBy="user" refreshedDate="*" createdVersion="6" refreshedVersion="8" minRefreshableVersion="3" recordCount="7" xr:uid="{9972D629-CA7B-43B3-B444-A4628B0622D9}"><cacheSource type="worksheet"><worksheetSource ref="A1:D8" sheet="Data"/></cacheSource><cacheFields count="4"><cacheField name="Region" numFmtId="0"><sharedItems count="3"><s v="East"/><s v="West"/><s v="North"/></sharedItems></cacheField><cacheField name="Product" numFmtId="0"><sharedItems count="4"><s v="Apple"/><s v="Banana"/><s v="Cherry"/><s v="Kiwi"/></sharedItems></cacheField><cacheField name="Channel" numFmtId="0"><sharedItems count="3"><s v="Web"/><s v="Store"/><s v="Phone"/></sharedItems></cacheField><cacheField name="Amount" numFmtId="0"><sharedItems containsSemiMixedTypes="0" containsString="0" containsNumber="1" containsInteger="1" minValue="5" maxValue="50"/></cacheField></cacheFields><extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotCacheDefinition/></ext><ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo"><xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature></xxpvi:cacheVersionInfo></ext><ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean"><xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst></pivotCacheDefinition>
+first_nest_tab	part	xl/pivotCache/pivotCacheRecords.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotCacheRecords xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" count="7"><r><x v="0"/><x v="0"/><x v="0"/><n v="11"/></r><r><x v="0"/><x v="1"/><x v="1"/><n v="20"/></r><r><x v="1"/><x v="0"/><x v="0"/><n v="30"/></r><r><x v="1"/><x v="2"/><x v="1"/><n v="40"/></r><r><x v="2"/><x v="3"/><x v="0"/><n v="50"/></r><r><x v="0"/><x v="0"/><x v="2"/><n v="5"/></r><r><x v="1"/><x v="0"/><x v="1"/><n v="7"/></r></pivotCacheRecords>
+first_nest_tab	part	xl/pivotTables/pivotTable.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{A69BF9A3-D863-4455-84BC-25AB77BBAAED}" name="PT" cacheId="25" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" compact="0" compactData="0" multipleFieldFilters="0"><location ref="A3:J14" firstHeaderRow="1" firstDataRow="3" firstDataCol="2"/><pivotFields count="4"><pivotField axis="axisRow" compact="0" outline="0" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" compact="0" outline="0" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField axis="axisCol" compact="0" outline="0" showAll="0"><items count="4"><item x="1"/><item x="0"/><item x="2"/><item t="default"/></items></pivotField><pivotField dataField="1" compact="0" outline="0" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="9"><i><x/><x/></i><i r="1"><x v="1"/></i><i t="default"><x/></i><i><x v="1"/><x v="3"/></i><i t="default"><x v="1"/></i><i><x v="2"/><x/></i><i r="1"><x v="2"/></i><i t="default"><x v="2"/></i><i t="grand"><x/></i></rowItems><colFields count="2"><field x="-2"/><field x="2"/></colFields><colItems count="8"><i><x/><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i i="1"><x v="1"/><x/></i><i r="1" i="1"><x v="1"/></i><i r="1" i="1"><x v="2"/></i><i t="grand"><x/></i><i t="grand" i="1"><x/></i></colItems><dataFields count="2"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/><dataField name="Count of Amount2" fld="3" subtotal="count" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+first_nest_tab	cell	3,3	'Values'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+first_nest_tab	cell	4,3	'Channel'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+first_nest_tab	cell	3,4	'Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	6,4	'Count of Amount2'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	9,4	'Total Sum of Amount'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	10,4	'Total Count of Amount2'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	1,5	'Region'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+first_nest_tab	cell	2,5	'Product'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" pivotButton="1"/>
+first_nest_tab	cell	3,5	'Store'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	4,5	'Web'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	5,5	'Phone'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	6,5	'Store'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	7,5	'Web'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	8,5	'Phone'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	1,6	'East'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	2,6	'Apple'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	3,6	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	4,6	11.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	5,6	5.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	6,6	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	7,6	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	8,6	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	9,6	16.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	10,6	2.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	2,7	'Banana'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	3,7	20.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	4,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	5,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	6,7	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	7,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	8,7	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	9,7	20.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	10,7	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	1,8	'East Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	3,8	20.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	4,8	11.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	5,8	5.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	6,8	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	7,8	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	8,8	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	9,8	36.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	10,8	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	1,9	'North'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	2,9	'Kiwi'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	3,9	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	4,9	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	5,9	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	6,9	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	7,9	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	8,9	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	9,9	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	10,9	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	1,10	'North Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	3,10	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	4,10	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	5,10	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	6,10	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	7,10	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	8,10	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	9,10	50.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	10,10	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	1,11	'West'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	2,11	'Apple'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	3,11	7.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	4,11	30.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	5,11	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	6,11	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	7,11	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	8,11	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	9,11	37.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	10,11	2.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	2,12	'Cherry'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	3,12	40.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	4,12	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	5,12	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	6,12	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	7,12	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	8,12	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	9,12	40.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	10,12	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	1,13	'West Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	3,13	47.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	4,13	30.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	5,13	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	6,13	2.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	7,13	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	8,13	None	none	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	9,13	77.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	10,13	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	1,14	'Grand Total'	s	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+first_nest_tab	cell	3,14	67.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	4,14	91.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	5,14	5.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	6,14	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	7,14	3.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	8,14	1.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	9,14	163.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	10,14	7.0	n	0:	<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+first_nest_tab	cell	3,3	'Values'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+first_nest_tab	cell	4,3	'Channel'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+first_nest_tab	cell	3,4	'Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	6,4	'Count of Amount2'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	9,4	'Total Sum of Amount'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	10,4	'Total Count of Amount2'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	1,5	'Region'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+first_nest_tab	cell	2,5	'Product'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		pivotButton
+first_nest_tab	cell	3,5	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	4,5	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	5,5	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	6,5	'Store'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	7,5	'Web'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	8,5	'Phone'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	1,6	'East'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	2,6	'Apple'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	3,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	4,6	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	5,6	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	6,6	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	7,6	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	8,6	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	9,6	16.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	10,6	2.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	2,7	'Banana'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	3,7	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	4,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	5,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	6,7	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	7,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	8,7	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	9,7	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	10,7	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	1,8	'East Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	3,8	20.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	4,8	11.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	5,8	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	6,8	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	7,8	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	8,8	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	9,8	36.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	10,8	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	1,9	'North'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	2,9	'Kiwi'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	3,9	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	4,9	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	5,9	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	6,9	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	7,9	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	8,9	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	9,9	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	10,9	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	1,10	'North Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	3,10	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	4,10	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	5,10	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	6,10	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	7,10	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	8,10	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	9,10	50.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	10,10	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	1,11	'West'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	2,11	'Apple'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	3,11	7.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	4,11	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	5,11	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	6,11	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	7,11	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	8,11	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	9,11	37.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	10,11	2.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	2,12	'Cherry'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	3,12	40.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	4,12	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	5,12	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	6,12	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	7,12	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	8,12	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	9,12	40.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	10,12	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	1,13	'West Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	3,13	47.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	4,13	30.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	5,13	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	6,13	2.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	7,13	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	8,13	None	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	9,13	77.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	10,13	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	1,14	'Grand Total'	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		
+first_nest_tab	cell	3,14	67.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	4,14	91.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	5,14	5.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	6,14	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	7,14	3.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	8,14	1.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	9,14	163.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
+first_nest_tab	cell	10,14	7.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
