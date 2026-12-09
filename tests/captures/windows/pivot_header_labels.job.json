@@ -1,0 +1,1752 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261209-151912-pivot-header-labels",
+  "package": "xlio",
+  "purpose": "pivot_header_labels: open a workbook, build a pivot table, set its and its fields' form and save a copy, copy a changed source over the pivot's source, refresh the pivot table and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case00.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case01.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region"
+          ],
+          "columns": [
+            "Channel",
+            "Size"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case02.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel",
+            "Size"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case03.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            },
+            {
+              "field": "Units",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case04.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            },
+            {
+              "field": "Units",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel",
+            "Size"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case05.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            },
+            {
+              "field": "Units",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            },
+            {
+              "values_position": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case06.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            },
+            {
+              "field": "Units",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case07.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case08.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ],
+          "filters": [
+            "Size"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case09.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            },
+            {
+              "field": "Region",
+              "subtotal_location": "bottom"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case10.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case10.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            },
+            {
+              "field": "Region",
+              "subtotals": []
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case11.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case11.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case12.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            },
+            {
+              "field": "Channel",
+              "compact_row": true
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case12.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case12.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case13.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            },
+            {
+              "field": "Region",
+              "compact_row": true
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case13.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case13.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case14.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            },
+            {
+              "field": "Product",
+              "compact_row": true
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case14.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case15.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            },
+            {
+              "field": "Product",
+              "compact_row": true
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case15.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case15.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case16.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            },
+            {
+              "field": "Region",
+              "compact_row": true
+            },
+            {
+              "field": "Product",
+              "compact_row": true
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case16.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case16.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case17.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "compact_row": false
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case17.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case17.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case18.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "compact_row": false
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case18.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case18.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case19.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "compact_row": false
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case19.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case19.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case20.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "compact_row": false
+            },
+            {
+              "field": "Product",
+              "compact_row": false
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case20.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case20.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case21.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "compact_row": false
+            },
+            {
+              "field": "Product",
+              "compact_row": false
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case21.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case21.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case22.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region"
+          ],
+          "columns": [
+            "Channel",
+            "Size"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "compact_row": false
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case22.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case22.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case23.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "compact_row": false
+            },
+            {
+              "field": "Product",
+              "compact_row": false
+            },
+            {
+              "field": "Channel",
+              "compact_row": false
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case23.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case23.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case24.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "tabular"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case24.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case24.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case25.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "tabular"
+            },
+            {
+              "field": "Region",
+              "layout_form": "outline"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case25.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case25.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case26.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "tabular"
+            },
+            {
+              "field": "Product",
+              "layout_form": "outline"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case26.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case26.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case27.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            },
+            {
+              "field": "Region",
+              "layout_form": "tabular"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case27.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case27.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case28.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            },
+            {
+              "field": "Product",
+              "layout_form": "tabular"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case28.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case28.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case29.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F8",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region",
+            "Product"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "outline"
+            },
+            {
+              "field": "Product",
+              "layout_form": "tabular"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case29.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:F8",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case29.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}
