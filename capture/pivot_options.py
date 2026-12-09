@@ -5,20 +5,24 @@ are subtotaled by functions, or whose items are sorted by a data field's values.
     uv run python -m capture.pivot_options read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
     uv run python -m capture.pivot_options mac                      # <suite>.tsv
 
-Each case's base is one of five pivot tables Excel for Windows built through the job format's
+Each case's base is one of nine pivot tables Excel for Windows built through the job format's
 ``pivot_table`` operation, kept as ``tests/files/pivot_options/<base>.xlsx`` (sheet ``Data``:
-Region, Product, Year and Amount in ``A1:D16``, three regions, four products, two years, with a
-combination no record has, rows adding to 0, equal amounts, a negative and fractions; ``tie``
-over records whose sums tie; the table ``PT`` at ``Pivot!A3``): ``rc``, rows Region and Product,
-columns Year, values Sum and Count of Amount; ``cc``, rows Product, columns Region and Year,
-values Count and Sum of Amount; ``r1`` and ``c1``, the same axes with Sum of Amount alone;
-``tie``, as ``rc``. Each case changes the table's definition as Excel's settings write it: a
+Region, Product, Year and Amount, three regions, four products, two years, with a combination
+no record has, rows adding to 0, equal amounts, a negative and fractions; ``tie`` over records
+whose sums tie, ``fx`` over amounts mixing text, logicals and blanks, ``fe`` over amounts holding
+errors, ``ct`` and ``ctc`` over amounts of text; the table ``PT`` at ``Pivot!A3``): ``rc``, rows
+Region and Product, columns Year, values Sum and Count of Amount; ``cc``, rows Product, columns
+Region and Year, values Count and Sum of Amount; ``r1`` and ``c1``, the same axes with Sum of
+Amount alone; ``tie``, as ``rc``; ``fx``, ``fe`` and ``ct``, as ``rc`` with six data fields;
+``ctc``, a count alone. Each case changes the table's definition as Excel's settings write it: a
 data field shown as another value (``showDataAs``, ``baseField``, ``baseItem``; the forms Excel
 2010 added as an ``x14:dataField`` extension's ``pivotShowAs``), a field's subtotals by one
 function or several (``defaultSubtotal="0"``, ``sumSubtotal="1"`` and the like, one
 ``<item t="sum"/>`` each), a field's subtotals below its groups (``subtotalTop="0"``), or a field
 sorted by a data field's values (``sortType`` and ``autoSortScope``, at one item of a column
-field too). Each case is opened, its pivot table refreshed (on Windows by the job's
+field too), the values field moved among the row or column fields (``dataOnRows``,
+``dataPosition``), or a data field summarized by another function (``subtotal``). Each case is
+opened, its pivot table refreshed (on Windows by the job's
 ``refresh_pivot``, an operation listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
 on the Mac through AppleScript, refresh table) and an ``.xlsx`` copy saved. Recorded per case:
@@ -212,6 +216,96 @@ CASES: dict[str, tuple[str, list[tuple[Any, ...]]]] = {
     "cc_parent_region": ("cc", [("show", 1, "percentOfParent", "Region", None)]),
     "cc_run_pct_region": ("cc", [("show", 1, "percentOfRunningTotal", "Region", None)]),
     "cc_count_run_region": ("cc", [("show", 0, "runTotal", "Region", None)]),
+    "v_rows_last": ("rc", [("values_at", "rows", 2)]),
+    "v_rows_mid": ("rc", [("values_at", "rows", 1)]),
+    "v_rows_last_inner": ("rc", [("values_at", "rows", 2), ("subtotals", "Product", ["sum"])]),
+    "v_rows_mid_inner": ("rc", [("values_at", "rows", 1), ("subtotals", "Product", ["sum"])]),
+    "v_rows_first_inner": ("rc", [("values_at", "rows", 0), ("subtotals", "Product", ["sum"])]),
+    "v_rows_last_inner_two": (
+        "rc",
+        [("values_at", "rows", 2), ("subtotals", "Product", ["min", "max"])],
+    ),
+    "v_cols_first_inner": ("rc", [("values_at", "columns", 0), ("subtotals", "Product", ["sum"])]),
+    "v_rows_last_outer": (
+        "rc",
+        [("values_at", "rows", 2), ("subtotals", "Region", ["sum", "max"])],
+    ),
+    "v_rows_mid_outer": ("rc", [("values_at", "rows", 1), ("subtotals", "Region", ["sum", "max"])]),
+    "cv_cols_first_inner": ("cc", [("values_at", "columns", 0), ("subtotals", "Year", ["sum"])]),
+    "cv_cols_mid_inner": ("cc", [("values_at", "columns", 1), ("subtotals", "Year", ["sum"])]),
+    "cv_rows_inner": ("cc", [("values_at", "rows", 1), ("subtotals", "Year", ["sum"])]),
+    "cv_rows_first_inner": ("cc", [("values_at", "rows", 0), ("subtotals", "Year", ["sum"])]),
+    "cc_single_row_sub": ("cc", [("subtotals", "Product", ["sum"])]),
+    "c1_single_row_sub": ("c1", [("subtotals", "Product", ["sum", "max"])]),
+    "fx_plain": ("fx", []),
+    "fx_functions": (
+        "fx",
+        [
+            ("data_function", d, f)
+            for d, f in enumerate(["product", "countNums", "stdDev", "stdDevp", "var", "varp"])
+        ],
+    ),
+    "fe_plain": ("fe", []),
+    "fe_functions": (
+        "fe",
+        [
+            ("data_function", d, f)
+            for d, f in enumerate(["product", "countNums", "stdDev", "stdDevp", "var", "varp"])
+        ],
+    ),
+    "fe_sort_down": ("fe", [("sort", "Product", "descending", 0, None)]),
+    "fe_sort_up": ("fe", [("sort", "Product", "ascending", 0, None)]),
+    "fe_sort_region": ("fe", [("sort", "Region", "descending", 0, None)]),
+    "fe_sort_at_year": ("fe", [("sort", "Region", "ascending", 0, ("Year", 0))]),
+    "fe_of_total": ("fe", [("show", 0, "percentOfTotal", None, None)]),
+    "fe_of_row": ("fe", [("show", 0, "percentOfRow", None, None)]),
+    "fe_index": ("fe", [("show", 0, "index", None, None)]),
+    "fe_of_parent_row": ("fe", [("show", 0, "percentOfParentRow", None, None)]),
+    "fe_of_region_1": ("fe", [("show", 0, "percent", "Region", 1)]),
+    "fe_diff_region_0": ("fe", [("show", 0, "difference", "Region", 0)]),
+    "fe_pdiff_product_prev": ("fe", [("show", 0, "percentDiff", "Product", PREV)]),
+    "fe_run_product": ("fe", [("show", 0, "runTotal", "Product", None)]),
+    "fe_run_pct_region": ("fe", [("show", 0, "percentOfRunningTotal", "Region", None)]),
+    "fe_rank_product": ("fe", [("show", 0, "rankDescending", "Product", None)]),
+    "fe_parent_region": ("fe", [("show", 0, "percentOfParent", "Region", None)]),
+    "run_pct_year": ("rc", [("show", 0, "percentOfRunningTotal", "Year", None)]),
+    "sort_by_row_pct": (
+        "rc",
+        [("show", 0, "percentOfRow", None, None), ("sort", "Product", "descending", 0, None)],
+    ),
+    "sort_by_rank_region": (
+        "rc",
+        [("show", 0, "rankDescending", "Region", None), ("sort", "Region", "ascending", 0, None)],
+    ),
+    "sort_by_diff_prev": (
+        "rc",
+        [("show", 0, "difference", "Product", PREV), ("sort", "Product", "ascending", 0, None)],
+    ),
+    "ct_plain": ("ct", []),
+    "ct_functions": (
+        "ct",
+        [
+            ("data_function", d, f)
+            for d, f in enumerate(["product", "countNums", "stdDev", "stdDevp", "var", "varp"])
+        ],
+    ),
+    "ctc_plain": ("ctc", []),
+    "sort_by_pct_prev": (
+        "rc",
+        [("show", 0, "percent", "Product", PREV), ("sort", "Product", "ascending", 0, None)],
+    ),
+    "sort_by_pdiff_next": (
+        "rc",
+        [("show", 0, "percentDiff", "Product", NEXT), ("sort", "Product", "descending", 0, None)],
+    ),
+    "sort_by_diff_fixed": (
+        "rc",
+        [("show", 0, "difference", "Product", 1), ("sort", "Product", "ascending", 0, None)],
+    ),
+    "sort_by_diff_other_prev": (
+        "rc",
+        [("show", 0, "difference", "Region", PREV), ("sort", "Product", "ascending", 0, None)],
+    ),
 }
 
 _ATTRIBUTE = {
@@ -241,6 +335,10 @@ def patch(xml: str, changes: list[tuple[Any, ...]]) -> str:
             xml = _pivot_field(xml, name, lambda e, f=functions: _subtotals(e, f, False))
         elif kind == "sum_beside_default":
             xml = _pivot_field(xml, args[0], lambda e: _subtotals(e, ["sum"], True))
+        elif kind == "values_at":
+            xml = _values_at(xml, *args)
+        elif kind == "data_function":
+            xml = _data_function(xml, *args)
         elif kind == "bottom":
             xml = _pivot_field(xml, args[0], _bottom)
         elif kind == "sort":
@@ -316,6 +414,45 @@ def _sort(element: str, direction: str, d: int, at: tuple[str, int] | None) -> s
     element, n = re.subn(r"</items>", "</items>" + scope, element)
     assert n == 1, element
     return element
+
+
+def _values_at(xml: str, axis: str, position: int) -> str:
+    """The values field moved to ``position`` among the row or column fields (``dataOnRows``,
+    ``dataPosition``), the row and column items one line each until the refresh."""
+    fields = {}
+    for tag in ("rowFields", "colFields"):
+        m = re.search(rf"<{tag} count=\"\d+\">(.*?)</{tag}>", xml, re.S)
+        fields[tag] = re.findall(r'<field x="(-?\d+)"/>', m[1]) if m else []
+        if m:
+            xml = xml[: m.start()] + f"<{tag}/>" + xml[m.end() :]
+        elif tag == "colFields":
+            xml = xml.replace("</rowFields>", "</rowFields><colFields/>", 1)
+        fields[tag] = [x for x in fields[tag] if x != "-2"]
+    target = "rowFields" if axis == "rows" else "colFields"
+    fields[target].insert(position, "-2")
+    for tag, xs in fields.items():
+        body = "".join(f'<field x="{x}"/>' for x in xs)
+        xml = xml.replace(f"<{tag}/>", f'<{tag} count="{len(xs)}">{body}</{tag}>' if xs else "")
+    for tag in ("rowItems", "colItems"):  # one line each: the refresh lays them out anew
+        xml = re.sub(rf"<{tag}\b.*?</{tag}>", f'<{tag} count="1"><i/></{tag}>', xml, flags=re.S)
+    head = re.search(r"<pivotTableDefinition\b[^>]*>", xml)
+    assert head is not None
+    attrs = re.sub(r'\s(dataOnRows|dataPosition)="[^"]*"', "", head[0][:-1])
+    if axis == "rows":
+        attrs += ' dataOnRows="1"'
+    if position < len(fields[target]) - 1:
+        attrs += f' dataPosition="{position}"'
+    return xml[: head.start()] + attrs + ">" + xml[head.end() :]
+
+
+def _data_function(xml: str, d: int, function: str) -> str:
+    """Data field ``d`` summarized by ``function``, the file's name (``subtotal``)."""
+    found = list(re.finditer(r"<dataField\b[^>]*?(?=/?>)", xml))
+    m = found[d]
+    attrs = re.sub(r'\ssubtotal="[^"]*"', "", m[0])
+    if function != "sum":
+        attrs += f' subtotal="{function}"'
+    return xml[: m.start()] + attrs + xml[m.end() :]
 
 
 def _data_field(xml: str, d: int, form: str, base_field: str | None, base_item: int | None) -> str:
