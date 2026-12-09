@@ -28,6 +28,7 @@ from capture import (
     pivot_filters,
     pivot_formats,
     pivot_functions,
+    pivot_grand_formats,
     pivot_group,
     pivot_layouts,
     pivot_options,
@@ -236,6 +237,8 @@ def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefr
                 values[i, 0, d] = cells.get((first + i, start + d))
     if -2 in table.row_fields:
         row_lines, values = _values_on_rows(table, cells)
+        if not rows:  # the values field alone: one line, as compute gives it
+            row_lines = [((), "grand")]
     return PivotRefresh(
         source=source,
         items={
@@ -734,6 +737,15 @@ def test_tables_lacking_an_axis_formats_too(case, platform):
     """Formats on tables without column fields or without row fields; two data fields without
     row fields (capture ``pivot_axis_formats``)."""
     ours, excel = _layouts(case, platform, pivot_axis_formats)
+    assert ours == excel
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_grand_formats.CASES))
+def test_formats_on_grand_lines_and_the_values_alone(case, platform):
+    """Formats on the grand row and column together or with a column reference; the values
+    field alone on the rows (capture ``pivot_grand_formats``)."""
+    ours, excel = _layouts(case, platform, pivot_grand_formats)
     assert ours == excel
 
 

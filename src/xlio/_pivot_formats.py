@@ -286,9 +286,10 @@ def _values(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     row_refs = [r for r in f.references if r.field in g.rows]
     col_refs = [r for r in f.references if r.field in g.cols]
     data_refs = [r for r in f.references if r.field == -2]
-    if f.grand_row and f.grand_col:
-        raise ValueError("a pivot area on the grand row and the grand column")
-    if (f.grand_row or f.grand_col) and f.references:
+    if f.grand_row and f.grand_col and f.references:
+        raise ValueError("a pivot area on the grand row and the grand column with references")
+    off = any(r.field not in g.cols for r in f.references)  # beside the grand row: columns only
+    if f.references and (f.grand_col or (f.grand_row and off)):
         raise ValueError("a pivot area on a grand line with references")
     if f.grand_col and not g.cols and g.data > 1:
         raise ValueError("a pivot area on the grand column without column fields")
@@ -310,9 +311,13 @@ def _values(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
 
 
 def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
-    if f.grand_row and f.grand_col:
-        raise ValueError("a pivot area on the grand row and the grand column")
-    if (f.grand_row or f.grand_col) and f.references:
+    # the grand row and column together, or the grand row with column references: values only
+    # (capture pivot_grand_formats)
+    if f.grand_row and (f.grand_col or f.references):
+        if any(r.field not in g.cols for r in f.references):
+            raise ValueError("a pivot area on a grand line with references")
+        return set()
+    if f.grand_col and f.references:
         raise ValueError("a pivot area on a grand line with references")
     if f.grand_row:
         rows = [k for k, (_, kind) in enumerate(g.row_lines) if kind == "grand"]

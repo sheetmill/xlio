@@ -1000,7 +1000,9 @@ def _value_lines(
         block.clear()
 
     for k, members, kind in ordered:
-        if kind == "grand":
+        if kind == "grand" and not depth:  # the values field alone: a line per data field
+            out.extend((k, (d,), "item", d) for d in range(count))  # (capture pivot_grand_formats)
+        elif kind == "grand":
             flush()
             out.extend((k, (), "grand", d) for d in range(count))
         elif members and members[0] == ALL_ITEMS:  # every item of the outer fields: once per
@@ -1079,8 +1081,6 @@ def _values_on_rows(
     if any(k in FUNCTIONS for _, k in pairs(refresh.row_lines)):
         raise ValueError("a pivot table with its values on the rows and subtotals by function "
                          "on its row lines")  # fmt: skip
-    if not rows:
-        raise ValueError("a pivot table with its values on the rows and no row fields")
     formats = {f.name: f.number_format or 0 for f in table.fields}
     span = len(rows) + 1 if tabular else (1 if place == len(rows) else 2)
     first_column = left + span
@@ -1094,7 +1094,8 @@ def _values_on_rows(
             head = (table.row_header_caption or "Row Labels") if f == 0 and table.compact else name
             cells[top + heads, left + f] = (head, "button", 0, 0)
     else:
-        cells[top + heads, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
+        caption = (table.row_header_caption or "Row Labels") if rows else table.data_caption
+        cells[top + heads, left] = (caption, "button", 0, 0)
         if place < len(rows):
             cells[top + heads, left + 1] = (rows[place], "button", 0, 0)
 
@@ -1137,8 +1138,9 @@ def _values_on_rows(
             shown = members
         else:
             f = len(members) - 1
-            if f == place:
-                cells[row, column(f)] = (data[members[f]].name, "row", indent(f), 0)
+            if f == place:  # alone on the rows, plain (capture pivot_grand_formats)
+                role = "row" if rows else "plain"
+                cells[row, column(f)] = (data[members[f]].name, role, indent(f), 0)
             else:
                 value, number_format = label(f, members[f])
                 cells[row, column(f)] = (value, "row", indent(f), number_format)
@@ -1302,10 +1304,10 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
                 rb'(<pageField\b[^>]*?\bfld="%d"[^>]*?\bitem=")\d+"' % page.field,
                 rb'\g<1>%d"' % position, data, count=1,
             )  # fmt: skip
-    if not [i for i in table.row_fields if i >= 0]:  # one plain line (capture pivot_layouts)
-        row_items = '<rowItems count="1"><i/></rowItems>'
-    elif -2 in table.row_fields:
+    if -2 in table.row_fields:
         row_items = _value_rows_xml(value_rows(table, refresh))
+    elif not [i for i in table.row_fields if i >= 0]:  # one plain line (capture pivot_layouts)
+        row_items = '<rowItems count="1"><i/></rowItems>'
     data = re.sub(rb"<rowItems\b.*?</rowItems>|<rowItems\b[^>]*/>", lambda _: row_items.encode(),
                   data, count=1, flags=re.S)  # fmt: skip
     values_axis = len(table.data_fields) if -2 in table.column_fields else 0

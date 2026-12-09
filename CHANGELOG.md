@@ -95,7 +95,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Formats on tables without row fields or without column fields are laid as Excel lays them: with
   no column fields the values' column is the grand column and the area right of the buttons
   starts at its header; the origin is the cells above the row fields' buttons, none when they
-  are in the table's top row.
+  are in the table's top row. A format on the grand row and the grand column together selects
+  their shared value, and one on the grand row with references to column fields the grand row's
+  values under the matching column lines, labels in neither (capture `pivot_grand_formats`). The
+  values field alone on the rows shows a line per data field, its name plain, under a `Values`
+  header, without grand lines.
   A table with its values field on the rows (after its row fields) shows each line once per data
   field as Excel lays it out (in compact form each item on a line of its own, a parent's
   subtotals after its group), its formats too in tabular form, a format on the grand column
