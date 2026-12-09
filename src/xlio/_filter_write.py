@@ -77,13 +77,22 @@ def _column(p: str, column: FilterColumn) -> str:
     )
 
 
-def sort_state_element(p: str, state: SortState) -> str:
-    """A ``sortState`` element."""
+XLRD2 = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2"
+
+
+def sort_state_element(p: str, state: SortState, declare: bool = False) -> str:
+    """A ``sortState`` element.
+
+    ``declare``: with the ``xlrd2`` namespace declared on it, after its attributes, as Excel
+    writes a sheet's own (capture ``filter_sort``) and a table's.
+    """
     attrs = (' columnSort="1"' if state.column_sort else "") + (
         ' caseSensitive="1"' if state.case_sensitive else "")  # fmt: skip
     if state.sort_method is not None:
         attrs += f' sortMethod="{state.sort_method}"'
     attrs += f' ref="{state.ref}"'
+    if declare:
+        attrs += f' xmlns:xlrd2="{XLRD2}"'
     body = ""
     for c in state.conditions:
         a = ' descending="1"' if c.descending else ""
@@ -132,5 +141,5 @@ def autofilter_stage(autofilter: AutoFilter | None) -> Stage:
 
 def sort_state_stage(state: SortState | None) -> Stage:
     """The hook and insert that set (``None``: remove) a sheet's own ``sortState``."""
-    make = None if state is None else (lambda p: sort_state_element(p, state))
+    make = None if state is None else (lambda p: sort_state_element(p, state, declare=True))
     return _replace("sortState", make)

@@ -65,6 +65,7 @@ def test_filters_and_sorts_as_excel_writes_them(tmp_path, platform, case):
     ours = {r[1]: r[2] for r in filter_sort.records(out.getvalue())}
     for key in ("autoFilter", "sortState", "_FilterDatabase", "hidden"):
         assert _plain(ours[key]) == _plain(excel[key]), key
+    assert ours["sortState"] == excel["sortState"]  # xlrd2 declared on it, as Excel does
 
 
 def _off(platform: str) -> dict[str, dict[str, str]]:

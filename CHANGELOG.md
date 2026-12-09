@@ -35,8 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   options, headers and footers, written as Excel writes them; what Excel takes from the machine's
   printer (a paper size, resolutions, a printer settings part) is not written.
 - `xlio.edit.Sheet.set_autofilter(AutoFilter | None)` and `set_sort_state(SortState | None)`: a
-  sheet's AutoFilter with its criteria, and the sort state of a range, written as Excel writes them,
-  with the hidden `_xlnm._FilterDatabase` name Excel keeps for a sheet's filter, even once it
+  sheet's AutoFilter with its criteria, and the sort state of a range (the `xlrd2` namespace
+  declared on it), written as Excel writes them, with the hidden `_xlnm._FilterDatabase` name Excel keeps for a sheet's filter, even once it
   is removed; which rows a filter hides is the caller's.
 - `style` on `xlio.edit.ColumnChange` and `RowChange` (a line's cell format set outright),
   `xlio.edit.Sheet.reset_columns` and `reset_rows` (lines back to the sheet's defaults, as Excel
