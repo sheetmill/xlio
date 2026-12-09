@@ -208,6 +208,9 @@
 .. autoclass:: xlio.PivotItem
    :members:
 
+.. autoclass:: xlio.PivotSortScope
+   :members:
+
 .. autoclass:: xlio.PivotLine
    :members:
 

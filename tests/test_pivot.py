@@ -358,3 +358,94 @@ def test_the_values_shown_as_in_the_x14_extension(shown):
                     + ext + b"</dataField>")  # fmt: skip
     (field,) = _table(data).data_fields
     assert field.show_data_as == shown
+
+
+def _captured_tables(suite: str) -> list[tuple[str, str, xlio.PivotTable]]:
+    """Each case's pivot table as Excel saved it in capture ``suite``, both platforms."""
+    from xlio._pivot import read_pivot_table
+
+    out = []
+    root = Path(__file__).parent / "captures"
+    for path in (root / f"{suite}.tsv", root / "windows" / f"{suite}.tsv"):
+        parts: dict[str, dict[str, str]] = {}
+        for line in path.read_text(encoding="utf-8").splitlines():
+            row = line.split("\t")
+            if len(row) > 3 and row[1] == "part":  # one line: the declaration's break escaped
+                parts.setdefault(row[0], {})[row[2]] = row[3].split("?>", 1)[-1].lstrip("\\rn")
+        for case, found in parts.items():
+            cache = read_cache(ET.fromstring(found["xl/pivotCache/pivotCacheDefinition.xml"]),
+                               "c", None)  # fmt: skip
+            text = found["xl/pivotTables/pivotTable.xml"]
+            out.append((case, text, read_pivot_table(ET.fromstring(text), "t", cache)))
+    return out
+
+
+def test_repeated_labels_blank_lines_and_sorts_by_values_as_excel_writes_them():
+    """``fillDownLabels``, ``insertBlankRow`` and ``autoSortScope`` read from Excel's own parts
+    (captures ``pivot_layout_options``, ``pivot_options``), none of them left unparsed."""
+    import re
+
+    seen = set()
+    for suite in ("pivot_layout_options", "pivot_options"):
+        for case, text, table in _captured_tables(suite):
+            elements = re.findall(r"<pivotField\b[^>]*?(?:/>|>.*?</pivotField>)", text)
+            assert len(elements) == len(table.fields)
+            for element, f in zip(elements, table.fields, strict=True):
+                assert f.repeat_labels == ('fillDownLabels="1"' in element)
+                assert f.blank_line == ('insertBlankRow="1"' in element)
+                scope = re.search(r"<autoSortScope>.*?</autoSortScope>", element)
+                if scope is None:
+                    assert f.sort_by is None
+                    continue
+                refs = [(int(a), int(b)) for a, b in re.findall(
+                    r'<reference field="(\d+)"[^>]*><x v="(\d+)"/>', scope[0])]  # fmt: skip
+                assert f.sort_by == xlio.PivotSortScope(
+                    next(x for a, x in refs if a == 4294967294),
+                    tuple((a, x) for a, x in refs if a != 4294967294),
+                ), case
+                seen.add(f.sort_by.line != ())
+            paths = {u.path for u in table.unparsed}
+            assert not paths & {"pivotField/autoSortScope", "pivotField/extLst"}, case
+            seen |= {f.repeat_labels for f in table.fields} | {"blank" for f in table.fields
+                                                               if f.blank_line}  # fmt: skip
+    assert seen >= {True, False, "blank"}  # a line given, the grand total's, each setting
+
+
+def test_sort_scopes_and_extensions_not_in_excel_s_form_stay_unparsed():
+    from xlio._pivot import read_pivot_table
+
+    x14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
+    fill = ('<ext uri="{2946ED86-A175-432a-8AC1-64E0C546D7DE}" xmlns:x14="' + x14 + '">'
+            '<x14:pivotField fillDownLabels="1"/></ext>')  # fmt: skip
+    area = ('<pivotArea dataOnly="0" outline="0" fieldPosition="0"><references count="1">'
+            '<reference field="4294967294" count="1" selected="0"><x v="1"/></reference>'
+            "</references></pivotArea>")  # fmt: skip
+    outlined = area.replace(' outline="0"', ' outline="1"')
+    ignored = fill.replace("fillDownLabels", "ignore")
+    cache = read_cache(ET.fromstring(
+        f'<pivotCacheDefinition xmlns="{MAIN}"><cacheFields count="4"><cacheField name="A"/>'
+        '<cacheField name="B"/><cacheField name="C"/><cacheField name="D"/></cacheFields>'
+        "</pivotCacheDefinition>"), "c", None)  # fmt: skip
+    table = read_pivot_table(ET.fromstring(
+        f'<pivotTableDefinition xmlns="{MAIN}" name="P"><pivotFields count="4">'
+        f'<pivotField insertBlankRow="1"><autoSortScope>{area}</autoSortScope>'
+        f"<extLst>{fill}</extLst></pivotField>"
+        f"<pivotField><autoSortScope>{outlined}</autoSortScope>"
+        f"<extLst>{ignored}</extLst></pivotField>"
+        f'<pivotField><extLst>{fill}<ext uri="{{X}}"/></extLst></pivotField>'
+        "<pivotField><autoSortScope><pivotArea/></autoSortScope></pivotField>"
+        "</pivotFields></pivotTableDefinition>"), "t", cache)  # fmt: skip
+    a, b, c, d = table.fields
+    assert (a.blank_line, a.repeat_labels, a.sort_by) == (True, True, xlio.PivotSortScope(1))
+    assert (b.blank_line, b.repeat_labels, b.sort_by) == (False, False, None)
+    assert (c.repeat_labels, c.sort_by, d.sort_by) == (True, None, None)
+    assert [u.path for u in table.unparsed] == [
+        "pivotField/autoSortScope", "pivotField/extLst", "pivotField/extLst",
+        "pivotField/autoSortScope",
+    ]  # fmt: skip
+
+
+def test_a_field_given_with_only_its_name():
+    f = xlio.PivotField("Region", subtotals=())
+    assert (f.caption, f.axis, f.data_field, f.items) == (None, None, False, ())
+    assert (f.compact, f.outline, f.show_all, f.sort_by) == (None, None, None, None)

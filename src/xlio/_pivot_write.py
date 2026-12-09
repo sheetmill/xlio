@@ -58,8 +58,10 @@ from xlio._errors import ErrorCode
 from xlio._pivot import (
     ALL_ITEMS,
     CacheValue,
+    DataField,
     FieldGroup,
     GroupRange,
+    PivotField,
     PivotItem,
     PivotLine,
     PivotTable,
@@ -70,6 +72,7 @@ __all__ = [
     "Layout",
     "LineKind",
     "PivotRefresh",
+    "TableBuild",
     "cache_xml",
     "frame_border",
     "layout",
@@ -82,8 +85,16 @@ __all__ = [
 ]
 
 LineKind = Literal["item", "subtotal", "grand"]
-BuildFunction = Literal["sum", "count", "average", "max", "min"]
-_WORDS = {"sum": "Sum", "count": "Count", "average": "Average", "max": "Max", "min": "Min"}
+BuildFunction = Literal[
+    "sum", "count", "average", "max", "min", "product", "countNums", "stdDev", "stdDevp", "var",
+    "varp",
+]  # fmt: skip
+"""How a data field a build adds summarizes its values, as the file names it."""
+# The first word of a data field's name (Sum of Amount); the last six as Excel's Value Field
+# Settings names them, not captured
+_WORDS = {"sum": "Sum", "count": "Count", "average": "Average", "max": "Max", "min": "Min",
+          "product": "Product", "countNums": "Count", "stdDev": "StdDev", "stdDevp": "StdDevp",
+          "var": "Var", "varp": "Varp"}  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -1516,63 +1527,180 @@ def data_field_names(
     return out
 
 
-def new_table_xml(
-    name: str,
-    top_left: str,
-    names: Sequence[str],
-    formats: Sequence[int],
-    rows: Sequence[int],
-    columns: Sequence[int],
-    values: Sequence[tuple[int, BuildFunction]],
-    value_names: Sequence[str],
-    uid: str,
-) -> bytes:
-    """A new table definition before its refresh, as the Insert > PivotTable dialog writes one.
+@dataclass(frozen=True)
+class TableBuild:
+    """A new table's definition, every setting resolved (``add_pivot_table``'s)."""
+
+    fields: Sequence[PivotField]
+    """Every pivot field, in the source's order, its settings resolved (none ``None``)."""
+    rows: Sequence[int]
+    """The row fields (``-2``: the values field)."""
+    columns: Sequence[int]
+    """The column fields (``-2``: the values field)."""
+    pages: Sequence[tuple[int, int | None]]
+    """The page fields and each one's chosen item (a position), or ``None``."""
+    data: Sequence[DataField]
+    """The data fields, named."""
+    multiple: frozenset[int] = frozenset()
+    """The page fields with several items chosen (``multipleItemSelectionAllowed``)."""
+    data_on_rows: bool = False
+    data_position: int | None = None
+    row_grand_totals: bool = True
+    column_grand_totals: bool = True
+    empty_text: str | None = None
+    error_text: str | None = None
+    merge: bool = False
+    form: str = "compact"
+    """``compact``, ``outline`` or ``tabular``."""
+    style: str = "PivotStyleLight16"
+
+
+_SUBTOTAL_ATTRIBUTES = ("sum", "countA", "avg", "max", "min", "product", "count", "stdDev",
+                        "stdDevP", "var", "varP")  # fmt: skip
+_X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
+_SHOWN_AS_X14 = ("percentOfParentRow", "percentOfParentCol", "percentOfParent",
+                 "percentOfRunningTotal", "rankAscending", "rankDescending")  # fmt: skip
+_AXIS_OF = {"axisRow", "axisCol", "axisPage"}
+
+
+def _new_field_xml(k: int, f: PivotField, build: TableBuild) -> str:
+    """A pivot field's element as Excel writes it on a build.
+
+    Its attributes in the schema's order (captures ``pivot_tabular``, ``pivot_totals``,
+    ``pivot_options``, ``pivot_shapes``, ``pivot_layout_options``).
+    """
+    a = ""
+    if f.caption is not None:
+        a += f' name="{_esc(f.caption)}"'
+    if f.axis is not None:
+        a += f' axis="{f.axis}"'
+    if f.data_field:
+        a += ' dataField="1"'
+    if not f.compact:
+        a += ' compact="0"'
+    if f.number_format:
+        a += f' numFmtId="{f.number_format}"'
+    if not f.outline:
+        a += ' outline="0"'
+    if not f.subtotal_top:
+        a += ' subtotalTop="0"'
+    if k in build.multiple:
+        a += ' multipleItemSelectionAllowed="1"'
+    if not f.show_all:
+        a += ' showAll="0"'
+    if f.blank_line:
+        a += ' insertBlankRow="1"'
+    if f.sort_type != "manual":
+        a += f' sortType="{f.sort_type}"'
+    functions = [s for s in _SUBTOTAL_ATTRIBUTES if s in f.subtotals]
+    if not f.subtotals:
+        a += ' defaultSubtotal="0"'
+    a += "".join(f' {s}Subtotal="1"' for s in functions)
+    body = ""
+    if f.axis in _AXIS_OF:  # its items are the refresh's, the subtotals' after them
+        tail = ['<item t="default"/>'] if "default" in f.subtotals else []
+        tail += [f'<item t="{s}"/>' for s in functions]
+        body += (
+            f'<items count="{len(tail)}">{"".join(tail)}</items>'
+            if tail
+            else ('<items count="0"></items>')
+        )
+    if f.sort_by is not None:
+        refs = [(4294967294, f.sort_by.data_field), *f.sort_by.line]
+        body += ('<autoSortScope><pivotArea dataOnly="0" outline="0" fieldPosition="0">'
+                 f'<references count="{len(refs)}">'
+                 + "".join(f'<reference field="{r}" count="1" selected="0"><x v="{x}"/>'
+                           "</reference>" for r, x in refs)
+                 + "</references></pivotArea></autoSortScope>")  # fmt: skip
+    if f.repeat_labels:
+        body += (
+            '<extLst><ext uri="{2946ED86-A175-432a-8AC1-64E0C546D7DE}" '
+            f'xmlns:x14="{_X14}"><x14:pivotField fillDownLabels="1"/></ext></extLst>'
+        )
+    return f"<pivotField{a}>{body}</pivotField>" if body else f"<pivotField{a}/>"
+
+
+def _new_data_field_xml(d: DataField) -> str:
+    a = f'<dataField name="{_esc(d.name)}" fld="{d.field}"'
+    if d.function != "sum":
+        a += f' subtotal="{d.function}"'
+    if d.show_data_as not in ("normal", *_SHOWN_AS_X14):
+        a += f' showDataAs="{d.show_data_as}"'
+    a += f' baseField="{max(d.base_field, 0)}"'
+    a += f' baseItem="{0 if d.base_item == 1048832 else d.base_item}"'
+    if d.number_format:
+        a += f' numFmtId="{d.number_format}"'
+    if d.show_data_as in _SHOWN_AS_X14:
+        return (a + '><extLst><ext uri="{E15A36E0-9728-4e99-A89B-3F7291B0FE68}" '
+                f'xmlns:x14="{_X14}"><x14:dataField pivotShowAs="{d.show_data_as}"/></ext>'
+                "</extLst></dataField>")  # fmt: skip
+    return a + "/>"
+
+
+def new_table_xml(name: str, top_left: str, build: TableBuild, uid: str) -> bytes:
+    """A new table definition before its refresh, as Excel writes one it builds.
 
     Its ``cacheId`` is 0, for the caller to replace; its items and lines are the refresh's.
+    ``top_left``: its location's reference (an empty table's, the dialog's 18 rows of 3
+    columns).
     """
-    fields = []
-    data = {f for f, _ in values}
-    for k in range(len(names)):
-        a = ""
-        if k in rows:
-            a += ' axis="axisRow"'
-        elif k in columns:
-            a += ' axis="axisCol"'
-        if k in data:
-            a += ' dataField="1"'
-        if formats[k]:
-            a += f' numFmtId="{formats[k]}"'
-        items = '<items count="1"><item t="default"/></items>' if k in rows or k in columns else ""
-        fields.append(f'<pivotField{a} showAll="0">{items}</pivotField>' if items else
-                      f'<pivotField{a} showAll="0"/>')  # fmt: skip
+    head = f'{_DECLARATION}<pivotTableDefinition {_TABLE_HEAD} xr:uid="{uid}" name="{_esc(name)}" '
+    head += 'cacheId="0"'
+    if build.data_on_rows:
+        head += ' dataOnRows="1"'
+    if build.data_position is not None:
+        head += f' dataPosition="{build.data_position}"'
+    head += (' applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" '
+             'applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" '
+             'dataCaption="Values"')  # fmt: skip
+    if build.error_text is not None:
+        if build.error_text:
+            head += f' errorCaption="{_esc(build.error_text)}"'
+        head += ' showError="1"'
+    if build.empty_text:
+        head += f' missingCaption="{_esc(build.empty_text)}"'
+    head += ' updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1"'
+    if not build.row_grand_totals:
+        head += ' rowGrandTotals="0"'
+    if not build.column_grand_totals:
+        head += ' colGrandTotals="0"'
+    head += ' itemPrintTitles="1"'
+    if build.merge:
+        head += ' mergeItem="1"'
+    head += ' createdVersion="8" indent="0"'
+    if build.form == "tabular":
+        head += ' compact="0" compactData="0"'
+    elif build.form == "outline":  # capture pivot_outline
+        head += ' compact="0" outline="1" outlineData="1" compactData="0"'
+    head += ' multipleFieldFilters="0">'
+    fields = [_new_field_xml(k, f, build) for k, f in enumerate(build.fields)]
+    empty = not build.rows and not build.columns and not build.data
     out = [
-        f'{_DECLARATION}<pivotTableDefinition {_TABLE_HEAD} xr:uid="{uid}" name="{_esc(name)}" '
-        'cacheId="0" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" '
-        'applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" '
-        'dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" '
-        'useAutoFormatting="1" itemPrintTitles="1" createdVersion="8" indent="0" '
-        'multipleFieldFilters="0">',
-        f'<location ref="{top_left}" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/>',
-        f'<pivotFields count="{len(names)}">{"".join(fields)}</pivotFields>',
-        f'<rowFields count="{len(rows)}">'
-        + "".join(f'<field x="{r}"/>' for r in rows)
-        + "</rowFields>",
-        '<rowItems count="0"/>',
+        head,
+        f'<location ref="{top_left}" firstHeaderRow="1" firstDataRow="1" '
+        f'firstDataCol="{0 if empty else 1}"/>',
+        f'<pivotFields count="{len(fields)}">{"".join(fields)}</pivotFields>',
     ]
-    shown = [*columns, *([-2] if len(values) > 1 else [])]  # the values field last
-    if shown:
-        out.append(f'<colFields count="{len(shown)}">'
-                   + "".join(f'<field x="{c}"/>' for c in shown) + "</colFields>")  # fmt: skip
-    out.append('<colItems count="1"><i/></colItems>')
-    out.append(f'<dataFields count="{len(values)}">')
-    for (f, function), value_name in zip(values, value_names, strict=True):
-        subtotal = "" if function == "sum" else f' subtotal="{function}"'
-        number_format = f' numFmtId="{formats[f]}"' if formats[f] else ""
-        out.append(f'<dataField name="{_esc(value_name)}" fld="{f}"'
-                   f'{subtotal} baseField="0" baseItem="0"{number_format}/>')  # fmt: skip
+    if build.rows:
+        out.append(f'<rowFields count="{len(build.rows)}">'
+                   + "".join(f'<field x="{r}"/>' for r in build.rows) + "</rowFields>")  # fmt: skip
+    if not empty:  # an empty table has no lines (capture pivot_shapes, case empty_none)
+        out.append('<rowItems count="0"/>')
+    if build.columns:
+        body = "".join(f'<field x="{c}"/>' for c in build.columns)
+        out.append(f'<colFields count="{len(build.columns)}">{body}</colFields>')
+    if not empty:
+        out.append('<colItems count="1"><i/></colItems>')
+    if build.pages:
+        out.append(f'<pageFields count="{len(build.pages)}">'
+                   + "".join(f'<pageField fld="{k}"' + ("" if i is None else f' item="{i}"')
+                             + ' hier="-1"/>' for k, i in build.pages)
+                   + "</pageFields>")  # fmt: skip
+    if build.data:
+        body = "".join(_new_data_field_xml(d) for d in build.data)
+        out.append(f'<dataFields count="{len(build.data)}">{body}</dataFields>')
     out.append(
-        '</dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" '
+        f'<pivotTableStyleInfo name="{_esc(build.style)}" showRowHeaders="1" '
         'showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>'
     )
     out.append(f"{_TABLE_EXTENSIONS}</pivotTableDefinition>")

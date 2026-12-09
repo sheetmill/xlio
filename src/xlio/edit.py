@@ -31,7 +31,7 @@ import uuid
 import xml.etree.ElementTree
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
-from typing import Any, BinaryIO, Literal, NamedTuple, cast
+from typing import Any, BinaryIO, Literal, NamedTuple, cast, get_args
 
 import xlio
 from xlio._book import Book
@@ -84,6 +84,7 @@ from xlio._pivot_write import (
     TABLE_TYPE,
     BuildFunction,
     PivotRefresh,
+    TableBuild,
     blank_lines,
     cache_xml,
     data_field_names,
@@ -98,7 +99,6 @@ from xlio._pivot_write import (
     records_xml,
     table_xml,
     tabular_form,
-    whole_lines,
 )
 from xlio._protection import SheetProtection, WorkbookProtection, workbook_element
 from xlio._protection import sheet_stage as protection_stage
@@ -1211,30 +1211,10 @@ class Sheet:
         refresh = normal_lines(table, refresh)
         _check_pivot(table, refresh)
         options = step.options or _Options()
-        if options.repeat and -2 in table.row_fields:
-            raise ValueError("a pivot table with item labels repeated beside the values on the "
-                             "rows (not modeled yet)")  # fmt: skip
-        if options.blank:  # laid out by Excel, not computed (pivot_layout_options)
-            if step.formats:
-                raise ValueError("a pivot table with blank lines after items and formats of its "
-                                 "own (not modeled yet)")  # fmt: skip
-            refresh = blank_lines(refresh, options.blank)
-        at = layout(table, refresh, step.date1904, options.repeat)
-        if options.indent:  # each level indent + 1 characters (capture pivot_classic)
-            for at_cell, (value, role, level, number_format) in list(at.cells.items()):
-                if role == "row" and level:
-                    at.cells[at_cell] = (value, role, level * (options.indent + 1), number_format)
-        for at_cell, (value, role, level, number_format) in list(at.cells.items()):
-            if role != "value":
-                continue
-            if value is None and options.empty_zero:  # written as 0 (pivot_layout_options)
-                at.cells[at_cell] = (0, role, level, number_format)
-            elif isinstance(value, xlio.ErrorCode) and options.error_text is not None:
-                at.cells[at_cell] = (options.error_text or None, role, level, number_format)
-        merges: list[str] = []
-        if options.merge:
-            has_columns = any(i >= 0 for i in table.column_fields)
-            merges = [_range_ref(*m) for m in _merged_labels(at, tabular_form(table), has_columns)]
+        if options.blank and step.formats:
+            raise ValueError("a pivot table with blank lines after items and formats of its "
+                             "own (not modeled yet)")  # fmt: skip
+        refresh, at, merges = _laid_out(table, refresh, options, step.date1904)
         old = parse_box(table.location.ref) or (at.top, at.left, at.top, at.left)
         new = (at.top, at.left, at.bottom, at.right)
         new_ref = _range_ref(*new)
@@ -1317,39 +1297,77 @@ class Sheet:
         column: int,
         rows: Sequence[str] = (),
         columns: Sequence[str] = (),
-        values: Sequence[tuple[str, BuildFunction]],
+        pages: Sequence[str] = (),
+        values: Sequence[tuple[str, BuildFunction] | xlio.DataField],
+        fields: Mapping[str, xlio.PivotField] = {},
+        form: Literal["compact", "outline", "tabular"] = "compact",
+        values_axis: Literal["columns", "rows"] = "columns",
+        values_position: int | None = None,
+        row_grand_totals: bool = True,
+        column_grand_totals: bool = True,
+        empty_text: str | None = None,
+        error_text: str | None = None,
+        merge_labels: bool = False,
+        style: str = "PivotStyleLight16",
         name: str | None = None,
     ) -> str:
         """Make a pivot table of a range of the workbook, as the Insert > PivotTable dialog does.
 
-        For the core subset (row and column fields, sum and count, compact layout, items in
-        their build order), written as Excel for Windows writes a table it makes
-        (``tests/captures/windows/pivot_create.tsv``; Excel for Mac's AppleScript makes none):
-        its own cache (a definition and its records, related from the workbook and listed in
-        its ``pivotCaches`` with the next ``cacheId``), the table part related from this
-        sheet, made by the dialog (``createdVersion`` 8), style ``PivotStyleLight16``, data
-        fields with their source field's number format, named as Excel names fields added in
-        turn (``Sum of Amount``, ``Count of Amount2`` for the same field again; captures
-        ``pivot_refresh`` and ``pivot_combos``), two or more of them beside the column field's
-        items; the cache, items, lines and cells then written as :meth:`refresh_pivot` writes
-        a refresh, which the tables Excel builds match (captures ``pivot_refresh`` and
-        ``pivot_combos``). Excel also
-        fits the table's columns to their contents; the widths are the caller's
-        (:meth:`set_columns`). Excel names a table ``PivotTableN`` by a count kept per
-        session; here ``name=None`` takes the first such name no pivot table of the workbook
-        holds.
+        Every shape :meth:`refresh_pivot` refreshes, written as Excel for Windows writes a
+        table it makes (``tests/captures/windows/pivot_create.tsv``; Excel for Mac's
+        AppleScript makes none): its own cache (a definition and its records, related from the
+        workbook and listed in its ``pivotCaches`` with the next ``cacheId``), the table part
+        related from this sheet, made by the dialog (``createdVersion`` 8), data fields with
+        their source field's number format, named as Excel names fields added in turn (``Sum
+        of Amount``, ``Count of Amount2`` for the same field again; captures ``pivot_refresh``
+        and ``pivot_combos``; the names of the functions after ``min`` are Excel's words for
+        them, not captured), two or more of them as the values field, last among the column
+        fields unless placed otherwise; page fields above the table, which moves down when the
+        rows above it cannot hold them (captures ``pivot_pages``); the settings given, as
+        Excel writes them (the attributes' forms and order as in Excel's refreshes of tables
+        holding them: captures ``pivot_tabular``, ``pivot_totals``, ``pivot_options``,
+        ``pivot_layout_options``, ``pivot_values_rows``); the cache, items, lines and cells
+        then written as :meth:`refresh_pivot` writes a refresh. Excel also fits the table's
+        columns to their contents; the widths are the caller's (:meth:`set_columns`). Excel
+        names a table ``PivotTableN`` by a count kept per session; here ``name=None`` takes
+        the first such name no pivot table of the workbook holds.
+
+        A page field shows the items ``refresh`` leaves shown: all of them, one (Excel's
+        chosen item, written without hidden items), or several (the field's multiple
+        selection, the others hidden).
 
         Args:
             source: The range with its header row, sheet-qualified (``"Data!A1:D9"``). Its
                 fields are ``refresh.source``'s keys, in the range's column order.
             refresh: The table's computation (``xlrecalc.pivot.compute``'s, field for field),
                 its items in Excel's build order.
-            row: The table's top row, 1-based.
+            row: The table's top row, 1-based (below its page fields).
             column: The table's left column, 1-based.
             rows: The row fields, outermost first.
             columns: The column fields, outermost first.
-            values: The data fields: each a field and its function (``average``, ``max`` and
-                ``min``: capture ``pivot_functions``).
+            pages: The page fields, top first.
+            values: The data fields: each a field and its function, or a
+                :class:`xlio.DataField` (its ``field`` the source's column, counted from 0,
+                its ``name`` the data field's, ``base_field`` -1 and ``base_item`` 1048832, as
+                read where the file gives none, written as Excel builds them, 0).
+            fields: Settings of the fields, by name, each as the reader gives them
+                (:class:`xlio.PivotField`, its ``name`` the key). ``None``, and ``()`` for
+                ``items`` and ``False`` for ``data_field``, mean "not given": the build derives
+                ``axis``, ``data_field`` and ``items`` from ``rows``, ``columns``, ``pages``,
+                ``values`` and ``refresh``, ``show_all`` as Excel builds a field (off),
+                ``compact`` and ``outline`` from ``form``, and ``number_format`` from the
+                source's. A value given is written as given.
+            form: The table's form, and its fields' where not given: ``compact``, ``outline``
+                (capture ``pivot_outline``) or ``tabular``.
+            values_axis: The values field's axis, with two or more data fields.
+            values_position: Its place among that axis's fields; ``None`` for last.
+            row_grand_totals: Grand totals shown for rows.
+            column_grand_totals: Grand totals shown for columns.
+            empty_text: A text shown in empty cells (``missingCaption``), or ``None``.
+            error_text: A text shown for error values (``showError``; ``""`` for none), or
+                ``None`` to show the errors.
+            merge_labels: Item labels merged and centered (``mergeItem``).
+            style: The table's style.
             name: The table's name; ``None`` for the first free ``PivotTableN``.
 
         Returns:
@@ -1357,11 +1375,12 @@ class Sheet:
 
         Raises:
             KeyError: No sheet of the source's name.
-            ValueError: A table outside the core subset (no row field, two data fields with
-                two column fields, one data field twice), a ``refresh`` that does not agree
-                with the source, fields and values given, a name this sheet's pivot tables
-                hold, or a table over a cell holding a value or a formula, a table, another
-                pivot table or merged cells.
+            ValueError: A setting that contradicts the build (an ``axis`` other than the
+                field's place, ``data_field`` for a field not in ``values``, ``items`` other
+                than ``refresh``'s), a table :meth:`refresh_pivot` refuses (the message names
+                what), a ``refresh`` that does not agree with the source, fields and values
+                given, a name this sheet's pivot tables hold, or a table over a cell holding a
+                value or a formula, a table, another pivot table or merged cells.
         """
         from xlio._clear import parse_box
 
@@ -1379,7 +1398,14 @@ class Sheet:
             raise ValueError(f"a pivot table at row {row}, column {column}, off the sheet")
         names = list(refresh.source)
         formats = [refresh.number_formats.get(n, 0) for n in names]
-        indexes = _check_build(names, box, refresh, rows, columns, values, formats)
+        build, refresh = _resolve_build(
+            names, box, refresh, formats, rows, columns, pages, values, fields, form,
+            values_axis, values_position,
+        )  # fmt: skip
+        build = dataclasses.replace(
+            build, row_grand_totals=row_grand_totals, column_grand_totals=column_grand_totals,
+            empty_text=empty_text, error_text=error_text, merge=merge_labels, style=style,
+        )  # fmt: skip
         room = self._pivot_room(self.name)
         if name is None:
             n = 1
@@ -1388,22 +1414,38 @@ class Sheet:
             name = f"PivotTable{n}"
         elif not name or name.casefold() in room.sheet_names:
             raise ValueError(f"this sheet holds a pivot table named {name!r}")
-        top_left = ref_of((row, column, row, column))
+        # the page fields above the table, it moved down to make room (capture pivot_pages)
+        top = max(row, len(build.pages) + 2) if build.pages else row
+        top_left = ref_of((top, column, top, column))
+        if not build.rows and not build.columns and not build.data:  # the dialog's frame
+            top_left = ref_of((top, column, top + 17, column + 2))  # (capture pivot_shapes)
         uid = _new_uid()
         cache_data = new_cache_xml(sheet, ref_of(box), names, formats, uid)
-        value_names = data_field_names(values, refresh.source)
-        clash = [n for n in value_names if n.casefold() in {f.casefold() for f in names}]
-        if clash:
-            raise ValueError(f"a data field named as a field: {clash[0]!r}")
-        table_data = new_table_xml(name, top_left, names, formats, *indexes, value_names,
-                                   _new_uid())  # fmt: skip
+        table_data = new_table_xml(name, top_left, build, _new_uid())
         fromstring = xml.etree.ElementTree.fromstring
-        table = read_pivot_table(fromstring(table_data), "",
-                                 read_cache(fromstring(cache_data), "", None))  # fmt: skip
+        root = fromstring(table_data)
+        table = read_pivot_table(root, "", read_cache(fromstring(cache_data), "", None))
         refresh = normal_lines(table, refresh)
         _check_pivot(table, refresh)
-        at = layout(table, refresh, room.date1904)
-        new = moved((at.top, at.left, at.bottom, at.right), 0, 0)  # on the grid
+        for lines, axis, shown, side in ((refresh.row_lines, build.rows, row_grand_totals, "row"),
+                                         (refresh.column_lines, build.columns,
+                                          column_grand_totals, "column")):  # fmt: skip
+            grand = [k for k, (m, kind) in enumerate(pairs(lines)) if kind == "grand"]
+            if any(i >= 0 for i in axis) and -2 not in axis and grand != (
+                    [len(lines) - 1] if shown else []):  # fmt: skip
+                raise ValueError(
+                    f"the refresh's {side} lines need "
+                    + ("one grand total, last" if shown else "no grand total")
+                )
+        across = max(len(refresh.column_lines), 1)
+        for i, j, d in refresh.values:
+            if not (0 <= i < len(refresh.row_lines) and 0 <= j < across
+                    and 0 <= d < len(build.data)):  # fmt: skip
+                raise ValueError(f"a value at {(i, j, d)!r} outside the table's lines")
+        refresh, at, merges = _laid_out(table, refresh, _layout_options(root, table),
+                                        room.date1904)  # fmt: skip
+        first = min([at.top, *(r for r, _ in at.cells)])  # the page fields' rows included
+        new = moved((first, at.left, at.bottom, at.right), 0, 0)  # on the grid
         taken = [b for b in (*room.boxes, *(a.box for a in self._pivot_adds),
                              *(t.box for t in self._tables), *(c.box for c in self._table_copies))
                  if _overlaps(b, new)]  # fmt: skip
@@ -1432,8 +1474,15 @@ class Sheet:
         styles = self._styles()._edit
         base = styles.records["cellXfs"][0] if styles.records["cellXfs"] else "<xf/>"
         for (r, c), (value, role, level, number_format) in sorted(at.cells.items()):
-            style = styles._index("cellXfs", _pivot_xf(base, role, level, number_format))
-            self.set(r, c, value, style=style)
+            xf = _pivot_xf(base, role, level, number_format)
+            if role == "frame":  # an empty table's placeholder (capture pivot_shapes)
+                border = styles._index("borders", frame_border(level))
+                xf = re.sub(r'borderId="\d+"', f'borderId="{border}"', xf)
+                xf = xf[:-2] + ' applyBorder="1"/>'
+                self._cells[r, c] = Blank(styles._index("cellXfs", xf))
+                continue
+            self.set(r, c, value, style=styles._index("cellXfs", xf))
+        self._steps += [MergeStep("mark", m) for m in merges]
         when = refresh.refreshed or datetime.datetime.now()
         self._pivot_adds.append(_PivotAdd(name, new, cache_data, table_data, table, refresh,
                                           at, when))  # fmt: skip
@@ -1670,18 +1719,25 @@ def _overlaps(a: Box, b: Box) -> bool:
     return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
 
 
-def _check_build(
+def _resolve_build(
     names: list[str],
     box: Box,
     refresh: PivotRefresh,
+    formats: list[int],
     rows: Sequence[str],
     columns: Sequence[str],
-    values: Sequence[tuple[str, str]],
-    formats: list[int],
-) -> tuple[list[int], list[int], list[tuple[int, BuildFunction]]]:
-    """Refuse a new table outside the core subset, or a ``refresh`` that does not fit it.
+    pages: Sequence[str],
+    values: Sequence[tuple[str, BuildFunction] | xlio.DataField],
+    fields: Mapping[str, xlio.PivotField],
+    form: str,
+    values_axis: str,
+    values_position: int | None,
+) -> tuple[TableBuild, PivotRefresh]:
+    """A new table's settings, each one resolved, and its refresh as the build writes it.
 
-    Returns the row fields', column fields' and data fields' indexes.
+    Raises:
+        ValueError: A source, fields or values that do not agree with ``refresh``, or a
+            setting given that contradicts the build.
     """
     if len(names) != box[3] - box[1] + 1:
         raise ValueError(f"the refresh's source has {len(names)} fields for "
@@ -1690,26 +1746,67 @@ def _check_build(
         raise ValueError("the source's fields need names, each its own")
     if any(len(refresh.source[n]) != box[2] - box[0] for n in names):
         raise ValueError(f"the refresh's source needs {box[2] - box[0]} records in each field")
+    if form not in ("compact", "outline", "tabular"):
+        raise ValueError(f"a pivot table in {form!r} form")
     index = {n: k for k, n in enumerate(names)}
-    for n in (*rows, *columns, *(f for f, _ in values)):
+    for n in (*rows, *columns, *pages, *fields):
         if n not in index:
             raise ValueError(f"no field {n!r} in the source")
-    if not rows:
-        raise ValueError("a pivot table without row fields")
-    if len(set(rows) | set(columns)) != len(rows) + len(columns):
-        raise ValueError("a field placed twice among the rows and columns")
-    if not values:
-        raise ValueError("a pivot table without data fields")
-    if len(set(values)) != len(values):
+    placed = [*rows, *columns, *pages]
+    if len(set(placed)) != len(placed):
+        raise ValueError("a field placed twice among the rows, columns and pages")
+    plain = [v for v in values if isinstance(v, tuple)]
+    if len(set(plain)) != len(plain):
         raise ValueError("a data field given twice")
-    data: list[tuple[int, BuildFunction]] = []
-    for n, function in values:
-        if function not in ("sum", "count", "average", "max", "min"):
+    functions = get_args(BuildFunction)
+    asked: list[tuple[str, BuildFunction]] = []
+    for v in values:
+        if isinstance(v, tuple):
+            field_name, function = v
+            if field_name not in index:
+                raise ValueError(f"no field {field_name!r} in the source")
+        else:
+            if not 0 <= v.field < len(names):
+                raise ValueError(f"a data field of column {v.field}, outside the source")
+            field_name, function = names[v.field], v.function
+        if function not in functions:
             raise ValueError(f"a data field summarized by {function}")
-        data.append((index[n], cast(BuildFunction, function)))
-    if len(columns) > 1 and len(values) > 1:
-        raise ValueError("a pivot table with two column fields and two or more data fields")
-    for n in (*rows, *columns):
+        asked.append((field_name, function))
+    named = data_field_names(asked, refresh.source)
+    data = []
+    for v, (field_name, function), auto in zip(values, asked, named, strict=True):
+        k = index[field_name]
+        if isinstance(v, tuple):
+            data.append(xlio.DataField(auto, k, function, number_format=formats[k] or None))
+        else:
+            if not v.name:
+                raise ValueError("a data field without a name")
+            data.append(dataclasses.replace(v, number_format=(
+                formats[k] or None) if v.number_format is None else v.number_format))  # fmt: skip
+    taken = {f.casefold() for f in names}
+    clash = [d.name for d in data if d.name.casefold() in taken]
+    if clash:
+        raise ValueError(f"a data field named as a field: {clash[0]!r}")
+    if len({d.name.casefold() for d in data}) != len(data):
+        raise ValueError("two data fields of one name")
+    row_fields = [index[n] for n in rows]
+    column_fields = [index[n] for n in columns]
+    on_rows = values_axis == "rows"
+    position = None
+    if values_axis not in ("columns", "rows"):
+        raise ValueError(f"the values field on the {values_axis!r}")
+    if len(data) < 2:
+        if on_rows or values_position is not None:
+            raise ValueError("the values field placed beside one data field (it shows with "
+                             "two or more)")  # fmt: skip
+    else:
+        target = row_fields if on_rows else column_fields
+        at = len(target) if values_position is None else values_position
+        if not 0 <= at <= len(target):
+            raise ValueError(f"the values field at {at}, beside {len(target)} fields")
+        target.insert(at, -2)
+        position = at if at < len(target) - 1 else None
+    for n in (*rows, *columns, *pages):
         items = refresh.items.get(n)
         shared = refresh.shared_items.get(n)
         if items is None or shared is None:
@@ -1717,24 +1814,62 @@ def _check_build(
         for item in items:
             if item.type != "data" or item.index is None or not 0 <= item.index < len(shared):
                 raise ValueError(f"an item of field {n!r} that is not one of its shared items")
-    for given, fields, axis in ((refresh.row_lines, rows, "row"),
-                                (refresh.column_lines, columns, "column")):  # fmt: skip
-        lines = [(m, "subtotal" if k == "item" and len(m) < len(fields) else k)
-                 for m, k in pairs(whole_lines(given))]  # fmt: skip
-        if not lines or lines[-1] != ((), "grand") or ((), "grand") in lines[:-1]:
-            raise ValueError(f"the refresh's {axis} lines need one grand total, last")
-        for members, kind in lines[:-1]:
-            if kind not in ("item", "subtotal") or not 0 < len(members) <= len(fields):
-                raise ValueError(f"a {axis} line {members!r} that is not of the fields given")
-            for level, position in enumerate(members):
-                count = sum(1 for i in refresh.items[fields[level]] if i.type == "data")
-                if not 0 <= position < count:
-                    raise ValueError(f"a {axis} line {members!r} past its field's items")
-    across = len(refresh.column_lines) if columns else 1
-    for i, j, d in refresh.values:
-        if not (0 <= i < len(refresh.row_lines) and 0 <= j < across and 0 <= d < len(values)):
-            raise ValueError(f"a value at {(i, j, d)!r} outside the table's lines")
-    return ([index[n] for n in rows], [index[n] for n in columns], data)
+    axes = {**dict.fromkeys(rows, "axisRow"), **dict.fromkeys(columns, "axisCol"),
+            **dict.fromkeys(pages, "axisPage")}  # fmt: skip
+    summarized = {d.field for d in data}
+    tabular = form == "tabular"
+    compact = form == "compact"
+    resolved = []
+    for k, n in enumerate(names):
+        given = fields.get(n)
+        f = given if given is not None else xlio.PivotField(n)
+        if f.name != n:
+            raise ValueError(f"the settings of field {n!r} name {f.name!r}")
+        axis = cast(Literal["axisRow", "axisCol", "axisPage"] | None, axes.get(n))
+        if f.axis is not None and f.axis != axis:
+            raise ValueError(f"field {n!r} given on {f.axis}, placed on {axis or 'no axis'}")
+        if f.data_field and k not in summarized:
+            raise ValueError(f"field {n!r} given as a data field, not in the values")
+        # a page field's chosen item is written without hidden ones: its order alone
+        page = axis == "axisPage"
+        mine = [(i.index, page or i.hidden) for i in f.items if i.type == "data"]
+        if mine and mine != [(i.index, page or i.hidden) for i in refresh.items.get(n, ())]:
+            raise ValueError(f"field {n!r} given items other than the refresh's")
+        if "default" in f.subtotals and len(f.subtotals) > 1:
+            raise ValueError(f"field {n!r} with automatic subtotals beside functions")
+        if f.sort_by is not None and (f.sort_type == "manual" or axis not in
+                                      ("axisRow", "axisCol")):  # fmt: skip
+            raise ValueError(f"field {n!r} sorted by values without an order or off the rows "
+                             "and columns")  # fmt: skip
+        if f.sort_by is not None and not 0 <= f.sort_by.data_field < len(data):
+            raise ValueError(f"field {n!r} sorted by a data field the table lacks")
+        resolved.append(dataclasses.replace(
+            f, axis=axis, data_field=k in summarized, items=(),
+            compact=compact if f.compact is None else f.compact,
+            outline=(not tabular) if f.outline is None else f.outline,
+            show_all=False if f.show_all is None else f.show_all,
+            number_format=(formats[k] or None) if f.number_format is None else f.number_format,
+        ))  # fmt: skip
+    chosen: list[tuple[int, int | None]] = []
+    multiple: set[int] = set()
+    page_items = dict(refresh.items)
+    for n in pages:
+        k = index[n]
+        shown = [j for j, i in enumerate(page_items[n]) if not i.hidden]
+        if not shown:
+            raise ValueError(f"page field {n!r} with no item shown")
+        if len(shown) == len(page_items[n]):
+            chosen.append((k, None))
+        elif len(shown) == 1:  # one item chosen: Excel hides none (capture pivot_filters)
+            chosen.append((k, shown[0]))
+            page_items[n] = [dataclasses.replace(i, hidden=False) for i in page_items[n]]
+        else:
+            chosen.append((k, None))
+            multiple.add(k)
+    build = TableBuild(resolved, row_fields, column_fields, chosen, data,
+                       frozenset(multiple), data_on_rows=on_rows and len(data) > 1,
+                       data_position=position, form=form)  # fmt: skip
+    return build, dataclasses.replace(refresh, items=page_items)
 
 
 def _merged(refreshes: list[PivotRefresh]) -> PivotRefresh:
@@ -1796,6 +1931,38 @@ def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
                          "rows (not modeled yet)")  # fmt: skip
     return _Options(empty, error, frozenset(repeat), merge, int(a.get("indent", "1")),
                     tuple(sorted(blank)))  # fmt: skip
+
+
+def _laid_out(
+    table: xlio.PivotTable, refresh: PivotRefresh, options: _Options, date1904: bool
+) -> tuple[PivotRefresh, Any, list[str]]:
+    """A table's cells after ``refresh``, its layout options applied, and its merged labels.
+
+    The refresh with the blank lines Excel lays out added (``insertBlankRow``), the layout, and
+    the merged labels' ranges (``mergeItem``; capture ``pivot_layout_options``).
+    """
+    if options.repeat and -2 in table.row_fields:
+        raise ValueError("a pivot table with item labels repeated beside the values on the "
+                         "rows (not modeled yet)")  # fmt: skip
+    if options.blank:  # laid out by Excel, not computed (pivot_layout_options)
+        refresh = blank_lines(refresh, options.blank)
+    at = layout(table, refresh, date1904, options.repeat)
+    if options.indent:  # each level indent + 1 characters (capture pivot_classic)
+        for at_cell, (value, role, level, number_format) in list(at.cells.items()):
+            if role == "row" and level:
+                at.cells[at_cell] = (value, role, level * (options.indent + 1), number_format)
+    for at_cell, (value, role, level, number_format) in list(at.cells.items()):
+        if role != "value":
+            continue
+        if value is None and options.empty_zero:  # written as 0 (pivot_layout_options)
+            at.cells[at_cell] = (0, role, level, number_format)
+        elif isinstance(value, xlio.ErrorCode) and options.error_text is not None:
+            at.cells[at_cell] = (options.error_text or None, role, level, number_format)
+    merges: list[str] = []
+    if options.merge:
+        has_columns = any(i >= 0 for i in table.column_fields)
+        merges = [_range_ref(*m) for m in _merged_labels(at, tabular_form(table), has_columns)]
+    return refresh, at, merges
 
 
 def _merges_inside(merges: Sequence[str], table: xlio.PivotTable) -> tuple[str, ...]:

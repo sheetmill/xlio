@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 import pytest
-from capture import pivot_build, pivot_combos, pivot_functions, pivot_refresh
+from capture import pivot_build, pivot_combos, pivot_functions, pivot_pages, pivot_refresh
 
 import xlio
 import xlio.edit
@@ -63,6 +63,8 @@ def _as_the_dialog(rows: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
 def _build(base: Path, case: str, suite=pivot_refresh, **given: object) -> tuple[str, bytes]:
     spec = {**suite.CASES[case], **given.pop("spec", {})}  # type: ignore[dict-item]
     refresh = _refresh(suite.FILES / f"{case}.before.xlsx")
+    if spec.get("pages"):  # top first: the job's object model adds each above the last
+        given["pages"] = spec["pages"][::-1]
     names = list(refresh.source)
     rows = len(refresh.source[names[0]]) + 1
     source = f"Data!A1:{chr(ord('A') + len(names) - 1)}{rows}"
@@ -176,21 +178,17 @@ def test_refusals(bases):
             add("Data!A1:D10")
         with pytest.raises(ValueError, match="no field 'Nope'"):
             add(rows=["Nope"])
-        with pytest.raises(ValueError, match="without row fields"):
-            add(rows=[])
         with pytest.raises(ValueError, match="placed twice"):
             add(columns=["Region"])
         with pytest.raises(ValueError, match="given twice"):
             add(values=[("Amount", "sum"), ("Amount", "sum")])
-        with pytest.raises(ValueError, match="two column fields and two or more data fields"):
-            add(columns=["Product", "Units"], values=[("Amount", "sum"), ("Units", "sum")])
-        with pytest.raises(ValueError, match="summarized by product"):
-            add(values=[("Amount", "product")])
+        with pytest.raises(ValueError, match="summarized by median"):
+            add(values=[("Amount", "median")])
         with pytest.raises(ValueError, match="no items for field 'Product'"):
             add(r=dataclasses.replace(refresh, items={"Region": refresh.items["Region"]}))
         with pytest.raises(ValueError, match="one grand total, last"):
             add(r=dataclasses.replace(refresh, row_lines=refresh.row_lines[:-1]))
-        with pytest.raises(ValueError, match="past its field's items"):
+        with pytest.raises(ValueError, match="name an item field 'Region' lacks"):
             add(
                 r=dataclasses.replace(
                     refresh,
@@ -244,3 +242,102 @@ def test_data_field_names():
     assert data_field_names([("D", "sum")], source) == ["Sum of D"]
     assert data_field_names([("N", "max"), ("N", "min")], source) == ["Max of N", "Min of N"]
     assert data_field_names([("V", "average")], source) == ["Average of V"]
+
+
+@pytest.fixture(scope="module")
+def paged(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
+    pytest.importorskip("xlsxwriter")
+    return pivot_pages.bases(tmp_path_factory.mktemp("paged"))
+
+
+@pytest.mark.parametrize("case", list(pivot_pages.CASES))
+def test_page_fields_above_the_table(paged, case):
+    """The tables Excel built with page fields at ``Pivot!A3`` (capture ``pivot_pages``): one
+    page field above the table there, two moving it down a row."""
+    _, data = _build(paged[case], case, suite=pivot_pages, name="PT")
+    before = (pivot_pages.FILES / f"{case}.before.xlsx").read_bytes()
+    excel = _plain(_as_the_dialog(_normal(pivot_refresh.records(before))))
+    ours = _plain(_normal(pivot_refresh.records(data)))
+    assert [r for r in ours if r[0] == "part"] == [r for r in excel if r[0] == "part"]
+    assert [r for r in ours if r[0] == "cell"] == [r for r in excel if r[0] == "cell"]
+
+
+def test_settings_that_contradict_the_build(bases):
+    refresh = _refresh(FILES / "basic.before.xlsx")
+    with xlio.edit.open(bases["basic"]) as package:
+        sheet = package.sheet("Pivot")
+
+        def add(**given):
+            spec = {"row": 3, "column": 1, "rows": ["Region"], "columns": ["Product"],
+                    "values": [("Amount", "sum")], **given}  # fmt: skip
+            return sheet.add_pivot_table("Data!A1:D9", refresh, **spec)
+
+        field = xlio.PivotField
+        cases = [
+            ({"fields": {"Region": field("Region", axis="axisCol")}}, "given on axisCol"),
+            ({"fields": {"Units": field("Units", data_field=True)}}, "not in the values"),
+            ({"fields": {"Region": field("Product")}}, "name 'Product'"),
+            ({"fields": {"Nope": field("Nope")}}, "no field 'Nope'"),
+            (
+                {"fields": {"Region": field("Region", items=(xlio.PivotItem("data", 0, "x"),))}},
+                "items other than the refresh's",
+            ),
+            (
+                {"fields": {"Region": field("Region", subtotals=("default", "sum"))}},
+                "automatic subtotals beside functions",
+            ),
+            (
+                {"fields": {"Region": field("Region", sort_by=xlio.PivotSortScope(0))}},
+                "without an order",
+            ),
+            (
+                {
+                    "fields": {
+                        "Region": field(
+                            "Region", sort_type="ascending", sort_by=xlio.PivotSortScope(3)
+                        )
+                    }
+                },
+                "data field the",
+            ),
+            ({"values_axis": "rows"}, "beside one data field"),
+            (
+                {"values": [("Amount", "sum"), ("Units", "sum")], "values_position": 3},
+                "values field at 3",
+            ),
+            ({"form": "classic"}, "in 'classic' form"),
+            ({"values": [xlio.DataField("Region", 3)]}, "named as a field"),
+            ({"values": [xlio.DataField("", 3)]}, "without a name"),
+            ({"values": [xlio.DataField("A", 9)]}, "column 9, outside"),
+            ({"row_grand_totals": False}, "row lines need no grand total"),
+        ]
+        for given, message in cases:
+            with pytest.raises(ValueError, match=message):
+                add(**given)
+
+
+def test_a_field_given_by_its_name_alone_changes_nothing(bases):
+    """``None`` and the reader's empty defaults mean "not given": the build's own settings."""
+    plain, _ = _basic(bases)
+    given, _ = _basic(bases, fields={
+        "Region": xlio.PivotField("Region"),
+        "Amount": xlio.PivotField("Amount", data_field=True),
+        "Product": xlio.PivotField("Product", axis="axisCol"),
+    })  # fmt: skip
+    assert _plain(_normal(pivot_refresh.records(given))) == _plain(
+        _normal(pivot_refresh.records(plain))
+    )
+
+
+def test_values_given_as_data_fields(bases):
+    """A reader's ``DataField`` builds the data field it reads back as."""
+    refresh = _refresh(FILES / "basic.before.xlsx")
+    out = io.BytesIO()
+    with xlio.edit.open(bases["basic"]) as package:
+        package.sheet("Pivot").add_pivot_table(
+            "Data!A1:D9", refresh, row=3, column=1, rows=["Region"], columns=["Product"],
+            values=[xlio.DataField("Total", 3, "sum", number_format=3)],
+        )  # fmt: skip
+        package.save_to(out)
+    (table,) = xlio.open(io.BytesIO(out.getvalue()))["Pivot"].pivot_tables
+    assert table.data_fields == (xlio.DataField("Total", 3, "sum", "normal", 0, 0, 3),)

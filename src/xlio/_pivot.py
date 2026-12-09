@@ -111,13 +111,37 @@ class PivotItem:
 
 
 @dataclass(frozen=True, slots=True)
+class PivotSortScope:
+    """Where a field's items are sorted by a data field's values (``autoSortScope``).
+
+    Attributes:
+        data_field: The data field whose values order the items, by its index among the
+            table's data fields.
+        line: The line of the other axis whose values order them, as each of its fields' item:
+            pairs of a pivot field's index and an item's index among that field's items; empty
+            for the grand total's line.
+    """
+
+    data_field: int
+    line: tuple[tuple[int, int], ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class PivotField:
     """A field of a pivot table (``pivotField``), joined with the cache field it reads.
+
+    The reader fills every attribute; ``compact``, ``outline`` and ``show_all`` are never
+    ``None`` when read. To :meth:`xlio.edit.Sheet.add_pivot_table`, which takes the fields'
+    settings as this type, ``None`` (and ``()`` for ``items``, ``False`` for ``data_field``)
+    means "not given": the build derives ``axis``, ``data_field`` and ``items`` from its rows,
+    columns, pages and values and its computation, ``show_all`` as Excel builds a field
+    (``showAll="0"``), and ``compact`` and ``outline`` from the table's form; a value given is
+    taken as written, and one that contradicts the build is refused.
 
     Attributes:
         name: The cache field's name (the source column's header).
         caption: A name given to the field in the pivot table (its ``name``), or ``None``.
-        axis: The area it is placed in, or ``None``.
+        axis: The area it is placed in, or ``None`` for none.
         data_field: It is summarized as a data field.
         items: Its items, in the order shown.
         subtotals: Its subtotal functions: ``default`` while ``defaultSubtotal`` holds, which
@@ -129,20 +153,28 @@ class PivotField:
         number_format: Its number format's id (``numFmtId``), or ``None``.
         sort_type: How its items are ordered (``sortType``): ``manual`` keeps them in the order
             stored, which a refresh keeps.
+        repeat_labels: Its item labels repeated on each line (the ``x14`` extension's
+            ``fillDownLabels``).
+        blank_line: A blank line after each of its items (``insertBlankRow``).
+        sort_by: Its items sorted by a data field's values (``autoSortScope``), in the order
+            ``sort_type`` gives, or ``None``.
     """
 
     name: str
-    caption: str | None
-    axis: Axis | None
-    data_field: bool
-    items: tuple[PivotItem, ...]
-    subtotals: tuple[SubtotalFunction, ...]
-    compact: bool = True
-    outline: bool = True
+    caption: str | None = None
+    axis: Axis | None = None
+    data_field: bool = False
+    items: tuple[PivotItem, ...] = ()
+    subtotals: tuple[SubtotalFunction, ...] = ("default",)
+    compact: bool | None = None
+    outline: bool | None = None
     subtotal_top: bool = True
-    show_all: bool = True
+    show_all: bool | None = None
     number_format: int | None = None
     sort_type: SortType = "manual"
+    repeat_labels: bool = False
+    blank_line: bool = False
+    sort_by: PivotSortScope | None = None
 
 
 ALL_ITEMS = 1048832
@@ -411,8 +443,8 @@ class PivotTable:
         data_on_rows: The values field is on rows.
         style: Its style, or ``None``.
         part: Its part.
-        unparsed: Its elements not modeled, its fields' among them (``pivotField/autoSortScope``,
-            ``dataField/extLst``).
+        unparsed: Its elements not modeled, its fields' among them (``pivotField/extLst``
+            beyond repeated labels, ``dataField/extLst``).
     """
 
     name: str
@@ -687,9 +719,22 @@ def _field(element: ET.Element, cache: CacheField | None, unparsed: list[Unparse
     else:
         shared = cache.items
     items = []
+    repeat = False
+    sort_by = None
     for group in element:
-        if local(group.tag) != "items":
-            unparsed.append(Unparsed(f"pivotField/{local(group.tag)}", group))
+        tag = local(group.tag)
+        if tag == "extLst":
+            repeat, modeled = _field_extensions(group)
+            if not modeled:
+                unparsed.append(Unparsed("pivotField/extLst", group))
+            continue
+        if tag == "autoSortScope":
+            sort_by = _sort_scope(group)
+            if sort_by is None:
+                unparsed.append(Unparsed("pivotField/autoSortScope", group))
+            continue
+        if tag != "items":
+            unparsed.append(Unparsed(f"pivotField/{tag}", group))
             continue
         for item in group:
             if local(item.tag) != "item":
@@ -734,7 +779,75 @@ def _field(element: ET.Element, cache: CacheField | None, unparsed: list[Unparse
         flag(element.get("showAll"), True),
         integer(element.get("numFmtId")),
         choice(element.get("sortType"), ("manual", "ascending", "descending"), "manual"),
+        repeat,
+        flag(element.get("insertBlankRow"), False),
+        sort_by,
     )
+
+
+_FIELD_EXTENSION = "{2946ED86-A175-432a-8AC1-64E0C546D7DE}"  # x14:pivotField, Excel's case
+_DATA_FIELD_INDEX = 4294967294  # a reference's field: the values field (the data fields)
+
+
+def _field_extensions(element: ET.Element) -> tuple[bool, bool]:
+    """A pivot field's ``extLst`` read: its labels repeated, and whether that is all it holds.
+
+    Excel 2010's ``x14:pivotField`` extension, ``fillDownLabels`` alone.
+    """
+    repeat = False
+    modeled = len(element) > 0
+    for ext in element:
+        inner = list(ext)
+        if (
+            local(ext.tag) != "ext"
+            or ext.get("uri") != _FIELD_EXTENSION
+            or len(inner) != 1
+            or local(inner[0].tag) != "pivotField"
+            or list(inner[0])
+            or set(inner[0].attrib) - {"fillDownLabels"}
+        ):
+            modeled = False
+            continue
+        repeat = flag(inner[0].get("fillDownLabels"), False)
+    return repeat, modeled
+
+
+def _sort_scope(element: ET.Element) -> PivotSortScope | None:
+    """A field's ``autoSortScope`` in the one form Excel writes for it, or ``None``."""
+    areas = list(element)
+    if len(areas) != 1 or local(areas[0].tag) != "pivotArea":
+        return None
+    area = areas[0]
+    plain = {"dataOnly": "0", "outline": "0", "fieldPosition": "0"}
+    if any(plain.get(k) != v for k, v in area.attrib.items()):
+        return None
+    data = None
+    line = []
+    for references in area:
+        if local(references.tag) != "references":
+            return None
+        for reference in references:
+            xs = [x for x in reference if local(x.tag) == "x"]
+            field = integer(reference.get("field"))
+            if (
+                local(reference.tag) != "reference"
+                or len(xs) != 1
+                or len(reference) != 1
+                or set(reference.attrib) - {"field", "count", "selected"}
+                or reference.get("selected", "0") != "0"
+                or field is None
+            ):
+                return None
+            index = integer(xs[0].get("v"))
+            if index is None or index < 0 or set(xs[0].attrib) != {"v"}:
+                return None
+            if field == _DATA_FIELD_INDEX:
+                data = index
+            elif 0 <= field < _DATA_FIELD_INDEX:
+                line.append((field, index))
+            else:
+                return None
+    return PivotSortScope(data, tuple(line)) if data is not None else None
 
 
 _TABLE_MODELED = frozenset({

@@ -21,7 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   parent and base fields, ranges by number or date period, groups by hand, the groups' items), as
   is `CacheField.database_field`, false for the fields grouping adds. A field's subtotal functions written without
   `defaultSubtotal="0"`, as Excel writes them, replace the automatic subtotal
-  (`PivotField.subtotals`); `DataField.show_data_as` reads the six forms Excel stores in the data
+  (`PivotField.subtotals`); a field's repeated labels (`PivotField.repeat_labels`, the `x14`
+  extension's `fillDownLabels`), blank line after each item (`blank_line`, `insertBlankRow`) and
+  sort by a data field's values (`sort_by`, `PivotSortScope`: the data field and the other
+  axis's line, `autoSortScope`); `PivotField`'s attributes after `name` take defaults, and
+  `compact`, `outline` and `show_all` are `bool | None` (the reader always fills them; `None`
+  is a build's "not given"); `DataField.show_data_as` reads the six forms Excel stores in the data
   field's x14 extension (`percentOfParentRow`, `percentOfParentCol`, `percentOfParent`,
   `percentOfRunningTotal`, `rankAscending`, `rankDescending`).
 - `xlio.edit.Sheet.freeze(rows, columns)` and `unfreeze()`: frozen panes in the sheet's first view,
@@ -189,9 +194,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sharing a cache together as Excel refreshes them (every table on a touched cache required, the
   cache and its records written once); `refresh_pivot` refuses a table whose cache another
   table shares.
-- `xlio.edit.Sheet.add_pivot_table(source, refresh, *, row, column, rows=(), columns=(), values,
-  name=None)`: a pivot table of the core subset (data fields summed, counted, averaged, or
-  their max or min) made from a range of the workbook, as Excel's
+- `xlio.edit.Sheet.add_pivot_table(source, refresh, *, row, column, rows=(), columns=(), pages=(),
+  values, fields={}, form="compact", values_axis="columns", values_position=None,
+  row_grand_totals=True, column_grand_totals=True, empty_text=None, error_text=None,
+  merge_labels=False, style="PivotStyleLight16", name=None)`: a pivot table of any shape
+  `refresh_pivot` refreshes made from a range of the workbook: page fields (above the table,
+  which moves down where the rows above cannot hold them; one item chosen, or several), data
+  fields by any of the eleven functions or given as `xlio.DataField`s (shown as another value,
+  their names and number formats), the values field on the rows or columns at any place,
+  compact, outline or tabular form, grand totals off, texts for empty cells and errors, merged
+  labels, a style, and each field's settings given as the reader's `xlio.PivotField` (caption,
+  subtotals, their place, items without data, number format, order, sort by values, repeated
+  labels, blank lines), what a build derives (axis, data field, items, and where `None`, the
+  form's and Excel's own settings) checked against what is given; made as Excel's
   Insert > PivotTable dialog makes one (its own cache, `createdVersion` 8, `PivotStyleLight16`,
   data fields with their field's number format, named as Excel names fields added in turn
   (`Sum of Amount`, `Count of Amount2`), fitting columns on update
