@@ -291,8 +291,8 @@ def _chain(
             sort_at=sorts.get(names[i], (None, None))[1] or None,
         ) for i in axis},
         pages={names[p.field]: p.item for p in table.page_fields},
-        row_grand_totals=table.row_grand_totals,
-        column_grand_totals=table.column_grand_totals,
+        grand_totals_for_columns=table.row_grand_totals,  # xlio's names are the file's
+        grand_totals_for_rows=table.column_grand_totals,
         **_values_place(table),
     )  # fmt: skip
     items = {
