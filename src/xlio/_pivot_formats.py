@@ -463,6 +463,9 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         if g.data > 1:  # (capture pivot_axis_formats, rows_grandcol_*)
             raise ValueError("a pivot area on the grand column without column fields")
         return {(g.top, g.first_column)}
+    placed = {*g.rows, *g.cols, *g.page_fields, -2}
+    if any(r.field not in placed for r in f.references):  # a field on no axis shows no labels:
+        return set()  # nothing, beside a row item too (capture pivot_formats_rest, lab_none_*)
     row_refs = [r for r in f.references if r.field in g.rows]
     col_refs = [r for r in f.references if r.field in g.cols]
     data_refs = [r for r in f.references if r.field == -2]
@@ -565,6 +568,8 @@ def _button(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         return {(g.top, g.first_column + level)}
     if f.axis == "axisPage" and f.field in g.page_fields:  # the field by cache index
         return {(g.page_row(f.field), g.left)}
+    if f.axis is None and f.field not in (*g.rows, *g.cols, *g.page_fields):  # no button drawn
+        return set()  # (capture pivot_formats_rest, btn_none*)
     raise ValueError(f"a pivot area of a button on {f.axis or 'no axis'}")
 
 
@@ -795,6 +800,8 @@ def _check(
             new = [i for i in refresh.items.get(name, ()) if i.type == "data"]
             if drops:  # renumbered to the new items already (remapped)
                 old = new
+            if not old and _off_axes(table, ref.field):  # dropped by the refresh (remapped)
+                continue
             if ref.items is not None and max(ref.items) >= len(old):
                 raise ValueError("a pivot format naming an item that is not a data item")
 
@@ -805,6 +812,12 @@ def _moves(table: PivotTable, refresh: PivotRefresh, field: int) -> dict[int, in
     new = [i for i in refresh.items.get(table.fields[field].name, ()) if i.type == "data"]
     places = {identity(i.value): k for k, i in enumerate(new)}
     return {k: places[identity(i.value)] for k, i in enumerate(old) if identity(i.value) in places}
+
+
+def _off_axes(table: PivotTable, field: int) -> bool:
+    """Whether a pivot field is on no axis."""
+    pages = {p.field for p in table.page_fields}
+    return field not in (*table.row_fields, *table.column_fields, *pages)
 
 
 def remapped(
@@ -823,6 +836,9 @@ def remapped(
                 refs.append(ref)
                 continue
             olds = [i for i in table.fields[ref.field].items if i.type == "data"]
+            if not olds and _off_axes(table, ref.field):  # an item of a field without items:
+                refs.append(None)  # the record dropped (capture pivot_formats_rest, lab_none_*)
+                continue
             if max(ref.items) >= len(olds):
                 raise ValueError("a pivot format naming an item that is not a data item")
             moves = _moves(table, refresh, ref.field)
@@ -1015,23 +1031,30 @@ _ALIGNMENT = ("horizontal", "vertical", "textRotation", "wrapText", "indent", "r
               "justifyLastLine", "shrinkToFit", "readingOrder")  # fmt: skip
 
 
-def _alignment(body: str, change: str) -> str:
-    """The cell's alignment with the differential one's horizontal alignment laid on it.
+_ALIGNMENT_DEFAULTS = {"horizontal": "general", "vertical": "bottom", "textRotation": "0",
+                       "wrapText": "0", "indent": "0", "relativeIndent": "0",
+                       "justifyLastLine": "0", "shrinkToFit": "0", "readingOrder": "0"}  # fmt: skip
 
-    Its default reading order left out; the rest, the indent too, as the cell had it.
+
+def _alignment(body: str, change: str) -> str:
+    """The cell's alignment with the differential one's laid on it, or ``""`` for none.
+
+    Each attribute given replaces the cell's; those then at their defaults are left out, the
+    element too when none is left (Excel's full form takes a label's left alignment away:
+    capture ``pivot_formats_rest``).
     """
     have = re.search(r"<alignment\b([^>]*)/>", body)
     attrs = dict(re.findall(r'(\w+)="([^"]*)"', have[1])) if have else {}
     given = dict(re.findall(r'(\w+)="([^"]*)"', change))
-    if given.get("readingOrder", "0") == "0":
-        given.pop("readingOrder", None)
-    if set(given) - {"horizontal"}:
+    if set(given) - set(_ALIGNMENT):
         raise ValueError(
-            f"a pivot format's alignment setting {sorted(set(given) - {'horizontal'})[0]}"
+            f"a pivot format's alignment setting {sorted(set(given) - set(_ALIGNMENT))[0]}"
         )
     attrs.update(given)
-    text = " ".join(f'{k}="{attrs[k]}"' for k in _ALIGNMENT if k in attrs)
-    return f"<alignment {text}/>"
+    kept = [k for k in _ALIGNMENT if k in attrs and attrs[k] != _ALIGNMENT_DEFAULTS[k]]
+    if not kept:
+        return ""
+    return "<alignment " + " ".join(f'{k}="{attrs[k]}"' for k in kept) + "/>"
 
 
 def restyle(styles: Any, xf: str, dxf: str, outer: frozenset[str] = frozenset(_SIDES)) -> str:

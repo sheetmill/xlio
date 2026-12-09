@@ -30,6 +30,7 @@ from capture import (
     pivot_filters,
     pivot_formats,
     pivot_formats_columns,
+    pivot_formats_rest,
     pivot_functions,
     pivot_grand_formats,
     pivot_group,
@@ -842,6 +843,15 @@ def test_formats_naming_items_a_cache_drops(case, platform):
     assert (re.sub(r'(<reference [^>]*?) count="\d+"', r"\1", mine[0]) if mine else None) == (
         re.sub(r'(<reference [^>]*?) count="\d+"', r"\1", excels[0]) if excels else None
     )
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_formats_rest.CASES))
+def test_formats_on_fields_off_the_axes_and_alignments(case, platform):
+    """A button or labels naming a field on no axis; alignments other than horizontal laid over
+    the cells' own (capture ``pivot_formats_rest``)."""
+    ours, excel = _layouts(case, platform, pivot_formats_rest)
+    assert _resaved(ours) == _resaved(excel)
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])

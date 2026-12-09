@@ -199,7 +199,7 @@ def test_borders_and_alignment_as_excel_lays_them(case, platform):
 
 @pytest.mark.parametrize("together", [False, True])
 def test_a_refusal_while_laying_cells_leaves_nothing_written(together):
-    """A refusal that comes while the cells are laid (a differential alignment not captured)
+    """A refusal that comes while the cells are laid (a differential protection, not captured)
     leaves the package as it was: no cell, merge or format of the table written."""
     data = template("compact", [("red", (_LAB, [(0, [2], "")]))], {})
     with zipfile.ZipFile(io.BytesIO(data)) as src:
@@ -207,7 +207,7 @@ def test_a_refusal_while_laying_cells_leaves_nothing_written(together):
     fill = re.search(rb"<dxf>.*?</dxf>", parts["xl/styles.xml"], re.S)
     assert fill is not None
     parts["xl/styles.xml"] = parts["xl/styles.xml"].replace(
-        fill[0], b'<dxf><alignment vertical="top"/></dxf>', 1)  # fmt: skip
+        fill[0], b'<dxf><protection locked="0"/></dxf>', 1)  # fmt: skip
     changed = io.BytesIO()
     with zipfile.ZipFile(changed, "w") as dst:
         for name, body in parts.items():
@@ -222,7 +222,7 @@ def test_a_refusal_while_laying_cells_leaves_nothing_written(together):
                     if together
                     else (lambda: package.sheet("Pivot").refresh_pivot("PT", _refreshed("compact")))
                 )
-                with pytest.raises(ValueError, match="alignment setting"):
+                with pytest.raises(ValueError, match="format setting protection"):
                     run()
             package.save_to(out)
         with zipfile.ZipFile(out) as z:
