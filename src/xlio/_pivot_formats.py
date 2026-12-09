@@ -48,7 +48,14 @@ from dataclasses import dataclass
 from typing import Any
 
 from xlio._pivot import PivotTable
-from xlio._pivot_write import Layout, PivotRefresh, chosen_items, identity, tabular_form
+from xlio._pivot_write import (
+    Layout,
+    PivotRefresh,
+    chosen_items,
+    identity,
+    pairs,
+    tabular_form,
+)
 
 __all__ = ["PivotFormat", "cell_formats", "read_formats", "restyle"]
 
@@ -181,8 +188,8 @@ class _Grid:
         self.table = table
         self.rows = [i for i in table.row_fields if i >= 0]
         self.cols = [i for i in table.column_fields if i >= 0]
-        self.row_lines = list(refresh.row_lines)
-        self.col_lines = list(refresh.column_lines)
+        self.row_lines = pairs(refresh.row_lines)
+        self.col_lines = pairs(refresh.column_lines)
         self.data = len(table.data_fields)
         self.tabular = tabular_form(table)
         self.top, self.left, self.bottom, self.right = at.top, at.left, at.bottom, at.right

@@ -240,6 +240,8 @@
 .. autodata:: xlio.CacheValue
 
 .. autodata:: xlio.SubtotalFunction
+
+.. autodata:: xlio.ALL_ITEMS
 ```
 
 ## Tables, table styles and filters

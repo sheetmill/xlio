@@ -51,6 +51,7 @@ from xlio._patch import (
     patch,
 )
 from xlio._pivot import (
+    ALL_ITEMS,
     CacheField,
     CacheValue,
     DataField,
@@ -164,6 +165,7 @@ from xlio._workbook import (
 __version__ = "0.8.0"
 
 __all__ = [
+    "ALL_ITEMS",
     "Alignment",
     "Alternate",
     "Anchor",

@@ -191,7 +191,8 @@ def test_refusals(bases):
         with pytest.raises(ValueError, match="one grand total, last"):
             add(r=dataclasses.replace(refresh, row_lines=refresh.row_lines[:-1]))
         with pytest.raises(ValueError, match="past its field's items"):
-            add(r=dataclasses.replace(refresh, row_lines=[((9,), "item"), ((), "grand")]))
+            add(r=dataclasses.replace(refresh, row_lines=[xlio.PivotLine("data", 0, (9,)),
+                                                        xlio.PivotLine("grand", 0, ())]))
         with pytest.raises(ValueError, match="outside the table's lines"):
             add(r=dataclasses.replace(refresh, values={(99, 0, 0): 1}))
         with pytest.raises(ValueError, match="over a value in H20"):

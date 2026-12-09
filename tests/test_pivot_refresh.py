@@ -49,8 +49,18 @@ CAPTURES = Path(__file__).parent / "captures"
 CASES = [c for c in pivot_refresh.CASES if c != "return"]
 
 
+_TYPES = {"item": "data", "subtotal": "default", "grand": "grand"}
+
+
+def as_lines(pairs: list) -> list[xlio.PivotLine]:
+    """(members, kind) pairs as the lines a refresh takes: ``item`` a ``data`` line,
+    ``subtotal`` a ``default`` one, a subtotal function's type as it is."""
+    return [xlio.PivotLine(_TYPES.get(kind, kind), 0, tuple(m)) for m, kind in pairs]
+
+
 def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: int, rows: bool):
-    """Each line and its kind: ``subtotal`` for a line holding a parent's totals."""
+    """Each line and its kind: ``subtotal`` for a line holding a parent's totals, a subtotal
+    function's type for its line."""
     axis = table.row_fields if rows else table.column_fields
     placed = [table.fields[i] for i in axis if i >= 0]
     if rows and not placed and -2 not in axis:  # no row fields: one line, as compute gives it
@@ -69,6 +79,8 @@ def _lines(table: xlio.PivotTable, lines: tuple[xlio.PivotLine, ...], fields: in
             out.append(((), "grand"))
         elif line.type == "default":
             out.append((members, "subtotal"))
+        elif line.type != "data":  # a subtotal function's line
+            out.append((members, line.type))
         elif len(members) == fields:
             out.append((members, "item"))
         else:  # a parent's line: its totals, when they are on and shown at the top
@@ -205,8 +217,8 @@ def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefr
             for f in cache.fields
             if f.group is not None and f.group.range is not None
         },
-        row_lines=row_lines,
-        column_lines=column_lines,
+        row_lines=as_lines(row_lines),
+        column_lines=as_lines(column_lines),
         values=values,
         refreshed_by="user",
         number_formats={f.name: f.number_format for f in cache.fields},
@@ -298,10 +310,10 @@ def test_refusals():
             sheet.refresh_pivot("PT", dataclasses.replace(refresh, source={}))
         with pytest.raises(ValueError, match="axis fields"):
             sheet.refresh_pivot("PT", dataclasses.replace(refresh, items={}))
-        deep = [((0, 0, 0), "item"), *refresh.row_lines]  # deeper than the row fields
+        deep = [xlio.PivotLine("data", 0, (0, 0, 0)), *refresh.row_lines]  # too deep
         with pytest.raises(ValueError, match="row lines do not fit"):
             sheet.refresh_pivot("PT", dataclasses.replace(refresh, row_lines=deep))
-        past = [((99,), "item"), *refresh.row_lines]
+        past = [xlio.PivotLine("data", 0, (99,)), *refresh.row_lines]
         with pytest.raises(ValueError, match="row lines name an item"):
             sheet.refresh_pivot("PT", dataclasses.replace(refresh, row_lines=past))
     for tag, message in (("<dataField ", "without data fields"),):
@@ -627,7 +639,9 @@ def test_a_parent_s_subtotals_given_at_the_top_go_after_its_group():
     Excel's form is (the parent's line, then its subtotals after its group)."""
     rows = _rows(CAPTURES / "windows" / "pivot_shapes.tsv", "nest_compact")
     excel = _captured(rows)
-    lines = list(excel.row_lines)
+    from xlio._pivot_write import pairs
+
+    lines = pairs(excel.row_lines)
     totals = {m: k for k, (m, kind) in enumerate(lines) if kind == "subtotal"}
     moved: list = []
     at = {}  # each line's new index: a parent's totals on its own line
@@ -641,7 +655,7 @@ def test_a_parent_s_subtotals_given_at_the_top_go_after_its_group():
             at[k] = len(moved)
             moved.append((members, kind))
     values = {(at[i], j, d): v for (i, j, d), v in excel.values.items() if i in at}
-    top = dataclasses.replace(excel, row_lines=moved, values=values)
+    top = dataclasses.replace(excel, row_lines=as_lines(moved), values=values)
     outs = []
     for refresh in (excel, top):
         with xlio.edit.open(io.BytesIO(pivot_shapes._base("nest_compact"))) as package:

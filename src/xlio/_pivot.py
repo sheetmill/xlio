@@ -145,6 +145,11 @@ class PivotField:
     sort_type: SortType = "manual"
 
 
+ALL_ITEMS = 1048832
+"""A line's member standing for every item of its field (``<x v="1048832"/>``): the outer members
+of the innermost field's subtotal-by-function lines, which follow every group."""
+
+
 @dataclass(frozen=True, slots=True)
 class PivotLine:
     """A row or column of a pivot table's body (``i`` in ``rowItems`` or ``colItems``).

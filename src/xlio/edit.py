@@ -73,10 +73,11 @@ from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
 from xlio._pictures_write import PictureBox, PictureStep, image_size, image_type
 from xlio._pictures_write import prepare as prepare_pictures
-from xlio._pivot import CacheValue, read_cache, read_pivot_table
+from xlio._pivot import ALL_ITEMS, CacheValue, read_cache, read_pivot_table
 from xlio._pivot_formats import cell_formats, restyle
 from xlio._pivot_write import (
     CACHE_TYPE,
+    FUNCTIONS,
     RECORDS_PLACEHOLDER,
     RECORDS_TYPE,
     TABLE_TYPE,
@@ -89,9 +90,12 @@ from xlio._pivot_write import (
     new_cache_xml,
     new_records_xml,
     new_table_xml,
+    normal_lines,
+    pairs,
     records_xml,
     table_xml,
     tabular_form,
+    whole_lines,
 )
 from xlio._protection import SheetProtection, WorkbookProtection, workbook_element
 from xlio._protection import sheet_stage as protection_stage
@@ -1199,6 +1203,7 @@ class Sheet:
         if self._styles is None or self._stored_cells is None:
             raise ValueError("a sheet not from a package")
         table = step.table
+        refresh = normal_lines(table, refresh)
         _check_pivot(table, refresh)
         at = layout(table, refresh, step.date1904)
         old = parse_box(table.location.ref) or (at.top, at.left, at.top, at.left)
@@ -1362,6 +1367,7 @@ class Sheet:
         fromstring = xml.etree.ElementTree.fromstring
         table = read_pivot_table(fromstring(table_data), "",
                                  read_cache(fromstring(cache_data), "", None))  # fmt: skip
+        refresh = normal_lines(table, refresh)
         _check_pivot(table, refresh)
         at = layout(table, refresh, room.date1904)
         new = moved((at.top, at.left, at.bottom, at.right), 0, 0)  # on the grid
@@ -1674,8 +1680,10 @@ def _check_build(
         for item in items:
             if item.type != "data" or item.index is None or not 0 <= item.index < len(shared):
                 raise ValueError(f"an item of field {n!r} that is not one of its shared items")
-    for lines, fields, axis in ((refresh.row_lines, rows, "row"),
+    for given, fields, axis in ((refresh.row_lines, rows, "row"),
                                 (refresh.column_lines, columns, "column")):  # fmt: skip
+        lines = [(m, "subtotal" if k == "item" and len(m) < len(fields) else k)
+                 for m, k in pairs(whole_lines(given))]  # fmt: skip
         if not lines or lines[-1] != ((), "grand") or ((), "grand") in lines[:-1]:
             raise ValueError(f"the refresh's {axis} lines need one grand total, last")
         for members, kind in lines[:-1]:
@@ -1770,16 +1778,21 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
                                 if f.database_field and f.group is not None}  # fmt: skip
     if set(refresh.items) != axis | listed or set(refresh.shared_items) != listed:
         raise ValueError("the refresh's items are not the pivot table's axis fields'")
-    for lines, fields, side in ((refresh.row_lines, rows, "row"),
-                                (refresh.column_lines, cols, "column")):  # fmt: skip
+    for lines, fields, side in ((pairs(refresh.row_lines), rows, "row"),
+                                (pairs(refresh.column_lines), cols, "column")):  # fmt: skip
         for members, kind in lines:
             if (
-                kind not in ("item", "subtotal", "grand")
+                kind not in ("item", "subtotal", "grand", *FUNCTIONS)
                 or (kind == "grand") != (not members)
                 or (len(members) > len(fields))
             ):
                 raise ValueError(f"the refresh's {side} lines do not fit the table's fields")
-            for k, position in enumerate(members):
+            if kind in FUNCTIONS and members[:-1] == (ALL_ITEMS,) * (len(members) - 1):
+                members = members[-1:]  # the innermost field's: every item of the outer ones
+                k0 = len(fields) - 1
+            else:
+                k0 = 0
+            for k, position in enumerate(members, k0):
                 name = table.fields[fields[k]].name
                 count = len([i for i in refresh.items.get(name, ()) if i.type == "data"])
                 if not 0 <= position < count:

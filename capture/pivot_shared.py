@@ -53,8 +53,9 @@ def base() -> bytes:
                 if p == products[k]) for k in order]  # fmt: skip
     refresh = PivotRefresh(
         source=source, items={"Product": items}, shared_items={"Product": products},
-        row_lines=[*[((i,), "item") for i in range(len(order))], ((), "grand")],
-        column_lines=[((), "grand")],
+        row_lines=[*[xlio.PivotLine("data", 0, (i,)) for i in range(len(order))],
+                   xlio.PivotLine("grand", 0, ())],
+        column_lines=[xlio.PivotLine("grand", 0, ())],
         values={**{(i, 0, 0): float(v) for i, v in enumerate(sums)},
                 (len(order), 0, 0): float(sum(sums))},
         refreshed_by="user",

@@ -46,6 +46,7 @@ from capture import (
 
 import xlio
 import xlio.edit
+from xlio._pivot_write import normal_lines
 from xlio.edit import PivotRefresh
 
 pivot = pytest.importorskip("xlrecalc.pivot")
@@ -113,8 +114,8 @@ def _refresh(state: bytes | Path, changed: Path) -> bytes:
         items={n: [xlio.PivotItem("data", i.shared, _back(i.value), missing=i.missing)
                    for i in items] for n, items in result.items.items()},
         shared_items={n: [_back(v) for v in s] for n, s in result.shared_items.items()},
-        row_lines=[(line.members, line.kind) for line in result.row_lines],
-        column_lines=[(line.members, line.kind) for line in result.column_lines],
+        row_lines=_file_lines(result.row_lines),
+        column_lines=_file_lines(result.column_lines),
         values={k: _back(v) for k, v in result.values.items()},
         refreshed_by="user",
         number_formats=number_formats,
@@ -183,6 +184,22 @@ _SHOWN = {
 _FUNCTIONS = {"sum": "sum", "countA": "count", "avg": "average", "max": "max", "min": "min",
               "product": "product", "count": "count_numbers", "stdDev": "stdev",
               "stdDevP": "stdevp", "var": "var", "varP": "varp"}  # fmt: skip
+
+
+_FILE = {v: k for k, v in _FUNCTIONS.items()}  # compute's function names to the file's
+
+
+def _file_lines(lines: Any) -> list[xlio.PivotLine]:
+    """compute's lines as the file's (``rowItems``): an item a ``data`` line, a subtotal its
+    function's type or ``default``, compute's ``ALL_ITEMS`` the file's."""
+    out = []
+    for line in lines:
+        kind = {"item": "data", "grand": "grand"}.get(line.kind)
+        if kind is None:
+            kind = _FILE[line.function] if line.function else "default"
+        members = tuple(xlio.ALL_ITEMS if m == pivot.ALL_ITEMS else m for m in line.members)
+        out.append(xlio.PivotLine(kind, 0, members))
+    return out
 
 
 def _data_field(table: xlio.PivotTable, d: xlio.DataField) -> Any:
@@ -283,8 +300,8 @@ def _chain(
         items=items,
         shared_items=shared,
         groups=groups,
-        row_lines=[(line.members, line.kind) for line in result.row_lines],
-        column_lines=[(line.members, line.kind) for line in result.column_lines],
+        row_lines=_file_lines(result.row_lines),
+        column_lines=_file_lines(result.column_lines),
         values={k: _back(v) for k, v in result.values.items()},
         refreshed_by="user",
         number_formats=excel.number_formats,
@@ -337,9 +354,9 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
         ours, theirs = getattr(refresh, name), getattr(excel, name)
         assert {k: list(v) for k, v in ours.items()} == {k: list(v) for k, v in theirs.items()}
     if not case.startswith("nest_compact"):  # compute's form: a parent's totals at the top
-        assert list(refresh.row_lines) == list(excel.row_lines)
+        assert normal_lines(table, refresh).row_lines == normal_lines(table, excel).row_lines
         assert dict(refresh.values) == dict(excel.values)
-    assert list(refresh.column_lines) == list(excel.column_lines)
+    assert normal_lines(table, refresh).column_lines == normal_lines(table, excel).column_lines
     assert refresh.groups == excel.groups
     out = io.BytesIO()
     with xlio.edit.open(_before(suite, case), platform=platform) as package:

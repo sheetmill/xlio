@@ -50,11 +50,18 @@ from __future__ import annotations
 import datetime
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
 from xlio._errors import ErrorCode
-from xlio._pivot import CacheValue, FieldGroup, GroupRange, PivotItem, PivotTable
+from xlio._pivot import (
+    CacheValue,
+    FieldGroup,
+    GroupRange,
+    PivotItem,
+    PivotLine,
+    PivotTable,
+)
 from xlio._write import number_text
 
 __all__ = [
@@ -91,11 +98,18 @@ class PivotRefresh:
         items: Each axis field's items, in item order: ``PivotItem("data", index, value,
             missing=...)``, ``index`` into the field's ``shared_items``.
         shared_items: Each axis field's shared items, in the cache's order.
-        row_lines: The rows, top to bottom: each line's member positions in its fields' items,
-            outermost first, and its kind: ``subtotal`` for a line holding a parent's totals (at
-            the top of its group, or below it where the field's subtotals are at the bottom),
-            ``item`` for any other line of items (a parent's without totals among them).
-        column_lines: The columns, left to right; without column fields one grand line.
+        row_lines: The rows, top to bottom, as the reader gives them (:class:`xlio.PivotLine`,
+            ``rowItems``), before the values field's lines: each line's member positions in its
+            fields' items, outermost first (``repeat`` taking leading members from the line
+            before, as the file does, or 0 and every member given), and its ``type``: ``data``
+            for a line of items, ``default`` for a parent's automatic subtotal (at the top of
+            its group, or below it; a parent's ``data`` line holds its totals where the field's
+            subtotals are at the top), a subtotal function (``sum``, ``countA``, ...) for that
+            function's line, ``grand`` for the grand total, last. The innermost field's
+            subtotal-by-function lines follow every group, their outer members
+            :data:`xlio.ALL_ITEMS`. ``data_field`` is 0.
+        column_lines: The columns, left to right, likewise; without column fields one grand
+            line.
         values: ``(row line, column line, data field)`` to its value; ``None`` an empty cell.
         refreshed_by: The name written as who refreshed it (``refreshedBy``), as the caller gives
             it: the author an editing tool is told to write, never read from the machine's
@@ -122,14 +136,96 @@ class PivotRefresh:
     source: Mapping[str, Sequence[CacheValue]]
     items: Mapping[str, Sequence[PivotItem]]
     shared_items: Mapping[str, Sequence[CacheValue]]
-    row_lines: Sequence[tuple[tuple[int, ...], LineKind]]
-    column_lines: Sequence[tuple[tuple[int, ...], LineKind]]
+    row_lines: Sequence[PivotLine]
+    column_lines: Sequence[PivotLine]
     values: Mapping[tuple[int, int, int], CacheValue]
     refreshed_by: str | None
     number_formats: Mapping[str, int] = field(default_factory=dict)
     refreshed: datetime.datetime | None = None
     groups: Mapping[str, FieldGroup] = field(default_factory=dict)
     item_texts: Mapping[str, Sequence[str]] = field(default_factory=dict)
+
+
+FUNCTIONS = frozenset({"sum", "countA", "avg", "max", "min", "product", "count", "stdDev",
+                       "stdDevP", "var", "varP"})  # fmt: skip
+"""The line types of subtotals by function."""
+_FUNCTION_WORDS = {"sum": "Sum", "countA": "Count", "avg": "Average", "max": "Max", "min": "Min",
+                   "product": "Product", "count": "Count", "stdDev": "StdDev",
+                   "stdDevP": "StdDevp", "var": "Var", "varP": "Varp"}  # fmt: skip
+"""A subtotal function's word in its line's label (capture ``pivot_options``): ``East Count``
+for ``countA`` and ``count`` alike."""
+
+
+def normal_lines(table: PivotTable, refresh: PivotRefresh) -> PivotRefresh:
+    """``refresh`` with its lines' members whole and a parent's totals typed ``default``.
+
+    Members whole: ``repeat`` 0. A parent's line holds its totals where its field's subtotals
+    are on, at the top, one function or the automatic one, not in tabular form, or where the
+    item is collapsed; with the values on the rows, never.
+
+    Raises:
+        ValueError: A blank line, or a line of the values field's.
+    """
+    names = [f.name for f in table.fields]
+    rows = [i for i in table.row_fields if i >= 0]
+    tabular = tabular_form(table)
+    values = -2 in table.row_fields  # its parents' totals after their groups (pivot_shapes)
+
+    def resolve(lines: Sequence[PivotLine], on_rows: bool) -> list[PivotLine]:
+        out: list[PivotLine] = []
+        previous: tuple[int, ...] = ()
+        for line in lines:
+            if line.type == "blank":
+                raise ValueError("a pivot line that is blank")
+            if line.data_field:
+                raise ValueError("a pivot line of a data field (lines come before the values')")
+            members = previous[: line.repeat] + tuple(line.members)
+            previous = members
+            kind = line.type
+            if kind in FUNCTIONS and on_rows and 0 < len(members) < len(rows):
+                field = table.fields[rows[len(members) - 1]]
+                functions = set(field.subtotals) - {"default"}
+                if len(functions) == 1 and field.subtotal_top and not tabular:
+                    kind = "default"  # one function at the top: the automatic one's place
+            if kind == "data" and on_rows and 0 < len(members) < len(rows) and not values:
+                field = table.fields[rows[len(members) - 1]]
+                items = [i for i in refresh.items.get(names[rows[len(members) - 1]], ())
+                         if i.type == "data"]  # fmt: skip
+                k = members[-1]
+                folded = 0 <= k < len(items) and not items[k].show_details
+                functions = set(field.subtotals) - {"default"}
+                on = bool(field.subtotals) and field.subtotal_top and not tabular
+                if folded or (on and len(functions) <= 1):
+                    kind = "default"
+            out.append(PivotLine(kind, 0, members))
+        return out
+
+    return replace(refresh, row_lines=resolve(refresh.row_lines, True),
+                   column_lines=resolve(refresh.column_lines, False))  # fmt: skip
+
+
+def whole_lines(lines: Sequence[PivotLine]) -> list[PivotLine]:
+    """``lines`` with their members whole (``repeat`` resolved)."""
+    out: list[PivotLine] = []
+    previous: tuple[int, ...] = ()
+    for line in lines:
+        previous = previous[: line.repeat] + tuple(line.members)
+        out.append(PivotLine(line.type, 0, previous, line.data_field))
+    return out
+
+
+def pairs(lines: Sequence[PivotLine]) -> list[tuple[tuple[int, ...], str]]:
+    """Normal lines (:func:`normal_lines`) as (members, kind).
+
+    The kind: ``item``, ``subtotal`` (the automatic one), ``grand``, or the subtotal function's
+    line type (``sum``, ...).
+    """
+    kinds = {"data": "item", "default": "subtotal", "grand": "grand"}
+    return [(tuple(line.members), kinds.get(line.type, line.type)) for line in lines]
+
+
+def function_word(kind: str) -> str:
+    return _FUNCTION_WORDS[kind]
 
 
 # Values ---------------------------------------------------------------------------------------
@@ -576,7 +672,7 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
             if rows:
                 cells[top + heads, left] = (row_caption, "button", 0, 0)
         previous: tuple[int, ...] = ()
-        for j, (members, kind) in enumerate(refresh.column_lines):
+        for j, (members, kind) in enumerate(pairs(refresh.column_lines)):
             column = first_column + j * per
             if kind == "grand":
                 for d in range(per):
@@ -611,7 +707,7 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
         width = max(len(data), 1)
         header_row, data_row = (1 if len(data) == 1 else 0), 1
     shown_before: tuple[int, ...] = ()
-    for i, (members, kind) in enumerate(refresh.row_lines):
+    for i, (members, kind) in enumerate(pairs(refresh.row_lines)):
         row = first_row + i
         if kind == "grand" and not rows:  # the data field's name (capture pivot_layouts)
             cells[row, left] = (data[0].name, "plain", 0, 0)
@@ -796,7 +892,7 @@ def _values_on_rows(
             got = serial(got, date1904)
         cells[row, first_column] = (got, "value", 0, data[d].number_format or 0)
 
-    for i, members, kind in value_row_order(refresh.row_lines):
+    for i, members, kind in value_row_order(pairs(refresh.row_lines)):
         if kind == "grand":
             for d in range(len(data)):
                 role = "plain" if tabular else "row"
@@ -849,15 +945,15 @@ def _common(a: tuple[int, ...], b: tuple[int, ...]) -> int:
 
 
 def value_row_order(
-    lines: Sequence[tuple[tuple[int, ...], LineKind]],
-) -> list[tuple[int, tuple[int, ...], LineKind]]:
+    lines: Sequence[tuple[tuple[int, ...], str]],
+) -> list[tuple[int, tuple[int, ...], str]]:
     """With the values on the rows, each line by its index, in the order Excel shows them.
 
     A parent's subtotal line given at the top of its group (compute's ``subtotal_top``) is
     shown as the parent's own line there and its subtotals after the group, as Excel lays out
     a table with its values on the rows (capture ``pivot_shapes``, case ``nest_compact``).
     """
-    out: list[tuple[int, tuple[int, ...], LineKind]] = []
+    out: list[tuple[int, tuple[int, ...], str]] = []
     waiting: list[tuple[int, tuple[int, ...]]] = []  # subtotals moved after their groups
 
     def close(members: tuple[int, ...] | None) -> None:
@@ -879,7 +975,7 @@ def value_row_order(
 
 
 def _value_row_lines(
-    lines: Sequence[tuple[tuple[int, ...], LineKind]], count: int, tabular: bool, depth: int
+    lines: Sequence[tuple[tuple[int, ...], str]], count: int, tabular: bool, depth: int
 ) -> str:
     """``rowItems`` for lines each shown once per data field, under ``depth`` row fields.
 
@@ -920,7 +1016,7 @@ def _value_row_lines(
 
 
 def _lines(
-    lines: Sequence[tuple[tuple[int, ...], LineKind]],
+    lines: Sequence[tuple[tuple[int, ...], str]],
     values_axis: int,
     *,
     rows: bool = False,
@@ -956,7 +1052,7 @@ def _lines(
     return "".join(out)
 
 
-def _data_lines(lines: Sequence[tuple[tuple[int, ...], LineKind]], count: int) -> str:
+def _data_lines(lines: Sequence[tuple[tuple[int, ...], str]], count: int) -> str:
     """``colItems`` for column lines each shown once per data field.
 
     The values field is last among the column fields (capture ``pivot_combos``).
@@ -1038,7 +1134,7 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
         out += data[cursor : m.start()] + element
         cursor = m.end()
     data = out + data[cursor:]
-    rows = refresh.row_lines
+    rows = pairs(refresh.row_lines)
     bottom = frozenset(
         k for k, i in enumerate(i for i in table.row_fields if i >= 0)
         if not table.fields[i].subtotal_top or not table.fields[i].outline
@@ -1061,11 +1157,11 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
                   data, count=1, flags=re.S)  # fmt: skip
     values_axis = len(table.data_fields) if -2 in table.column_fields else 0
     if values_axis and len(table.column_fields) > 1:  # each line once per data field
-        col_items = _data_lines(refresh.column_lines, values_axis)
+        col_items = _data_lines(pairs(refresh.column_lines), values_axis)
     elif values_axis:
-        col_items = _lines(refresh.column_lines, values_axis)
+        col_items = _lines(pairs(refresh.column_lines), values_axis)
     elif table.column_fields:
-        lines = refresh.column_lines
+        lines = pairs(refresh.column_lines)
         col_items = f'<colItems count="{len(lines)}">{_lines(lines, 0)}</colItems>'
     else:
         col_items = '<colItems count="1"><i/></colItems>'

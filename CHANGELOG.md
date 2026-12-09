@@ -62,7 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   grand totals on or off, page fields showing every item or one, items hidden, dates and numbers
   grouped by ranges (`PivotRefresh.groups`); a table with
   conditional formats of its own is refused) refreshed
-  from a computed result as Excel writes a refresh: the cache definition with its shared items and
+  from a computed result as Excel writes a refresh (its row and column lines given as the reader's
+  `PivotLine`s, typed as the file types them, members as the file writes them or whole): the cache definition with its shared items and
   flags, the records, the table's items, lines and location, and its cells with Excel's formats;
   returns the table's new range. A table's own formats (`<formats>`: parts of the table a person
   formatted) are kept and laid on the cells they cover after the refresh, as Excel lays them
@@ -112,6 +113,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `xlio.edit.SheetFormat` (`thickTop`, `thickBottom`), `False` removing them: the marks Excel
   writes on rows and sheets whose whole lines take a style with thick borders (Heading 1); which
   rows to mark is the caller's.
+- `xlio.ALL_ITEMS` (1048832): a pivot line's member standing for every item of its field, as the
+  file writes it (the outer members of the innermost field's subtotal-by-function lines).
 - `xlio.edit.Workbook.refresh_pivots(refreshes)`: pivot tables refreshed by sheet and name, those
   sharing a cache together as Excel refreshes them (every table on a touched cache required, the
   cache and its records written once); `refresh_pivot` refuses a table whose cache another
