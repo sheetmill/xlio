@@ -64,7 +64,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   grouped by ranges or by hand (`PivotRefresh.groups`, a group by hand's `discrete` and `items`
   written as `discretePr` and `groupItems`; capture `pivot_group`; a refresh in which a date
   grouped by hand leaves a field of dates alone is refused, as Excel then removes the whole
-  grouping), items keeping a caption they had (a renamed item or group); a table with
+  grouping), items keeping a caption they had (a renamed item or group), calculated fields
+  (a cache field with a `formula`, `databaseField="0"`) kept as they were, their cells'
+  values the refresh's (`tests/files/pivot_calc`, Excel's refreshes); a table with
   conditional formats of its own is refused) refreshed
   from a computed result as Excel writes a refresh (its row and column lines given as the reader's
   `PivotLine`s, typed as the file types them, members as the file writes them or whole): the cache definition with its shared items and

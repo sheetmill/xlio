@@ -261,3 +261,29 @@ def test_formats_beside_the_values_field_among_the_columns(path):
         return re.sub(r'(<reference [^>]*?) count="\d+"', r"\1", found[0] if found else "")
 
     assert records(out.getvalue()) == records(data)
+
+
+CALCULATED = Path(__file__).parent / "files" / "pivot_calc"
+
+
+@pytest.mark.parametrize("path", sorted(CALCULATED.glob("*.xlsx")), ids=lambda p: p.stem)
+def test_tables_with_calculated_fields(path):
+    """Excel's refreshes of tables with calculated fields (a cache field with a formula and no
+    records' values): refreshed from its own data and cells, the table gives Excel's cells
+    again, its calculated fields kept as they were."""
+    from tests.test_pivot_refresh import _refresh_of
+
+    data = path.read_bytes()
+    book = xlio.open(io.BytesIO(data))
+    sheet = next(s for s in book if s.pivot_tables)
+    cells = {(c.row, c.column): c.value for c in sheet.cells()}
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        for table in sheet.pivot_tables:
+            refresh = _refresh_of(table, list(table.cache.records()), cells)
+            package.sheet(sheet.name).refresh_pivot(table.name, refresh)
+        package.save_to(out)
+    assert pivot_formats.records(out.getvalue()) == pivot_formats.records(data)
+    fields = [f for f in xlio.open(io.BytesIO(out.getvalue()))[sheet.name].pivot_tables[0]
+              .cache.fields if f.formula is not None]  # fmt: skip
+    assert fields == [f for f in sheet.pivot_tables[0].cache.fields if f.formula is not None]
