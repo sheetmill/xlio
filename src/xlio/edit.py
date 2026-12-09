@@ -2087,6 +2087,24 @@ def _as_typed(text: str) -> Any:
     return text
 
 
+def _driven_by(reading: Any, sheet: str, table: str) -> str | None:
+    """``slicer`` or ``timeline`` where one of the workbook's caches names the pivot table."""
+    ids = {}
+    for e in reading._book.root.iter():  # the workbook part, wherever it lies
+        if e.tag.endswith("}sheet") and e.get("name") is not None:
+            ids[e.get("name")] = e.get("sheetId")
+    for part in reading.parts:
+        kind = ("slicer" if part.startswith("xl/slicerCaches/") else
+                "timeline" if part.startswith("xl/timelineCaches/") else None)  # fmt: skip
+        if kind is None or not part.endswith(".xml"):
+            continue
+        for e in reading.parts.xml(part).iter():
+            if (e.tag.endswith("}pivotTable") and e.get("name", "").casefold() == table.casefold()
+                    and e.get("tabId") == ids.get(sheet)):  # fmt: skip
+                return kind
+    return None
+
+
 def _laid_out(
     table: xlio.PivotTable, refresh: PivotRefresh, options: _Options, date1904: bool
 ) -> tuple[PivotRefresh, Any, list[str]]:
@@ -2631,6 +2649,9 @@ class Package:
                                if s.tag.endswith("}worksheetSource")), None)  # fmt: skip
                 if source is not None and f"{{{_REL}}}id" in source.attrib:
                     raise ValueError("a pivot table whose source is a range of another workbook")
+                driven = _driven_by(reading, sheet, table.name)
+                if driven:  # its filter is the slicer's or timeline's (not modeled yet)
+                    raise ValueError(f"a pivot table a {driven} drives (not modeled yet)")
                 options = _layout_options(reading.parts.xml(table.part), table)
                 formats: tuple[Any, ...] = ()
                 drops = False

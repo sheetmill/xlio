@@ -1335,3 +1335,23 @@ def test_cache_field_names_as_excel_numbers_a_repeated_header():
     assert xlio.cache_field_names(["a", "A", "a2", "a"]) == ("a", "A2", "a22", "a3")
     with pytest.raises(ValueError, match="without a header"):
         xlio.cache_field_names(["a", ""])
+
+
+def test_a_table_a_slicer_drives_is_refused(tmp_path):
+    """A slicer cache naming the table (its ``pivotTables``): the slicer's selection is the
+    table's filter, not modeled yet, so refused by name."""
+    data = (FILES / "basic.before.xlsx").read_bytes()
+    cache = ('<?xml version="1.0" encoding="UTF-8"?><slicerCacheDefinition xmlns="http://schemas.'
+             'microsoft.com/office/spreadsheetml/2009/9/main" name="Slicer_Region" '
+             'sourceName="Region"><pivotTables><pivotTable tabId="3" name="PT"/></pivotTables>'
+             "</slicerCacheDefinition>")  # fmt: skip
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            dst.writestr(info, src.read(info))
+        dst.writestr("xl/slicerCaches/slicerCache1.xml", cache)
+    with (
+        xlio.edit.open(io.BytesIO(out.getvalue())) as package,
+        pytest.raises(ValueError, match="a slicer drives"),
+    ):
+        package.sheet("Pivot").refresh_pivot("PT", _refresh(FILES / "basic.after.xlsx"))

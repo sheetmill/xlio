@@ -262,6 +262,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
 ### Fixed
+- `refresh_pivot` and `refresh_pivots` refuse a pivot table a slicer or timeline drives (its slicer
+  or timeline cache names it): its filter is theirs, not modeled yet; they refreshed it
+  without it.
 - `xlio.edit.Sheet.add_table(insert_row=True)` writes `insertRow`; the flag was lost before the save.
 - A refresh writes a pivot table's text for empty cells into them as Excel does, as a cell typed
   with it (capture `pivot_null_string`): text as text, `-` and a number as numbers; it wrote 0
