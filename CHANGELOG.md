@@ -207,6 +207,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
 ### Fixed
+- `refresh_pivot` and `refresh_pivots` change nothing when they refuse: a refusal that came while
+  a table's cells were laid (a pivot format's differential format, for example) could leave the
+  table half written and formats added for it; now every change of the call is undone first, so
+  a refused refresh leaves the package as it was.
 - A table, picture or note added to a sheet whose root binds no `r` prefix (openpyxl's sheets)
   is no longer written with an unbound `r:id`: the root declares the namespace, as Excel's do.
 - A row an edit leaves with no cells and no attribute that counts (`reset_rows` of a row kept

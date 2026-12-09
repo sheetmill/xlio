@@ -19,6 +19,7 @@ found with :meth:`Styles.cell_format`.
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import datetime
 import io
@@ -1196,7 +1197,8 @@ class Sheet:
         if self._find_pivot is None:
             raise ValueError("a sheet not from a package")
         step = self._find_pivot(self.name, name, False)
-        return self._refresh(step, refresh)
+        with _all_or_nothing([self]):
+            return self._refresh(step, refresh)
 
     def _refresh(self, step: _PivotStep, refresh: PivotRefresh) -> str:
         """Refresh the pivot table of ``step``, and its cache where ``step.writes_cache``."""
@@ -1877,6 +1879,39 @@ def _merged_labels(at: Any, tabular: bool) -> list[tuple[int, int, int, int]]:
                 if end > r:
                     out.append((r, c, end, c))
     return out
+
+
+@contextlib.contextmanager
+def _all_or_nothing(sheets: Sequence[Sheet]) -> Iterator[None]:
+    """Undo what the block changed on ``sheets`` and their styles if it raises.
+
+    A pivot refresh checks what it can before it writes, but some refusals (a pivot format's
+    differential format, say) come while its cells are laid; with this a refusal never leaves a
+    table half written, nor formats added for it.
+    """
+    saved = [(s, dict(s._cells), list(s._steps), list(s._pivot_steps)) for s in sheets]
+    styles = sheets[0]._styles()._edit if sheets and sheets[0]._styles is not None else None
+    kept = None
+    if styles is not None:
+        kept = ({k: list(v) for k, v in styles.records.items()},
+                {k: list(v) for k, v in styles._added.items()}, set(styles._sorted))  # fmt: skip
+    try:
+        yield
+    except BaseException:
+        for sheet, cells, steps, pivots in saved:
+            sheet._cells.clear()
+            sheet._cells.update(cells)
+            sheet._steps[:] = steps
+            sheet._pivot_steps[:] = pivots
+        if styles is not None and kept is not None:
+            records, added, ordered = kept
+            for k, v in records.items():
+                styles.records[k][:] = v
+            for k, v in added.items():
+                styles._added[k][:] = v
+            styles._sorted.clear()
+            styles._sorted.update(ordered)
+        raise
 
 
 def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
@@ -2760,11 +2795,13 @@ class Workbook:
                 raise ValueError(f"pivot table {other!r} on sheet {other_sheet!r} shares a "
                                  f"cache with {key[1]!r} and needs its refresh too")  # fmt: skip
         out: dict[tuple[str, str], str] = {}
-        for members in caches.values():
-            merged = _merged([refreshes[k] for k in members])
-            for k, key in enumerate(members):
-                step = steps[key]._replace(cache_refresh=merged, writes_cache=k == 0)
-                out[key] = package.sheet(key[0])._refresh(step, refreshes[key])
+        touched = list({key[0].casefold(): package.sheet(key[0]) for key in refreshes}.values())
+        with _all_or_nothing(touched):  # a refusal leaves no table refreshed
+            for members in caches.values():
+                merged = _merged([refreshes[k] for k in members])
+                for k, key in enumerate(members):
+                    step = steps[key]._replace(cache_refresh=merged, writes_cache=k == 0)
+                    out[key] = package.sheet(key[0])._refresh(step, refreshes[key])
         return out
 
     def create_sheet(

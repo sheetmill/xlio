@@ -195,3 +195,37 @@ def test_borders_and_alignment_as_excel_lays_them(case, platform):
             _, _, cell, *rest = line.split("\t")
             rows[cell] = tuple(rest)
     assert cells(ours, borders=True) == rows
+
+
+@pytest.mark.parametrize("together", [False, True])
+def test_a_refusal_while_laying_cells_leaves_nothing_written(together):
+    """A refusal that comes while the cells are laid (a differential alignment not captured)
+    leaves the package as it was: no cell, merge or format of the table written."""
+    data = template("compact", [("red", (_LAB, [(0, [2], "")]))], {})
+    with zipfile.ZipFile(io.BytesIO(data)) as src:
+        parts = {i.filename: src.read(i) for i in src.infolist()}
+    fill = re.search(rb"<dxf>.*?</dxf>", parts["xl/styles.xml"], re.S)
+    assert fill is not None
+    parts["xl/styles.xml"] = parts["xl/styles.xml"].replace(
+        fill[0], b'<dxf><alignment vertical="top"/></dxf>', 1)  # fmt: skip
+    changed = io.BytesIO()
+    with zipfile.ZipFile(changed, "w") as dst:
+        for name, body in parts.items():
+            dst.writestr(name, body)
+
+    def saved(refresh: bool) -> dict[str, bytes]:
+        out = io.BytesIO()
+        with xlio.edit.open(io.BytesIO(changed.getvalue())) as package:
+            if refresh:
+                run = (
+                    (lambda: package.book.refresh_pivots({("Pivot", "PT"): _refreshed("compact")}))
+                    if together
+                    else (lambda: package.sheet("Pivot").refresh_pivot("PT", _refreshed("compact")))
+                )
+                with pytest.raises(ValueError, match="alignment setting"):
+                    run()
+            package.save_to(out)
+        with zipfile.ZipFile(out) as z:
+            return {i.filename: z.read(i) for i in z.infolist()}
+
+    assert saved(True) == saved(False)
