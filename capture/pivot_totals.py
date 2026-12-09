@@ -146,12 +146,13 @@ def mac_refreshes(
     generator: str,
     cases: list[str],
     base: Callable[[str], bytes],
-    ref: Callable[[str], str],
+    ref: Callable[[str], str | None],
     method: str,
     records: Callable[[bytes], list[list[str]]] = pivot_refresh.records,
 ) -> Path:
     """``tests/captures/<suite>.tsv``: each case's base opened in Excel for Mac, sheet
-    ``Next``'s ``ref`` copied over ``Data``, the pivot table refreshed and a copy saved."""
+    ``Next``'s ``ref`` copied over ``Data`` (nothing copied where ``ref`` gives ``None``), the
+    pivot table refreshed and a copy saved."""
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
@@ -160,14 +161,20 @@ def mac_refreshes(
         src.write_bytes(base(case))
         out.unlink(missing_ok=True)
         a, b = _quoted(src.name), _quoted(out.name)
+        changed = ref(case)
+        copy = (
+            ""
+            if changed is None
+            else f'copy range range {_quoted(changed)} of worksheet "Next" of wb '
+            'destination range "A1" of worksheet "Data" of wb\n'
+        )
         try:
             scripts = [
                 'tell application "Microsoft Excel"\nset display alerts to false\n'
                 f"open workbook workbook file name {_quoted(str(src))}\nend tell\ndelay 1",
                 'tell application "Microsoft Excel"\nset wb to active workbook\n'
-                f'copy range range {_quoted(ref(case))} of worksheet "Next" of wb '
-                'destination range "A1" of worksheet "Data" of wb\n'
-                'refresh table (pivot table 1 of worksheet "Pivot" of wb)\nend tell',
+                + copy
+                + 'refresh table (pivot table 1 of worksheet "Pivot" of wb)\nend tell',
                 'tell application "Microsoft Excel" to save workbook as active workbook '
                 f"filename {_quoted(str(out))} file format workbook normal file format",
             ]
