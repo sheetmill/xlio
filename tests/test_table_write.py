@@ -151,3 +151,19 @@ def test_an_insert_row(tmp_path):
     with zipfile.ZipFile(out) as z:
         assert re.search(r'ref="A1:B2" insertRow="1" totalsRowShown="0"',
                          z.read("xl/tables/table1.xml").decode())  # fmt: skip
+
+
+def test_add_table_writes_an_insert_row(tmp_path):
+    """``Sheet.add_table(insert_row=True)`` keeps the flag to the save (``insertRow="1"``)."""
+    base, out = tmp_path / "plain.xlsx", tmp_path / "out.xlsx"
+    note_anchor._plain(base)
+    with xlio.edit.open(base) as package:
+        sheet = package.sheet("Data")
+        sheet.set(1, 1, "One")
+        sheet.set(1, 2, "Two")
+        sheet.add_table(1, 1, 2, 2, columns=[_column("One"), _column("Two")], insert_row=True)
+        package.save(out)
+    with xlio.open(out) as wb:
+        (table,) = wb["Data"].tables
+        assert table.insert_row
+        assert table.name == "Table1"

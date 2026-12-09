@@ -202,6 +202,8 @@
 .. autoclass:: xlio.PivotLocation
    :members:
 
+.. autofunction:: xlio.cache_field_names
+
 .. autoclass:: xlio.PivotField
    :members:
 

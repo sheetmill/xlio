@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is a build's "not given"); `DataField.show_data_as` reads the six forms Excel stores in the data
   field's x14 extension (`percentOfParentRow`, `percentOfParentCol`, `percentOfParent`,
   `percentOfRunningTotal`, `rankAscending`, `rankDescending`).
+- `xlio.cache_field_names(headers)`: the names a pivot cache gives a source's fields, a repeated
+  header numbered as Excel numbers it (`Units`, `Units2`), for `PivotRefresh.source` and
+  `xlrecalc.pivot.compute`'s inputs.
 - `xlio.edit.Sheet.set_selection(areas, *, active_cell=None)`: the sheet's saved selection, on the
   first view's active pane, as Excel saves one. `Table.insert_row` (`insertRow`).
 - `xlio.edit.Sheet.freeze(rows, columns)` and `unfreeze()`: frozen panes in the sheet's first view,
@@ -259,6 +262,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
 ### Fixed
+- `xlio.edit.Sheet.add_table(insert_row=True)` writes `insertRow`; the flag was lost before the save.
 - A refresh writes a pivot table's text for empty cells into them as Excel does, as a cell typed
   with it (capture `pivot_null_string`): text as text, `-` and a number as numbers; it wrote 0
   for every text. A text Excel may read as a number, date or time otherwise is refused.

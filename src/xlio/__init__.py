@@ -69,6 +69,7 @@ from xlio._pivot import (
     PivotStyleInfo,
     PivotTable,
     SubtotalFunction,
+    cache_field_names,
 )
 from xlio._print import (
     HeaderFooter,
@@ -310,6 +311,7 @@ __all__ = [
     "WorkbookProperties",
     "WorkbookProtection",
     "__version__",
+    "cache_field_names",
     "check",
     "convert_text",
     "edit",

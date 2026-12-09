@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import datetime
 import xml.etree.ElementTree as ET
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from typing import Any, BinaryIO, Literal, TypeAlias, cast
 
@@ -179,6 +179,32 @@ class PivotField:
     blank_line: bool = False
     sort_by: PivotSortScope | None = None
     multiple_items: bool | None = None
+
+
+def cache_field_names(headers: Sequence[str]) -> tuple[str, ...]:
+    """The names a pivot cache gives the fields of a source with these headers, in column order.
+
+    As Excel names them (capture ``pivot_source_change``, case ``ins_named``, both platforms): a
+    header repeated, whatever its case, takes the next number its name is free with (``Units``,
+    ``Units2``); the others keep their text (a header that is itself a numbered name taken, as
+    ``a2`` after ``a`` and ``A``, is numbered the same way: not captured).
+    ``PivotRefresh.source`` and the computation's inputs key on these names.
+
+    Raises:
+        ValueError: An empty header (Excel makes no pivot table of a source with one).
+    """
+    out: list[str] = []
+    taken: set[str] = set()
+    for header in headers:
+        if not header:
+            raise ValueError("a source column without a header")
+        name, k = header, 1
+        while name.casefold() in taken:
+            k += 1
+            name = f"{header}{k}"
+        taken.add(name.casefold())
+        out.append(name)
+    return tuple(out)
 
 
 ALL_ITEMS = 1048832

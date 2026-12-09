@@ -712,7 +712,7 @@ class Sheet:
         if style is None:
             found = self._default_style() if self._default_style is not None else None
             style = TableStyleInfo(found or "TableStyleMedium2", False, False, True, False)
-        self._tables.append(TableStep(step.box, step.columns, chosen, style, header, totals))
+        self._tables.append(dataclasses.replace(step, name=chosen, style=style))
         return chosen
 
     def set_calculated_column(

@@ -1321,3 +1321,17 @@ def test_a_text_for_empty_cells_that_may_read_as_a_number_is_refused():
     for text in ("1,000", "5%", "1/2", "12:00"):
         with pytest.raises(ValueError, match="not captured"):
             _as_typed(text)
+
+
+def test_cache_field_names_as_excel_numbers_a_repeated_header():
+    """``ins_named`` of capture ``pivot_source_change``: a column headed Units inserted before
+    the one so headed; Excel's cache names them Units and Units2, on both platforms."""
+    for folder in (CAPTURES, CAPTURES / "windows"):
+        rows = _rows(folder / "pivot_source_change.tsv", "ins_named")
+        cache = next(r[2] for r in rows if r[0] == "part" and "CacheDefinition" in r[1])
+        names = tuple(re.findall(r'<cacheField name="([^"]*)"', cache))
+        headers = ["Region", "Product", "Units", "Amount", "Units"]  # Data's row 1 after it
+        assert xlio.cache_field_names(headers) == names
+    assert xlio.cache_field_names(["a", "A", "a2", "a"]) == ("a", "A2", "a22", "a3")
+    with pytest.raises(ValueError, match="without a header"):
+        xlio.cache_field_names(["a", ""])

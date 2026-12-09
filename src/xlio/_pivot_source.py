@@ -30,8 +30,9 @@ def field_map(old: Sequence[str], new: Sequence[str]) -> list[int | None]:
         ValueError: Two new fields of one name (Excel numbers a repeated header: the caller's
             names are the cache's).
     """
-    if len({n.casefold() for n in new}) != len(new):
-        raise ValueError("a source with two fields of one name (Excel numbers the later one)")
+    if len({n.casefold() for n in new}) != len(new):  # the caller names them as the cache does
+        raise ValueError("a source with two fields of one name: xlio.cache_field_names numbers "
+                         "a header repeated as Excel does")  # fmt: skip
     index = {n.casefold(): k for k, n in reversed(list(enumerate(old)))}
     return [index.get(n.casefold()) for n in new]
 
