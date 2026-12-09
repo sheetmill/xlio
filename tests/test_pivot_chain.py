@@ -155,10 +155,14 @@ def _form(field: xlio.PivotField) -> str:
 
 def _grouping(cache: xlio.PivotCache, k: int) -> Any:
     group = cache.fields[k].group
-    if group is None or group.range is None:
+    if group is None or (group.range is None and not group.discrete):
         return None
-    r = group.range
     base = cache.fields[k if group.base is None else group.base].name
+    if group.discrete:  # grouped by hand: each base item's group, the groups
+        return pivot.Grouping(base, "discrete", discrete=group.discrete,
+                              items=[_to(v) for v in group.items])  # fmt: skip
+    r = group.range
+    assert r is not None
     start = None if r.auto_start else r.start
     return pivot.Grouping(base, r.group_by, start, None if r.auto_end else r.end, r.interval)
 
@@ -306,6 +310,10 @@ def _chain(
     for name, found in result.groups.items():
         group = cache.fields[names.index(name)].group
         assert group is not None
+        if group.discrete:  # grouped by hand: the base items' groups anew
+            groups[name] = dataclasses.replace(group, items=tuple(_back(v) for v in found.items),
+                                               discrete=tuple(found.discrete))  # fmt: skip
+            continue
         assert group.range is not None
         bounds = dataclasses.replace(group.range, start=found.start, end=found.end)
         groups[name] = dataclasses.replace(group, items=found.items, range=bounds)
@@ -327,7 +335,7 @@ _SUITES = [
     pivot_pages, pivot_group, pivot_page_formats, pivot_layouts, pivot_shapes, pivot_options,
     pivot_values_first, pivot_tabular_functions,
 ]  # fmt: skip
-_REFUSED = {"discrete", "empty_pages"}  # grouped by hand; page fields alone
+_REFUSED = {"empty_pages"}  # page fields alone
 _COMPUTE_REFUSES = {  # a value shown relative to a column field with subtotals, two data fields
     "cc_diff_region_prev", "cc_run_region", "cc_of_region_0", "cc_diff_region_0",
     "cc_pdiff_region_next", "cc_rank_region", "cc_parent_region", "cc_run_pct_region",

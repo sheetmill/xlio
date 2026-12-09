@@ -203,7 +203,24 @@ def normal_lines(table: PivotTable, refresh: PivotRefresh) -> PivotRefresh:
         return out
 
     return replace(refresh, row_lines=resolve(refresh.row_lines, True),
-                   column_lines=resolve(refresh.column_lines, False))  # fmt: skip
+                   column_lines=resolve(refresh.column_lines, False),
+                   items=_captions_kept(table, refresh))  # fmt: skip
+
+
+def _captions_kept(table: PivotTable, refresh: PivotRefresh) -> dict[str, Sequence[PivotItem]]:
+    """The refresh's items, each without a caption of its own given its item's old one.
+
+    A renamed item or group keeps its name (``n``) through a refresh.
+    """
+    out: dict[str, Sequence[PivotItem]] = {}
+    for name, items in refresh.items.items():
+        field = next((f for f in table.fields if f.name == name), None)
+        old = {identity(i.value): i.caption for i in (field.items if field else ())
+               if i.type == "data" and i.caption is not None}  # fmt: skip
+        out[name] = [replace(i, caption=old[identity(i.value)])
+                     if i.caption is None and i.type == "data" and identity(i.value) in old
+                     else i for i in items]  # fmt: skip
+    return out
 
 
 def whole_lines(lines: Sequence[PivotLine]) -> list[PivotLine]:
@@ -494,6 +511,9 @@ def _group_xml(element: bytes, group: FieldGroup) -> bytes:
     old = re.search(rb"<fieldGroup\b[^>]*?(/?)>", element)
     head = old[0].rstrip(b"/>").rstrip(b">") + b">" if old else b"<fieldGroup>"
     span = _range_xml(group.range) if group.range is not None else ""
+    if group.discrete:  # each base item's group, an index into the items (grouped by hand)
+        span += (f'<discretePr count="{len(group.discrete)}">'
+                 + "".join(f'<x v="{k}"/>' for k in group.discrete) + "</discretePr>")  # fmt: skip
     items = "".join(item_xml(v) for v in group.items)
     body = f'{span}<groupItems count="{len(group.items)}">{items}</groupItems>'
     return head + body.encode() + b"</fieldGroup>"

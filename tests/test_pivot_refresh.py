@@ -257,7 +257,7 @@ def _refresh_of(table: xlio.PivotTable, records: list, cells: dict) -> PivotRefr
         groups={
             f.name: f.group
             for f in cache.fields
-            if f.group is not None and f.group.range is not None
+            if f.group is not None and (f.group.range is not None or f.group.discrete)
         },
         row_lines=as_lines(row_lines),
         column_lines=as_lines(column_lines),
@@ -1032,7 +1032,7 @@ def test_tables_sharing_a_cache(platform):
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
-@pytest.mark.parametrize("case", [c for c in pivot_group.CASES if c != "discrete"])
+@pytest.mark.parametrize("case", list(pivot_group.CASES))
 def test_grouped_dates_and_numbers(case, platform):
     """Fields grouped by ranges refreshed (capture ``pivot_group``)."""
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
@@ -1059,11 +1059,45 @@ def test_dates_excel_grouped_on_its_own():
     assert _normal(pivot_refresh.records(out.getvalue())) == _normal(rows)
 
 
-def test_a_field_grouped_by_hand_is_refused():
+def test_a_renamed_group_keeps_its_name():
+    """A group's caption (``n``) carried through a refresh that gives none (capture
+    ``pivot_group``, case discrete; its Group1 renamed)."""
     rows = _rows(CAPTURES / "pivot_group.tsv", "discrete")
-    path = pivot_group.FILES / "discrete.grouped.xlsx"
-    with xlio.edit.open(path) as package, pytest.raises(ValueError, match="grouped by hand"):
+    changed = io.BytesIO()
+    with (
+        zipfile.ZipFile(pivot_group.FILES / "discrete.grouped.xlsx") as src,
+        zipfile.ZipFile(changed, "w") as dst,
+    ):
+        for info in src.infolist():
+            part = src.read(info)
+            if info.filename == "xl/pivotTables/pivotTable1.xml":
+                group = b'<items count="9"><item x="7"/>'
+                assert group in part
+                part = part.replace(group, b'<items count="9"><item n="Renamed" x="7"/>')
+            dst.writestr(info, part)
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(changed.getvalue())) as package:
         package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        package.save_to(out)
+    with zipfile.ZipFile(out) as z:
+        assert b'<item n="Renamed" x="7"/>' in z.read("xl/pivotTables/pivotTable1.xml")
+
+
+def test_a_grouped_date_leaving_its_field_is_refused():
+    """Excel removes the whole hand grouping then; refused."""
+    from xlio.edit import _grouped_date_gone
+
+    day = datetime.datetime
+    base = xlio.CacheField("Day", (day(2024, 1, 1), day(2024, 1, 2)))
+    group = xlio.FieldGroup(base=0, discrete=(2, 1), items=(day(2024, 1, 1), day(2024, 1, 2), "G"))
+    cache = xlio.PivotCache(None, None, (base, xlio.CacheField("Day2", (), group=group,
+                                                               database_field=False)))  # fmt: skip
+    kept = PivotRefresh(source={"Day": [day(2024, 1, 1), day(2024, 1, 3)]}, items={},
+                        shared_items={}, row_lines=[], column_lines=[], values={},
+                        refreshed_by="Author")  # fmt: skip
+    assert _grouped_date_gone(cache, kept) is None  # 2 Jan, ungrouped, may go
+    gone = dataclasses.replace(kept, source={"Day": [day(2024, 1, 2)]})
+    assert _grouped_date_gone(cache, gone) == "Day"  # 1 Jan, in group G, went
 
 
 SPILL = Path(__file__).parent / "files" / "pivot_spill"

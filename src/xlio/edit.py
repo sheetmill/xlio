@@ -88,6 +88,7 @@ from xlio._pivot_write import (
     cache_xml,
     data_field_names,
     frame_border,
+    identity,
     layout,
     new_cache_xml,
     new_records_xml,
@@ -1914,6 +1915,28 @@ def _all_or_nothing(sheets: Sequence[Sheet]) -> Iterator[None]:
         raise
 
 
+def _grouped_date_gone(cache: xlio.PivotCache, refresh: PivotRefresh) -> str | None:
+    """The field of dates alone that loses a date grouped by hand in the refresh, or ``None``.
+
+    Excel removes the field's whole hand grouping then, a change to the cache and the table
+    that a refresh does not model.
+    """
+    for f in cache.fields:
+        group = f.group
+        if group is None or not group.discrete or group.base is None:
+            continue
+        base = cache.fields[group.base]
+        if not base.items or not all(isinstance(v, datetime.datetime) for v in base.items):
+            continue
+        now = {identity(v) for v in refresh.source.get(base.name, ())}
+        for k, value in enumerate(base.items):
+            g = group.discrete[k] if k < len(group.discrete) else None
+            named = g is not None and 0 <= g < len(group.items) and isinstance(group.items[g], str)
+            if named and identity(value) not in now:
+                return base.name
+    return None
+
+
 def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     """Refuse a pivot table outside the core subset, or a refresh that does not fit it."""
     source = table.cache.source
@@ -1954,10 +1977,15 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     for f in table.cache.fields:  # grouped by ranges (capture pivot_group)
         if f.formula is not None:
             raise ValueError(f"a calculated field ({f.name!r})")
-        if f.group is not None and f.group.discrete:
-            raise ValueError(f"a field grouped by hand ({f.name!r})")
-        if f.group is not None and f.group.range is not None and f.name not in refresh.groups:
+        if (
+            f.group is not None
+            and (f.group.range is not None or f.group.discrete)
+            and (f.name not in refresh.groups)
+        ):  # by hand too (discretePr; capture pivot_group, case discrete)
             raise ValueError(f"the refresh gives no groups for field {f.name!r}")
+    vanished = _grouped_date_gone(table.cache, refresh)
+    if vanished is not None:  # Excel ungroups the whole field, a change to the parts
+        raise ValueError(f"a refresh in which a date grouped by hand leaves field {vanished!r}")
     if any(u.path == "pivotTableDefinition/conditionalFormats" for u in table.unparsed):
         raise ValueError("a pivot table with conditional formats of its own")
     # subtotals by function: captures pivot_options, pivot_tabular_functions

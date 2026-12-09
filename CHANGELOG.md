@@ -61,7 +61,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and min, fields sorted by their items, compact
   layout flagged `outline` or not, or tabular form, automatic subtotals on, off or at the bottom,
   grand totals on or off, page fields showing every item or one, items hidden, dates and numbers
-  grouped by ranges (`PivotRefresh.groups`); a table with
+  grouped by ranges or by hand (`PivotRefresh.groups`, a group by hand's `discrete` and `items`
+  written as `discretePr` and `groupItems`; capture `pivot_group`; a refresh in which a date
+  grouped by hand leaves a field of dates alone is refused, as Excel then removes the whole
+  grouping), items keeping a caption they had (a renamed item or group); a table with
   conditional formats of its own is refused) refreshed
   from a computed result as Excel writes a refresh (its row and column lines given as the reader's
   `PivotLine`s, typed as the file types them, members as the file writes them or whole): the cache definition with its shared items and
