@@ -90,8 +90,8 @@ BuildFunction = Literal[
     "varp",
 ]  # fmt: skip
 """How a data field a build adds summarizes its values, as the file names it."""
-# The first word of a data field's name (Sum of Amount); the last six as Excel's Value Field
-# Settings names them, not captured
+# The first word of a data field's name (Sum of Amount); the last six: capture
+# pivot_build_options
 _WORDS = {"sum": "Sum", "count": "Count", "average": "Average", "max": "Max", "min": "Min",
           "product": "Product", "countNums": "Count", "stdDev": "StdDev", "stdDevp": "StdDevp",
           "var": "Var", "varp": "Varp"}  # fmt: skip
@@ -729,7 +729,7 @@ def layout(
             for k, name in enumerate(rows):
                 head = row_caption if k == 0 and table.compact else name
                 cells[top + heads, left + k] = (head, "button", 0, 0)
-        elif rows:
+        elif rows:  # Row Labels beside column fields, compact or not (capture pivot_outline)
             cells[top + heads, left] = (row_caption, "button", 0, 0)
             for k, name in enumerate(rows):  # outline form: each column's first field's name
                 if k and column_of[k] != column_of[k - 1]:
@@ -742,8 +742,10 @@ def layout(
             for k, name in enumerate(rows):
                 head = row_caption if k == 0 and table.compact else name
                 cells[top, left + k] = (head, "button", 0, 0)
-        else:
-            cells[top, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
+        else:  # without column fields, the first field's name on a table not compact (capture
+            # pivot_build_options, outline; beside column fields Row Labels: pivot_outline)
+            head = row_caption if table.compact or not rows else rows[0]
+            cells[top, left] = (head, "button", 0, 0)
             for k, name in enumerate(rows):  # outline form: each column's first field's name
                 if k and column_of[k] != column_of[k - 1]:
                     cells[top, left + column_of[k]] = (name, "button", 0, 0)
@@ -753,6 +755,8 @@ def layout(
         width = max(len(data), 1) if data else 0
         header_row, data_row = (1 if len(data) <= 1 else 0), 1
     shown_before: tuple[int, ...] = ()
+    # outline form without column fields on a table not compact: its labels as tabular form's
+    plain = not tabular and not cols and not table.compact and bool(rows)
     shown_lines = pairs(refresh.row_lines) if rows or data else []  # none: the headers alone
     for i, (members, kind) in enumerate(shown_lines):
         row = first_row + i
@@ -765,7 +769,7 @@ def layout(
             cells[row, left] = (data[0].name, "plain", 0, 0)
         elif kind == "grand":
             number_format = formats[rows[0]] if rows else 0
-            if tabular:  # the outer field's format (capture pivot_tabular_formats)
+            if tabular or plain:  # the outer field's format (capture pivot_tabular_formats)
                 cells[row, left] = (grand, "label" if number_format else "plain", 0, number_format)
             else:
                 cells[row, left] = (grand, "row", 0, number_format)
@@ -823,7 +827,11 @@ def layout(
                     14  # a date in a field without a format (capture pivot_refresh, order)
                 )
             first = column_of.index(column_of[level])  # its column's first field
-            cells[row, left + column_of[level]] = (value, "row", level - first, number_format)
+            if plain:  # as in tabular form: no alignment (capture pivot_build_options, outline)
+                cells[row, left + column_of[level]] = (
+                    value, "label" if number_format else "plain", 0, number_format)  # fmt: skip
+            else:
+                cells[row, left + column_of[level]] = (value, "row", level - first, number_format)
         for j in range(width if data else 0):  # no data fields: no value cells (pivot_outline)
             c, d = slots[j] if cols else (0, j)
             got = refresh.values.get((i, c, d))

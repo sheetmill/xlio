@@ -1363,19 +1363,19 @@ class Sheet:
 
         Every shape :meth:`refresh_pivot` refreshes, written as Excel for Windows writes a
         table it makes (``tests/captures/windows/pivot_create.tsv``; Excel for Mac's
-        AppleScript makes none): its own cache (a definition and its records, related from the
-        workbook and listed in its ``pivotCaches`` with the next ``cacheId``), the table part
-        related from this sheet, made by the dialog (``createdVersion`` 8), data fields with
-        their source field's number format, named as Excel names fields added in turn (``Sum
-        of Amount``, ``Count of Amount2`` for the same field again; captures ``pivot_refresh``
-        and ``pivot_combos``; the names of the functions after ``min`` are Excel's words for
-        them, not captured), two or more of them as the values field, last among the column
-        fields unless placed otherwise; page fields above the table, which moves down when the
-        rows above it cannot hold them (captures ``pivot_pages``); the settings given, as
-        Excel writes them (the attributes' forms and order as in Excel's refreshes of tables
-        holding them: captures ``pivot_tabular``, ``pivot_totals``, ``pivot_options``,
-        ``pivot_layout_options``, ``pivot_values_rows``); the cache, items, lines and cells
-        then written as :meth:`refresh_pivot` writes a refresh. Excel also fits the table's
+        AppleScript makes none): its own cache (a definition and its records, related from
+        the workbook and listed in its ``pivotCaches`` with the next ``cacheId``), the table
+        part related from this sheet, made by the dialog (``createdVersion`` 8), data fields
+        with their source field's number format, named as Excel names fields added in turn
+        (``Sum of Amount``, ``Count of Amount2`` for the same field again; captures
+        ``pivot_refresh`` and ``pivot_combos``; the other functions' words, ``Product``,
+        ``Count``, ``StdDev``, ``StdDevp``, ``Var``, ``Varp``: capture
+        ``pivot_build_options``), two or more of them as the values field, last among the
+        column fields unless placed otherwise; page fields above the table, which moves down
+        when the rows above it cannot hold them (captures ``pivot_pages``); the settings
+        given, as Excel writes them (capture ``pivot_build_options``: Excel for Windows
+        builds each by the object model, alike); the cache, items, lines and cells then
+        written as :meth:`refresh_pivot` writes a refresh. Excel also fits the table's
         columns to their contents; the widths are the caller's (:meth:`set_columns`). Excel
         names a table ``PivotTableN`` by a count kept per session; here ``name=None`` takes
         the first such name no pivot table of the workbook holds.

@@ -220,7 +220,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   form's and Excel's own settings) checked against what is given, calculated fields by their
   formulas (`calculated_fields`), empty cells shown without the text (`show_empty=False`), a page
   field's multiple selection (`PivotField.multiple_items`, read as `multipleItemSelectionAllowed`);
-  made as Excel's
+  each setting as Excel for Windows builds it by the object model and both platforms refresh it
+  (capture `pivot_build_options`, 33 tables); in outline form without column fields the row
+  headers and labels are laid as in tabular form, as Excel lays them; made as Excel's
   Insert > PivotTable dialog makes one (its own cache, `createdVersion` 8, `PivotStyleLight16`,
   data fields with their field's number format, named as Excel names fields added in turn
   (`Sum of Amount`, `Count of Amount2`), fitting columns on update

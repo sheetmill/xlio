@@ -340,3 +340,41 @@ def test_values_given_as_data_fields(bases):
         package.save_to(out)
     (table,) = xlio.open(io.BytesIO(out.getvalue()))["Pivot"].pivot_tables
     assert table.data_fields == (xlio.DataField("Total", 3, "sum", "normal", 0, 0, 3),)
+
+
+@pytest.fixture(scope="module")
+def optioned(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
+    pytest.importorskip("xlsxwriter")
+    from capture import pivot_build_options
+
+    return pivot_build_options.bases(tmp_path_factory.mktemp("optioned"))
+
+
+def _options_cases() -> list[str]:
+    from capture import pivot_build_options
+
+    return list(pivot_build_options.CASES)
+
+
+@pytest.mark.parametrize("case", _options_cases())
+def test_each_setting_as_excel_builds_it(optioned, case):
+    """The tables Excel for Windows built with one setting each (capture
+    ``pivot_build_options``), built again from the reader's types on the same base: the cache,
+    the table and the cells as Excel's."""
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    from capture import pivot_build_options
+
+    from tests.test_pivot_build_options import _as_given, _built
+
+    before = (pivot_build_options.FILES / f"{case}.before.xlsx").read_bytes()
+    (table,) = xlio.open(io.BytesIO(before))["Pivot"].pivot_tables
+    with zipfile.ZipFile(io.BytesIO(before)) as z:
+        root = ET.fromstring(z.read(table.part))
+    refresh = _as_given(table, _refresh(pivot_build_options.FILES / f"{case}.before.xlsx"))
+    data = _built(table, root, refresh, optioned[case])
+    excel = _plain(_as_the_dialog(_normal(pivot_refresh.records(before))))
+    ours = _plain(_normal(pivot_refresh.records(data)))
+    assert [r for r in ours if r[0] == "part"] == [r for r in excel if r[0] == "part"]
+    assert [r for r in ours if r[0] == "cell"] == [r for r in excel if r[0] == "cell"]

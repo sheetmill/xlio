@@ -22,6 +22,7 @@ import pytest
 from capture import (
     pivot_axis_formats,
     pivot_build,
+    pivot_build_options,
     pivot_classic,
     pivot_col_formats,
     pivot_collapsed_formats,
@@ -1254,3 +1255,36 @@ def test_source_changes_not_captured_are_refused():
               b'<field x="-2"/></colFields></pivotTableDefinition>')  # fmt: skip
     with pytest.raises(ValueError, match="beside the values field"):
         rebuilt_table(beside, [None, 1])
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_build_options.CASES))
+def test_each_setting_refreshed(case, platform):
+    """The tables Excel for Windows built with one setting each, refreshed after their source
+    changed, as Excel refreshes them on both platforms (capture ``pivot_build_options``)."""
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / "pivot_build_options.tsv", case)
+    data = (pivot_build_options.FILES / f"{case}.before.xlsx").read_bytes()
+    refresh = _captured(rows)
+    if case in ("empty_text", "empty_off"):  # compute's empty cells, which Excel writes as 0
+        refresh = dataclasses.replace(refresh, values={
+            k: None if v == 0 else v for k, v in refresh.values.items()})  # fmt: skip
+    if case == "blank_line":  # compute gives no blank lines: xlio lays them out
+        kept = [k for k, line in enumerate(refresh.row_lines) if line.type != "blank"]
+        moved = {k: n for n, k in enumerate(kept)}
+        refresh = dataclasses.replace(
+            refresh, row_lines=[refresh.row_lines[k] for k in kept],
+            values={(moved[i], j, d): v for (i, j, d), v in refresh.values.items() if i in moved},
+        )  # fmt: skip
+    if case == "error_text":  # the errors the text stands for
+        refresh = dataclasses.replace(
+            refresh,
+            values={k: xlio.ErrorCode.DIV0 if v == "N/A" else v for k, v in refresh.values.items()},
+        )
+    with xlio.edit.open(io.BytesIO(data), platform=platform) as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        out = io.BytesIO()
+        package.save_to(out)
+    ours = ["\t".join(r) for r in _for_mac(_normal(pivot_build_options.records(out.getvalue())))]
+    excel = ["\t".join(r) for r in _for_mac(_normal(rows))]
+    assert _resaved(ours) == _resaved(excel)
