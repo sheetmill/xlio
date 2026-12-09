@@ -1768,10 +1768,7 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
             raise ValueError(f"the refresh gives no groups for field {f.name!r}")
     if any(u.path == "pivotTableDefinition/conditionalFormats" for u in table.unparsed):
         raise ValueError("a pivot table with conditional formats of its own")
-    for pf in table.fields:  # subtotals by function: capture pivot_options
-        if set(pf.subtotals) - {"default"} and tabular:
-            raise ValueError(f"a field with subtotals by function ({pf.name!r}) in tabular "
-                             "form or beside the values on the rows")  # fmt: skip
+    # subtotals by function: captures pivot_options, pivot_tabular_functions
     names = [f.name for f in table.cache.fields if f.database_field]
     lengths = {len(refresh.source.get(n, ())) for n in names}
     if any(n not in refresh.source for n in names) or len(lengths) != 1:

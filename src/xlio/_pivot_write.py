@@ -648,8 +648,9 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     # labels plain and subtotals below their groups (capture pivot_tabular)
     tabular = tabular_form(table)
     first = bool(cols) and table.column_fields[0] == -2  # the values field before its column
-    if tabular and per > 1 and not first:
-        raise ValueError("a pivot table in tabular form with data fields beside column fields")
+    if tabular and per > 1 and not first and len(cols) > 1:
+        raise ValueError("a pivot table in tabular form with data fields beside two or more "
+                         "column fields")  # fmt: skip
     span = max(len(rows), 1) if tabular else 1  # the columns of row labels
     first_column = left + span
     col_lines = pairs(refresh.column_lines)
@@ -692,6 +693,8 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
                 # (tests/files/pivot_formats, base_tab)
                 head = "Column Labels" if k == 0 and table.compact else name
                 cells[top, first_column + k] = (head, "button", 0, 0)
+            if per > 1:  # the Values button after them (capture pivot_tabular_functions)
+                cells[top, first_column + len(cols)] = (table.data_caption, "button", 0, 0)
         else:
             cells[top, left + 1] = ("Column Labels", "button", 0, 0)
         heads = len(cols) + (1 if per > 1 else 0)
@@ -755,11 +758,14 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
                 cells[row, left] = (grand, "label" if number_format else "plain", 0, number_format)
             else:
                 cells[row, left] = (grand, "row", 0, number_format)
-        elif kind in FUNCTIONS:  # "East Count", indented as its field (pivot_options)
-            level = len(members) - 1
+        elif kind in FUNCTIONS:  # "East Count": indented as its field, or in its column in
+            level = len(members) - 1  # tabular form (pivot_options, pivot_tabular_functions)
             label = _label(item(rows[level], members[-1]), date1904)
             text = _text(refresh, rows[level], members[-1], label)
-            cells[row, left] = (f"{text} {function_word(kind)}", "row", level, 0)
+            if tabular:
+                cells[row, left + level] = (f"{text} {function_word(kind)}", "plain", 0, 0)
+            else:
+                cells[row, left] = (f"{text} {function_word(kind)}", "row", level, 0)
         elif tabular:
             if kind == "subtotal":
                 level = len(members) - 1

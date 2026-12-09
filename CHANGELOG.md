@@ -117,6 +117,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before a column field (one column field), compact or in tabular form, lays each data field's
   block of the column items with its name above it and its grand total after all the blocks, the
   Values button and the column field's on top in tabular form (capture `pivot_values_first`).
+  In tabular form a subtotal function is a line of its own below its group, named even when
+  alone ("East Sum"), the innermost field's in its own column ("A Sum"); two or more data fields
+  after one column field show a Values button beside the column field's (capture
+  `pivot_tabular_functions`).
   A pivot part whose elements carry a namespace prefix (`<x:pivotCacheDefinition>`, as other
   programs write it) is refreshed and written as Excel writes the part, without one; it was
   refused before. A table that would grow over a value is left as Excel leaves it,

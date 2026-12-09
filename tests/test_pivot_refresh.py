@@ -37,6 +37,7 @@ from capture import (
     pivot_spill,
     pivot_tabular,
     pivot_tabular_formats,
+    pivot_tabular_functions,
     pivot_totals,
     pivot_values_first,
 )
@@ -652,6 +653,15 @@ def test_the_values_field_before_a_column_field(case, platform):
     form the Values button and the column field's (capture ``pivot_values_first``)."""
     ours, excel = _layouts(case, platform, pivot_values_first)
     assert ours == excel
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_tabular_functions.CASES))
+def test_subtotals_by_function_in_tabular_form(case, platform):
+    """A function's line below its group, named even when alone ("East Sum"); the innermost
+    field's in its own column (capture ``pivot_tabular_functions``)."""
+    ours, excel = _layouts(case, platform, pivot_tabular_functions)
+    assert _resaved(ours) == _resaved(excel)
 
 
 def test_empty_tables_of_other_shapes_are_refused():
