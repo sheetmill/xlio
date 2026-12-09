@@ -89,8 +89,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `type="all"` covering the page fields' cells; a format on a page field itself is refused.
   A pivot format's borders are drawn on the outline of the cells it covers, and its horizontal
   alignment replaces the pivot's (the indent kept), as Excel lays them.
-  A table without row fields (column fields and one data field) is refreshed as Excel lays it out,
-  the data field's name beside the values; a field on no axis keeps no items after a refresh.
+  A table without row fields is refreshed as Excel lays it out: with one data field its name
+  beside the values, with two or more no row-label column, the values from the table's first
+  column (capture `pivot_axis_formats`); a field on no axis keeps no items after a refresh.
+  Formats on tables without row fields or without column fields are laid as Excel lays them: with
+  no column fields the values' column is the grand column and the area right of the buttons
+  starts at its header; the origin is the cells above the row fields' buttons, none when they
+  are in the table's top row.
   A table with its values field on the rows (after its row fields) shows each line once per data
   field as Excel lays it out (in compact form each item on a line of its own, a parent's
   subtotals after its group), its formats too in tabular form, a format on the grand column

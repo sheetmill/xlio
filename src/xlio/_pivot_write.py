@@ -645,6 +645,8 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     # labels plain and subtotals below their groups (capture pivot_tabular)
     tabular = tabular_form(table)
     span = max(len(rows), 1) if tabular else 1  # the columns of row labels
+    if not rows and cols and len(data) > 1:  # none: the values from the table's first column
+        span = 0  # (capture pivot_axis_formats, two)
     first_column = left + span
     slots: list[tuple[int, int]] = []
     if cols:
@@ -678,7 +680,9 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     shown_before: tuple[int, ...] = ()
     for i, (members, kind) in enumerate(pairs(refresh.row_lines)):
         row = first_row + i
-        if kind == "grand" and not rows:  # the data field's name (capture pivot_layouts)
+        if kind == "grand" and not rows and not span:
+            pass
+        elif kind == "grand" and not rows:  # the data field's name (capture pivot_layouts)
             cells[row, left] = (data[0].name, "plain", 0, 0)
         elif kind == "grand":
             number_format = formats[rows[0]] if rows else 0

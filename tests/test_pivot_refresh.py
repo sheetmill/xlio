@@ -20,6 +20,7 @@ from typing import Any
 
 import pytest
 from capture import (
+    pivot_axis_formats,
     pivot_build,
     pivot_col_formats,
     pivot_combos,
@@ -725,6 +726,15 @@ def test_formats_beside_the_values_field_placed_otherwise_are_refused(tmp_path):
         pytest.raises(ValueError, match="values on the rows, not last"),
     ):
         package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_axis_formats.CASES))
+def test_tables_lacking_an_axis_formats_too(case, platform):
+    """Formats on tables without column fields or without row fields; two data fields without
+    row fields (capture ``pivot_axis_formats``)."""
+    ours, excel = _layouts(case, platform, pivot_axis_formats)
+    assert ours == excel
 
 
 def test_empty_tables_of_other_shapes_are_refused():

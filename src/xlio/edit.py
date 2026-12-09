@@ -1731,8 +1731,6 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
         raise ValueError("a pivot table neither in compact nor in tabular form")
     rows = [i for i in table.row_fields if i >= 0]
     cols = [i for i in table.column_fields if i >= 0]
-    if not rows and cols and len(table.data_fields) > 1:
-        raise ValueError("a pivot table without row fields and with two or more data fields")
     if not table.data_fields and (rows or cols):
         raise ValueError("a pivot table without data fields")
     if not table.data_fields and table.page_fields:

@@ -290,13 +290,13 @@ def _values(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         raise ValueError("a pivot area on the grand row and the grand column")
     if (f.grand_row or f.grand_col) and f.references:
         raise ValueError("a pivot area on a grand line with references")
-    if f.grand_col and not g.cols:
+    if f.grand_col and not g.cols and g.data > 1:
         raise ValueError("a pivot area on the grand column without column fields")
     if f.grand_row:
         rows = {k for k, (_, kind) in enumerate(g.row_lines) if kind == "grand"}
     else:
         rows = _value_lines(g, g.row_lines, g.rows, row_refs)
-    if f.grand_col:
+    if f.grand_col and g.cols:
         cols = {k for k, (_, kind) in enumerate(g.col_lines) if kind == "grand"}
     elif g.cols:
         cols = _value_lines(g, g.col_lines, g.cols, col_refs)
@@ -317,9 +317,11 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     if f.grand_row:
         rows = [k for k, (_, kind) in enumerate(g.row_lines) if kind == "grand"]
         return {(g.first_row + k, c) for k in rows for c in range(g.left, g.left + g.span)}
-    if f.grand_col:
-        if not g.cols:
+    if f.grand_col and not g.cols:  # the values' column is the grand column: its header
+        if g.data > 1:  # (capture pivot_axis_formats, rows_grandcol_*)
             raise ValueError("a pivot area on the grand column without column fields")
+        return {(g.top, g.first_column)}
+    if f.grand_col:
         cols = [j for j, (_, kind) in enumerate(g.col_lines) if kind == "grand"]
         heads = range(g.top + 1, g.top + 1 + len(g.cols))  # down to the last header row
         return {(row, g.first_column + j) for j in cols for row in heads}
@@ -553,11 +555,12 @@ def _cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
             cells = values
         else:
             cells = g.whole() | set(g.pages)
-    elif f.kind == "origin":
-        cells = {(g.top, c) for c in range(g.left, g.left + g.span)}
+    elif f.kind == "origin":  # above the row fields' buttons, or above the values without
+        # row fields (capture pivot_axis_formats)
+        last = g.header - 1 if g.rows else g.first_row - 1
+        cells = {(r, c) for r in range(g.top, last + 1) for c in range(g.left, g.left + g.span)}
     elif f.kind == "topRight":
-        if not g.cols:
-            raise ValueError("a pivot area of type topRight without column fields")
+        # without column fields from the values' header (capture pivot_axis_formats)
         start = g.first_column + len(g.cols)  # right of a cell per column field, compact
         # too (capture pivot_col_formats, topright)
         cells = {(g.top, c) for c in range(start, g.right + 1)}
@@ -583,8 +586,6 @@ def _check(
     placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
     if any(not f.compact and f.outline for f in placed):
         raise ValueError("pivot formats on a table in outline form")
-    if not [i for i in table.row_fields if i >= 0]:
-        raise ValueError("pivot formats on a table without row fields")
     if any(line.type in FUNCTIONS for line in (*refresh.row_lines, *refresh.column_lines)):
         raise ValueError("pivot formats on a table with subtotals by function")
     pages = {p.field for p in table.page_fields}
