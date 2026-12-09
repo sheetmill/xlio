@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261209-135510-pivot-slicers",
+  "job_id": "xlio-20261209-135916-pivot-slicers",
   "package": "xlio",
   "purpose": "pivot_slicers: open a workbook, build a pivot table, add slicers and a timeline to it, choose items and dates in them and save a copy, copy a changed source over the pivot's source, refresh the pivot table and save an .xlsx copy",
   "requires": {
@@ -662,13 +662,10 @@
           ],
           "rows": [
             "Region"
+          ],
+          "filters": [
+            "Product"
           ]
-        },
-        {
-          "op": "slicer",
-          "pivot": "PT",
-          "field": "Region",
-          "sheet": "Pivot"
         },
         {
           "op": "slicer",
@@ -677,19 +674,19 @@
           "sheet": "Pivot"
         },
         {
-          "op": "slicer_select",
-          "cache": "Slicer_Region",
-          "selected": [
-            "East",
-            "South"
-          ]
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Region",
+          "sheet": "Pivot"
         },
         {
-          "op": "slicer_select",
-          "cache": "Slicer_Product",
-          "selected": [
-            "pear",
-            "cherry"
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "current_page": "pear"
+            }
           ]
         },
         {
@@ -734,7 +731,7 @@
             "Region"
           ],
           "filters": [
-            "Code"
+            "Product"
           ]
         },
         {
@@ -742,16 +739,10 @@
           "pivot": "PT",
           "settings": [
             {
-              "field": "Code",
-              "current_page": "3"
+              "field": "Product",
+              "current_page": "pear"
             }
           ]
-        },
-        {
-          "op": "slicer",
-          "pivot": "PT",
-          "field": "Region",
-          "sheet": "Pivot"
         },
         {
           "op": "slicer",
@@ -802,17 +793,32 @@
           ]
         },
         {
-          "op": "pivot_filter",
+          "op": "slicer",
           "pivot": "PT",
           "field": "Region",
-          "type": "caption_equals",
-          "value1": "South"
+          "sheet": "Pivot"
         },
         {
           "op": "slicer",
           "pivot": "PT",
           "field": "Product",
           "sheet": "Pivot"
+        },
+        {
+          "op": "slicer_select",
+          "cache": "Slicer_Region",
+          "selected": [
+            "East",
+            "South"
+          ]
+        },
+        {
+          "op": "slicer_select",
+          "cache": "Slicer_Product",
+          "selected": [
+            "pear",
+            "cherry"
+          ]
         },
         {
           "op": "save_as",
@@ -837,6 +843,128 @@
     },
     {
       "file": "case14.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:E12",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region"
+          ],
+          "filters": [
+            "Code"
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Code",
+              "current_page": "3"
+            }
+          ]
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Region",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Product",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "save_as",
+          "name": "case14.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:E12",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case15.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:E12",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region"
+          ]
+        },
+        {
+          "op": "pivot_filter",
+          "pivot": "PT",
+          "field": "Region",
+          "type": "caption_equals",
+          "value1": "South"
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Product",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "save_as",
+          "name": "case15.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:E12",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case15.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case16.xlsx",
       "steps": [
         {
           "op": "open"
@@ -890,123 +1018,6 @@
         },
         {
           "op": "save_as",
-          "name": "case14.before.xlsx",
-          "format": "xlsx"
-        },
-        {
-          "op": "copy_range",
-          "range": "Next!A1:E12",
-          "destination": "Data!A1"
-        },
-        {
-          "op": "refresh_pivot",
-          "pivot": "PT"
-        },
-        {
-          "op": "save_as",
-          "name": "case14.saved.xlsx",
-          "format": "xlsx"
-        }
-      ]
-    },
-    {
-      "file": "case15.xlsx",
-      "steps": [
-        {
-          "op": "open"
-        },
-        {
-          "op": "pivot_table",
-          "source": "Data!A1:E12",
-          "destination": "Pivot!A3",
-          "name": "PT",
-          "values": [
-            {
-              "field": "Amount",
-              "function": "sum"
-            }
-          ],
-          "rows": [
-            "Region"
-          ]
-        },
-        {
-          "op": "copy_sheet",
-          "sheet": "Pivot",
-          "after": "Pivot"
-        },
-        {
-          "op": "slicer",
-          "pivot": "PT",
-          "field": "Region",
-          "sheet": "Pivot"
-        },
-        {
-          "op": "slicer_select",
-          "cache": "Slicer_Region",
-          "selected": [
-            "East",
-            "South"
-          ]
-        },
-        {
-          "op": "save_as",
-          "name": "case15.before.xlsx",
-          "format": "xlsx"
-        },
-        {
-          "op": "copy_range",
-          "range": "Next!A1:E12",
-          "destination": "Data!A1"
-        },
-        {
-          "op": "refresh_pivot",
-          "pivot": "PT"
-        },
-        {
-          "op": "save_as",
-          "name": "case15.saved.xlsx",
-          "format": "xlsx"
-        }
-      ]
-    },
-    {
-      "file": "case16.xlsx",
-      "steps": [
-        {
-          "op": "open"
-        },
-        {
-          "op": "pivot_table",
-          "source": "Data!A1:E12",
-          "destination": "Pivot!A3",
-          "name": "PT",
-          "values": [
-            {
-              "field": "Amount",
-              "function": "sum"
-            }
-          ],
-          "rows": [
-            "Region"
-          ]
-        },
-        {
-          "op": "slicer",
-          "pivot": "PT",
-          "field": "Region",
-          "sheet": "Pivot"
-        },
-        {
-          "op": "timeline",
-          "pivot": "PT",
-          "field": "Date",
-          "sheet": "Pivot",
-          "start": "2024-03-01",
-          "end": "2024-12-31"
-        },
-        {
-          "op": "save_as",
           "name": "case16.before.xlsx",
           "format": "xlsx"
         },
@@ -1044,16 +1055,27 @@
             }
           ],
           "rows": [
-            "Date"
+            "Region"
           ]
         },
         {
-          "op": "timeline",
-          "pivot": "PT",
-          "field": "Date",
+          "op": "copy_sheet",
           "sheet": "Pivot",
-          "start": "2024-03-01",
-          "end": "2024-12-31"
+          "after": "Pivot"
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Region",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "slicer_select",
+          "cache": "Slicer_Region",
+          "selected": [
+            "East",
+            "South"
+          ]
         },
         {
           "op": "save_as",
@@ -1104,12 +1126,6 @@
           "sheet": "Pivot"
         },
         {
-          "op": "slicer",
-          "pivot": "PT",
-          "field": "Date",
-          "sheet": "Pivot"
-        },
-        {
           "op": "timeline",
           "pivot": "PT",
           "field": "Date",
@@ -1156,20 +1172,16 @@
             }
           ],
           "rows": [
-            "Region"
+            "Date"
           ]
-        },
-        {
-          "op": "slicer",
-          "pivot": "PT",
-          "field": "Region",
-          "sheet": "Pivot"
         },
         {
           "op": "timeline",
           "pivot": "PT",
           "field": "Date",
-          "sheet": "Pivot"
+          "sheet": "Pivot",
+          "start": "2024-03-01",
+          "end": "2024-12-31"
         },
         {
           "op": "save_as",
@@ -1222,7 +1234,7 @@
         {
           "op": "slicer",
           "pivot": "PT",
-          "field": "Product",
+          "field": "Date",
           "sheet": "Pivot"
         },
         {
@@ -1232,14 +1244,6 @@
           "sheet": "Pivot",
           "start": "2024-03-01",
           "end": "2024-12-31"
-        },
-        {
-          "op": "slicer_select",
-          "cache": "Slicer_Product",
-          "selected": [
-            "pear",
-            "cherry"
-          ]
         },
         {
           "op": "save_as",
@@ -1281,18 +1285,19 @@
           ],
           "rows": [
             "Region"
-          ],
-          "filters": [
-            "Product"
           ]
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Region",
+          "sheet": "Pivot"
         },
         {
           "op": "timeline",
           "pivot": "PT",
           "field": "Date",
-          "sheet": "Pivot",
-          "start": "2024-03-01",
-          "end": "2024-12-31"
+          "sheet": "Pivot"
         },
         {
           "op": "save_as",
@@ -1311,6 +1316,309 @@
         {
           "op": "save_as",
           "name": "case21.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case22.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:E12",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region"
+          ]
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Region",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Product",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "timeline",
+          "pivot": "PT",
+          "field": "Date",
+          "sheet": "Pivot",
+          "start": "2024-03-01",
+          "end": "2024-12-31"
+        },
+        {
+          "op": "slicer_select",
+          "cache": "Slicer_Product",
+          "selected": [
+            "pear",
+            "cherry"
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case22.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:E12",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case22.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case23.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:E12",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region"
+          ],
+          "filters": [
+            "Product"
+          ]
+        },
+        {
+          "op": "timeline",
+          "pivot": "PT",
+          "field": "Date",
+          "sheet": "Pivot",
+          "start": "2024-03-01",
+          "end": "2024-12-31"
+        },
+        {
+          "op": "save_as",
+          "name": "case23.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:E12",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case23.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case24.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:E12",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region"
+          ]
+        },
+        {
+          "op": "copy_sheet",
+          "sheet": "Pivot",
+          "after": "Pivot"
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Region",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "timeline",
+          "pivot": "PT",
+          "field": "Date",
+          "sheet": "Pivot",
+          "start": "2024-03-01",
+          "end": "2024-12-31"
+        },
+        {
+          "op": "save_as",
+          "name": "case24.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:E12",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case24.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case25.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:E12",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "Region"
+          ]
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:E12",
+          "destination": "Pivot!H3",
+          "name": "PT2",
+          "rows": [
+            "Region"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Region",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "slicer_select",
+          "cache": "Slicer_Region",
+          "selected": [
+            "East",
+            "South"
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case25.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:E12",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case25.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case26.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:B18",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "values": [
+            {
+              "field": "One",
+              "function": "sum"
+            }
+          ],
+          "rows": [
+            "One"
+          ]
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Key",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "save_as",
+          "name": "case26.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:B18",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case26.saved.xlsx",
           "format": "xlsx"
         }
       ]
