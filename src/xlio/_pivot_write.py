@@ -1120,6 +1120,35 @@ def _items_xml(items: Sequence[PivotItem], tail: Sequence[bytes]) -> bytes:
     return b'<items count="%d">' % (len(out) + len(tail)) + body + b"</items>"
 
 
+_NEIGHBORS = (1048828, 1048829)  # baseItem: the previous item, the next
+
+
+def _sort_dropped(element: bytes, table: PivotTable) -> bytes:
+    """A field's sort by values dropped beside a value shown relative to a neighbor.
+
+    Where its data field is shown relative to a previous or next item, Excel drops the sort:
+    ``sortType`` and ``autoSortScope`` gone, ``rankBy="0"`` (capture ``pivot_options``, cases
+    ``sort_by_*_prev``, ``sort_by_pdiff_next``).
+    """
+    scope = re.search(rb"<autoSortScope>.*?</autoSortScope>", element, re.S)
+    if scope is None:
+        return element
+    by = re.search(rb'<reference field="4294967294"[^>]*><x v="(\d+)"/>', scope[0])
+    data = table.data_fields
+    if by is None or not int(by[1]) < len(data):
+        return element
+    d = data[int(by[1])]
+    if d.show_data_as not in ("percent", "difference", "percentDiff") or (
+        d.base_item not in _NEIGHBORS
+    ):
+        return element
+    element = element[: scope.start()] + element[scope.end() :]
+    head = re.match(rb"<pivotField\b[^>]*?(?=/?>)", element)
+    assert head is not None
+    start = re.sub(rb'\s+(sortType|rankBy)="[^"]*"', b"", head[0]) + b' rankBy="0"'
+    return start + element[head.end() :]
+
+
 def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout) -> bytes:
     """The table definition ``data`` as Excel writes it after ``refresh``."""
     from xlio._clear import ref_of
@@ -1139,7 +1168,7 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
     fields = list(re.finditer(rb"<pivotField\b[^>]*?(?:/>|>.*?</pivotField>)", data, re.S))
     out, cursor = b"", 0
     for f, m in zip(table.fields, fields, strict=False):
-        element = m[0]
+        element = _sort_dropped(m[0], table)
         if f.name in refresh.items:
             tail = [
                 t[0]

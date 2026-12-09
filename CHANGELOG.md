@@ -106,7 +106,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on a line of its own (two or more, below the groups, the innermost field's after every group) is
   written as Excel names it (`<i t="countA">`, "East Count", "2023 Max"; `PivotRefresh.item_texts`
   for a column field's dates and numbers too). Subtotals by function in tabular form or beside
-  the values on the rows, and pivot formats beside them, are refused.
+  the values on the rows, and pivot formats beside them, are refused. Data fields summarized by
+  product, a count of numbers, standard deviations or variances are refreshed; a sort by values
+  whose data field is shown relative to a previous or next item is dropped as Excel drops it
+  (`sortType` and the sort scope removed, `rankBy="0"`). The values field before a row field, or
+  on the rows beside column fields, stays refused.
   A pivot part whose elements carry a namespace prefix (`<x:pivotCacheDefinition>`, as other
   programs write it) is refreshed and written as Excel writes the part, without one; it was
   refused before. A table that would grow over a value is left as Excel leaves it,

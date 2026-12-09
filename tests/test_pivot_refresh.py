@@ -593,20 +593,40 @@ def _years(refresh: PivotRefresh) -> PivotRefresh:
     return dataclasses.replace(refresh, item_texts={"Year": years} if years else {})
 
 
-_OPTIONS_REFUSED: dict[str, str] = {}
+_OPTIONS_REFUSED: dict[str, str] = {
+    **dict.fromkeys(["v_rows_last", "v_rows_mid"], "values on the rows beside column fields"),
+    **dict.fromkeys(
+        ["v_cols_first_inner", "cv_cols_first_inner", "cv_cols_mid_inner"],
+        "values before a column field",
+    ),
+    **dict.fromkeys(
+        [
+            "v_rows_last_inner",
+            "v_rows_mid_inner",
+            "v_rows_first_inner",
+            "v_rows_last_inner_two",
+            "v_rows_last_outer",
+            "v_rows_mid_outer",
+            "cv_rows_inner",
+            "cv_rows_first_inner",
+        ],
+        "subtotals by function .* beside the values on the rows",
+    ),
+}  # the values field's place: not laid out yet (fmt: skip)
 
 
 def _resaved(rows: list[str]) -> list[str]:
     """Without what Excel's save writes anew in a hand-changed definition: a pivot field's
-    attribute order, ``defaultSubtotal="0"`` beside a subtotal function."""
+    and a data field's attribute order, ``defaultSubtotal="0"`` beside a subtotal function."""
 
     def field(m: re.Match[str]) -> str:
-        attrs = re.findall(r'\s(\w+="[^"]*")', m[1])
+        attrs = re.findall(r'\s(\w+="[^"]*")', m[2])
         if any(re.match(r"\w+Subtotal=\"1\"", a) for a in attrs):
             attrs = [a for a in attrs if a != 'defaultSubtotal="0"']
-        return "<pivotField " + " ".join(sorted(attrs)) + m[2]
+        return f"<{m[1]} " + " ".join(sorted(attrs)) + m[3]
 
-    return [re.sub(r"<pivotField((?:\s\w+=\"[^\"]*\")*)\s*(/?>)", field, r) for r in rows]
+    pattern = r"<(pivotField|dataField)((?:\s\w+=\"[^\"]*\")*)\s*(/?>)"
+    return [re.sub(pattern, field, r) for r in rows]
 
 
 def test_empty_tables_of_other_shapes_are_refused():

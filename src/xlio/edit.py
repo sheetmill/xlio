@@ -1740,7 +1740,19 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     if table.location.columns_per_page > 1:  # page fields across columns (not in the captures)
         raise ValueError("a pivot table with its page fields across columns")
     for d in table.data_fields:  # average, max and min: capture pivot_fields
-        if d.function not in ("sum", "count", "average", "max", "min"):  # shown as any form
+        if d.function not in (
+            "sum",
+            "count",
+            "average",
+            "max",
+            "min",
+            "product",
+            "countNums",
+            "stdDev",
+            "stdDevp",
+            "var",
+            "varp",
+        ):  # shown as any form
             raise ValueError(f"a data field summarized by {d.function} ({d.show_data_as})")
     if table.row_fields.count(-2) > 1 or table.column_fields.count(-2) > 1:
         raise ValueError("a pivot table with its values field twice")

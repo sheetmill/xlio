@@ -209,7 +209,8 @@ def _data_field(table: xlio.PivotTable, d: xlio.DataField) -> Any:
     if shown in ("percent_of", "difference_from", "percent_difference_from"):
         item = {1048828: "previous", 1048829: "next"}.get(d.base_item, d.base_item)
     base = names[d.base_field] if shown != "no_calculation" and d.base_field >= 0 else None
-    return pivot.DataField(names[d.field], d.function, shown, base, item)
+    function = pivot.FILE_DATA_FUNCTIONS[d.function]  # the file's name to compute's
+    return pivot.DataField(names[d.field], function, shown, base, item)
 
 
 def _subtotals(field: xlio.PivotField) -> Any:
