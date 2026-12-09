@@ -72,6 +72,8 @@ def _timeline(span: tuple[str, str] | None = _RANGE) -> dict[str, object]:
     return {**step, "start": span[0], "end": span[1]} if span else step
 
 
+_PAGE: dict[str, object] = {"op": "pivot_settings", "pivot": "PT", "settings": [
+    {"field": "Product", "current_page": "pear"}]}  # fmt: skip
 _COPY: dict[str, object] = {"op": "copy_sheet", "sheet": "Pivot", "after": "Pivot"}
 
 
@@ -95,6 +97,9 @@ CASES: dict[str, dict[str, Any]] = {
     "page": _case(_slicer("Product"), _select("Product", "Apple", "pear"), filters=["Product"]),
     "page_one": _case(_slicer("Product"), _select("Product", "pear"), filters=["Product"]),
     "page_all": _case(_slicer("Product"), filters=["Product"]),
+    # the page field's own list used beside its slicer
+    "page_chosen": _case(_slicer("Product"), _slicer("Region"), _PAGE, filters=["Product"]),
+    "page_chosen_first": _case(_PAGE, _slicer("Product"), filters=["Product"]),
     "two_slicers": _case(_slicer("Region"), _slicer("Product"),
                          _select("Region", "East", "South"), _select("Product", "pear", "cherry")),
     # filters other than slicers: do they mark a slicer's items as without data
@@ -115,7 +120,24 @@ CASES: dict[str, dict[str, Any]] = {
     "timeline_selected": _case(_slicer("Region"), _slicer("Product"), _timeline(),
                                _select("Product", "pear", "cherry")),
     "timeline_page": _case(_timeline(), filters=["Product"]),
+    "timeline_beside": _case(_COPY, _slicer("Region"), _timeline()),
+    # a second table, PT2, on a cache of its own
+    "two_caches": _case({"op": "pivot_table", "source": f"Data!{REF}", "destination": "Pivot!H3",
+                         "name": "PT2", "rows": ["Region"],
+                         "values": [{"field": "Amount", "function": "sum"}]},
+                        _slicer("Region"), _select("Region", "East", "South")),
+    # a field of every kind of value, as capture pivot_refresh's case order has them
+    "kinds": {"rows": ["One"], "columns": [], "filters": [], "steps": [_slicer("Key")],
+              "data": pivot_refresh.CASES["order"], "values": "One"},
 }  # fmt: skip
+
+
+_DATA: dict[str, Any] = {"before": BEFORE, "after": AFTER, "cells": {}}
+
+
+def ref(case: str) -> str:
+    """The source's range."""
+    return pivot_refresh._ref((CASES[case].get("data") or _DATA)["before"])
 
 
 def bases(folder: Path) -> dict[str, Path]:
@@ -123,7 +145,7 @@ def bases(folder: Path) -> dict[str, Path]:
     out = {}
     for case in CASES:
         out[case] = folder / f"{SUITE}_{case}.xlsx"
-        pivot_refresh._book(out[case], {"before": BEFORE, "after": AFTER, "cells": {}})
+        pivot_refresh._book(out[case], CASES[case].get("data") or _DATA)
     return out
 
 
@@ -160,15 +182,16 @@ def _steps() -> dict[str, list[dict[str, object]]]:
     out: dict[str, list[dict[str, object]]] = {}
     for k, (name, case) in enumerate(CASES.items()):
         build: dict[str, object] = {
-            "op": "pivot_table", "source": f"Data!{REF}", "destination": "Pivot!A3",
-            "name": "PT", "values": [{"field": "Amount", "function": "sum"}],
+            "op": "pivot_table", "source": f"Data!{ref(name)}", "destination": "Pivot!A3",
+            "name": "PT",
+            "values": [{"field": case.get("values", "Amount"), "function": "sum"}],
         }  # fmt: skip
         build |= {axis: case[axis] for axis in ("rows", "columns", "filters") if case[axis]}
         out[name] = [
             build,
             *case["steps"],
             {"op": "save_as", "name": f"case{k:02d}.before.xlsx", "format": "xlsx"},
-            {"op": "copy_range", "range": f"Next!{REF}", "destination": "Data!A1"},
+            {"op": "copy_range", "range": f"Next!{ref(name)}", "destination": "Data!A1"},
             {"op": "refresh_pivot", "pivot": "PT"},
         ]
     return out
@@ -213,7 +236,7 @@ def mac() -> Path:
     cases = [c for c in CASES if (FILES / f"{c}.before.xlsx").exists()]
     return pivot_totals.mac_refreshes(
         SUITE, "capture/pivot_slicers.py", cases,
-        lambda case: (FILES / f"{case}.before.xlsx").read_bytes(), lambda _: REF, method,
+        lambda case: (FILES / f"{case}.before.xlsx").read_bytes(), ref, method,
         records,
     )  # fmt: skip
 
