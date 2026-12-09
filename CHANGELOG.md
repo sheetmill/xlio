@@ -75,7 +75,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the cache's `autoRefresh` extension on refresh unless the cache groups fields.
   A pivot format's differential fill of no pattern clears the cell's fill, and a solid one giving
   both colors is laid with them swapped, as Excel lays them. Pivot formats are laid on tables with page fields too,
-  `type="all"` covering the page fields' cells; a format on a page field itself is refused. A table that would grow over a value is left as Excel leaves it,
+  `type="all"` covering the page fields' cells; a format on a page field itself is refused.
+  A pivot format's borders are drawn on the outline of the cells it covers, and its horizontal
+  alignment replaces the pivot's (the indent kept), as Excel lays them. A table that would grow over a value is left as Excel leaves it,
   `#SPILL!` in its top-left cell.
 - `thick_top` and `thick_bottom` on `xlio.edit.RowChange` (`thickTop`, `thickBot`) and on
   `xlio.edit.SheetFormat` (`thickTop`, `thickBottom`), `False` removing them: the marks Excel

@@ -1213,10 +1213,10 @@ class Sheet:
         ]  # fmt: skip
         styles = self._styles()._edit
         base = styles.records["cellXfs"][0] if styles.records["cellXfs"] else "<xf/>"
-        covered: dict[tuple[int, int], list[int]] = {}
+        covered: dict[tuple[int, int], list[tuple[int, frozenset[str]]]] = {}
         if step.formats and not grown:
             covered = cell_formats(table, refresh, at, step.formats, step.drops_missing)
-            if any(d >= len(styles.records["dxfs"]) for ds in covered.values() for d in ds):
+            if any(d >= len(styles.records["dxfs"]) for ds in covered.values() for d, _ in ds):
                 raise ValueError("a pivot format whose differential format the workbook lacks")
         if grown:  # not drawn: #SPILL! at the top left, the old range's cells removed
             spill = SpillAt(new[2] - new[0], new[3] - new[1])
@@ -1244,8 +1244,8 @@ class Sheet:
                     continue
                 value, role, level, number_format = found or (None, "plain", 0, 0)
                 xf = _pivot_xf(base, role, level, number_format)
-                for dxf in dxfs or ():  # the table's own formats (_pivot_formats)
-                    xf = restyle(styles, xf, styles.records["dxfs"][dxf])
+                for dxf, outer in dxfs or ():  # the table's own formats (_pivot_formats)
+                    xf = restyle(styles, xf, styles.records["dxfs"][dxf], outer)
                 style = styles._index("cellXfs", xf)
                 if found is None:
                     self._cells[r, c] = Blank(style)
@@ -1254,8 +1254,8 @@ class Sheet:
         for (r, c), (value, role, level, number_format) in at.cells.items():
             if r < new[0]:  # the page fields above the table (capture pivot_filters)
                 xf = _pivot_xf(base, role, level, number_format)
-                for dxf in covered.get((r, c), ()):  # type all (capture pivot_formats_pages)
-                    xf = restyle(styles, xf, styles.records["dxfs"][dxf])
+                for dxf, outer in covered.get((r, c), ()):  # type all (pivot_formats_pages)
+                    xf = restyle(styles, xf, styles.records["dxfs"][dxf], outer)
                 self.set(r, c, value, style=styles._index("cellXfs", xf))
         when = refresh.refreshed or datetime.datetime.now()
         self._pivot_steps.append(step._replace(refresh=refresh, layout=at, when=when))

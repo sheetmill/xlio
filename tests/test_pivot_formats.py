@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from capture import pivot_formats, pivot_formats_pages, pivot_pages
+from capture import pivot_formats, pivot_formats_pages, pivot_formats_styles, pivot_pages
 from capture.pivot_formats import (
     _ALL,
     _DAT,
@@ -132,17 +132,17 @@ def test_missing_items_dropped_are_refused():
         _ours(data, "compact", "windows")
 
 
-def test_a_differential_border_is_refused():
+def test_a_differential_protection_is_refused():
     data = template("compact", [("red", ('outline="0" ' + _DAT, []))], {})
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
         for info in src.infolist():
             body = src.read(info)
             if info.filename == "xl/styles.xml":
-                border = b'<dxf><border><left style="thin"/></border></dxf>'
-                body = re.sub(rb"<dxf>.*?</dxf>", border, body, count=1)
+                locked = b'<dxf><protection locked="0"/></dxf>'
+                body = re.sub(rb"<dxf>.*?</dxf>", locked, body, count=1)
             dst.writestr(info, body)
-    with pytest.raises(ValueError, match="setting border"):
+    with pytest.raises(ValueError, match="setting protection"):
         _ours(out.getvalue(), "compact", "windows")
 
 
@@ -185,3 +185,19 @@ def test_formats_beside_page_fields(case, platform):
             _, _, cell, *rest = line.split("\t")
             rows[cell] = tuple(rest)
     assert cells(out.getvalue()) == rows
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_formats_styles.CASES))
+def test_borders_and_alignment_as_excel_lays_them(case, platform):
+    """Borders on the outline of a record's cells, a horizontal alignment in place of the
+    pivot's (capture ``pivot_formats_styles``)."""
+    layout = pivot_formats_styles.CASES[case][0]
+    ours = _ours(pivot_formats_styles._base(case), layout, platform)
+    folder = Path(__file__).parent / "captures" / ("windows" if platform == "windows" else "")
+    rows = {}
+    for line in (folder / "pivot_formats_styles.tsv").read_text(encoding="utf-8").splitlines():
+        if not line.startswith(("#", "case\t")) and line.split("\t", 1)[0] == case:
+            _, _, cell, *rest = line.split("\t")
+            rows[cell] = tuple(rest)
+    assert cells(ours, borders=True) == rows

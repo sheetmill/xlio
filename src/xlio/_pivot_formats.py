@@ -31,7 +31,7 @@ Anything else is refused by its shape (``ValueError``), as are areas whose cells
 captured: outline form, two or more column fields, areas on page fields, data fields beside a
 column field, collapsed items, items that move on the refresh, records naming items that are
 not data items, missing items dropped (``missingItemsLimit="0"``), and differential formats
-setting borders, alignment, protection or a pattern other than solid or none.
+setting protection, alignment other than horizontal, or a pattern other than solid or none.
 """
 
 from __future__ import annotations
@@ -461,24 +461,29 @@ def cell_formats(
     at: Layout,
     formats: Sequence[PivotFormat],
     drops_missing: bool = False,
-) -> dict[tuple[int, int], list[int]]:
+) -> dict[tuple[int, int], list[tuple[int, frozenset[str]]]]:
     """Each covered cell's differential formats, in the records' order.
 
-    ``drops_missing``: the cache's ``missingItemsLimit`` is 0, which renumbers the records'
-    items.
+    Each comes with the cell's sides on the outline of the record's cells. ``drops_missing``:
+    the cache's ``missingItemsLimit`` is 0, which renumbers the records' items.
 
     Raises:
         ValueError: A table or record outside the shapes captured (named).
     """
     _check(table, refresh, formats, drops_missing)
     g = _Grid(table, refresh, at)
-    out: dict[tuple[int, int], list[int]] = {}
+    out: dict[tuple[int, int], list[tuple[int, frozenset[str]]]] = {}
     for record in formats:
         cells = _cells(g, record)
         if record.dxf is None:
             continue
-        for cell in sorted(cells):
-            out.setdefault(cell, []).append(record.dxf)
+        for r, c in sorted(cells):
+            # the sides on the outline of the cells the record covers (its borders draw it:
+            # capture pivot_formats_styles)
+            outer = frozenset(side for side, near in (("left", (r, c - 1)), ("right", (r, c + 1)),
+                                                      ("top", (r - 1, c)), ("bottom", (r + 1, c)))
+                              if near not in cells)  # fmt: skip
+            out.setdefault((r, c), []).append((record.dxf, outer))
     return out
 
 
@@ -534,11 +539,55 @@ def _fill(change: str) -> str:
     return f'<fill><patternFill patternType="solid">{front}{back}</patternFill></fill>'
 
 
-def restyle(styles: Any, xf: str, dxf: str) -> str:
+_SIDES = ("left", "right", "top", "bottom")
+
+
+def _border(base: str, change: str, outer: frozenset[str]) -> str:
+    """The cell's border with the differential border's sides on the outline laid on it.
+
+    Only the sides on the outline of the record's cells (``<left/>`` an empty side); the others
+    as the cell had them.
+    """
+    have = dict(_elements(_inner(base)))
+    given = dict(_elements(_inner(change)))
+    if set(given) - set(_SIDES):
+        raise ValueError(f"a pivot format's border with <{sorted(set(given) - set(_SIDES))[0]}>")
+    for side in _SIDES:
+        if side in given and side in outer:
+            have[side] = given[side]
+    parts = [have.get(side, f"<{side}/>") for side in (*_SIDES, "diagonal")]
+    return "<border>" + "".join(parts) + "</border>"
+
+
+_ALIGNMENT = ("horizontal", "vertical", "textRotation", "wrapText", "indent", "relativeIndent",
+              "justifyLastLine", "shrinkToFit", "readingOrder")  # fmt: skip
+
+
+def _alignment(body: str, change: str) -> str:
+    """The cell's alignment with the differential one's horizontal alignment laid on it.
+
+    Its default reading order left out; the rest, the indent too, as the cell had it.
+    """
+    have = re.search(r"<alignment\b([^>]*)/>", body)
+    attrs = dict(re.findall(r'(\w+)="([^"]*)"', have[1])) if have else {}
+    given = dict(re.findall(r'(\w+)="([^"]*)"', change))
+    if given.get("readingOrder", "0") == "0":
+        given.pop("readingOrder", None)
+    if set(given) - {"horizontal"}:
+        raise ValueError(
+            f"a pivot format's alignment setting {sorted(set(given) - {'horizontal'})[0]}"
+        )
+    attrs.update(given)
+    text = " ".join(f'{k}="{attrs[k]}"' for k in _ALIGNMENT if k in attrs)
+    return f"<alignment {text}/>"
+
+
+def restyle(styles: Any, xf: str, dxf: str, outer: frozenset[str] = frozenset(_SIDES)) -> str:
     """Cell format ``xf`` with differential format ``dxf`` laid on it.
 
-    ``styles``: the workbook's ``StylesEdit``, which gains the fonts, fills and number formats
-    needed.
+    ``styles``: the workbook's ``StylesEdit``, which gains the fonts, fills, borders and number
+    formats needed; ``outer``: the cell's sides on the outline of the record's cells, where its
+    borders go.
     """
     head = re.match(r"<xf\b([^>]*?)(/?)>", xf)
     if head is None:
@@ -563,6 +612,14 @@ def restyle(styles: Any, xf: str, dxf: str) -> str:
             number = styles.number_format_id(unescape(code[1], {"&quot;": '"'}))
             attrs["numFmtId"] = str(number)
             attrs["applyNumberFormat"] = "1"
+        elif name == "border":
+            borders = styles.records["borders"]
+            base = borders[int(attrs.get("borderId", "0"))] if borders else "<border/>"
+            attrs["borderId"] = str(styles._index("borders", _border(base, element, outer)))
+            attrs["applyBorder"] = "1"
+        elif name == "alignment":
+            body = _alignment(body, element)
+            attrs["applyAlignment"] = "1"
         else:
             raise ValueError(f"a pivot format setting {name}")
     attrs.pop("pivotButton", None)  # a formatted button is drawn as a cell (case whole)
