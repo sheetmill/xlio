@@ -10,10 +10,10 @@ cache the table does not hold, or the other way round, a slicer or timeline conn
 table or to none, the sort and cross-filter options. The other cases (``BUILT``) are built as
 ``capture/pivot_slicers.py`` builds its own (kept stripped as
 ``tests/files/pivot_slicer_states/<case>.before.xlsx``): a slicer over texts with marks and
-accents and errors, over names of months, over names of days among other texts, and over
-values whose least or only one of its kind leaves. The changed source is copied over the pivot's source, ``PT`` refreshed and an ``.xlsx`` copy saved, on
-Windows by a job, on the Mac through AppleScript, and recorded, as in
-``capture/pivot_slicers.py``.
+accents and errors, over names of months, over names of days among other texts, and over values
+whose least or only one of its kind leaves. The changed source is copied over the pivot's source,
+``PT`` refreshed and an ``.xlsx`` copy saved, on Windows by a job, on the Mac through
+AppleScript, and recorded, as in ``capture/pivot_slicers.py``.
 """
 
 from __future__ import annotations

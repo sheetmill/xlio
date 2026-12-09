@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261209-140153-pivot-slicer-states",
+  "job_id": "xlio-20261209-140521-pivot-slicer-states",
   "package": "xlio",
   "purpose": "pivot_slicer_states: open a workbook whose pivot tables have slicers or timelines (or build one), copy a changed source over the pivot's source, refresh the pivot table and save an .xlsx copy",
   "requires": {
@@ -332,6 +332,28 @@
           "op": "open"
         },
         {
+          "op": "copy_range",
+          "range": "Next!A1:E12",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case15.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
           "op": "pivot_table",
           "source": "Data!A1:B26",
           "destination": "Pivot!A3",
@@ -354,7 +376,7 @@
         },
         {
           "op": "save_as",
-          "name": "case14.before.xlsx",
+          "name": "case15.before.xlsx",
           "format": "xlsx"
         },
         {
@@ -368,13 +390,13 @@
         },
         {
           "op": "save_as",
-          "name": "case14.saved.xlsx",
+          "name": "case15.saved.xlsx",
           "format": "xlsx"
         }
       ]
     },
     {
-      "file": "case15.xlsx",
+      "file": "case16.xlsx",
       "steps": [
         {
           "op": "open"
@@ -402,7 +424,7 @@
         },
         {
           "op": "save_as",
-          "name": "case15.before.xlsx",
+          "name": "case16.before.xlsx",
           "format": "xlsx"
         },
         {
@@ -416,13 +438,13 @@
         },
         {
           "op": "save_as",
-          "name": "case15.saved.xlsx",
+          "name": "case16.saved.xlsx",
           "format": "xlsx"
         }
       ]
     },
     {
-      "file": "case16.xlsx",
+      "file": "case17.xlsx",
       "steps": [
         {
           "op": "open"
@@ -450,7 +472,7 @@
         },
         {
           "op": "save_as",
-          "name": "case16.before.xlsx",
+          "name": "case17.before.xlsx",
           "format": "xlsx"
         },
         {
@@ -464,7 +486,157 @@
         },
         {
           "op": "save_as",
-          "name": "case16.saved.xlsx",
+          "name": "case17.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case18.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:B5",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Key"
+          ],
+          "values": [
+            {
+              "field": "One",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Key",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "timeline",
+          "pivot": "PT",
+          "field": "Key",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "save_as",
+          "name": "case18.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:B5",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case18.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case19.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:B5",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Key"
+          ],
+          "values": [
+            {
+              "field": "One",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Key",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "save_as",
+          "name": "case19.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:B5",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case19.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case20.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:B5",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Key"
+          ],
+          "values": [
+            {
+              "field": "One",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "slicer",
+          "pivot": "PT",
+          "field": "Key",
+          "sheet": "Pivot"
+        },
+        {
+          "op": "save_as",
+          "name": "case20.before.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:B5",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case20.saved.xlsx",
           "format": "xlsx"
         }
       ]
