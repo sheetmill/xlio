@@ -66,6 +66,7 @@ __all__ = [
     "new_table_xml",
     "records_xml",
     "table_xml",
+    "tabular_form",
 ]
 
 LineKind = Literal["item", "subtotal", "grand"]
@@ -409,6 +410,18 @@ def _label(item: PivotItem | None, date1904: bool) -> Any:
     return v
 
 
+def tabular_form(table: PivotTable) -> bool:
+    """Whether the table is in tabular form: no field on its axes compact or in outline form.
+
+    The table's own ``compact`` and ``outline`` only seed new fields; without fields on its
+    axes, the table's own flag decides.
+    """
+    placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
+    if not placed:
+        return not table.compact
+    return not any(f.compact or f.outline for f in placed)
+
+
 def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     """The compact layout's cells for ``refresh`` of ``table`` at its location's top left.
 
@@ -431,6 +444,7 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     formats = {f.name: f.number_format or 0 for f in table.fields}
     below = {f.name for f in table.fields if not f.subtotal_top}
     grand = table.grand_total_caption or "Grand Total"
+    row_caption = table.row_header_caption or "Row Labels"
     cells: dict[tuple[int, int], tuple[Any, str, int, int]] = {}
 
     def item(field_name: str, position: int) -> PivotItem | None:
@@ -442,7 +456,7 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     per = len(data) if cols and len(data) > 1 else 1
     # tabular form: each row field in a column of its own, the fields' names as the headers,
     # labels plain and subtotals below their groups (capture pivot_tabular)
-    tabular = not table.compact
+    tabular = tabular_form(table)
     if tabular and per > 1:
         raise ValueError("a pivot table in tabular form with data fields beside column fields")
     span = len(rows) if tabular else 1  # the columns of row labels
@@ -452,13 +466,17 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
             cells[top, left] = (data[0].name, "button", 0, 0)
         if tabular:
             for k, name in enumerate(cols):
-                cells[top, first_column + k] = (name, "button", 0, 0)
+                # the table's own compact flag on: each axis's first header is its caption
+                # (tests/files/pivot_formats, base_tab)
+                head = "Column Labels" if k == 0 and table.compact else name
+                cells[top, first_column + k] = (head, "button", 0, 0)
         else:
             cells[top, left + 1] = ("Column Labels", "button", 0, 0)
         heads = len(cols) + (1 if per > 1 else 0)
         if tabular:
             for k, name in enumerate(rows):
-                cells[top + heads, left + k] = (name, "button", 0, 0)
+                head = row_caption if k == 0 and table.compact else name
+                cells[top + heads, left + k] = (head, "button", 0, 0)
         else:
             cells[top + heads, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
         previous: tuple[int, ...] = ()
@@ -487,7 +505,8 @@ def layout(table: PivotTable, refresh: PivotRefresh, date1904: bool) -> Layout:
     else:
         if tabular:
             for k, name in enumerate(rows):
-                cells[top, left + k] = (name, "button", 0, 0)
+                head = row_caption if k == 0 and table.compact else name
+                cells[top, left + k] = (head, "button", 0, 0)
         else:
             cells[top, left] = (table.row_header_caption or "Row Labels", "button", 0, 0)
         for d, df in enumerate(data):
@@ -668,7 +687,7 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
     rows = refresh.row_lines
     bottom = frozenset(
         k for k, i in enumerate(i for i in table.row_fields if i >= 0)
-        if not table.fields[i].subtotal_top or not table.compact
+        if not table.fields[i].subtotal_top or not table.fields[i].outline
     )  # fmt: skip
     row_items = (
         f'<rowItems count="{len(rows)}">{_lines(rows, 0, rows=True, bottom=bottom)}</rowItems>'

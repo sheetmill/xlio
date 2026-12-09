@@ -54,10 +54,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   layout flagged `outline` or not, or tabular form, automatic subtotals on, off or at the bottom,
   grand totals on or off, page fields showing every item or one, items hidden, dates and numbers
   grouped by ranges (`PivotRefresh.groups`); a table with
-  formats of its own is refused) refreshed
+  conditional formats of its own is refused) refreshed
   from a computed result as Excel writes a refresh: the cache definition with its shared items and
   flags, the records, the table's items, lines and location, and its cells with Excel's formats;
-  returns the table's new range. A table that would grow over a value is left as Excel leaves it,
+  returns the table's new range. A table's own formats (`<formats>`: parts of the table a person
+  formatted) are kept and laid on the cells they cover after the refresh, as Excel lays them
+  (labels, values, grand lines, the origin, buttons, offsets; fills, fonts and number formats);
+  shapes whose cells are not captured are refused by name (outline form, two column fields, page
+  fields, collapsed items, borders, ...). Tabular form is taken from the fields on the table's
+  axes, as Excel takes it; with the table's own `compact` flag on, each axis's first header shows
+  its caption (`Row Labels`, `Column Labels`). A table that would grow over a value is left as Excel leaves it,
   `#SPILL!` in its top-left cell.
 - `thick_top` and `thick_bottom` on `xlio.edit.RowChange` (`thickTop`, `thickBot`) and on
   `xlio.edit.SheetFormat` (`thickTop`, `thickBottom`), `False` removing them: the marks Excel

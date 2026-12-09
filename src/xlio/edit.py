@@ -74,6 +74,7 @@ from xlio._patch import _fill as _array_fill
 from xlio._pictures_write import PictureBox, PictureStep, image_size, image_type
 from xlio._pictures_write import prepare as prepare_pictures
 from xlio._pivot import CacheValue, read_cache, read_pivot_table
+from xlio._pivot_formats import cell_formats, restyle
 from xlio._pivot_write import (
     CACHE_TYPE,
     RECORDS_PLACEHOLDER,
@@ -89,6 +90,7 @@ from xlio._pivot_write import (
     new_table_xml,
     records_xml,
     table_xml,
+    tabular_form,
 )
 from xlio._protection import SheetProtection, WorkbookProtection, workbook_element
 from xlio._protection import sheet_stage as protection_stage
@@ -1121,8 +1123,10 @@ class Sheet:
         ``pivot_group``; Excel for Windows drops the cache's ``autoRefresh`` extension the dialog
         writes, Excel for Mac keeps it, as the package's platform says; groups made by hand are
         refused), page fields showing every item or one (captures ``pivot_pages``,
-        ``pivot_filters``), items hidden (capture ``pivot_filters``), no grouping, items in their
-        manual order or sorted by themselves (capture ``pivot_fields``)), written as Excel writes a
+        ``pivot_filters``), items hidden (capture ``pivot_filters``), items in their manual order
+        or sorted by themselves (capture ``pivot_fields``), formats of the table's own
+        (``<formats>``, kept and laid on the cells they cover: ``tests/files/pivot_formats``; the
+        other shapes refused by name)), written as Excel writes a
         refresh, the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
         ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache definition
         (refresh stamps, record count, each field's number format and shared items with their
@@ -1178,6 +1182,11 @@ class Sheet:
         ]  # fmt: skip
         styles = self._styles()._edit
         base = styles.records["cellXfs"][0] if styles.records["cellXfs"] else "<xf/>"
+        covered: dict[tuple[int, int], list[int]] = {}
+        if step.formats and not grown:
+            covered = cell_formats(table, refresh, at, step.formats, step.drops_missing)
+            if any(d >= len(styles.records["dxfs"]) for ds in covered.values() for d in ds):
+                raise ValueError("a pivot format whose differential format the workbook lacks")
         if grown:  # not drawn: #SPILL! at the top left, the old range's cells removed
             spill = SpillAt(new[2] - new[0], new[3] - new[1])
             for r in range(old[0], old[2] + 1):
@@ -1198,12 +1207,19 @@ class Sheet:
                 if not inside:
                     continue
                 found = at.cells.get((r, c))
-                if found is None:
+                dxfs = covered.get((r, c))
+                if found is None and not dxfs:
                     self._cells[r, c] = Blank(0)
                     continue
-                value, role, level, number_format = found
-                style = styles._index("cellXfs", _pivot_xf(base, role, level, number_format))
-                self.set(r, c, value, style=style)
+                value, role, level, number_format = found or (None, "plain", 0, 0)
+                xf = _pivot_xf(base, role, level, number_format)
+                for dxf in dxfs or ():  # the table's own formats (_pivot_formats)
+                    xf = restyle(styles, xf, styles.records["dxfs"][dxf])
+                style = styles._index("cellXfs", xf)
+                if found is None:
+                    self._cells[r, c] = Blank(style)
+                else:
+                    self.set(r, c, value, style=style)
         for (r, c), (value, role, level, number_format) in at.cells.items():
             if r < new[0]:  # the page fields above the table (capture pivot_filters)
                 style = styles._index("cellXfs", _pivot_xf(base, role, level, number_format))
@@ -1529,6 +1545,10 @@ class _PivotStep(NamedTuple):
     """What the cache is written from where its tables share it; ``None``: the table's refresh."""
     writes_cache: bool = True
     """This step writes the cache and records (one step per shared cache does)."""
+    formats: tuple[Any, ...] = ()
+    """The table's own formats (``_pivot_formats.PivotFormat``)."""
+    drops_missing: bool = False
+    """The cache drops missing items (``missingItemsLimit="0"``)."""
 
 
 class _PivotAdd(NamedTuple):
@@ -1654,8 +1674,8 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
         raise ValueError("a pivot table whose source is not a range of the workbook")
     # outline="1" beside compact changes nothing a refresh writes (capture pivot_build)
     placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
-    compact = table.compact and all(f.compact and f.outline for f in placed)
-    tabular = not table.compact and not any(f.compact or f.outline for f in placed)
+    tabular = tabular_form(table)  # by its fields (tests/files/pivot_formats)
+    compact = all(f.compact and f.outline for f in placed) and (bool(placed) or table.compact)
     if not (compact or tabular):  # tabular form: capture pivot_tabular
         raise ValueError("a pivot table neither in compact nor in tabular form")
     for d in table.data_fields:  # average, max and min: capture pivot_fields
@@ -1678,9 +1698,8 @@ def _check_pivot(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
             raise ValueError(f"the refresh gives no groups for field {f.name!r}")
     if any(u.path == "pivotField/autoSortScope" for u in table.unparsed):
         raise ValueError("a field sorted by values")
-    formats = ("pivotTableDefinition/formats", "pivotTableDefinition/conditionalFormats")
-    if any(u.path in formats for u in table.unparsed):  # Excel reapplies them to the cells
-        raise ValueError("a pivot table with formats of its own")
+    if any(u.path == "pivotTableDefinition/conditionalFormats" for u in table.unparsed):
+        raise ValueError("a pivot table with conditional formats of its own")
     for pf in table.fields:  # sorted by its items, the caller's order: capture pivot_fields
         if set(pf.subtotals) - {"default"}:
             raise ValueError(f"a field with subtotals by function ({pf.name!r})")
@@ -1960,8 +1979,17 @@ class Package:
                     other = sharing[0][1]
                     raise ValueError(f"pivot table {name!r} shares its cache with {other!r}: "
                                      "refresh_pivots refreshes them together")  # fmt: skip
+                formats: tuple[Any, ...] = ()
+                drops = False
+                if any(u.path == "pivotTableDefinition/formats" for u in table.unparsed):
+                    from xlio._pivot_formats import read_formats
+
+                    formats = read_formats(reading.parts.xml(table.part))
+                    limit = reading.parts.xml(cache).get("missingItemsLimit")
+                    drops = limit is not None and int(limit) == 0
                 return _PivotStep(table, table.part, cache, records, reading.date1904,
-                                  sharing=tuple(sharing))  # fmt: skip
+                                  sharing=tuple(sharing), formats=formats,
+                                  drops_missing=drops)  # fmt: skip
         raise KeyError(f"no pivot table named {name!r} on sheet {sheet!r}")
 
     def _pivot_room(self, sheet: str) -> _PivotRoom:
