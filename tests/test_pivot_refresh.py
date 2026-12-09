@@ -361,6 +361,28 @@ def test_refusals():
             pytest.raises(ValueError, match=message),
         ):
             package.sheet("Pivot").refresh_pivot("PT", refresh)
+    # a source range in another workbook: worksheetSource names its external link by r:id
+    changed = io.BytesIO()
+    with (
+        zipfile.ZipFile(FILES / "basic.before.xlsx") as src,
+        zipfile.ZipFile(changed, "w") as dst,
+    ):
+        for info in src.infolist():
+            part = src.read(info)
+            if info.filename == "xl/pivotCache/pivotCacheDefinition1.xml":
+                linked = part.replace(
+                    b'<worksheetSource ref="A1:D9" sheet="Data"/>',
+                    b'<worksheetSource ref="A1:D9" sheet="Data" xmlns:r="http://schemas.'
+                    b'openxmlformats.org/officeDocument/2006/relationships" r:id="rId9"/>',
+                )
+                assert linked != part
+                part = linked
+            dst.writestr(info, part)
+    with (
+        xlio.edit.open(io.BytesIO(changed.getvalue())) as package,
+        pytest.raises(ValueError, match="range of another workbook"),
+    ):
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
     for tag, message in (
         ("formats", "workbook lacks"),  # dxf 0 of a workbook without differential formats
         ("conditionalFormats", "conditional formats of its own"),

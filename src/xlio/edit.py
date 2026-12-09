@@ -2067,6 +2067,10 @@ class Package:
                     other = sharing[0][1]
                     raise ValueError(f"pivot table {name!r} shares its cache with {other!r}: "
                                      "refresh_pivots refreshes them together")  # fmt: skip
+                source = next((s for s in reading.parts.xml(cache).iter()
+                               if s.tag.endswith("}worksheetSource")), None)  # fmt: skip
+                if source is not None and f"{{{_REL}}}id" in source.attrib:
+                    raise ValueError("a pivot table whose source is a range of another workbook")
                 formats: tuple[Any, ...] = ()
                 drops = False
                 if any(u.path == "pivotTableDefinition/formats" for u in table.unparsed):
