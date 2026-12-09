@@ -8,16 +8,16 @@
 
 Each built base (sheet ``Data``: Region, Product, Channel, Amount, as capture ``pivot_combos``
 writes it; ``Next``: the changed source) is made by Excel for Windows: the building job's
-``pivot_table`` makes ``PT`` at ``Pivot!A3`` (:data:`BUILDS`: Channel on the columns alone; Region,
-or Region and Product, on the rows with the sum and the count of Amount) and saves a copy (kept
-stripped as ``tests/files/pivot_layouts/<build>.built.xlsx``); then ``Next`` is copied over
-``Data``, the table refreshed and a copy saved, recorded as the building capture. Each case of
-:data:`CASES` is a kept copy as built, or changed as Excel's own settings write it: tabular form
-(as ``capture/pivot_tabular.py`` writes it), the values field moved from the columns to the rows
-after the row fields (Excel's Values on the rows), and format records (as
-``capture/pivot_formats.py`` writes its templates) on the values field's labels and cells. The
-refreshing job opens each case, copies ``Next`` over ``Data``, refreshes ``PT`` and saves a
-copy, operations listed at
+``pivot_table`` makes ``PT`` at ``Pivot!A3`` (:data:`BUILDS`: Region on the rows and Channel on the
+columns; Region, or Region and Product, on the rows with the sum and the count of Amount) and saves
+a copy (kept stripped as ``tests/files/pivot_layouts/<build>.built.xlsx``); then ``Next`` is copied
+over ``Data``, the table refreshed and a copy saved, recorded as the building capture. Each case of
+:data:`CASES` is a kept copy as built, or changed as Excel's own settings write it: the build
+``columns`` with Region taken off the rows, tabular form (as ``capture/pivot_tabular.py`` writes
+it), the values field moved from the columns to the rows after the row fields (Excel's Values on
+the rows), and format records (as ``capture/pivot_formats.py`` writes its templates) on the values
+field's labels and cells. The refreshing job opens each case, copies ``Next`` over ``Data``,
+refreshes ``PT`` and saves a copy, operations listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md;
 on the Mac the same through AppleScript. Recorded per case: the pivot parts and sheet ``Pivot``'s
 cells, as ``capture/pivot_refresh.py`` records them, and each cell's format resolved
@@ -50,14 +50,15 @@ FILES = Path(__file__).resolve().parent.parent / "tests" / "files" / "pivot_layo
 REF = pivot_combos.REF
 TWO = [("Amount", "sum"), ("Amount", "count")]
 BUILDS: dict[str, dict[str, Any]] = {
-    "columns": {"rows": [], "cols": ["Channel"], "values": TWO[:1]},
+    "columns": {"rows": ["Region"], "cols": ["Channel"], "values": TWO[:1]},
     "values": {"rows": ["Region"], "cols": [], "values": TWO},
     "values_nest": {"rows": ["Region", "Product"], "cols": [], "values": TWO},
 }
 _LAB = pivot_formats._LAB
 _DAT = pivot_formats._DAT
 _V = 4294967294  # the values field
-# case: (its build, tabular, values on the rows, format records)
+# case: (its build, tabular, values on the rows, format records); a build named columns
+# loses its row field (Region taken off the rows)
 CASES: dict[str, tuple[str, bool, bool, list[tuple[str, Any]]]] = {
     "columns": ("columns", False, False, []),
     "columns_tab": ("columns", True, False, []),
@@ -153,9 +154,30 @@ def _values_on_rows(data: bytes) -> bytes:
     return out.getvalue()
 
 
+def _no_rows(data: bytes) -> bytes:
+    """The row field taken off the rows, as the field list's unticking writes it: no
+    ``rowFields``, the field off the axis, one grand line."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            part = src.read(info)
+            if re.fullmatch(r"xl/pivotTables/pivotTable\d+\.xml", info.filename):
+                part, n = re.subn(rb"<rowFields\b.*?</rowFields>", b"", part, flags=re.S)
+                assert n == 1
+                part, n = re.subn(rb'<pivotField axis="axisRow"', b"<pivotField", part)
+                assert n == 1
+                one = b'<rowItems count="1"><i/></rowItems>'
+                part, n = re.subn(rb"<rowItems\b.*?</rowItems>", one, part, flags=re.S)
+                assert n == 1
+            dst.writestr(info, part)
+    return out.getvalue()
+
+
 def _base(case: str) -> bytes:
     build, tabular, on_rows, formats = CASES[case]
     data = (FILES / f"{build}.built.xlsx").read_bytes()
+    if build == "columns":
+        data = _no_rows(data)
     if on_rows:
         data = _values_on_rows(data)
     if tabular:
