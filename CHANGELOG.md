@@ -90,7 +90,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rows; offsets apply to each contiguous piece, row 256 every row; page references beside the
   values field are conditions; a references pair on both axes labels the axis of its selected
   ones; and a refresh places each column-axis record that names a field at that field's column
-  index (`fieldPosition`) (`tests/files/pivot_formats_columns`, Excel's refreshes). With two or more column fields a format of column labels selects the
+  index (`fieldPosition`) (`tests/files/pivot_formats_columns`, Excel's refreshes; capture
+  `pivot_formats_columns`, `collapsedLevelsAreSubtotals` left out). Formats beside the values
+  field between two column fields, or beside collapsed column items and the values field, are
+  refused. With two or more column fields a format of column labels selects the
   deepest referenced field's labels in its header row, a subtotal's or the grand column's label
   down to the last header row, a column field's button a cell of its own in compact form too, and
   an area of labels without references nothing (capture `pivot_col_formats`). Tabular form is taken from the fields on the table's

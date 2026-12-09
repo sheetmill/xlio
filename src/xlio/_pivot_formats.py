@@ -761,6 +761,12 @@ def _check(
     placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
     if any(not f.compact and f.outline for f in placed):
         raise ValueError("pivot formats on a table in outline form")
+    columns = list(table.column_fields)
+    if -2 in columns[1:-1]:  # untested shapes beside the values field among the column fields
+        raise ValueError("pivot formats on a table with its values field between column fields")
+    if -2 in columns and any(not i.show_details for c in columns if c >= 0
+                             for i in table.fields[c].items):  # fmt: skip
+        raise ValueError("pivot formats beside collapsed column items and the values field")
     if any(line.type in FUNCTIONS for line in (*refresh.row_lines, *refresh.column_lines)):
         raise ValueError("pivot formats on a table with subtotals by function")
     pages = {p.field for p in table.page_fields}

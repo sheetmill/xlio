@@ -28,6 +28,7 @@ from capture import (
     pivot_fields,
     pivot_filters,
     pivot_formats,
+    pivot_formats_columns,
     pivot_functions,
     pivot_grand_formats,
     pivot_group,
@@ -869,6 +870,15 @@ def test_inner_borders_the_values_button_and_sorted_items(case, platform):
     field (capture ``pivot_more_formats``)."""
     ours, excel = _layouts(case, platform, pivot_more_formats)
     assert _resaved(ours) == _resaved(excel)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_formats_columns.CASES))
+def test_formats_beside_the_values_field_on_the_columns(case, platform):
+    """Formats on tables of our own, ``collapsedLevelsAreSubtotals`` left out (capture
+    ``pivot_formats_columns``)."""
+    ours, excel = _layouts(case, platform, pivot_formats_columns)
+    assert ours == excel
 
 
 def test_empty_tables_of_other_shapes_are_refused():
