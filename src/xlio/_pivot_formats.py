@@ -416,6 +416,14 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
 def _button(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     if f.grand_col or f.grand_row:
         raise ValueError("a pivot area of a button on a grand line")
+    if f.field is not None and f.field < 0:  # the values field's: where its button sits, the
+        # Values header on the rows in tabular form, the first caption on the columns
+        # (capture pivot_more_formats)
+        if f.axis == "axisRow" and -2 in g.table.row_fields and g.tabular:
+            return {(g.header, g.left + list(g.table.row_fields).index(-2))}
+        if f.axis == "axisCol" and -2 in g.table.column_fields:
+            return {(g.top, g.first_column + list(g.table.column_fields).index(-2))}
+        raise ValueError("a pivot area of the values field's button in this shape")
     if f.axis == "axisRow":
         if f.field not in g.rows:
             return set()
@@ -554,7 +562,7 @@ def _cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     if g.on_rows and f.kind == "normal":
         cells = _on_rows(g, f)
         return cells if f.offset is None else _offset(cells, f.offset)
-    if g.on_rows and f.kind not in ("all", "origin"):
+    if g.on_rows and f.kind not in ("all", "origin", "button"):
         raise ValueError(f"a pivot area of type {f.kind} on a table with its values on the rows")
     if f.kind == "all":
         if f.references or f.grand_row or f.grand_col:
@@ -629,15 +637,10 @@ def _check(
                 old = new
             if ref.items is not None and max(ref.items) >= len(old):
                 raise ValueError("a pivot format naming an item that is not a data item")
-            if [identity(i.value) for i in new[: len(old)]] != [identity(i.value) for i in old]:
-                raise ValueError(f"pivot formats naming items of a field whose items move "
-                                 f"({name!r})")  # fmt: skip
-        if record.kind == "button" and record.field is not None and record.field < 0:
-            raise ValueError("a pivot area of the values field's button")
 
 
 def _moves(table: PivotTable, refresh: PivotRefresh, field: int) -> dict[int, int]:
-    """A field's items' new places after a refresh that drops missing items, by their old."""
+    """A field's items' new places after a refresh, by their old."""
     old = [i for i in table.fields[field].items if i.type == "data"]
     new = [i for i in refresh.items.get(table.fields[field].name, ()) if i.type == "data"]
     places = {identity(i.value): k for k, i in enumerate(new)}
@@ -647,7 +650,7 @@ def _moves(table: PivotTable, refresh: PivotRefresh, field: int) -> dict[int, in
 def remapped(
     table: PivotTable, refresh: PivotRefresh, formats: Sequence[PivotFormat]
 ) -> list[PivotFormat | None]:
-    """The records with their items renumbered where the cache drops missing items.
+    """The records with their items renumbered to their places after a refresh.
 
     As Excel rewrites them (capture ``pivot_missing_formats``): each item named by its new
     place, a record naming only items gone dropped (``None``).
@@ -659,6 +662,9 @@ def remapped(
             if ref.items is None or not 0 <= ref.field < len(table.fields):
                 refs.append(ref)
                 continue
+            olds = [i for i in table.fields[ref.field].items if i.type == "data"]
+            if max(ref.items) >= len(olds):
+                raise ValueError("a pivot format naming an item that is not a data item")
             moves = _moves(table, refresh, ref.field)
             items = tuple(moves[x] for x in ref.items if x in moves)
             refs.append(dataclasses.replace(ref, items=items) if items else None)
@@ -686,6 +692,8 @@ def remapped_xml(data: bytes, table: PivotTable, refresh: PivotRefresh) -> bytes
                 return m[0]
             moves = _moves(table, refresh, field)
             new = [moves[x] for x in xs if x in moves]
+            if new == xs:
+                return m[0]
             if not new:
                 dropped = True
                 return m[0]
@@ -717,9 +725,10 @@ def cell_formats(
     Raises:
         ValueError: A table or record outside the shapes captured (named).
     """
-    if drops_missing:  # the records' items renumbered as Excel renumbers them
-        formats = [f for f in remapped(table, refresh, formats) if f is not None]
-    _check(table, refresh, formats, drops_missing)
+    # the records' items renumbered to their places after the refresh, as Excel renumbers them
+    # (captures pivot_missing_formats, pivot_more_formats)
+    formats = [f for f in remapped(table, refresh, formats) if f is not None]
+    _check(table, refresh, formats, True)
     g = _Grid(table, refresh, at)
     out: dict[tuple[int, int], list[tuple[int, frozenset[str]]]] = {}
     for record in formats:
@@ -799,11 +808,17 @@ def _border(base: str, change: str, outer: frozenset[str]) -> str:
     """
     have = dict(_elements(_inner(base)))
     given = dict(_elements(_inner(change)))
-    if set(given) - set(_SIDES):
+    if set(given) - {*_SIDES, "vertical", "horizontal"}:
         raise ValueError(f"a pivot format's border with <{sorted(set(given) - set(_SIDES))[0]}>")
+    inner = {"left": "vertical", "right": "vertical", "top": "horizontal", "bottom": "horizontal"}
     for side in _SIDES:
         if side in given and side in outer:
             have[side] = given[side]
+        elif side not in outer and inner[side] in given:  # between the record's cells: the
+            line = given[inner[side]]  # inner lines' style (capture pivot_more_formats)
+            have[side] = re.sub(rf"^<{inner[side]}\b", f"<{side}", line).replace(
+                f"</{inner[side]}>", f"</{side}>"
+            )
     parts = [have.get(side, f"<{side}/>") for side in (*_SIDES, "diagonal")]
     return "<border>" + "".join(parts) + "</border>"
 

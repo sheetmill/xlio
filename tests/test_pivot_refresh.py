@@ -34,6 +34,7 @@ from capture import (
     pivot_layout_options,
     pivot_layouts,
     pivot_missing_formats,
+    pivot_more_formats,
     pivot_options,
     pivot_outline,
     pivot_page_formats,
@@ -859,6 +860,15 @@ def test_formats_naming_items_a_cache_drops(case, platform):
     assert (re.sub(r'(<reference [^>]*?) count="\d+"', r"\1", mine[0]) if mine else None) == (
         re.sub(r'(<reference [^>]*?) count="\d+"', r"\1", excels[0]) if excels else None
     )
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(pivot_more_formats.CASES))
+def test_inner_borders_the_values_button_and_sorted_items(case, platform):
+    """Formats with inner borders, on the values field's button, naming items of a sorted
+    field (capture ``pivot_more_formats``)."""
+    ours, excel = _layouts(case, platform, pivot_more_formats)
+    assert _resaved(ours) == _resaved(excel)
 
 
 def test_empty_tables_of_other_shapes_are_refused():

@@ -74,7 +74,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   label covers that line across the label columns (capture `pivot_collapsed_formats`). Where the
   cache drops items no longer in the source (`missingItemsLimit="0"`), the records' items are
   renumbered to their new places and a record naming only items gone is removed, the list too
-  when none is left (capture `pivot_missing_formats`). With two or more column fields a format of column labels selects the
+  when none is left (capture `pivot_missing_formats`); the same renumbering follows items that
+  move, in a sorted field (capture `pivot_more_formats`). A border's inner lines (`<vertical>`,
+  `<horizontal>`) are drawn between the record's cells, and a format on the values field's button
+  covers the cell where it sits. With two or more column fields a format of column labels selects the
   deepest referenced field's labels in its header row, a subtotal's or the grand column's label
   down to the last header row, a column field's button a cell of its own in compact form too, and
   an area of labels without references nothing (capture `pivot_col_formats`). Tabular form is taken from the fields on the table's
