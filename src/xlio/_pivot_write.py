@@ -252,7 +252,8 @@ def blank_lines(refresh: PivotRefresh, levels: Sequence[int]) -> PivotRefresh:
 
     As Excel lays out a field's "Insert blank line after each item label" (``insertBlankRow``;
     capture ``pivot_layout_options``): after the group's last line, its subtotal included, the
-    deeper fields' first; the values re-keyed to the lines' new places.
+    deeper fields' first, and one alone where a line ends the groups of two (capture
+    ``pivot_three_fields``); the values re-keyed to the lines' new places.
     """
     lines = list(refresh.row_lines)
     out: list[PivotLine] = []
@@ -267,6 +268,7 @@ def blank_lines(refresh: PivotRefresh, levels: Sequence[int]) -> PivotRefresh:
             group = tuple(line.members[: level + 1])
             if len(group) == level + 1 and tuple(after[: level + 1]) != group:
                 out.append(PivotLine("blank", 0, group))
+                break
     values = {(moved[i], j, d): v for (i, j, d), v in refresh.values.items()}
     return dataclasses.replace(refresh, row_lines=out, values=values)
 
@@ -825,8 +827,10 @@ def layout(
     for i, (members, kind) in enumerate(shown_lines):
         row = first_row + i
         if kind == "blank":  # its label cell empty in compact form (pivot_layout_options)
-            if not tabular:
-                cells[row, left] = (None, "row", 0, 0)
+            if not tabular and not plain:  # at its field's level (pivot_three_fields)
+                level = len(members) - 1
+                first = column_of.index(column_of[level])
+                cells[row, left + column_of[level]] = (None, "row", level - first, 0)
         elif kind == "grand" and not rows and not span:
             pass
         elif kind == "grand" and not rows:  # the data field's name (capture pivot_layouts)
@@ -860,7 +864,14 @@ def layout(
                 number_format = formats[rows[level]]
                 role = "label" if number_format else "plain"
                 cells[row, left + level] = (f"{text} Total", role, 0, number_format)
-                shown_before = ()
+                for outer, position in enumerate(members[:-1]):
+                    if rows[outer] in repeat:  # repeated on the inner subtotals' lines too
+                        shown = item(rows[outer], position)
+                        outer_format = formats[rows[outer]] or (14 if _dated(shown) else 0)
+                        outer_role = "label" if outer_format else "plain"
+                        cells[row, left + outer] = (_label(shown, date1904), outer_role, 0,
+                                                    outer_format)  # fmt: skip
+                shown_before = members[:-1]  # the outer ones go on (capture pivot_three_fields)
             else:
                 for level, position in enumerate(members):
                     if shown_before[: level + 1] != members[: level + 1] or rows[level] in repeat:
@@ -994,7 +1005,7 @@ def _column_heads(
                 word = data[d or 0].name if kind == "subtotal" else (
                     f"{word} of {source_names[data[d or 0].field]}")  # fmt: skip
             cells[top + 1 + f, column] = (f"{text} {word}", "plain", 0, 0)
-            shown = members[: place + 1] if f > place else ()
+            shown = members[:f]  # the outer labels stay (capture pivot_three_fields)
         else:
             for f, position in enumerate(members):
                 if shown[: f + 1] != members[: f + 1]:
@@ -1290,7 +1301,7 @@ def _values_on_rows(
             word = data[d].name if f < place else "Total"
             role = "plain" if tabular else "row"
             cells[row, column(f)] = (f"{text} {word}", role, indent(f), 0)
-            shown = members[: place + 1] if f > place else ()  # the data field's name stays
+            shown = members[:f]  # the outer labels stay, the data field's name too
         elif tabular:
             for f, position in enumerate(members):
                 if shown[: f + 1] != members[: f + 1]:
@@ -1353,19 +1364,18 @@ def _lines(
             out.append('<i t="grand"><x/></i>')
             previous = ()
             continue
-        if kind == "blank":  # every member, as a subtotal's line
-            out.append('<i t="blank">' + "".join(f'<x v="{m}"/>' if m else "<x/>"
-                                                for m in members) + "</i>")  # fmt: skip
-            previous = ()
-            continue
-        if (
+        if kind == "blank" or (
             kind == "subtotal"
             and (not rows or len(members) - 1 in bottom)
             and members not in folded
         ):
-            body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in members)
-            out.append(f'<i t="default">{body}</i>')
-            previous = ()
+            r = 0  # an outer member shared with the line before (capture pivot_three_fields)
+            while r < len(members) - 1 and r < len(previous) and previous[r] == members[r]:
+                r += 1
+            body = "".join(f'<x v="{m}"/>' if m else "<x/>" for m in members[r:])
+            t = "blank" if kind == "blank" else "default"
+            out.append(f'<i t="{t}" r="{r}">{body}</i>' if r else f'<i t="{t}">{body}</i>')
+            previous = members
             continue
         if kind in FUNCTIONS:  # its members after those it shares, one at least (pivot_options)
             r = 0

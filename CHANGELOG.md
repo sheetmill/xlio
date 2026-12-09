@@ -285,6 +285,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `pivot_header_labels`, both platforms); it wrote `Row Labels` and `Column Labels`. With one
   field compact beside others not, it writes those, and outline and tabular fields mixed are laid
   out, where they were refused.
+- A pivot table with three fields or more on its rows or columns, built or refreshed, writes an
+  outer item's label once over its group, as Excel does (capture `pivot_three_fields`, both
+  platforms): it wrote it again after each inner subtotal in tabular form, on the columns and with
+  the values on the rows, and `rowItems` without their repeated members after one. Repeated labels
+  stand on the inner subtotals' lines too, and one blank line follows where two groups end.
+- `refresh_pivot` keeps and lays more shapes of format records (capture `pivot_format_shapes`, both
+  platforms), refused before: the values button of a table with one data field, a row field named
+  on the grand row, the grand column without column fields, two outer fields flagged for subtotals,
+  a page field's button without its axis.
 - A refreshed cache field's flags and bounds count its items gone from the source, and a number
   chosen in a page field is aligned left, as Excel writes them.
 - `xlio.edit.Sheet.add_table(insert_row=True)` writes `insertRow`; the flag was lost before the save.

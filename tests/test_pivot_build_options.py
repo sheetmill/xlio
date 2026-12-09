@@ -34,6 +34,7 @@ from capture import (
     pivot_shapes,
     pivot_tabular,
     pivot_tabular_functions,
+    pivot_three_fields,
     pivot_totals,
     pivot_values_first,
     pivot_values_rows,
@@ -50,7 +51,8 @@ SUITES = [
     pivot_combos, pivot_filters, pivot_functions, pivot_group, pivot_header_labels,
     pivot_layout_options, pivot_layouts,
     pivot_merge_more, pivot_options, pivot_outline, pivot_pages, pivot_shapes, pivot_tabular,
-    pivot_tabular_functions, pivot_totals, pivot_values_first, pivot_values_rows,
+    pivot_tabular_functions, pivot_three_fields, pivot_totals, pivot_values_first,
+    pivot_values_rows,
 ]  # fmt: skip
 
 

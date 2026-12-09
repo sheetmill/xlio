@@ -355,8 +355,10 @@ def _value_lines(
     level = {f: k for k, f in enumerate(fields)}
     deepest = max(level[r.field] for r in refs)
     flagged = [r for r in refs if r.subtotal]
-    if len(flagged) > 1:
-        raise ValueError("a pivot area with two references flagged for subtotals")
+    if len(flagged) > 1:  # two outer fields': no line (capture pivot_format_shapes)
+        if any(level[r.field] == len(fields) - 1 for r in flagged):
+            raise ValueError("a pivot area with two references flagged for subtotals")
+        return set()
     if flagged and level[flagged[0].field] != deepest:
         raise ValueError("a pivot area with subtotal flags on a field not the deepest")
     out = set()
@@ -386,8 +388,8 @@ def _values(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         raise ValueError("a pivot area on a grand line with references")
     if f.references and (f.grand_row or f.grand_col) and not g.cols:
         raise ValueError("a pivot area on a grand line with references")
-    if f.grand_col and not g.cols and g.data > 1:
-        raise ValueError("a pivot area on the grand column without column fields")
+    if f.grand_col and not g.cols and g.data > 1:  # no grand column (pivot_format_shapes)
+        return set()
     if f.grand_row:
         rows = {k for k, (_, kind) in enumerate(g.row_lines) if kind == "grand"}
     else:  # a grand column's too (win1 gc_rows)
@@ -460,8 +462,8 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         rows = [k for k, (_, kind) in enumerate(g.row_lines) if kind == "grand"]
         return {(g.first_row + k, c) for k in rows for c in range(g.left, g.left + g.span)}
     if f.grand_col and not g.cols:  # the values' column is the grand column: its header
-        if g.data > 1:  # (capture pivot_axis_formats, rows_grandcol_*)
-            raise ValueError("a pivot area on the grand column without column fields")
+        if g.data > 1:  # none with two data fields (pivot_format_shapes, grand_column*)
+            return set()
         return {(g.top, g.first_column)}
     placed = {*g.rows, *g.cols, *g.page_fields, -2}
     if any(r.field not in placed for r in f.references):  # a field on no axis shows no labels:
@@ -510,6 +512,8 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     out: set[tuple[int, int]] = set()
     flagged = [r for r in row_refs if r.subtotal]
     if flagged:
+        if len(flagged) > 1 and deepest < len(g.rows) - 1:  # (capture pivot_format_shapes)
+            return set()
         if len(flagged) > 1 or level[flagged[0].field] != deepest:
             raise ValueError(
                 "a pivot area of labels with subtotal flags on a field not the deepest"
@@ -555,6 +559,8 @@ def _button(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
             return {(g.header, g.left + list(g.table.row_fields).index(-2))}
         if f.axis == "axisCol" and -2 in g.table.column_fields:
             return {(g.top, g.first_column + list(g.table.column_fields).index(-2))}
+        if f.axis == "axisValues" and g.data == 1:  # the data field's name, left as it is
+            return set()  # (capture pivot_format_shapes, button_values)
         raise ValueError("a pivot area of the values field's button in this shape")
     if f.axis == "axisRow":
         if f.field not in g.rows:
@@ -566,7 +572,8 @@ def _button(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
             return set()
         level = g.levels.index(f.field)  # a cell per field, compact too (pivot_col_formats)
         return {(g.top, g.first_column + level)}
-    if f.axis == "axisPage" and f.field in g.page_fields:  # the field by cache index
+    # the field by cache index; without its axis too (capture pivot_format_shapes)
+    if f.axis in ("axisPage", None) and f.field in g.page_fields:
         return {(g.page_row(f.field), g.left)}
     if f.axis is None and f.field not in (*g.rows, *g.cols, *g.page_fields):  # no button drawn
         return set()  # (capture pivot_formats_rest, btn_none*)
@@ -718,6 +725,11 @@ def _on_rows(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
 
 def _cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     """The cells a record covers."""
+    if f.grand_row and not f.grand_col:  # a row field named on the grand row, its items or
+        # flags, picks nothing further (capture pivot_format_shapes, grand_field*)
+        f = dataclasses.replace(
+            f, references=tuple(r for r in f.references if r.field not in g.rows)
+        )
     if g.on_rows and f.kind == "normal":
         cells = _on_rows(g, f)
         return cells if f.offset is None else _offset(cells, f.offset)
@@ -782,7 +794,11 @@ def _check(
         raise ValueError("pivot formats on a table with its values on the rows, not last or "
                          "beside column fields")  # fmt: skip
     for record in formats:
-        if record.kind == "button" and (record.field in pages) != (record.axis == "axisPage"):
+        if (
+            record.kind == "button"
+            and record.axis is not None
+            and ((record.field in pages) != (record.axis == "axisPage"))
+        ):
             raise ValueError("a pivot format on a page field's button off the page axis")
         if record.kind == "button" and record.axis == "axisPage" and record.field is not None:
             index = [p.field for p in table.page_fields].index(record.field)
@@ -893,15 +909,22 @@ def positioned_xml(data: bytes, table: PivotTable) -> bytes:
     (a button's, a grand line's).
     """
     fields = list(table.column_fields)
+    pages = [p.field for p in table.page_fields]
 
     def place(m: re.Match[bytes]) -> bytes:
         area = m[0]
-        if b'axis="axisCol"' not in area:
-            return area
         found = re.search(rb'\sfield="(-?\d+)"', area)
         if found is None:
             return area
         field = int(found[1])
+        if b' type="button"' in area and b" axis=" not in area and field in pages:
+            # a page field's button without its axis (capture pivot_format_shapes)
+            area = re.sub(rb'\sfieldPosition="\d+"', b"", area, count=1)
+            end = b"/>" if area.endswith(b"/>") else b">"
+            return area[: -len(end)] + b' axis="axisPage" fieldPosition="%d"' % (
+                pages.index(field)) + end  # fmt: skip
+        if b'axis="axisCol"' not in area:
+            return area
         field = -2 if field == _VALUES else field
         if field not in fields:
             return area

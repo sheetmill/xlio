@@ -30,6 +30,7 @@ from capture import (
     pivot_combos,
     pivot_fields,
     pivot_filters,
+    pivot_format_shapes,
     pivot_formats,
     pivot_formats_columns,
     pivot_formats_rest,
@@ -56,6 +57,7 @@ from capture import (
     pivot_tabular,
     pivot_tabular_formats,
     pivot_tabular_functions,
+    pivot_three_fields,
     pivot_totals,
     pivot_values_first,
     pivot_values_rows,
@@ -891,6 +893,16 @@ def test_a_source_that_renamed_a_header_or_gained_a_column(case, platform):
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", pivot_format_shapes.CASES)
+def test_format_records_of_rarer_shapes(case, platform):
+    """The values button of one data field, a row field named on the grand row, the grand column
+    without column fields, two fields flagged for subtotals, a page field's button without its
+    axis (capture ``pivot_format_shapes``)."""
+    ours, excel = _layouts(case, platform, pivot_format_shapes)
+    assert _resaved(ours) == _resaved(excel)
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", list(pivot_formats_rest.CASES))
 def test_formats_on_fields_off_the_axes_and_alignments(case, platform):
     """A button or labels naming a field on no axis; alignments other than horizontal laid over
@@ -1297,27 +1309,38 @@ def test_each_setting_refreshed(case, platform):
     assert _resaved(ours) == _resaved(excel)
 
 
+_FORMS = [(m, c) for m in (pivot_header_labels, pivot_three_fields) for c in m.CASES]
+
+
 @pytest.mark.parametrize("platform", ["windows", "mac"])
-@pytest.mark.parametrize("case", list(pivot_header_labels.CASES))
-def test_header_cells_by_the_fields_forms(case, platform):
+@pytest.mark.parametrize(("suite", "case"), _FORMS, ids=[f"{m.SUITE}-{c}" for m, c in _FORMS])
+def test_layouts_by_the_fields_forms(suite, case, platform):
     """Field names or ``Row Labels`` and ``Column Labels``, outline and tabular fields mixed, as
-    Excel refreshes the tables it built so (capture ``pivot_header_labels``); and their cells as
-    built, from the table as it is."""
+    Excel refreshes the tables it built so (capture ``pivot_header_labels``), and three fields on
+    an axis (``pivot_three_fields``); and their cells as built, from the table as it is."""
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
-    rows = _rows(folder / "pivot_header_labels.tsv", case)
-    data = (pivot_header_labels.FILES / f"{case}.before.xlsx").read_bytes()
+    rows = _rows(folder / f"{suite.SUITE}.tsv", case)
+    data = (suite.FILES / f"{case}.before.xlsx").read_bytes()
 
     def refreshed(refresh: PivotRefresh) -> list[tuple[str, ...]]:
         with xlio.edit.open(io.BytesIO(data), platform=platform) as package:
             package.sheet("Pivot").refresh_pivot("PT", refresh)
             out = io.BytesIO()
             package.save_to(out)
-        return _for_mac(_normal(pivot_header_labels.records(out.getvalue())))
+        return _for_mac(_normal(suite.records(out.getvalue())))
 
-    ours = ["\t".join(r) for r in refreshed(_captured(rows))]
+    def computed(refresh: PivotRefresh) -> PivotRefresh:
+        """As compute gives it: no blank lines, which xlio lays out."""
+        kept = [k for k, line in enumerate(refresh.row_lines) if line.type != "blank"]
+        moved = {k: n for n, k in enumerate(kept)}
+        values = {(moved[i], *at): v for (i, *at), v in refresh.values.items() if i in moved}
+        lines = [refresh.row_lines[k] for k in kept]
+        return dataclasses.replace(refresh, row_lines=lines, values=values)
+
+    ours = ["\t".join(r) for r in refreshed(computed(_captured(rows)))]
     assert _resaved(ours) == _resaved(["\t".join(r) for r in _for_mac(_normal(rows))])
-    stored = ["\t".join(r).split("\t") for r in pivot_header_labels.records(data)]
-    again = [r for r in refreshed(_captured(stored)) if r[0] == "cell"]
+    stored = ["\t".join(r).split("\t") for r in suite.records(data)]
+    again = [r for r in refreshed(computed(_captured(stored))) if r[0] == "cell"]
     assert again == [r for r in _for_mac(_normal(stored)) if r[0] == "cell"]
 
 

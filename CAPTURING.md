@@ -198,6 +198,8 @@ records, without paths.
 | `pivot_slicer_states` | `capture/pivot_slicer_states.py write`, `read`, `mac` | the kept builds of `pivot_slicers` with other states written in (a slicer and its table disagreeing, nothing chosen, every chosen item gone, a slicer or timeline over two tables or none, sort and cross-filter options), and slicers over texts, months, days and values leaving the source, refreshed: recorded as for `pivot_slicers` |
 | `pivot_calc_items` | `capture/pivot_calc_items.py cases`, `write`, `read`, `mac` | pivot tables with calculated items (xlrecalc's workbooks, https://github.com/sheetmill/xlrecalc/blob/main/capture/pivot_citem_probe.py, and this package's with items written in, one by Excel's dialog), refreshed: recorded as for `pivot_slicers`, or Excel's refusal |
 | `pivot_header_labels` | `capture/pivot_header_labels.py write`, `read`, `mac` | pivot tables Excel for Windows built in outline, compact and tabular form, single fields' forms changed, kept, then refreshed after their source changed: the pivot parts and cells. Excel heads the axes with the fields' names where neither the table (`compact`) nor any field on an axis is compact, else with `Row Labels` and `Column Labels`, on both |
+| `pivot_three_fields` | `capture/pivot_three_fields.py write`, `read`, `mac` | pivot tables Excel for Windows built with three fields on the rows or the columns (compact, outline and tabular form, subtotals at the bottom, two data fields, the values on the rows, labels merged and repeated, blank lines), kept, then refreshed after their source changed: the pivot parts and cells |
+| `pivot_format_shapes` | `capture/pivot_format_shapes.py write`, `read`, `mac` | tables Excel built given one format record of a rarer shape (the values button of one data field, a row field named on the grand row, the grand column without column fields, two fields flagged for subtotals, a page field's button without its axis), refreshed: the pivot parts and cells |
 
 **Which slicer items have no data** (`nd`; both platforms). An item has data where a record holding it
 passes every other filter of a pivot table its slicer is connected to, of any one of them where
@@ -370,8 +372,8 @@ from the job's result:
   `tests/test_pivot_refresh.py`;
 - `pivot_source` (`capture/pivot_source.py write`, `read`), with its Mac twin `pivot_source.tsv` (`mac`), read in
   `tests/test_pivot_refresh.py`;
-- `pivot_slicers`, `pivot_slicer_states`, `pivot_calc_items` and `pivot_header_labels` (each
-  `capture/<suite>.py write`, `read`), with their Mac twins of the same names (`mac`), read in
+- `pivot_slicers`, `pivot_slicer_states`, `pivot_calc_items`, `pivot_header_labels`,
+  `pivot_three_fields` and `pivot_format_shapes` (each `capture/<suite>.py write`, `read`), with their Mac twins of the same names (`mac`), read in
   `tests/test_pivot_slicers.py`, `tests/test_pivot_calc_items.py`, `tests/test_pivot_refresh.py` and
   `tests/test_pivot_build_options.py`;
 - `pivot_combos` (`capture/pivot_combos.py write`, `read`), with its Mac twin `pivot_combos.tsv` (`mac`, on the kept
