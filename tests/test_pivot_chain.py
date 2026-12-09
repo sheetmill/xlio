@@ -157,35 +157,12 @@ def _grouping(cache: xlio.PivotCache, k: int) -> Any:
 
 
 def _shared(cache: xlio.PivotCache, k: int) -> tuple[Any, ...]:
-    """What ``compute`` takes as a field's shared items: a grouped field's, its groups' texts."""
+    """What ``compute`` takes as a field's shared items: a field grouping adds, its groups'
+    texts; a source column, its values (grouped by itself too)."""
     f = cache.fields[k]
-    if f.group is not None and f.group.range is not None:
+    if f.group is not None and f.group.range is not None and not f.database_field:
         return f.group.items
     return f.items
-
-
-def _grouped_bases(table: xlio.PivotTable, source: dict, items: dict, shared: dict) -> None:
-    """A grouped source field's own items, which ``compute`` does not give (capture
-    ``pivot_group``): its shared items the source's values anew, first seen first; where it has
-    items (the field a period groups), those still in the source in place, the others dropped,
-    new ones after them."""
-    from xlio._pivot_write import identity
-
-    for k, f in enumerate(table.cache.fields):
-        if not f.database_field or f.group is None:
-            continue
-        fresh: list[Any] = []
-        keys: dict[tuple[Any, ...], int] = {}
-        for value in source[f.name]:
-            if identity(value) not in keys:
-                keys[identity(value)] = len(fresh)
-                fresh.append(value)
-        shared[f.name] = fresh
-        old = [x for x in table.fields[k].items if x.type == "data"]
-        if f.group.range is None and old:
-            kept = [keys[identity(x.value)] for x in old if identity(x.value) in keys]
-            kept += [j for j in range(len(fresh)) if j not in kept]
-            items[f.name] = [xlio.PivotItem("data", j, fresh[j]) for j in kept]
 
 
 def _chain(table: xlio.PivotTable, excel: PivotRefresh, platform: str) -> PivotRefresh:
@@ -194,14 +171,18 @@ def _chain(table: xlio.PivotTable, excel: PivotRefresh, platform: str) -> PivotR
     names = [f.name for f in cache.fields]
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
+    bases = [k for k, f in enumerate(cache.fields)
+             if f.database_field and f.group is not None and k not in axis]  # fmt: skip
     result = pivot.compute(
         {n: [_to(v) for v in column] for n, column in excel.source.items()},
         rows=[names[i] for i in table.row_fields if i >= 0],
         columns=[names[i] for i in table.column_fields if i >= 0],
         values=[(names[d.field], d.function) for d in table.data_fields],
-        items={names[i]: [pivot.Item(_to(x.value), x.missing, x.index or 0, x.hidden)
-                          for x in table.fields[i].items if x.type == "data"] for i in axis},
-        shared_items={names[i]: [_to(v) for v in _shared(cache, i)] for i in axis},
+        items={names[i]: [pivot.Item(_to(x.value), x.missing, x.index or 0, x.hidden,
+                                     x.show_details)
+                          for x in table.fields[i].items if x.type == "data"]
+               for i in (*axis, *bases)},
+        shared_items={names[i]: [_to(v) for v in _shared(cache, i)] for i in (*axis, *bases)},
         platform=platform,
         fields={names[i]: pivot.Field(
             subtotals="default" in table.fields[i].subtotals,
@@ -215,7 +196,8 @@ def _chain(table: xlio.PivotTable, excel: PivotRefresh, platform: str) -> PivotR
         column_grand_totals=table.column_grand_totals,
     )  # fmt: skip
     items = {
-        n: [xlio.PivotItem("data", i.shared, _back(i.value), missing=i.missing, hidden=i.hidden)
+        n: [xlio.PivotItem("data", i.shared, _back(i.value), missing=i.missing, hidden=i.hidden,
+                           show_details=i.show_details)
             for i in found]
         for n, found in result.items.items()
     }  # fmt: skip
@@ -224,7 +206,6 @@ def _chain(table: xlio.PivotTable, excel: PivotRefresh, platform: str) -> PivotR
         for n, s in result.shared_items.items()
         if cache.fields[names.index(n)].database_field
     }
-    _grouped_bases(table, dict(excel.source), items, shared)
     groups = {}
     for name, found in result.groups.items():
         group = cache.fields[names.index(name)].group
@@ -293,10 +274,9 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
     assert ours == plain(_for_mac(_normal(rows)))
 
 
-@pytest.mark.xfail(strict=True, reason="compute does not take collapsed items (sd) yet")
 def test_dates_excel_grouped_on_its_own_computed():
-    """The grouping a ticked date field gets (capture ``pivot_autogroup``, Windows): Excel
-    collapses some of its groups (``sd="0"``), which ``compute`` lays out expanded."""
+    """The grouping a ticked date field gets (capture ``pivot_autogroup``, Windows), some of
+    its groups collapsed (``sd="0"``)."""
     from tests.test_pivot_refresh import CAPTURES, _captured, _normal, _rows
 
     rows = _rows(CAPTURES / "windows" / "pivot_autogroup.tsv", "auto")
