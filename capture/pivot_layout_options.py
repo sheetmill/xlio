@@ -18,8 +18,8 @@ table (Excel 2010's ``x14`` extensions, "Repeat item labels"), ``insertBlankRow`
 Windows by the job's ``refresh_pivot``, an operation listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
 on the Mac through AppleScript, refresh table) and an ``.xlsx`` copy saved. Recorded per case:
-the pivot parts and sheet ``Pivot``'s cells, as ``capture/pivot_refresh.py`` records them, and
-each cell's format resolved (``capture.pivot_formats.records``).
+the pivot parts and sheet ``Pivot``'s cells, as ``capture/pivot_refresh.py`` records them,
+each cell's format resolved (``capture.pivot_formats.records``), and the sheet's merged ranges.
 """
 
 from __future__ import annotations
@@ -91,7 +91,11 @@ def _base(case: str) -> bytes:
 
 
 def records(data: bytes) -> list[list[str]]:
-    return pivot_options.records(data)
+    """``capture.pivot_options``' records, and sheet ``Pivot``'s merged ranges in order."""
+    import xlio
+
+    merges = sorted(xlio.open(io.BytesIO(data))["Pivot"].merges)
+    return [*pivot_options.records(data), *(["merge", ref, ""] for ref in merges)]
 
 
 def bases(folder: Path) -> dict[str, Path]:
