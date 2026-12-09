@@ -19,7 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `autoSortScope`, a data field's `extLst`, a cache field's `mpMap`) are listed in `unparsed`. A
   cache field's grouping is read (`CacheField.group`, `FieldGroup`, `GroupRange`, `GroupBy`: its
   parent and base fields, ranges by number or date period, groups by hand, the groups' items), as
-  is `CacheField.database_field`, false for the fields grouping adds.
+  is `CacheField.database_field`, false for the fields grouping adds. A field's subtotal functions written without
+  `defaultSubtotal="0"`, as Excel writes them, replace the automatic subtotal
+  (`PivotField.subtotals`); `DataField.show_data_as` reads the six forms Excel stores in the data
+  field's x14 extension (`percentOfParentRow`, `percentOfParentCol`, `percentOfParent`,
+  `percentOfRunningTotal`, `rankAscending`, `rankDescending`).
 - `xlio.edit.Sheet.freeze(rows, columns)` and `unfreeze()`: frozen panes in the sheet's first view,
   as View > Freeze Panes writes them from the sheet scrolled to A1 (a pane or split the view holds
   is replaced).
@@ -88,12 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   page fields across columns, and values-field references with page conditions are refused.
   A pivot part whose elements carry a namespace prefix (`<x:pivotCacheDefinition>`, as other
   programs write it) is refreshed and written as Excel writes the part, without one; it was
-  refused before.
-- A pivot field's subtotal functions written without `defaultSubtotal="0"` (as Excel writes
-  them) no longer read as also holding the automatic subtotal (`PivotField.subtotals`), and
-  `DataField.show_data_as` reads the six forms Excel stores in the data field's x14 extension
-  (`percentOfParentRow`, `percentOfParentCol`, `percentOfParent`, `percentOfRunningTotal`,
-  `rankAscending`, `rankDescending`). A table that would grow over a value is left as Excel leaves it,
+  refused before. A table that would grow over a value is left as Excel leaves it,
   `#SPILL!` in its top-left cell.
 - `thick_top` and `thick_bottom` on `xlio.edit.RowChange` (`thickTop`, `thickBot`) and on
   `xlio.edit.SheetFormat` (`thickTop`, `thickBottom`), `False` removing them: the marks Excel
