@@ -153,11 +153,15 @@ def area(spec: Area) -> str:
 
 
 def template(
-    layout: str, formats: list[tuple[str, Area]], extra: dict[str, Any], miss0: bool = False
+    layout: str,
+    formats: list[tuple[str, Area]],
+    extra: dict[str, Any],
+    miss0: bool = False,
+    base: Path = FILES / "base.xlsx",
 ) -> bytes:
-    """``base.xlsx`` with ``formats`` written into its pivot table, laid out as ``layout``."""
+    """``base`` with ``formats`` written into its pivot table, laid out as ``layout``."""
     out = io.BytesIO()
-    with zipfile.ZipFile(FILES / "base.xlsx") as src, zipfile.ZipFile(out, "w") as dst:
+    with zipfile.ZipFile(base) as src, zipfile.ZipFile(out, "w") as dst:
         styles = src.read("xl/styles.xml").decode()
         for info in src.infolist():
             data = src.read(info)
