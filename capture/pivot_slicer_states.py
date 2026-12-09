@@ -7,12 +7,13 @@
 Most cases are a table Excel built for capture ``pivot_slicers``
 (``tests/files/pivot_slicers/<base>.before.xlsx``) with its parts edited: a choice in the slicer
 cache the table does not hold, or the other way round, a slicer or timeline connected to a second
-table or to none, the sort and cross-filter options. The cases ``texts`` and ``lists`` are built
-as ``capture/pivot_slicers.py`` builds its own (kept stripped as
+table or to none, the sort and cross-filter options. The other cases (``BUILT``) are built as
+``capture/pivot_slicers.py`` builds its own (kept stripped as
 ``tests/files/pivot_slicer_states/<case>.before.xlsx``): a slicer over texts with marks and
-accents and errors, and over names of months and days. The changed source is copied over the
-pivot's source, ``PT`` refreshed and an ``.xlsx`` copy saved, on Windows by a job, on the Mac
-through AppleScript, and recorded, as in ``capture/pivot_slicers.py``.
+accents and errors, over names of months, and over names of days among other texts. The changed
+source is copied over the pivot's source, ``PT`` refreshed and an ``.xlsx`` copy saved, on
+Windows by a job, on the Mac through AppleScript, and recorded, as in
+``capture/pivot_slicers.py``.
 """
 
 from __future__ import annotations
@@ -115,8 +116,8 @@ def _in(folder: str, pattern: str, new: str) -> Edit:
 _TEXTS: list[Any] = ["co-op", "coop", "co op", "résumé", "resume", "resumes", "_x", "#tag", "Zed",
                      "äx", "ay", "az", "o'x", "ox", "a.b", "a,b", "(a)", "1a", "100%",
                      Err("#VALUE!"), Err("#DIV/0!"), Err("#N/A"), Err("#NUM!"), 2, 10]  # fmt: skip
-_LISTS: list[Any] = ["Mar", "Jan", "Dec", "apr", "Monday", "Sunday", "January", "Friday", "Feb",
-                     "Foo", "Ant", "Tue", "Mon"]  # fmt: skip
+_MONTHS: list[Any] = ["Mar", "Jan", "Dec", "apr", "Feb", "Jul"]
+_DAYS: list[Any] = ["Wednesday", "Ant", "Monday", "Zoo", "Friday", "Sunday", "Moo", 3]
 
 
 def _keys(before: list[Any], gone: Any, new: Any) -> dict[str, Any]:
@@ -127,7 +128,8 @@ def _keys(before: list[Any], gone: Any, new: Any) -> dict[str, Any]:
 
 BUILT: dict[str, dict[str, Any]] = {
     "texts": _keys(_TEXTS, "ay", "a-z"),
-    "lists": _keys(_LISTS, "Feb", "May"),
+    "months": _keys(_MONTHS, "Feb", "May"),
+    "days": _keys(_DAYS, "Friday", "Tuesday"),
 }
 # case: its base and what is edited in it
 CASES: dict[str, tuple[str, list[Edit]]] = {
