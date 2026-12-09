@@ -124,7 +124,25 @@ FORMATTED = {
 }  # fmt: skip
 
 
+def _sides(style: str, sides: str) -> str:
+    return "".join(f'<{s} style="{style}"><color indexed="64"/></{s}>' for s in sides.split())
+
+
+DXFS = {  # differential formats by name, of the shapes Excel's own files hold
+    "box_medium": f"<dxf><border>{_sides('medium', 'left right top bottom')}</border></dxf>",
+    "box_thin": f"<dxf><border>{_sides('thin', 'left right top bottom')}</border></dxf>",
+    "bottom_thin": f"<dxf><border>{_sides('thin', 'bottom')}</border></dxf>",
+    "sides_bare": "<dxf><border><left/><right/><top/><bottom/></border></dxf>",
+    "center": '<dxf><alignment horizontal="center" readingOrder="0"/></dxf>',
+    "mixed": ('<dxf><font><b/></font><numFmt numFmtId="3" formatCode="#,##0"/>'
+              '<alignment horizontal="center" readingOrder="0"/>'
+              f"<border>{_sides('thin', 'left right bottom')}</border></dxf>"),
+}  # fmt: skip
+
+
 def dxf(spec: str) -> str:
+    if spec in DXFS:
+        return DXFS[spec]
     if spec in _COLORS:
         return _FILL.format(_COLORS[spec])
     if spec == "bold":
@@ -235,15 +253,16 @@ def _list(styles: str, name: str, tag: str) -> list[str]:
     return re.findall(rf"<{tag}\b[^>]*?/>|<{tag}\b[^>]*?>.*?</{tag}>", body, re.S)
 
 
-def cells(data: bytes) -> dict[str, tuple[str, ...]]:
+def cells(data: bytes, borders: bool = False) -> dict[str, tuple[str, ...]]:
     """Sheet Pivot's cells: each value and its format (number format, font, fill, alignment,
-    flags), as ``refreshed.tsv`` records them."""
+    flags), as ``refreshed.tsv`` records them; ``borders``: each cell's border after them."""
     import xlio
 
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         styles = z.read("xl/styles.xml").decode()
     xfs = _list(styles, "cellXfs", "xf")
     fonts, fills = _list(styles, "fonts", "font"), _list(styles, "fills", "fill")
+    edges = _list(styles, "borders", "border")
     codes = dict(re.findall(r'<numFmt numFmtId="(\d+)" formatCode="([^"]*)"', styles))
     out = {}
     for c in xlio.open(io.BytesIO(data))["Pivot"].cells():
@@ -256,6 +275,8 @@ def cells(data: bytes) -> dict[str, tuple[str, ...]]:
                                       fonts[int(a.get("fontId", 0))],
                                       fills[int(a.get("fillId", 0))],
                                       align[0] if align else "", flags)  # fmt: skip
+        if borders:
+            out[f"{c.column},{c.row}"] += (edges[int(a.get("borderId", 0))],)
     return out
 
 
@@ -276,6 +297,11 @@ def _base(case: str) -> bytes:
 def records(data: bytes) -> list[list[str]]:
     """Sheet ``Pivot``'s cells: each value and its format resolved."""
     return [["cell", cell, *value] for cell, value in cells(data).items()]
+
+
+def bordered(data: bytes) -> list[list[str]]:
+    """As :func:`records`, each cell's border too."""
+    return [["cell", cell, *value] for cell, value in cells(data, borders=True).items()]
 
 
 def bases(folder: Path) -> dict[str, Path]:
