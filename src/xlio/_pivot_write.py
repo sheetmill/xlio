@@ -50,7 +50,7 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Container, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
@@ -58,6 +58,7 @@ from xlio._errors import ErrorCode
 from xlio._pivot import (
     ALL_ITEMS,
     CacheValue,
+    CalculatedItem,
     DataField,
     FieldGroup,
     GroupRange,
@@ -446,8 +447,12 @@ def cache_xml(
     names: Sequence[str],
     records: int,
     now: datetime.datetime,
+    calculated: Sequence[CalculatedItem] = (),
 ) -> bytes:
-    """The cache definition ``data`` as Excel writes it after ``refresh``."""
+    """The cache definition ``data`` as Excel writes it after ``refresh``.
+
+    ``calculated``: its calculated items, in file order.
+    """
     data = unprefixed(data)
     root = re.search(rb"<pivotCacheDefinition\b[^>]*>", data)
     if root is None:
@@ -486,7 +491,11 @@ def cache_xml(
             items = f"<sharedItems{flags(values, count=None)}/>"
         else:
             present = {identity(v) for v in values}
-            body = "".join(item_xml(v, "" if identity(v) in present else ' u="1"') for v in shared)
+            mine = {c.name for c in calculated if names[c.field] == name}
+            body = "".join(
+                item_xml(v, ' f="1"' if v in mine else "" if identity(v) in present else ' u="1"')
+                for v in shared
+            )
             # items gone from the source count in the flags and bounds (pivot_slicer_states)
             held = [*values, *(v for v in shared if identity(v) not in present)]
             items = f"<sharedItems{flags(held, count=len(shared))}>{body}</sharedItems>"
@@ -494,7 +503,29 @@ def cache_xml(
                          items.encode())  # fmt: skip
         out += data[at : m.start()] + element
         at = m.end()
-    return out + data[at:]
+    return _renumbered_items(out + data[at:], refresh, names, calculated)
+
+
+def _renumbered_items(
+    data: bytes, refresh: PivotRefresh, names: Sequence[str], calculated: Sequence[CalculatedItem]
+) -> bytes:
+    """The ``calculatedItems``, each naming its shared item where the refresh left it.
+
+    Their formulas and order are kept (capture ``pivot_calc_items``).
+    """
+    block = re.search(rb"<calculatedItems\b[^>]*>.*?</calculatedItems>", data, re.S)
+    if block is None or not calculated:
+        return data
+    out, at = b"", 0
+    elements = re.finditer(rb"<calculatedItem\b[^>]*>.*?</calculatedItem>", block[0], re.S)
+    for item, m in zip(calculated, elements, strict=True):
+        shared = list(refresh.shared_items.get(names[item.field], ()))
+        if item.name not in shared:
+            raise ValueError(f"the refresh's shared items lack the calculated item {item.name!r}")
+        new = re.sub(rb'<x v="\d+"', b'<x v="%d"' % shared.index(item.name), m[0], count=1)
+        out += block[0][at : m.start()] + new
+        at = m.end()
+    return data[: block.start()] + out + block[0][at:] + data[block.end() :]
 
 
 def _when(value: float | datetime.datetime | None) -> str:
@@ -1321,7 +1352,10 @@ def _lines(
     return "".join(out)
 
 
-def _items_xml(items: Sequence[PivotItem], tail: Sequence[bytes]) -> bytes:
+def _items_xml(
+    items: Sequence[PivotItem], tail: Sequence[bytes], calculated: Container[CacheValue] = ()
+) -> bytes:
+    """A field's ``items``; ``calculated``: its calculated items' names."""
     out = []
     for item in items:
         a = ""
@@ -1331,7 +1365,9 @@ def _items_xml(items: Sequence[PivotItem], tail: Sequence[bytes]) -> bytes:
             a += ' h="1"'
         if not item.show_details:
             a += ' sd="0"'
-        if item.missing:
+        if item.value in calculated:
+            a += ' f="1"'
+        elif item.missing:
             a += ' m="1"'
         if item.index is not None:
             a += f' x="{item.index}"'
@@ -1405,11 +1441,13 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
                 if re.search(rb'\bt="', t[0])
             ]
             data_items = [i for i in refresh.items[f.name] if i.type == "data"]
-            items = _items_xml(data_items, tail)
+            mine = {c.name for c in table.calculated_items
+                    if table.cache.fields[c.field].name == f.name}  # fmt: skip
+            items = _items_xml(data_items, tail, mine)
             if re.search(rb"<items\b", element):
                 element = _first(rb"<items\b.*?</items>|<items\b[^>]*/>", element, items)
             else:  # a field on no axis a slicer or timeline has come to filter (pivot_slicers)
-                items = _items_xml(data_items, tail or [b'<item t="default"/>'])
+                items = _items_xml(data_items, tail or [b'<item t="default"/>'], mine)
                 element = _with_items(element, items)
         elif f.axis is None and re.search(rb"<items\b", element):
             # a field on no axis keeps no items (capture pivot_layouts, case columns)

@@ -66,10 +66,12 @@ def _captured(rows: list[list[str]], data: bytes) -> dict[Key, PivotRefresh]:
         tables.setdefault(root.get("name", ""), []).append(root)
     for sheet, table in sorted(stored, key=lambda s: s[1].part):
         root = tables[table.name].pop(0)
-        if table.cache.pivot_cache_id not in ids:
+        if ids and table.cache.pivot_cache_id not in ids:
             continue  # another cache's, not refreshed
-        cache, records = next(v for v in caches.values()
-                              if v[0].pivot_cache_id == table.cache.pivot_cache_id)  # fmt: skip
+        cache, records = next(
+            v for v in caches.values()
+            if len(caches) == 1 or v[0].pivot_cache_id == table.cache.pivot_cache_id
+        )  # fmt: skip
         after = read_pivot_table(root, "t", cache)
         driven = {c.source_name for c in drivers if (sheet, table.name) in c.tables}
         refresh = _refresh_of(after, records, cells[sheet], driven)

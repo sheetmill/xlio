@@ -1236,6 +1236,13 @@ class Sheet:
         slicer on a grouped field, one beside a label, value or other date filter, and a page
         item chosen, its slicer's, that left the source.
 
+        A calculated item (:attr:`xlio.PivotTable.calculated_items`) is given among its field's
+        items and shared items, its place and name kept, its cells computed by the caller; its
+        formula and the solve order stay as stored (capture ``pivot_calc_items``, both
+        platforms). What Excel refuses to refresh beside one is refused: an average, standard
+        deviation or variance, two data fields of one field, its field on the page axis and
+        subtotals by function.
+
         Args:
             name: The pivot table's name, case aside.
             refresh: What the refresh gives.
@@ -1805,9 +1812,9 @@ def _source_changed(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
     new = list(refresh.source)
     if new == names:
         return step
-    if step.slicers or step.timelines or step.table.filters:
-        raise ValueError("a pivot table with slicers, timelines or filters whose source changed "
-                         "its fields (not captured)")  # fmt: skip
+    if step.slicers or step.timelines or step.table.filters or cache._calculated:
+        raise ValueError("a pivot table with slicers, timelines, filters or calculated items "
+                         "whose source changed its fields (not captured)")  # fmt: skip
     if any(not f.database_field for f in cache.fields):
         raise ValueError("a pivot table whose source changed its fields beside fields grouping "
                          "or a formula adds (not captured)")  # fmt: skip
@@ -2394,6 +2401,7 @@ def _check_pivot(
     vanished = _grouped_date_gone(table.cache, refresh)
     if vanished is not None:  # Excel ungroups the whole field, a change to the parts
         raise ValueError(f"a refresh in which a date grouped by hand leaves field {vanished!r}")
+    _check_calculated(table)
     if any(u.path == "pivotTableDefinition/conditionalFormats" for u in table.unparsed):
         raise ValueError("a pivot table with conditional formats of its own")
     # subtotals by function: captures pivot_options, pivot_tabular_functions
@@ -2435,6 +2443,30 @@ def _check_pivot(
                                      "lacks")  # fmt: skip
 
 
+def _check_calculated(table: xlio.PivotTable) -> None:
+    """Refuse a table with calculated items that Excel refuses to refresh.
+
+    As it says then (capture ``pivot_calc_items``), in the order it checks.
+    """
+    if any(u.path == "calculatedItems/calculatedItem" for u in table.cache.unparsed):
+        raise ValueError("a calculated item not in the form Excel writes")
+    if not table.calculated_items:
+        return
+    sources = [d.field for d in table.data_fields]
+    if len(set(sources)) != len(sources):
+        raise ValueError("a pivot table with calculated items and two data fields of one field, "
+                         "which Excel does not refresh")  # fmt: skip
+    if any(d.function in ("average", "stdDev", "stdDevp", "var", "varp")
+           for d in table.data_fields):  # fmt: skip
+        raise ValueError("a pivot table with calculated items and an average, standard deviation "
+                         "or variance, which Excel does not refresh")  # fmt: skip
+    if {p.field for p in table.page_fields} & {c.field for c in table.calculated_items}:
+        raise ValueError("a page field with calculated items, which Excel does not refresh")
+    if any(set(f.subtotals) - {"default"} for f in table.fields if f.axis is not None):
+        raise ValueError("a pivot table with calculated items and subtotals by function, which "
+                         "Excel does not refresh")  # fmt: skip
+
+
 def _pivot_xf(base: str, role: str, level: int, number_format: int) -> str:
     """The cell format Excel gives a pivot table's cell of ``role``."""
     attrs = dict(re.findall(r'(\w+)="([^"]*)"', base))
@@ -2470,7 +2502,7 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
     if p.writes_cache:
         cache = p.cache_refresh or p.refresh
         data = cache_xml(p.cache_data if p.rebuilt else edit.read(p.cache), cache, names, count,
-                         p.when)  # fmt: skip
+                         p.when, p.table.calculated_items)  # fmt: skip
         grouped = any(f.group is not None for f in p.table.cache.fields)
         if platform == "windows" and grouped:  # Windows' refresh drops it from a cache that
             # groups (capture pivot_group), and keeps it otherwise (pivot_tabular_formats)

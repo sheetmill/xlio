@@ -157,14 +157,20 @@ def _items(
 ) -> tuple[SlicerItem, ...]:
     """The slicer cache's items after the refresh: sorted, those without data marked and last.
 
-    An item has data where a record of it passes the other filters of one of the slicer's tables;
-    a slicer on no table marks none.
+    An item has data where a record of it passes the other filters of one of the slicer's tables.
+    A calculated item has, and beside one on another field of the table every item has (capture
+    ``pivot_calc_items``). A slicer on no table marks none.
     """
     name = cache.source_name
     held: set[Any] = set()
     marks = cache.cross_filter != "none" and bool(tables)
     if marks:
         for member in tables:
+            fields = member.table.cache.fields
+            if any(fields[c.field].name != name for c in member.table.calculated_items):
+                held |= {identity(v) for v in shared}
+                continue
+            held |= {identity(c.name) for c in member.table.calculated_items}
             keep = _passing(member, name, slicers, timelines)
             column = member.refresh.source[name]
             held |= {identity(v) for k, v in zip(keep, column, strict=True) if k}
@@ -232,6 +238,8 @@ def _slicer_after(
         raise ValueError(f"the slicer {slicer.name!r}, its items chosen, filters no pivot table "
                          "(not captured)")  # fmt: skip
     present = {identity(v) for v in members[0].refresh.source[name]}
+    present |= {identity(c.name) for c in members[0].table.calculated_items
+                if members[0].table.cache.fields[c.field].name == name}  # fmt: skip
     chosen = _selection(slicer, field.items, given[0], present)
     for k in mine:
         if not _page_item(members[k], name, chosen):

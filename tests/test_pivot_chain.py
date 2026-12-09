@@ -29,6 +29,7 @@ from typing import Any
 
 import pytest
 from capture import (
+    pivot_calc_items,
     pivot_combos,
     pivot_fields,
     pivot_filters,
@@ -40,6 +41,8 @@ from capture import (
     pivot_pages,
     pivot_refresh,
     pivot_shapes,
+    pivot_slicer_states,
+    pivot_slicers,
     pivot_tabular,
     pivot_tabular_functions,
     pivot_totals,
@@ -259,23 +262,64 @@ def _values_place(table: xlio.PivotTable) -> dict[str, Any]:
     return {}
 
 
+def _chosen(
+    table: xlio.PivotTable, caches: tuple[xlio.SlicerCache, ...], source: Any
+) -> dict[str, set[int]]:
+    """Each field a slicer filters: its shared items the slicer leaves out, by index.
+
+    None where all are chosen, or where every one chosen has left the source.
+    """
+    out = {}
+    for c in caches:
+        k = [f.name for f in table.cache.fields].index(c.source_name)
+        shared = table.cache.fields[k].items
+        own = {i.name for i in table.calculated_items if i.field == k}
+        left = [
+            i.index
+            for i in c.items
+            if i.selected and (shared[i.index] in own or shared[i.index] in source[c.source_name])
+        ]
+        out[c.source_name] = set(range(len(shared))) - set(left) if left else set()
+        if all(i.selected for i in c.items):
+            out[c.source_name] = set()
+    return out
+
+
 def _chain(
-    table: xlio.PivotTable, excel: PivotRefresh, platform: str, sorts: dict | None = None
+    table: xlio.PivotTable,
+    excel: PivotRefresh,
+    platform: str,
+    sorts: dict | None = None,
+    slicers: tuple[xlio.SlicerCache, ...] = (),
+    timelines: tuple[xlio.TimelineCache, ...] = (),
 ) -> PivotRefresh:
-    """``table`` refreshed through ``compute`` from the source Excel's refresh read."""
+    """``table`` refreshed through ``compute`` from the source Excel's refresh read.
+
+    ``slicers`` and ``timelines``: the caches that filter it, whose choice ``compute`` takes as
+    items hidden and as date filters.
+    """
     cache = table.cache
+    chosen = _chosen(table, slicers, excel.source)
+    spans = {t.source_name: t.selection for t in timelines}
     sorts = sorts or {}
     names = [f.name for f in cache.fields]
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
     bases = [k for k, f in enumerate(cache.fields)
-             if f.database_field and f.group is not None and k not in axis]  # fmt: skip
+             if k not in axis and (f.name in chosen or f.name in spans
+                                   or (f.database_field and f.group is not None))]  # fmt: skip
+
+    def hidden(i: int, item: xlio.PivotItem) -> bool:
+        out = chosen.get(names[i])
+        pages = {p.field for p in table.page_fields if p.item is not None}
+        return item.hidden if out is None or i in pages else item.index in out
+
     result = pivot.compute(
         {n: [_to(v) for v in column] for n, column in excel.source.items()},
         rows=[names[i] for i in table.row_fields if i >= 0],
         columns=[names[i] for i in table.column_fields if i >= 0],
         values=[_data_field(table, d) for d in table.data_fields],
-        items={names[i]: [pivot.Item(_to(x.value), x.missing, x.index or 0, x.hidden,
+        items={names[i]: [pivot.Item(_to(x.value), x.missing, x.index or 0, hidden(i, x),
                                      x.show_details)
                           for x in table.fields[i].items if x.type == "data"]
                for i in (*axis, *bases)},
@@ -289,10 +333,14 @@ def _chain(
             grouping=_grouping(cache, i),
             sort_by=sorts.get(names[i], (None, None))[0],
             sort_at=sorts.get(names[i], (None, None))[1] or None,
-        ) for i in axis},
+            filters=(pivot.Filter("date_between", *span),) if (span := spans.get(names[i])) else (),
+        ) for i in (*axis, *(k for k in bases if spans.get(names[k])))},
         pages={names[p.field]: p.item for p in table.page_fields},
         grand_totals_for_columns=table.row_grand_totals,  # xlio's names are the file's
         grand_totals_for_rows=table.column_grand_totals,
+        calculated_fields={f.name: f.formula for f in cache.fields if f.formula is not None},
+        calculated_items=[pivot.CalculatedItem(names[c.field], c.name, c.formula)
+                          for c in table.calculated_items],
         **_values_place(table),
     )  # fmt: skip
     items = {
@@ -425,3 +473,58 @@ def test_dates_excel_grouped_on_its_own_computed():
         package.sheet("Pivot").refresh_pivot("PT", refresh)
         package.save_to(out)
     assert _normal(pivot_refresh.records(out.getvalue())) == _normal(rows)
+
+
+_SLICED = [(m, c) for m, cases in (
+    (pivot_slicers, pivot_slicers.CASES), (pivot_slicer_states, pivot_slicer_states.NAMES),
+    (pivot_calc_items, pivot_calc_items.CASES),
+) for c in cases]  # fmt: skip
+
+
+_MIXED = "compute keeps an item gone from a field of texts and numbers, which Excel drops"
+_COMPUTE_DIFFERS = {
+    "texts": _MIXED, "days": _MIXED, "text_gone": _MIXED,
+    "numbers": "compute counts an item gone from the source in a position (Key[1]), Excel not",
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize(("suite", "case"), _SLICED, ids=[f"{m.SUITE}-{c}" for m, c in _SLICED])
+def test_slicers_timelines_and_calculated_items_computed(suite, case, platform, request):
+    """The tables slicers and timelines filter, and those with calculated items, their refresh
+    computed (captures ``pivot_slicers``, ``pivot_slicer_states``, ``pivot_calc_items``)."""
+    from tests import test_pivot_calc_items as items
+    from tests.test_pivot_refresh import CAPTURES, _rows
+    from tests.test_pivot_slicers import REFUSED, _before, _captured, _refreshed
+
+    folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
+    rows = _rows(folder / f"{suite.SUITE}.tsv", case)
+    calculated = suite is pivot_calc_items
+    data = suite.before(case) if calculated else _before(suite.SUITE, case)
+    with xlio.open(io.BytesIO(data)) as book:
+        tables = {(s.name, t.name): t for s in book for t in s.pivot_tables}
+        slicers, timelines = book.slicer_caches, book.timeline_caches
+    if calculated and case in items.REFUSED:
+        excel = _captured(_rows(folder / "pivot_calc_items.tsv", "u_rc"), suite.before("u_rc"))
+        with pytest.raises(xlrecalc.UnsupportedError):
+            _chain(tables["Pivot", "PT"], excel["Pivot", "PT"], platform)
+        return
+    if case in REFUSED:
+        pytest.skip("refresh_pivot refuses it")
+    if case in _COMPUTE_DIFFERS:
+        request.applymarker(pytest.mark.xfail(reason=_COMPUTE_DIFFERS[case], strict=True))
+    refreshes = {}
+    for key, excel in _captured(rows, data).items():
+        table = tables[key]
+        sorts = {}
+        for f in table.fields:
+            if f.sort_by is not None:
+                line = {table.fields[k].name: i for k, i in f.sort_by.line}
+                sorts[f.name] = (f.sort_by.data_field, line)
+        refreshes[key] = _chain(
+            table, excel, platform, sorts,
+            tuple(c for c in slicers if key in c.tables),
+            tuple(c for c in timelines if key in c.tables),
+        )  # fmt: skip
+    after = _refreshed(data, refreshes, platform)
+    assert items._compared(pivot_slicers.records(after), case) == items._compared(rows, case)
