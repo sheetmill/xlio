@@ -111,6 +111,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   returns the table's new range. A table's own formats (`<formats>`: parts of the table a person
   formatted) are kept and laid on the cells they cover after the refresh, as Excel lays them
   (labels, values, grand lines, the origin, buttons, offsets; fills, fonts and number formats);
+  an item's values are its whole block of lines, or with `outline` on its first one, its totals
+  with `collapsedLevelsAreSubtotals` alone (capture `pivot_function_formats`);
   shapes whose cells are not captured are refused by name (outline form with the values field
   elsewhere than on the rows, ...); beside a collapsed item, whose line in tabular form is a data line labeled as an item, its
   label covers that line across the label columns (capture `pivot_collapsed_formats`). Where the
@@ -177,12 +179,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shown (`showMissing="0"`) the empty value cells are written as 0; with a text for error values
   (`showError`) error cells hold that text, or nothing without one; a field's repeated item labels
   (`fillDownLabels`) are written on each of its lines in tabular form (capture
-  `pivot_layout_options`); merged item labels (`mergeItem`; beside two data fields, page fields
+  `pivot_layout_options`), and in outline form with the values field on the rows; merged item labels (`mergeItem`; beside two data fields, page fields
   and pivot formats too: capture `pivot_merge_more`) are merged down
   their group or across their empty neighbors and centered, the buttons and the label areas'
   empty cells too, the table's earlier merged ranges undone; a row field's blank line after each
-  of its items (`insertBlankRow`) is laid out by xlio after the group's last line, the refresh's
-  lines given without them. The classic layout (`gridDropZones`) changes no cell; a compact
+  of its items (`insertBlankRow`) is laid out by xlio after the group's last line, in each data
+  field's block where the values field before it is on the rows, the refresh's lines given without
+  them. The classic layout (`gridDropZones`) changes no cell; a compact
   indent other than 0 indents each level by that many characters and one more, and a refresh
   drops the default `indent="1"` as Excel does (capture `pivot_classic`).
   A table with its values field on the rows (after its row fields) shows each line once per data
@@ -191,7 +194,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   item's values are its block of lines, not its totals (with `outline` on, each block's first
   line), subtotal flags select the deepest field's subtotal lines, a grand row is a line per data
   field of which only a reference to the values field picks, and the values field's own labels
-  cover its blocks (`tests/files/pivot_formats_rows`, Excel's refreshes). Formats beside collapsed
+  cover its blocks (`tests/files/pivot_formats_rows`, Excel's refreshes; capture
+  `pivot_formats_rows`). Formats beside collapsed
   items in tabular form, and `collapsedLevelsAreSubtotals` on the last field but one with the
   values field outside it and not named, are refused there. A table without row or column fields shows its
   data fields' names over their totals; one with no data fields either keeps the location the
@@ -208,8 +212,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   subtotal function at the top of its groups takes the automatic subtotal's place, and a function
   on a line of its own (two or more, below the groups, the innermost field's after every group) is
   written as Excel names it (`<i t="countA">`, "East Count", "2023 Max"; `PivotRefresh.item_texts`
-  for a column field's dates and numbers too). Subtotals by function in tabular form or beside
-  the values on the rows, and pivot formats beside them, are refused. Data fields summarized by
+  for a column field's dates and numbers too). Pivot formats follow the subtotals by function on
+  the rows, each flag (`sumSubtotal`, ...) its function's lines; those beside subtotals by function
+  on the columns, or with the values on the rows, are refused. Data fields summarized by
   product, a count of numbers, standard deviations or variances are refreshed; a sort by values
   whose data field is shown relative to a previous or next item is dropped as Excel drops it
   (`sortType` and the sort scope removed, `rankBy="0"`). The values field is laid out anywhere
@@ -217,12 +222,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   number of fields on the other axis, as Excel lays it out: as a field whose items are the data
   fields (captures `pivot_values_first`, `pivot_values_rows`). The lines under each item of the
   fields before it come once per data field, in a block each; on the rows its own form is the
-  table's `compact` and `outline`: with `outline` on, as Excel's menus write it, each data field's
+  table's `outlineData` and `compactData` (capture `pivot_values_form`): with the first on, as
+  Excel's menus write it, each data field's
   name is on a line of its own (in compact form in the one column, indented), and without it
   beside its block's first line, the fields after it in a column of their own; in outline and
   tabular form it has its own column under a Values button. A subtotal of a field before it is shown once per data field ("East Sum of Amount"),
   of a field after it within each block ("East Total"); the grand total once per data field.
-  Subtotal functions shown on lines with the values on the rows stay refused.
+  A subtotal by function there is a line of its own per data field ("East Count of Amount", by the
+  source field's name), inside the values field's blocks "East Count"; a collapsed item before the
+  values field has a line per data field under its own (capture `pivot_more_layouts`).
   In tabular form a subtotal function is a line of its own below its group, named even when
   alone ("East Sum"), the innermost field's in its own column ("A Sum"); two or more data fields
   after one column field show a Values button beside the column field's (capture

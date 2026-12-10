@@ -155,6 +155,14 @@ def _captured(
     return _refresh_of(table, records, cells)
 
 
+def _collapsed(table: xlio.PivotTable, members: tuple[int, ...]) -> bool:
+    """Whether the innermost of a row line's ``members`` is a collapsed item."""
+    if not members:
+        return False
+    field = [i for i in table.row_fields if i >= 0][len(members) - 1]
+    return not table.fields[field].items[members[-1]].show_details
+
+
 def _values_on_rows(table: xlio.PivotTable, cells: dict) -> tuple[list, dict]:
     """Excel's rows of a table with its values on the rows, as compute gives them: each line
     once, its values by data field."""
@@ -171,11 +179,19 @@ def _values_on_rows(table: xlio.PivotTable, cells: dict) -> tuple[list, dict]:
     values = {}
     previous: tuple[int, ...] = ()
     for s, line in enumerate(table.row_items):
-        members = previous[: line.repeat] + line.members
+        # past a collapsed item's own line, the level it hides
+        hidden = (1048832,) * (line.repeat - len(previous))
+        members = (*previous[: line.repeat], *hidden, *line.members)
         previous = members
         d = line.data_field
+        outer = tuple(m for m in members[:place] if m != 1048832)
+        if line.type == "blank":  # Excel's layout, not the computation's
+            continue
         if line.type == "grand":
             logical = ((), "grand")
+        elif line.type == "data" and len(members) > place and _collapsed(table, outer):
+            logical = (outer, "item")  # its own line, its hidden levels left out
+            d = members[place]
         elif line.type != "data":  # a subtotal's line, without the data member inside it
             cut = members[:place] + members[place + 1 :] if len(members) > place else members
             logical = (cut, "subtotal" if line.type == "default" else line.type)
@@ -654,13 +670,8 @@ def test_tables_without_row_or_column_fields(case, platform):
 def test_values_shown_as_subtotals_by_a_function_sorted_by_values(case, platform):
     """Values shown as another value keep the data field's format; a field sorted by values
     moves its lines only; one subtotal function at the top of its groups takes the automatic
-    subtotal's place (capture ``pivot_options``). Refused: a subtotal function on a line of its
-    own (``t="sum"``), two column fields beside two data fields."""
-    refused = _OPTIONS_REFUSED.get(case)
-    if refused:
-        with pytest.raises(ValueError, match=refused):
-            _layouts(case, platform, pivot_options)
-        return
+    subtotal's place, two or more lines of their own, each data field's where the values field is
+    on the rows (capture ``pivot_options``)."""
     ours, excel = _layouts(case, platform, pivot_options, _years)
     assert _resaved(ours) == _resaved(excel)
 
@@ -669,14 +680,6 @@ def _years(refresh: PivotRefresh) -> PivotRefresh:
     """The years' texts, as their General format shows them (``2023 Max``)."""
     years = [str(int(i.value)) for i in refresh.items.get("Year", ())]
     return dataclasses.replace(refresh, item_texts={"Year": years} if years else {})
-
-
-_OPTIONS_REFUSED: dict[str, str] = {
-    **dict.fromkeys(
-        ["v_rows_mid_inner", "v_rows_last_outer", "v_rows_mid_outer", "v_rows_first_inner"],
-        "values on the rows and subtotals by function",
-    ),
-}  # the values field's place: these not laid out yet
 
 
 def _resaved(rows: list[str]) -> list[str]:

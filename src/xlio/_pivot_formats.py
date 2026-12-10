@@ -12,23 +12,23 @@ Excel for Windows' refresh of each input, which Excel for Mac's matches cell for
   ``button``: the field's button. A normal area covers the grand row or column (``grandRow``,
   ``grandCol``), or the lines its references match: on each axis the lines of the deepest field
   referenced, each referenced field's item among the reference's ``x`` (none: every item; ``x`` is
-  the item's position in the field's items); an item with children has its values on the line
-  holding its totals; subtotal flags (``defaultSubtotal``, ...) take only a subtotal line of its
-  own (subtotals at the bottom, or tabular form), and a reference to the values field (``-2``)
-  picks data fields. An axis without references: every line. Labels: the deepest field's, when it
-  is the one ``selected``; an item's label in compact form (the area's ``outline`` on) is its own
-  line's cell, otherwise its column over the item's lines but its subtotal line; with
-  ``defaultSubtotal`` the subtotal line's label. ``offset`` narrows the area to a cell or range of
-  the rectangle it covers (``IV``: its last column, 256: its last row). On the page area (capture
-  ``pivot_page_formats``): a button on ``axisPage`` formats its field's name cell; a page reference
-  alone in a labels record formats the field's item cell when it names the chosen item or none
-  (``selected="0"``: a condition); beside table references, on values and on grand lines, page
-  references are conditions on the record. With the values field on the rows
-  (``tests/files/pivot_formats_rows``) it is a row level whose members are the data fields, and an
-  item's values are its block of lines, not its totals: with ``outline="0"`` every line but its
-  own subtotals', otherwise each block's first line; subtotal flags select the deepest field's
-  subtotal lines, a grand row is a line per data field, and an item's label is its field's cell
-  of each line of its block.
+  the item's position in the field's items). An item's values (captures
+  ``pivot_formats_rows``, ``pivot_function_formats``) are, with ``outline="0"``, its whole block
+  of lines but its own subtotals; with ``outline`` on, the block's first line; with
+  ``collapsedLevelsAreSubtotals`` the lines holding its totals. Subtotal flags
+  (``defaultSubtotal``, ``sumSubtotal``, ...) select only the deepest field's subtotal lines of
+  their own (below its groups, or in tabular form), each flag its function's, and a reference to
+  the values field (``-2``) picks data fields. An axis without references: every line. Labels: the
+  deepest field's, when it is the one ``selected``; an item's label in compact form (the area's
+  ``outline`` on) is its own line's cell, otherwise its column over the item's lines but its
+  subtotal line; with ``defaultSubtotal`` the subtotal line's label. ``offset`` narrows the area
+  to a cell or range of the rectangle it covers (``IV``: its last column, 256: its last row). On
+  the page area (capture ``pivot_page_formats``): a button on ``axisPage`` formats its field's
+  name cell; a page reference alone in a labels record formats the field's item cell when it names
+  the chosen item or none (``selected="0"``: a condition); beside table references, on values and
+  on grand lines, page references are conditions on the record. With the values field on the rows
+  (``tests/files/pivot_formats_rows``) it is a row level whose members are the data fields, a
+  grand row is a line per data field, and the values field's own label covers its block.
 - **What a cell gets.** The format the pivot gives it, then each record's differential format that
   covers it, in the records' order (a later one wins what both set): a solid fill with its
   colors swapped (its ``bgColor`` the cell fill's ``fgColor``), no pattern as no fill, font
@@ -39,9 +39,9 @@ Excel for Windows' refresh of each input, which Excel for Mac's matches cell for
 
 Anything else is refused by its shape (``ValueError``), as are areas whose cells have not been
 captured: outline form with the values field elsewhere than on the rows, the values field between
-column fields, subtotals by function, collapsed items in tabular form beside the values field on
-the rows, records naming items that are not data items, and differential formats setting
-protection, or a pattern other than solid or none.
+column fields, subtotals by function on the columns or with the values on the rows, collapsed
+items in tabular form beside the values field on the rows, records naming items that are not data
+items, and differential formats setting protection, or a pattern other than solid or none.
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, NamedTuple
 
-from xlio._pivot import PivotTable
+from xlio._pivot import ALL_ITEMS, PivotTable
 from xlio._pivot_write import (
     FUNCTIONS,
     Layout,
@@ -89,8 +89,11 @@ class Reference:
     field: int  # -2: the values field
     selected: bool
     items: tuple[int, ...] | None  # None: every item
-    subtotal: bool  # any subtotal flag
-    default_subtotal: bool
+    subtotals: frozenset[str] = frozenset()  # the kinds of subtotal line its flags name
+
+    @property
+    def subtotal(self) -> bool:
+        return bool(self.subtotals)
 
 
 @dataclass(frozen=True)
@@ -168,8 +171,11 @@ def _area(dxf: str | None, area: ET.Element) -> PivotFormat:
                     field=-2 if index == _VALUES else index,
                     selected=_flag(r, "selected", True),
                     items=tuple(xs) if xs else None,
-                    subtotal=any(_flag(r, k, False) for k in _SUBTOTALS),
-                    default_subtotal=_flag(r, "defaultSubtotal", False),
+                    subtotals=frozenset(
+                        "subtotal" if k == "defaultSubtotal" else k.removesuffix("Subtotal")
+                        for k in _SUBTOTALS
+                        if _flag(r, k, False)
+                    ),
                 )
             )
     field = a.get("field")
@@ -211,12 +217,12 @@ class _Grid:
         self.vlevel = self.levels.index(-2) if -2 in self.levels else None
         self.sheet_cols = value_columns(table, refresh) if self.cols else []
         self.tabular = tabular_form(table)
-        # with the values field on the rows: it is a row level, and each sheet row a
+        # with the values field on the rows it is a row level, and each sheet row a
         # line of its own with the data field it shows
         self.on_rows = -2 in table.row_fields
-        self.row_levels = row_levels(table) if self.on_rows else []
+        self.row_levels = row_levels(table)
         self.place = list(table.row_fields).index(-2) if self.on_rows else -1
-        self.sheet_rows = value_rows(table, refresh) if self.on_rows else []
+        self.sheet_rows = value_rows(table, refresh) if self.on_rows else self._plain_rows()
         self.top, self.left, self.bottom, self.right = at.top, at.left, at.bottom, at.right
         self.first_row = at.top + at.data_row
         self.first_column = at.left + at.data_column
@@ -227,6 +233,20 @@ class _Grid:
         ]  # each page field's name and item
         self.page_fields = [p.field for p in table.page_fields]
         self.chosen = chosen_items(table, refresh) if table.page_fields else []
+
+    def _plain_rows(self) -> list[tuple[int, tuple[int, ...], str, int | None]]:
+        """The row lines of a table without the values field there, as ``value_rows`` gives them.
+
+        A subtotal at the top of its group is its item's own line (``parent``).
+        """
+        out: list[tuple[int, tuple[int, ...], str, int | None]] = []
+        for i, (members, kind) in enumerate(self.row_lines):
+            if (kind == "subtotal" and not self.separate(self.rows[len(members) - 1])) or (
+                kind == "item" and len(members) < len(self.rows)
+            ):
+                kind = "parent"
+            out.append((i, members, kind, None))
+        return out
 
     def page_row(self, field: int) -> int:
         return self.top - 1 - len(self.page_fields) + self.page_fields.index(field)
@@ -346,36 +366,7 @@ def _matches(members: tuple[int, ...], refs: Sequence[Reference], level: dict[in
     return all(r.items is None or members[level[r.field]] in r.items for r in refs)
 
 
-def _value_lines(
-    g: _Grid, lines: Sequence[tuple[tuple[int, ...], str]], fields: list[int],
-    refs: Sequence[Reference],
-) -> set[int]:  # fmt: skip
-    """The lines of one axis whose values an area's references select."""
-    if not refs:
-        return set(range(len(lines)))
-    level = {f: k for k, f in enumerate(fields)}
-    deepest = max(level[r.field] for r in refs)
-    flagged = [r for r in refs if r.subtotal]
-    if len(flagged) > 1:  # two outer fields': no line (capture pivot_format_shapes)
-        if any(level[r.field] == len(fields) - 1 for r in flagged):
-            raise ValueError("a pivot area with two references flagged for subtotals")
-        return set()
-    if flagged and level[flagged[0].field] != deepest:
-        raise ValueError("a pivot area with subtotal flags on a field not the deepest")
-    out = set()
-    for k, (members, kind) in enumerate(lines):
-        if kind == "grand" or len(members) != deepest + 1 or not _matches(members, refs, level):
-            continue
-        if flagged:
-            if kind == "subtotal" and g.separate(fields[deepest]):
-                out.add(k)
-        elif kind == "subtotal" or deepest == len(fields) - 1:
-            out.add(k)
-    return out
-
-
 def _values(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
-    row_refs = [r for r in f.references if r.field in g.rows]
     col_refs = [r for r in f.references if r.field in g.cols]
     data_refs = [r for r in f.references if r.field == -2]
     # beside a grand line: the values field's references filter by data field; a
@@ -389,14 +380,9 @@ def _values(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         raise ValueError("a pivot area on a grand line with references")
     if f.references and (f.grand_row or f.grand_col) and not g.cols and not g.on_rows:
         raise ValueError("a pivot area on a grand line with references")
-    if g.on_rows:
-        rows = _rows_picked(g, f)
-    elif f.grand_col and not g.cols and g.data > 1:  # no grand column (pivot_format_shapes)
-        return set()
-    elif f.grand_row:
-        rows = {k for k, (_, kind) in enumerate(g.row_lines) if kind == "grand"}
-    else:  # a grand column's too (win1 gc_rows)
-        rows = _value_lines(g, g.row_lines, g.rows, row_refs)
+    if f.grand_col and not g.cols and g.data > 1 and not g.on_rows:  # no grand column there
+        return set()  # (capture pivot_format_shapes)
+    rows = _rows_picked(g, f)
     picked = set(range(g.data))
     if g.cols:  # the columns: the values field a column level
         refs = [*col_refs, *(data_refs if g.vlevel is not None else [])]
@@ -531,11 +517,10 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
             raise ValueError(
                 "a pivot area of labels with subtotal flags on a field not the deepest"
             )
-        if not g.separate(field):
-            return set()
         for k, (members, kind) in enumerate(g.row_lines):
             if (
-                kind == "subtotal"
+                kind in flagged[0].subtotals
+                and (kind != "subtotal" or g.separate(field))
                 and len(members) == deepest + 1
                 and _matches(members, row_refs, level)
             ):
@@ -545,7 +530,8 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     for k, (members, kind) in enumerate(g.row_lines):
         if kind == "grand" or len(members) < deepest + 1 or not _matches(members, row_refs, level):
             continue
-        totals = kind == "subtotal" and len(members) == deepest + 1 and g.separate(field)
+        totals = len(members) == deepest + 1 and (
+            (kind == "subtotal" and g.separate(field)) or kind in FUNCTIONS)  # fmt: skip
         items = [i for i in g.table.fields[field].items if i.type == "data"]
         spot = members[deepest] if len(members) > deepest else -1
         if totals and g.tabular and 0 <= spot < len(items) and not items[spot].show_details:
@@ -690,7 +676,8 @@ class _RowLine(NamedTuple):
             return self.data
         if self.kind == "grand" or len(self.members) <= level:
             return None
-        return self.members[level]
+        member = self.members[level]
+        return None if member == ALL_ITEMS else member
 
 
 def _row_lines(g: _Grid) -> list[_RowLine]:
@@ -720,43 +707,59 @@ def _row_references(g: _Grid, f: PivotFormat) -> dict[int, Reference]:
 
 
 def _rows_picked(g: _Grid, f: PivotFormat) -> set[int]:
-    """The sheet rows whose values an area selects, the values field on the rows.
+    """The sheet rows whose values an area selects (capture ``pivot_function_formats``).
 
-    An item's values are its whole block of lines, unlike elsewhere; its totals are its
-    subtotal lines', which the subtotal flags select.
+    An item's values are its whole block of lines; its totals are its subtotal lines', which the
+    subtotal flags select, each flag its function's.
     """
     lines = _row_lines(g)
     refs = _row_references(g, f)
     data = refs.get(g.place)
     if f.grand_row:  # one grand line per data field: only the values field picks among them
         picks = {} if data is None else {g.place: data}
-        return {
-            i for i, ln in enumerate(lines) if ln.kind == "grand" and _row_matches(g, ln, picks)
-        }
+        return {i for i, ln in enumerate(lines)
+                if ln.kind == "grand" and _row_matches(g, ln, picks)}  # fmt: skip
     if not refs:
         return set(range(len(lines)))
     deepest = max(refs)
     real = {level: r for level, r in refs.items() if level != g.place}
+    last = max(real, default=-1)
     hits = {i: ln for i, ln in enumerate(lines) if _row_matches(g, ln, refs)}
     inside = {i: ln for i, ln in hits.items()
               if ln.kind in ("item", "parent") and len(ln.members) > deepest}  # fmt: skip
+    # the innermost field's lines by function, after every group: outline="0" alone reaches them
+    totals = {i: ln for i, ln in hits.items() if ln.kind not in ("item", "parent", "grand")
+              and not (f.outline and ln.members[0] == ALL_ITEMS)}  # fmt: skip
     grand = {i for i, ln in hits.items() if ln.kind == "grand" and not real}
-    if f.collapsed:  # the items' own lines and their totals'; flags make no difference
-        if data is None and g.place < deepest == len(g.row_levels) - 2:
+    flagged = [level for level, r in real.items() if r.subtotals]
+    named = refs[last].subtotals if last in flagged else frozenset()
+    if len(flagged) > 1:  # two outer fields': no line (capture pivot_format_shapes)
+        if len(g.row_levels) - 1 in flagged:
+            raise ValueError("a pivot area with two references flagged for subtotals")
+        return set()
+    if f.collapsed:  # the items' own lines, where totals stand at the top, and their totals
+        if data is None and 0 <= g.place < deepest == len(g.row_levels) - 2:
             raise ValueError("a pivot area of collapsed levels on the last field but one, the "
                              "values field outside it on the rows and not named")  # fmt: skip
-        out = {i for i, ln in inside.items() if len(ln.members) == deepest + 1} | grand
-        out |= {i for i, ln in hits.items() if ln.kind == "subtotal" and len(ln.members) - 1 in real
-                and max(real) < len(ln.members)}  # fmt: skip
-        return out or {i for i, ln in inside.items() if ln.repeat <= deepest}
-    flagged = [level for level, r in real.items() if r.subtotal]
+        own = {i for i, ln in inside.items() if len(ln.members) == deepest + 1}
+        at = g.row_levels[deepest]
+        if not (at.field < 0 or deepest == len(g.row_levels) - 1
+                or g.table.fields[at.field].subtotal_top):  # fmt: skip
+            own = set()  # totals below the group
+        kinds = {"subtotal"}
+        if named - kinds and len(named) < len(_SUBTOTALS):  # functions by name: their lines alone
+            own, kinds = set(), set(named)
+        out = own | grand
+        out |= {i for i, ln in totals.items() if ln.kind in kinds and len(ln.members) - 1 in real
+                and last < len(ln.members)}  # fmt: skip
+        if not out and deepest == g.place - 1:  # no line of its own just before the values field
+            return {i for i, ln in inside.items() if ln.repeat <= deepest}
+        return out
     if flagged:  # the deepest field's subtotal lines, or nothing
-        last = max(real)
         if last not in flagged or (f.outline and not any(refs[k].selected for k in flagged)):
             return set()
-        return {
-            i for i, ln in hits.items() if ln.kind == "subtotal" and len(ln.members) == last + 1
-        }
+        return {i for i, ln in totals.items()
+                if ln.kind in named and len(ln.members) == last + 1}  # fmt: skip
     if f.outline:  # the first line of each block at the deepest level selected, or the
         # values field's where it is named
         levels = [level for level, r in refs.items() if r.selected or level == g.place]
@@ -765,8 +768,7 @@ def _rows_picked(g: _Grid, f: PivotFormat) -> set[int]:
         return {i for i, ln in inside.items() if ln.repeat <= max(levels)} | grand
     if not real:  # every line of the data fields, the totals' too
         return set(hits)
-    return set(inside) | {i for i, ln in hits.items()
-                          if ln.kind == "subtotal" and len(ln.members) > max(real) + 1}  # fmt: skip
+    return set(inside) | {i for i, ln in totals.items() if len(ln.members) > last + 1}
 
 
 def _row_label_cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
@@ -798,8 +800,7 @@ def _row_label_cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     if any(r.selected != (level == deepest) for level, r in refs.items()):
         return set()
     field = g.row_levels[deepest].field
-    form = g.table if field < 0 else g.table.fields[field]
-    own = f.outline and bool(form.compact or form.outline)  # not in tabular form
+    own = f.outline and g.row_levels[deepest].outline  # not in tabular form
     for i, ln in enumerate(lines):
         if ln.kind == "grand" or len(ln.members) <= deepest or not _row_matches(g, ln, refs):
             continue
@@ -869,8 +870,11 @@ def _check(
     if -2 in columns and any(not i.show_details for c in columns if c >= 0
                              for i in table.fields[c].items):  # fmt: skip
         raise ValueError("pivot formats beside collapsed column items and the values field")
-    if any(line.type in FUNCTIONS for line in (*refresh.row_lines, *refresh.column_lines)):
-        raise ValueError("pivot formats on a table with subtotals by function")
+    if any(line.type in FUNCTIONS for line in refresh.column_lines) or (
+        on_rows and any(line.type in FUNCTIONS for line in refresh.row_lines)
+    ):
+        raise ValueError("pivot formats on a table with subtotals by function on its "
+                         + ("rows, the values there too" if on_rows else "columns"))  # fmt: skip
     pages = {p.field for p in table.page_fields}
     if on_rows and tabular_form(table) and any(
         i.type == "data" and not i.show_details

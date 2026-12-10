@@ -2468,9 +2468,6 @@ def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
         empty = 0
     elif a.get("missingCaption"):
         empty = _as_typed(a["missingCaption"])
-    if blank and -2 in table.row_fields:
-        raise ValueError("a pivot table with blank lines after items beside the values on the "
-                         "rows (not modeled yet)")  # fmt: skip
     return _Options(empty, error, frozenset(repeat), merge, int(a.get("indent", "1")),
                     tuple(sorted(blank)))  # fmt: skip
 
@@ -2565,10 +2562,8 @@ def _laid_out(
     The refresh with the blank lines Excel lays out added (``insertBlankRow``), the layout, and
     the merged labels' ranges (``mergeItem``; capture ``pivot_layout_options``).
     """
-    if options.repeat and -2 in table.row_fields:
-        raise ValueError("a pivot table with item labels repeated beside the values on the "
-                         "rows (not modeled yet)")  # fmt: skip
-    if options.blank:  # laid out by Excel, not computed (pivot_layout_options)
+    if options.blank and -2 not in table.row_fields:  # there value_rows adds them
+        # laid out by Excel, not computed (pivot_layout_options)
         refresh = blank_lines(refresh, options.blank)
     at = layout(table, refresh, date1904, options.repeat)
     if options.indent:  # each level indent + 1 characters (capture pivot_classic)
