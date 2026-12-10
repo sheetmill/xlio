@@ -16,7 +16,7 @@ from xml.sax.saxutils import escape
 
 from xlio._collate import slicer_order
 from xlio._pivot import CacheField, PivotItem, PivotTable
-from xlio._pivot_filters import BLOCK, FILTER
+from xlio._pivot_filters import BLOCK, FILTER, kind_of
 from xlio._pivot_write import PivotRefresh, chosen_items, identity, serial
 from xlio._slicers import SlicerCache, SlicerItem, TimelineCache
 
@@ -133,11 +133,9 @@ def _passing(
         keep = [k and identity(v) not in out for k, v in zip(keep, source[name], strict=True)]
     sliced = {s.source_name for s in slicers if _named(s, member)}
     spans = {t.source_name: t.selection for t in timelines if _named(t, member)}
-    for f in table.filters:
-        name = table.cache.fields[f.field].name
-        if f.filter_type != "dateBetween" or name not in spans:
-            raise ValueError(f"a slicer beside a filter of the field {name!r} by {f.filter_type} "
-                             "(not modeled yet)")  # fmt: skip
+    for name, flags in _filtered(member, frozenset(spans)).items():
+        if name != own:
+            keep = [k and kept for k, kept in zip(keep, flags, strict=True)]
     for name, span in spans.items():
         if name == own or name in sliced or span is None:
             continue
@@ -145,6 +143,36 @@ def _passing(
         keep = [k and isinstance(v, datetime.datetime) and start <= v.date() <= end
                 for k, v in zip(keep, source[name], strict=True)]  # fmt: skip
     return keep
+
+
+def _filtered(member: Member, timed: frozenset[str]) -> dict[str, Sequence[bool]]:
+    """Which records each field's label and date filters keep, a timeline's left out.
+
+    A filter by value or Top 10 marks no slicer's items, nor does one on a field on no axis, which
+    applies nothing (capture ``pivot_slicer_filters``, both platforms).
+
+    Raises:
+        ValueError: The refresh does not say, or the field has a filter by value too.
+    """
+    table, given = member.table, member.refresh.kept_records
+    count = len(next(iter(member.refresh.source.values()), ()))
+    out: dict[str, Sequence[bool]] = {}
+    for f in table.filters:
+        name = table.cache.fields[f.field].name
+        if kind_of(f.filter_type) == "value" or (f.filter_type == "dateBetween" and name in timed):
+            continue
+        if name not in given:
+            if table.fields[f.field].axis is None:
+                continue
+            raise ValueError(f"a slicer beside a filter of the field {name!r} by {f.filter_type}: "
+                             "the refresh needs the records it keeps (kept_records)")  # fmt: skip
+        if any(g.field == f.field and kind_of(g.filter_type) == "value" for g in table.filters):
+            raise ValueError(f"a slicer beside filters of the field {name!r} by label or date and "
+                             "by value (kept_records does not tell them apart)")  # fmt: skip
+        if len(given[name]) != count:
+            raise ValueError(f"the refresh's kept_records of field {name!r} are not one a record")
+        out[name] = given[name]
+    return out
 
 
 def _items(

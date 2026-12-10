@@ -153,7 +153,6 @@ TOP = xlio.AutoFilter("A1", (xlio.FilterColumn(0, top10=xlio.Top10(value=-5.0)),
         ([xlio.PivotFilter(TEXT, "valueEqual", value1="1", data_field=0)], "not a number"),
         ([xlio.PivotFilter(TEXT, "count", value1=3.0, data_field=0)], "needs its auto_filter"),
         ([xlio.PivotFilter(TEXT, "sum", auto_filter=TOP, data_field=0)], "sum below 0"),
-        ([xlio.PivotFilter(DATE, "dateEqual", value1=D(2024, 1, 5))], "needs whole_day"),
         ([xlio.PivotFilter(DATE, "dateEqual", value1=45296.0, whole_day=True)], "not a datetime"),
         ([xlio.PivotFilter(DATE, "today", value1=D(2024, 1, 5))], "takes no values"),
         ([xlio.PivotFilter(TEXT, "captionContains", value1="a"),
@@ -183,11 +182,12 @@ def test_an_edit_needs_the_tables_refresh(excel):
 
 def test_whole_days_as_given(excel):
     table, refresh, _ = excel["d_specific_date"]
-    for whole, when, value in ((True, D(2024, 1, 5, 18), "45296"),
-                               (False, D(2024, 1, 5, 18), "45296.75")):  # fmt: skip
+    for whole, when, value in ((True, D(2024, 1, 5, 18), "45296.75"),
+                               (False, D(2024, 1, 5), "45296"),
+                               (None, D(2024, 1, 5), "45296")):  # fmt: skip
         f = xlio.PivotFilter(DATE, "dateEqual", value1=when, whole_day=whole)
         after, text = _part(_edited(FILE.read_bytes(), table.name, [f], refresh), table.name)
-        assert after.filters[0].whole_day is whole
+        assert after.filters[0].whole_day is bool(whole)
         assert f'<customFilter val="{value}"/>'.encode() in text
     f = xlio.PivotFilter(DATE, "today", whole_day=True)  # the mark on a relative date's too
     after, _ = _part(_edited(FILE.read_bytes(), table.name, [f], refresh), table.name)

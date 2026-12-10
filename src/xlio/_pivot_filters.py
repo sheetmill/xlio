@@ -252,11 +252,7 @@ def _criterion(f: PivotFilter, value: object, kind: str, date1904: bool) -> str:
     if kind == "date":
         if not isinstance(value, datetime.datetime):
             raise ValueError(f"a {f.filter_type} filter by {value!r}, not a datetime")
-        if f.whole_day is None:
-            raise ValueError(f"a {f.filter_type} filter needs whole_day, True or False: what "
-                             "Excel writes without one is not captured")  # fmt: skip
-        number = serial(value, date1904)
-        return number_text(float(int(number)) if f.whole_day else number)
+        return number_text(serial(value, date1904))
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         return number_text(float(value))
     if kind == "label" and isinstance(value, str) and value:

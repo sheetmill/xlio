@@ -41,6 +41,7 @@ from capture import (
     pivot_pages,
     pivot_refresh,
     pivot_shapes,
+    pivot_slicer_filters,
     pivot_slicer_states,
     pivot_slicers,
     pivot_tabular,
@@ -285,6 +286,29 @@ def _chosen(
     return out
 
 
+def _filters(table: xlio.PivotTable, k: int, spans: dict) -> tuple:
+    """A field's filters as ``compute`` takes them: a timeline's dates, and the table's own."""
+    span = spans.get(table.cache.fields[k].name)
+    out = [pivot.Filter("date_between", *span, whole_day=True)] if span else []
+    for f in table.filters:
+        if f.field != k or (span and f.filter_type == "dateBetween"):
+            continue
+        assert f.auto_filter is not None
+        (column,) = f.auto_filter.columns
+        values: list[Any] = [f.value1, f.value2]
+        if column.top10 is not None:
+            values = [column.top10.value, None]
+        elif f.filter_type.startswith("value"):
+            values = [*(float(c.value or 0) for c in column.custom), None]
+        elif f.filter_type.startswith("date"):
+            epoch = datetime.datetime(1899, 12, 30)
+            days = (float(c.value or 0) for c in column.custom)
+            values = [*(epoch + datetime.timedelta(days=d) for d in days), None]
+        kind = pivot.FILE_FILTER_KINDS[f.filter_type]
+        out.append(pivot.Filter(kind, values[0], values[1], f.data_field, bool(f.whole_day)))
+    return tuple(out)
+
+
 def _chain(
     table: xlio.PivotTable,
     excel: PivotRefresh,
@@ -336,7 +360,7 @@ def _chain(
             grouping=_grouping(cache, i),
             sort_by=sorts.get(names[i], (None, None))[0],
             sort_at=sorts.get(names[i], (None, None))[1] or None,
-            filters=(pivot.Filter("date_between", *span),) if (span := spans.get(names[i])) else (),
+            filters=_filters(table, i, spans),
         ) for i in (*axis, *(k for k in bases if spans.get(names[k])))},
         pages=shown,
         grand_totals_for_columns=table.row_grand_totals,  # xlio's names are the file's
@@ -382,6 +406,7 @@ def _chain(
         calculated_items=[xlio.CalculatedItem(names.index(c.field), c.name, c.formula)
                           for c in result.calculated_items],
         page_items=shown,
+        kept_records=result.kept_records,
     )  # fmt: skip
 
 
@@ -485,17 +510,24 @@ def test_dates_excel_grouped_on_its_own_computed():
 _SLICED = [(m, c) for m, cases in (
     (pivot_slicers, pivot_slicers.CASES), (pivot_slicer_states, pivot_slicer_states.NAMES),
     (pivot_calc_items, pivot_calc_items.CASES),
+    (pivot_slicer_filters, pivot_slicer_filters.CASES),
 ) for c in cases]  # fmt: skip
+
+
+_COMPUTE_DIFFERS = {
+    "top_columns": "compute drops the column items a Top 10 filter on the rows leaves without "
+    "data, which Excel keeps",
+}
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize(("suite", "case"), _SLICED, ids=[f"{m.SUITE}-{c}" for m, c in _SLICED])
-def test_slicers_timelines_and_calculated_items_computed(suite, case, platform):
+def test_slicers_timelines_and_calculated_items_computed(suite, case, platform, request):
     """The tables slicers and timelines filter, and those with calculated items, their refresh
     computed (captures ``pivot_slicers``, ``pivot_slicer_states``, ``pivot_calc_items``)."""
     from tests import test_pivot_calc_items as items
     from tests.test_pivot_refresh import CAPTURES, _rows
-    from tests.test_pivot_slicers import REFUSED, _before, _captured, _refreshed
+    from tests.test_pivot_slicers import _before, _captured, _refreshed
 
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
     rows = _rows(folder / f"{suite.SUITE}.tsv", case)
@@ -509,8 +541,8 @@ def test_slicers_timelines_and_calculated_items_computed(suite, case, platform):
         with pytest.raises(xlrecalc.UnsupportedError):
             _chain(tables["Pivot", "PT"], excel["Pivot", "PT"], platform)
         return
-    if case in REFUSED:
-        pytest.skip("refresh_pivot refuses it")
+    if case in _COMPUTE_DIFFERS:
+        request.applymarker(pytest.mark.xfail(reason=_COMPUTE_DIFFERS[case], strict=True))
     refreshes = {}
     for key, excel in _captured(rows, data).items():
         table = tables[key]

@@ -9,6 +9,7 @@ import io
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Any
 
 import pytest
 from capture import pivot_slicer_edits, pivot_slicers
@@ -109,10 +110,12 @@ def _sheets(data: bytes) -> dict[int, str]:
         return book._sheet_names()
 
 
-def _excel(case: str) -> tuple[bytes, list[list[str]], dict[Key, PivotRefresh]]:
+def _excel(
+    case: str, suite: Any = pivot_slicer_edits
+) -> tuple[bytes, list[list[str]], dict[Key, PivotRefresh]]:
     """The workbook before the edit, what Excel's edit made of it, and its tables' refreshes."""
-    data = pivot_slicer_edits.before(case)
-    rows = _rows(ROWS, case)
+    data = suite.before(case)
+    rows = _rows(ROWS.with_name(f"{suite.SUITE}.tsv"), case)
     sheets = _sheets(data)
     parts = {r[1]: r[2].replace("\\r\\n", "\r\n") for r in rows if r[0] == "part"}
     drivers: list[xlio.SlicerCache | xlio.TimelineCache] = []

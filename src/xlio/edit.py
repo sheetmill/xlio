@@ -1241,7 +1241,10 @@ class Sheet:
         refused. The slicers' items are written as Excel sorts and marks them (a new item not
         chosen while some are, one gone no longer chosen, those without data under the tables'
         other filters last), the timelines' bounds and the tables' date filters moved. Refused: a
-        slicer on a grouped field, and one beside a label, value or other date filter.
+        slicer on a grouped field, and one beside a field filtered both by label or date and by
+        value. Beside a filter by label or date the refresh gives the records it keeps
+        (``refresh.kept_records``); one by value or Top 10 marks no item (capture
+        ``pivot_slicer_filters``).
 
         A calculated item (``xlio.PivotTable.calculated_items``) is given among its field's
         items and shared items, its place and name kept, its cells computed by the caller; its
@@ -3811,9 +3814,8 @@ class Workbook:
             KeyError: No such sheet or pivot table.
             ValueError: A filter Excel refuses (a second label or date filter, or a second value
                 filter, on a field; a label filter on dates, a date filter on none), a negative
-                Top 10 sum, whose file it does not open, a date given without ``whole_day``; a
-                refresh left out or computed from other values than the records; or anything
-                :meth:`Sheet.refresh_pivot` refuses.
+                Top 10 sum, whose file it does not open; a refresh left out or computed from other
+                values than the records; or anything :meth:`Sheet.refresh_pivot` refuses.
         """
 
         def change(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:

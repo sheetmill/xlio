@@ -1,18 +1,20 @@
 """Pivot tables with slicers and timelines refreshed, as Excel refreshes them on both platforms
-(captures ``pivot_slicers``, ``pivot_slicer_states``)."""
+(captures ``pivot_slicers``, ``pivot_slicer_states``, ``pivot_slicer_filters``)."""
 
 from __future__ import annotations
 
 import ast
 import dataclasses
+import datetime
 import io
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
-from capture import pivot_slicer_states, pivot_slicers
+from capture import pivot_slicer_filters, pivot_slicer_states, pivot_slicers
 
 import xlio
 import xlio.edit
@@ -22,12 +24,14 @@ from xlio.edit import PivotRefresh
 
 CAPTURES = Path(__file__).parent / "captures"
 Key = tuple[str, str]
+D = datetime.datetime
 
 
 def _before(suite: str, case: str) -> bytes:
     if suite == "pivot_slicer_states":
         return pivot_slicer_states.before(case)
-    return (pivot_slicers.FILES / f"{case}.before.xlsx").read_bytes()
+    files = pivot_slicer_filters.FILES if suite == "pivot_slicer_filters" else pivot_slicers.FILES
+    return (files / f"{case}.before.xlsx").read_bytes()
 
 
 def _value(text: str):
@@ -119,14 +123,21 @@ def _plain(rows: list[list[str]], case: str) -> list[str]:
     return sorted(_resaved(out))
 
 
-CASES = [("pivot_slicers", c) for c in pivot_slicers.CASES] + [
-    ("pivot_slicer_states", c) for c in pivot_slicer_states.NAMES
+CASES = [
+    *(("pivot_slicers", c) for c in pivot_slicers.CASES),
+    *(("pivot_slicer_states", c) for c in pivot_slicer_states.NAMES),
+    *(("pivot_slicer_filters", c) for c in pivot_slicer_filters.CASES),
 ]
 
 
-REFUSED = {
-    "label_other": "a filter of the field 'Region' by captionEqual",
+KEEPS: dict[str, tuple[str, Callable[[Any], bool]]] = {
+    "label_other": ("Region", lambda v: v == "South"),
+    "label": ("Region", lambda v: "t" in v),
+    "own_label": ("Region", lambda v: "t" in v),
+    "dates": ("Date", lambda v: D(2024, 3, 1) <= v < D(2025, 1, 1)),
+    "own_dates": ("Date", lambda v: D(2024, 3, 1) <= v < D(2025, 1, 1)),
 }
+"""The cases filtered by label or date: the field, and the values the filter keeps."""
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
@@ -137,10 +148,14 @@ def test_refreshed_as_excel_refreshes_it(suite, case, platform):
     rows = _rows(folder / f"{suite}.tsv", case)
     data = _before(suite, case)
     refreshes = _captured(rows, data)
-    if case in REFUSED:
-        with pytest.raises(ValueError, match=REFUSED[case]):
+    if case in KEEPS:
+        name, keeps = KEEPS[case]
+        with pytest.raises(ValueError, match=f"a filter of the field '{name}' by"):
             _refreshed(data, refreshes, platform)
-        return
+        refreshes = {
+            k: dataclasses.replace(r, kept_records={name: [keeps(v) for v in r.source[name]]})
+            for k, r in refreshes.items()
+        }
     after = _refreshed(data, refreshes, platform)
     assert _plain(pivot_slicers.records(after), case) == _plain(rows, case)
 

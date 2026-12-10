@@ -295,8 +295,9 @@ class PivotFilter:
         name: Its name, or ``None``; a timeline's filter has the field's.
         auto_filter: The comparison and its values, as an autofilter of one column, or ``None``.
         whole_day: Dates compared by whole days (the ``x15`` extension's ``useWholeDay``);
-            without it, "equals" a day keeps its midnight alone. A new filter by given dates needs
-            it, ``True`` or ``False``; a relative one's ``None`` writes no mark.
+            without it, "equals" a day keeps its midnight alone. Of a new filter, ``None`` is
+            ``False``: Excel's menus, and its object model unless asked, write no mark
+            (https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/windows/pivot_whole_day.tsv).
         data_field: For a value or Top 10 filter, the data field whose totals it compares, by its
             place among the table's data fields (``iMeasureFld``), or ``None``.
         value1: The value it compares with, as the file stores it, a text (``stringValue1``), or
