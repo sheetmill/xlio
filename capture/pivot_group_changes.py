@@ -3,16 +3,20 @@
     uv run python -m capture.pivot_group_changes write JOB_ID OUT_DIR     # the Windows job
     uv run python -m capture.pivot_group_changes read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
     uv run python -m capture.pivot_group_changes mac                      # <suite>.tsv
+    uv run python -m capture.pivot_group_changes mac_group                # the *_blank.* bases
 
 Each case's base is a grouped table: Excel's own (``tests/files/pivot_group``) or one
-``xlio.edit.Sheet.add_pivot_table`` wrote (``tests/files/pivot_ungrouped``), with the groups on each
-axis, beside other fields, formats, hidden, collapsed and sorted items, and dates grouped by hand
-(``by_hand``). One cell of the grouped column is changed in the base's file (``CHANGES``): a blank,
-a text, a logical, an error or a number shown as one arrives, or a date of a group leaves. The
-``filter_*`` cases change nothing: a filter by value on a grouped field or on the one it groups, as
-Excel for Windows wrote it (``tests/files/pivot_ungrouped/filter_*``), with its ``measureFilter``
-mark and without. Then the table is refreshed: on Windows by the job's ``refresh_pivot``, on the Mac
-through AppleScript. Recorded per case: the pivot parts and the ``Pivot`` sheet's cells, as
+``xlio.edit.Sheet.add_pivot_table`` wrote (``tests/files/pivot_ungrouped``), with the groups on
+each axis, beside other fields, formats, hidden, collapsed and sorted items, and dates grouped by
+hand (``by_hand``). One cell of the grouped column is changed in the base's file (``CHANGES``): a
+blank, a text, a logical, an error or a number shown as one arrives, or a date of a group leaves.
+The ``blank_*`` cases' bases have a blank in the column as Excel for Mac groups it (``mac_group``:
+``group`` through AppleScript over ``tests/files/pivot_ungrouped/<name>.plain.xlsx``); it stays,
+goes, or another value joins it. The ``filter_*`` cases change nothing: a filter by value on a
+grouped field or on the one it groups, as Excel for Windows wrote it
+(``tests/files/pivot_ungrouped/filter_*``), with its ``measureFilter`` mark and without. Then the
+table is refreshed: on Windows by the job's ``refresh_pivot``, on the Mac through AppleScript.
+Recorded per case: the pivot parts and the ``Pivot`` sheet's cells, as
 ``capture/pivot_formats_drawn.py`` records them.
 """
 
@@ -24,6 +28,11 @@ import zipfile
 from pathlib import Path
 
 from capture import apply_job, cli, pivot_formats, pivot_formats_drawn, pivot_totals
+from capture.excel import refuse_open_workbooks
+from capture.fixtures import strip
+from capture.pivot_load import anonymous
+from capture.probe import CONTAINER
+from capture.text_entry import _osascript, _quoted
 
 SUITE = "pivot_group_changes"
 FILES = Path(__file__).resolve().parent.parent / "tests" / "files"
@@ -37,6 +46,7 @@ CHANGES: dict[str, tuple[str, str]] = {
     "error": ('s t="e"', "<v>#N/A</v>"),
     "plain": ("", "<v>45400</v>"),  # a number, shown as one
     "left": ("s", "<v>45351</v>"),  # 2024-02-29, another record's date
+    "joined": ("s", "<v>7</v>"),  # another record's number
 }
 _HALVES = ("red", "yellow", "bold", "blue")  # the formats' looks
 _LABEL = 'dataOnly="0" labelOnly="1" fieldPosition="0"'
@@ -87,6 +97,13 @@ _BASES.update({v: _BASES[name] for v, (name, _) in _VARIANTS.items()})
 _FILTERS = ("years", "quarters", "date", "numbers", "item")
 
 
+GROUPED = {  # base: (the plain table, the AppleScript grouping it at its first item)
+    "blank_months": ("dates_blank", "periods {false, false, false, false, true, false, true}"),
+    "blank_days": ("dates_blank", "by 7 periods {false, false, false, true, false, false, false}"),
+    "blank_numbers": ("numbers_blank", "by 10"),
+}
+
+
 def _cases() -> dict[str, tuple[str, str, str]]:
     """case: (its base, the cell changed, the change)"""
     out = {}
@@ -102,6 +119,12 @@ def _cases() -> dict[str, tuple[str, str, str]]:
             out[f"{base}_text"] = (base, cell, "text")
     for change in ("text", "blank", "left"):  # at a date in no group
         out[f"by_hand_other_{change}"] = ("by_hand", "A2", change)
+    for base in GROUPED:
+        column, date = ("B", "joined") if base == "blank_numbers" else ("A", "left")
+        out[f"{base}_same"] = (base, "", "")
+        out[f"{base}_gone"] = (base, f"{column}6", date)
+        out[f"{base}_second"] = (base, f"{column}7", "blank")
+        out[f"{base}_text"] = (base, f"{column}7", "text")
     out["two_fields_numbers"] = ("two_fields", "B6", "text")
     out["with_base_blank"] = ("with_base", "A6", "blank")
     out["values_rows_blank"] = ("values_rows", "A6", "blank")
@@ -187,6 +210,39 @@ def windows_read(job: Path, result: Path) -> Path:
                           _steps(), records)  # fmt: skip
 
 
+def mac_group() -> None:
+    """The bases Excel for Mac groups: ``tests/files/pivot_ungrouped/blank_*.xlsx``."""
+    refuse_open_workbooks()
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    folder = FILES / "pivot_ungrouped"
+    for base, (plain, call) in GROUPED.items():
+        src, out = CONTAINER / f"xlio_{base}.xlsx", CONTAINER / f"xlio_{base}_g.xlsx"
+        src.write_bytes((folder / f"{plain}.plain.xlsx").read_bytes())
+        out.unlink(missing_ok=True)
+        try:
+            for script in (
+                "set display alerts to false\n"
+                f"open workbook workbook file name {_quoted(str(src))}\ndelay 1",
+                'set cellRef to range "A4" of worksheet "Pivot" of active workbook\n'
+                f"group cellRef {call}\nsave workbook as active workbook filename "
+                f"{_quoted(str(out))} file format workbook normal file format",
+            ):
+                done = _osascript(f'tell application "Microsoft Excel"\n{script}\nend tell')
+                if done.returncode:
+                    print(base, done.stderr.strip())
+                    break
+            else:
+                (folder / f"{base}.xlsx").write_bytes(strip(anonymous(out.read_bytes())))
+                print(base, "grouped")
+        finally:
+            _osascript('tell application "Microsoft Excel"\n'
+                       + "".join(f"if exists workbook {_quoted(p.name)} then close workbook "
+                                 f"{_quoted(p.name)} saving no\n" for p in (src, out))
+                       + "set display alerts to true\nend tell")  # fmt: skip
+            src.unlink(missing_ok=True)
+            out.unlink(missing_ok=True)
+
+
 def mac() -> Path:
     """The Mac capture: ``tests/captures/pivot_group_changes.tsv``."""
     method = (
@@ -205,4 +261,5 @@ if __name__ == "__main__":
         "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
         "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
         "mac": (mac, [], "run the capture in Excel for Mac"),
+        "mac_group": (mac_group, [], "group the blank_* bases in Excel for Mac"),
     })  # fmt: skip
