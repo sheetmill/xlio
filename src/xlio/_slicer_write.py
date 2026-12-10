@@ -206,18 +206,20 @@ def _page_item(member: Member, name: str, chosen: dict[Any, bool]) -> bool:
     """Whether the field ``name`` is a page field with one item chosen, its slicer's.
 
     Raises:
-        ValueError: The slicer's choice is another, or the item left the source (Excel then
-            shows all, where the computation's page moves on).
+        ValueError: The slicer's choice is another, or the item left the source: Excel then
+            shows all, so the refresh's ``page_items`` needs ``None`` for the field.
     """
     table = member.table
     page = next((p for p in table.page_fields if table.fields[p.field].name == name), None)
-    if page is None or page.item is None:
+    position = None if page is None else member.refresh.page_items.get(name, page.item)
+    if position is None:
         return False
     data = [i for i in member.refresh.items.get(name, ()) if i.type == "data"]
-    item = data[page.item] if page.item < len(data) else None
+    item = data[position] if position < len(data) else None
     if item is None or [k for k, v in chosen.items() if v] != [identity(item.value)]:
         raise ValueError(f"the page field {name!r} with an item chosen that its slicer does not "
-                         "choose alone, or that left the source (not modeled yet)")  # fmt: skip
+                         "choose alone, or that left the source: Excel then shows what the slicer "
+                         "does (PivotRefresh.page_items: None)")  # fmt: skip
     return True
 
 

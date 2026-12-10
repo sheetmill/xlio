@@ -328,7 +328,7 @@ def test_writers_declare_r_on_a_root_without_it():
     from capture import picture_add
     from openpyxl.worksheet.table import Table
 
-    from xlio.edit import NoteBox, PictureBox, TableColumn
+    from xlio.edit import DrawingBox, NoteBox, TableColumn
 
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -346,7 +346,7 @@ def test_writers_declare_r_on_a_root_without_it():
         b = package.sheet("B")
         b.set(1, 1, "h")
         b.add_table(1, 1, 2, 1, columns=[TableColumn(1, "h")], name="New")
-        box = PictureBox(xlio.Anchor("oneCell", xlio.Marker(2, 0, 3, 0), ext=(254000, 127000)),
+        box = DrawingBox(xlio.Anchor("oneCell", xlio.Marker(2, 0, 3, 0), ext=(254000, 127000)),
                          2000000, 600000, 254000, 127000)  # fmt: skip
         b.add_picture(picture_add.png(), box=box)
         package.sheet("C").set_note(

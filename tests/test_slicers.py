@@ -85,9 +85,13 @@ def test_the_views():
     ]  # fmt: skip
     timelines = read_timelines(ET.fromstring(
         f'<timelines xmlns="{X15}"><timeline name="Date" cache="C" caption="Date" level="2" '
-        'selectionLevel="3" scrollPosition="2024-03-01T00:00:00"/></timelines>'
+        'selectionLevel="3" scrollPosition="2024-03-01T00:00:00"/>'
+        '<timeline name="Day" cache="C" style="TimeSlicerStyleDark1"/></timelines>'
     ))  # fmt: skip
-    assert timelines == [xlio.Timeline("Date", "C", "Date", 2, 3, D(2024, 3, 1))]
+    assert timelines == [
+        xlio.Timeline("Date", "C", "Date", 2, 3, D(2024, 3, 1)),
+        xlio.Timeline("Day", "C", style="TimeSlicerStyleDark1"),
+    ]
 
 
 def test_through_the_relationships():

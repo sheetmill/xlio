@@ -15,7 +15,7 @@ from typing import Any, BinaryIO, Literal, TypeAlias, cast
 
 from xlio._errors import ErrorCode
 from xlio._tables import AutoFilter, read_autofilter
-from xlio._types import Unparsed, choice, double, flag, integer, local, unsigned
+from xlio._types import Unparsed, choice, double, finite, flag, integer, local, unsigned
 
 CacheValue: TypeAlias = "str | float | bool | datetime.datetime | ErrorCode | None"
 """A cache's item: text (``s``), a number (``n``), a boolean (``b``), a date (``d``), an error
@@ -473,6 +473,7 @@ class PivotCache:
         part: The definition's part.
         pivot_cache_id: The number slicer and timeline caches name it by (``pivotCacheId`` in
             its ``x14`` extension), or ``None``; not ``id``.
+        refreshed: When it was last refreshed (``refreshedDate``, local time), or ``None``.
         unparsed: Its elements not modeled, its fields' among them (``cacheField/fieldGroup``).
     """
 
@@ -487,6 +488,7 @@ class PivotCache:
     part: str = ""
     unparsed: tuple[Unparsed, ...] = ()
     pivot_cache_id: int | None = None
+    refreshed: datetime.datetime | None = None
     _calculated: tuple[CalculatedItem, ...] = field(default=(), repr=False)
     _records: Callable[[], Iterator[tuple[CacheValue, ...]]] | None = field(
         default=None, repr=False, compare=False
@@ -537,6 +539,10 @@ class PivotTable:
         filters: Its filters by label, value, date or Top 10, in file order; a timeline's is one.
         calculated_items: The calculated items of its fields (its cache's ``calculatedItems``),
             in file order, the solve order: where two meet, the later one is computed.
+        custom_list_sort: Its fields sorted in the order of custom lists, days and months among
+            them ("Use Custom Lists when sorting", ``customListSort``).
+        multiple_field_filters: A field may have filters of several kinds ("Allow multiple
+            filters per field", ``multipleFieldFilters``).
     """
 
     name: str
@@ -562,6 +568,8 @@ class PivotTable:
     unparsed: tuple[Unparsed, ...] = ()
     filters: tuple[PivotFilter, ...] = ()
     calculated_items: tuple[CalculatedItem, ...] = ()
+    custom_list_sort: bool = True
+    multiple_field_filters: bool = True
 
 
 def _value(item: ET.Element) -> CacheValue:
@@ -734,6 +742,13 @@ def _calculated(
             unparsed.append(Unparsed(f"calculatedItems/{local(c.tag)}", c))
 
 
+def _refreshed(text: str | None) -> datetime.datetime | None:
+    serial = finite(text, float("nan"))
+    if not 0 <= serial < 2_958_466:  # past 9999-12-31; not a number
+        return None
+    return datetime.datetime(1899, 12, 30) + datetime.timedelta(days=serial)
+
+
 def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
     """A cache definition part's root element."""
     get = root.get
@@ -804,6 +819,7 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
         part,
         tuple(unparsed),
         slicer_id,
+        _refreshed(get("refreshedDate")) or _date(get("refreshedDateIso")),
         calculated,
     )
 
@@ -1135,4 +1151,6 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         tuple(unparsed),
         filters,
         cache._calculated,
+        flag(get("customListSort"), True),
+        flag(get("multipleFieldFilters"), True),
     )

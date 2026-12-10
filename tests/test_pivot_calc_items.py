@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import html
 import re
 import time
@@ -23,7 +24,12 @@ REFUSED = {
 """The cases Excel refuses to refresh, and how the refresh does."""
 LOOSE = {"u_rc", "u_rci", "u_q", "u_p1", "u_pm", "u_ops", "a_chain", "a_qnorm"}
 """The cases whose formulas are written as a person types them (``=East+West``), which Excel
-rewrites as it saves them (``Region[East]+Region[West]``): refused."""
+rewrites as it saves them (``Region[East]+Region[West]``): the refresh gives them so."""
+
+
+def _without(refreshes):
+    """The refreshes without their calculated items."""
+    return {k: dataclasses.replace(r, calculated_items=()) for k, r in refreshes.items()}
 
 
 def _compared(rows: list[list[str]], case: str) -> list[str]:
@@ -41,16 +47,28 @@ def test_refreshed_as_excel_refreshes_it(case, platform):
     if case in REFUSED:
         assert [r[0] for r in rows] == ["refused"]
         unchanged = _rows(CAPTURES / "windows" / "pivot_calc_items.tsv", "u_rc")
-        refresh = _captured(unchanged, pivot_calc_items.before("u_rc"))
+        refresh = _without(_captured(unchanged, pivot_calc_items.before("u_rc")))
         with pytest.raises(ValueError, match=REFUSED[case]):
             _refreshed(data, refresh, platform)
         return
+    refreshes = _captured(rows, data)
     if case in LOOSE:
         with pytest.raises(ValueError, match="not in the form Excel saves"):
-            _refreshed(data, _captured(rows, data), platform)
-        return
-    after = _refreshed(data, _captured(rows, data), platform)
+            _refreshed(data, _without(refreshes), platform)
+    after = _refreshed(data, refreshes, platform)
     assert _compared(pivot_slicers.records(after), case) == _compared(rows, case)
+
+
+def test_calculated_items_given_are_the_caches():
+    data = pivot_calc_items.before("a_chain")
+    rows = _rows(CAPTURES / "windows" / "pivot_calc_items.tsv", "a_chain")
+    refreshes = _captured(rows, data)
+    given = refreshes["Pivot", "PT"].calculated_items
+    assert len(given) > 1
+    for wrong in (given[:1], given[::-1], (*given[:-1], dataclasses.replace(given[-1], name="X"))):
+        changed = {k: dataclasses.replace(r, calculated_items=wrong) for k, r in refreshes.items()}
+        with pytest.raises(ValueError, match="not the pivot cache's, in their order"):
+            _refreshed(data, changed, "windows")
 
 
 def test_the_form_excel_saves_a_formula_in():

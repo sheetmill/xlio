@@ -36,7 +36,7 @@ from dataclasses import dataclass
 from xlio._drawing import Anchor, Marker
 from xlio._edit import PackageEdit
 
-__all__ = ["PictureBox", "PictureStep", "image_size", "image_type", "prepare"]
+__all__ = ["DrawingBox", "PictureStep", "image_size", "image_type", "prepare"]
 
 XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"
@@ -57,8 +57,8 @@ Size = tuple[int, int, float | None, float | None]
 
 
 @dataclass(frozen=True)
-class PictureBox:
-    """Where a picture is, as the caller measures it from the sheet's columns and rows, in EMUs.
+class DrawingBox:
+    """Where a picture, a slicer or a timeline is, as the caller measures it, in EMUs.
 
     Excel writes both forms of the place: the anchor and the picture's own ``a:xfrm``. xlio
     computes neither: they depend on the columns' widths and the rows' heights on the edit's
@@ -106,7 +106,7 @@ class PictureStep:
 
     image: bytes
     kind: str
-    box: PictureBox
+    box: DrawingBox
     id: int
     name: str
     description: str | None

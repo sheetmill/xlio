@@ -79,6 +79,13 @@ def _captured(rows: list[list[str]], data: bytes) -> dict[Key, PivotRefresh]:
             n: [dataclasses.replace(i, hidden=i.hidden and not i.missing) for i in items]
             for n, items in refresh.items.items()
         })  # fmt: skip
+        # a page item chosen, its slicer's, that left the source: Excel shows all
+        names = [f.name for f in cache.fields]
+        refresh = dataclasses.replace(refresh, page_items={
+            names[p.field]: None
+            for p, q in zip(table.page_fields, after.page_fields, strict=True)
+            if p.item is not None and q.item is None
+        })  # fmt: skip
         out[sheet, table.name] = refresh
     return out
 
@@ -118,7 +125,6 @@ CASES = [("pivot_slicers", c) for c in pivot_slicers.CASES] + [
 
 
 REFUSED = {
-    "page_chosen_gone": "left the source",  # Excel shows all, where compute's page moves on
     "label_other": "a filter of the field 'Region' by captionEqual",
 }
 
@@ -155,6 +161,18 @@ def test_a_refresh_against_its_slicer_is_refused():
     shown = _hidden(refreshes[key], "Region", lambda _: False)
     with pytest.raises(ValueError, match="against its slicer's choice"):
         _refreshed(data, {key: shown}, "windows")
+
+
+def test_a_page_item_gone_needs_the_one_shown():
+    data = _before("pivot_slicer_states", "page_chosen_gone")
+    rows = _rows(CAPTURES / "windows" / "pivot_slicer_states.tsv", "page_chosen_gone")
+    key = ("Pivot", "PT")
+    refresh = _captured(rows, data)[key]
+    assert refresh.page_items == {"Product": None}
+    for given, match in (({}, "left the source"), ({"Region": 0}, "no page field"),
+                         ({"Product": 9}, "page item 9 of field 'Product'")):  # fmt: skip
+        with pytest.raises(ValueError, match=match):
+            _refreshed(data, {key: dataclasses.replace(refresh, page_items=given)}, "windows")
 
 
 def test_a_refresh_without_a_slicers_field_is_refused():

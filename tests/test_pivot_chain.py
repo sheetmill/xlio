@@ -314,6 +314,9 @@ def _chain(
         pages = {p.field for p in table.page_fields if p.item is not None}
         return item.hidden if out is None or i in pages else item.index in out
 
+    # a slicer that chooses every item, its only one gone from the source, shows all of a page
+    shown = {names[p.field]: p.item if chosen.get(names[p.field]) != set() else None
+             for p in table.page_fields}  # fmt: skip
     result = pivot.compute(
         {n: [_to(v) for v in column] for n, column in excel.source.items()},
         rows=[names[i] for i in table.row_fields if i >= 0],
@@ -335,12 +338,13 @@ def _chain(
             sort_at=sorts.get(names[i], (None, None))[1] or None,
             filters=(pivot.Filter("date_between", *span),) if (span := spans.get(names[i])) else (),
         ) for i in (*axis, *(k for k in bases if spans.get(names[k])))},
-        pages={names[p.field]: p.item for p in table.page_fields},
+        pages=shown,
         grand_totals_for_columns=table.row_grand_totals,  # xlio's names are the file's
         grand_totals_for_rows=table.column_grand_totals,
         calculated_fields={f.name: f.formula for f in cache.fields if f.formula is not None},
         calculated_items=[pivot.CalculatedItem(names[c.field], c.name, c.formula)
                           for c in table.calculated_items],
+        sort_using_custom_lists=table.custom_list_sort,
         **_values_place(table),
     )  # fmt: skip
     items = {
@@ -375,7 +379,10 @@ def _chain(
         values={k: _back(v) for k, v in result.values.items()},
         refreshed_by="user",
         number_formats=excel.number_formats,
-    )
+        calculated_items=[xlio.CalculatedItem(names.index(c.field), c.name, c.formula)
+                          for c in result.calculated_items],
+        page_items=shown,
+    )  # fmt: skip
 
 
 _SUITES = [
@@ -481,16 +488,9 @@ _SLICED = [(m, c) for m, cases in (
 ) for c in cases]  # fmt: skip
 
 
-_MIXED = "compute keeps an item gone from a field of texts and numbers, which Excel drops"
-_COMPUTE_DIFFERS = {
-    "texts": _MIXED, "days": _MIXED, "text_gone": _MIXED,
-    "numbers": "compute counts an item gone from the source in a position (Key[1]), Excel not",
-}  # fmt: skip
-
-
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize(("suite", "case"), _SLICED, ids=[f"{m.SUITE}-{c}" for m, c in _SLICED])
-def test_slicers_timelines_and_calculated_items_computed(suite, case, platform, request):
+def test_slicers_timelines_and_calculated_items_computed(suite, case, platform):
     """The tables slicers and timelines filter, and those with calculated items, their refresh
     computed (captures ``pivot_slicers``, ``pivot_slicer_states``, ``pivot_calc_items``)."""
     from tests import test_pivot_calc_items as items
@@ -509,10 +509,8 @@ def test_slicers_timelines_and_calculated_items_computed(suite, case, platform, 
         with pytest.raises(xlrecalc.UnsupportedError):
             _chain(tables["Pivot", "PT"], excel["Pivot", "PT"], platform)
         return
-    if case in REFUSED or (calculated and case in items.LOOSE):
+    if case in REFUSED:
         pytest.skip("refresh_pivot refuses it")
-    if case in _COMPUTE_DIFFERS:
-        request.applymarker(pytest.mark.xfail(reason=_COMPUTE_DIFFERS[case], strict=True))
     refreshes = {}
     for key, excel in _captured(rows, data).items():
         table = tables[key]

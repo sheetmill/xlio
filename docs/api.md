@@ -550,7 +550,7 @@ An editing layer over xlio's reading and writing; it may change in any minor rel
 .. autoclass:: xlio.edit.NoteBox
    :members:
 
-.. autoclass:: xlio.edit.PictureBox
+.. autoclass:: xlio.edit.DrawingBox
    :members:
 
 .. autofunction:: xlio.edit.image_size

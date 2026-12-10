@@ -147,6 +147,16 @@ class PivotRefresh:
             xlformat). Needed where Excel writes an item as text: a subtotal's label of a field
             holding dates or numbers (``31-Dec-23 Total``, ``2023 Max``); refused, naming the
             field, when missing there.
+        calculated_items: The cache's calculated items, in their order, each formula as Excel
+            stores it (``compute``'s ``calculated_items``, the field by index): what the refresh
+            writes. ``()``: the stored ones kept, each refused that Excel would rewrite
+            (``East+West`` for ``Region[East]+Region[West]``).
+        page_items: The item each page field shows, as ``compute`` took it (``pages``), by the
+            field's name: its position in the field's items before the refresh
+            (``PageField.item``), or ``None`` for all. One no record holds any more gives way to
+            the next item that has data, as in Excel. A field left out shows what it showed; the
+            choice of one whose only item a slicer chose and the source lost is ``None``, as
+            Excel then shows all (capture ``pivot_slicer_states``).
     """
 
     source: Mapping[str, Sequence[CacheValue]]
@@ -160,6 +170,8 @@ class PivotRefresh:
     refreshed: datetime.datetime | None = None
     groups: Mapping[str, FieldGroup] = field(default_factory=dict)
     item_texts: Mapping[str, Sequence[str]] = field(default_factory=dict)
+    calculated_items: Sequence[CalculatedItem] = ()
+    page_items: Mapping[str, int | None] = field(default_factory=dict)
 
 
 FUNCTIONS = frozenset({"sum", "countA", "avg", "max", "min", "product", "count", "stdDev",
@@ -535,7 +547,8 @@ def _renumbered_items(
 ) -> bytes:
     """The ``calculatedItems``, each naming its shared item where the refresh left it.
 
-    Their formulas and order are kept (capture ``pivot_calc_items``).
+    Their formulas are the refresh's, as Excel rewrites them (captures ``pivot_calc_items``),
+    or kept where it gives none; their order is kept.
     """
     block = re.search(rb"<calculatedItems\b[^>]*>.*?</calculatedItems>", data, re.S)
     if block is None or not calculated:
@@ -547,6 +560,9 @@ def _renumbered_items(
         if item.name not in shared:
             raise ValueError(f"the refresh's shared items lack the calculated item {item.name!r}")
         new = re.sub(rb'<x v="\d+"', b'<x v="%d"' % shared.index(item.name), m[0], count=1)
+        if refresh.calculated_items:
+            end = new.index(b">") + 1
+            new = _set_attr(new[:end], b"formula", item.formula) + new[end:]
         out += block[0][at : m.start()] + new
         at = m.end()
     return data[: block.start()] + out + block[0][at:] + data[block.end() :]
@@ -689,12 +705,13 @@ def chosen_items(table: PivotTable, refresh: PivotRefresh) -> list[int | None]:
     for page in table.page_fields:
         name = table.fields[page.field].name
         items = [i for i in refresh.items.get(name, ()) if i.type == "data"]
-        if page.item is None:
+        item = refresh.page_items.get(name, page.item)
+        if item is None:
             out.append(None)
             continue
         n = len(items)
-        order = [(page.item + k) % n for k in range(n)] if n else []
-        out.append(next((j for j in order if not items[j].missing), page.item))
+        order = [(item + k) % n for k in range(n)] if n else []
+        out.append(next((j for j in order if not items[j].missing), item))
     return out
 
 
@@ -1516,10 +1533,14 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
     body = _lines(rows, 0, rows=True, bottom=bottom, folded=folded)
     row_items = f'<rowItems count="{len(rows)}">{body}</rowItems>'
     for page, position in zip(table.page_fields, chosen_items(table, refresh), strict=True):
-        if position is not None and position != page.item:  # the chosen item moved on
+        if position != page.item:  # the chosen item moved on, or all of them
+            given = b"" if position is None else b' item="%d"' % position
             data = re.sub(
-                rb'(<pageField\b[^>]*?\bfld="%d"[^>]*?\bitem=")\d+"' % page.field,
-                rb'\g<1>%d"' % position, data, count=1,
+                rb'<pageField\b[^>]*?\bfld="%d"[^>]*>' % page.field,
+                lambda m, given=given: re.sub(  # type: ignore[misc]
+                    rb'(\bfld="\d+")', rb"\1" + given, re.sub(rb'\s+item="\d+"', b"", m[0])
+                ),
+                data, count=1,
             )  # fmt: skip
     if -2 in table.row_fields:
         row_items = _value_rows_xml(value_rows(table, refresh))

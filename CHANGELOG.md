@@ -37,7 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PivotTable.filters` (`PivotFilter`): a pivot table's filters by label, value, date or Top 10, a
   timeline's among them, with the data field a value filter compares (`data_field`) and the values
   a label or value filter compares with (`value1`, `value2`); `PivotTable.calculated_items` (`CalculatedItem`, in the solve order) and
-  `PivotItem.calculated`.
+  `PivotItem.calculated`; `PivotTable.custom_list_sort` and `multiple_field_filters`; and
+  `PivotCache.refreshed`, when the cache was last refreshed.
 - `xlio.cache_field_names(headers)`: the names a pivot cache gives a source's fields, a repeated
   header numbered as Excel numbers it (`Units`, `Units2`), for `PivotRefresh.source` and
   `xlrecalc.pivot.compute`'s inputs.
@@ -255,6 +256,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `xlio.edit.Sheet.set_protection` and `xlio.edit.Workbook.set_protection` write them as Excel does.
 
 ### Changed
+- `xlio.edit.PictureBox` is `xlio.edit.DrawingBox`: the same class under a name that fits the
+  other shapes it places. Code naming the class changes the name.
 - `xlio.Font`'s flags (`bold`, `italic`, `strike`, `outline`, `shadow`, `condense`, `extend`) are
   `bool | None`, `None` by default: `True` where the file sets the flag (`<b/>`), `False` where it
   turns it off (`<b val="0"/>`), `None` where it does not say. Before, `False` stood for both.
@@ -278,8 +281,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   slicer's choice is refused.
 - `refresh_pivot` and `refresh_pivots` refresh pivot tables with calculated items (capture
   `pivot_calc_items`, both platforms): the items and their formulas are kept, where they came out as
-  plain items gone from the source; what Excel refuses to refresh beside them is refused, as is a
-  formula not in the form Excel saves (`East+West` for `Region[East]+Region[West]`).
+  plain items gone from the source; what Excel refuses to refresh beside them is refused. A
+  formula Excel rewrites as it saves it (`East+West` to `Region[East]+Region[West]`) is written as
+  `PivotRefresh.calculated_items` gives it, and refused where the refresh gives none.
+- `PivotRefresh.page_items`: the item each page field shows, as the computation took it; a page
+  item its slicer chose that left the source gives way to all, as in Excel (capture
+  `pivot_slicer_states`).
 - A pivot table in outline form beside column fields, built or refreshed, heads its axes with the
   fields' names where neither the table nor a field on an axis is compact, as Excel does (capture
   `pivot_header_labels`, both platforms); it wrote `Row Labels` and `Column Labels`. With one

@@ -142,6 +142,7 @@ class Timeline:
         level: The periods it shows: 0 years, 1 quarters, 2 months, 3 days.
         selection_level: The periods its selection was made in, likewise (``selectionLevel``).
         scroll_position: The date it is scrolled to, or ``None``.
+        style: Its timeline style's name, or ``None`` (the workbook's default).
     """
 
     name: str
@@ -150,6 +151,7 @@ class Timeline:
     level: int = 0
     selection_level: int = 0
     scroll_position: datetime.datetime | None = None
+    style: str | None = None
 
 
 def _date(text: str | None) -> datetime.datetime | None:
@@ -275,6 +277,7 @@ def read_timelines(root: ET.Element) -> list[Timeline]:
             unsigned(t.get("level"), 0),
             unsigned(t.get("selectionLevel"), 0),
             _date(t.get("scrollPosition")),
+            t.get("style"),
         )
         for t in root
         if local(t.tag) == "timeline"

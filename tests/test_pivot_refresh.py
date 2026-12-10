@@ -279,6 +279,7 @@ def _refresh_of(
         values=values,
         refreshed_by="user",
         number_formats={f.name: f.number_format for f in cache.fields},
+        calculated_items=table.calculated_items,
     )
 
 

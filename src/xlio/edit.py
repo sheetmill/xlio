@@ -73,7 +73,7 @@ from xlio._page_write import stage as page_stage
 from xlio._panes import stage as freeze_stage
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
-from xlio._pictures_write import PictureBox, PictureStep, image_size, image_type
+from xlio._pictures_write import DrawingBox, PictureStep, image_size, image_type
 from xlio._pictures_write import prepare as prepare_pictures
 from xlio._pivot import ALL_ITEMS, CacheValue, read_cache, read_pivot_table
 from xlio._pivot_formats import cell_formats, restyle
@@ -150,10 +150,10 @@ __all__ = [
     "Areas",
     "Change",
     "ColumnChange",
+    "DrawingBox",
     "NoteBox",
     "Package",
     "PageSetupChange",
-    "PictureBox",
     "PivotRefresh",
     "RowChange",
     "Sheet",
@@ -808,7 +808,7 @@ class Sheet:
         self,
         image: bytes,
         *,
-        box: PictureBox,
+        box: DrawingBox,
         name: str | None = None,
         description: str | None = None,
         lock_aspect: bool = True,
@@ -1235,16 +1235,15 @@ class Sheet:
         refused. The slicers' items are written as Excel sorts and marks them (a new item not
         chosen while some are, one gone no longer chosen, those without data under the tables'
         other filters last), the timelines' bounds and the tables' date filters moved. Refused: a
-        slicer on a grouped field, one beside a label, value or other date filter, and a page
-        item chosen, its slicer's, that left the source.
+        slicer on a grouped field, and one beside a label, value or other date filter.
 
         A calculated item (``xlio.PivotTable.calculated_items``) is given among its field's
         items and shared items, its place and name kept, its cells computed by the caller; its
-        formula and the solve order stay as stored (capture ``pivot_calc_items``, both
-        platforms). A formula not in the form Excel saves (``East+West`` for
-        ``Region[East]+Region[West]``), which Excel would rewrite, is refused, and what Excel
-        refuses to refresh beside a calculated item: an average, standard deviation or variance,
-        two data fields of one field, its field on the page axis and subtotals by function.
+        formula is written as ``refresh.calculated_items`` gives it, in the form Excel rewrites it
+        to, and the solve order stays (capture ``pivot_calc_items``, both platforms). Refused is
+        what Excel refuses to refresh beside a calculated item: an average, standard deviation or
+        variance, two data fields of one field, its field on the page axis and subtotals by
+        function.
 
         Args:
             name: The pivot table's name, case aside.
@@ -2017,6 +2016,12 @@ def _resolve_build(
     for n in pages:
         k = index[n]
         shown = [j for j, i in enumerate(page_items[n]) if not i.hidden]
+        picked = refresh.page_items.get(n)
+        if picked is not None:
+            if picked not in shown:
+                raise ValueError(f"page field {n!r} showing item {picked}, which is hidden or not "
+                                 "one of its own")  # fmt: skip
+            shown = [picked]
         if not shown:
             raise ValueError(f"page field {n!r} with no item shown")
         flag = resolved[k].multiple_items
@@ -2037,7 +2042,7 @@ def _resolve_build(
                        frozenset(multiple), data_on_rows=on_rows and len(data) > 1,
                        data_position=position, form=form,
                        calculated=frozenset(index[n] for n in formulas))  # fmt: skip
-    return build, dataclasses.replace(refresh, items=page_items)
+    return build, dataclasses.replace(refresh, items=page_items, page_items={})
 
 
 def _merged(refreshes: list[PivotRefresh]) -> PivotRefresh:
@@ -2048,6 +2053,8 @@ def _merged(refreshes: list[PivotRefresh]) -> PivotRefresh:
     for r in refreshes:
         if dict(r.source) != dict(first.source) or r.refreshed_by != first.refreshed_by:
             raise ValueError("refreshes of one cache with different sources or authors")
+        if list(r.calculated_items) != list(first.calculated_items):
+            raise ValueError("refreshes of one cache with different calculated items")
         for name, items in r.shared_items.items():
             if shared.setdefault(name, items) != items:
                 raise ValueError(f"refreshes of one cache with different items for {name!r}")
@@ -2159,8 +2166,11 @@ def _slicers_applied(
     The first step carries the slicer and timeline caches to write.
 
     Raises:
-        ValueError: A refresh that shows an item against a slicer, or a shape not captured.
+        ValueError: A refresh that shows an item against a slicer or a page item its field
+            lacks, or a shape not captured.
     """
+    for step, refresh in group:
+        _check_pages(step.table, refresh)
     first = group[0][0]
     if not first.slicers and not first.timelines:
         return group
@@ -2408,7 +2418,7 @@ def _check_pivot(
     vanished = _grouped_date_gone(table.cache, refresh)
     if vanished is not None:  # Excel ungroups the whole field, a change to the parts
         raise ValueError(f"a refresh in which a date grouped by hand leaves field {vanished!r}")
-    _check_calculated(table)
+    _check_calculated(table, refresh)
     if any(u.path == "pivotTableDefinition/conditionalFormats" for u in table.unparsed):
         raise ValueError("a pivot table with conditional formats of its own")
     # subtotals by function: captures pivot_options, pivot_tabular_functions
@@ -2450,20 +2460,24 @@ def _check_pivot(
                                      "lacks")  # fmt: skip
 
 
-def _check_calculated(table: xlio.PivotTable) -> None:
+def _check_calculated(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
     """Refuse a table with calculated items that Excel refuses to refresh.
 
     As it says then (capture ``pivot_calc_items``), in the order it checks.
     """
     if any(u.path == "calculatedItems/calculatedItem" for u in table.cache.unparsed):
         raise ValueError("a calculated item not in the form Excel writes")
-    if not table.calculated_items:
+    given = refresh.calculated_items
+    stored = table.calculated_items
+    if given and [(c.field, c.name) for c in given] != [(c.field, c.name) for c in stored]:
+        raise ValueError("the refresh's calculated items are not the pivot cache's, in their order")
+    if not stored:
         return
-    for item in table.calculated_items:
-        if not saved_form(item.formula):
+    for item in stored:
+        if not given and not saved_form(item.formula):
             raise ValueError(f"the calculated item {item.name!r}, its formula {item.formula!r} not "
-                             "in the form Excel saves (Region[East]+Region[West]), which Excel "
-                             "would rewrite (not modeled yet)")  # fmt: skip
+                             "in the form Excel saves (Region[East]+Region[West]): the refresh "
+                             "needs its calculated_items, as computed")  # fmt: skip
     sources = [d.field for d in table.data_fields]
     if len(set(sources)) != len(sources):
         raise ValueError("a pivot table with calculated items and two data fields of one field, "
@@ -2477,6 +2491,18 @@ def _check_calculated(table: xlio.PivotTable) -> None:
     if any(set(f.subtotals) - {"default"} for f in table.fields if f.axis is not None):
         raise ValueError("a pivot table with calculated items and subtotals by function, which "
                          "Excel does not refresh")  # fmt: skip
+
+
+def _check_pages(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
+    """Refuse a page item given for another field, or one the field lacks."""
+    pages = {table.fields[p.field].name for p in table.page_fields}
+    for name, position in refresh.page_items.items():
+        if name not in pages:
+            raise ValueError(f"the refresh gives a page item for {name!r}, no page field")
+        count = sum(i.type == "data" for i in refresh.items.get(name, ()))
+        if position is not None and not 0 <= position < count:
+            raise ValueError(f"the refresh's page item {position} of field {name!r}, which has "
+                             f"{count}")  # fmt: skip
 
 
 def _pivot_xf(base: str, role: str, level: int, number_format: int) -> str:
@@ -2514,7 +2540,7 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
     if p.writes_cache:
         cache = p.cache_refresh or p.refresh
         data = cache_xml(p.cache_data if p.rebuilt else edit.read(p.cache), cache, names, count,
-                         p.when, p.table.calculated_items)  # fmt: skip
+                         p.when, cache.calculated_items or p.table.calculated_items)  # fmt: skip
         grouped = any(f.group is not None for f in p.table.cache.fields)
         if platform == "windows" and grouped:  # Windows' refresh drops it from a cache that
             # groups (capture pivot_group), and keeps it otherwise (pivot_tabular_formats)

@@ -25,7 +25,7 @@ from capture import picture_add, picture_types
 import xlio
 import xlio.edit
 from xlio import Anchor, Marker
-from xlio.edit import PictureBox, image_size
+from xlio.edit import DrawingBox, image_size
 
 CAPTURE = Path(__file__).parent / "captures" / "picture_add.tsv"
 GUID = re.compile(r"\{[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}\}")
@@ -43,7 +43,7 @@ def _records(case: str) -> dict[tuple[str, str], str]:
     return {(r[1], r[2]): r[3].replace("\\r\\n", "\r\n") for r in rows if r[0] == case}
 
 
-def _boxes(drawing: str) -> list[tuple[PictureBox, bool]]:
+def _boxes(drawing: str) -> list[tuple[DrawingBox, bool]]:
     """Each picture's box as Excel wrote it, and whether its aspect is locked."""
     out = []
     for anchor in re.findall(r"<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>", drawing, re.S):
@@ -59,7 +59,7 @@ def _boxes(drawing: str) -> list[tuple[PictureBox, bool]]:
         assert off is not None
         left, top, width, height = (int(x) for x in off.groups())
         kind = edit_as[1] if edit_as else None
-        box = PictureBox(Anchor("twoCell", corners[0], corners[1], edit_as=kind),  # type: ignore[arg-type]
+        box = DrawingBox(Anchor("twoCell", corners[0], corners[1], edit_as=kind),  # type: ignore[arg-type]
                          left, top, width, height)  # fmt: skip
         out.append((box, 'noChangeAspect="1"' in anchor))
     return out
@@ -126,7 +126,7 @@ def test_jpeg_and_tiff_are_kept_as_they_are(tmp_path, case, image):
 def test_a_picture_reads_back(tmp_path):
     base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
     picture_add._base(base)
-    box = PictureBox(Anchor("oneCell", Marker(2, 0, 3, 0), ext=(254000, 127000)),
+    box = DrawingBox(Anchor("oneCell", Marker(2, 0, 3, 0), ext=(254000, 127000)),
                      2000000, 600000, 254000, 127000)  # fmt: skip
     with xlio.edit.open(base) as package:
         package.sheet("Data").add_picture(picture_add.png(), box=box, description="A blue box")
@@ -150,16 +150,16 @@ def test_a_picture_reads_back(tmp_path):
 def test_other_types_are_refused(tmp_path, image, message):
     base = tmp_path / "base.xlsx"
     picture_add._base(base)
-    box = PictureBox(Anchor("absolute", pos=(0, 0), ext=(10, 10)), 0, 0, 10, 10)
+    box = DrawingBox(Anchor("absolute", pos=(0, 0), ext=(10, 10)), 0, 0, 10, 10)
     with xlio.edit.open(base) as package, pytest.raises(ValueError, match=message):
         package.sheet("Data").add_picture(image, box=box)
 
 
 def test_a_box_is_checked():
     with pytest.raises(ValueError, match="without its places"):
-        PictureBox(Anchor("twoCell", Marker(0, 0, 0, 0)), 0, 0, 1, 1)
+        DrawingBox(Anchor("twoCell", Marker(0, 0, 0, 0)), 0, 0, 1, 1)
     with pytest.raises(ValueError, match="whole EMUs"):
-        PictureBox(Anchor("absolute", pos=(0, 0), ext=(1, 1)), -1, 0, 1, 1)
+        DrawingBox(Anchor("absolute", pos=(0, 0), ext=(1, 1)), -1, 0, 1, 1)
 
 
 def _png_with_dpi(dpi: int) -> bytes:
@@ -319,7 +319,7 @@ def test_a_print_mark_is_written_as_excel_for_mac_writes_it(tmp_path, case):
     image = images[case].read_bytes()
     base, out = tmp_path / "base.xlsx", tmp_path / "out.xlsx"
     picture_add._base(base)
-    box = PictureBox(Anchor("oneCell", Marker(1, 0, 1, 0), ext=(114300, 50800)),
+    box = DrawingBox(Anchor("oneCell", Marker(1, 0, 1, 0), ext=(114300, 50800)),
                      0, 0, 114300, 50800)  # fmt: skip
     with xlio.edit.open(base) as package:
         package.sheet("Data").add_picture(image, box=box, cstate="print")
