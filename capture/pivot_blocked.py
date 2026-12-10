@@ -58,7 +58,7 @@ end tell
 if not (my tick(pane, 0)) then error "no check box Year in the PivotTable Fields pane"
 """
 _PAGE = _EXCEL.format(
-    'set orientation of pivot field "Year" of pivot table "PT" of worksheet "Pivot" of active '
+    'set pivot field orientation of pivot field "Year" of pivot table "PT" of worksheet "Pivot" of active '
     "workbook to orient as page field"
 )
 _FILL = 'set value of range "{}" of worksheet "Pivot" of active workbook to "filled"'
