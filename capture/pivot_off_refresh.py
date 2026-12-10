@@ -70,7 +70,8 @@ _ITEM = (  # Fields, Items & Sets > Calculated Item, found by the search box
 def _table(rows: list[str], columns: tuple[str, ...] = ("Channel",)) -> Step:
     return {
         "op": "pivot_table", "source": f"Data!{_RANGE}", "destination": "Pivot!A3", "name": "PT",
-        "rows": rows, "columns": list(columns), "values": [{"field": "Amount", "function": "sum"}],
+        "rows": rows, **({"columns": list(columns)} if columns else {}),
+        "values": [{"field": "Amount", "function": "sum"}],
     }  # fmt: skip
 
 

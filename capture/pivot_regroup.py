@@ -96,7 +96,7 @@ CASES: dict[str, tuple[list[Step], str, list[Step]]] = {
 def _steps() -> dict[str, list[Step]]:
     out: dict[str, list[Step]] = {}
     for k, (case, (build, _, steps)) in enumerate(CASES.items()):
-        every = [*build, {"op": "save_as", "name": _copy(k, 0), "format": "xlsx"}]
+        every: list[Step] = [*build, {"op": "save_as", "name": _copy(k, 0), "format": "xlsx"}]
         for n, step in enumerate(steps, 1):
             every += [step, {"op": "save_as", "name": _copy(k, n), "format": "xlsx"}]
         out[case] = every
