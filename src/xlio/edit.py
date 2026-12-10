@@ -1899,7 +1899,7 @@ class Sheet:
                                           at, when))  # fmt: skip
         return name
 
-    def _remove_pivot_table(self, name: str) -> None:
+    def remove_pivot_table(self, name: str) -> None:
         """Remove a pivot table, as Excel's Clear All over its whole range does.
 
         Its part goes, with the cells of its range and of the page fields above it: values,

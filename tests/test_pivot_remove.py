@@ -23,7 +23,7 @@ def _removed(data: bytes, *names: str, sheet: str = "Pivot") -> bytes:
     out = io.BytesIO()
     with xlio.edit.open(io.BytesIO(data)) as package:
         for name in names:
-            package.sheet(sheet)._remove_pivot_table(name)
+            package.sheet(sheet).remove_pivot_table(name)
         package.save_to(out)
     return out.getvalue()
 
@@ -121,7 +121,7 @@ def test_a_table_unknown_or_removed_already():
     with xlio.edit.open(io.BytesIO(pivot_remove._base("alone"))) as package:
         sheet = package.sheet("Pivot")
         with pytest.raises(KeyError):
-            sheet._remove_pivot_table("Nope")
-        sheet._remove_pivot_table("PT")
+            sheet.remove_pivot_table("Nope")
+        sheet.remove_pivot_table("PT")
         with pytest.raises(KeyError):
-            sheet._remove_pivot_table("PT")
+            sheet.remove_pivot_table("PT")

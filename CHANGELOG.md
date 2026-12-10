@@ -52,6 +52,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `xlio.edit.Workbook.set_slicer_tables` and `set_timeline_tables`: slicers and timelines put on a
   sheet, taken away, and connected to other pivot tables, with every part, name and shape Excel
   gives them (capture `pivot_slicer_edits`, Excel for Windows) and the tables that change.
+- `xlio.edit.Sheet.remove_pivot_table(name)`: a pivot table taken away as Excel's Clear All over its
+  whole range does it: its part, its cells with their formats, notes, links, rules and merges, the
+  page fields above it, and its cache and connections unless another pivot table, slicer or
+  timeline reads the cache (capture `pivot_remove`, both platforms). Slicers connected to it stay,
+  without it; a pivot table with a PivotChart is refused.
 - `xlio.edit.Workbook.set_calculated_fields(calculated_fields, refreshes, *, added_values=None)` and
   `set_calculated_items(refreshes)`: the calculated fields or items of a pivot cache replaced, with
   every pivot table on it, as Excel's dialogs write them (capture `pivot_calc_edits`, Excel for
