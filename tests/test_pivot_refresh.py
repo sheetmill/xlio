@@ -547,6 +547,7 @@ def _builtin(rows: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
 def test_tabular_rows_of_dates_and_numbers(case, platform):
     """Labels with their field's number format, a date without one as 14, the grand total's
     label with the outer field's (capture ``pivot_tabular_formats``)."""
+    pytest.importorskip("xlsxwriter")  # its base is built with it
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
     rows = _rows(folder / "pivot_tabular_formats.tsv", case)
     data = pivot_tabular_formats._base(case)

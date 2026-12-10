@@ -385,6 +385,7 @@ def test_each_setting_as_excel_builds_it(optioned, case):
 def test_a_text_for_empty_cells_as_excel_builds_it(tmp_path, case):
     """``empty_text``: the tables Excel built with each text (capture ``pivot_null_string``),
     built again from the reader's types: the table and its cells as Excel's."""
+    pytest.importorskip("xlsxwriter")  # its base is built with it
     import xml.etree.ElementTree as ET
     import zipfile
 

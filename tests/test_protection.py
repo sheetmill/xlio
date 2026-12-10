@@ -9,6 +9,9 @@ import zipfile
 from pathlib import Path
 
 import pytest
+
+pytest.importorskip("xlsxwriter")  # the capture modules build their bases with it
+
 from capture import protect
 
 import xlio

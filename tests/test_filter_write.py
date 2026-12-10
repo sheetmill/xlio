@@ -14,6 +14,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
+
+pytest.importorskip("xlsxwriter")  # the capture modules build their bases with it
+
 from capture import filter_color, filter_off, filter_sort
 
 import xlio.edit

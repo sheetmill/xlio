@@ -11,6 +11,9 @@ import io
 from pathlib import Path
 
 import pytest
+
+pytest.importorskip("xlsxwriter")  # the capture modules build their bases with it
+
 from capture import freeze
 
 import xlio.edit

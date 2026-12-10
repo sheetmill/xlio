@@ -32,14 +32,16 @@ import zipfile
 import zlib
 from collections.abc import Callable
 from pathlib import Path
-
-import xlsxwriter
+from typing import TYPE_CHECKING
 
 from capture import cli, vba
 from capture.excel import refuse_open_workbooks
 from capture.identity import anonymous_package
 from capture.paths import HOME_PATH, LOGIN
 from capture.probe import CONTAINER, ROOT, save_copy
+
+if TYPE_CHECKING:  # the tests import strip() where it is not installed
+    import xlsxwriter
 
 OUTPUT = ROOT / "tests" / "files" / "excel"
 DOWNLOADS = Path.home() / "Downloads"
@@ -271,6 +273,8 @@ def main(names: list[str]) -> None:
     for name in names or list(FIXTURES):
         src, copy = CONTAINER / f"xlio_fixture_{name}.xlsx", CONTAINER / f"xlio_{name}.xlsx"
         try:
+            import xlsxwriter
+
             wb = xlsxwriter.Workbook(str(src))
             FIXTURES[name](wb)
             wb.close()

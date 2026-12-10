@@ -12,6 +12,9 @@ import re
 from pathlib import Path
 
 import pytest
+
+pytest.importorskip("xlsxwriter")  # the capture modules build their bases with it
+
 from capture import page_setup
 
 import xlio.edit
