@@ -68,6 +68,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   column and its page cell in every form, where its source's name was written; formats of the
   values' captions follow the classic layout's extra row; a built-in number format in a table's own
   format is written by its number.
+- A pivot table's labels of times of day and dates with a time keep their number and take Excel's
+  formats for them (19 and 22, where 14 was written and a date before March 1900 was one day less);
+  the alignment of the workbook's Normal style stays in a pivot table's cells; borders of a table's
+  own format end between a line's labels and its values; a format of the values field's label alone
+  marks no cell of a table with one data field (captures `pivot_old_formats`, `pivot_old_headers`).
 - `xlio.edit.Sheet.remove_pivot_table(name)`: a pivot table taken away as Excel's Clear All over its
   whole range does it: its part, its cells with their formats, notes, links, rules and merges, the
   page fields above it, and its cache and connections unless another pivot table, slicer or

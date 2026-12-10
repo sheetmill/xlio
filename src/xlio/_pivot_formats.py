@@ -491,6 +491,8 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         raise ValueError("a pivot area on the grand column without column fields")
     if not f.references:  # selects no label (capture pivot_col_formats, lab_all)
         return set()
+    if data_refs and g.data == 1 and not (row_refs or col_refs):  # one data field has no caption
+        return set()  # of the values field's: the grand column's (capture pivot_old_headers)
     if sum(map(bool, (row_refs, col_refs, data_refs))) > 1:
         raise ValueError("a pivot area of labels referring to more than one axis")
     if data_refs:
@@ -557,7 +559,9 @@ def _button(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         # (capture pivot_more_formats)
         if f.axis == "axisRow" and g.on_rows:
             return {(g.header, g.left + g.row_levels[g.place].column)}
-        if f.axis == "axisCol" and -2 in g.table.column_fields:
+        if g.data == 1:  # none drawn (capture pivot_old_headers, head_*_button_*)
+            return set()
+        if f.axis in ("axisCol", "axisValues") and -2 in g.table.column_fields:
             return {(g.top, g.first_column + list(g.table.column_fields).index(-2))}
         if f.axis == "axisValues" and g.data == 1:  # the data field's name, left as it is
             return set()  # (capture pivot_format_shapes, button_values)
@@ -837,11 +841,11 @@ def _cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         last = g.header - 1 if g.rows or g.on_rows else g.first_row - 1
         cells = {(r, c) for r in range(g.top, last + 1) for c in range(g.left, g.left + g.span)}
     elif f.kind == "topRight":
-        # without column fields from the values' header (capture pivot_axis_formats)
-        start = g.first_column + len(
-            g.levels or g.cols
-        )  # right of a cell per column field, compact
-        # too (capture pivot_col_formats, topright)
+        # without column fields from the values' header (capture pivot_axis_formats); right of a
+        # cell per column field, the values field one, compact too (captures pivot_col_formats,
+        # topright; pivot_old_headers)
+        names = len(g.levels or g.cols) or int(g.data > 1 and not g.on_rows)
+        start = g.first_column + names
         cells = {(g.top, c) for c in range(start, g.right + 1)}
     elif f.kind == "button":
         cells = _button(g, f)
@@ -1075,9 +1079,10 @@ def cell_formats(
         cells = _cells(g, record)
         if record.dxf is None:
             continue
-        # every label: the row labels' columns and the column labels are outlined apart (capture
-        # pivot_formats_rows)
-        apart = g.first_column if record.kind == "all" and record.label_only else None
+        # the row labels' columns are outlined apart: from the column labels where every label is
+        # covered (capture pivot_formats_rows), from the values beside them (pivot_old_formats)
+        both = record.kind == "normal" and not (record.data_only or record.label_only)
+        apart = g.first_column if both or (record.kind == "all" and record.label_only) else None
         for r, c in sorted(cells):
             # the sides on the outline of the cells the record covers (its borders draw it:
             # capture pivot_formats_styles)
@@ -1146,6 +1151,8 @@ def _fill(change: str) -> str:
         raise ValueError("a pivot format's fill other than solid or none")
     front = colors["bgColor"].replace("<bgColor", "<fgColor", 1)
     back = colors.get("fgColor", '<fgColor indexed="64"/>').replace("<fgColor", "<bgColor", 1)
+    if front == '<fgColor indexed="64"/>':  # the automatic one, left out (pivot_old_formats)
+        front = ""
     return f'<fill><patternFill patternType="solid">{front}{back}</patternFill></fill>'
 
 

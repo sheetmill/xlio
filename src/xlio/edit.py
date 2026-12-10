@@ -2619,10 +2619,11 @@ def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
         ValueError: An option not modeled yet: merged item labels, blank lines after the items of
             a row field not the innermost, a table AutoFormat.
     """
-    if draws_borders(table) and any(
+    if any(
         root.get(f"apply{kind}Formats") in ("1", "true") for kind in ("Border", "Font", "Pattern")
-    ):  # a table AutoFormat of Excel 2003's, drawn again by its number (pivot_no_style, auto_*)
-        raise ValueError("a pivot table with a table AutoFormat instead of a style "
+    ):  # a table AutoFormat of Excel 2003's, drawn again by its number, beside a style too
+        # (captures pivot_no_style, auto_*; pivot_old_formats)
+        raise ValueError("a pivot table with a table AutoFormat "
                          f"(autoFormatId {root.get('autoFormatId')})")  # fmt: skip
     a = root.attrib
     merge = a.get("mergeItem") == "1"
@@ -3011,28 +3012,36 @@ def _check_pages(table: xlio.PivotTable, refresh: PivotRefresh) -> None:
 
 
 def _pivot_xf(base: str, role: str, level: int, number_format: int) -> str:
-    """The cell format Excel gives a pivot table's cell of ``role``."""
-    attrs = dict(re.findall(r'(\w+)="([^"]*)"', base))
+    """The cell format Excel gives a pivot table's cell of ``role``.
+
+    ``base``: the workbook's first cell format, whose alignment stays under the role's (a Normal
+    style centered vertically, say: capture ``pivot_old_headers``).
+    """
+    attrs = dict(re.findall(r'(\w+)="([^"]*)"', base.split(">")[0]))
     head = (f'<xf numFmtId="{number_format}" fontId="{attrs.get("fontId", "0")}" '
             f'fillId="{attrs.get("fillId", "0")}" borderId="{attrs.get("borderId", "0")}" '
             f'xfId="{attrs.get("xfId", "0")}"')  # fmt: skip
-    if role == "button":
-        return head + ' pivotButton="1"/>'
-    if role == "button_center":  # merged labels' tables (capture pivot_layout_options)
-        return head + ' pivotButton="1" applyAlignment="1"><alignment horizontal="center"/></xf>'
-    if role == "merged":
-        return (head + ' applyAlignment="1"><alignment horizontal="center" vertical="center" '
-                'wrapText="1"/></xf>')  # fmt: skip
-    if role == "center":
-        return head + ' applyAlignment="1"><alignment horizontal="center"/></xf>'
-    if role in ("value", "label"):  # label: a tabular row label with its field's format
-        return head + ' applyNumberFormat="1"/>'
-    if role == "row":
-        indent = f' indent="{level}"' if level else ""
-        applied = ' applyNumberFormat="1"' if number_format else ""
-        return (head + applied + ' applyAlignment="1"><alignment horizontal="left"'
-                + indent + "/></xf>")  # fmt: skip
-    return head + "/>"
+    own: dict[str, str] = {}
+    if role in ("button", "button_center"):  # merged labels' tables: pivot_layout_options
+        head += ' pivotButton="1"'
+    if role in ("button_center", "center"):
+        own = {"horizontal": "center"}
+    elif role == "merged":
+        own = {"horizontal": "center", "vertical": "center", "wrapText": "1"}
+    elif role in ("value", "label"):  # label: a tabular row label with its field's format
+        head += ' applyNumberFormat="1"'
+    elif role == "row":
+        head += ' applyNumberFormat="1"' if number_format else ""
+        own = {"horizontal": "left", **({"indent": str(level)} if level else {})}
+    held = re.search(r"<alignment\b([^>]*)/>", base)
+    given = {**dict(re.findall(r'(\w+)="([^"]*)"', held[1] if held else "")), **own}
+    if own:
+        head += ' applyAlignment="1"'
+    if not given:
+        return head + "/>"
+    order = ("horizontal", "vertical", "textRotation", "wrapText", "indent")
+    names = [*(n for n in order if n in given), *(n for n in given if n not in order)]
+    return f"{head}><alignment " + " ".join(f'{n}="{given[n]}"' for n in names) + "/></xf>"
 
 
 def _cache_holds(cache: xlio.PivotCache, refresh: PivotRefresh) -> bool:

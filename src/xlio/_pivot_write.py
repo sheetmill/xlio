@@ -365,18 +365,24 @@ def item_xml(value: CacheValue, extra: str = "") -> str:
 
 
 def serial(value: datetime.datetime, date1904: bool = False) -> float:
-    """A date as Excel's serial number (1900: before March 1900 one less, 1900 a leap year)."""
-    if date1904:
-        base = datetime.datetime(1904, 1, 1)
-    elif value < datetime.datetime(1900, 3, 1):
-        base = datetime.datetime(1899, 12, 31)
-    else:
-        base = datetime.datetime(1899, 12, 30)
-    return (value - base) / datetime.timedelta(days=1)
+    """A date of a pivot cache as the number its cells hold.
+
+    Counted from 30 December 1899, before March 1900 too, where a cell of serial 1 (``1/1/1900``)
+    is 31 December 1899 in the cache, and a time of day that day's (capture ``pivot_old_headers``).
+    """
+    base = datetime.datetime(1904, 1, 1) if date1904 else datetime.datetime(1899, 12, 30)
+    past = value - base
+    return past.days + (past.seconds + past.microseconds / 1e6) / 86400
 
 
-def flags(values: Sequence[CacheValue], *, count: int | None) -> str:
-    """A field's ``sharedItems`` attributes for ``values``, as Excel writes them."""
+def flags(
+    values: Sequence[CacheValue], *, count: int | None, present: Sequence[CacheValue] | None = None
+) -> str:
+    """A field's ``sharedItems`` attributes for ``values``, as Excel writes them.
+
+    ``present``: those of its records, where ``values`` hold items gone from the source too, which
+    ``containsNonDate`` does not count (capture ``pivot_old_headers``).
+    """
     kinds = set()
     numbers: list[float] = []
     dates: list[datetime.datetime] = []
@@ -402,7 +408,8 @@ def flags(values: Sequence[CacheValue], *, count: int | None) -> str:
     a: list[tuple[str, str]] = []
     if not stringy and "blank" not in kinds and typed:
         a.append(("containsSemiMixedTypes", "0"))
-    if "date" in kinds and not (typed - {"date"}):
+    here = values if present is None else present
+    if "date" in kinds and all(v is None or isinstance(v, datetime.datetime) for v in here):
         a.append(("containsNonDate", "0"))
     if "date" in kinds:
         a.append(("containsDate", "1"))
@@ -540,7 +547,8 @@ def cache_xml(
             )
             # items gone from the source count in the flags and bounds (pivot_slicer_states)
             held = [*values, *(v for v in shared if identity(v) not in present)]
-            items = f"<sharedItems{flags(held, count=len(shared))}>{body}</sharedItems>"
+            said = flags(held, count=len(shared), present=values)
+            items = f"<sharedItems{said}>{body}</sharedItems>"
         element = _first(rb"<sharedItems\b[^>]*?(?:/>|>.*?</sharedItems>)", element,
                          items.encode())  # fmt: skip
         out += data[at : m.start()] + element
@@ -705,14 +713,23 @@ def _label(item: PivotItem | None, date1904: bool) -> Any:
     return v
 
 
-def _dated(item: PivotItem | None) -> bool:
-    return item is not None and item.caption is None and isinstance(item.value, datetime.datetime)
+def _dated(item: PivotItem | None) -> int:
+    """The number format of a date's label in a field without one; 0 for another value.
+
+    14, with a time 22, a time of day alone 19 (captures ``pivot_refresh``, ``pivot_old_headers``).
+    """
+    value = None if item is None or item.caption is not None else item.value
+    if not isinstance(value, datetime.datetime):
+        return 0
+    if value.date() == datetime.date(1899, 12, 30):
+        return 19
+    return 14 if value.time() == datetime.time() else 22
 
 
 def _item_format(table: PivotTable, name: str, item: PivotItem | None) -> int:
     """The number format of an item's own cell: its field's, a text's too, or a date's 14."""
     own = next((f.number_format for f in table.fields if f.name == name), None) or 0
-    return 0 if item is None else own or (14 if _dated(item) else 0)
+    return 0 if item is None else own or _dated(item)
 
 
 def _text(refresh: PivotRefresh, field: str, position: int, label: Any) -> str:
@@ -878,6 +895,9 @@ def layout(
     # the classic layout (gridDropZones) keeps a row above the row fields' names and a column beside
     # the column fields' for the fields dropped there (capture pivot_no_style, classic_*)
     classic = table._classic and bool(data)
+    if table._classic and not data and not (rows and cols):
+        raise ValueError("a pivot table in the classic layout without values, its rows or columns "
+                         "empty, where Excel draws a placeholder")  # fmt: skip
     if not rows and cols and len(data) != 1 and not classic:  # none: the values from the table's
         span = 0  # first column (captures pivot_axis_formats, two; pivot_outline, nodata_cols)
     first_column = left + span
@@ -969,7 +989,7 @@ def layout(
                 for outer, position in enumerate(members[:-1]):
                     if rows[outer] in repeat:  # repeated on the inner subtotals' lines too
                         shown = item(rows[outer], position)
-                        outer_format = formats[rows[outer]] or (14 if _dated(shown) else 0)
+                        outer_format = formats[rows[outer]] or _dated(shown)
                         outer_role = "label" if outer_format else "plain"
                         cells[row, left + outer] = (_label(shown, date1904), outer_role, 0,
                                                     outer_format)  # fmt: skip
@@ -981,8 +1001,7 @@ def layout(
                         # dates and numbers with the field's format, no alignment; a date in a
                         # field without one as 14 (capture pivot_tabular_formats)
                         number_format = formats[rows[level]]
-                        if not number_format and _dated(shown):
-                            number_format = 14
+                        number_format = number_format or _dated(shown)
                         role = "label" if number_format else "plain"
                         cells[row, left + level] = (_label(shown, date1904), role, 0,
                                                     number_format)  # fmt: skip
@@ -994,15 +1013,7 @@ def layout(
             if kind == "subtotal" and rows[level] in below:  # capture pivot_totals
                 value = f"{_text(refresh, rows[level], members[-1], value)} Total"
             number_format = formats[rows[level]]
-            if (
-                not number_format
-                and shown is not None
-                and shown.caption is None
-                and isinstance(shown.value, datetime.datetime)
-            ):
-                number_format = (
-                    14  # a date in a field without a format (capture pivot_refresh, order)
-                )
+            number_format = number_format or _dated(shown)
             first = column_of.index(column_of[level])  # its column's first field
             if plain:  # as in tabular form: no alignment (capture pivot_build_options, outline)
                 cells[row, left + column_of[level]] = (
@@ -1208,6 +1219,17 @@ def _no_fields(
                     0 if c == left else 2 if c == right else 1)  # fmt: skip
                 cells[r, c] = (None, "frame", place, 0)
         return Layout(top, left, bottom, right, 1, 1, 0, cells, 0)
+    if table._classic:  # capture pivot_old_formats, classic_value_alone
+        if len(data) > 1:
+            raise ValueError("a pivot table in the classic layout of two or more values alone "
+                             "(not captured)")  # fmt: skip
+        got = refresh.values.get((0, 0, 0))
+        got = serial(got, date1904) if isinstance(got, datetime.datetime) else got
+        cells[top, left] = (data[0].name, "button", 0, 0)
+        cells[top, left + 1] = cells[top + 1, left] = ("Total", "plain", 0, 0)
+        cells[top + 1, left + 1] = (got, "value", 0, data[0].number_format or 0)
+        _page_cells(table, refresh, date1904, item, cells, top, left)
+        return Layout(top, left, top + 1, left + 1, 1, 1, 1, cells, page_places(table)[1])
     for d, df in enumerate(data):
         got = refresh.values.get((0, 0, d))
         if isinstance(got, datetime.datetime):
@@ -1448,7 +1470,7 @@ def _values_on_rows(
             return data[position].name, 0
         name = names[levels[k].field]
         shown = item(name, position)
-        number_format = formats[name] or (14 if _dated(shown) else 0)
+        number_format = formats[name] or _dated(shown)
         return _label(shown, date1904), number_format
 
     if levels[place].indent or (levels[place].outline and table._compact_data and rows):
