@@ -57,8 +57,11 @@ def rebuilt_cache(data: bytes, new: Sequence[str], mapping: Sequence[int | None]
     return data[: block.start()] + body + data[block.end() :]
 
 
-def rebuilt_table(data: bytes, mapping: Sequence[int | None]) -> bytes:
+def rebuilt_table(data: bytes, mapping: Sequence[int | None], *, values_stay: bool = True) -> bytes:
     """The table definition with its fields rebuilt and every index renumbered.
+
+    ``values_stay``: a data field leaving beside others is refused, where the caller does not
+    write the values field's place anew.
 
     Raises:
         ValueError: A table whose rebuild was not captured: a field removed beside the values
@@ -90,7 +93,7 @@ def rebuilt_table(data: bytes, mapping: Sequence[int | None]) -> bytes:
     data = _renumbered(data, b"pageFields", b"pageField", b"fld", moved)
     before = len(re.findall(rb"<dataField\b", data))
     data = _renumbered(data, b"dataFields", b"dataField", b"fld", moved)
-    if 1 < before != len(re.findall(rb"<dataField\b", data)):
+    if values_stay and 1 < before != len(re.findall(rb"<dataField\b", data)):
         raise ValueError("a data field leaving beside others (not captured)")
     for m in re.finditer(rb"<dataField\b[^>]*>", data):
         if b"showDataAs=" in m[0] or b"<extLst" in data[m.end() : m.end() + 20]:

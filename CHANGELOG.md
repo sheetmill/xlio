@@ -52,6 +52,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `xlio.edit.Workbook.set_slicer_tables` and `set_timeline_tables`: slicers and timelines put on a
   sheet, taken away, and connected to other pivot tables, with every part, name and shape Excel
   gives them (capture `pivot_slicer_edits`, Excel for Windows) and the tables that change.
+- `xlio.edit.Workbook.set_calculated_fields(calculated_fields, refreshes, *, added_values=None)` and
+  `set_calculated_items(refreshes)`: the calculated fields or items of a pivot cache replaced, with
+  every pivot table on it, as Excel's dialogs write them (capture `pivot_calc_edits`, Excel for
+  Windows); and `add_pivot_table` writes the calculated items its refresh gives.
 - `xlio.cache_field_names(headers)`: the names a pivot cache gives a source's fields, a repeated
   header numbered as Excel numbers it (`Units`, `Units2`), for `PivotRefresh.source` and
   `xlrecalc.pivot.compute`'s inputs.

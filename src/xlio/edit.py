@@ -35,7 +35,7 @@ from contextlib import ExitStack, contextmanager
 from typing import Any, BinaryIO, Literal, NamedTuple, cast, get_args
 
 import xlio
-from xlio import _pivot_filters, _slicer_parts, _slicer_write
+from xlio import _pivot_calc_write, _pivot_filters, _slicer_parts, _slicer_write
 from xlio._book import Book
 from xlio._calculated import CalculatedColumn
 from xlio._calculated import apply as apply_calculated
@@ -1694,7 +1694,8 @@ class Sheet:
             source: The range with its header row, sheet-qualified (``"Data!A1:D9"``). Its
                 fields are ``refresh.source``'s keys, in the range's column order.
             refresh: The table's computation (``xlrecalc.pivot.compute``'s, field for field),
-                its items in Excel's build order.
+                its items in Excel's build order. Its ``calculated_items`` are the cache's, in the
+                solve order.
             row: The table's top row, 1-based (below its page fields).
             column: The table's left column, 1-based.
             rows: The row fields, outermost first.
@@ -1802,6 +1803,11 @@ class Sheet:
         fromstring = xml.etree.ElementTree.fromstring
         root = fromstring(table_data)
         table = read_pivot_table(root, "", read_cache(fromstring(cache_data), "", None))
+        if refresh.calculated_items:
+            given = tuple(refresh.calculated_items)
+            cache_data = _pivot_calc_write.cache_with_items(cache_data, given, len(table.fields))
+            held = dataclasses.replace(table.cache, _calculated=given)
+            table = dataclasses.replace(table, cache=held, calculated_items=given)
         refresh = normal_lines(table, refresh)
         _check_pivot(table, refresh)
         if filters:
@@ -2164,6 +2170,17 @@ def _unpaged(
             refresh = dataclasses.replace(refresh, page_items=pages)
         out[key] = refresh
     return out
+
+
+def _with_cache(
+    step: _PivotStep, data: bytes, calculated: Sequence[xlio.CalculatedItem]
+) -> _PivotStep:
+    """The step over its cache's definition changed to ``data``, with these calculated items."""
+    cache = step.table.cache
+    new = read_cache(xml.etree.ElementTree.fromstring(data), step.cache, cache.id)
+    new = dataclasses.replace(new, _records=cache._records, _calculated=tuple(calculated))
+    table = dataclasses.replace(step.table, cache=new, calculated_items=tuple(calculated))
+    return step._replace(table=table, cache_data=data, rebuilt=True)
 
 
 def _with_table(step: _PivotStep, data: bytes) -> _PivotStep:
@@ -2978,7 +2995,7 @@ def _add_pivot(edit: PackageEdit, workbook: str, sheet: str, a: _PivotAdd) -> No
     edit.add(records, records_xml(new_records_xml(), a.refresh, names, count), RECORDS_TYPE)
     rid = edit.relate(cache, records, f"{_REL}/pivotCacheRecords")
     data = a.cache.replace(f'r:id="{RECORDS_PLACEHOLDER}"'.encode(), f'r:id="{rid}"'.encode(), 1)
-    edit.set(cache, cache_xml(data, a.refresh, names, count, a.when))
+    edit.set(cache, cache_xml(data, a.refresh, names, count, a.when, a.table.calculated_items))
     book = edit.read(workbook)
     ids = [
         int(i) for i in re.findall(rb"<(?:[\w.-]+:)?pivotCache\b[^>]*?\bcacheId=\"(\d+)\"", book)
@@ -3918,6 +3935,113 @@ class Workbook:
                 step = step._replace(cache_refresh=merged, writes_cache=k == 0)
                 out[key] = package.sheet(key[0])._refresh(step, refresh)
         return out
+
+    def set_calculated_fields(
+        self,
+        calculated_fields: Mapping[str, str],
+        refreshes: Mapping[tuple[str, str], PivotRefresh],
+        *,
+        added_values: Mapping[tuple[str, str], Sequence[xlio.DataField]] | None = None,
+    ) -> dict[tuple[str, str], str]:
+        """Replace the calculated fields of a pivot cache, and so of every pivot table on it.
+
+        As Excel's Calculated Field dialog adds, modifies and deletes them (capture
+        ``pivot_calc_edits``, Excel for Windows). A field kept keeps its place, its formula the one
+        given; one added comes after the cache's others, in the order given; one left out goes, with
+        its data fields.
+
+        ``refreshes`` are computed over :meth:`xlio.PivotCache.records` with the new formulas, and
+        written as :meth:`set_pivot_filters` writes them.
+
+        Args:
+            calculated_fields: Every calculated field's formula by its name, with or without a
+                leading ``=`` (``Amount*2``); none, and the cache has none.
+            refreshes: The refresh of every pivot table on the cache, which they tell, by sheet and
+                name.
+            added_values: The data fields each table gains, after its own, by sheet and name: the
+                dialog adds a new field to the values of its own table. ``field`` is the cache
+                field's index after the change, ``name`` ``""`` for the one Excel gives
+                (``Sum of Twice``). With two data fields or more the values field goes last on the
+                columns.
+
+        Returns:
+            Each table's new range, by the keys of ``refreshes``.
+
+        Raises:
+            KeyError: No such sheet or pivot table.
+            ValueError: A name another field has, or an empty name or formula; a table of the
+                cache left out, tables of two caches, or ``added_values`` for another; a shape not
+                captured (a table left without data fields, a data field leaving a table filtered or
+                sorted by values); or what :meth:`set_pivot_filters` refuses of the refreshes.
+        """
+        self._whole_cache(refreshes)
+        more = {(s.casefold(), t.casefold()): v for (s, t), v in (added_values or {}).items()}
+        if more.keys() - {(s.casefold(), t.casefold()) for s, t in refreshes}:
+            raise ValueError("data fields added to a pivot table without a refresh")
+
+        def change(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
+            data = unprefixed(step.cache_data)
+            data, mapping = _pivot_calc_write.cache_with_fields(data, calculated_fields)
+            changed = _with_cache(step, data, step.table.calculated_items)
+            names = [f.name for f in changed.table.cache.fields]
+            key = (step.sheet.casefold(), step.table.name.casefold())
+            table = _pivot_calc_write.table_with_fields(
+                unprefixed(step.table_data), step.table, mapping, more.get(key, ()), names,
+                refresh.source,
+            )  # fmt: skip
+            return _with_table(changed, table)
+
+        return self._edited(list(refreshes), refreshes, change)
+
+    def set_calculated_items(
+        self, refreshes: Mapping[tuple[str, str], PivotRefresh]
+    ) -> dict[tuple[str, str], str]:
+        """Replace the calculated items of a pivot cache, and so of every pivot table on it.
+
+        As Excel's Calculated Item dialog adds, modifies and deletes them (capture
+        ``pivot_calc_edits``, Excel for Windows), and its Solve Order dialog orders them: the items
+        are the refreshes' ``calculated_items``, the same in each, where two meet the later one
+        computed; none, and the cache has none.
+
+        Args:
+            refreshes: The refresh of every pivot table on the cache, which they tell, by sheet and
+                name: computed over :meth:`xlio.PivotCache.records` with the new items, each among
+                its field's items and shared items, its formula in the form Excel stores.
+
+        Returns:
+            Each table's new range, by the keys of ``refreshes``.
+
+        Raises:
+            KeyError: No such sheet or pivot table.
+            ValueError: Two items of one name on a field, or one without a name or a formula; a
+                table of the cache left out, tables of two caches, or refreshes whose items differ;
+                what Excel refuses beside a calculated item (:meth:`Sheet.refresh_pivot`); or what
+                :meth:`set_pivot_filters` refuses of the refreshes.
+        """
+        self._whole_cache(refreshes)
+
+        def change(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
+            given = refresh.calculated_items
+            data = unprefixed(step.cache_data)
+            bare = _pivot_calc_write.cache_with_items(data, (), len(step.table.fields))
+            changed = _with_cache(step, bare, given)
+            data = _pivot_calc_write.cache_with_items(data, given, len(step.table.fields))
+            return changed._replace(cache_data=data)
+
+        return self._edited(list(refreshes), refreshes, change)
+
+    def _whole_cache(self, refreshes: Mapping[tuple[str, str], PivotRefresh]) -> None:
+        """Refuse refreshes that are not those of every pivot table on one cache."""
+        steps = [self._package._pivot_step(*key, True) for key in refreshes]
+        if not steps:
+            raise ValueError("no refresh, which tells the pivot cache")
+        if len({s.cache for s in steps}) > 1:
+            raise ValueError("refreshes of tables on two pivot caches: one edit changes one")
+        given = {(s.sheet, s.table.name) for s in steps}
+        missing = [key for key in steps[0].sharing if key not in given]
+        if missing:
+            raise ValueError(f"pivot table {missing[0][1]!r} on sheet {missing[0][0]!r} is on the "
+                             "pivot cache and needs its refresh too")  # fmt: skip
 
     def _cache(self, kind: str, name: str) -> Any:
         """A slicer's or a timeline's cache, by name in any case."""
