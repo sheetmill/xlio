@@ -123,7 +123,7 @@ def test_the_formats_a_change_drops_are_told(case):
     rows = _excel(case)[1]
     after = next(r[2] for r in rows if "pivotTables/" in r[1]).count("<format ")
     with xlio.edit.open(io.BytesIO(data)) as package:
-        told = package.book._pivot_formats_dropped(("pivot", "pt"), _given(held, _table(rows)))
+        told = package.book.pivot_formats_dropped(("pivot", "pt"), _given(held, _table(rows)))
         assert not package.sheet("Pivot")._pivot_steps
     assert len(told.get(("Pivot", "PT"), ())) == before - after
 
@@ -133,7 +133,7 @@ def test_a_dropped_format_names_its_fields():
     (held,) = xlio.open(io.BytesIO(data))["Pivot"].pivot_tables
     wanted = dataclasses.replace(held, row_fields=(0,))  # Product off the table
     with xlio.edit.open(io.BytesIO(data)) as package:
-        ((key, told),) = package.book._pivot_formats_dropped(("Pivot", "PT"), wanted).items()
+        ((key, told),) = package.book.pivot_formats_dropped(("Pivot", "PT"), wanted).items()
     assert key == ("Pivot", "PT")
     assert told
     assert all("Product" in fields for fields in told)

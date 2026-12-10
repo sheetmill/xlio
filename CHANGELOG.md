@@ -54,6 +54,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   multiple_field_filters=)` takes the same `PivotFilter`s, whose `None`s are derived: the type and
   the values alone give the comparison Excel writes. A date filter has whole days (`whole_day`)
   only where asked, as from Excel's menus.
+- `PivotField.include_new_items` ("Include new items in manual filter"), `PivotTable.show_values_row`
+  ("Show the Values row"), `PivotCache.auto_refresh` ("Auto Refresh") and
+  `PivotCache.missing_items_limit` ("Number of items to retain per field"): read, and all but the
+  last written by `set_pivot_table`. `add_pivot_table(show_values_row=False, auto_refresh=True)`
+  takes two of them as Excel's dialog leaves them.
+- `add_pivot_table(share_cache_with=(sheet, table))`: a new pivot table on the cache of one over the
+  same source, as Excel puts it there (capture `pivot_join`); a source changed since the cache was
+  refreshed, or a computation that contradicts the cache, is refused.
+- `xlio.edit.Workbook.pivot_formats_dropped(table, definition)`: the table's own formats that a
+  change by `set_pivot_table` drops for good, each as the names of its fields; nothing is written.
 - `PivotTable.empty_text`, `show_empty`, `error_text` and `merge_labels`: what empty cells and
   error values show, and item labels merged, as `add_pivot_table` takes them.
 - `xlio.edit.Workbook.set_slicer_items(cache, items, refreshes)` and

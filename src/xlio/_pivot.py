@@ -164,6 +164,8 @@ class PivotField:
             ``sort_type`` gives, or ``None``.
         multiple_items: A page field allowing several items to be chosen
             (``multipleItemSelectionAllowed``).
+        include_new_items: An item new in the source is shown though others are hidden ("Include
+            new items in manual filter", ``includeNewItemsInFilter``); off, it is hidden.
     """
 
     name: str
@@ -182,7 +184,7 @@ class PivotField:
     blank_line: bool = False
     sort_by: PivotSortScope | None = None
     multiple_items: bool | None = None
-    _include_new_items: bool = field(default=False, repr=False)  # includeNewItemsInFilter
+    include_new_items: bool = False
 
 
 def cache_field_names(headers: Sequence[str]) -> tuple[str, ...]:
@@ -493,6 +495,10 @@ class PivotCache:
         pivot_cache_id: The number slicer and timeline caches name it by (``pivotCacheId`` in
             its ``x14`` extension), or ``None``; not ``id``.
         refreshed: When it was last refreshed (``refreshedDate``, local time), or ``None``.
+        auto_refresh: Excel refreshes it as its source's cells change ("Auto Refresh", an
+            extension of Microsoft 365's), for every pivot table on it.
+        missing_items_limit: How many items gone from the source a field keeps ("Number of items
+            to retain per field", ``missingItemsLimit``); 0 for none, ``None`` for automatic.
         unparsed: Its elements not modeled, its fields' among them (``cacheField/fieldGroup``).
     """
 
@@ -508,8 +514,8 @@ class PivotCache:
     unparsed: tuple[Unparsed, ...] = ()
     pivot_cache_id: int | None = None
     refreshed: datetime.datetime | None = None
-    _auto_refresh: bool = field(default=False, repr=False)  # xlpar:autoRefresh
-    _missing_items_limit: int | None = field(default=None, repr=False)  # missingItemsLimit
+    auto_refresh: bool = False
+    missing_items_limit: int | None = None
     _calculated: tuple[CalculatedItem, ...] = field(default=(), repr=False)
     _records: Callable[[], Iterator[tuple[CacheValue, ...]]] | None = field(
         default=None, repr=False, compare=False
@@ -570,6 +576,9 @@ class PivotTable:
         error_text: The text shown for error values (``errorCaption`` where ``showError`` is on;
             ``""`` for none), or ``None``: the errors are shown.
         merge_labels: Item labels merged and centered (``mergeItem``).
+        show_values_row: "Show the Values row": two or more values alone on the columns have a row
+            above their names (capture ``pivot_values_row``); on unless the ``x14`` extension's
+            ``hideValuesRow`` says otherwise, as Excel writes it for a new table.
     """
 
     name: str
@@ -601,7 +610,7 @@ class PivotTable:
     show_empty: bool = True
     error_text: str | None = None
     merge_labels: bool = False
-    _show_values_row: bool = field(default=True, repr=False)  # x14's hideValuesRow, not
+    show_values_row: bool = True
     _compact_data: bool = field(default=True, repr=False)  # compactData, outlineData: the values
     _outline_data: bool = field(default=False, repr=False)  # field's own form on the rows
     _page_wrap: int = field(default=0, repr=False)  # pageWrap, pageOverThenDown: the page fields'

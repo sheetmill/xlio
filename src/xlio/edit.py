@@ -118,6 +118,7 @@ from xlio._pivot_write import (
     tabular_form,
     unprefixed,
     with_auto_refresh,
+    with_values_row,
 )
 from xlio._protection import SheetProtection, WorkbookProtection, workbook_element
 from xlio._protection import sheet_stage as protection_stage
@@ -364,7 +365,6 @@ class Sheet:
         self._find_pivot: Callable[[str, str, bool], _PivotStep] | None = None
         self._edit_platform: Platform = "windows"
         self._pivot_adds: list[_PivotAdd] = []
-        self._joins: tuple[str, str] | None = None  # the table whose cache the next one joins
         self._pivot_removes: list[_PivotStep] = []
         self._pivot_room: Callable[[str], _PivotRoom] | None = None
         self._styles: Callable[[], Styles] | None = None
@@ -1768,6 +1768,9 @@ class Sheet:
         calculated_fields: Mapping[str, str] | None = None,
         filters: Sequence[xlio.PivotFilter] = (),
         multiple_field_filters: bool = False,
+        show_values_row: bool = False,
+        auto_refresh: bool = True,
+        share_cache_with: tuple[str, str] | None = None,
         name: str | None = None,
     ) -> str:
         """Make a pivot table of a range, a table or a name, as the Insert > PivotTable dialog does.
@@ -1852,20 +1855,34 @@ class Sheet:
                 calculated ones), written as :meth:`Workbook.set_pivot_table` writes them;
                 ``refresh`` is computed with them, ``refreshed`` the day relative dates count from.
             multiple_field_filters: "Allow multiple filters per field" (``multipleFieldFilters``).
+            show_values_row: "Show the Values row" (capture ``pivot_values_row``); off, as the
+                dialog makes a table.
+            auto_refresh: Excel refreshes the table as its source's cells change ("Auto Refresh"),
+                as the dialog makes one; not read with ``share_cache_with``, whose cache keeps its
+                own setting.
+            share_cache_with: A pivot table over the same source, its sheet's name and its own,
+                whose pivot cache the new one goes on, as Excel puts a second table over a source
+                there (capture ``pivot_join``); one added before in this edit too. ``None``: a
+                cache of its own. The cache gains the values of the fields it did not list and
+                stays as it is otherwise. ``refresh.source`` is the cache's records, and its
+                groups, calculated fields and calculated items the cache's own, or the call is
+                refused.
             name: The table's name; ``None`` for the first free ``PivotTableN``.
 
         Returns:
             The table's name.
 
         Raises:
-            KeyError: No sheet of the source's name.
-            ValueError: A source that is none of these, or a name for something else than one range
-                of the workbook, a setting that contradicts the build (an ``axis`` other than the
-                field's place, ``data_field`` for a field not in ``values``, ``items`` other
-                than ``refresh``'s), a table :meth:`refresh_pivot` refuses (the message names
-                what), a ``refresh`` that does not agree with the source, fields and values
-                given, a name this sheet's pivot tables hold, or a table over a cell holding a
-                value or a formula, a table, another pivot table or merged cells.
+            KeyError: No sheet of the source's name, or no table to share a cache with.
+            ValueError: A source changed since the pivot cache to share was refreshed, or a
+                ``refresh`` that contradicts it; a source that is none of these, or a name for
+                something else than one range of the workbook, a setting that contradicts the build
+                (an ``axis`` other than the field's place, ``data_field`` for a field not in
+                ``values``, ``items`` other than ``refresh``'s), a table :meth:`refresh_pivot`
+                refuses (the message names what), a ``refresh`` that does not agree with the
+                source, fields and values given, a name this sheet's pivot tables hold, or a table
+                over a cell holding a value or a formula, a table, another pivot table or merged
+                cells.
         """
         if (self._pivot_room is None or self._styles is None or self._stored_cells is None
                 or self._sheet_part is None):  # fmt: skip
@@ -1882,7 +1899,7 @@ class Sheet:
                for n, g in refresh.groups.items()):  # fmt: skip
             raise ValueError("a source field grouped on another")
         formulas = {n: f.removeprefix("=") for n, f in (calculated_fields or {}).items()}
-        joined = None if self._joins is None else self._package._joined(*self._joins)
+        joined = None if share_cache_with is None else self._package._joined(*share_cache_with)
         if joined is not None:
             own = fromstring(new_cache_xml(written, names, formats, _new_uid()))
             _pivot_join.checked(joined.cache, read_cache(own, "", None).source, refresh, formulas)
@@ -1912,7 +1929,11 @@ class Sheet:
         uid = _new_uid()
         cache_data = new_cache_xml(written, names, formats, uid, refresh.groups,
                                    formulas)  # fmt: skip
+        if not auto_refresh:
+            cache_data = with_auto_refresh(cache_data, False)
         table_data = new_table_xml(name, top_left, build, _new_uid())
+        if show_values_row:
+            table_data = with_values_row(table_data, True)
         root = fromstring(table_data)
         table = read_pivot_table(root, "", read_cache(fromstring(cache_data), "", None))
         if refresh.calculated_items:
@@ -1994,26 +2015,6 @@ class Sheet:
             None if joined is None else joined.part, None if joined is None else joined.added,
         ))  # fmt: skip
         return name
-
-    def _add_joined(
-        self, cache_of: tuple[str, str], source: str, refresh: PivotRefresh, **settings: Any
-    ) -> str:
-        """:meth:`add_pivot_table` on the pivot cache of a table that exists, or was added before.
-
-        As Excel puts a second table over a source on the first's cache (capture ``pivot_join``):
-        the refresh's source is the cache's records, its groups, calculated fields and calculated
-        items the cache's own.
-
-        Raises:
-            KeyError: No such sheet or pivot table.
-            ValueError: A refresh that contradicts the cache, or what :meth:`add_pivot_table`
-                refuses; nothing is written.
-        """
-        self._joins = cache_of
-        try:
-            return self.add_pivot_table(source, refresh, **settings)
-        finally:
-            self._joins = None
 
     def remove_pivot_table(self, name: str) -> None:
         """Remove a pivot table, as Excel's Clear All over its whole range does.
@@ -3279,7 +3280,7 @@ def _items_off(p: _PivotStep, cache: PivotRefresh, refresh: PivotRefresh) -> Piv
                 for i in f.items if i.type == "data"
                 for v in (identity(i.value),) if v in shared]  # fmt: skip
         places = {i.index for i in held}
-        hides = any(i.hidden for i in held) and not f._include_new_items
+        hides = any(i.hidden for i in held) and not f.include_new_items
         added = [dataclasses.replace(i, hidden=hides) for i in new if i.index not in places]
         items[f.name] = [*held, *added]
     return dataclasses.replace(refresh, items=items)
@@ -3303,7 +3304,7 @@ def _still_listed(p: _PivotStep, refresh: PivotRefresh) -> PivotRefresh:
             seen = {identity(v): v for v in refresh.source[f.name]}
             values = list(seen.values())
             own = [v for v in f.items if (f.name, v) in calculated]
-            if p.table.cache._missing_items_limit != 0:
+            if p.table.cache.missing_items_limit != 0:
                 values += [v for v in f.items if identity(v) not in seen and v not in own]
             shared[f.name] = tuple(values + own)
         elif f.name in p.listed:
@@ -4520,6 +4521,9 @@ class Workbook:
         another table or a slicer reads the cache, Excel makes the table a cache of its own, and a
         slicer that filters another table too leaves it; ``refreshes`` is then its own alone.
 
+        The definition's ``cache.auto_refresh`` is the cache's, and so every table's on it; the
+        cache's other settings are not changed here.
+
         A field's ``axis`` and ``data_field`` follow the fields on the rows, columns, pages and
         values unless given otherwise than the table had them. The values field (``-2``) goes last
         on the columns where two data fields have it nowhere, or to the axis and place it had
@@ -4590,8 +4594,11 @@ class Workbook:
         step = self._package._pivot_step(*table, True)
         source = definition.cache.source
         plan = _pivot_regroup.planned(step.table.cache, definition.cache)
-        auto = definition.cache._auto_refresh
-        if auto != step.table.cache._auto_refresh:  # the cache's: each table's on it
+        for setting in ("missing_items_limit", "refresh_on_load", "save_data"):
+            if getattr(definition.cache, setting) != getattr(step.table.cache, setting):
+                raise ValueError(f"the pivot cache's {setting} changed (not modeled yet)")
+        auto = definition.cache.auto_refresh
+        if auto != step.table.cache.auto_refresh:  # the cache's: each table's on it
             if plan is not None or source != step.table.cache.source:
                 raise ValueError("Auto Refresh changed with the source or a grouping: one, then "
                                  "the other")  # fmt: skip
@@ -4627,7 +4634,7 @@ class Workbook:
         with _all_or_nothing(self._touched(refreshes, [step.to[0]] if step.to else [])):
             return {key: self._laid(key, step, refresh)}
 
-    def _pivot_formats_dropped(
+    def pivot_formats_dropped(
         self, table: tuple[str, str], definition: xlio.PivotTable
     ) -> dict[tuple[str, str], tuple[tuple[str, ...], ...]]:
         """The formats of pivot tables that :meth:`set_pivot_table` drops with a change.

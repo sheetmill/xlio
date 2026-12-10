@@ -139,6 +139,8 @@ def _filtered_page(table: xlio.PivotTable) -> xlio.PivotTable:
         (lambda t: dataclasses.replace(t, filters=(xlio.PivotFilter(12, "today"),)),
          "field 12, which the pivot cache lacks"),
         (lambda t: dataclasses.replace(t, fields=t.fields[:-1]), "one of other fields"),
+        (lambda t: dataclasses.replace(t, cache=dataclasses.replace(
+            t.cache, missing_items_limit=0)), "missing_items_limit changed"),
         (lambda t: _filtered_page(t), "'Region', which goes to the page fields"),
         (lambda t: _field(t, REGION, sort_by=xlio.PivotSortScope(0, ((PRODUCT, 0),))),
          "'Region' sorted at an item of field 'Product'"),
@@ -163,20 +165,20 @@ def test_no_such_table():
 def test_new_items_in_a_filter_and_the_values_row():
     """``includeNewItemsInFilter`` and the Values row, on and back off, the part as it was."""
     table = _table(RC)
-    wanted = _field(table, REGION, _include_new_items=True)
-    got, part = _set(dataclasses.replace(wanted, _show_values_row=True), RC)
-    assert got._show_values_row
-    assert got.fields[REGION]._include_new_items
+    wanted = _field(table, REGION, include_new_items=True)
+    got, part = _set(dataclasses.replace(wanted, show_values_row=True), RC)
+    assert got.show_values_row
+    assert got.fields[REGION].include_new_items
     assert b'includeNewItemsInFilter="1"' in part
     assert b"{962EF5D1" not in part
     assert b"{747A6164" in part  # the other extension stays
     shown = io.BytesIO()
     with xlio.edit.open(RC) as package:
-        wanted = dataclasses.replace(wanted, _show_values_row=True)
+        wanted = dataclasses.replace(wanted, show_values_row=True)
         package.book.set_pivot_table(KEY, wanted, {KEY: _refresh(RC)})
         package.save_to(shown)
-    off = _field(dataclasses.replace(_table(shown), _show_values_row=False), REGION,
-                 _include_new_items=False)  # fmt: skip
+    off = _field(dataclasses.replace(_table(shown), show_values_row=False), REGION,
+                 include_new_items=False)  # fmt: skip
     with xlio.open(RC) as book:
         assert _set(off, shown, _refresh(RC))[1] == book.parts.read(table.part)
 
@@ -189,12 +191,37 @@ def test_auto_refresh_turned_on_and_off():
     for on in (True, False):
         with xlio.open(data) as book:
             (held,) = book["Pivot"].pivot_tables
-        wanted = dataclasses.replace(held, cache=dataclasses.replace(held.cache, _auto_refresh=on))
+        wanted = dataclasses.replace(held, cache=dataclasses.replace(held.cache, auto_refresh=on))
         out = io.BytesIO()
         with xlio.edit.open(data) as package:
             package.book.set_pivot_table(KEY, wanted, {KEY: _refresh(R1)})
             package.save_to(out)
         with xlio.open(out) as book:
-            assert book["Pivot"].pivot_tables[0].cache._auto_refresh is on
+            assert book["Pivot"].pivot_tables[0].cache.auto_refresh is on
             assert (b"{DA1E1B2C" in book.parts.read(part)) is on
         data = out
+
+
+def test_a_build_shows_the_values_row_and_leaves_auto_refresh_off():
+    """The row Excel's refresh gives a table that shows it (capture ``pivot_values_row``)."""
+    base = pivot_options.FILES.parent / "pivot_combos" / "nest_values.before.xlsx"
+    names = ["Region", "Product"]
+    texts = {}
+    for shown in (False, True):
+        out = io.BytesIO()
+        with xlio.edit.open(base) as package:
+            refresh = _refresh(base)
+            source = _table(base).cache.source
+            package.sheet("Pivot").add_pivot_table(
+                f"{source.sheet}!{source.ref}", refresh, row=40, column=1, rows=names,
+                values=[("Amount", "sum"), ("Amount", "count")], name="New",
+                show_values_row=shown, auto_refresh=shown,
+            )  # fmt: skip
+            package.save_to(out)
+        with xlio.open(out) as book:
+            (new,) = [t for t in book["Pivot"].pivot_tables if t.name == "New"]
+            assert (new.show_values_row, new.cache.auto_refresh) == (shown, shown)
+            assert new.location.first_data_row == 1 + shown
+            texts[shown] = {(c.row, c.column): c.value for c in book["Pivot"].cells()}
+    assert texts[True][40, 2] == "Values"
+    assert texts[True][41, 2] == texts[False][40, 2]

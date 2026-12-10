@@ -23,8 +23,9 @@ VALUES = [("Amount", "sum")]
 def _built(data: bytes, refresh: PivotRefresh, **settings) -> tuple[xlio.Workbook, bytes]:
     out = io.BytesIO()
     with xlio.edit.open(io.BytesIO(data)) as package:
-        package.sheet("Pivot")._add_joined(
-            ("Pivot", "PT"), f"Data!{suite._RANGE}", refresh, row=40, column=1, values=VALUES,
+        package.sheet("Pivot").add_pivot_table(
+            f"Data!{suite._RANGE}", refresh,
+            share_cache_with=("Pivot", "PT"), row=40, column=1, values=VALUES,
             name="Second", **settings,
         )  # fmt: skip
         package.save_to(out)
@@ -71,8 +72,9 @@ def test_a_table_that_contradicts_the_cache_is_refused(change, match):
     data, refresh, _ = _twice()
     with xlio.edit.open(io.BytesIO(data)) as package:
         with pytest.raises(ValueError, match=match):
-            package.sheet("Pivot")._add_joined(
-                ("Pivot", "PT"), f"Data!{suite._RANGE}", change(refresh), row=40, column=1,
+            package.sheet("Pivot").add_pivot_table(
+                f"Data!{suite._RANGE}", change(refresh),
+                share_cache_with=("Pivot", "PT"), row=40, column=1,
                 values=VALUES, **AXES,
             )  # fmt: skip
         assert not package.sheet("Pivot")._pivot_adds
@@ -85,8 +87,9 @@ def test_a_table_joins_one_added_before_the_save():
         source = f"Data!{suite._RANGE}"
         package.sheet("Pivot").add_pivot_table(
             source, refresh, row=40, column=1, values=VALUES, name="Second", **AXES)  # fmt: skip
-        package.sheet("Pivot")._add_joined(
-            ("Pivot", "Second"), source, refresh, row=80, column=1, values=VALUES, name="Third",
+        package.sheet("Pivot").add_pivot_table(
+            source, refresh,
+            share_cache_with=("Pivot", "Second"), row=80, column=1, values=VALUES, name="Third",
             **AXES,
         )  # fmt: skip
         package.save_to(out)

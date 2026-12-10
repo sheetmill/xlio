@@ -119,8 +119,8 @@ def _field_changes(old: PivotField, new: PivotField) -> dict[str, str | None]:
         "1" if new.multiple_items else None)  # fmt: skip
     say("showAll", old.show_all, new.show_all, None if new.show_all else "0")
     say("insertBlankRow", old.blank_line, new.blank_line, "1" if new.blank_line else None)
-    say("includeNewItemsInFilter", old._include_new_items, new._include_new_items,
-        "1" if new._include_new_items else None)  # fmt: skip
+    say("includeNewItemsInFilter", old.include_new_items, new.include_new_items,
+        "1" if new.include_new_items else None)  # fmt: skip
     say("sortType", old.sort_type, new.sort_type,
         None if new.sort_type == "manual" else new.sort_type)  # fmt: skip
     if set(old.subtotals) != set(new.subtotals):
@@ -472,8 +472,8 @@ def changed(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
                          "own, where Excel adds one (not modeled yet)")  # fmt: skip
     data = _pivot_moves.moved(data, _pivot_moves.places(old), _pivot_moves.places(new),
                               numbered(old, new))  # fmt: skip
-    if old._show_values_row != new._show_values_row:
-        data = with_values_row(data, new._show_values_row)
+    if old.show_values_row != new.show_values_row:
+        data = with_values_row(data, new.show_values_row)
     if old.style != new.style and new.style is not None:
         s = new.style
         flags = (("showRowHeaders", s.show_row_headers), ("showColHeaders", s.show_column_headers),

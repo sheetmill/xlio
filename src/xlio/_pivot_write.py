@@ -925,7 +925,7 @@ def layout(
         header_row, data_row = 1, 1 + heads
     else:
         # "Show the Values row" puts one above two or more values' names (capture pivot_values_row)
-        headed = classic or (table._show_values_row and len(data) > 1)
+        headed = classic or (table.show_values_row and len(data) > 1)
         head_row = top + 1 if headed else top
         if headed:
             place = left if len(data) == 1 else first_column
@@ -1236,7 +1236,7 @@ def _no_fields(
         cells[top + 1, left + 1] = (got, "value", 0, data[0].number_format or 0)
         _page_cells(table, refresh, date1904, item, cells, top, left)
         return Layout(top, left, top + 1, left + 1, 1, 1, 1, cells, page_places(table)[1])
-    headed = int(table._show_values_row and len(data) > 1)  # capture pivot_values_row, two_alone
+    headed = int(table.show_values_row and len(data) > 1)  # capture pivot_values_row, two_alone
     if headed:
         cells[top, left] = (table.data_caption, "button", 0, 0)
     for d, df in enumerate(data):
@@ -2028,7 +2028,7 @@ def _new_field_xml(k: int, f: PivotField, build: TableBuild) -> str:
         a += ' showAll="0"'
     if f.blank_line:
         a += ' insertBlankRow="1"'
-    if f._include_new_items:
+    if f.include_new_items:
         a += ' includeNewItemsInFilter="1"'
     if f.sort_type != "manual":
         a += f' sortType="{f.sort_type}"'

@@ -88,9 +88,9 @@ def test_settings_of_the_cache_the_table_and_a_field():
         return read_cache(root, "", 1)
 
     plain, kept = read("", ""), read(' missingItemsLimit="0"', auto % 1)
-    assert (plain._auto_refresh, plain._missing_items_limit) == (False, None)
-    assert (kept._auto_refresh, kept._missing_items_limit) == (True, 0)
-    assert not read("", auto % 0)._auto_refresh
+    assert (plain.auto_refresh, plain.missing_items_limit) == (False, None)
+    assert (kept.auto_refresh, kept.missing_items_limit) == (True, 0)
+    assert not read("", auto % 0).auto_refresh
     hides = ('<extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="urn:b">'
              '<x14:pivotTableDefinition hideValuesRow="1"/></ext></extLst>')  # fmt: skip
     table = (f"<pivotTableDefinition {main}><pivotFields><pivotField %s/></pivotFields>%s"
@@ -98,9 +98,9 @@ def test_settings_of_the_cache_the_table_and_a_field():
     shown = read_pivot_table(ET.fromstring(table % ("", "")), "", plain)
     hidden = read_pivot_table(
         ET.fromstring(table % ('includeNewItemsInFilter="1"', hides)), "", plain)  # fmt: skip
-    assert shown._show_values_row
-    assert not hidden._show_values_row
-    assert [t.fields[0]._include_new_items for t in (shown, hidden)] == [False, True]
+    assert shown.show_values_row
+    assert not hidden.show_values_row
+    assert [t.fields[0].include_new_items for t in (shown, hidden)] == [False, True]
 
 
 def test_every_kind_of_cache_value():
