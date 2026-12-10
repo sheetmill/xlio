@@ -8,11 +8,12 @@
 over its own place, higher, and to another sheet, as Move PivotTable moves it: on Windows by the
 job's ``cut_range``, an operation listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
-on the Mac through AppleScript (cut range). The tables have page fields, formats of their own, no
-style, a slicer, or merged labels (refreshed first, which merges them). ``NAMES`` (Mac): a table's name set through AppleScript, alone,
-beside a slicer, and beside another table of the workbook. An ``.xlsx`` copy is saved, without a
-refresh. Recorded per case: the pivot, slicer and workbook parts' entries and every sheet's cells
-but the source's, each cell's format and borders resolved, its columns' widths and its merges.
+on the Mac through AppleScript (cut range, paste worksheet). The tables have page fields, formats
+of their own, no style, a slicer, or merged labels (refreshed first). ``NAMES`` (Mac): a table's
+name set through AppleScript, alone, beside a slicer, and beside another table of the workbook. An
+``.xlsx`` copy is saved, without a refresh. Recorded per case: the pivot, slicer and workbook
+parts' entries and every sheet's cells but the source's, each cell's format and borders resolved,
+its columns' widths and its merges.
 """
 
 from __future__ import annotations
@@ -153,9 +154,10 @@ def _script(case: str) -> str:
         return 'set name of pivot table "PT" of worksheet "Pivot" of wb to "Renamed"\n'
     (sheet, area), (to, cell) = (x.split("!") for x in MOVES[case][1:])
     refresh = 'refresh table (pivot table "PT" of worksheet "Pivot" of wb)\n'
-    return ((refresh if MOVES[case][0] == "merged" else "")
-            + f'cut range range "{area}" of worksheet "{sheet}" of wb '
-            f'destination range "{cell}" of worksheet "{to}" of wb\n')  # fmt: skip
+    move = (f'cut range range "{area}" of worksheet "{sheet}" of wb\n'
+            f'paste worksheet worksheet "{to}" of wb destination range "{cell}" of worksheet '
+            f'"{to}" of wb\n')  # fmt: skip
+    return (refresh if MOVES[case][0] == "merged" else "") + move
 
 
 def mac() -> Path:

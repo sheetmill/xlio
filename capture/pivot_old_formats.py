@@ -277,11 +277,23 @@ def _base(case: str) -> bytes:
 
 
 def records(data: bytes) -> list[list[str]]:
-    """The pivot table and cache parts and sheet ``Pivot``'s cells, formats resolved."""
+    """The pivot table and cache parts and sheet ``Pivot``'s cells, formats resolved.
+
+    A cell's font and fill are left empty where they are the workbook's first font and no fill,
+    its border's empty sides left out.
+    """
     parts = [r for r in pivot_refresh.records(data) if r[0] != "cell"]
-    plain = re.compile(r"<(left|right|top|bottom|diagonal)/>")
-    cells = [[*r[:-1], plain.sub("", r[-1])] for r in pivot_formats.bordered(data)]
-    return parts + cells
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        first = re.search(r"<font>.*?</font>", z.read("xl/styles.xml").decode("utf-8"), re.S)
+    font = "" if first is None else first[0]
+    return parts + [short(r, font) for r in pivot_formats.bordered(data)]
+
+
+def short(row: list[str], font: str) -> list[str]:
+    """A cell's row without what most cells share: the first font, no fill, empty sides."""
+    row = ["" if x in (font, '<fill><patternFill patternType="none"/></fill>') else x for x in row]
+    plain = re.sub(r"<(left|right|top|bottom|diagonal)/>", "", row[-1])
+    return [*row[:-1], "" if plain == "<border></border>" else plain]
 
 
 def bases(folder: Path) -> dict[str, Path]:
