@@ -1716,8 +1716,7 @@ RECORDS_PLACEHOLDER = "rId0"
 
 
 def new_cache_xml(
-    sheet: str,
-    ref: str,
+    source: str,
     names: Sequence[str],
     formats: Sequence[int],
     uid: str,
@@ -1727,6 +1726,7 @@ def new_cache_xml(
     """A new cache definition before its refresh, as the Insert > PivotTable dialog writes one.
 
     Its relationship to the records is :data:`RECORDS_PLACEHOLDER`, for the caller to replace.
+    ``source``: the attributes of its ``worksheetSource``.
     ``groups``: the grouped fields by name, those grouping adds (not among ``names``) after the
     source's, as Excel writes them (``tests/files/pivot_group``): an added field without records
     (``databaseField="0"``) and its base; a source field grouped itself, its base; a source field
@@ -1764,7 +1764,7 @@ def new_cache_xml(
         f'{_DECLARATION}<pivotCacheDefinition {_HEAD} r:id="{RECORDS_PLACEHOLDER}" '
         'refreshedBy="" refreshedDate="0" createdVersion="8" refreshedVersion="8" '
         f'minRefreshableVersion="3" recordCount="0" xr:uid="{uid}">'
-        f'<cacheSource type="worksheet"><worksheetSource ref="{ref}" sheet="{_esc(sheet)}"/>'
+        f'<cacheSource type="worksheet"><worksheetSource {source}/>'
         f'</cacheSource><cacheFields count="{len(names)}">{fields}</cacheFields>'
         f"{_CACHE_EXTENSIONS}</pivotCacheDefinition>"
     ).encode()

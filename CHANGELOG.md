@@ -275,6 +275,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from the computed result as a refresh writes them; `name=None` takes the first `PivotTableN` the
   workbook does not hold. A table over a value, a table, another pivot table or merged cells is
   refused; the columns' widths are the caller's.
+  Its source is a range, or the name of a table or of a workbook-wide defined name that is one
+  range (`add_pivot_table("Sales", ...)`), those made in the same edit too: the cache then names
+  it, as Excel does, and follows it as it grows (capture `pivot_source`).
 - `xlio.edit.Sheet.copy_table(source_sheet, table, *, name, row, column)`,
   `copy_comments(source_sheet, area, *, rows, columns, column_width, row_height)` (the sizes in points,
   to place the copied notes' boxes) and `copy_drawings(source_sheet, area, *,

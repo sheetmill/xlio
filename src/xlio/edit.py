@@ -30,6 +30,7 @@ import shutil
 import tempfile
 import uuid
 import xml.etree.ElementTree
+import xml.sax.saxutils
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
 from typing import Any, BinaryIO, Literal, NamedTuple, cast, get_args
@@ -88,6 +89,7 @@ from xlio._pivot_write import (
     BuildFunction,
     PivotRefresh,
     TableBuild,
+    _esc,
     blank_lines,
     cache_xml,
     data_field_names,
@@ -1661,7 +1663,7 @@ class Sheet:
         multiple_field_filters: bool = False,
         name: str | None = None,
     ) -> str:
-        """Make a pivot table of a range of the workbook, as the Insert > PivotTable dialog does.
+        """Make a pivot table of a range, a table or a name, as the Insert > PivotTable dialog does.
 
         Every shape :meth:`refresh_pivot` refreshes, written as Excel for Windows writes a
         table it makes (``tests/captures/windows/pivot_create.tsv``; Excel for Mac's
@@ -1691,8 +1693,11 @@ class Sheet:
         their parent's).
 
         Args:
-            source: The range with its header row, sheet-qualified (``"Data!A1:D9"``). Its
-                fields are ``refresh.source``'s keys, in the range's column order.
+            source: The range with its header row, sheet-qualified (``"Data!A1:D9"``), or the name
+                of a table or of a workbook-wide defined name that is one range (``"Sales"``):
+                the cache then names it, so that the pivot table follows it as it grows (capture
+                ``pivot_source``). Its fields are ``refresh.source``'s keys, in the range's column
+                order; a table's totals row is not read.
             refresh: The table's computation (``xlrecalc.pivot.compute``'s, field for field),
                 its items in Excel's build order. Its ``calculated_items`` are the cache's, in the
                 solve order.
@@ -1747,25 +1752,20 @@ class Sheet:
 
         Raises:
             KeyError: No sheet of the source's name.
-            ValueError: A setting that contradicts the build (an ``axis`` other than the
+            ValueError: A source that is none of these, or a name for something else than one range
+                of the workbook, a setting that contradicts the build (an ``axis`` other than the
                 field's place, ``data_field`` for a field not in ``values``, ``items`` other
                 than ``refresh``'s), a table :meth:`refresh_pivot` refuses (the message names
                 what), a ``refresh`` that does not agree with the source, fields and values
                 given, a name this sheet's pivot tables hold, or a table over a cell holding a
                 value or a formula, a table, another pivot table or merged cells.
         """
-        from xlio._clear import parse_box
-
         if (self._pivot_room is None or self._styles is None or self._stored_cells is None
                 or self._sheet_part is None):  # fmt: skip
             raise ValueError("a sheet not from a package")
-        sheet, bang, ref = source.rpartition("!")
-        if len(sheet) >= 2 and sheet[0] == sheet[-1] == "'":
-            sheet = sheet[1:-1].replace("''", "'")
-        box = parse_box(ref) if bang and sheet else None
-        if box is None or box[0] == box[2]:
-            raise ValueError(f"not a sheet's range with its header row: {source!r}")
-        self._sheet_part(sheet)
+        if self._package is None:
+            raise ValueError("a sheet not from a package")
+        written, box = self._package._pivot_source(source)
         if row < 1 or column < 1:
             raise ValueError(f"a pivot table at row {row}, column {column}, off the sheet")
         names = list(refresh.source)
@@ -1797,7 +1797,7 @@ class Sheet:
         if not build.rows and not build.columns and not build.data:  # the dialog's frame
             top_left = ref_of((top, column, top + 17, column + 2))  # (capture pivot_shapes)
         uid = _new_uid()
-        cache_data = new_cache_xml(sheet, ref_of(box), names, formats, uid, refresh.groups,
+        cache_data = new_cache_xml(written, names, formats, uid, refresh.groups,
                                    formulas)  # fmt: skip
         table_data = new_table_xml(name, top_left, build, _new_uid())
         fromstring = xml.etree.ElementTree.fromstring
@@ -3226,6 +3226,65 @@ class Package:
                                   plain=_plain_sorts(reading, slicers),
                                   sheet_ids=_sheet_ids(reading))  # fmt: skip
         raise KeyError(f"no pivot table named {name!r} on sheet {sheet!r}")
+
+    def _pivot_source(self, source: str) -> tuple[str, Box]:
+        """Where a new pivot table reads: its ``worksheetSource``'s attributes, and the range.
+
+        A table's name or a workbook's defined name is written by name, as Excel keeps it
+        (capture ``pivot_source``), those this edit makes among them.
+        """
+        from xlio._clear import parse_box
+        from xlio._print import _sheet_and_range
+
+        sheet, ref = _sheet_and_range(source)
+        box = parse_box(ref) if sheet else None
+        if sheet is None:
+            if self._reading is None:
+                self._reading = xlio.Workbook(self._book)
+            name, box = self._named_source(self._reading, source)
+            written = f'name="{_esc(name)}"'
+        else:
+            written = "" if box is None else f'ref="{ref_of(box)}" sheet="{_esc(sheet)}"'
+            if box is not None and box[0] < box[2]:
+                self._cells_part(sheet)
+        if box is None or box[0] == box[2]:
+            raise ValueError(f"not a sheet's range with its header row: {source!r}")
+        return written, box
+
+    def _named_source(self, reading: xlio.Workbook, name: str) -> tuple[str, Box | None]:
+        """The range of the table or the defined name ``name``, with the name as it is written."""
+        from xlio._clear import parse_box
+        from xlio._print import _sheet_and_range
+
+        tables = [
+            (t.display_name, parse_box(t.ref), t.header_row_count > 0, t.totals_row_count)
+            for s in reading.sheets if s.kind == "worksheet" for t in s.tables
+        ]  # fmt: skip
+        tables += [(t.name or "", t.box, t.header, int(t.totals))
+                   for s in self._sheets.values() for t in s._tables]  # fmt: skip
+        for found, box, header, totals in tables:
+            if found.casefold() == name.casefold() and box is not None:
+                if not header:
+                    raise ValueError(f"a pivot table of table {found!r}, which has no header row")
+                return found, (box[0], box[1], box[2] - totals, box[3])
+        if self._book_edit is not None:
+            named = [(n.name, xml.sax.saxutils.unescape(n.text), n.sheet is None)
+                     for n in self._book_edit.model.names]  # fmt: skip
+        else:
+            named = [(n.name, n.text, n.sheet is None) for n in reading.defined_names]
+        here = [(n, text) for n, text, everywhere in named
+                if everywhere and n.casefold() == name.casefold()]  # fmt: skip
+        if not here:
+            local = any(n.casefold() == name.casefold() for n, _, _ in named)
+            raise ValueError("no range with a sheet, table or defined name of the workbook: "
+                             f"{name!r}"
+                             + (" (a name of one sheet)" if local else ""))  # fmt: skip
+        sheet, ref = _sheet_and_range(here[0][1].strip())
+        box = parse_box(ref.replace("$", "")) if sheet else None
+        if box is None or sheet not in self.sheet_names:
+            raise ValueError(f"a pivot table of the name {here[0][0]!r}, which is not one range of "
+                             "the workbook")  # fmt: skip
+        return here[0][0], box
 
     def _pivot_room(self, sheet: str) -> _PivotRoom:
         """What a new pivot table on ``sheet`` keeps clear of, and the workbook's date system."""

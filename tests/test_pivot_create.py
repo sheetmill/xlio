@@ -157,6 +157,75 @@ def test_names_caches_and_parts(bases):
         assert types.count("pivotTable+xml") == 2
 
 
+@pytest.mark.parametrize("pending", [False, True])
+@pytest.mark.parametrize("kind", ["table", "name"])
+def test_a_source_by_name(bases, kind, pending):
+    """The cache names the table or the defined name, as Excel keeps it (capture
+    ``pivot_source``), whether the file holds it or this edit makes it."""
+    from xlio import TableColumn
+
+    refresh = _refresh(FILES / "basic.before.xlsx")
+    spec = {"row": 3, "column": 1, "rows": ["Region"], "columns": ["Product"],
+            "values": [("Amount", "sum")]}  # fmt: skip
+
+    def named(package: xlio.edit.Package) -> None:
+        if kind == "table":
+            columns = [TableColumn(k + 1, n) for k, n in enumerate(refresh.source)]
+            package.sheet("Data").add_table(1, 1, 9, 4, columns=columns, name="Sales")
+        else:
+            package.book.set_name("Src", "Data!$A$1:$D$9")
+
+    def saved(data: bytes, *steps) -> bytes:
+        out = io.BytesIO()
+        with xlio.edit.open(io.BytesIO(data)) as package:
+            for step in steps:
+                step(package)
+            package.save_to(out)
+        return out.getvalue()
+
+    def built(source: str):
+        return lambda package: package.sheet("Pivot").add_pivot_table(source, refresh, **spec)
+
+    written = "Sales" if kind == "table" else "Src"
+    data = bases["basic"].read_bytes()
+    if pending:
+        data = saved(data, named, built(written.upper()))
+    else:
+        data = saved(saved(data, named), built(written.lower()))
+    by_range = saved(bases["basic"].read_bytes(), built("Data!A1:D9"))
+
+    def parts(raw: bytes) -> tuple[str, list]:
+        book = xlio.open(io.BytesIO(raw))
+        (table,) = book["Pivot"].pivot_tables
+        text = book.parts.read(table.cache.part).decode()
+        source = re.search(r"<worksheetSource[^>]*>", text)
+        assert source is not None
+        cells = [(c.row, c.column, c.value) for c in book["Pivot"].cells()]
+        assert [len(r) for r in table.cache.records()] == [4] * 8
+        return source[0], cells
+
+    assert parts(data)[0] == f'<worksheetSource name="{written}"/>'
+    assert parts(by_range)[0] == '<worksheetSource ref="A1:D9" sheet="Data"/>'
+    assert parts(data)[1] == parts(by_range)[1]
+
+
+@pytest.mark.parametrize(
+    ("source", "message"),
+    [("Nothing", "no range with a sheet, table or defined name"), ("One", "one range of the"),
+     ("Local", "a name of one sheet"), ("Sum", "one range of the")],
+)  # fmt: skip
+def test_names_that_are_no_source(bases, source, message):
+    refresh = _refresh(FILES / "basic.before.xlsx")
+    with xlio.edit.open(bases["basic"]) as package:
+        package.book.set_name("One", "Data!$A$1:$D$9,Data!$F$1")
+        package.book.set_name("Sum", "SUM(Data!$A$1:$D$9)")
+        package.book.set_name("Local", "Data!$A$1:$D$9", sheet="Data")
+        with pytest.raises(ValueError, match=message):
+            package.sheet("Pivot").add_pivot_table(
+                source, refresh, row=3, column=1, rows=["Region"], values=[("Amount", "sum")]
+            )
+
+
 def test_refusals(bases):
     import dataclasses
 
