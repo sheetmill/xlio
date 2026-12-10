@@ -39,13 +39,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a label or value filter compares with (`value1`, `value2`); `PivotTable.calculated_items` (`CalculatedItem`, in the solve order) and
   `PivotItem.calculated`; `PivotTable.custom_list_sort` and `multiple_field_filters`; and
   `PivotCache.refreshed`, when the cache was last refreshed.
-- `xlio.edit.Workbook.set_pivot_table(table, definition, refreshes)`: an existing pivot table
+- `xlio.edit.Workbook.set_pivot_table(table, definition, refreshes, *, cell=None)`: an existing pivot table
   changed to the definition given, the reader's `PivotTable` with what changes replaced, as Excel
   changes one (capture `pivot_changes`, over the records its cache holds): its form, totals,
   captions, texts, merged labels and style; a field's subtotals, form, labels, sort, caption and
   items; the data fields, their function, name (`""` for Excel's), number format and Show Values
   As; its filters by label, value, date and Top 10, as Excel's object model writes them; its
-  source (a table that shares its cache then gets one of its own). A definition that contradicts itself is refused, naming where, before anything is
+  source (a table that shares its cache then gets one of its own); its name, and with `cell` its
+  place, on another sheet too (capture `pivot_moved`). A definition that contradicts itself is refused, naming where, before anything is
   written; fields moved between axes and groupings are refused. `add_pivot_table(filters=,
   multiple_field_filters=)` takes the same `PivotFilter`s, whose `None`s are derived: the type and
   the values alone give the comparison Excel writes. A date filter has whole days (`whole_day`)

@@ -13,6 +13,7 @@ import dataclasses
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping, Sequence
+from xml.sax.saxutils import unescape
 
 from xlio._pivot import (
     Axis,
@@ -307,6 +308,25 @@ def _refused(old: PivotTable, new: PivotTable) -> None:
         if x.data_field is not None and not 0 <= x.data_field < len(data):
             raise ValueError(f"a {x.filter_type} filter of field {names[x.field]!r}, by a data "
                              "field the table lacks")  # fmt: skip
+
+
+def readdressed(data: bytes, old: tuple[int, str], new: tuple[int, str]) -> bytes:
+    """A slicer's or timeline's cache naming a pivot table by its sheet's number and name anew.
+
+    As Excel writes one moved to another sheet or renamed (capture ``pivot_moved``).
+    """
+
+    def entry(m: re.Match[bytes]) -> bytes:
+        attrs = {k: unescape(v.decode(), {"&quot;": '"'})
+                 for k, v in re.findall(rb'(\w+)="([^"]*)"', m[0])}  # fmt: skip
+        if (attrs.get(b"tabId"), attrs.get(b"name", "").casefold()) != (
+                str(old[0]), old[1].casefold()):  # fmt: skip
+            return m[0]
+        made = re.sub(rb'\btabId="\d+"', b'tabId="%d"' % new[0], m[0], count=1)
+        named = b'name="' + _esc(new[1]).encode() + b'"'
+        return re.sub(rb'\bname="[^"]*"', lambda _: named, made, count=1)
+
+    return re.sub(rb"<(?:\w+:)?pivotTable\b[^>]*/>", entry, data)
 
 
 def _unmodeled(old: PivotTable, new: PivotTable) -> None:

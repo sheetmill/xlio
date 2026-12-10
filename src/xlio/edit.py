@@ -32,7 +32,7 @@ import tempfile
 import uuid
 import xml.etree.ElementTree
 import xml.sax.saxutils
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
 from typing import Any, BinaryIO, Literal, NamedTuple, cast, get_args
 
@@ -1297,8 +1297,46 @@ class Sheet:
             if cache.name.casefold() in names:
                 package._books().apply(DeleteName(cache.name))
 
-    def _refresh(self, step: _PivotStep, refresh: PivotRefresh) -> str:
-        """Refresh the pivot table of ``step``, and its cache where ``step.writes_cache``."""
+    def _vacate(self, step: _PivotStep) -> None:
+        """Empty the cells of the pivot table of ``step``, its page fields' too, before a move."""
+        for b in _own_boxes(step.table):
+            for r in range(b[0], b[2] + 1):
+                for c in range(b[1], b[3] + 1):
+                    self._cells[r, c] = Blank(0)
+        self._steps += [MergeStep("unmark", m) for m in step.merges]
+
+    def _check_room(self, box: Box, own: Sequence[Box]) -> None:
+        """Refuse a pivot table moved over another table, merged cells or a value.
+
+        ``own``: its boxes before the move, on this sheet, which it leaves.
+        """
+        assert self._pivot_room is not None
+        assert self._stored_cells is not None
+        boxes = [b for b in self._pivot_room(self.name).boxes if b not in own]
+        taken = [b for b in (*boxes, *(a.box for a in self._pivot_adds),
+                             *(t.box for t in self._tables), *(c.box for c in self._table_copies))
+                 if _overlaps(b, box)]  # fmt: skip
+        if taken:
+            raise ValueError(f"a pivot table at {ref_of(box)} would cover {ref_of(taken[0])}")
+        filled = [
+            (r, c) for r, c in self._stored_cells(self.name, ref_of(box))
+            if (r, c) not in self._cells
+        ] + [
+            (r, c) for (r, c), cell in self._cells.items()
+            if box[0] <= r <= box[2] and box[1] <= c <= box[3]
+            and isinstance(cell, Edit) and (cell.value is not None or cell.formula is not None)
+        ]  # fmt: skip
+        if filled:
+            raise ValueError(f"a pivot table at {ref_of(box)} over a value in "
+                             f"{ref_of((*filled[0], *filled[0]))}")  # fmt: skip
+
+    def _refresh(
+        self, step: _PivotStep, refresh: PivotRefresh, left: Sequence[Box] | None = None
+    ) -> str:
+        """Refresh the pivot table of ``step``, and its cache where ``step.writes_cache``.
+
+        ``left``: moved here, the boxes it left on this sheet, vacated.
+        """
         from xlio._clear import parse_box
 
         if self._styles is None or self._stored_cells is None:
@@ -1313,6 +1351,14 @@ class Sheet:
         refresh, at, merges = _laid_out(table, refresh, options, step.date1904)
         old = parse_box(table.location.ref) or (at.top, at.left, at.top, at.left)
         new = (at.top, at.left, at.bottom, at.right)
+        if left is not None:
+            first = min([at.top, *(r for r, _ in at.cells)])  # the page fields' rows included
+            if first < 1:
+                raise ValueError(f"a pivot table at {ref_of(new)}, whose page fields need "
+                                 f"{at.pages + 1} rows above it")  # fmt: skip
+            wide = max([at.right, *(c for _, c in at.cells)])
+            self._check_room(moved((first, at.left, at.bottom, wide), 0, 0), left)
+            old = new
         new_ref = _range_ref(*new)
         grown = [
             (r, c)
@@ -2191,6 +2237,14 @@ class _PivotStep(NamedTuple):
     """The slicer and timeline caches after the refresh, on the step that writes the cache."""
     stored: tuple[tuple[xlio.SlicerCache, ...], tuple[xlio.TimelineCache, ...]] | None = None
     """``slicers`` and ``timelines`` as the file holds them, where an edit changes them."""
+    views: tuple[xlio.SlicerCache | xlio.TimelineCache, ...] = ()
+    """Every slicer and timeline cache of its pivot cache, as stored."""
+    renamed: str | None = None
+    """Its name after the edit."""
+    to: tuple[str, int, int] | None = None
+    """Moved: the sheet, row and column of its new top left."""
+    moved: tuple[str, str, str] | None = None
+    """Moved to another sheet: its sheet's part, the other's, and the other's name."""
     own_cache: bool = False
     """The refresh makes it a pivot cache of its own (a source changed beside what stays on it)."""
     sheet_ids: Mapping[str, int] = {}
@@ -3123,6 +3177,42 @@ def _with_own_cache(edit: PackageEdit, p: _PivotStep) -> _PivotStep:
                       slicers=(), timelines=(), driven=frozenset())  # fmt: skip
 
 
+def _readdress(edit: PackageEdit, p: _PivotStep) -> None:
+    """What names a table renamed or moved to another sheet, as Excel writes it.
+
+    Its slicers' and timelines' caches and the sheets' relationships (capture ``pivot_moved``).
+    """
+    from xlio._pivot_change import readdressed
+
+    to = p.sheet if p.moved is None else p.moved[2]
+    old = p.sheet_ids[p.sheet.casefold()], p.table.name
+    new = p.sheet_ids[to.casefold()], p.table.name if p.renamed is None else p.renamed
+    for found in p.views:
+        edit.set(found.part, readdressed(edit.read(found.part), old, new))
+    if p.moved is not None:
+        source, target, _ = p.moved
+        for rid, _, part, external in edit.relationships(source):
+            if part == p.part and not external:
+                edit.set(rels_part(source), re.sub(
+                    rb'<(?:\w+:)?Relationship\b[^>]*\bId="' + rid.encode() + rb'"[^>]*/>', b"",
+                    edit.read(rels_part(source)), count=1))  # fmt: skip
+        edit.relate(target, p.part, f"{_REL}/pivotTable")
+
+
+def _own_boxes(table: xlio.PivotTable) -> list[Box]:
+    """Where a pivot table is drawn: its location, and its page fields above."""
+    from xlio._clear import parse_box
+
+    box, place = parse_box(table.location.ref), table.location
+    if box is None:
+        raise ValueError("the pivot table has no location")
+    out: list[Box] = [box]
+    if place.rows_per_page:
+        out.append((max(1, box[0] - 1 - place.rows_per_page), box[1], box[0] - 2,
+                    box[1] + 3 * max(place.columns_per_page, 1) - 2))  # fmt: skip
+    return out
+
+
 def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") -> None:
     """The refresh's cache definition, records and table definition, written into ``edit``."""
     if p.own_cache:
@@ -3175,7 +3265,13 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
                                           moves=not p.edits)  # fmt: skip
     if p.table.filters:
         data = _pivot_filters.refreshed(data, p.table, p.refresh, p.when.date(), p.date1904)
+    if p.renamed is not None:
+        named = f' name="{_esc(p.renamed)}"'.encode()
+        data = re.sub(rb'(<pivotTableDefinition\b[^>]*?)\sname="[^"]*"',
+                      lambda m: m[1] + named, data, count=1)  # fmt: skip
     edit.set(p.part, data)
+    if p.renamed is not None or p.moved is not None:
+        _readdress(edit, p)
 
 
 _REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -3475,6 +3571,7 @@ class Package:
                                   cache_data=reading.parts.read(cache),
                                   sheet=reading[sheet].name, workbook=self.workbook_part,
                                   slicers=slicers, timelines=timelines,
+                                  views=(*slicers, *timelines),
                                   driven=_slicer_write.driven_fields(
                                       reading[sheet].name, table, (*slicers, *timelines)),
                                   plain=_plain_sorts(reading, slicers),
@@ -4107,14 +4204,19 @@ class Workbook:
             package.sheet(step.sheet)._drop_views(step)
         return out
 
-    def _touched(self, refreshes: Mapping[tuple[str, str], PivotRefresh]) -> list[Sheet]:
-        return list({k[0].casefold(): self._package.sheet(k[0]) for k in refreshes}.values())
+    def _touched(
+        self, refreshes: Mapping[tuple[str, str], PivotRefresh], more: Iterable[str] = ()
+    ) -> list[Sheet]:
+        names = [*(k[0] for k in refreshes), *more]
+        return list({n.casefold(): self._package.sheet(n) for n in names}.values())
 
     def set_pivot_table(
         self,
         table: tuple[str, str],
         definition: xlio.PivotTable,
         refreshes: Mapping[tuple[str, str], PivotRefresh],
+        *,
+        cell: tuple[str, int, int] | None = None,
     ) -> dict[tuple[str, str], str]:
         """Change a pivot table to ``definition``, as Excel changes one that exists.
 
@@ -4159,6 +4261,10 @@ class Workbook:
                 field's ``name`` ``""`` is the one Excel gives (``Max of Amount``).
             refreshes: The table's refresh, and those of the tables a slicer connects it with,
                 whose marks of items without data they share, by sheet and name.
+            cell: Where the table goes, its sheet's name and the row and column of its top left,
+                below its page fields, 1-based; ``None``: where it is. As Excel moves a table cut
+                and pasted (capture ``pivot_moved``): its page fields go with it, its slicers'
+                caches name the other sheet, and the columns keep their widths.
 
         Returns:
             Each table's new range, by the keys of ``refreshes``.
@@ -4167,7 +4273,10 @@ class Workbook:
             KeyError: No such sheet or pivot table.
             ValueError: A definition of other fields or one that contradicts itself, named (an index
                 past the fields, items or data fields, a field on two axes, a filter by a data
-                field that is not there, two data fields of one name); a filter Excel refuses (a
+                field that is not there, two data fields of one name); a name another pivot table of
+                the sheet has, or a new one or a new sheet for a table with a PivotChart; a ``cell``
+                without room above for the page fields, or over a value, a table, another pivot
+                table or merged cells; a filter Excel refuses (a
                 second label or date filter, or a second value filter, on a field; a label filter on
                 dates, a date filter on none; a negative Top 10 sum, whose file it does not open); a
                 field moved between axes, grouped or ungrouped, or another change not captured; a
@@ -4181,7 +4290,8 @@ class Workbook:
             wanted = _pivot_change.checked(step.table, definition, refresh.source)
             own = step.table.filters
             data = _pivot_change.changed(unprefixed(step.table_data), step.table, wanted)
-            step = _with_table(step, data)
+            renamed = self._new_place(step, wanted.name, cell)
+            step = _with_table(step, data)._replace(renamed=renamed, to=cell)
             if wanted.filters == own:
                 return step
             given = _pivot_filters.checked(wanted.filters, step.table, refresh)
@@ -4200,7 +4310,6 @@ class Workbook:
         step = change(step, refresh)
         cache = _pivot_change.with_source(unprefixed(step.cache_data), source)
         step = _with_cache(step, cache, step.table.calculated_items)
-        sheet = self._package.sheet(key[0])
         names = [f.name for f in step.table.cache.fields]
         if step.sharing or step.slicers or step.timelines:  # a cache of its own
             driven = _slicer_write.driven_fields(step.sheet, step.table, step.timelines)
@@ -4210,8 +4319,8 @@ class Workbook:
             step = step._replace(own_cache=True)  # its slicers' fields keep their items
         else:
             ((step, refresh),) = _slicers_applied([(step, refresh)], self._package.platform)
-        with _all_or_nothing([sheet]):
-            return {key: sheet._refresh(step, refresh)}
+        with _all_or_nothing(self._touched(refreshes, [step.to[0]] if step.to else [])):
+            return {key: self._laid(key, step, refresh)}
 
     def _edited(
         self,
@@ -4297,12 +4406,56 @@ class Workbook:
                 step = change(step, refreshes[key])
             group.append((step, refreshes[key]))
         out: dict[tuple[str, str], str] = {}
-        with _all_or_nothing(self._touched(refreshes)):
+        with _all_or_nothing(self._touched(refreshes, [s.to[0] for s, _ in group if s.to])):
             group = _slicers_applied(group, package.platform, beside)
             for k, (key, (step, refresh)) in enumerate(zip(steps, group, strict=True)):
                 step = step._replace(cache_refresh=merged, writes_cache=k == 0)
-                out[key] = package.sheet(key[0])._refresh(step, refresh)
+                out[key] = self._laid(key, step, refresh)
         return out
+
+    def _new_place(
+        self, step: _PivotStep, name: str, cell: tuple[str, int, int] | None
+    ) -> str | None:
+        """The table's new name, or ``None`` for its own, checked with the sheet it goes to."""
+        package, old = self._package, step.table.name
+        where = step.sheet if cell is None else package.sheet(cell[0]).name
+        if cell is not None and (cell[1] < 1 or cell[2] < 1):
+            raise ValueError(f"a pivot table at row {cell[1]}, column {cell[2]}")
+        if name == old and where == step.sheet:
+            return None
+        if not name:
+            raise ValueError("a pivot table without a name")
+        taken = set(package._pivot_room(where).sheet_names)
+        if where == step.sheet:
+            taken.discard(old.casefold())
+        if name.casefold() in taken:
+            raise ValueError(f"a pivot table named {name!r} on sheet {where!r} already")
+        assert package._reading is not None
+        chart = _pivot_chart(package._reading, step.sheet, old)
+        if chart is not None:
+            raise ValueError(f"pivot table {old!r} has a PivotChart ({chart}), which names it")
+        return None if name == old else name
+
+    def _laid(self, key: tuple[str, str], step: _PivotStep, refresh: PivotRefresh) -> str:
+        """The table of ``step`` laid out where it stands, or where it moves (``step.to``)."""
+        from xlio._clear import parse_box
+
+        sheet = self._package.sheet(key[0])
+        if step.to is None:
+            return sheet._refresh(step, refresh)
+        name, row, column = step.to
+        target, own = self._package.sheet(name), _own_boxes(step.table)
+        box = own[0]
+        ref = _range_ref(row, column, row + box[2] - box[0], column + box[3] - box[1])
+        if parse_box(ref) == box and target is sheet:  # where it stands
+            return sheet._refresh(step, refresh)
+        sheet._vacate(step)
+        place = dataclasses.replace(step.table.location, ref=ref)
+        step = step._replace(table=dataclasses.replace(step.table, location=place))
+        if target is not sheet:
+            step = step._replace(moved=(sheet.part, target.part, target.name))
+        left = [*own, *(b for m in step.merges if (b := parse_box(m)) is not None)]
+        return target._refresh(step._replace(merges=()), refresh, left if target is sheet else ())
 
     def set_calculated_fields(
         self,

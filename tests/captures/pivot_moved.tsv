@@ -1,0 +1,1153 @@
+# suite: pivot_moved (capture/pivot_moved.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-10; method: each case's base (written by capture/pivot_moved.py from a table Excel for Windows built) opened, the pivot table's range cut and pasted elsewhere, or its name set, through AppleScript, and an .xlsx copy saved
+case	kind	index	xml
+right	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{74B76D48-9C3B-4E0A-843A-47317FD00876}" name="PT" cacheId="0" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="H5:K21" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField axis="axisCol" showAll="0"><items count="3"><item x="0"/><item x="1"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="15"><i><x/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i><x v="1"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i><x v="2"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="2"/></colFields><colItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+right	part	xl/worksheets/_rels/sheet2.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+right	column	Pivot!1:1	14.83203125	0
+right	column	Pivot!2:2	16.33203125	0
+right	column	Pivot!3:3	6.0	0
+right	column	Pivot!4:4	11.33203125	0
+right	cell	Pivot!8,5	'Sum of Amount'	<xf numFmtId="0" pivotButton="1"/>	
+right	cell	Pivot!9,5	'Column Labels'	<xf numFmtId="0" pivotButton="1"/>	
+right	cell	Pivot!8,6	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+right	cell	Pivot!9,6	2023.0	<xf numFmtId="0"/>	
+right	cell	Pivot!10,6	2024.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,6	'Grand Total'	<xf numFmtId="0"/>	
+right	cell	Pivot!8,7	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+right	cell	Pivot!9,7	37.1	<xf numFmtId="0"/>	
+right	cell	Pivot!10,7	18.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,7	55.1	<xf numFmtId="0"/>	
+right	cell	Pivot!8,8	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+right	cell	Pivot!9,8	10.1	<xf numFmtId="0"/>	
+right	cell	Pivot!10,8	30.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,8	40.1	<xf numFmtId="0"/>	
+right	cell	Pivot!8,9	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+right	cell	Pivot!9,9	20.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,9	20.0	<xf numFmtId="0"/>	
+right	cell	Pivot!8,10	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+right	cell	Pivot!10,10	-5.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,10	-5.0	<xf numFmtId="0"/>	
+right	cell	Pivot!8,11	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+right	cell	Pivot!9,11	7.0	<xf numFmtId="0"/>	
+right	cell	Pivot!10,11	-7.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,11	0.0	<xf numFmtId="0"/>	
+right	cell	Pivot!8,12	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+right	cell	Pivot!9,12	20.0	<xf numFmtId="0"/>	
+right	cell	Pivot!10,12	25.2	<xf numFmtId="0"/>	
+right	cell	Pivot!11,12	45.2	<xf numFmtId="0"/>	
+right	cell	Pivot!8,13	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+right	cell	Pivot!10,13	25.2	<xf numFmtId="0"/>	
+right	cell	Pivot!11,13	25.2	<xf numFmtId="0"/>	
+right	cell	Pivot!8,14	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+right	cell	Pivot!9,14	20.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,14	20.0	<xf numFmtId="0"/>	
+right	cell	Pivot!8,15	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+right	cell	Pivot!9,15	0.0	<xf numFmtId="0"/>	
+right	cell	Pivot!10,15	0.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,15	0.0	<xf numFmtId="0"/>	
+right	cell	Pivot!8,16	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+right	cell	Pivot!9,16	75.0	<xf numFmtId="0"/>	
+right	cell	Pivot!10,16	65.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,16	140.0	<xf numFmtId="0"/>	
+right	cell	Pivot!8,17	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+right	cell	Pivot!9,17	40.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,17	40.0	<xf numFmtId="0"/>	
+right	cell	Pivot!8,18	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+right	cell	Pivot!9,18	20.0	<xf numFmtId="0"/>	
+right	cell	Pivot!10,18	60.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,18	80.0	<xf numFmtId="0"/>	
+right	cell	Pivot!8,19	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+right	cell	Pivot!9,19	15.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,19	15.0	<xf numFmtId="0"/>	
+right	cell	Pivot!8,20	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+right	cell	Pivot!10,20	5.0	<xf numFmtId="0"/>	
+right	cell	Pivot!11,20	5.0	<xf numFmtId="0"/>	
+right	cell	Pivot!8,21	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+right	cell	Pivot!9,21	132.1	<xf numFmtId="0"/>	
+right	cell	Pivot!10,21	108.2	<xf numFmtId="0"/>	
+right	cell	Pivot!11,21	240.3	<xf numFmtId="0"/>	
+over	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{74B76D48-9C3B-4E0A-843A-47317FD00876}" name="PT" cacheId="1" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="B6:E22" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField axis="axisCol" showAll="0"><items count="3"><item x="0"/><item x="1"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="15"><i><x/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i><x v="1"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i><x v="2"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="2"/></colFields><colItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+over	part	xl/worksheets/_rels/sheet2.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+over	column	Pivot!1:1	14.83203125	0
+over	column	Pivot!2:2	16.33203125	0
+over	column	Pivot!3:3	6.0	0
+over	column	Pivot!4:4	11.33203125	0
+over	cell	Pivot!2,6	'Sum of Amount'	<xf numFmtId="0" pivotButton="1"/>	
+over	cell	Pivot!3,6	'Column Labels'	<xf numFmtId="0" pivotButton="1"/>	
+over	cell	Pivot!2,7	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+over	cell	Pivot!3,7	2023.0	<xf numFmtId="0"/>	
+over	cell	Pivot!4,7	2024.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,7	'Grand Total'	<xf numFmtId="0"/>	
+over	cell	Pivot!2,8	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+over	cell	Pivot!3,8	37.1	<xf numFmtId="0"/>	
+over	cell	Pivot!4,8	18.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,8	55.1	<xf numFmtId="0"/>	
+over	cell	Pivot!2,9	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+over	cell	Pivot!3,9	10.1	<xf numFmtId="0"/>	
+over	cell	Pivot!4,9	30.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,9	40.1	<xf numFmtId="0"/>	
+over	cell	Pivot!2,10	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+over	cell	Pivot!3,10	20.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,10	20.0	<xf numFmtId="0"/>	
+over	cell	Pivot!2,11	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+over	cell	Pivot!4,11	-5.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,11	-5.0	<xf numFmtId="0"/>	
+over	cell	Pivot!2,12	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+over	cell	Pivot!3,12	7.0	<xf numFmtId="0"/>	
+over	cell	Pivot!4,12	-7.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,12	0.0	<xf numFmtId="0"/>	
+over	cell	Pivot!2,13	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+over	cell	Pivot!3,13	20.0	<xf numFmtId="0"/>	
+over	cell	Pivot!4,13	25.2	<xf numFmtId="0"/>	
+over	cell	Pivot!5,13	45.2	<xf numFmtId="0"/>	
+over	cell	Pivot!2,14	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+over	cell	Pivot!4,14	25.2	<xf numFmtId="0"/>	
+over	cell	Pivot!5,14	25.2	<xf numFmtId="0"/>	
+over	cell	Pivot!2,15	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+over	cell	Pivot!3,15	20.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,15	20.0	<xf numFmtId="0"/>	
+over	cell	Pivot!2,16	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+over	cell	Pivot!3,16	0.0	<xf numFmtId="0"/>	
+over	cell	Pivot!4,16	0.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,16	0.0	<xf numFmtId="0"/>	
+over	cell	Pivot!2,17	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+over	cell	Pivot!3,17	75.0	<xf numFmtId="0"/>	
+over	cell	Pivot!4,17	65.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,17	140.0	<xf numFmtId="0"/>	
+over	cell	Pivot!2,18	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+over	cell	Pivot!3,18	40.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,18	40.0	<xf numFmtId="0"/>	
+over	cell	Pivot!2,19	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+over	cell	Pivot!3,19	20.0	<xf numFmtId="0"/>	
+over	cell	Pivot!4,19	60.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,19	80.0	<xf numFmtId="0"/>	
+over	cell	Pivot!2,20	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+over	cell	Pivot!3,20	15.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,20	15.0	<xf numFmtId="0"/>	
+over	cell	Pivot!2,21	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+over	cell	Pivot!4,21	5.0	<xf numFmtId="0"/>	
+over	cell	Pivot!5,21	5.0	<xf numFmtId="0"/>	
+over	cell	Pivot!2,22	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+over	cell	Pivot!3,22	132.1	<xf numFmtId="0"/>	
+over	cell	Pivot!4,22	108.2	<xf numFmtId="0"/>	
+over	cell	Pivot!5,22	240.3	<xf numFmtId="0"/>	
+down	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{74B76D48-9C3B-4E0A-843A-47317FD00876}" name="PT" cacheId="2" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="A30:D46" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField axis="axisCol" showAll="0"><items count="3"><item x="0"/><item x="1"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="15"><i><x/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i><x v="1"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i><x v="2"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="2"/></colFields><colItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+down	part	xl/worksheets/_rels/sheet2.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+down	column	Pivot!1:1	14.83203125	0
+down	column	Pivot!2:2	16.33203125	0
+down	column	Pivot!3:3	6.0	0
+down	column	Pivot!4:4	11.33203125	0
+down	cell	Pivot!1,30	'Sum of Amount'	<xf numFmtId="0" pivotButton="1"/>	
+down	cell	Pivot!2,30	'Column Labels'	<xf numFmtId="0" pivotButton="1"/>	
+down	cell	Pivot!1,31	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+down	cell	Pivot!2,31	2023.0	<xf numFmtId="0"/>	
+down	cell	Pivot!3,31	2024.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,31	'Grand Total'	<xf numFmtId="0"/>	
+down	cell	Pivot!1,32	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+down	cell	Pivot!2,32	37.1	<xf numFmtId="0"/>	
+down	cell	Pivot!3,32	18.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,32	55.1	<xf numFmtId="0"/>	
+down	cell	Pivot!1,33	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+down	cell	Pivot!2,33	10.1	<xf numFmtId="0"/>	
+down	cell	Pivot!3,33	30.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,33	40.1	<xf numFmtId="0"/>	
+down	cell	Pivot!1,34	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+down	cell	Pivot!2,34	20.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,34	20.0	<xf numFmtId="0"/>	
+down	cell	Pivot!1,35	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+down	cell	Pivot!3,35	-5.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,35	-5.0	<xf numFmtId="0"/>	
+down	cell	Pivot!1,36	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+down	cell	Pivot!2,36	7.0	<xf numFmtId="0"/>	
+down	cell	Pivot!3,36	-7.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,36	0.0	<xf numFmtId="0"/>	
+down	cell	Pivot!1,37	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+down	cell	Pivot!2,37	20.0	<xf numFmtId="0"/>	
+down	cell	Pivot!3,37	25.2	<xf numFmtId="0"/>	
+down	cell	Pivot!4,37	45.2	<xf numFmtId="0"/>	
+down	cell	Pivot!1,38	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+down	cell	Pivot!3,38	25.2	<xf numFmtId="0"/>	
+down	cell	Pivot!4,38	25.2	<xf numFmtId="0"/>	
+down	cell	Pivot!1,39	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+down	cell	Pivot!2,39	20.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,39	20.0	<xf numFmtId="0"/>	
+down	cell	Pivot!1,40	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+down	cell	Pivot!2,40	0.0	<xf numFmtId="0"/>	
+down	cell	Pivot!3,40	0.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,40	0.0	<xf numFmtId="0"/>	
+down	cell	Pivot!1,41	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+down	cell	Pivot!2,41	75.0	<xf numFmtId="0"/>	
+down	cell	Pivot!3,41	65.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,41	140.0	<xf numFmtId="0"/>	
+down	cell	Pivot!1,42	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+down	cell	Pivot!2,42	40.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,42	40.0	<xf numFmtId="0"/>	
+down	cell	Pivot!1,43	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+down	cell	Pivot!2,43	20.0	<xf numFmtId="0"/>	
+down	cell	Pivot!3,43	60.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,43	80.0	<xf numFmtId="0"/>	
+down	cell	Pivot!1,44	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+down	cell	Pivot!2,44	15.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,44	15.0	<xf numFmtId="0"/>	
+down	cell	Pivot!1,45	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+down	cell	Pivot!3,45	5.0	<xf numFmtId="0"/>	
+down	cell	Pivot!4,45	5.0	<xf numFmtId="0"/>	
+down	cell	Pivot!1,46	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+down	cell	Pivot!2,46	132.1	<xf numFmtId="0"/>	
+down	cell	Pivot!3,46	108.2	<xf numFmtId="0"/>	
+down	cell	Pivot!4,46	240.3	<xf numFmtId="0"/>	
+top	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{74B76D48-9C3B-4E0A-843A-47317FD00876}" name="PT" cacheId="3" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="F1:I17" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField axis="axisCol" showAll="0"><items count="3"><item x="0"/><item x="1"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="15"><i><x/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i><x v="1"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i><x v="2"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="2"/></colFields><colItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+top	part	xl/worksheets/_rels/sheet2.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+top	column	Pivot!1:1	14.83203125	0
+top	column	Pivot!2:2	16.33203125	0
+top	column	Pivot!3:3	6.0	0
+top	column	Pivot!4:4	11.33203125	0
+top	cell	Pivot!6,1	'Sum of Amount'	<xf numFmtId="0" pivotButton="1"/>	
+top	cell	Pivot!7,1	'Column Labels'	<xf numFmtId="0" pivotButton="1"/>	
+top	cell	Pivot!6,2	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+top	cell	Pivot!7,2	2023.0	<xf numFmtId="0"/>	
+top	cell	Pivot!8,2	2024.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,2	'Grand Total'	<xf numFmtId="0"/>	
+top	cell	Pivot!6,3	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+top	cell	Pivot!7,3	37.1	<xf numFmtId="0"/>	
+top	cell	Pivot!8,3	18.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,3	55.1	<xf numFmtId="0"/>	
+top	cell	Pivot!6,4	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+top	cell	Pivot!7,4	10.1	<xf numFmtId="0"/>	
+top	cell	Pivot!8,4	30.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,4	40.1	<xf numFmtId="0"/>	
+top	cell	Pivot!6,5	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+top	cell	Pivot!7,5	20.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,5	20.0	<xf numFmtId="0"/>	
+top	cell	Pivot!6,6	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+top	cell	Pivot!8,6	-5.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,6	-5.0	<xf numFmtId="0"/>	
+top	cell	Pivot!6,7	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+top	cell	Pivot!7,7	7.0	<xf numFmtId="0"/>	
+top	cell	Pivot!8,7	-7.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,7	0.0	<xf numFmtId="0"/>	
+top	cell	Pivot!6,8	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+top	cell	Pivot!7,8	20.0	<xf numFmtId="0"/>	
+top	cell	Pivot!8,8	25.2	<xf numFmtId="0"/>	
+top	cell	Pivot!9,8	45.2	<xf numFmtId="0"/>	
+top	cell	Pivot!6,9	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+top	cell	Pivot!8,9	25.2	<xf numFmtId="0"/>	
+top	cell	Pivot!9,9	25.2	<xf numFmtId="0"/>	
+top	cell	Pivot!6,10	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+top	cell	Pivot!7,10	20.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,10	20.0	<xf numFmtId="0"/>	
+top	cell	Pivot!6,11	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+top	cell	Pivot!7,11	0.0	<xf numFmtId="0"/>	
+top	cell	Pivot!8,11	0.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,11	0.0	<xf numFmtId="0"/>	
+top	cell	Pivot!6,12	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+top	cell	Pivot!7,12	75.0	<xf numFmtId="0"/>	
+top	cell	Pivot!8,12	65.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,12	140.0	<xf numFmtId="0"/>	
+top	cell	Pivot!6,13	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+top	cell	Pivot!7,13	40.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,13	40.0	<xf numFmtId="0"/>	
+top	cell	Pivot!6,14	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+top	cell	Pivot!7,14	20.0	<xf numFmtId="0"/>	
+top	cell	Pivot!8,14	60.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,14	80.0	<xf numFmtId="0"/>	
+top	cell	Pivot!6,15	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+top	cell	Pivot!7,15	15.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,15	15.0	<xf numFmtId="0"/>	
+top	cell	Pivot!6,16	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+top	cell	Pivot!8,16	5.0	<xf numFmtId="0"/>	
+top	cell	Pivot!9,16	5.0	<xf numFmtId="0"/>	
+top	cell	Pivot!6,17	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+top	cell	Pivot!7,17	132.1	<xf numFmtId="0"/>	
+top	cell	Pivot!8,17	108.2	<xf numFmtId="0"/>	
+top	cell	Pivot!9,17	240.3	<xf numFmtId="0"/>	
+sheet	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{74B76D48-9C3B-4E0A-843A-47317FD00876}" name="PT" cacheId="4" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="M3:P19" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField axis="axisCol" showAll="0"><items count="3"><item x="0"/><item x="1"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="15"><i><x/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i><x v="1"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i><x v="2"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="2"/></colFields><colItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+sheet	part	xl/worksheets/_rels/sheet1.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+sheet	cell	Data!13,3	'Sum of Amount'	<xf numFmtId="0" pivotButton="1"/>	
+sheet	cell	Data!14,3	'Column Labels'	<xf numFmtId="0" pivotButton="1"/>	
+sheet	cell	Data!13,4	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+sheet	cell	Data!14,4	2023.0	<xf numFmtId="0"/>	
+sheet	cell	Data!15,4	2024.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,4	'Grand Total'	<xf numFmtId="0"/>	
+sheet	cell	Data!13,5	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+sheet	cell	Data!14,5	37.1	<xf numFmtId="0"/>	
+sheet	cell	Data!15,5	18.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,5	55.1	<xf numFmtId="0"/>	
+sheet	cell	Data!13,6	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+sheet	cell	Data!14,6	10.1	<xf numFmtId="0"/>	
+sheet	cell	Data!15,6	30.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,6	40.1	<xf numFmtId="0"/>	
+sheet	cell	Data!13,7	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+sheet	cell	Data!14,7	20.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,7	20.0	<xf numFmtId="0"/>	
+sheet	cell	Data!13,8	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+sheet	cell	Data!15,8	-5.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,8	-5.0	<xf numFmtId="0"/>	
+sheet	cell	Data!13,9	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+sheet	cell	Data!14,9	7.0	<xf numFmtId="0"/>	
+sheet	cell	Data!15,9	-7.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,9	0.0	<xf numFmtId="0"/>	
+sheet	cell	Data!13,10	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+sheet	cell	Data!14,10	20.0	<xf numFmtId="0"/>	
+sheet	cell	Data!15,10	25.2	<xf numFmtId="0"/>	
+sheet	cell	Data!16,10	45.2	<xf numFmtId="0"/>	
+sheet	cell	Data!13,11	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+sheet	cell	Data!15,11	25.2	<xf numFmtId="0"/>	
+sheet	cell	Data!16,11	25.2	<xf numFmtId="0"/>	
+sheet	cell	Data!13,12	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+sheet	cell	Data!14,12	20.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,12	20.0	<xf numFmtId="0"/>	
+sheet	cell	Data!13,13	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+sheet	cell	Data!14,13	0.0	<xf numFmtId="0"/>	
+sheet	cell	Data!15,13	0.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,13	0.0	<xf numFmtId="0"/>	
+sheet	cell	Data!13,14	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+sheet	cell	Data!14,14	75.0	<xf numFmtId="0"/>	
+sheet	cell	Data!15,14	65.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,14	140.0	<xf numFmtId="0"/>	
+sheet	cell	Data!13,15	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+sheet	cell	Data!14,15	40.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,15	40.0	<xf numFmtId="0"/>	
+sheet	cell	Data!13,16	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+sheet	cell	Data!14,16	20.0	<xf numFmtId="0"/>	
+sheet	cell	Data!15,16	60.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,16	80.0	<xf numFmtId="0"/>	
+sheet	cell	Data!13,17	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+sheet	cell	Data!14,17	15.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,17	15.0	<xf numFmtId="0"/>	
+sheet	cell	Data!13,18	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+sheet	cell	Data!15,18	5.0	<xf numFmtId="0"/>	
+sheet	cell	Data!16,18	5.0	<xf numFmtId="0"/>	
+sheet	cell	Data!13,19	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+sheet	cell	Data!14,19	132.1	<xf numFmtId="0"/>	
+sheet	cell	Data!15,19	108.2	<xf numFmtId="0"/>	
+sheet	cell	Data!16,19	240.3	<xf numFmtId="0"/>	
+sheet	column	Pivot!1:1	14.83203125	0
+sheet	column	Pivot!2:2	16.33203125	0
+sheet	column	Pivot!3:3	6.0	0
+sheet	column	Pivot!4:4	11.33203125	0
+two_values	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{893C62B1-3BF4-4D16-A242-51FDDFF0A58C}" name="PT" cacheId="5" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="K3:Q20" firstHeaderRow="1" firstDataRow="3" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField axis="axisCol" showAll="0"><items count="3"><item x="0"/><item x="1"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="15"><i><x/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i><x v="1"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i><x v="2"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i t="grand"><x/></i></rowItems><colFields count="2"><field x="2"/><field x="-2"/></colFields><colItems count="6"><i><x/><x/></i><i r="1" i="1"><x v="1"/></i><i><x v="1"/><x/></i><i r="1" i="1"><x v="1"/></i><i t="grand"><x/></i><i t="grand" i="1"><x/></i></colItems><dataFields count="2"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/><dataField name="Count of Amount2" fld="3" subtotal="count" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+two_values	part	xl/worksheets/_rels/sheet2.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+two_values	column	Pivot!1:1	13.1640625	0
+two_values	column	Pivot!2:2	16.33203125	0
+two_values	column	Pivot!3:3	17.5	0
+two_values	column	Pivot!4:4	14.83203125	0
+two_values	column	Pivot!5:5	17.5	0
+two_values	column	Pivot!6:6	19.83203125	0
+two_values	column	Pivot!7:7	22.5	0
+two_values	cell	Pivot!12,3	'Column Labels'	<xf numFmtId="0" pivotButton="1"/>	
+two_values	cell	Pivot!12,4	2023.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!14,4	2024.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,4	'Total Sum of Amount'	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,4	'Total Count of Amount2'	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,5	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+two_values	cell	Pivot!12,5	'Sum of Amount'	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,5	'Count of Amount2'	<xf numFmtId="0"/>	
+two_values	cell	Pivot!14,5	'Sum of Amount'	<xf numFmtId="0"/>	
+two_values	cell	Pivot!15,5	'Count of Amount2'	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,6	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+two_values	cell	Pivot!12,6	37.1	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,6	3.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!14,6	18.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!15,6	3.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,6	55.1	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,6	6.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,7	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+two_values	cell	Pivot!12,7	10.1	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,7	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!14,7	30.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!15,7	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,7	40.1	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,7	2.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,8	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+two_values	cell	Pivot!12,8	20.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,8	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,8	20.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,8	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,9	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+two_values	cell	Pivot!14,9	-5.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!15,9	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,9	-5.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,9	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,10	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+two_values	cell	Pivot!12,10	7.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,10	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!14,10	-7.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!15,10	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,10	0.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,10	2.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,11	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+two_values	cell	Pivot!12,11	20.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,11	2.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!14,11	25.2	<xf numFmtId="0"/>	
+two_values	cell	Pivot!15,11	2.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,11	45.2	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,11	4.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,12	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+two_values	cell	Pivot!14,12	25.2	<xf numFmtId="0"/>	
+two_values	cell	Pivot!15,12	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,12	25.2	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,12	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,13	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+two_values	cell	Pivot!12,13	20.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,13	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,13	20.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,13	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,14	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+two_values	cell	Pivot!12,14	0.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,14	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!14,14	0.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!15,14	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,14	0.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,14	2.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,15	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+two_values	cell	Pivot!12,15	75.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,15	3.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!14,15	65.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!15,15	2.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,15	140.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,15	5.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,16	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+two_values	cell	Pivot!12,16	40.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,16	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,16	40.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,16	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,17	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+two_values	cell	Pivot!12,17	20.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,17	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!14,17	60.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!15,17	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,17	80.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,17	2.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,18	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+two_values	cell	Pivot!12,18	15.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,18	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,18	15.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,18	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,19	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+two_values	cell	Pivot!14,19	5.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!15,19	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,19	5.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,19	1.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!11,20	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+two_values	cell	Pivot!12,20	132.1	<xf numFmtId="0"/>	
+two_values	cell	Pivot!13,20	8.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!14,20	108.2	<xf numFmtId="0"/>	
+two_values	cell	Pivot!15,20	7.0	<xf numFmtId="0"/>	
+two_values	cell	Pivot!16,20	240.3	<xf numFmtId="0"/>	
+two_values	cell	Pivot!17,20	15.0	<xf numFmtId="0"/>	
+formats	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{74B76D48-9C3B-4E0A-843A-47317FD00876}" name="PT" cacheId="6" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="H5:K21" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField axis="axisCol" showAll="0"><items count="3"><item x="0"/><item x="1"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="15"><i><x/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i><x v="1"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i><x v="2"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="2"/></colFields><colItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><formats count="4"><format dxfId="3"><pivotArea dataOnly="0" labelOnly="1" fieldPosition="0"><references count="1"><reference field="0" count="1"><x v="0"/></reference></references></pivotArea></format><format dxfId="2"><pivotArea outline="0" fieldPosition="0"><references count="2"><reference field="0" count="1" selected="0"><x v="1"/></reference><reference field="1" count="1"><x v="0"/></reference></references></pivotArea></format><format dxfId="1"><pivotArea outline="0" fieldPosition="0"><references count="1"><reference field="0" count="0" defaultSubtotal="1"/></references></pivotArea></format><format dxfId="0"><pivotArea grandRow="1" outline="0" fieldPosition="0"/></format></formats><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+formats	part	xl/worksheets/_rels/sheet2.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+formats	column	Pivot!1:1	14.83203125	0
+formats	column	Pivot!2:2	16.33203125	0
+formats	column	Pivot!3:3	6.0	0
+formats	column	Pivot!4:4	11.33203125	0
+formats	cell	Pivot!8,5	'Sum of Amount'	<xf numFmtId="0" pivotButton="1"/>	
+formats	cell	Pivot!9,5	'Column Labels'	<xf numFmtId="0" pivotButton="1"/>	
+formats	cell	Pivot!8,6	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+formats	cell	Pivot!9,6	2023.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!10,6	2024.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,6	'Grand Total'	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,7	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+formats	cell	Pivot!9,7	37.1	<xf numFmtId="0"/>	
+formats	cell	Pivot!10,7	18.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,7	55.1	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,8	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+formats	cell	Pivot!9,8	10.1	<xf numFmtId="0"/>	
+formats	cell	Pivot!10,8	30.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,8	40.1	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,9	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+formats	cell	Pivot!9,9	20.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,9	20.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,10	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+formats	cell	Pivot!10,10	-5.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,10	-5.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,11	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+formats	cell	Pivot!9,11	7.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!10,11	-7.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,11	0.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,12	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+formats	cell	Pivot!9,12	20.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!10,12	25.2	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,12	45.2	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,13	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+formats	cell	Pivot!10,13	25.2	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,13	25.2	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,14	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+formats	cell	Pivot!9,14	20.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,14	20.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,15	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+formats	cell	Pivot!9,15	0.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!10,15	0.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,15	0.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,16	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+formats	cell	Pivot!9,16	75.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!10,16	65.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,16	140.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,17	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+formats	cell	Pivot!9,17	40.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,17	40.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,18	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+formats	cell	Pivot!9,18	20.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!10,18	60.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,18	80.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,19	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+formats	cell	Pivot!9,19	15.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,19	15.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,20	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+formats	cell	Pivot!10,20	5.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,20	5.0	<xf numFmtId="0"/>	
+formats	cell	Pivot!8,21	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+formats	cell	Pivot!9,21	132.1	<xf numFmtId="0"/>	
+formats	cell	Pivot!10,21	108.2	<xf numFmtId="0"/>	
+formats	cell	Pivot!11,21	240.3	<xf numFmtId="0"/>	
+no_style	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{74B76D48-9C3B-4E0A-843A-47317FD00876}" name="PT" cacheId="7" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="H5:K21" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField axis="axisCol" showAll="0"><items count="3"><item x="0"/><item x="1"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="15"><i><x/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i><x v="1"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i><x v="2"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="2"/></colFields><colItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+no_style	part	xl/worksheets/_rels/sheet2.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+no_style	column	Pivot!1:1	14.83203125	0
+no_style	column	Pivot!2:2	16.33203125	0
+no_style	column	Pivot!3:3	6.0	0
+no_style	column	Pivot!4:4	11.33203125	0
+no_style	cell	Pivot!8,5	'Sum of Amount'	<xf numFmtId="0" pivotButton="1"/>	
+no_style	cell	Pivot!9,5	'Column Labels'	<xf numFmtId="0" pivotButton="1"/>	
+no_style	cell	Pivot!8,6	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+no_style	cell	Pivot!9,6	2023.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!10,6	2024.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,6	'Grand Total'	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,7	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+no_style	cell	Pivot!9,7	37.1	<xf numFmtId="0"/>	
+no_style	cell	Pivot!10,7	18.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,7	55.1	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,8	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+no_style	cell	Pivot!9,8	10.1	<xf numFmtId="0"/>	
+no_style	cell	Pivot!10,8	30.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,8	40.1	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,9	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+no_style	cell	Pivot!9,9	20.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,9	20.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,10	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+no_style	cell	Pivot!10,10	-5.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,10	-5.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,11	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+no_style	cell	Pivot!9,11	7.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!10,11	-7.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,11	0.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,12	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+no_style	cell	Pivot!9,12	20.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!10,12	25.2	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,12	45.2	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,13	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+no_style	cell	Pivot!10,13	25.2	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,13	25.2	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,14	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+no_style	cell	Pivot!9,14	20.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,14	20.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,15	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+no_style	cell	Pivot!9,15	0.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!10,15	0.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,15	0.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,16	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+no_style	cell	Pivot!9,16	75.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!10,16	65.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,16	140.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,17	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+no_style	cell	Pivot!9,17	40.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,17	40.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,18	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+no_style	cell	Pivot!9,18	20.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!10,18	60.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,18	80.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,19	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+no_style	cell	Pivot!9,19	15.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,19	15.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,20	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+no_style	cell	Pivot!10,20	5.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,20	5.0	<xf numFmtId="0"/>	
+no_style	cell	Pivot!8,21	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+no_style	cell	Pivot!9,21	132.1	<xf numFmtId="0"/>	
+no_style	cell	Pivot!10,21	108.2	<xf numFmtId="0"/>	
+no_style	cell	Pivot!11,21	240.3	<xf numFmtId="0"/>	
+merged	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{74B76D48-9C3B-4E0A-843A-47317FD00876}" name="PT" cacheId="14" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" mergeItem="1" createdVersion="6" indent="0" compact="0" compactData="0" multipleFieldFilters="0"><location ref="H5:L21" firstHeaderRow="1" firstDataRow="2" firstDataCol="2"/><pivotFields count="4"><pivotField axis="axisRow" compact="0" outline="0" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" compact="0" outline="0" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField axis="axisCol" compact="0" outline="0" showAll="0"><items count="3"><item x="0"/><item x="1"/><item t="default"/></items></pivotField><pivotField dataField="1" compact="0" outline="0" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="15"><i><x/><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i t="default"><x/></i><i><x v="1"/><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i t="default"><x v="1"/></i><i><x v="2"/><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i t="default"><x v="2"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="2"/></colFields><colItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+merged	part	xl/worksheets/_rels/sheet2.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+merged	column	Pivot!1:1	14.83203125	0
+merged	column	Pivot!2:2	12.33203125	0
+merged	column	Pivot!3:4	9.6640625	0
+merged	column	Pivot!5:5	10.0	0
+merged	merge	Pivot!H21:I21
+merged	merge	Pivot!H7:H10
+merged	merge	Pivot!H11:I11
+merged	merge	Pivot!H12:H14
+merged	merge	Pivot!H15:I15
+merged	merge	Pivot!H16:H19
+merged	merge	Pivot!H20:I20
+merged	cell	Pivot!8,5	'Sum of Amount'	<xf numFmtId="0" pivotButton="1" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!9,5	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!10,5	'Year'	<xf numFmtId="0" pivotButton="1" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!11,5	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!12,5	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!8,6	'Region'	<xf numFmtId="0" pivotButton="1" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!9,6	'Product'	<xf numFmtId="0" pivotButton="1" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!10,6	2023.0	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!11,6	2024.0	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!12,6	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!8,7	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!9,7	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!10,7	10.1	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,7	30.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,7	40.1	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,8	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!9,8	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!10,8	20.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,8	None	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,8	20.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,9	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!9,9	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!10,9	None	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,9	-5.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,9	-5.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,10	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!9,10	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!10,10	7.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,10	-7.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,10	0.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,11	'East Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!9,11	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!10,11	37.1	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,11	18.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,11	55.1	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,12	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!9,12	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!10,12	None	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,12	25.2	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,12	25.2	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,13	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!9,13	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!10,13	20.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,13	None	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,13	20.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,14	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!9,14	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!10,14	0.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,14	0.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,14	0.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,15	'North Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!9,15	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!10,15	20.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,15	25.2	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,15	45.2	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,16	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!9,16	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!10,16	40.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,16	None	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,16	40.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,17	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!9,17	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!10,17	20.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,17	60.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,17	80.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,18	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!9,18	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!10,18	15.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,18	None	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,18	15.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,19	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!9,19	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!10,19	None	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,19	5.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,19	5.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,20	'West Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!9,20	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!10,20	75.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,20	65.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,20	140.0	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!8,21	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>	
+merged	cell	Pivot!9,21	None	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="center"/></xf>	
+merged	cell	Pivot!10,21	132.1	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!11,21	108.2	<xf numFmtId="0" applyNumberFormat="1"/>	
+merged	cell	Pivot!12,21	240.3	<xf numFmtId="0" applyNumberFormat="1"/>	
+page	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{47F81EE5-964D-46C4-84E8-EBD3F5B3B343}" name="PT" cacheId="15" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="H7:K12" firstHeaderRow="1" firstDataRow="2" firstDataCol="1" rowPageCount="1" colPageCount="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisPage" showAll="0"><items count="4"><item x="0"/><item x="1"/><item x="2"/><item t="default"/></items></pivotField><pivotField axis="axisCol" showAll="0"><items count="3"><item x="1"/><item x="0"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="4"><i><x/></i><i><x v="1"/></i><i><x v="2"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="2"/></colFields><colItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></colItems><pageFields count="1"><pageField fld="1" hier="-1"/></pageFields><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+page	part	xl/worksheets/_rels/sheet3.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+page	cell	Next!1,1	'Region'	<xf numFmtId="0"/>	
+page	cell	Next!2,1	'Product'	<xf numFmtId="0"/>	
+page	cell	Next!3,1	'Channel'	<xf numFmtId="0"/>	
+page	cell	Next!4,1	'Amount'	<xf numFmtId="0"/>	
+page	cell	Next!1,2	'East'	<xf numFmtId="0"/>	
+page	cell	Next!2,2	'Apple'	<xf numFmtId="0"/>	
+page	cell	Next!3,2	'Web'	<xf numFmtId="0"/>	
+page	cell	Next!4,2	11.0	<xf numFmtId="0"/>	
+page	cell	Next!1,3	'East'	<xf numFmtId="0"/>	
+page	cell	Next!2,3	'Banana'	<xf numFmtId="0"/>	
+page	cell	Next!3,3	'Store'	<xf numFmtId="0"/>	
+page	cell	Next!4,3	20.0	<xf numFmtId="0"/>	
+page	cell	Next!1,4	'West'	<xf numFmtId="0"/>	
+page	cell	Next!2,4	'Apple'	<xf numFmtId="0"/>	
+page	cell	Next!3,4	'Web'	<xf numFmtId="0"/>	
+page	cell	Next!4,4	30.0	<xf numFmtId="0"/>	
+page	cell	Next!1,5	'West'	<xf numFmtId="0"/>	
+page	cell	Next!2,5	'Cherry'	<xf numFmtId="0"/>	
+page	cell	Next!3,5	'Store'	<xf numFmtId="0"/>	
+page	cell	Next!4,5	40.0	<xf numFmtId="0"/>	
+page	cell	Next!1,6	'North'	<xf numFmtId="0"/>	
+page	cell	Next!2,6	'Kiwi'	<xf numFmtId="0"/>	
+page	cell	Next!3,6	'Web'	<xf numFmtId="0"/>	
+page	cell	Next!4,6	50.0	<xf numFmtId="0"/>	
+page	cell	Next!1,7	'East'	<xf numFmtId="0"/>	
+page	cell	Next!2,7	'Apple'	<xf numFmtId="0"/>	
+page	cell	Next!3,7	'Phone'	<xf numFmtId="0"/>	
+page	cell	Next!4,7	5.0	<xf numFmtId="0"/>	
+page	cell	Next!1,8	'West'	<xf numFmtId="0"/>	
+page	cell	Next!2,8	'Apple'	<xf numFmtId="0"/>	
+page	cell	Next!3,8	'Store'	<xf numFmtId="0"/>	
+page	cell	Next!4,8	7.0	<xf numFmtId="0"/>	
+page	column	Pivot!1:1	14.83203125	0
+page	column	Pivot!2:2	16.33203125	0
+page	column	Pivot!3:3	5.33203125	0
+page	column	Pivot!4:4	11.33203125	0
+page	cell	Pivot!8,5	'Product'	<xf numFmtId="0" pivotButton="1"/>	
+page	cell	Pivot!9,5	'(All)'	<xf numFmtId="0"/>	
+page	cell	Pivot!8,7	'Sum of Amount'	<xf numFmtId="0" pivotButton="1"/>	
+page	cell	Pivot!9,7	'Column Labels'	<xf numFmtId="0" pivotButton="1"/>	
+page	cell	Pivot!8,8	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+page	cell	Pivot!9,8	'Store'	<xf numFmtId="0"/>	
+page	cell	Pivot!10,8	'Web'	<xf numFmtId="0"/>	
+page	cell	Pivot!11,8	'Grand Total'	<xf numFmtId="0"/>	
+page	cell	Pivot!8,9	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+page	cell	Pivot!9,9	25.0	<xf numFmtId="0"/>	
+page	cell	Pivot!10,9	10.0	<xf numFmtId="0"/>	
+page	cell	Pivot!11,9	35.0	<xf numFmtId="0"/>	
+page	cell	Pivot!8,10	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+page	cell	Pivot!10,10	50.0	<xf numFmtId="0"/>	
+page	cell	Pivot!11,10	50.0	<xf numFmtId="0"/>	
+page	cell	Pivot!8,11	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+page	cell	Pivot!9,11	47.0	<xf numFmtId="0"/>	
+page	cell	Pivot!10,11	30.0	<xf numFmtId="0"/>	
+page	cell	Pivot!11,11	77.0	<xf numFmtId="0"/>	
+page	cell	Pivot!8,12	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+page	cell	Pivot!9,12	72.0	<xf numFmtId="0"/>	
+page	cell	Pivot!10,12	90.0	<xf numFmtId="0"/>	
+page	cell	Pivot!11,12	162.0	<xf numFmtId="0"/>	
+page_sheet	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{47F81EE5-964D-46C4-84E8-EBD3F5B3B343}" name="PT" cacheId="16" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="M5:P10" firstHeaderRow="1" firstDataRow="2" firstDataCol="1" rowPageCount="1" colPageCount="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisPage" showAll="0"><items count="4"><item x="0"/><item x="1"/><item x="2"/><item t="default"/></items></pivotField><pivotField axis="axisCol" showAll="0"><items count="3"><item x="1"/><item x="0"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="4"><i><x/></i><i><x v="1"/></i><i><x v="2"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="2"/></colFields><colItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></colItems><pageFields count="1"><pageField fld="1" hier="-1"/></pageFields><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+page_sheet	part	xl/worksheets/_rels/sheet1.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+page_sheet	cell	Data!13,3	'Product'	<xf numFmtId="0" pivotButton="1"/>	
+page_sheet	cell	Data!14,3	'(All)'	<xf numFmtId="0"/>	
+page_sheet	cell	Data!13,5	'Sum of Amount'	<xf numFmtId="0" pivotButton="1"/>	
+page_sheet	cell	Data!14,5	'Column Labels'	<xf numFmtId="0" pivotButton="1"/>	
+page_sheet	cell	Data!13,6	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+page_sheet	cell	Data!14,6	'Store'	<xf numFmtId="0"/>	
+page_sheet	cell	Data!15,6	'Web'	<xf numFmtId="0"/>	
+page_sheet	cell	Data!16,6	'Grand Total'	<xf numFmtId="0"/>	
+page_sheet	cell	Data!13,7	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+page_sheet	cell	Data!14,7	25.0	<xf numFmtId="0"/>	
+page_sheet	cell	Data!15,7	10.0	<xf numFmtId="0"/>	
+page_sheet	cell	Data!16,7	35.0	<xf numFmtId="0"/>	
+page_sheet	cell	Data!13,8	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+page_sheet	cell	Data!15,8	50.0	<xf numFmtId="0"/>	
+page_sheet	cell	Data!16,8	50.0	<xf numFmtId="0"/>	
+page_sheet	cell	Data!13,9	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+page_sheet	cell	Data!14,9	47.0	<xf numFmtId="0"/>	
+page_sheet	cell	Data!15,9	30.0	<xf numFmtId="0"/>	
+page_sheet	cell	Data!16,9	77.0	<xf numFmtId="0"/>	
+page_sheet	cell	Data!13,10	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+page_sheet	cell	Data!14,10	72.0	<xf numFmtId="0"/>	
+page_sheet	cell	Data!15,10	90.0	<xf numFmtId="0"/>	
+page_sheet	cell	Data!16,10	162.0	<xf numFmtId="0"/>	
+page_sheet	cell	Next!1,1	'Region'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!2,1	'Product'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!3,1	'Channel'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!4,1	'Amount'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!1,2	'East'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!2,2	'Apple'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!3,2	'Web'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!4,2	11.0	<xf numFmtId="0"/>	
+page_sheet	cell	Next!1,3	'East'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!2,3	'Banana'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!3,3	'Store'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!4,3	20.0	<xf numFmtId="0"/>	
+page_sheet	cell	Next!1,4	'West'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!2,4	'Apple'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!3,4	'Web'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!4,4	30.0	<xf numFmtId="0"/>	
+page_sheet	cell	Next!1,5	'West'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!2,5	'Cherry'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!3,5	'Store'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!4,5	40.0	<xf numFmtId="0"/>	
+page_sheet	cell	Next!1,6	'North'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!2,6	'Kiwi'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!3,6	'Web'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!4,6	50.0	<xf numFmtId="0"/>	
+page_sheet	cell	Next!1,7	'East'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!2,7	'Apple'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!3,7	'Phone'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!4,7	5.0	<xf numFmtId="0"/>	
+page_sheet	cell	Next!1,8	'West'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!2,8	'Apple'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!3,8	'Store'	<xf numFmtId="0"/>	
+page_sheet	cell	Next!4,8	7.0	<xf numFmtId="0"/>	
+page_sheet	column	Pivot!1:1	14.83203125	0
+page_sheet	column	Pivot!2:2	16.33203125	0
+page_sheet	column	Pivot!3:3	5.33203125	0
+page_sheet	column	Pivot!4:4	11.33203125	0
+slicer	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{4CE07B26-4B78-4C1C-A6B9-75F3B3FD04D4}" name="PT" cacheId="17" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="H5:I7" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="5"><pivotField axis="axisRow" showAll="0"><items count="5"><item h="1" x="1"/><item h="1" x="2"/><item x="3"/><item h="1" x="0"/><item t="default"/></items></pivotField><pivotField showAll="0"/><pivotField showAll="0"/><pivotField numFmtId="164" showAll="0"/><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="2"><i><x v="2"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="4" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+slicer	part	xl/slicerCaches/slicerCache1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<slicerCacheDefinition xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x xr10" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:xr10="http://schemas.microsoft.com/office/spreadsheetml/2016/revision10" name="Slicer_Region" xr10:uid="{A2A622ED-BEB6-4215-94ED-EB282EA0BF61}" sourceName="Region"><pivotTables><pivotTable tabId="3" name="PT"/></pivotTables><data><tabular pivotCacheId="1801096601"><items count="4"><i x="1"/><i x="2"/><i x="3" s="1"/><i x="0"/></items></tabular></data></slicerCacheDefinition>
+slicer	part	xl/worksheets/_rels/sheet3.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2007/relationships/slicer" Target="../slicers/slicer1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+slicer	cell	Next!1,1	'Region'	<xf numFmtId="0"/>	
+slicer	cell	Next!2,1	'Product'	<xf numFmtId="0"/>	
+slicer	cell	Next!3,1	'Code'	<xf numFmtId="0"/>	
+slicer	cell	Next!4,1	'Date'	<xf numFmtId="0"/>	
+slicer	cell	Next!5,1	'Amount'	<xf numFmtId="0"/>	
+slicer	cell	Next!1,2	'West'	<xf numFmtId="0"/>	
+slicer	cell	Next!2,2	'pear'	<xf numFmtId="0"/>	
+slicer	cell	Next!3,2	10.0	<xf numFmtId="0"/>	
+slicer	cell	Next!4,2	45092.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer	cell	Next!5,2	11.0	<xf numFmtId="0"/>	
+slicer	cell	Next!1,3	'East'	<xf numFmtId="0"/>	
+slicer	cell	Next!2,3	'Apple'	<xf numFmtId="0"/>	
+slicer	cell	Next!3,3	3.0	<xf numFmtId="0"/>	
+slicer	cell	Next!4,3	45311.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer	cell	Next!5,3	12.0	<xf numFmtId="0"/>	
+slicer	cell	Next!1,4	'Alpha'	<xf numFmtId="0"/>	
+slicer	cell	Next!2,4	'kiwi'	<xf numFmtId="0"/>	
+slicer	cell	Next!3,4	2.0	<xf numFmtId="0"/>	
+slicer	cell	Next!4,4	45474.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer	cell	Next!5,4	13.0	<xf numFmtId="0"/>	
+slicer	cell	Next!1,5	'West'	<xf numFmtId="0"/>	
+slicer	cell	Next!2,5	'Apple'	<xf numFmtId="0"/>	
+slicer	cell	Next!3,5	7.0	<xf numFmtId="0"/>	
+slicer	cell	Next!4,5	45702.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer	cell	Next!5,5	14.0	<xf numFmtId="0"/>	
+slicer	cell	Next!1,6	'South'	<xf numFmtId="0"/>	
+slicer	cell	Next!3,6	3.0	<xf numFmtId="0"/>	
+slicer	cell	Next!4,6	45626.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer	cell	Next!5,6	15.0	<xf numFmtId="0"/>	
+slicer	cell	Next!1,7	'East'	<xf numFmtId="0"/>	
+slicer	cell	Next!2,7	'cherry'	<xf numFmtId="0"/>	
+slicer	cell	Next!3,7	10.0	<xf numFmtId="0"/>	
+slicer	cell	Next!4,7	45817.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer	cell	Next!5,7	16.0	<xf numFmtId="0"/>	
+slicer	cell	Next!1,8	'Alpha'	<xf numFmtId="0"/>	
+slicer	cell	Next!2,8	'pear'	<xf numFmtId="0"/>	
+slicer	cell	Next!3,8	2.0	<xf numFmtId="0"/>	
+slicer	cell	Next!4,8	45356.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer	cell	Next!5,8	17.0	<xf numFmtId="0"/>	
+slicer	cell	Next!1,9	'West'	<xf numFmtId="0"/>	
+slicer	cell	Next!2,9	'kiwi'	<xf numFmtId="0"/>	
+slicer	cell	Next!3,9	3.0	<xf numFmtId="0"/>	
+slicer	cell	Next!4,9	45922.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer	cell	Next!5,9	18.0	<xf numFmtId="0"/>	
+slicer	cell	Next!1,10	'South'	<xf numFmtId="0"/>	
+slicer	cell	Next!2,10	'cherry'	<xf numFmtId="0"/>	
+slicer	cell	Next!3,10	10.0	<xf numFmtId="0"/>	
+slicer	cell	Next!4,10	45311.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer	cell	Next!5,10	19.0	<xf numFmtId="0"/>	
+slicer	cell	Next!1,11	'East'	<xf numFmtId="0"/>	
+slicer	cell	Next!2,11	'pear'	<xf numFmtId="0"/>	
+slicer	cell	Next!3,11	2.0	<xf numFmtId="0"/>	
+slicer	cell	Next!4,11	46022.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer	cell	Next!5,11	20.0	<xf numFmtId="0"/>	
+slicer	cell	Next!1,12	'South'	<xf numFmtId="0"/>	
+slicer	cell	Next!2,12	'Apple'	<xf numFmtId="0"/>	
+slicer	cell	Next!3,12	7.0	<xf numFmtId="0"/>	
+slicer	cell	Next!4,12	45657.60416666666	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer	cell	Next!5,12	21.0	<xf numFmtId="0"/>	
+slicer	column	Pivot!1:1	13.1640625	0
+slicer	column	Pivot!2:2	14.83203125	0
+slicer	cell	Pivot!8,5	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+slicer	cell	Pivot!9,5	'Sum of Amount'	<xf numFmtId="0"/>	
+slicer	cell	Pivot!8,6	'South'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+slicer	cell	Pivot!9,6	55.0	<xf numFmtId="0"/>	
+slicer	cell	Pivot!8,7	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+slicer	cell	Pivot!9,7	55.0	<xf numFmtId="0"/>	
+slicer_sheet	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{4CE07B26-4B78-4C1C-A6B9-75F3B3FD04D4}" name="PT" cacheId="18" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="M3:N5" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="5"><pivotField axis="axisRow" showAll="0"><items count="5"><item h="1" x="1"/><item h="1" x="2"/><item x="3"/><item h="1" x="0"/><item t="default"/></items></pivotField><pivotField showAll="0"/><pivotField showAll="0"/><pivotField numFmtId="164" showAll="0"/><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="2"><i><x v="2"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="4" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+slicer_sheet	part	xl/slicerCaches/slicerCache1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<slicerCacheDefinition xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x xr10" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:xr10="http://schemas.microsoft.com/office/spreadsheetml/2016/revision10" name="Slicer_Region" xr10:uid="{A2A622ED-BEB6-4215-94ED-EB282EA0BF61}" sourceName="Region"><pivotTables><pivotTable tabId="1" name="PT"/></pivotTables><data><tabular pivotCacheId="1801096601"><items count="4"><i x="1"/><i x="2"/><i x="3" s="1"/><i x="0"/></items></tabular></data></slicerCacheDefinition>
+slicer_sheet	part	xl/worksheets/_rels/sheet1.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+slicer_sheet	part	xl/worksheets/_rels/sheet3.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.microsoft.com/office/2007/relationships/slicer" Target="../slicers/slicer1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>
+slicer_sheet	cell	Data!13,3	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+slicer_sheet	cell	Data!14,3	'Sum of Amount'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Data!13,4	'South'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+slicer_sheet	cell	Data!14,4	55.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Data!13,5	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+slicer_sheet	cell	Data!14,5	55.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!1,1	'Region'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!2,1	'Product'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!3,1	'Code'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!4,1	'Date'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!5,1	'Amount'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!1,2	'West'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!2,2	'pear'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!3,2	10.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!4,2	45092.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer_sheet	cell	Next!5,2	11.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!1,3	'East'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!2,3	'Apple'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!3,3	3.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!4,3	45311.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer_sheet	cell	Next!5,3	12.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!1,4	'Alpha'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!2,4	'kiwi'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!3,4	2.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!4,4	45474.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer_sheet	cell	Next!5,4	13.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!1,5	'West'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!2,5	'Apple'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!3,5	7.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!4,5	45702.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer_sheet	cell	Next!5,5	14.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!1,6	'South'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!3,6	3.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!4,6	45626.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer_sheet	cell	Next!5,6	15.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!1,7	'East'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!2,7	'cherry'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!3,7	10.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!4,7	45817.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer_sheet	cell	Next!5,7	16.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!1,8	'Alpha'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!2,8	'pear'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!3,8	2.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!4,8	45356.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer_sheet	cell	Next!5,8	17.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!1,9	'West'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!2,9	'kiwi'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!3,9	3.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!4,9	45922.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer_sheet	cell	Next!5,9	18.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!1,10	'South'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!2,10	'cherry'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!3,10	10.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!4,10	45311.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer_sheet	cell	Next!5,10	19.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!1,11	'East'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!2,11	'pear'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!3,11	2.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!4,11	46022.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer_sheet	cell	Next!5,11	20.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!1,12	'South'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!2,12	'Apple'	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!3,12	7.0	<xf numFmtId="0"/>	
+slicer_sheet	cell	Next!4,12	45657.60416666666	<xf numFmtId="164" applyNumberFormat="1"/>	
+slicer_sheet	cell	Next!5,12	21.0	<xf numFmtId="0"/>	
+slicer_sheet	column	Pivot!1:1	13.1640625	0
+slicer_sheet	column	Pivot!2:2	14.83203125	0
+name	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{74B76D48-9C3B-4E0A-843A-47317FD00876}" name="Renamed" cacheId="19" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="A3:D19" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/><pivotFields count="4"><pivotField axis="axisRow" showAll="0"><items count="4"><item x="0"/><item x="2"/><item x="1"/><item t="default"/></items></pivotField><pivotField axis="axisRow" showAll="0"><items count="5"><item x="0"/><item x="1"/><item x="2"/><item x="3"/><item t="default"/></items></pivotField><pivotField axis="axisCol" showAll="0"><items count="3"><item x="0"/><item x="1"/><item t="default"/></items></pivotField><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="2"><field x="0"/><field x="1"/></rowFields><rowItems count="15"><i><x/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i><x v="1"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i><x v="2"/></i><i r="1"><x/></i><i r="1"><x v="1"/></i><i r="1"><x v="2"/></i><i r="1"><x v="3"/></i><i t="grand"><x/></i></rowItems><colFields count="1"><field x="2"/></colFields><colItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="3" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+name	part	xl/worksheets/_rels/sheet2.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+name	column	Pivot!1:1	14.83203125	0
+name	column	Pivot!2:2	16.33203125	0
+name	column	Pivot!3:3	6.0	0
+name	column	Pivot!4:4	11.33203125	0
+name	cell	Pivot!1,3	'Sum of Amount'	<xf numFmtId="0" pivotButton="1"/>	
+name	cell	Pivot!2,3	'Column Labels'	<xf numFmtId="0" pivotButton="1"/>	
+name	cell	Pivot!1,4	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+name	cell	Pivot!2,4	2023.0	<xf numFmtId="0"/>	
+name	cell	Pivot!3,4	2024.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,4	'Grand Total'	<xf numFmtId="0"/>	
+name	cell	Pivot!1,5	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name	cell	Pivot!2,5	37.1	<xf numFmtId="0"/>	
+name	cell	Pivot!3,5	18.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,5	55.1	<xf numFmtId="0"/>	
+name	cell	Pivot!1,6	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+name	cell	Pivot!2,6	10.1	<xf numFmtId="0"/>	
+name	cell	Pivot!3,6	30.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,6	40.1	<xf numFmtId="0"/>	
+name	cell	Pivot!1,7	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+name	cell	Pivot!2,7	20.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,7	20.0	<xf numFmtId="0"/>	
+name	cell	Pivot!1,8	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+name	cell	Pivot!3,8	-5.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,8	-5.0	<xf numFmtId="0"/>	
+name	cell	Pivot!1,9	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+name	cell	Pivot!2,9	7.0	<xf numFmtId="0"/>	
+name	cell	Pivot!3,9	-7.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,9	0.0	<xf numFmtId="0"/>	
+name	cell	Pivot!1,10	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name	cell	Pivot!2,10	20.0	<xf numFmtId="0"/>	
+name	cell	Pivot!3,10	25.2	<xf numFmtId="0"/>	
+name	cell	Pivot!4,10	45.2	<xf numFmtId="0"/>	
+name	cell	Pivot!1,11	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+name	cell	Pivot!3,11	25.2	<xf numFmtId="0"/>	
+name	cell	Pivot!4,11	25.2	<xf numFmtId="0"/>	
+name	cell	Pivot!1,12	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+name	cell	Pivot!2,12	20.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,12	20.0	<xf numFmtId="0"/>	
+name	cell	Pivot!1,13	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+name	cell	Pivot!2,13	0.0	<xf numFmtId="0"/>	
+name	cell	Pivot!3,13	0.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,13	0.0	<xf numFmtId="0"/>	
+name	cell	Pivot!1,14	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name	cell	Pivot!2,14	75.0	<xf numFmtId="0"/>	
+name	cell	Pivot!3,14	65.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,14	140.0	<xf numFmtId="0"/>	
+name	cell	Pivot!1,15	'A'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+name	cell	Pivot!2,15	40.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,15	40.0	<xf numFmtId="0"/>	
+name	cell	Pivot!1,16	'B'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+name	cell	Pivot!2,16	20.0	<xf numFmtId="0"/>	
+name	cell	Pivot!3,16	60.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,16	80.0	<xf numFmtId="0"/>	
+name	cell	Pivot!1,17	'C'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+name	cell	Pivot!2,17	15.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,17	15.0	<xf numFmtId="0"/>	
+name	cell	Pivot!1,18	'D'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>	
+name	cell	Pivot!3,18	5.0	<xf numFmtId="0"/>	
+name	cell	Pivot!4,18	5.0	<xf numFmtId="0"/>	
+name	cell	Pivot!1,19	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name	cell	Pivot!2,19	132.1	<xf numFmtId="0"/>	
+name	cell	Pivot!3,19	108.2	<xf numFmtId="0"/>	
+name	cell	Pivot!4,19	240.3	<xf numFmtId="0"/>	
+name_slicer	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{4CE07B26-4B78-4C1C-A6B9-75F3B3FD04D4}" name="Renamed" cacheId="20" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="A3:B5" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="5"><pivotField axis="axisRow" showAll="0"><items count="5"><item h="1" x="1"/><item h="1" x="2"/><item x="3"/><item h="1" x="0"/><item t="default"/></items></pivotField><pivotField showAll="0"/><pivotField showAll="0"/><pivotField numFmtId="164" showAll="0"/><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="2"><i><x v="2"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="4" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+name_slicer	part	xl/slicerCaches/slicerCache1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<slicerCacheDefinition xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x xr10" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:xr10="http://schemas.microsoft.com/office/spreadsheetml/2016/revision10" name="Slicer_Region" xr10:uid="{A2A622ED-BEB6-4215-94ED-EB282EA0BF61}" sourceName="Region"><pivotTables><pivotTable tabId="3" name="Renamed"/></pivotTables><data><tabular pivotCacheId="1801096601"><items count="4"><i x="1"/><i x="2"/><i x="3" s="1"/><i x="0"/></items></tabular></data></slicerCacheDefinition>
+name_slicer	part	xl/worksheets/_rels/sheet3.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2007/relationships/slicer" Target="../slicers/slicer1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+name_slicer	cell	Next!1,1	'Region'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!2,1	'Product'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!3,1	'Code'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!4,1	'Date'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!5,1	'Amount'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!1,2	'West'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!2,2	'pear'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!3,2	10.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!4,2	45092.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_slicer	cell	Next!5,2	11.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!1,3	'East'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!2,3	'Apple'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!3,3	3.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!4,3	45311.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_slicer	cell	Next!5,3	12.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!1,4	'Alpha'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!2,4	'kiwi'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!3,4	2.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!4,4	45474.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_slicer	cell	Next!5,4	13.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!1,5	'West'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!2,5	'Apple'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!3,5	7.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!4,5	45702.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_slicer	cell	Next!5,5	14.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!1,6	'South'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!3,6	3.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!4,6	45626.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_slicer	cell	Next!5,6	15.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!1,7	'East'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!2,7	'cherry'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!3,7	10.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!4,7	45817.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_slicer	cell	Next!5,7	16.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!1,8	'Alpha'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!2,8	'pear'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!3,8	2.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!4,8	45356.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_slicer	cell	Next!5,8	17.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!1,9	'West'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!2,9	'kiwi'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!3,9	3.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!4,9	45922.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_slicer	cell	Next!5,9	18.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!1,10	'South'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!2,10	'cherry'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!3,10	10.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!4,10	45311.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_slicer	cell	Next!5,10	19.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!1,11	'East'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!2,11	'pear'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!3,11	2.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!4,11	46022.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_slicer	cell	Next!5,11	20.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!1,12	'South'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!2,12	'Apple'	<xf numFmtId="0"/>	
+name_slicer	cell	Next!3,12	7.0	<xf numFmtId="0"/>	
+name_slicer	cell	Next!4,12	45657.60416666666	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_slicer	cell	Next!5,12	21.0	<xf numFmtId="0"/>	
+name_slicer	column	Pivot!1:1	13.1640625	0
+name_slicer	column	Pivot!2:2	14.83203125	0
+name_slicer	cell	Pivot!1,3	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+name_slicer	cell	Pivot!2,3	'Sum of Amount'	<xf numFmtId="0"/>	
+name_slicer	cell	Pivot!1,4	'South'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name_slicer	cell	Pivot!2,4	55.0	<xf numFmtId="0"/>	
+name_slicer	cell	Pivot!1,5	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name_slicer	cell	Pivot!2,5	55.0	<xf numFmtId="0"/>	
+name_shared	part	xl/pivotTables/pivotTable1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{2597554D-8167-42CE-806F-1151AD9DFBE7}" name="Renamed" cacheId="21" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="A3:B6" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="5"><pivotField axis="axisRow" showAll="0"><items count="5"><item x="1"/><item h="1" x="2"/><item x="3"/><item h="1" x="0"/><item t="default"/></items></pivotField><pivotField showAll="0"/><pivotField showAll="0"/><pivotField numFmtId="164" showAll="0"/><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="3"><i><x/></i><i><x v="2"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="4" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+name_shared	part	xl/pivotTables/pivotTable2.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="xr" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" xr:uid="{B0C6E3FB-9980-425B-AF1E-9E9C43475B49}" name="PT" cacheId="21" applyNumberFormats="0" applyBorderFormats="0" applyFontFormats="0" applyPatternFormats="0" applyAlignmentFormats="0" applyWidthHeightFormats="1" dataCaption="Values" updatedVersion="8" minRefreshableVersion="3" useAutoFormatting="1" itemPrintTitles="1" createdVersion="6" indent="0" multipleFieldFilters="0"><location ref="A3:B8" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="5"><pivotField axis="axisRow" showAll="0"><items count="5"><item x="1"/><item x="2"/><item x="3"/><item x="0"/><item t="default"/></items></pivotField><pivotField showAll="0"/><pivotField showAll="0"/><pivotField numFmtId="164" showAll="0"/><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="5"><i><x/></i><i><x v="1"/></i><i><x v="2"/></i><i><x v="3"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Amount" fld="4" baseField="0" baseItem="0"/></dataFields><pivotTableStyleInfo name="PivotStyleLight16" showRowHeaders="1" showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/><extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:pivotTableDefinition hideValuesRow="1" xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext><ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout"><xpdl:pivotTableDefinition16/></ext></extLst></pivotTableDefinition>
+name_shared	part	xl/slicerCaches/slicerCache1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<slicerCacheDefinition xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x xr10" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:xr10="http://schemas.microsoft.com/office/spreadsheetml/2016/revision10" name="Slicer_Region" xr10:uid="{94A6A998-EC3E-4274-BF69-3D124540A9A3}" sourceName="Region"><pivotTables><pivotTable tabId="3" name="Renamed"/></pivotTables><data><tabular pivotCacheId="2119744512"><items count="4"><i x="1" s="1"/><i x="2"/><i x="3" s="1"/><i x="0"/></items></tabular></data></slicerCacheDefinition>
+name_shared	part	xl/worksheets/_rels/sheet3.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="http://schemas.microsoft.com/office/2007/relationships/slicer" Target="../slicers/slicer1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable1.xml"/></Relationships>
+name_shared	part	xl/worksheets/_rels/sheet4.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable" Target="../pivotTables/pivotTable2.xml"/></Relationships>
+name_shared	cell	Next!1,1	'Region'	<xf numFmtId="0"/>	
+name_shared	cell	Next!2,1	'Product'	<xf numFmtId="0"/>	
+name_shared	cell	Next!3,1	'Code'	<xf numFmtId="0"/>	
+name_shared	cell	Next!4,1	'Date'	<xf numFmtId="0"/>	
+name_shared	cell	Next!5,1	'Amount'	<xf numFmtId="0"/>	
+name_shared	cell	Next!1,2	'West'	<xf numFmtId="0"/>	
+name_shared	cell	Next!2,2	'pear'	<xf numFmtId="0"/>	
+name_shared	cell	Next!3,2	10.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!4,2	45092.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_shared	cell	Next!5,2	11.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!1,3	'East'	<xf numFmtId="0"/>	
+name_shared	cell	Next!2,3	'Apple'	<xf numFmtId="0"/>	
+name_shared	cell	Next!3,3	3.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!4,3	45311.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_shared	cell	Next!5,3	12.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!1,4	'Alpha'	<xf numFmtId="0"/>	
+name_shared	cell	Next!2,4	'kiwi'	<xf numFmtId="0"/>	
+name_shared	cell	Next!3,4	2.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!4,4	45474.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_shared	cell	Next!5,4	13.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!1,5	'West'	<xf numFmtId="0"/>	
+name_shared	cell	Next!2,5	'Apple'	<xf numFmtId="0"/>	
+name_shared	cell	Next!3,5	7.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!4,5	45702.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_shared	cell	Next!5,5	14.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!1,6	'South'	<xf numFmtId="0"/>	
+name_shared	cell	Next!3,6	3.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!4,6	45626.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_shared	cell	Next!5,6	15.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!1,7	'East'	<xf numFmtId="0"/>	
+name_shared	cell	Next!2,7	'cherry'	<xf numFmtId="0"/>	
+name_shared	cell	Next!3,7	10.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!4,7	45817.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_shared	cell	Next!5,7	16.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!1,8	'Alpha'	<xf numFmtId="0"/>	
+name_shared	cell	Next!2,8	'pear'	<xf numFmtId="0"/>	
+name_shared	cell	Next!3,8	2.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!4,8	45356.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_shared	cell	Next!5,8	17.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!1,9	'West'	<xf numFmtId="0"/>	
+name_shared	cell	Next!2,9	'kiwi'	<xf numFmtId="0"/>	
+name_shared	cell	Next!3,9	3.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!4,9	45922.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_shared	cell	Next!5,9	18.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!1,10	'South'	<xf numFmtId="0"/>	
+name_shared	cell	Next!2,10	'cherry'	<xf numFmtId="0"/>	
+name_shared	cell	Next!3,10	10.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!4,10	45311.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_shared	cell	Next!5,10	19.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!1,11	'East'	<xf numFmtId="0"/>	
+name_shared	cell	Next!2,11	'pear'	<xf numFmtId="0"/>	
+name_shared	cell	Next!3,11	2.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!4,11	46022.0	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_shared	cell	Next!5,11	20.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!1,12	'South'	<xf numFmtId="0"/>	
+name_shared	cell	Next!2,12	'Apple'	<xf numFmtId="0"/>	
+name_shared	cell	Next!3,12	7.0	<xf numFmtId="0"/>	
+name_shared	cell	Next!4,12	45657.60416666666	<xf numFmtId="164" applyNumberFormat="1"/>	
+name_shared	cell	Next!5,12	21.0	<xf numFmtId="0"/>	
+name_shared	column	Pivot!1:1	13.1640625	0
+name_shared	column	Pivot!2:2	14.83203125	0
+name_shared	cell	Pivot!1,3	'Row Labels'	<xf numFmtId="0" pivotButton="1"/>	
+name_shared	cell	Pivot!2,3	'Sum of Amount'	<xf numFmtId="0"/>	
+name_shared	cell	Pivot!1,4	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name_shared	cell	Pivot!2,4	48.0	<xf numFmtId="0"/>	
+name_shared	cell	Pivot!1,5	'South'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name_shared	cell	Pivot!2,5	55.0	<xf numFmtId="0"/>	
+name_shared	cell	Pivot!1,6	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name_shared	cell	Pivot!2,6	103.0	<xf numFmtId="0"/>	
+name_shared	column	Pivot (2)!1:1	13.1640625	0
+name_shared	column	Pivot (2)!2:2	14.83203125	0
+name_shared	cell	Pivot (2)!1,3	'Row Labels'	<xf numFmtId="0"/>	
+name_shared	cell	Pivot (2)!2,3	'Sum of Amount'	<xf numFmtId="0"/>	
+name_shared	cell	Pivot (2)!1,4	'East'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name_shared	cell	Pivot (2)!2,4	48.0	<xf numFmtId="0"/>	
+name_shared	cell	Pivot (2)!1,5	'North'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name_shared	cell	Pivot (2)!2,5	30.0	<xf numFmtId="0"/>	
+name_shared	cell	Pivot (2)!1,6	'South'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name_shared	cell	Pivot (2)!2,6	55.0	<xf numFmtId="0"/>	
+name_shared	cell	Pivot (2)!1,7	'West'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name_shared	cell	Pivot (2)!2,7	43.0	<xf numFmtId="0"/>	
+name_shared	cell	Pivot (2)!1,8	'Grand Total'	<xf numFmtId="0" applyAlignment="1"><alignment horizontal="left"/></xf>	
+name_shared	cell	Pivot (2)!2,8	176.0	<xf numFmtId="0"/>	
