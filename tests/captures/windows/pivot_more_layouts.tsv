@@ -570,53 +570,13 @@
 #      "bytes": 11221,
 #      "sha256": "86a8bc399972b36ac5ae181e0595092779a037f396f7dd602a93a80b6ac699cc"
 #     },
-#     "case65.xlsx": {
-#      "bytes": 10977,
-#      "sha256": "4066ff7933972bc978496420c1378aa488b25b976ab04677d1097f41db3293a9"
-#     },
-#     "case66.xlsx": {
-#      "bytes": 10985,
-#      "sha256": "11c8a7c1a7008883e5d848fd193151c9a7a656f48fbc3d14cd57cf42cf8bccc6"
-#     },
-#     "case67.xlsx": {
-#      "bytes": 10985,
-#      "sha256": "3b5575cc583f7b3e4df49852ebb5ac4198fa361e0d8177f3f6d89daa3a1f2c13"
-#     },
-#     "case68.xlsx": {
-#      "bytes": 10986,
-#      "sha256": "90a311ef4dacbe69146bd15090da279485e3aa71ce820d0c4aa25eb44b1be080"
-#     },
-#     "case69.xlsx": {
-#      "bytes": 10991,
-#      "sha256": "8261556aa569a985ba942636342118c4602fdc59c95b4e2797554d4c68fd4c87"
-#     },
-#     "case70.xlsx": {
-#      "bytes": 10997,
-#      "sha256": "68f479a2cf78110cbe206d12a8895c8aeb894f79573b2e71be3474eea5a0ea12"
-#     },
-#     "case71.xlsx": {
-#      "bytes": 10997,
-#      "sha256": "128e20f09780a30a7819b962cf106c8cc4f0d88fe621a60800d943a91542c48a"
-#     },
-#     "case72.xlsx": {
-#      "bytes": 10998,
-#      "sha256": "50da72153d973bea1f30da33e52d6e7f97f1d805ea009f1d4aef6849c4ea3ab8"
-#     },
-#     "case73.xlsx": {
-#      "bytes": 10999,
-#      "sha256": "3dbc2db10afe2f10139904ce482287fbaf95482590af22a4d5463b9af1203c0d"
-#     },
-#     "case74.xlsx": {
-#      "bytes": 11012,
-#      "sha256": "2e4d13eeb3cdc5b38c938e59ae32bd119f90224e16e082aa2d8ede27f154bdb6"
-#     },
 #     "control.xlsx": {
 #      "bytes": 4902,
-#      "sha256": "8427233ca3146755823848fca35aa1f19c26d6f10849e29d3419689e41706731"
+#      "sha256": "bf9abfcb722ee3c735f88a2b2c939bdbf303942529cca2dcdaae9bd6d09d5cc4"
 #     }
 #    },
-#    "job_id": "xlio-20261209-215600-pivot-more-layouts",
-#    "manifest_sha256": "95146d723d827a3ab8dbeaf747c51bc4a62ed230ce980b8469b6e26a1bb8d083",
+#    "job_id": "xlio-20261209-222148-pivot-more-layouts",
+#    "manifest_sha256": "621d02278a60fdb848b3cfb52dfc0235fb0db035671ab02cae5eaa94534a27d7",
 #    "runner_version": "0.1.103"
 #   }
 case	kind	index	xml
@@ -10219,13 +10179,3 @@ function_tabular_last_2	cell	1,40	'Total Count of Amount2'	0	<font><sz val="11"/
 function_tabular_last_2	cell	4,40	8.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
 function_tabular_last_2	cell	5,40	7.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
 function_tabular_last_2	cell	6,40	15.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
-pages_three_down_0	refused		refused
-pages_three_down_1	refused		refused
-pages_three_down_2	refused		refused
-pages_three_down_3	refused		refused
-pages_three_over_0	refused		refused
-pages_three_over_1	refused		refused
-pages_three_over_2	refused		refused
-pages_three_over_3	refused		refused
-pages_two_down_1	refused		refused
-pages_two_over_1	refused		refused

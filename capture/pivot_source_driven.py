@@ -8,7 +8,7 @@ renamed a header or gained a column.
 Each case's base is a table Excel built for another capture, with a slicer, a timeline, a filter,
 calculated items or fields, a grouping, a sort by values or a value shown as another (``BASES``).
 Each case renames a header (the driving field's, the data field's, one the table does not use) or
-inserts a column before the first one of the source, then refreshes the table: on Windows by the
+inserts a column after the first one of the source, then refreshes the table: on Windows by the
 job's ``write``, ``insert`` and ``refresh_pivot``, operations listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
 on the Mac through AppleScript. Recorded per case: the pivot, slicer and timeline parts and the
@@ -27,7 +27,7 @@ FILES = Path(__file__).resolve().parent.parent / "tests" / "files"
 
 def _cells(own: str, other: str, data: str) -> dict[str, str]:
     """The header cells renamed: the driving field's, another's, the data field's."""
-    return {"own": own, "other": other, "data": data, "insert": "A"}
+    return {"own": own, "other": other, "data": data, "insert": "B"}
 
 
 # base: (a file under tests/files, or a case of capture pivot_options, its source's cells changed)
@@ -94,7 +94,7 @@ def windows_write(job_id: str, out: Path) -> Path:
     """The Windows job's folder."""
     purpose = (
         f"{SUITE}: open a workbook with a pivot table, rename a header of its source or insert a "
-        "column before it, refresh the pivot table and save an .xlsx copy"
+        "column in it, refresh the pivot table and save an .xlsx copy"
     )
     return apply_job.write(job_id, out, purpose, _steps(), bases(out / f"{job_id}.bases"))
 

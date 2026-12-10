@@ -198,6 +198,55 @@ def _listed(book: bytes, kind: Kind, rid: str) -> bytes:
     return book[: start + at] + whole + book[start + at :]
 
 
+# where the workbook lists the pivot caches only its slicers read, or only its timelines: the
+# extension, its prefix and namespace, the list (capture pivot_remove)
+_ALONE = {
+    True: ("{876F7934-8845-4945-9796-88D515C7AA90}", SLICER.prefix, SLICER.namespace,
+           "pivotCaches"),
+    False: ("{A2CB5862-8E78-49c6-8D9D-AF26E26ADB89}", TIMELINE.prefix, TIMELINE.namespace,
+            "timelineCachePivotCaches"),
+}  # fmt: skip
+
+
+def views_alone(book: bytes, rid: str, slicers: bool) -> bytes:
+    """The workbook's part with pivot cache ``rid``, which no pivot table reads, listed apart.
+
+    In the extension for those only slicers read, or with ``slicers`` off only timelines.
+    """
+    found = re.search(rb"<(?:[\w.-]+:)?pivotCache\b[^>]*?:id=\"" + re.escape(rid.encode())
+                      + rb'"[^>]*/>', book)  # fmt: skip
+    if found is None:
+        raise ValueError("the workbook's pivot caches are not as Excel writes them")
+    number = re.search(rb'\scacheId="(\d+)"', found[0])
+    if number is None:
+        raise ValueError("the workbook's pivot caches are not as Excel writes them")
+    root = re.search(rb"<((?:[\w.-]+:)?)workbook\b", book)
+    start = book.rfind(b"<" + (root[1] if root else b"") + b"extLst")
+    if root is None or start < found.start():
+        raise ValueError("the workbook part is not as Excel writes it")
+    uri, p, namespace, tag = _ALONE[slicers]
+    main = root[1].decode()
+    entry = (f'<{main}pivotCache cacheId="{number[1].decode()}" xmlns:r="{_REL}" '
+             f'r:id="{rid}"/>').encode()  # fmt: skip
+    held = book[start : _end_of_root(book)]
+    span = entry_span(held, uri)
+    if span is not None:
+        close = f"</{p}:{tag}>".encode()
+        new = held[: span[0]] + held[span[0] :].replace(close, entry + close, 1)
+    else:
+        one = (f'<{main}ext uri="{uri}" xmlns:{p}="{namespace}"><{p}:{tag}>').encode() + entry
+        one += f"</{p}:{tag}></{main}ext>".encode()
+        before = entry_span(held, SLICER.cache_ext if slicers else TIMELINE.cache_ext)
+        at = before[0] if before is not None else held.index(b">") + 1
+        new = held[:at] + one + held[at:]
+    return book[: found.start()] + book[found.end() : start] + new + book[start + len(held) :]
+
+
+def without_empty_caches(book: bytes) -> bytes:
+    """The workbook's part without a list of pivot caches left empty."""
+    return re.sub(rb"<((?:[\w.-]+:)?)pivotCaches\b[^>]*>\s*</\1pivotCaches>", b"", book)
+
+
 def _numbered(data: bytes, number: int) -> bytes:
     """The pivot cache's definition with the number slicer and timeline caches name it by."""
     if re.search(rb"<(?:[\w.-]+:)?pivotCacheDefinition\b[^>]*\spivotCacheId=", data) is not None:

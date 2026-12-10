@@ -50,7 +50,7 @@ from xlio._copy_write import copy_comments as prepare_comment_copies
 from xlio._copy_write import copy_drawings as prepare_drawing_copies
 from xlio._copy_write import prepare_tables as prepare_table_copies
 from xlio._datavalidation import DataValidation
-from xlio._edit import PackageEdit
+from xlio._edit import PackageEdit, without_empty
 from xlio._errors import ErrorCode  # noqa: F401  (CacheValue's, for the documentation)
 from xlio._filter_write import autofilter_stage, sort_state_stage, table_sort_xml
 from xlio._hooks import Stage, combine
@@ -353,6 +353,7 @@ class Sheet:
         self._find_pivot: Callable[[str, str, bool], _PivotStep] | None = None
         self._edit_platform: Platform = "windows"
         self._pivot_adds: list[_PivotAdd] = []
+        self._pivot_removes: list[_PivotStep] = []
         self._pivot_room: Callable[[str], _PivotRoom] | None = None
         self._styles: Callable[[], Styles] | None = None
         self._stored_cells: Callable[[str, str], list[tuple[int, int]]] | None = None
@@ -1879,6 +1880,66 @@ class Sheet:
                                           at, when))  # fmt: skip
         return name
 
+    def _remove_pivot_table(self, name: str) -> None:
+        """Remove a pivot table, as Excel's Clear All over its whole range does.
+
+        Its part goes, with the cells of its range and of the page fields above it: values,
+        formats, merged labels, notes, links, validations and conditional formats. Its cache and
+        records go too unless another pivot table, or a slicer or timeline, reads them. A slicer
+        or timeline connected to it stays on its sheet, connected to the other tables it filters
+        or to none, its choice kept (:meth:`remove_slicer` takes it away); what it does to the
+        other tables' rows is as before (capture ``pivot_remove``, both platforms).
+
+        Args:
+            name: The pivot table's name, case aside.
+
+        Raises:
+            KeyError: The sheet has no pivot table of that name.
+            ValueError: A chart of the workbook shows the pivot table (a PivotChart).
+        """
+        from xlio._clear import parse_box
+
+        package = self._package
+        if package is None or self._stored_cells is None:
+            raise ValueError("a sheet not from a package")
+        if name.casefold() in {r.table.name.casefold() for r in self._pivot_removes}:
+            raise KeyError(f"no pivot table named {name!r} on sheet {self.name!r}")
+        step = package._pivot_step(self.name, name, True)
+        table = step.table
+        reading = package._reading
+        assert reading is not None
+        chart = _pivot_chart(reading, step.sheet, table.name)
+        if chart is not None:
+            raise ValueError(f"pivot table {table.name!r} has a PivotChart ({chart})")
+        box = parse_box(table.location.ref)
+        if box is None:
+            raise ValueError("the pivot table has no location")
+        pages = table.location.rows_per_page
+        box = (max(1, box[0] - pages - 1) if pages else box[0], *box[1:])
+        # an earlier refresh of it in this edit, and the cells it wrote
+        moved = [p for p in self._pivot_steps if p.part == step.part]
+        self._pivot_steps = [p for p in self._pivot_steps if p.part != step.part]
+        boxes = [box, *((at.top, at.left, at.bottom, at.right)
+                        for p in moved if (at := p.layout) is not None)]  # fmt: skip
+        for b in boxes:
+            stored = self._stored_cells(self.name, _range_ref(*b))
+            edited = [(r, c) for r, c in self._cells if b[0] <= r <= b[2] and b[1] <= c <= b[3]]
+            for at in {*stored, *edited}:
+                self._cells[at] = Blank(0)
+            for kind in get_args(ClearKind):
+                self._clear(kind, *b)
+        self._steps += [MergeStep("unmark", m) for m in step.merges]
+        views: list[Any] = [*step.slicers, *step.timelines]
+        for found in views:
+            edits = [after for before, after in package._cache_edits if before.part == found.part]
+            latest = edits[-1] if edits else found
+            left = tuple(k for k in latest.tables
+                         if (k[0].casefold(), k[1].casefold())
+                         != (step.sheet.casefold(), table.name.casefold()))  # fmt: skip
+            if left != latest.tables:
+                package._cache_edits.append((latest, dataclasses.replace(latest, tables=left)))
+        self._pivot_removes.append(step)
+
     def copy_table(self, source_sheet: str, table: str, *, name: str, row: int, column: int) -> str:
         """Copy a stored table to this sheet, as Excel pastes a range holding the whole table.
 
@@ -2049,7 +2110,7 @@ class Sheet:
                     or self._sort_state is not None or self._outline_props is not None
                     or self._table_copies or self._comment_copies
                     or self._drawing_copies or self._pivot_steps
-                    or self._pivot_adds or self._table_sorts)  # fmt: skip
+                    or self._pivot_adds or self._pivot_removes or self._table_sorts)  # fmt: skip
 
 
 class _PivotStep(NamedTuple):
@@ -3032,6 +3093,55 @@ def _with_pivot_cache(book: bytes, cache_id: int, rid: str) -> bytes:
     return book[:last] + made + book[last:]
 
 
+def _pivot_chart(reading: xlio.Workbook, sheet: str, name: str) -> str | None:
+    """The part of a chart that shows the pivot table ``name`` of ``sheet``, or ``None``."""
+    for part in reading.parts:
+        if not re.search(r"/charts?/[^/]+\.xml$|/chartEx[^/]*\.xml$", part):
+            continue
+        for e in reading.parts.xml(part).iter():
+            if e.tag.rsplit("}", 1)[-1] != "pivotSource":
+                continue
+            named = next((c.text or "" for c in e if c.tag.rsplit("}", 1)[-1] == "name"), "")
+            at, _, table = named.rpartition("]")[2].rpartition("!")
+            if (at.strip("'").replace("''", "'").casefold(), table.casefold()) == (
+                    sheet.casefold(), name.casefold()):  # fmt: skip
+                return part
+    return None
+
+
+def _remove_pivots(
+    edit: PackageEdit, workbook: str, reading: xlio.Workbook, removed: Sequence[_PivotStep]
+) -> None:
+    """The pivot tables' parts removed, and each cache nothing reads any more.
+
+    A slicer's or a timeline's cache reads the pivot cache, connected to a table or not (capture
+    ``pivot_remove``).
+    """
+    for step in removed:
+        edit.remove(step.part)
+    gone = {step.part for step in removed}
+    left = [t for s in reading.sheets if s.kind == "worksheet" for t in s.pivot_tables
+            if t.part not in gone]  # fmt: skip
+    for cache, step in {step.cache: step for step in removed}.items():
+        if any(t.cache.part == cache for t in left):
+            continue
+        rids = [rid for rid, _, target, external in edit.relationships(workbook)
+                if target == cache and not external]  # fmt: skip
+        book = edit.read(workbook)
+        slicers = any(edit.exists(c.part) for c in step.slicers)
+        if slicers or any(edit.exists(c.part) for c in step.timelines):
+            for rid in rids:
+                book = _slicer_parts.views_alone(book, rid, slicers)
+        else:
+            edit.remove(cache)
+            if step.records is not None and edit.exists(step.records):
+                edit.remove(step.records)
+            book = edit.read(workbook)
+            for rid in rids:
+                book = without_empty(book, b"pivotCache", b"id", rid)
+        edit.set(workbook, _slicer_parts.without_empty_caches(book))
+
+
 def _given(change: ColumnChange | RowChange) -> dict[str, object]:
     """A line change's fields as keyword arguments, to carry them into a reset."""
     return {f.name: getattr(change, f.name) for f in dataclasses.fields(change)}
@@ -3595,6 +3705,9 @@ class Package:
                     else _slicer_write.timeline_xml
                 )  # fmt: skip
                 edit.set(before.part, write(data, before, after, {}))
+        if any(s._pivot_removes for s in parted):
+            _remove_pivots(edit, self.workbook_part, reading,
+                           [r for s in parted for r in s._pivot_removes])  # fmt: skip
         wanted: dict[str, dict[str, CalculatedColumn | None]] = {}
         for s in sheets:
             for table, column, calculated in s._calculated.values():
