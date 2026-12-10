@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import io
+import zipfile
 
 import pytest
 from capture import pivot_options
@@ -95,6 +96,37 @@ def test_a_field_on_an_axis_and_in_the_values():
     assert got.row_fields == (REGION, PRODUCT)
     assert (got.fields[REGION].axis, got.fields[REGION].data_field) == ("axisRow", True)
     assert b'<pivotField axis="axisRow" dataField="1"' in part
+
+
+def test_a_data_field_named_by_excel_beside_a_calculated_one():
+    """The calculated field has no values in the records."""
+    path = pivot_options.FILES.parent / "pivot_calc_edits" / "field_add_second.before.xlsx"
+    held = _table(path)
+    calculated = next(k for k, f in enumerate(held.cache.fields) if f.formula is not None)
+    unnamed = [dataclasses.replace(d, name="") for d in held.data_fields]
+    assert calculated in {d.field for d in unnamed}
+    got, _ = _set(dataclasses.replace(held, data_fields=tuple(unnamed)), path)
+    assert [d.name for d in got.data_fields] == [
+        f"Sum of {held.cache.fields[d.field].name}" for d in held.data_fields]  # fmt: skip
+
+
+def test_a_data_field_the_file_leaves_without_a_name_keeps_none():
+    """Given back as read; changed, it takes the name Excel gives."""
+    bare = io.BytesIO()
+    with zipfile.ZipFile(R1) as src, zipfile.ZipFile(bare, "w") as dst:
+        for info in src.infolist():
+            body = src.read(info)
+            if "pivotTables/pivotTable" in info.filename and "_rels" not in info.filename:
+                body = body.replace(b'<dataField name="Sum of Amount"', b'<dataField name=""')
+            dst.writestr(info, body)
+    held = _table(bare)
+    assert held.data_fields[0].name == ""
+    kept, part = _set(dataclasses.replace(held, row_grand_totals=False), bare, _refresh(R1))
+    assert kept.data_fields == held.data_fields
+    assert b'<dataField name=""' in part
+    most = dataclasses.replace(held.data_fields[0], function="max")
+    got, _ = _set(dataclasses.replace(held, data_fields=(most,)), bare, _refresh(R1))
+    assert got.data_fields[0].name == "Max of Amount"
 
 
 _SUM = xlio.DataField("Sum of Amount", AMOUNT, "sum")

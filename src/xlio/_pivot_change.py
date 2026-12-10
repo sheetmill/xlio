@@ -204,12 +204,16 @@ def _placed(
     """
     data = list(new.data_fields)
     names = [f.name for f in new.cache.fields]
-    if any(not d.name for d in data):
+    if any(not d.name and d not in old.data_fields for d in data):
+        # a calculated field has no values of its own: numbers, as in a build (tests/files/
+        # pivot_calc); one grouping adds, its groups
+        values = {**{f.name: f.group.items if f.group is not None else ()
+                     for f in new.cache.fields if f.name not in source}, **source}  # fmt: skip
         made = data_field_names([(names[d.field], d.function)
-                                 for d in data if 0 <= d.field < len(names)], source)  # fmt: skip
+                                 for d in data if 0 <= d.field < len(names)], values)  # fmt: skip
         taken = {d.name.casefold() for d in data if d.name}
-        for k, d in enumerate(data):
-            if d.name or len(made) != len(data):
+        for k, d in enumerate(data):  # one the file leaves without a name keeps none
+            if d.name or d in old.data_fields or len(made) != len(data):
                 continue
             base = re.sub(r"\d+$", "", made[k]) if made[k].casefold() in taken else made[k]
             name, n = made[k], 1

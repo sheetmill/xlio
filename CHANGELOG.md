@@ -355,6 +355,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   records' shapes (capture `pivot_field_moves`); a field off the table that one of them names keeps
   its items at a refresh, and an edit keeps the cache's items of every field off the table.
 - A pivot table's values field alone on the rows is left aligned in compact form.
+- `set_pivot_table` names a new data field beside one of a calculated field, which raised a
+  `KeyError`, and keeps a data field the file leaves without a name as it is.
 - A refresh empties the items of a field off the table, and keeps those of one with calculated
   items, one grouping adds and one a format names, the items gone from the source marked and the new
   ones last (capture `pivot_off_refresh`); numbers grouped in place keep none.

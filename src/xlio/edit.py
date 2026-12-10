@@ -4556,7 +4556,8 @@ class Workbook:
         Args:
             table: The pivot table, its sheet's name and its own (case aside).
             definition: The table as it should be, its fields by their index in the cache. A data
-                field's ``name`` ``""`` is the one Excel gives (``Max of Amount``).
+                field's ``name`` ``""`` is the one Excel gives (``Max of Amount``); a data field
+                the file itself leaves without a name, given back as read, keeps none.
             refreshes: The table's refresh, and those of the tables a slicer connects it with,
                 whose marks of items without data they share, by sheet and name.
             cell: Where the table goes, its sheet's name and the row and column of its top left,
