@@ -39,12 +39,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a label or value filter compares with (`value1`, `value2`); `PivotTable.calculated_items` (`CalculatedItem`, in the solve order) and
   `PivotItem.calculated`; `PivotTable.custom_list_sort` and `multiple_field_filters`; and
   `PivotCache.refreshed`, when the cache was last refreshed.
-- `xlio.edit.Workbook.set_pivot_filters(table, filters, refreshes)`: a pivot table's filters by
-  label, value, date and Top 10 replaced, written as Excel's object model writes them, over the
-  records its cache holds; and `add_pivot_table(filters=, multiple_field_filters=)`. Both take the
-  reader's `PivotFilter`, whose `None`s are derived: the type and the values alone give the
-  comparison Excel writes. A date filter has whole days (`whole_day`) only where asked, as from
-  Excel's menus.
+- `xlio.edit.Workbook.set_pivot_table(table, definition, refreshes)`: an existing pivot table
+  changed to the definition given, the reader's `PivotTable` with what changes replaced, as Excel
+  changes one (capture `pivot_changes`, over the records its cache holds): its form, totals,
+  captions, texts, merged labels and style; a field's subtotals, form, labels, sort, caption and
+  items; the data fields, their function, name (`""` for Excel's), number format and Show Values
+  As; its filters by label, value, date and Top 10, as Excel's object model writes them; its
+  source. A definition that contradicts itself is refused, naming where, before anything is
+  written; fields moved between axes and groupings are refused. `add_pivot_table(filters=,
+  multiple_field_filters=)` takes the same `PivotFilter`s, whose `None`s are derived: the type and
+  the values alone give the comparison Excel writes. A date filter has whole days (`whole_day`)
+  only where asked, as from Excel's menus.
+- `PivotTable.empty_text`, `show_empty`, `error_text` and `merge_labels`: what empty cells and
+  error values show, and item labels merged, as `add_pivot_table` takes them.
 - `xlio.edit.Workbook.set_slicer_items(cache, items, refreshes)` and
   `set_timeline_selection(cache, selection, refreshes)`: a slicer's items or a timeline's dates
   chosen, with every pivot table it filters, as Excel writes a choice made in the view.

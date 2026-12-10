@@ -561,6 +561,12 @@ class PivotTable:
             them ("Use Custom Lists when sorting", ``customListSort``).
         multiple_field_filters: A field may have filters of several kinds ("Allow multiple
             filters per field", ``multipleFieldFilters``).
+        empty_text: The text shown in empty cells (``missingCaption``), or ``None``.
+        show_empty: Empty cells show ``empty_text`` ("For empty cells show", ``showMissing``);
+            unchecked, they show 0.
+        error_text: The text shown for error values (``errorCaption`` where ``showError`` is on;
+            ``""`` for none), or ``None``: the errors are shown.
+        merge_labels: Item labels merged and centered (``mergeItem``).
     """
 
     name: str
@@ -588,6 +594,10 @@ class PivotTable:
     calculated_items: tuple[CalculatedItem, ...] = ()
     custom_list_sort: bool = True
     multiple_field_filters: bool = True
+    empty_text: str | None = None
+    show_empty: bool = True
+    error_text: str | None = None
+    merge_labels: bool = False
     _compact_data: bool = field(default=True, repr=False)  # compactData, outlineData: the values
     _outline_data: bool = field(default=False, repr=False)  # field's own form on the rows
     _page_wrap: int = field(default=0, repr=False)  # pageWrap, pageOverThenDown: the page fields'
@@ -1176,6 +1186,10 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         cache._calculated,
         flag(get("customListSort"), True),
         flag(get("multipleFieldFilters"), True),
+        get("missingCaption"),
+        flag(get("showMissing"), True),
+        (get("errorCaption") or "") if flag(get("showError"), False) else None,
+        flag(get("mergeItem"), False),
         flag(get("compactData"), True),
         flag(get("outlineData"), False),
         unsigned(get("pageWrap"), 0) or 0,

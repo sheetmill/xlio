@@ -17,19 +17,15 @@ from tests.test_pivot_slicers import _captured, _plain
 from xlio._pivot import read_cache, read_pivot_table
 from xlio.edit import PivotRefresh
 
-_TEXTS = ("errorCaption", "showError", "missingCaption", "showMissing", "mergeItem")
 
-
-def _table(rows: list) -> tuple[xlio.PivotTable, dict[str, str | None]]:
-    """The table as Excel left it, read from its part, and the texts the reader does not give."""
+def _table(rows: list) -> xlio.PivotTable:
+    """The table as Excel left it, read from its part."""
 
     def root(kind: str) -> ET.Element:
         text = next(r[2] for r in rows if r[0] == "part" and kind in r[1])
         return ET.fromstring(text[text.index("<", 1) :])
 
-    part = root("pivotTables/")
-    table = read_pivot_table(part, "", read_cache(root("CacheDefinition"), "", None))
-    return table, {n: part.get(n) for n in _TEXTS}
+    return read_pivot_table(root("pivotTables/"), "", read_cache(root("CacheDefinition"), "", None))
 
 
 def _changed(case: str, platform: str) -> tuple[list, list]:
@@ -37,14 +33,17 @@ def _changed(case: str, platform: str) -> tuple[list, list]:
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
     rows = _rows(folder / "pivot_changes.tsv", case)
     data = suite._base(case)
-    definition, texts = _table(rows)
+    (held,) = [t for t in xlio.open(io.BytesIO(data))["Pivot"].pivot_tables if t.name == "PT"]
+    # Excel's, read from its part alone: what the reader does not model is the table's
+    definition = dataclasses.replace(
+        _table(rows), unparsed=held.unparsed, calculated_items=held.calculated_items
+    )
     refreshes = _captured(rows, data)
     if case == "shared_source":  # its new cache is the second
         source = xlio.PivotSource("worksheet", "Data", "A1:E14")
         cache = dataclasses.replace(definition.cache, source=source)
         definition = dataclasses.replace(definition, cache=cache)
     if case == "source_headers":  # the table as it was: the refresh rebuilds its fields
-        (held,) = xlio.open(io.BytesIO(data))["Pivot"].pivot_tables
         cache = dataclasses.replace(held.cache, source=definition.cache.source)
         definition = dataclasses.replace(held, cache=cache)
     if suite.CASES[case][0] == "label":  # the labels with a "t", as shown
@@ -57,7 +56,7 @@ def _changed(case: str, platform: str) -> tuple[list, list]:
         refreshes = {k: _unspaced(r) for k, r in refreshes.items()}
     out = io.BytesIO()
     with xlio.edit.open(io.BytesIO(data), platform=platform) as package:
-        package.book._set_pivot_table(("Pivot", "PT"), definition, refreshes, texts)
+        package.book.set_pivot_table(("Pivot", "PT"), definition, refreshes)
         package.save_to(out)
     return _alike(suite.records(out.getvalue()), case), _alike(rows, case)
 

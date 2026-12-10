@@ -9,19 +9,35 @@ follow their items (``_pivot_formats.remapped_xml``); this writes the rest.
 
 from __future__ import annotations
 
+import dataclasses
 import re
+import xml.etree.ElementTree as ET
 from collections.abc import Mapping, Sequence
 
-from xlio._pivot import DataField, PivotField, PivotSource, PivotTable
+from xlio._pivot import (
+    Axis,
+    CacheValue,
+    DataField,
+    PivotField,
+    PivotSource,
+    PivotTable,
+)
 from xlio._pivot_write import (
     _SUBTOTAL_ATTRIBUTES,
+    _WORDS,
     TableBuild,
     _esc,
     _new_data_field_xml,
     _new_field_xml,
+    data_field_names,
 )
 
 _VALUES = -2
+_NEIGHBORS = (1048828, 1048829, 1048832)
+"""``base_item``: the previous item, the next one, none."""
+_EVERYWHERE = ("percentOfTotal", "percentOfRow", "percentOfCol", "index", "percentOfParentRow",
+               "percentOfParentCol")  # fmt: skip
+"""Values shown relative to a total, whatever ``base_field`` says."""
 # The attributes of pivotTableDefinition and pivotField in the schema's order, which Excel writes.
 _TABLE_ORDER = (
     "name", "cacheId", "dataOnRows", "dataPosition", "autoFormatId", "applyNumberFormats",
@@ -172,27 +188,185 @@ def _data_field(d: DataField, old: DataField | None, element: bytes | None) -> s
     return element.decode() if element is not None and d == old else _new_data_field_xml(d)
 
 
-def changed(
-    data: bytes,
-    old: PivotTable,
-    new: PivotTable,
-    texts: Mapping[str, str | None] = {},
-) -> bytes:
-    """The definition ``data`` of the table ``old`` changed to say ``new``.
+def _placed(
+    old: PivotTable, new: PivotTable, source: Mapping[str, Sequence[CacheValue]]
+) -> PivotTable:
+    """``new`` with what follows from the rest of it.
 
-    What ``new`` says of its items, lines, location and cache is not read: they are the refresh's.
-    ``texts``: the definition's attributes for empty and error values and merged labels, as they
-    are to be, which the reader does not give.
+    Each field's ``axis`` and ``data_field`` where it keeps the old table's, the data fields'
+    names left to Excel, the values field's place (last on the columns, where two data fields have
+    none).
+    """
+    data = list(new.data_fields)
+    names = [f.name for f in new.cache.fields]
+    if any(not d.name for d in data):
+        made = data_field_names([(names[d.field], d.function)
+                                 for d in data if 0 <= d.field < len(names)], source)  # fmt: skip
+        taken = {d.name.casefold() for d in data if d.name}
+        for k, d in enumerate(data):
+            if d.name or len(made) != len(data):
+                continue
+            base = re.sub(r"\d+$", "", made[k]) if made[k].casefold() in taken else made[k]
+            name, n = made[k], 1
+            while name.casefold() in taken:
+                n += 1
+                name = f"{base}{n}"
+            taken.add(name.casefold())
+            data[k] = dataclasses.replace(d, name=name)
+    rows, columns = list(new.row_fields), list(new.column_fields)
+    if len(data) > 1 and _VALUES not in (*rows, *columns):
+        (rows if new.data_on_rows else columns).append(_VALUES)
+    if len(data) < 2:
+        rows = [k for k in rows if k != _VALUES]
+        columns = [k for k in columns if k != _VALUES]
+    on: dict[int, Axis] = {p.field: "axisPage" for p in new.page_fields}
+    on.update(dict.fromkeys((k for k in columns if k >= 0), "axisCol"))
+    on.update(dict.fromkeys((k for k in rows if k >= 0), "axisRow"))
+    shown = {d.field for d in data}
+    fields = []
+    for k, (was, f) in enumerate(zip(old.fields, new.fields, strict=True)):
+        axis = on.get(k) if f.axis == was.axis else f.axis
+        used = k in shown if f.data_field == was.data_field else f.data_field
+        fields.append(dataclasses.replace(f, axis=axis, data_field=used))
+    return dataclasses.replace(
+        new, data_fields=tuple(data), row_fields=tuple(rows), column_fields=tuple(columns),
+        fields=tuple(fields),
+    )  # fmt: skip
+
+
+def _refused(old: PivotTable, new: PivotTable) -> None:
+    """Refuse a definition that contradicts itself, naming where."""
+    names = [f.name for f in old.cache.fields]
+    count, data = len(names), new.data_fields
+
+    def field(k: int, where: str) -> str:
+        if not 0 <= k < count:
+            raise ValueError(f"{where} names field {k}, and the pivot cache has {count}")
+        return repr(names[k])
+
+    placed: dict[int, str] = {}
+    pages = tuple(p.field for p in new.page_fields)
+    axes = (("the rows", new.row_fields), ("the columns", new.column_fields),
+            ("the page fields", pages))  # fmt: skip
+    for where, fields in axes:
+        for k in fields:
+            if k == _VALUES and where != "the page fields":
+                if k in placed:
+                    raise ValueError(f"the values field both on {placed[k]} and on {where}")
+            else:
+                name = field(k, where)
+                if k in placed:
+                    raise ValueError(f"field {name} both on {placed[k]} and on {where}"
+                                     if placed[k] != where else f"field {name} twice on {where}"
+                                     )  # fmt: skip
+            placed[k] = where
+    for d in data:
+        name = field(d.field, f"data field {d.name!r}")
+        if d.function not in _WORDS:
+            raise ValueError(f"data field {d.name!r} summarized by {d.function!r}")
+        if d.show_data_as not in ("normal", *_EVERYWHERE) and d.base_field != -1:
+            base = field(d.base_field, f"data field {d.name!r}'s base_field")
+            items = [i for i in new.fields[d.base_field].items if i.type == "data"]
+            if d.base_item not in _NEIGHBORS and not 0 <= d.base_item < max(len(items), 1):
+                raise ValueError(f"data field {d.name!r}'s base_item {d.base_item}, and field "
+                                 f"{base} has {len(items)} items")  # fmt: skip
+    held: dict[str, str] = {}
+    for d in data:
+        if d.name.casefold() in held:
+            raise ValueError(f"two data fields named {d.name!r}")
+        held[d.name.casefold()] = d.name
+    captions: dict[str, str] = {}
+    for k, f in enumerate(new.fields):
+        at_place = placed.get(k)
+        said = {"the rows": "axisRow", "the columns": "axisCol", "the page fields": "axisPage"}
+        if f.axis != (said[at_place] if at_place else None):
+            raise ValueError(f"field {names[k]!r} of axis {f.axis!r}, and "
+                             + (f"on {at_place}" if at_place else "on no axis"))  # fmt: skip
+        if f.data_field != any(d.field == k for d in data):
+            raise ValueError(f"field {names[k]!r} with data_field {f.data_field}, and "
+                             + ("no" if f.data_field else "a") + " data field of it")  # fmt: skip
+        shown = (names[k] if f.caption is None else f.caption).casefold()
+        if shown in held or shown in captions:
+            other = held.get(shown) or captions[shown]
+            raise ValueError(f"field {names[k]!r} under the name of {other!r}")
+        captions[shown] = names[k]
+        if f.sort_by is not None:
+            if not 0 <= f.sort_by.data_field < len(data):
+                raise ValueError(f"field {names[k]!r} sorted by data field {f.sort_by.data_field}, "
+                                 f"and the table has {len(data)}")  # fmt: skip
+            for at, _ in f.sort_by.line:
+                field(at, f"field {names[k]!r}'s sort")
+    for p in new.page_fields:
+        items = [i for i in new.fields[p.field].items if i.type == "data"]
+        if p.item is not None and not 0 <= p.item < len(items):
+            raise ValueError(f"page field {names[p.field]!r} showing item {p.item}, and it has "
+                             f"{len(items)}")  # fmt: skip
+    for x in new.filters:  # what else a new one may not be: _pivot_filters.checked
+        if not 0 <= x.field < count:
+            raise ValueError(f"a filter of field {x.field}, which the pivot cache lacks")
+        if x.data_field is not None and not 0 <= x.data_field < len(data):
+            raise ValueError(f"a {x.filter_type} filter of field {names[x.field]!r}, by a data "
+                             "field the table lacks")  # fmt: skip
+
+
+def _unmodeled(old: PivotTable, new: PivotTable) -> None:
+    """Refuse the changes whose writing by Excel was not captured."""
+    names = [f.name for f in old.cache.fields]
+    if [f.group for f in new.cache.fields] != [f.group for f in old.cache.fields]:
+        raise ValueError("a field grouped or ungrouped (not modeled yet)")
+    if new.calculated_items != old.calculated_items or [f.formula for f in new.cache.fields] != [
+        f.formula for f in old.cache.fields
+    ]:
+        raise ValueError("a calculated field or item changed: set_calculated_fields and "
+                         "set_calculated_items do")  # fmt: skip
+    held, given = ([(u.path, ET.tostring(u.element)) for u in t.unparsed] for t in (old, new))
+    if given != held:  # by what they say: two readings of one file hold elements of their own
+        raise ValueError("what the reader does not model (PivotTable.unparsed) changed")
+    was = {d.field for d in old.data_fields}
+    valued = {d.field for d in new.data_fields} - was
+    for now, then in ((new.row_fields, old.row_fields), (new.column_fields, old.column_fields),
+                      (tuple(p.field for p in new.page_fields),
+                       tuple(p.field for p in old.page_fields))):  # fmt: skip
+        mine = [k for k in now if k >= 0]
+        kept = [k for k in then if k >= 0 and (k not in valued or k in mine)]
+        if mine != kept:
+            k = next(iter(set(mine) ^ set(kept)), mine[0] if mine else -1)
+            raise ValueError(f"field {names[k]!r} moved, put on an axis or taken off one "
+                             "(not modeled yet)")  # fmt: skip
+
+
+def checked(
+    old: PivotTable, new: PivotTable, source: Mapping[str, Sequence[CacheValue]]
+) -> PivotTable:
+    """The definition to write: ``new`` completed (:func:`_placed`), or refused.
 
     Raises:
-        ValueError: Fields of another cache, or a change not captured.
+        ValueError: Fields of another cache, a definition that contradicts itself, or a change
+            that was not captured.
     """
     if [f.name for f in new.fields] != [f.name for f in old.fields]:
         raise ValueError("a pivot table changed to one of other fields")
+    if len(new.cache.fields) != len(old.cache.fields):
+        raise ValueError("a pivot table changed to one of another pivot cache")
+    new = _placed(old, new, source)
+    _refused(old, new)
+    _unmodeled(old, new)
+    return new
+
+
+def changed(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
+    """The definition ``data`` of the table ``old`` changed to say ``new``.
+
+    ``new`` is as :func:`checked` gives it. What it says of its items, lines, location and cache
+    is not read: they are the refresh's.
+
+    Raises:
+        ValueError: A change not captured.
+    """
     head = re.search(rb"<pivotTableDefinition\b[^>]*>", data)
     if head is None:
         raise ValueError("the pivot table definition is not as Excel writes it")
-    wanted: dict[str, str | None] = dict(texts)
+    wanted: dict[str, str | None] = {}
 
     def say(name: str, was: object, now: object, value: str | None) -> None:
         if was != now:
@@ -207,6 +381,13 @@ def changed(
         new.grand_total_caption)  # fmt: skip
     say("rowHeaderCaption", old.row_header_caption, new.row_header_caption,
         new.row_header_caption)  # fmt: skip
+    say("missingCaption", old.empty_text, new.empty_text, new.empty_text)
+    say("showMissing", old.show_empty, new.show_empty, None if new.show_empty else "0")
+    if old.error_text != new.error_text:
+        wanted["showError"] = None if new.error_text is None else "1"
+        if new.error_text is not None:  # turned off, Excel keeps the text
+            wanted["errorCaption"] = new.error_text or None
+    say("mergeItem", old.merge_labels, new.merge_labels, "1" if new.merge_labels else None)
     say("compact", old.compact, new.compact, None if new.compact else "0")
     say("compactData", old.compact, new.compact, None if new.compact else "0")
     say("outline", old.outline, new.outline, "1" if new.outline else None)

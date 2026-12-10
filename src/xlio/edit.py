@@ -1769,7 +1769,7 @@ class Sheet:
                 (``tests/files/pivot_calc``).
             filters: Its filters by label, value, date and Top 10, in order, each field by its
                 index in the cache (the source's columns, then the fields grouping adds and the
-                calculated ones), written as :meth:`Workbook.set_pivot_filters` writes them;
+                calculated ones), written as :meth:`Workbook.set_pivot_table` writes them;
                 ``refresh`` is computed with them, ``refreshed`` the day relative dates count from.
             multiple_field_filters: "Allow multiple filters per field" (``multipleFieldFilters``).
             name: The table's name; ``None`` for the first free ``PivotTableN``.
@@ -4053,30 +4053,51 @@ class Workbook:
     def _touched(self, refreshes: Mapping[tuple[str, str], PivotRefresh]) -> list[Sheet]:
         return list({k[0].casefold(): self._package.sheet(k[0]) for k in refreshes}.values())
 
-    def set_pivot_filters(
+    def set_pivot_table(
         self,
         table: tuple[str, str],
-        filters: Sequence[xlio.PivotFilter],
+        definition: xlio.PivotTable,
         refreshes: Mapping[tuple[str, str], PivotRefresh],
     ) -> dict[tuple[str, str], str]:
-        """Replace a pivot table's filters by label, value, date and Top 10.
+        """Change a pivot table to ``definition``, as Excel changes one that exists.
 
-        Written as Excel's object model writes the filters it adds
-        (``tests/files/pivot_set_filters.xlsx``, Excel for Windows), in the order given, which
-        decides between two filters by value; none clears them. A filter of the table's given back
-        (``PivotTable.filters``) stays as it is stored, and a timeline's stays whether given or
-        not: :meth:`set_timeline_selection` changes it.
+        The definition is the table the reader gives (``Sheet.pivot_tables``) with what changes
+        replaced, so that it says the whole table::
 
-        Excel applies a filter to the records the pivot cache holds, not to the source's cells
-        changed since, and so is ``refreshes`` computed: each table's from
-        :meth:`xlio.PivotCache.records`, with the new filters. The tables are written as
-        :meth:`refresh_pivots` writes them, but for who refreshed the cache and when, which stay;
-        of :class:`PivotRefresh`, ``refreshed`` is the day the relative dates count from, and
-        ``refreshed_by`` and ``number_formats`` are not read.
+            wanted = dataclasses.replace(
+                table, data_fields=(*table.data_fields, xlio.DataField("", 3, "max")),
+                row_grand_totals=False,
+            )
+            package.book.set_pivot_table(("Report", "PT"), wanted, {("Report", "PT"): refresh})
+
+        Only what differs is written, as Excel for Windows and for Mac write it (capture
+        ``pivot_changes``: the form, totals, captions, texts, merged labels and style; a field's
+        subtotals, form, labels, blank lines, sort, caption and items; the data fields, their
+        function, name, number format and Show Values As, and the values field's place; a page
+        field's item); the rest of the definition stays. The table's filters by label, value, date
+        and Top 10 are written as Excel's object model writes those it adds
+        (``tests/files/pivot_set_filters.xlsx``), in their order, which decides between two filters
+        by value; one given back stays as it is stored, and a timeline's stays whether given or not
+        (:meth:`set_timeline_selection` changes it). The table given back as it was changes
+        nothing but its cells.
+
+        What a computation decides is the refresh's and is not read from the definition: the range,
+        the lines, the cache's items. Excel computes a change over the records the pivot cache
+        holds, not over the source's cells changed since, and so are ``refreshes``: each from
+        :meth:`xlio.PivotCache.records`, with the new definition. Who refreshed the cache and when
+        stay; of :class:`PivotRefresh`, ``refreshed`` is the day relative dates count from, and
+        ``refreshed_by`` and ``number_formats`` are not read. Another ``cache.source`` is a
+        refresh (Change Data Source): its records are the new source's, and it is stamped.
+
+        A field's ``axis`` and ``data_field`` follow the fields on the rows, columns, pages and
+        values unless given otherwise than the table had them. The values field (``-2``) goes last
+        on the columns where two data fields have it nowhere, and goes with the second. A data
+        field added from the rows or columns leaves them, as in Excel: take it off there.
 
         Args:
             table: The pivot table, its sheet's name and its own (case aside).
-            filters: Its filters, each field by its index in the cache.
+            definition: The table as it should be, its fields by their index in the cache. A data
+                field's ``name`` ``""`` is the one Excel gives (``Max of Amount``).
             refreshes: The table's refresh, and those of the tables a slicer connects it with,
                 whose marks of items without data they share, by sheet and name.
 
@@ -4085,38 +4106,30 @@ class Workbook:
 
         Raises:
             KeyError: No such sheet or pivot table.
-            ValueError: A filter Excel refuses (a second label or date filter, or a second value
-                filter, on a field; a label filter on dates, a date filter on none), a negative
-                Top 10 sum, whose file it does not open; a refresh left out or computed from other
-                values than the records; or anything :meth:`Sheet.refresh_pivot` refuses.
-        """
-
-        def change(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
-            given = _pivot_filters.checked(filters, step.table, refresh)
-            timed = _slicer_write.driven_fields(step.sheet, step.table, step.timelines)
-            today = (refresh.refreshed or datetime.datetime.now()).date()
-            data = _pivot_filters.given(unprefixed(step.table_data), given, step.table, timed,
-                                        today, step.date1904)  # fmt: skip
-            return _with_table(step, data)
-
-        return self._edited([table], refreshes, change)
-
-    def _set_pivot_table(
-        self,
-        table: tuple[str, str],
-        definition: xlio.PivotTable,
-        refreshes: Mapping[tuple[str, str], PivotRefresh],
-        texts: Mapping[str, str | None] = {},
-    ) -> dict[tuple[str, str], str]:
-        """Change a pivot table to ``definition``, computed with its refreshes over its cache.
-
-        As Excel changes it (:func:`_pivot_change.changed`, capture ``pivot_changes``).
+            ValueError: A definition of other fields or one that contradicts itself, named (an index
+                past the fields, items or data fields, a field on two axes, a filter by a data
+                field that is not there, two data fields of one name); a filter Excel refuses (a
+                second label or date filter, or a second value filter, on a field; a label filter on
+                dates, a date filter on none; a negative Top 10 sum, whose file it does not open); a
+                field moved between axes, grouped or ungrouped, or another change not captured; a
+                calculated field or item changed (:meth:`set_calculated_fields`,
+                :meth:`set_calculated_items`); a refresh left out or computed from other values than
+                the records; or anything :meth:`Sheet.refresh_pivot` refuses. Nothing is written.
         """
         from xlio import _pivot_change
 
         def change(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
-            data = unprefixed(step.table_data)
-            return _with_table(step, _pivot_change.changed(data, step.table, definition, texts))
+            wanted = _pivot_change.checked(step.table, definition, refresh.source)
+            own = step.table.filters
+            data = _pivot_change.changed(unprefixed(step.table_data), step.table, wanted)
+            step = _with_table(step, data)
+            if wanted.filters == own:
+                return step
+            given = _pivot_filters.checked(wanted.filters, step.table, refresh)
+            timed = _slicer_write.driven_fields(step.sheet, step.table, step.timelines)
+            today = (refresh.refreshed or datetime.datetime.now()).date()
+            data = _pivot_filters.given(data, given, step.table, timed, today, step.date1904)
+            return _with_table(step, data)
 
         step = self._package._pivot_step(*table, True)
         source = definition.cache.source
@@ -4241,7 +4254,7 @@ class Workbook:
         its data fields.
 
         ``refreshes`` are computed over :meth:`xlio.PivotCache.records` with the new formulas, and
-        written as :meth:`set_pivot_filters` writes them.
+        written as :meth:`set_pivot_table` writes them.
 
         Args:
             calculated_fields: Every calculated field's formula by its name, with or without a
@@ -4262,7 +4275,7 @@ class Workbook:
             ValueError: A name another field has, or an empty name or formula; a table of the
                 cache left out, tables of two caches, or ``added_values`` for another; a shape not
                 captured (a table left without data fields, a data field leaving a table filtered or
-                sorted by values); or what :meth:`set_pivot_filters` refuses of the refreshes.
+                sorted by values); or what :meth:`set_pivot_table` refuses of the refreshes.
         """
         self._whole_cache(refreshes)
         more = {(s.casefold(), t.casefold()): v for (s, t), v in (added_values or {}).items()}
@@ -4306,7 +4319,7 @@ class Workbook:
             ValueError: Two items of one name on a field, or one without a name or a formula; a
                 table of the cache left out, tables of two caches, or refreshes whose items differ;
                 what Excel refuses beside a calculated item (:meth:`Sheet.refresh_pivot`); or what
-                :meth:`set_pivot_filters` refuses of the refreshes.
+                :meth:`set_pivot_table` refuses of the refreshes.
         """
         self._whole_cache(refreshes)
 
@@ -4376,7 +4389,7 @@ class Workbook:
         of its own shows the slicer's items instead.
 
         ``refreshes`` are computed over :meth:`xlio.PivotCache.records` with the choice, the other
-        items of the field hidden, and written as :meth:`set_pivot_filters` writes them.
+        items of the field hidden, and written as :meth:`set_pivot_table` writes them.
 
         Args:
             cache: The slicer cache's name (``Slicer_Region``: ``Slicer.cache``), case
@@ -4392,7 +4405,7 @@ class Workbook:
         Raises:
             KeyError: No such slicer cache or pivot table.
             ValueError: No item chosen, or one the field lacks; a slicer on no pivot table; or what
-                :meth:`set_pivot_filters` refuses of the refreshes.
+                :meth:`set_pivot_table` refuses of the refreshes.
         """
         found: xlio.SlicerCache = self._cache("slicer", cache)
         if not found.tables:
@@ -4441,7 +4454,7 @@ class Workbook:
         Raises:
             KeyError: No such timeline cache or pivot table.
             ValueError: A last day before the first; a timeline on no pivot table; or what
-                :meth:`set_pivot_filters` refuses of the refreshes.
+                :meth:`set_pivot_table` refuses of the refreshes.
         """
         found: xlio.TimelineCache = self._cache("timeline", cache)
         if not found.tables:

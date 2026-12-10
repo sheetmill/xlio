@@ -1,0 +1,139 @@
+"""``set_pivot_table``: a definition completed; contradictions refused, nothing written."""
+
+from __future__ import annotations
+
+import dataclasses
+import io
+
+import pytest
+from capture import pivot_options
+
+import xlio
+import xlio.edit
+from tests.test_pivot_refresh import _refresh
+
+R1, RC = (pivot_options.FILES / f"{name}.xlsx" for name in ("r1", "rc"))
+REGION, PRODUCT, YEAR, AMOUNT = range(4)
+KEY = ("Pivot", "PT")
+
+
+def _table(path=R1) -> xlio.PivotTable:
+    with xlio.open(path) as book:
+        (table,) = book["Pivot"].pivot_tables
+    return table
+
+
+def _set(definition: xlio.PivotTable, path=R1, refresh=None) -> tuple[xlio.PivotTable, bytes]:
+    """The table as written from ``definition``, and its part."""
+    out = io.BytesIO()
+    with xlio.edit.open(path) as package:
+        given = {KEY: refresh or _refresh(path)}
+        assert package.book.set_pivot_table(KEY, definition, given)
+        package.save_to(out)
+    with xlio.open(out) as book:
+        (table,) = book["Pivot"].pivot_tables
+        return table, book.parts.read(table.part)
+
+
+def _field(table: xlio.PivotTable, k: int, **changes: object) -> xlio.PivotTable:
+    fields = list(table.fields)
+    fields[k] = dataclasses.replace(fields[k], **changes)  # type: ignore[arg-type]
+    return dataclasses.replace(table, fields=tuple(fields))
+
+
+def test_the_table_given_back_changes_nothing():
+    table = _table()
+    with xlio.open(R1) as book:
+        stored = book.parts.read(table.part)
+    assert _set(table)[1] == stored
+
+
+@pytest.mark.parametrize(("text", "shown"), [("-", True), ("-", False), (None, False)])
+def test_texts_and_merged_labels_read_back(text, shown):
+    table = _table()
+    assert (table.empty_text, table.show_empty, table.error_text, table.merge_labels) == (
+        None, True, None, False)  # fmt: skip
+    wanted = dataclasses.replace(table, empty_text=text, show_empty=shown, error_text="",
+                                 merge_labels=True)  # fmt: skip
+    got, data = _set(wanted)
+    assert (got.empty_text, got.show_empty, got.error_text, got.merge_labels) == (
+        text, shown, "", True)  # fmt: skip
+    back, _ = _set(dataclasses.replace(got, empty_text=None, show_empty=True, error_text=None,
+                                       merge_labels=False))  # fmt: skip
+    assert (back.empty_text, back.show_empty, back.error_text, back.merge_labels) == (
+        None, True, None, False)  # fmt: skip
+    assert b'showError="1"' in data
+
+
+def test_a_data_field_named_by_excel_and_the_values_field_placed():
+    """The definition the method's documentation shows: the rest follows from the values."""
+    table = _table()
+    wanted = dataclasses.replace(
+        table, data_fields=(*table.data_fields, xlio.DataField("", AMOUNT, "count"))
+    )
+    got, _ = _set(wanted, refresh=_refresh(RC))
+    assert [d.name for d in got.data_fields] == ["Sum of Amount", "Count of Amount2"]
+    assert got.column_fields == (YEAR, -2)
+
+
+def test_two_names_left_to_excel():
+    table = _table()
+    wanted = dataclasses.replace(
+        table, data_fields=tuple(xlio.DataField("", AMOUNT, f) for f in ("sum", "count"))
+    )
+    got, _ = _set(wanted, refresh=_refresh(RC))
+    assert [d.name for d in got.data_fields] == ["Sum of Amount", "Count of Amount2"]
+
+
+_SUM = xlio.DataField("Sum of Amount", AMOUNT, "sum")
+
+
+@pytest.mark.parametrize(
+    ("change", "match"),
+    [
+        (lambda t: dataclasses.replace(t, row_fields=(0, 9)), "the rows names field 9"),
+        (lambda t: dataclasses.replace(t, column_fields=(-3,)), "the columns names field -3"),
+        (lambda t: dataclasses.replace(t, column_fields=(YEAR, PRODUCT)),
+         "'Product' both on the rows and on the columns"),
+        (lambda t: dataclasses.replace(t, row_fields=(0, 1, 1)), "'Product' twice on the rows"),
+        (lambda t: dataclasses.replace(t, page_fields=(xlio.PageField(REGION, None),)),
+         "'Region' both on the rows and on the page fields"),
+        (lambda t: dataclasses.replace(t, data_fields=(xlio.DataField("X", 7, "sum"),)),
+         "data field 'X' names field 7"),
+        (lambda t: dataclasses.replace(t, data_fields=(_SUM, _SUM)), "two data fields named"),
+        (lambda t: dataclasses.replace(
+            t, data_fields=(dataclasses.replace(_SUM, name="region"),)), "under the name of"),
+        (lambda t: dataclasses.replace(t, data_fields=(dataclasses.replace(
+            _SUM, show_data_as="difference", base_field=PRODUCT, base_item=40),)),
+         "base_item 40"),
+        (lambda t: dataclasses.replace(
+            t, data_fields=(dataclasses.replace(_SUM, function="median"),)), "by 'median'"),
+        (lambda t: _field(t, REGION, axis="axisCol"), "'Region' of axis 'axisCol'"),
+        (lambda t: _field(t, REGION, data_field=True), "'Region' with data_field True"),
+        (lambda t: _field(t, REGION, caption="Product"), "under the name of 'Product'|'Region'"),
+        (lambda t: _field(t, REGION, sort_by=xlio.PivotSortScope(3, ())),
+         "sorted by data field 3"),
+        (lambda t: dataclasses.replace(t, filters=(
+            xlio.PivotFilter(REGION, "valueEqual", value1=1.0, data_field=4),)),
+         "'Region', by a data field the table lacks"),
+        (lambda t: dataclasses.replace(t, filters=(xlio.PivotFilter(12, "today"),)),
+         "field 12, which the pivot cache lacks"),
+        (lambda t: dataclasses.replace(t, fields=t.fields[:-1]), "one of other fields"),
+        (lambda t: dataclasses.replace(t, row_fields=(1, 0)), "moved, put on an axis or taken"),
+        (lambda t: dataclasses.replace(t, row_fields=(0,)), "'Product' moved"),
+    ],
+)  # fmt: skip
+def test_a_definition_that_contradicts_itself_is_refused(change, match):
+    """Named, and the package as it was."""
+    out = io.BytesIO()
+    with xlio.edit.open(R1) as package:
+        with pytest.raises(ValueError, match=match):
+            package.book.set_pivot_table(KEY, change(_table()), {KEY: _refresh(R1)})
+        package.save_to(out)
+    with xlio.open(out) as after, xlio.open(R1) as before:
+        assert all(after.parts.read(n) == before.parts.read(n) for n in before.parts)
+
+
+def test_no_such_table():
+    with xlio.edit.open(R1) as package, pytest.raises(KeyError):
+        package.book.set_pivot_table(("Pivot", "No"), _table(), {KEY: _refresh(R1)})

@@ -69,7 +69,8 @@ def _plain(f: xlio.PivotFilter) -> xlio.PivotFilter:
 def _edited(data: bytes, name: str, filters, refresh: PivotRefresh) -> bytes:
     out = io.BytesIO()
     with xlio.edit.open(io.BytesIO(data)) as package:
-        package.book.set_pivot_filters(("Pivot", name), filters, {("Pivot", name): refresh})
+        wanted = dataclasses.replace(_part(data, name)[0], filters=tuple(filters))
+        package.book.set_pivot_table(("Pivot", name), wanted, {("Pivot", name): refresh})
         package.save_to(out)
     return out.getvalue()
 
@@ -208,10 +209,11 @@ def test_an_edit_is_computed_over_the_records(excel):
 
 def test_an_edit_needs_the_tables_refresh(excel):
     refresh = excel["l_equals"][1]
+    wanted = _part(FILE.read_bytes(), "l_contains")[0]
     with xlio.edit.open(FILE) as package:
         for table, error in ((("Pivot", "l_contains"), ValueError), (("Pivot", "no"), KeyError)):
             with pytest.raises(error):
-                package.book.set_pivot_filters(table, (), {("Pivot", "l_equals"): refresh})
+                package.book.set_pivot_table(table, wanted, {("Pivot", "l_equals"): refresh})
 
 
 def test_whole_days_as_given(excel):
