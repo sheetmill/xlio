@@ -34,7 +34,7 @@ _INSERT: Step = {
 
 def _second(*settings: dict[str, object]) -> Step:
     values = {"add_data_field": "Amount", "function": "sum"}
-    return {"op": "pivot_settings", "pivot": "PivotTable1", "settings": [*settings, values]}
+    return {"op": "pivot_settings", "pivot": "", "settings": [*settings, values]}
 
 
 def _on(field: str, axis: str) -> dict[str, object]:
@@ -65,7 +65,8 @@ def _steps() -> dict[str, list[Step]]:
     for k, (case, (build, second)) in enumerate(CASES.items()):
         out[case] = [
             *build, {"op": "save_as", "name": _copy(k, 0), "format": "xlsx"}, _INSERT,
-            {"op": "rename_sheet", "sheet": "Sheet1", "name": "Pivot2"}, second,
+            {"op": "rename_sheet", "sheet": "Sheet1", "name": "Pivot2"},
+            {**second, "pivot": f"PivotTable{k + 1}"},  # Excel counts them through its session
             {"op": "save_as", "name": _copy(k, 1), "format": "xlsx"},
         ]  # fmt: skip
     return out
