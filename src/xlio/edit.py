@@ -1207,9 +1207,9 @@ class Sheet:
         date or number, whose label is its formatted text, refused), automatic subtotals on,
         off or at the bottom and grand totals on or off
         (capture ``pivot_totals``), dates and numbers grouped by ranges (``refresh.groups``; capture
-        ``pivot_group``; Excel for Windows drops the cache's ``autoRefresh`` extension the dialog
-        writes, Excel for Mac keeps it, as the package's platform says; groups made by hand are
-        refused), page fields showing every item, one or several (captures ``pivot_pages``,
+        ``pivot_group``) or by hand, a grouping the source no longer fits removed as Excel removes
+        it (capture ``pivot_group_changes``), page fields showing every item, one or several
+        (captures ``pivot_pages``,
         ``pivot_filters``, ``pivot_shapes``), items hidden (capture ``pivot_filters``), the values
         field on the rows (captures ``pivot_layouts``, ``pivot_shapes``), no row or column fields
         (capture ``pivot_shapes``), data fields shown as another value, fields sorted by a data

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261210-101351-pivot-group-changes",
+  "job_id": "xlio-20261210-102452-pivot-group-changes",
   "package": "xlio",
   "purpose": "pivot_group_changes: open a workbook with a grouped pivot table, one value of its source changed, refresh the pivot table and save an .xlsx copy",
   "requires": {
@@ -1033,6 +1033,210 @@
         {
           "op": "save_as",
           "name": "case59.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case60.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case60.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case61.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case61.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case62.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case62.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case63.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case63.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case64.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case64.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case65.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case65.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case66.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case66.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case67.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case67.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case68.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case68.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case69.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case69.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case70.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case70.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case71.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case71.saved.xlsx",
           "format": "xlsx"
         }
       ]

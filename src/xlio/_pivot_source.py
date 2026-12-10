@@ -58,9 +58,13 @@ def broken_groupings(
 ) -> frozenset[int]:
     """The source fields, by index, whose grouping a refresh removes.
 
-    Grouped by ranges or periods, one whose values in ``source`` are no longer all numbers or all
-    dates; grouped by hand, one of dates alone that lost a date of a group (capture
-    ``pivot_group_changes``).
+    Grouped by ranges or periods, one whose values in ``source`` are of other kinds than those it
+    was grouped over: anything joining numbers or dates alone, the blanks leaving one grouped with
+    them, a text joining dates and blanks; a text joining numbers and blanks leaves it. Grouped by
+    hand, one of dates alone that lost a date of a group (capture ``pivot_group_changes``).
+
+    Raises:
+        ValueError: A change of kinds that was not captured.
     """
     out = set()
     for k, f in enumerate(cache.fields):
@@ -72,8 +76,10 @@ def broken_groupings(
         if values is None:
             continue
         if group.range is not None:
-            numbers = all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values)
-            if not numbers and not _dates(values):
+            old, new = _kinds(cache.fields[base].items), _kinds(values)
+            if not old:  # a cache that does not list them: as grouped over one kind
+                old = {"number" if group.range.group_by == "range" else "date"}
+            if _breaks(old, new, cache.fields[base].name):
                 out.add(base)
         elif _dates(cache.fields[base].items):
             now = {identity(v) for v in values}
@@ -82,6 +88,33 @@ def broken_groupings(
                 if named and identity(value) not in now:
                     out.add(base)
     return frozenset(out)
+
+
+def _kinds(values: Sequence[CacheValue]) -> set[str]:
+    def kind(v: CacheValue) -> str:
+        if v is None:
+            return "blank"
+        if isinstance(v, datetime.datetime):
+            return "date"
+        if isinstance(v, bool) or not isinstance(v, (int, float, str)):
+            return "other"  # a logical, an error
+        return "text" if isinstance(v, str) else "number"
+
+    return {kind(v) for v in values}
+
+
+def _breaks(old: set[str], new: set[str], name: str) -> bool:
+    """Whether a column grouped by ranges over values of kinds ``old`` loses it over ``new``."""
+    if old == new or not new:
+        return False
+    if (old < new and len(old) == 1) or (new < old and "blank" in old - new and len(new) == 1):
+        return True  # one kind alone, joined; or left alone by the blanks
+    if old == {"date", "blank"} and new == {"date", "blank", "text"}:
+        return True
+    if old == {"number", "blank"} and new == {"number", "blank", "text"}:
+        return False
+    raise ValueError(f"a refresh in which the kinds of values of the grouped field {name!r} "
+                     f"change from {sorted(old)} to {sorted(new)} (not captured)")  # fmt: skip
 
 
 def _dates(values: Sequence[CacheValue]) -> bool:

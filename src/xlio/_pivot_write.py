@@ -141,8 +141,9 @@ class PivotRefresh:
             field's items index its group's ``items``; ``source`` holds only the fields with
             records (``CacheField.database_field``), and ``shared_items`` each such field on an
             axis or grouped. A grouping Excel removes is left out, its fields with it, here and in
-            the items and lines (``compute``'s ``ungrouped``): one by ranges or periods over values
-            no longer all numbers or all dates, one by hand over dates alone that lost a date of a
+            the items and lines (``compute``'s ``ungrouped``): one by ranges or periods whose
+            column changes the kinds of values it holds (a blank, a text arrives, or leaves one
+            grouped with it), one by hand over dates alone that lost a date of a
             group. The refresh takes its fields out of the cache and the table (capture
             ``pivot_group_changes``).
         item_texts: Each axis field's items by name, in the order of ``items``, as the pivot

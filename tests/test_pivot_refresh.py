@@ -1158,6 +1158,13 @@ def test_the_groupings_a_source_breaks():
         xlio.CacheField("Day2", (), group=group, database_field=False),
         xlio.CacheField("Num", (1.0,), group=ranges),
     ))  # fmt: skip
+    blanks = xlio.PivotCache(None, None, (xlio.CacheField("Num", (1.0, None), group=dataclasses
+                                                          .replace(ranges, base=0)),))  # fmt: skip
+    assert not broken_groupings(blanks, {0: [2.0, None]})
+    assert not broken_groupings(blanks, {0: [2.0, None, "x"]})
+    assert broken_groupings(blanks, {0: [2.0]}) == {0}
+    with pytest.raises(ValueError, match="not captured"):
+        broken_groupings(blanks, {0: [2.0, None, True]})
 
     def broken(days, numbers):
         return broken_groupings(cache, {0: days, 2: numbers})
@@ -1166,7 +1173,8 @@ def test_the_groupings_a_source_breaks():
     assert broken([two], [1.0]) == {0}  # 1 Jan, in group G, went
     assert broken([two, "x"], [1.0, 2.0]) == {0}
     assert not broken([one, "x"], [1.0])
-    assert not broken([one], [one, two])
+    with pytest.raises(ValueError, match="not captured"):
+        broken([one], [one, two])
     for value in (None, "x", True, xlio.ErrorCode.NA, one):
         assert broken([one], [1.0, value]) == {2}
 

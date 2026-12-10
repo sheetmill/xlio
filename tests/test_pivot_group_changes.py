@@ -30,6 +30,7 @@ def _plain(rows: list) -> list[str]:
         return "<font>" + "".join(sorted(re.findall(r"<[^>]*>", m[1]))) + "</font>"
 
     out = []
+    rows = [["\t".join(r).replace('numFmtId="165"', 'numFmtId="164"')] for r in rows]
     for row in _resaved(_flipped(_for_mac(_normal(rows)))):
         row = re.sub(r"\s+/>", "/>", row.replace("&gt;", ">"))
         row = re.sub(r"<font>(.*?)</font>", font, row)

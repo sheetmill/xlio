@@ -474,6 +474,9 @@ _COUNTS = {f"function_{form}_first_2" for form in ("menu", "outline", "tabular")
 # a text arriving among dates grouped by hand: Excel drops the date it replaced, compute keeps it
 _BY_HAND = {"by_hand_text", "by_hand_alone_text", "by_hand_other_text"}
 
+_WITH_BLANKS = {f"blank_{b}_{c}" for b in ("months", "days", "numbers")
+                for c in ("same", "gone", "second")} | {"blank_numbers_text"}  # fmt: skip
+
 
 def _written(case: str) -> bool:
     """Whether ``refresh_pivot`` writes the case (test_pivot_refresh lists those it refuses)."""
@@ -513,6 +516,11 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
     refresh = _chain(table, excel, platform, _sorts(data, table) if data else None, styles=styles)
     if suite is pivot_more_layouts and case in _COUNTS:
         pytest.xfail("Excel shows 0 as the grand total column's count there, compute the count")
+    if suite is pivot_group_changes and case in _WITH_BLANKS:
+        with (xlio.edit.open(_before(suite, case), platform=platform) as package,
+              pytest.raises(ValueError, match="group")):  # fmt: skip
+            package.sheet("Pivot").refresh_pivot("PT", refresh)
+        pytest.xfail("Excel keeps a grouping made over blanks while some are left, compute not")
     if suite is pivot_group_changes and case in _BY_HAND:
         pytest.xfail("Excel drops a date of dates alone that a text replaces, compute keeps it")
     if suite is pivot_label_formats:  # a subtotal's date or number, the caller's too

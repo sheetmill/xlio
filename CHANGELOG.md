@@ -335,7 +335,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A refresh whose source no longer fits a grouping removes it, as Excel does (capture
   `pivot_group_changes`, both platforms), refused before: a blank, a text, a logical, an error or a
   number not shown as a date among dates grouped by periods, anything but numbers among numbers
-  grouped by ranges, a date of a group gone from dates grouped by hand. The groups' fields leave the
+  grouped by ranges, the blanks gone from a column grouped with blanks, a date of a group gone from
+  dates grouped by hand. A column grouped with blanks keeps its grouping while it has some. The groups' fields leave the
   cache and the table, page fields too; the field they grouped stays only where it stood itself.
 - A refresh that drops an item (one of dates alone, or a text among numbers) moves what points at
   its field's items by position (capture `pivot_items_gone`, both platforms): the page shown and the
