@@ -79,6 +79,7 @@ from xlio._patch import _fill as _array_fill
 from xlio._pictures_write import DrawingBox, PictureStep, ShapeStep, image_size, image_type
 from xlio._pictures_write import prepare as prepare_pictures
 from xlio._pivot import ALL_ITEMS, CacheValue, read_cache, read_pivot_table
+from xlio._pivot_borders import bordered, draws_borders, frame_sides, table_borders
 from xlio._pivot_formats import cell_formats, restyle
 from xlio._pivot_write import (
     CACHE_TYPE,
@@ -93,7 +94,6 @@ from xlio._pivot_write import (
     blank_lines,
     cache_xml,
     data_field_names,
-    frame_border,
     identity,
     layout,
     new_cache_xml,
@@ -1345,10 +1345,12 @@ class Sheet:
             when = refresh.refreshed or datetime.datetime.now()
             self._pivot_steps.append(step._replace(refresh=refresh, layout=at, when=when))
             return ref_of((new[0], new[1], new[0], new[1]))
+        lines = table_borders(table, refresh, at) if draws_borders(table) else {}
         for at_cell, laid in covered.items():  # the formats' fonts, fills and borders added in
             # the records' order, as Excel adds them (capture pivot_source_change, fmt_ins)
             _, role, level, number_format = at.cells.get(at_cell) or (None, "plain", 0, 0)
             first_xf = _pivot_xf(base, role, level, number_format)
+            first_xf = bordered(styles, first_xf, lines.get(at_cell), self._edit_platform)
             for dxf, outer in laid:
                 first_xf = restyle(styles, first_xf, styles.records["dxfs"][dxf], outer)
         for r in range(min(old[0], new[0]), max(old[2], new[2]) + 1):
@@ -1359,15 +1361,14 @@ class Sheet:
                     continue
                 found = at.cells.get((r, c))
                 dxfs = covered.get((r, c))
-                if found is None and not dxfs:
+                if found is None and not dxfs and (r, c) not in lines:
                     self._cells[r, c] = Blank(0)
                     continue
                 value, role, level, number_format = found or (None, "plain", 0, 0)
                 xf = _pivot_xf(base, role, level, number_format)
-                if role == "frame":  # an empty table's placeholder
-                    border = styles._index("borders", frame_border(level))
-                    xf = re.sub(r'borderId="\d+"', f'borderId="{border}"', xf)
-                    xf = xf[:-2] + ' applyBorder="1"/>'  # _pivot_xf's plain form
+                # an empty table's placeholder has its borders with a style too
+                sides = frame_sides(level) if role == "frame" else lines.get((r, c))
+                xf = bordered(styles, xf, sides, self._edit_platform)
                 for dxf, outer in dxfs or ():  # the table's own formats (_pivot_formats)
                     xf = restyle(styles, xf, styles.records["dxfs"][dxf], outer)
                 style = styles._index("cellXfs", xf)
@@ -1383,6 +1384,7 @@ class Sheet:
         for (r, c), (value, role, level, number_format) in at.cells.items():
             if r < new[0]:  # the page fields above the table (capture pivot_filters)
                 xf = _pivot_xf(base, role, level, number_format)
+                xf = bordered(styles, xf, lines.get((r, c)), self._edit_platform)
                 for dxf, outer in covered.get((r, c), ()):  # type all (pivot_formats_pages)
                     xf = restyle(styles, xf, styles.records["dxfs"][dxf], outer)
                 self.set(r, c, value, style=styles._index("cellXfs", xf))
@@ -1889,15 +1891,17 @@ class Sheet:
             table_data = re.sub(rb'\s+useAutoFormatting="1"', b"", table_data, count=1)
         styles = self._styles()._edit
         base = styles.records["cellXfs"][0] if styles.records["cellXfs"] else "<xf/>"
-        for (r, c), (value, role, level, number_format) in sorted(at.cells.items()):
+        drawn = table_borders(table, refresh, at) if draws_borders(table) else {}
+        for r, c in sorted({**at.cells, **drawn}):
+            value, role, level, number_format = at.cells.get((r, c)) or (None, "plain", 0, 0)
             xf = _pivot_xf(base, role, level, number_format)
-            if role == "frame":  # an empty table's placeholder (capture pivot_shapes)
-                border = styles._index("borders", frame_border(level))
-                xf = re.sub(r'borderId="\d+"', f'borderId="{border}"', xf)
-                xf = xf[:-2] + ' applyBorder="1"/>'
+            # an empty table's placeholder (capture pivot_shapes), or a table's without a style
+            sides = frame_sides(level) if role == "frame" else drawn.get((r, c))
+            xf = bordered(styles, xf, sides, self._edit_platform)
+            if role == "frame" or (r, c) not in at.cells:
                 self._cells[r, c] = Blank(styles._index("cellXfs", xf))
-                continue
-            self.set(r, c, value, style=styles._index("cellXfs", xf))
+            else:
+                self.set(r, c, value, style=styles._index("cellXfs", xf))
         self._steps += [MergeStep("mark", m) for m in merges]
         when = refresh.refreshed or datetime.datetime.now()
         self._pivot_adds.append(_PivotAdd(name, new, cache_data, table_data, table, refresh,
@@ -2608,8 +2612,13 @@ def _layout_options(root: Any, table: xlio.PivotTable) -> _Options:
 
     Raises:
         ValueError: An option not modeled yet: merged item labels, blank lines after the items of
-            a row field not the innermost.
+            a row field not the innermost, a table AutoFormat.
     """
+    if draws_borders(table) and any(
+        root.get(f"apply{kind}Formats") in ("1", "true") for kind in ("Border", "Font", "Pattern")
+    ):  # a table AutoFormat of Excel 2003's, drawn again by its number (pivot_no_style, auto_*)
+        raise ValueError("a pivot table with a table AutoFormat instead of a style "
+                         f"(autoFormatId {root.get('autoFormatId')})")  # fmt: skip
     a = root.attrib
     merge = a.get("mergeItem") == "1"
     ns = root.tag[: root.tag.index("}") + 1] if root.tag.startswith("{") else ""

@@ -93,7 +93,7 @@ def _alike(rows: list, case: str) -> list[str]:
 
 
 _REFUSED = {
-    "style_none": "draws borders", "fmt_format": "Excel adds one",
+    "fmt_format": "Excel adds one",
     "field_tabular": "neither in compact, outline nor tabular", "fmt_outline": "outline form",
     "fmt_blank_line": "blank lines", **dict.fromkeys(
         ("label_source", "slicer_source", "shared_source"), "a cache of its own"),

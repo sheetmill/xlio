@@ -592,6 +592,7 @@ class PivotTable:
     _outline_data: bool = field(default=False, repr=False)  # field's own form on the rows
     _page_wrap: int = field(default=0, repr=False)  # pageWrap, pageOverThenDown: the page fields'
     _page_over: bool = field(default=False, repr=False)  # places above the table
+    _classic: bool = field(default=False, repr=False)  # gridDropZones: "Classic PivotTable layout"
 
 
 def _value(item: ET.Element) -> CacheValue:
@@ -1179,4 +1180,5 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         flag(get("outlineData"), False),
         unsigned(get("pageWrap"), 0) or 0,
         flag(get("pageOverThenDown"), False),
+        flag(get("gridDropZones"), False),
     )

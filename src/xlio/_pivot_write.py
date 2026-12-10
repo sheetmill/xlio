@@ -75,7 +75,6 @@ __all__ = [
     "PivotRefresh",
     "TableBuild",
     "cache_xml",
-    "frame_border",
     "layout",
     "new_cache_xml",
     "new_records_xml",
@@ -444,6 +443,12 @@ def _set_attr(element: bytes, name: bytes, value: str) -> bytes:
     return element[:end] + new + element[end:]
 
 
+def _of_version(element: bytes, name: bytes) -> bytes:
+    """The version attribute ``name`` at least 8, today's Excel (capture ``pivot_no_style``)."""
+    m = re.search(rb"\s" + name + rb'="(\d+)"', element)
+    return element if m is not None and int(m[1]) >= 8 else _set_attr(element, name, "8")
+
+
 def _first(pattern: bytes, data: bytes, new: bytes) -> bytes:
     """``data`` with the first match of ``pattern`` replaced by ``new`` (taken as is)."""
     m = re.search(pattern, data, re.S)
@@ -499,6 +504,7 @@ def cache_xml(
         head = _set_attr(head, b"refreshedBy", refresh.refreshed_by)
     if stamps:
         head = _set_attr(head, b"refreshedDate", repr(serial(now)))
+        head = _of_version(head, b"refreshedVersion")
     head = _set_attr(head, b"recordCount", str(records))
     data = data[: root.start()] + head + data[root.end() :]
     fields = list(_FIELD.finditer(data))
@@ -863,14 +869,17 @@ def layout(
     column_of = [sum(1 for f in placed_rows[:k] if not f.compact) for k in range(len(rows))]
     if not tabular and rows:
         span = column_of[-1] + 1
-    if not rows and cols and len(data) != 1:  # none: the values from the table's first column
-        span = 0  # (captures pivot_axis_formats, two; pivot_outline, nodata_cols)
+    # the classic layout (gridDropZones) keeps a row above the row fields' names and a column beside
+    # the column fields' for the fields dropped there (capture pivot_no_style, classic_*)
+    classic = table._classic and bool(data)
+    if not rows and cols and len(data) != 1 and not classic:  # none: the values from the table's
+        span = 0  # first column (captures pivot_axis_formats, two; pivot_outline, nodata_cols)
     first_column = left + span
     slots: list[tuple[int, int]] = []
     if cols:
         # with two or more data fields the values field is one of the column fields, its items
         # the data fields (captures pivot_combos, pivot_values_first, pivot_values_rows)
-        if len(data) == 1 and rows:  # without row fields the name is beside the values
+        if len(data) == 1 and (rows or classic):  # without rows the name is beside the values
             cells[top, left] = (data[0].name, "button", 0, 0)
         slots = _column_heads(table, refresh, date1904, item, cells, top, first_column, named)
         heads = len(cols) + (1 if len(data) > 1 else 0)
@@ -887,20 +896,28 @@ def layout(
         width = len(slots)
         header_row, data_row = 1, 1 + heads
     else:
+        head_row = top + 1 if classic else top
+        if classic:
+            place = left if len(data) == 1 else first_column
+            name = data[0].name if len(data) == 1 else table.data_caption
+            cells[top, place] = (name, "button", 0, 0)
         if tabular:
             for k, name in enumerate(rows):
                 head = row_caption if k == 0 and table._compact_data else name
-                cells[top, left + k] = (head, "button", 0, 0)
+                cells[head_row, left + k] = (head, "button", 0, 0)
         else:
-            cells[top, left] = (rows[0] if plain else row_caption, "button", 0, 0)
+            cells[head_row, left] = (rows[0] if plain else row_caption, "button", 0, 0)
             for k, name in enumerate(rows):  # outline form: each column's first field's name
                 if k and column_of[k] != column_of[k - 1]:
-                    cells[top, left + column_of[k]] = (name, "button", 0, 0)
+                    cells[head_row, left + column_of[k]] = (name, "button", 0, 0)
         for d, df in enumerate(data):
-            cells[top, first_column + d] = (df.name, "plain", 0, 0)
-        first_row = top + 1
+            name = "Total" if classic and len(data) == 1 else df.name
+            cells[head_row, first_column + d] = (name, "plain", 0, 0)
+        first_row = head_row + 1
         width = max(len(data), 1) if data else 0
         header_row, data_row = (1 if len(data) <= 1 else 0), 1
+        if classic:
+            header_row, data_row = header_row + 1, 2
     shown_before: tuple[int, ...] = ()
     shown_lines = pairs(refresh.row_lines) if rows or data else []  # none: the headers alone
     for i, (members, kind) in enumerate(shown_lines):
@@ -913,7 +930,7 @@ def layout(
         elif kind == "grand" and not rows and not span:
             pass
         elif kind == "grand" and not rows:  # the data field's name (capture pivot_layouts)
-            cells[row, left] = (data[0].name, "plain", 0, 0)
+            cells[row, left] = ("Total" if classic else data[0].name, "plain", 0, 0)
         elif kind == "grand":
             number_format = formats[rows[0]] if rows else 0
             if tabular or plain:  # the outer field's format (capture pivot_tabular_formats)
@@ -1150,27 +1167,6 @@ def _page_cells(
         form = _item_format(table, name, shown)
         role = "row" if number else "label" if form else "plain"
         cells[row, column + 1] = (chosen, role, 0, form)
-
-
-_GRAY, _WHITE = '<color rgb="FFABABAB"/>', '<color indexed="65"/>'
-
-
-def frame_border(place: int) -> str:
-    """The border of an empty table's placeholder cell at ``place`` (:func:`_no_fields`).
-
-    Thin lines, gray on the outline, the window's background color (65) inside (capture
-    ``pivot_shapes``, case ``empty_none``).
-    """
-    row, column = divmod(place, 3)
-
-    def side(name: str, drawn: bool, outline: bool) -> str:
-        if not drawn:
-            return f"<{name}/>"
-        return f'<{name} style="thin">{_GRAY if outline else _WHITE}</{name}>'
-
-    return ("<border>" + side("left", True, column == 0) + side("right", column == 2, True)
-            + side("top", True, row == 0) + side("bottom", row == 2, True)
-            + "<diagonal/></border>")  # fmt: skip
 
 
 def _no_fields(
@@ -1438,6 +1434,8 @@ def _values_on_rows(
         if k == 0 and (table._compact_data if tabular else rows and not named):
             head = row_caption
         cells[top + heads, left + level.column] = (head, "button", 0, 0)
+    if table._classic and not cols:  # capture pivot_no_style, classic_layouts_rows_values_tab
+        cells[top + heads, first_column] = ("Total", "plain", 0, 0)
 
     def label(k: int, position: int) -> tuple[Any, int]:
         if k == place:
@@ -1643,6 +1641,9 @@ def table_xml(
                 + (f' rowPageCount="{at.pages}" colPageCount="{page_places(table)[2]}"'
                    if at.pages else ""))  # fmt: skip
     data = re.sub(rb"<location\b[^>]*?(?=/?>)", lambda _: location.encode(), data, count=1)
+    if not edits:
+        data = re.sub(rb"<pivotTableDefinition\b[^>]*>",
+                      lambda m: _of_version(m[0], b"updatedVersion"), data, count=1)  # fmt: skip
     if (at.top, at.left) == (at.bottom, at.right) and not at.cells:  # not drawn: #SPILL!
         # Excel turns off autofitting columns on update (capture pivot_spill, case corner: the
         # one built with it on)

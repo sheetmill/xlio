@@ -52,6 +52,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `xlio.edit.Workbook.set_slicer_tables` and `set_timeline_tables`: slicers and timelines put on a
   sheet, taken away, and connected to other pivot tables, with every part, name and shape Excel
   gives them (capture `pivot_slicer_edits`, Excel for Windows) and the tables that change.
+- A pivot table without a style gets the borders Excel draws in its cells, at each refresh and when
+  built (capture `pivot_no_style`, both platforms: gray on an area's outline, white inside,
+  whatever borders the cells had); a table in the classic layout (`gridDropZones`) without column
+  or row fields keeps Excel's extra header row or column and its `Total`; a refresh stamps the
+  table and its cache as of today's Excel (`updatedVersion`, `refreshedVersion` 8). A table with
+  one of Excel 2003's table AutoFormats instead of a style is refused.
 - `xlio.edit.Sheet.remove_pivot_table(name)`: a pivot table taken away as Excel's Clear All over its
   whole range does it: its part, its cells with their formats, notes, links, rules and merges, the
   page fields above it, and its cache and connections unless another pivot table, slicer or

@@ -244,9 +244,6 @@ def changed(
                                    for d in new.data_fields):  # fmt: skip
         raise ValueError("a value's number format changed in a pivot table with formats of its "
                          "own, where Excel adds one (not modeled yet)")  # fmt: skip
-    if (old.style is None or old.style.name) and (new.style is None or not new.style.name):
-        raise ValueError("a pivot table's style set to none, for which Excel draws borders in its "
-                         "cells (not modeled yet)")  # fmt: skip
     if old.style != new.style and new.style is not None:
         s = new.style
         flags = (("showRowHeaders", s.show_row_headers), ("showColHeaders", s.show_column_headers),
