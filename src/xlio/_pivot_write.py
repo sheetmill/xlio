@@ -683,6 +683,11 @@ class Layout:
     """The page fields above the table (``rowPageCount``)."""
 
 
+def _header(field: PivotField) -> str:
+    """A field's button: its caption where it has one (capture ``pivot_changes``, ``caption``)."""
+    return field.name if field.caption is None else field.caption
+
+
 def _label(item: PivotItem | None, date1904: bool) -> Any:
     if item is None:
         return None
@@ -838,6 +843,7 @@ def layout(
     top, left = box[0], box[1]
     names = [f.name for f in table.fields]
     rows = [names[i] for i in table.row_fields if i >= 0]
+    heading = [_header(table.fields[i]) for i in table.row_fields if i >= 0]
     cols = [names[i] for i in table.column_fields if i >= 0]
     data = table.data_fields
     formats = {f.name: f.number_format or 0 for f in table.fields}
@@ -884,12 +890,12 @@ def layout(
         slots = _column_heads(table, refresh, date1904, item, cells, top, first_column, named)
         heads = len(cols) + (1 if len(data) > 1 else 0)
         if tabular:
-            for k, name in enumerate(rows):
+            for k, name in enumerate(heading):
                 head = row_caption if k == 0 and table._compact_data else name
                 cells[top + heads, left + k] = (head, "button", 0, 0)
         elif rows:
-            cells[top + heads, left] = (rows[0] if plain else row_caption, "button", 0, 0)
-            for k, name in enumerate(rows):  # outline form: each column's first field's name
+            cells[top + heads, left] = (heading[0] if plain else row_caption, "button", 0, 0)
+            for k, name in enumerate(heading):  # outline form: each column's first field's name
                 if k and column_of[k] != column_of[k - 1]:
                     cells[top + heads, left + column_of[k]] = (name, "button", 0, 0)
         first_row = top + 1 + heads
@@ -902,12 +908,12 @@ def layout(
             name = data[0].name if len(data) == 1 else table.data_caption
             cells[top, place] = (name, "button", 0, 0)
         if tabular:
-            for k, name in enumerate(rows):
+            for k, name in enumerate(heading):
                 head = row_caption if k == 0 and table._compact_data else name
                 cells[head_row, left + k] = (head, "button", 0, 0)
         else:
-            cells[head_row, left] = (rows[0] if plain else row_caption, "button", 0, 0)
-            for k, name in enumerate(rows):  # outline form: each column's first field's name
+            cells[head_row, left] = (heading[0] if plain else row_caption, "button", 0, 0)
+            for k, name in enumerate(heading):  # outline form: each column's first field's name
                 if k and column_of[k] != column_of[k - 1]:
                     cells[head_row, left + column_of[k]] = (name, "button", 0, 0)
         for d, df in enumerate(data):
@@ -1072,7 +1078,7 @@ def _column_heads(
         for k, i in enumerate(fields):
             # the table's own compact flag on: each axis's first header is its caption
             # (tests/files/pivot_formats, base_tab); the Values button among them
-            name = table.data_caption if i == -2 else names[i]
+            name = table.data_caption if i == -2 else _header(table.fields[i])
             head = "Column Labels" if k == 0 and table._compact_data and i != -2 else name
             cells[top, first_column + k] = (head, "button", 0, 0)
     else:
@@ -1156,7 +1162,7 @@ def _page_cells(
         row = top - 1 - rows + places[k][0]
         column = left + 3 * places[k][1]
         name = table.fields[page.field].name
-        cells[row, column] = (name, "button", 0, 0)
+        cells[row, column] = (_header(table.fields[page.field]), "button", 0, 0)
         picked = chosen_items(table, refresh)[k]
         cell = page_text(refresh.items.get(name, ())) if picked is None else picked
         chosen = cell if isinstance(cell, str) else _label(item(name, cell), date1904)
@@ -1430,7 +1436,7 @@ def _values_on_rows(
     for k, level in enumerate(levels):  # each column headed by its first field's name
         if level.indent:
             continue
-        head = table.data_caption if level.field < 0 else names[level.field]
+        head = table.data_caption if level.field < 0 else _header(table.fields[level.field])
         if k == 0 and (table._compact_data if tabular else rows and not named):
             head = row_caption
         cells[top + heads, left + level.column] = (head, "button", 0, 0)

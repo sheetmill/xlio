@@ -57,7 +57,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   whatever borders the cells had); a table in the classic layout (`gridDropZones`) without column
   or row fields keeps Excel's extra header row or column and its `Total`; a refresh stamps the
   table and its cache as of today's Excel (`updatedVersion`, `refreshedVersion` 8). A table with
-  one of Excel 2003's table AutoFormats instead of a style is refused.
+  one of Excel 2003's table AutoFormats instead of a style is refused. A field's caption heads its
+  column and its page cell in every form, where its source's name was written; formats of the
+  values' captions follow the classic layout's extra row; a built-in number format in a table's own
+  format is written by its number.
 - `xlio.edit.Sheet.remove_pivot_table(name)`: a pivot table taken away as Excel's Clear All over its
   whole range does it: its part, its cells with their formats, notes, links, rules and merges, the
   page fields above it, and its cache and connections unless another pivot table, slicer or

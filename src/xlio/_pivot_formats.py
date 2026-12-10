@@ -462,7 +462,7 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     if f.grand_col and not g.cols:  # the values' column is the grand column: its header
         if g.data > 1:  # none with two data fields (pivot_format_shapes, grand_column*)
             return set()
-        return {(g.top, g.first_column)}
+        return {(g.header, g.first_column)}
     placed = {*g.rows, *g.cols, *g.page_fields, -2}
     if any(r.field not in placed for r in f.references):  # a field on no axis shows no labels:
         return set()  # nothing, beside a row item too (capture pivot_formats_rest, lab_none_*)
@@ -498,7 +498,7 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
             raise ValueError("a pivot area of data field captions beside column fields")
         (ref,) = data_refs
         picked = range(g.data) if ref.items is None else ref.items
-        return {(g.top, g.first_column + d) for d in picked if 0 <= d < g.data}
+        return {(g.header, g.first_column + d) for d in picked if 0 <= d < g.data}
     if not row_refs:
         raise ValueError("a pivot area referring to a field on no axis")
     if g.on_rows:
@@ -1233,7 +1233,11 @@ def restyle(styles: Any, xf: str, dxf: str, outer: frozenset[str] = frozenset(_S
                 raise ValueError("a pivot format's number format without a code")
             from xml.sax.saxutils import unescape
 
-            number = styles.number_format_id(unescape(code[1], {"&quot;": '"'}))
+            from xlio._restyle import _builtin_code
+
+            text = unescape(code[1], {"&quot;": '"'})
+            builtin = _builtin_code(text)  # as a dxf writes one, its id there another
+            number = styles.number_format_id(text) if builtin is None else styles.builtin(builtin)
             attrs["numFmtId"] = str(number)
             attrs["applyNumberFormat"] = "1"
         elif name == "border":
