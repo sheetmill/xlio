@@ -34,7 +34,8 @@ Excel for Windows' refresh of each input, which Excel for Mac's matches cell for
   colors swapped (its ``bgColor`` the cell fill's ``fgColor``), no pattern as no fill, font
   properties on a copy of the cell's font, a number format in the data field's place (a code
   the workbook lacks added from 164); the pivot's alignment kept;
-  a header button so formatted is no longer drawn as one (``pivotButton`` left out).
+  a header button so filled is no longer drawn as one (``pivotButton`` left out), one with
+  another font or border still is.
 
 Anything else is refused by its shape (``ValueError``), as are areas whose cells have not been
 captured: outline form with the values field elsewhere than on the rows, the values field between
@@ -1066,12 +1067,24 @@ def cell_formats(
         cells = _cells(g, record)
         if record.dxf is None:
             continue
+        # every label: the row labels' columns and the column labels are outlined apart (capture
+        # pivot_formats_rows)
+        apart = g.first_column if record.kind == "all" and record.label_only else None
         for r, c in sorted(cells):
             # the sides on the outline of the cells the record covers (its borders draw it:
             # capture pivot_formats_styles)
-            outer = frozenset(side for side, near in (("left", (r, c - 1)), ("right", (r, c + 1)),
-                                                      ("top", (r - 1, c)), ("bottom", (r + 1, c)))
-                              if near not in cells)  # fmt: skip
+            sides = {
+                "left": (r, c - 1),
+                "right": (r, c + 1),
+                "top": (r - 1, c),
+                "bottom": (r + 1, c),
+            }
+            outer = frozenset(
+                side
+                for side, near in sides.items()
+                if near not in cells
+                or (apart is not None and r >= g.top and (c < apart) != (near[1] < apart))
+            )
             out.setdefault((r, c), []).append((record.dxf, outer))
     return out
 
@@ -1205,6 +1218,7 @@ def restyle(styles: Any, xf: str, dxf: str, outer: frozenset[str] = frozenset(_S
         elif name == "fill":
             attrs["fillId"] = str(styles._index("fills", _fill(element)))
             attrs["applyFill"] = "1"
+            attrs.pop("pivotButton", None)  # a filled button is drawn as a cell (case whole)
         elif name == "numFmt":
             code = re.search(r'formatCode="([^"]*)"', element)
             if code is None:
@@ -1224,7 +1238,6 @@ def restyle(styles: Any, xf: str, dxf: str, outer: frozenset[str] = frozenset(_S
             attrs["applyAlignment"] = "1"
         else:
             raise ValueError(f"a pivot format setting {name}")
-    attrs.pop("pivotButton", None)  # a formatted button is drawn as a cell (case whole)
     text = " ".join(f'{k}="{attrs[k]}"' for k in _XF_ORDER if k in attrs)
     extra = " ".join(f'{k}="{v}"' for k, v in attrs.items() if k not in _XF_ORDER)
     text = text + (" " + extra if extra else "")
