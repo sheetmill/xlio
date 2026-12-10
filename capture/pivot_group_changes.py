@@ -140,8 +140,13 @@ CASES = _cases()
 def _changed(xml: str, cell: str, change: str) -> str:
     attributes, body = CHANGES[change]
     m = re.search(rf'<c r="{cell}"([^>]*?)(?:/>|>.*?</c>)', xml, re.S)
-    if m is None:
-        raise ValueError(f"no cell {cell}")
+    if m is None:  # a blank without a format, which Excel leaves out: put after column A's
+        left = re.escape(f"A{cell[1:]}")
+        made, n = re.subn(rf'(<c r="{left}"[^>]*?(?:/>|>.*?</c>))', rf'\1<c r="{cell}"/>', xml,
+                          count=1, flags=re.S)  # fmt: skip
+        if not n or cell.startswith("A"):
+            raise ValueError(f"no cell {cell}")
+        return _changed(made, cell, change)
     style = re.search(r'\ss="\d+"', m[1])
     attributes = attributes.replace("s", style[0].strip() if style else "", 1).strip()
     head = f'<c r="{cell}"{" " if attributes else ""}{attributes}'
