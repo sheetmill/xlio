@@ -268,6 +268,23 @@ def _base(case: str) -> bytes:
             sheet.add_table(1, 1, 18, 4, name="Sales", columns=columns)
         out = io.BytesIO()
         package.save_to(out)
+    return _marked(out.getvalue())
+
+
+def _marked(data: bytes) -> bytes:
+    """The workbook with its cache marked as matching its source, as Excel opened it.
+
+    A save of cells changed in the source takes the mark off.
+    """
+    from xlio._pivot_write import with_clean_mark
+
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as old, zipfile.ZipFile(out, "w") as new:
+        for info in old.infolist():
+            part = old.read(info)
+            if info.filename == "xl/pivotCache/pivotCacheDefinition1.xml":
+                part = with_clean_mark(part, True)
+            new.writestr(info, part)
     return out.getvalue()
 
 

@@ -42,6 +42,7 @@ from xlio import (
     _pivot_filters,
     _pivot_join,
     _pivot_regroup,
+    _pivot_stale,
     _slicer_parts,
     _slicer_write,
 )
@@ -90,6 +91,7 @@ from xlio._pivot import ALL_ITEMS, CacheValue, read_cache, read_pivot_table
 from xlio._pivot_borders import bordered, draws_borders, frame_sides, table_borders
 from xlio._pivot_formats import cell_formats, restyle
 from xlio._pivot_source import rebuilt_table
+from xlio._pivot_stale import StaleSource
 from xlio._pivot_write import (
     CACHE_TYPE,
     FUNCTIONS,
@@ -105,6 +107,7 @@ from xlio._pivot_write import (
     data_field_names,
     identity,
     layout,
+    marked_clean,
     new_cache_xml,
     new_records_xml,
     new_table_xml,
@@ -118,6 +121,7 @@ from xlio._pivot_write import (
     tabular_form,
     unprefixed,
     with_auto_refresh,
+    with_clean_mark,
     with_values_row,
 )
 from xlio._protection import SheetProtection, WorkbookProtection, workbook_element
@@ -176,6 +180,7 @@ __all__ = [
     "RowChange",
     "Sheet",
     "SheetFormat",
+    "StaleSource",
     "Styles",
     "Workbook",
     "image_size",
@@ -1769,7 +1774,7 @@ class Sheet:
         filters: Sequence[xlio.PivotFilter] = (),
         multiple_field_filters: bool = False,
         show_values_row: bool = False,
-        auto_refresh: bool = True,
+        auto_refresh: bool | None = None,
         share_cache_with: tuple[str, str] | None = None,
         name: str | None = None,
     ) -> str:
@@ -1858,15 +1863,19 @@ class Sheet:
             show_values_row: "Show the Values row" (capture ``pivot_values_row``); off, as the
                 dialog makes a table.
             auto_refresh: Excel refreshes the table as its source's cells change ("Auto Refresh"),
-                as the dialog makes one; not read with ``share_cache_with``, whose cache keeps its
-                own setting.
+                a setting of the pivot cache. ``None``: on for a cache of its own, as the dialog
+                makes one, and the cache's own setting with ``share_cache_with``, where another
+                value is refused (:meth:`Workbook.set_pivot_table` changes it for every table on
+                the cache).
             share_cache_with: A pivot table over the same source, its sheet's name and its own,
                 whose pivot cache the new one goes on, as Excel puts a second table over a source
                 there (capture ``pivot_join``); one added before in this edit too. ``None``: a
                 cache of its own. The cache gains the values of the fields it did not list and
                 stays as it is otherwise. ``refresh.source`` is the cache's records, and its
                 groups, calculated fields and calculated items the cache's own, or the call is
-                refused.
+                refused. It is compared with the records alone, never with the source's cells: a
+                table computed over the records joins a cache older than its source, and shows
+                what the cache holds (:meth:`Workbook.stale_pivot_caches` says which are).
             name: The table's name; ``None`` for the first free ``PivotTableN``.
 
         Returns:
@@ -1874,8 +1883,9 @@ class Sheet:
 
         Raises:
             KeyError: No sheet of the source's name, or no table to share a cache with.
-            ValueError: A source changed since the pivot cache to share was refreshed, or a
-                ``refresh`` that contradicts it; a source that is none of these, or a name for
+            ValueError: A ``refresh`` computed over other values than the records of the pivot
+                cache to share, or one that contradicts it, or another ``auto_refresh`` than its
+                own; a source that is none of these, or a name for
                 something else than one range of the workbook, a setting that contradicts the build
                 (an ``axis`` other than the field's place, ``data_field`` for a field not in
                 ``values``, ``items`` other than ``refresh``'s), a table :meth:`refresh_pivot`
@@ -1901,6 +1911,11 @@ class Sheet:
         formulas = {n: f.removeprefix("=") for n, f in (calculated_fields or {}).items()}
         joined = None if share_cache_with is None else self._package._joined(*share_cache_with)
         if joined is not None:
+            if auto_refresh is not None and auto_refresh != joined.cache.auto_refresh:
+                state = "on" if joined.cache.auto_refresh else "off"
+                raise ValueError(f"auto_refresh={auto_refresh} for a pivot cache whose Auto Refresh"
+                                 f" is {state}: it is the cache's, for every table on it"
+                                 )  # fmt: skip
             own = fromstring(new_cache_xml(written, names, formats, _new_uid()))
             _pivot_join.checked(joined.cache, read_cache(own, "", None).source, refresh, formulas)
             refresh = _pivot_join.aligned(joined.cache, refresh)
@@ -1929,7 +1944,7 @@ class Sheet:
         uid = _new_uid()
         cache_data = new_cache_xml(written, names, formats, uid, refresh.groups,
                                    formulas)  # fmt: skip
-        if not auto_refresh:
+        if auto_refresh is False:
             cache_data = with_auto_refresh(cache_data, False)
         table_data = new_table_xml(name, top_left, build, _new_uid())
         if show_values_row:
@@ -4244,7 +4259,51 @@ class Package:
             full_calc_on_load=full_calc_on_load, drop_calc_chain=drop_calc_chain,
             replace=replace,
         )  # fmt: skip
+        self._mark_stale(stack, edit, source)
         return edit, source
+
+    def _mark_stale(self, stack: ExitStack, edit: PackageEdit, source: _Source) -> None:
+        """Take the clean mark off each pivot cache whose source this edit leaves different.
+
+        As Excel does when a source cell changes, on both platforms. Only marked caches are
+        compared, and only where the edit changed the source's sheet, table or name.
+        """
+
+        def changed(name: str) -> bool:
+            return edit.changed(name) or self._edit.changed(name)
+
+        def clean() -> list[str]:
+            parts = (t for _, kind, t, external in edit.relationships(self.workbook_part)
+                     if kind.endswith("/pivotCacheDefinition") and not external)  # fmt: skip
+            return [t for t in parts if edit.exists(t) and marked_clean(edit.read(t))]
+
+        touched = any(s._cells or s._cached or s._fills or s._clears for s in self._sheets.values())
+        names = [n for _, n, _ in self._sheet_list()]
+        if not (touched or any(map(changed, names))) and not (
+            self._book_edit is not None and self._book_edit.changed
+        ):
+            return
+        marked = clean()
+        if not marked:
+            return
+        temp = stack.enter_context(tempfile.TemporaryFile())  # noqa: SIM115
+        edit.save_to(temp, source)
+        temp.seek(0)
+        with xlio.open(temp, limits=self._limits) as book:
+            for part in marked:
+                cache = book._pivot_cache(part)
+                at = _pivot_stale.source_range(book, cache)
+                if isinstance(at, str):
+                    continue
+                by_name = cache.source is not None and cache.source.name is not None
+                if not changed(book[at[0]].part) and not (
+                    by_name and (changed(self.workbook_part)
+                                 or any(changed(t.part) for t in book[at[0]].tables))
+                ):  # fmt: skip
+                    continue
+                found = _pivot_stale.compared(book, cache)
+                if not isinstance(found, str) and (found[0] or found[1]):
+                    edit.set(part, with_clean_mark(edit.read(part), False))
 
     def _stages(
         self, edit: PackageEdit, sheet: xlio.Sheet, s: Sheet, taken: _Names, ids: list[int]
@@ -4634,6 +4693,26 @@ class Workbook:
             ((step, refresh),) = _slicers_applied([(step, refresh)], self._package.platform)
         with _all_or_nothing(self._touched(refreshes, [step.to[0]] if step.to else [])):
             return {key: self._laid(key, step, refresh)}
+
+    def stale_pivot_caches(self) -> dict[str, StaleSource]:
+        """The pivot caches whose source does not hold what their records say, by their part.
+
+        Read over the workbook as edited so far, its pending cells included; a formula's value is
+        its cached one. A cache that is missing matches its source, and nothing else: one that
+        cannot be compared is there, with the reason (:attr:`StaleSource.not_compared`). Dates match
+        to the second, numbers to 15 digits, texts whatever their case, which a record does not
+        tell; a header shown through a number format is taken as its field's name.
+
+        Returns:
+            A :class:`StaleSource` by :attr:`xlio.PivotCache.part`. A source of another size has no
+            list of its cells; where the size is the same, every cell that differs is listed.
+
+        Raises:
+            PackageError: The edited package cannot be read back.
+            LimitError: A cache's records hold more values than ``ReadLimits.max_cells``.
+        """
+        with self._package.workbook() as book:
+            return _pivot_stale.stale(book)
 
     def pivot_formats_dropped(
         self, table: tuple[str, str], definition: xlio.PivotTable

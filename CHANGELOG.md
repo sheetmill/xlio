@@ -57,11 +57,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PivotField.include_new_items` ("Include new items in manual filter"), `PivotTable.show_values_row`
   ("Show the Values row"), `PivotCache.auto_refresh` ("Auto Refresh") and
   `PivotCache.missing_items_limit` ("Number of items to retain per field"): read, and all but the
-  last written by `set_pivot_table`. `add_pivot_table(show_values_row=False, auto_refresh=True)`
-  takes two of them as Excel's dialog leaves them.
+  last written by `set_pivot_table`. `add_pivot_table(show_values_row=False, auto_refresh=None)`
+  takes two of them as Excel's dialog leaves them; `auto_refresh` belongs to the cache: `None` is on
+  for a new one and its own setting for a shared one, where another value is refused.
 - `add_pivot_table(share_cache_with=(sheet, table))`: a new pivot table on the cache of one over the
-  same source, as Excel puts it there (capture `pivot_join`); a source changed since the cache was
-  refreshed, or a computation that contradicts the cache, is refused.
+  same source, as Excel puts it there (capture `pivot_join`); a computation over other values than
+  the cache's records, or one that contradicts the cache, is refused.
+- `xlio.edit.Workbook.stale_pivot_caches()`: the pivot caches whose source does not hold what their
+  records say, each with its tables, the cells that differ, whether the source has another size, or
+  why it cannot be compared (`xlio.edit.StaleSource`).
+- An edit that leaves a pivot cache's source different from its records takes Excel's mark for a
+  source unchanged (`dataSourceClean`) off the cache, and a refresh puts it back, as Excel does.
 - `xlio.edit.Workbook.pivot_formats_dropped(table, definition)`: the table's own formats that a
   change by `set_pivot_table` drops for good, each as the names of its fields; nothing is written.
 - `PivotTable.empty_text`, `show_empty`, `error_text` and `merge_labels`: what empty cells and

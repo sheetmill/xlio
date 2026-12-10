@@ -555,7 +555,8 @@ def cache_xml(
                          items.encode())  # fmt: skip
         out += data[at : m.start()] + element
         at = m.end()
-    return _renumbered_items(out + data[at:], refresh, names, calculated)
+    data = _renumbered_items(out + data[at:], refresh, names, calculated)
+    return with_clean_mark(data, True) if stamps else data
 
 
 _SAVED_FORMULA = re.compile(  # possessive throughout: a long text fails at once
@@ -1784,6 +1785,12 @@ _AUTO_REFRESH = (
     'xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh">'
     "<xlpar:autoRefresh>1</xlpar:autoRefresh></ext>"
 )
+_CLEAN = "{F4336242-56EE-4DD3-A5F7-E900642BF6E9}"
+_CLEAN_MARK = (
+    f'<ext uri="{_CLEAN}" '
+    'xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean">'
+    "<xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext>"
+)
 _CACHE_EXTENSIONS = (
     '<extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" '
     'xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">'
@@ -1792,9 +1799,7 @@ _CACHE_EXTENSIONS = (
     'xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo">'
     "<xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature>"
     f"</xxpvi:cacheVersionInfo></ext>{_AUTO_REFRESH}"
-    '<ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" '
-    'xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean">'
-    "<xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst>"
+    f"{_CLEAN_MARK}</extLst>"
 )
 _VALUES_ROW_HIDDEN = (
     '<ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" '
@@ -1840,7 +1845,20 @@ def with_auto_refresh(data: bytes, on: bool) -> bytes:
     """The cache definition with Auto Refresh on or off: off, Excel writes no extension for it."""
     return _extended(data, b"pivotCacheDefinition", "{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}",
                      _AUTO_REFRESH if on else "",
-                     ("{F4336242-56EE-4DD3-A5F7-E900642BF6E9}",))  # fmt: skip
+                     (_CLEAN,))  # fmt: skip
+
+
+def marked_clean(data: bytes) -> bool:
+    """Whether the cache says its source is as it was at the last refresh."""
+    return re.search(rb"<(?:\w+:)?dataSourceClean>\s*(?:1|true)\s*<", data) is not None
+
+
+def with_clean_mark(data: bytes, clean: bool) -> bytes:
+    """The cache definition with the mark ``dataSourceClean``, or without its extension.
+
+    Excel takes it off as a source cell changes and puts it back at a refresh, on both platforms.
+    """
+    return _extended(data, b"pivotCacheDefinition", _CLEAN, _CLEAN_MARK if clean else "")
 
 
 def with_values_row(data: bytes, shown: bool) -> bytes:

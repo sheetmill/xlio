@@ -153,6 +153,10 @@ class PackageEdit:
         """Whether ``name`` was added by this edit."""
         return name in self._added
 
+    def changed(self, name: str) -> bool:
+        """Whether this edit replaced or added ``name``."""
+        return name in self._replaced or name in self._spooled or name in self._added
+
     def free_name(self, pattern: str) -> str:
         """The first name ``pattern.format(n)`` for n = 1, 2, ... that no part has."""
         n = 1

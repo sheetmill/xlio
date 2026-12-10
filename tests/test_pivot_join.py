@@ -98,6 +98,19 @@ def test_a_table_joins_one_added_before_the_save():
     assert parts["PT"] != parts["Second"] == parts["Third"]
 
 
+@pytest.mark.parametrize("on", [None, False, True])
+def test_auto_refresh_is_the_shared_caches(on):
+    """The cache kept here has it off: another value is refused, none is the cache's."""
+    data, refresh, held = _twice()
+    assert not held.cache.auto_refresh
+    if on:
+        with pytest.raises(ValueError, match="whose Auto Refresh is off"):
+            _built(data, refresh, auto_refresh=on, **AXES)
+        return
+    book, _ = _built(data, refresh, auto_refresh=on, **AXES)
+    assert [t.cache.auto_refresh for t in book["Pivot"].pivot_tables] == [False, False]
+
+
 def _second(case: str) -> tuple[xlio.PivotTable, PivotRefresh, xlio.PivotCache]:
     """Excel's second table, its refresh, and the cache it left."""
     rows = _rows(CAPTURES / "windows" / f"{suite.SUITE}.tsv", case)
