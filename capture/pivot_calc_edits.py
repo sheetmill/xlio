@@ -32,7 +32,7 @@ Step = dict[str, Any]
 def _dialog(command: str, cell: str, name: str, formula: str | None, button: str | None) -> Step:
     """The dialog ``command`` opens, a name and a formula typed, and its button pressed."""
     keys: list[Any] = [
-        {"chord": ["alt", "q"]}, {"wait": 2}, command, {"wait": 4}, {"key": "down"},
+        {"wait": 2}, {"chord": ["alt", "q"]}, {"wait": 3}, command, {"wait": 4}, {"key": "down"},
         {"key": "down"}, {"key": "enter"}, {"wait": 3}, name, {"wait": 1},
     ]  # fmt: skip
     if formula is not None:
@@ -42,8 +42,8 @@ def _dialog(command: str, cell: str, name: str, formula: str | None, button: str
             "keys": [*keys, {"key": "enter"}, {"wait": 3}]}  # fmt: skip
 
 
-def _field(name: str, formula: str | None, button: str | None = None) -> Step:
-    return _dialog("Calculated Field", "Pivot!A4", name, formula, button)
+def _field(name: str, formula: str | None, button: str | None = None, cell: str = "A4") -> Step:
+    return _dialog("Calculated Field", f"Pivot!{cell}", name, formula, button)
 
 
 def _item(name: str, formula: str | None, button: str | None = None, cell: str = "A4") -> Step:
@@ -62,7 +62,7 @@ def _case(edit: Step, *first: Step, **axes: Any) -> dict[str, Any]:
 
 CASES: dict[str, dict[str, Any]] = {
     "field_add": _case(_TWICE),
-    "field_add_columns": _case(_TWICE, columns=["Product"]),
+    "field_add_columns": _case(_field("Twice", "=Amount*2", cell="A5"), columns=["Product"]),
     "field_add_second": _case(_LESS, _TWICE),
     "field_change": _case(_field("Twice", "=Amount*3", "m"), _TWICE),
     "field_delete": _case(_field("Twice", None, "d"), _TWICE),
