@@ -50,6 +50,7 @@ from xlio._copy_write import copy_drawings as prepare_drawing_copies
 from xlio._copy_write import prepare_tables as prepare_table_copies
 from xlio._datavalidation import DataValidation
 from xlio._edit import PackageEdit
+from xlio._errors import ErrorCode  # noqa: F401  (CacheValue's, for the documentation)
 from xlio._filter_write import autofilter_stage, sort_state_stage, table_sort_xml
 from xlio._hooks import Stage, combine
 from xlio._layout import (
