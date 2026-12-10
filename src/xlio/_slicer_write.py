@@ -10,7 +10,7 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any, NamedTuple
 from xml.sax.saxutils import escape
 
@@ -257,6 +257,8 @@ def driven(
     platform: str,
     plain: frozenset[str] = frozenset(),
     beside: frozenset[tuple[str, str]] = frozenset(),
+    refreshes: bool = True,
+    marks_left: frozenset[str] = frozenset(),
 ) -> Driven:
     """The refreshes of the tables on one pivot cache, and its slicers and timelines after them.
 
@@ -267,6 +269,8 @@ def driven(
         platform: Whose order of text sorts the slicers' items.
         plain: The slicer caches, by name, that do not sort by custom lists.
         beside: The cache's tables that are left alone, by sheet and name, which stay connected.
+        refreshes: The cache is refreshed, which moves the timelines' bounds.
+        marks_left: The slicer caches, by name, whose items keep their order and marks.
 
     Raises:
         ValueError: A refresh that shows an item against a slicer, or a shape not captured.
@@ -285,7 +289,11 @@ def driven(
         tables = [m for m in members if _named(slicer, m)]
         order = slicer_order(shared, platform, descending=slicer.sort_order == "descending",
                              lists=slicer.name not in plain)  # fmt: skip
-        items = _items(slicer, chosen, shared, tables, slicers, timelines, order)
+        if slicer.name in marks_left:
+            items = tuple(dataclasses.replace(i, selected=chosen[identity(shared[i.index])])
+                          for i in slicer.items)  # fmt: skip
+        else:
+            items = _items(slicer, chosen, shared, tables, slicers, timelines, order)
         after.append(dataclasses.replace(slicer, items=items, tables=connected(slicer)))
     bounded = []
     for timeline in timelines:
@@ -299,7 +307,7 @@ def driven(
                              "(not captured)")  # fmt: skip
         dates = [v for v in members[0].refresh.source.get(field.name, ())
                  if isinstance(v, datetime.datetime)]  # fmt: skip
-        bounds = _bounds(dates) if dates else timeline.bounds
+        bounds = _bounds(dates) if dates and refreshes else timeline.bounds
         bounded.append(dataclasses.replace(timeline, bounds=bounds, tables=names))
     return Driven(members, after, bounded)
 
@@ -307,19 +315,35 @@ def driven(
 # The parts ------------------------------------------------------------------------------------
 
 
-def _connections(data: bytes, kept: Sequence[int]) -> bytes:
-    """The cache part with only the ``pivotTables`` at the places ``kept``.
+def _connections(
+    data: bytes,
+    before: SlicerCache | TimelineCache,
+    after: SlicerCache | TimelineCache,
+    ids: Mapping[str, int],
+) -> bytes:
+    """The cache part naming the pivot tables ``after`` filters.
 
-    A connection to a table of another pivot cache goes, as Excel drops it.
+    A connection to a table of another pivot cache goes, as Excel drops it. ``ids``: the sheets'
+    ``sheetId``, by name, casefolded, for a table not connected before.
     """
+    kept = _kept(before, after)
     block = re.search(rb"<((?:\w+:)?)pivotTables\b[^>]*>(.*?)</\1pivotTables>", data, re.S)
     if block is None:
         return data
     tables = re.findall(rb"<(?:\w+:)?pivotTable\b[^>]*/>", block[2])
-    if len(kept) == len(tables):
+    had = {(s.casefold(), t.casefold()) for s, t in before.tables}
+    new = [(s, t) for s, t in after.tables if (s.casefold(), t.casefold()) not in had]
+    if len(kept) == len(tables) and not new:
         return data
     body = b"".join(tables[k] for k in kept)
+    for s, t in new:
+        body += _table_xml(block[1].decode(), ids[s.casefold()], t)
     return data[: block.start(2)] + body + data[block.end(2) :]
+
+
+def _table_xml(prefix: str, sheet_id: int, name: str) -> bytes:
+    named = escape(name, {'"': "&quot;"})
+    return f'<{prefix}pivotTable tabId="{sheet_id}" name="{named}"/>'.encode()
 
 
 def _kept(before: SlicerCache | TimelineCache, after: SlicerCache | TimelineCache) -> list[int]:
@@ -327,9 +351,11 @@ def _kept(before: SlicerCache | TimelineCache, after: SlicerCache | TimelineCach
     return [k for k, (s, t) in enumerate(before.tables) if (s.casefold(), t.casefold()) in left]
 
 
-def slicer_xml(data: bytes, before: SlicerCache, after: SlicerCache) -> bytes:
-    """The slicer cache part as Excel writes it after a refresh."""
-    data = _connections(data, _kept(before, after))
+def slicer_xml(
+    data: bytes, before: SlicerCache, after: SlicerCache, ids: Mapping[str, int]
+) -> bytes:
+    """The slicer cache part as Excel writes it after a refresh or an edit."""
+    data = _connections(data, before, after, ids)
     found = re.search(rb"<((?:\w+:)?)tabular\b[^>]*?(/?)>", data)
     if found is None:
         raise ValueError(f"the slicer cache {before.name!r} is not as Excel writes it")
@@ -350,9 +376,23 @@ def slicer_xml(data: bytes, before: SlicerCache, after: SlicerCache) -> bytes:
     return data[: m.start()] + items + data[m.end() :]
 
 
-def timeline_xml(data: bytes, before: TimelineCache, after: TimelineCache) -> bytes:
-    """The timeline cache part as Excel writes it after a refresh: its bounds moved."""
-    data = _connections(data, _kept(before, after))
+def timeline_xml(
+    data: bytes, before: TimelineCache, after: TimelineCache, ids: Mapping[str, int]
+) -> bytes:
+    """The timeline cache part as Excel writes it: its bounds moved, its dates as chosen."""
+    data = _connections(data, before, after, ids)
+    if after.selection != before.selection:
+        data = re.sub(rb"<(?:\w+:)?selection\b[^>]*/>", b"", data, count=1)
+        state = re.search(rb"<((?:\w+:)?)state\b[^>]*>", data)
+        if state is None:
+            raise ValueError(f"the timeline cache {before.name!r} is not as Excel writes it")
+        kind = b"unknown" if after.selection is None else b"dateBetween"
+        head = re.sub(rb'(\sfilterType=)"[^"]*"', rb'\1"' + kind + b'"', state[0])
+        if after.selection is not None:
+            first, last = (d.isoformat().encode() for d in after.selection)
+            head += (b"<" + state[1] + b'selection startDate="' + first + b'" endDate="' + last
+                     + b'"/>')  # fmt: skip
+        data = data[: state.start()] + head + data[state.end() :]
     if after.bounds is None:
         return data
     start, end = (b.isoformat().encode() for b in after.bounds)

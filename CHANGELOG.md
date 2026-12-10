@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reader's `PivotFilter`, whose `None`s are derived: the type and the values alone give the
   comparison Excel writes. A date filter's `whole_day` is written as given and needed beside given
   dates.
+- `xlio.edit.Workbook.set_slicer_items(cache, items, refreshes)` and
+  `set_timeline_selection(cache, selection, refreshes)`: a slicer's items or a timeline's dates
+  chosen, with every pivot table it filters, as Excel writes a choice made in the view.
 - `xlio.cache_field_names(headers)`: the names a pivot cache gives a source's fields, a repeated
   header numbered as Excel numbers it (`Units`, `Units2`), for `PivotRefresh.source` and
   `xlrecalc.pivot.compute`'s inputs.

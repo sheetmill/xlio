@@ -1814,6 +1814,12 @@ class _PivotStep(NamedTuple):
     """The slicer caches that do not sort by custom lists (``customListSort="0"``)."""
     after: _slicer_write.Driven | None = None
     """The slicer and timeline caches after the refresh, on the step that writes the cache."""
+    stored: tuple[tuple[xlio.SlicerCache, ...], tuple[xlio.TimelineCache, ...]] | None = None
+    """``slicers`` and ``timelines`` as the file holds them, where an edit changes them."""
+    sheet_ids: Mapping[str, int] = {}
+    """Each sheet's ``sheetId`` by its name, casefolded."""
+    marks_left: frozenset[str] = frozenset()
+    """The slicer caches whose items an edit does not mark anew."""
     edits: bool = False
     """An edit of the table over the cache's own records, not a refresh: no refresh stamps."""
 
@@ -1851,6 +1857,24 @@ def _source_changed(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
     formats = read_formats(root) if step.formats else ()
     return step._replace(table=table, table_data=table_data, cache_data=cache_data, rebuilt=True,
                          formats=formats, options=_layout_options(root, table))  # fmt: skip
+
+
+def _unpaged(
+    refreshes: Mapping[tuple[str, str], PivotRefresh], cache: xlio.SlicerCache, package: Package
+) -> dict[tuple[str, str], PivotRefresh]:
+    """The refreshes showing the slicer's items in its page field, not one chosen there."""
+    out = {}
+    for key, refresh in refreshes.items():
+        table = package._pivot_step(*key, True).table
+        paged = any(table.fields[p.field].name == cache.source_name and p.item is not None
+                    for p in table.page_fields)  # fmt: skip
+        mine = any((s.casefold(), t.casefold()) == (key[0].casefold(), key[1].casefold())
+                   for s, t in cache.tables)  # fmt: skip
+        if paged and mine:
+            pages = {**refresh.page_items, cache.source_name: None}
+            refresh = dataclasses.replace(refresh, page_items=pages)
+        out[key] = refresh
+    return out
 
 
 def _with_table(step: _PivotStep, data: bytes) -> _PivotStep:
@@ -2180,6 +2204,10 @@ def _caches_of(
     )
 
 
+def _sheet_ids(reading: xlio.Workbook) -> dict[str, int]:
+    return {name.casefold(): number for number, name in reading._sheet_names().items()}
+
+
 def _plain_sorts(reading: xlio.Workbook, slicers: Sequence[xlio.SlicerCache]) -> frozenset[str]:
     """The slicer caches, by name, whose ``customListSort`` is off."""
     return frozenset(
@@ -2214,7 +2242,8 @@ def _slicers_applied(
                          "its fields (not captured)")  # fmt: skip
     members = [_slicer_write.Member(s.sheet, s.table, normal_lines(s.table, r)) for s, r in group]
     after = _slicer_write.driven(members, first.slicers, first.timelines, platform, first.plain,
-                                 beside)  # fmt: skip
+                                 beside, refreshes=not first.edits,
+                                 marks_left=first.marks_left)  # fmt: skip
     out = []
     for k, ((step, _), member) in enumerate(zip(group, after.members, strict=True)):
         carried = step._replace(after=after) if k == 0 else step
@@ -2617,12 +2646,15 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
         if p.records is not None and edit.exists(p.records):
             edit.set(p.records, records_xml(edit.read(p.records), cache, names, count))
     if p.writes_cache and p.after is not None:
-        for s0, s1 in zip(p.slicers, p.after.slicers, strict=True):
+        slicers, timelines = p.stored or (p.slicers, p.timelines)
+        for s0, s1 in zip(slicers, p.after.slicers, strict=True):
             if s1 != s0 or not p.edits:
-                edit.set(s0.part, _slicer_write.slicer_xml(edit.read(s0.part), s0, s1))
-        for t0, t1 in zip(p.timelines, p.after.timelines, strict=True):
+                data = _slicer_write.slicer_xml(edit.read(s0.part), s0, s1, p.sheet_ids)
+                edit.set(s0.part, data)
+        for t0, t1 in zip(timelines, p.after.timelines, strict=True):
             if t1 != t0 or not p.edits:
-                edit.set(t0.part, _slicer_write.timeline_xml(edit.read(t0.part), t0, t1))
+                data = _slicer_write.timeline_xml(edit.read(t0.part), t0, t1, p.sheet_ids)
+                edit.set(t0.part, data)
     data = table_xml(p.table_data if p.rebuilt or p.rebuilt_table else edit.read(p.part), p.table,
                      p.refresh, p.layout)  # fmt: skip
     data = re.sub(
@@ -2890,7 +2922,8 @@ class Package:
                                   sheet=reading[sheet].name, slicers=slicers, timelines=timelines,
                                   driven=_slicer_write.driven_fields(
                                       reading[sheet].name, table, (*slicers, *timelines)),
-                                  plain=_plain_sorts(reading, slicers))  # fmt: skip
+                                  plain=_plain_sorts(reading, slicers),
+                                  sheet_ids=_sheet_ids(reading))  # fmt: skip
         raise KeyError(f"no pivot table named {name!r} on sheet {sheet!r}")
 
     def _pivot_room(self, sheet: str) -> _PivotRoom:
@@ -3425,7 +3458,7 @@ class Workbook:
         (``tests/files/pivot_set_filters.xlsx``, Excel for Windows), in the order given, which
         decides between two filters by value; none clears them. A filter of the table's given back
         (``PivotTable.filters``) stays as it is stored, and a timeline's stays whether given or
-        not: its dates are the timeline's.
+        not: :meth:`set_timeline_selection` changes it.
 
         Excel applies a filter to the records the pivot cache holds, not to the source's cells
         changed since, and so is ``refreshes`` computed: each table's from
@@ -3466,11 +3499,14 @@ class Workbook:
         self,
         tables: Sequence[tuple[str, str]],
         refreshes: Mapping[tuple[str, str], PivotRefresh],
-        change: Callable[[_PivotStep, PivotRefresh], _PivotStep],
+        change: Callable[[_PivotStep, PivotRefresh], _PivotStep] | None = None,
+        *,
+        changed: xlio.SlicerCache | xlio.TimelineCache | None = None,
     ) -> dict[tuple[str, str], str]:
         """Pivot tables of one cache edited over its records, and what their slicers hold.
 
-        ``change`` is made to the step of each of ``tables``.
+        ``change`` is made to the step of each of ``tables``; ``changed`` is a slicer's or a
+        timeline's cache as the edit leaves it.
         """
         package = self._package
         steps = {key: package._pivot_step(*key, True) for key in refreshes}
@@ -3491,7 +3527,21 @@ class Workbook:
         def connects(cache: xlio.SlicerCache) -> bool:
             return any((s.casefold(), t.casefold()) in edited for s, t in cache.tables)
 
-        slicers = tuple(s for s in first.slicers if connects(s))
+        new_slicer = changed if isinstance(changed, xlio.SlicerCache) else None
+        new_timeline = changed if isinstance(changed, xlio.TimelineCache) else None
+
+        def sliced(cache: xlio.SlicerCache) -> xlio.SlicerCache:
+            return new_slicer if new_slicer and cache.name == new_slicer.name else cache
+
+        held = tuple(s for s in first.slicers if connects(s) or sliced(s) is not s)
+        slicers = tuple(sliced(s) for s in held)
+        timelines = tuple(new_timeline if new_timeline and t.name == new_timeline.name else t
+                          for t in first.timelines)  # fmt: skip
+        # Excel marks a slicer's items anew as another's are chosen, not as its own are nor as a
+        # timeline's dates are (the kept workbooks of capture pivot_slicers, timeline*)
+        left = frozenset(
+            s.name for s in slicers if new_timeline is not None or sliced(s) is new_slicer
+        )
         for slicer in slicers:
             for s, t in slicer.tables:
                 if (s.casefold(), t.casefold()) not in given and (s, t) in here:
@@ -3502,8 +3552,14 @@ class Workbook:
         beside = frozenset((s, t) for s, t in here if (s.casefold(), t.casefold()) not in given)
         group = []
         for key, step in steps.items():
-            step = step._replace(slicers=slicers, edits=True)
-            if (key[0].casefold(), key[1].casefold()) in edited:
+            everything: list[xlio.SlicerCache | xlio.TimelineCache] = [
+                *(sliced(s) for s in step.slicers), *timelines]  # fmt: skip
+            step = step._replace(
+                slicers=slicers, timelines=timelines, stored=(held, first.timelines), edits=True,
+                marks_left=left,
+                driven=_slicer_write.driven_fields(step.sheet, step.table, everything),
+            )  # fmt: skip
+            if change is not None and (key[0].casefold(), key[1].casefold()) in edited:
                 step = change(step, refreshes[key])
             group.append((step, refreshes[key]))
         out: dict[tuple[str, str], str] = {}
@@ -3513,6 +3569,133 @@ class Workbook:
                 step = step._replace(cache_refresh=merged, writes_cache=k == 0)
                 out[key] = package.sheet(key[0])._refresh(step, refresh)
         return out
+
+    def _cache(self, kind: str, name: str) -> Any:
+        """A slicer's or a timeline's cache, by name in any case."""
+        package = self._package
+        if package._reading is None:
+            package._reading = xlio.Workbook(package._book)
+        reading = package._reading
+        caches = reading.slicer_caches if kind == "slicer" else reading.timeline_caches
+        found = next((c for c in caches if c.name.casefold() == name.casefold()), None)
+        if found is None:
+            raise KeyError(f"no {kind} cache named {name!r}")
+        if found.pivot_cache_id is None or getattr(found, "olap", False):
+            raise ValueError(f"the {kind} cache {found.name!r} filters no pivot table over a range")
+        return found
+
+    def _field_of(
+        self,
+        cache: xlio.SlicerCache | xlio.TimelineCache,
+        refreshes: Mapping[tuple[str, str], PivotRefresh],
+    ) -> xlio.CacheField:
+        for key in refreshes:
+            table = self._package._pivot_step(*key, True).table
+            if table.cache.pivot_cache_id != cache.pivot_cache_id:
+                raise ValueError(f"pivot table {key[1]!r} on sheet {key[0]!r} is on another pivot "
+                                 f"cache than {cache.name!r}")  # fmt: skip
+            found = next((f for f in table.cache.fields if f.name == cache.source_name), None)
+            if found is not None:
+                return found
+        raise ValueError(f"{cache.name!r} needs the refreshes of the pivot tables it filters")
+
+    def set_slicer_items(
+        self,
+        cache: str,
+        items: Sequence[CacheValue] | None,
+        refreshes: Mapping[tuple[str, str], PivotRefresh],
+    ) -> dict[tuple[str, str], str]:
+        """Choose a slicer's items, with the pivot tables it filters.
+
+        As a click in the slicer does (capture ``pivot_slicers``): the tables show the items
+        chosen, and the slicers beside it mark anew which of their items have no data. The choice is
+        the slicer cache's, and so every slicer's that shows it. A page field with one item chosen
+        of its own shows the slicer's items instead.
+
+        ``refreshes`` are computed over :meth:`xlio.PivotCache.records` with the choice, the other
+        items of the field hidden, and written as :meth:`set_pivot_filters` writes them.
+
+        Args:
+            cache: The slicer cache's name (``Slicer_Region``: :attr:`xlio.Slicer.cache`), case
+                aside.
+            items: The items chosen, one at least, by value (a text in any case); ``None`` for all.
+            refreshes: The refreshes of the tables the slicer filters
+                (:attr:`xlio.SlicerCache.tables`) and of those another slicer connects them with, by
+                sheet and name.
+
+        Returns:
+            Each table's new range, by the keys of ``refreshes``.
+
+        Raises:
+            KeyError: No such slicer cache or pivot table.
+            ValueError: No item chosen, or one the field lacks; a slicer on no pivot table; or what
+                :meth:`set_pivot_filters` refuses of the refreshes.
+        """
+        found: xlio.SlicerCache = self._cache("slicer", cache)
+        if not found.tables:
+            raise ValueError(f"the slicer {found.name!r} filters no pivot table")
+        field = self._field_of(found, refreshes)
+        values = [identity(v) for v in field.items]
+        if items is None:
+            chosen = set(values)
+        else:
+            chosen = {identity(v) for v in items}
+            lacking = [v for v in items if identity(v) not in values]
+            if lacking or not chosen:
+                raise ValueError(
+                    f"field {field.name!r} has no item {lacking[0]!r}" if lacking
+                    else "a slicer with no item chosen: None chooses all"
+                )  # fmt: skip
+        new = dataclasses.replace(found, items=tuple(
+            dataclasses.replace(i, selected=i.index < len(values) and values[i.index] in chosen)
+            for i in found.items
+        ))  # fmt: skip
+        return self._edited(found.tables, _unpaged(refreshes, found, self._package), changed=new)
+
+    def set_timeline_selection(
+        self,
+        cache: str,
+        selection: tuple[datetime.datetime, datetime.datetime] | None,
+        refreshes: Mapping[tuple[str, str], PivotRefresh],
+    ) -> dict[tuple[str, str], str]:
+        """Choose a timeline's dates, with the pivot tables it filters.
+
+        As dragging in the timeline does (capture ``pivot_slicers``, cases ``timeline*``): each
+        table keeps the records of the days from the first to the last through a date filter of its
+        own. The slicers beside it keep their marks of items without data, as in Excel, until the
+        next refresh. The dates are the timeline cache's, and so every timeline's that shows it.
+
+        Args:
+            cache: The timeline cache's name (``NativeTimeline_Date``), case aside.
+            selection: The first day and the last, both kept, or ``None`` for every date.
+            refreshes: The refreshes of the tables the timeline filters
+                (:attr:`xlio.TimelineCache.tables`) and of those a slicer connects them with, by
+                sheet and name, computed as :meth:`set_slicer_items` says.
+
+        Returns:
+            Each table's new range, by the keys of ``refreshes``.
+
+        Raises:
+            KeyError: No such timeline cache or pivot table.
+            ValueError: A last day before the first; a timeline on no pivot table; or what
+                :meth:`set_pivot_filters` refuses of the refreshes.
+        """
+        found: xlio.TimelineCache = self._cache("timeline", cache)
+        if not found.tables:
+            raise ValueError(f"the timeline {found.name!r} filters no pivot table")
+        self._field_of(found, refreshes)
+        if selection is not None:
+            first, last = (datetime.datetime(d.year, d.month, d.day) for d in selection)
+            if last < first:
+                raise ValueError(f"a timeline's dates from {first:%Y-%m-%d} back to "
+                                 f"{last:%Y-%m-%d}")  # fmt: skip
+            selection = (first, last)
+        new = dataclasses.replace(
+            found,
+            selection=selection,
+            filter_type="unknown" if selection is None else "dateBetween",
+        )
+        return self._edited(found.tables, refreshes, changed=new)
 
     def create_sheet(
         self,
