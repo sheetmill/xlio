@@ -158,7 +158,7 @@ def _hide(field: str, item: str) -> str:
 
 
 def _source(text: str) -> str:
-    return f'set source data of pt to "{text}"'
+    return f'set (source data of pt) to "{text}"'  # "set source data" is a chart's command
 
 
 _REMOVE = 'set pivot field orientation of data field "{}" of pt to orient as hidden'
@@ -178,8 +178,7 @@ ITEMS: dict[str, tuple[str, list[str]]] = {
     "move_first": ("rc", [_item("Region", "North", "position=1")]),
     "move_last": ("rc", [_item("Product", "A", "position=4")]),
     "move_column": ("rc", [_item("Year", "2024", "position=1")]),
-    "page_hide": ("page", ['set enable multiple page items of pivot field "Product" of pt to true',
-                           _hide("Product", "Apple")]),
+    "page_hide": ("page", [_hide("Product", "Apple")]),
     "remove_value": ("rc", [_REMOVE.format("Count of Amount2")]),
     "remove_first_value": ("rc", [_REMOVE.format("Sum of Amount")]),
     "remove_only_value": ("r1", [_REMOVE.format("Sum of Amount")]),
