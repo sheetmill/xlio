@@ -1561,7 +1561,7 @@ class Sheet:
         area, and shows every record again where it is on none of them.
 
         Args:
-            name: The slicer's name (:attr:`xlio.Slicer.name`), case aside.
+            name: The slicer's name (``Slicer.name``), case aside.
             refreshes: The refresh of each table with the field on no axis, as
                 :meth:`Workbook.set_slicer_tables` needs it for one no longer connected.
 
@@ -1582,7 +1582,7 @@ class Sheet:
         Each pivot table keeps the date filter, which applies while the field is on one of its axes.
 
         Args:
-            name: The timeline's name (:attr:`xlio.Timeline.name`), case aside.
+            name: The timeline's name (``Timeline.name``), case aside.
             refreshes: The refreshes, as :meth:`remove_slicer` needs them.
 
         Returns:
@@ -3962,11 +3962,11 @@ class Workbook:
         items of the field hidden, and written as :meth:`set_pivot_filters` writes them.
 
         Args:
-            cache: The slicer cache's name (``Slicer_Region``: :attr:`xlio.Slicer.cache`), case
+            cache: The slicer cache's name (``Slicer_Region``: ``Slicer.cache``), case
                 aside.
             items: The items chosen, one at least, by value (a text in any case); ``None`` for all.
             refreshes: The refreshes of the tables the slicer filters
-                (:attr:`xlio.SlicerCache.tables`) and of those another slicer connects them with, by
+                (``SlicerCache.tables``) and of those another slicer connects them with, by
                 sheet and name.
 
         Returns:
@@ -4015,7 +4015,7 @@ class Workbook:
             cache: The timeline cache's name (``NativeTimeline_Date``), case aside.
             selection: The first day and the last, both kept, or ``None`` for every date.
             refreshes: The refreshes of the tables the timeline filters
-                (:attr:`xlio.TimelineCache.tables`) and of those a slicer connects them with, by
+                (``TimelineCache.tables``) and of those a slicer connects them with, by
                 sheet and name, computed as :meth:`set_slicer_items` says.
 
         Returns:
