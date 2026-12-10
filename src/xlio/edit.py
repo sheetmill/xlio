@@ -1396,16 +1396,13 @@ class Sheet:
             and isinstance(cell, Edit) and (cell.value is not None or cell.formula is not None)
         ]  # fmt: skip
         # a new page field's cells too, and once they kept the table from being drawn (capture
-        # pivot_field_moves, above_filter)
+        # pivot_field_moves, above_filter); pushed down, it collapses there (pivot_blocked)
         if step.edits or ":" not in step.table.location.ref:
             own = [b for b in (parse_box(m) for m in step.merges) if b is not None]
             own += _own_boxes(step.table)
             above = [p for p in at.cells if p[0] < new[0]
                      and not any(b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3] for b in own)
                      and self._filled(*p)]  # fmt: skip
-            if (above or grown) and step.down:
-                raise ValueError("new page fields push the pivot table down where a cell is "
-                                 "filled (not captured)")  # fmt: skip
             grown += above
         styles = self._styles()._edit
         base = styles.records["cellXfs"][0] if styles.records["cellXfs"] else "<xf/>"
@@ -4540,17 +4537,17 @@ class Workbook:
         fields; those of a field or a data field that leaves are gone for good, as are some of
         single label cells when a field changes place. A table that a filled cell keeps from being
         drawn is changed all the same and collapses to one cell, as at a refresh
-        (:meth:`Sheet.refresh_pivot`).
+        (:meth:`Sheet.refresh_pivot`); Excel asks nothing before it (capture ``pivot_blocked``).
 
         A field is grouped or ungrouped by the definition's ``cache`` (capture ``pivot_regroup``):
-        numbers in place, their field's :class:`FieldGroup` given or gone; dates and items by hand
-        by fields added after the cache's others, or left out, the field they group naming the last
-        of them as its ``parent``; ``fields`` then has a field for each, placed on the axes like the
-        others. The pivot cache's fields are its tables', so ``refreshes`` gives every table on the
-        cache. In the others Excel puts fields grouping dates before the dates they group, where
-        those are on the rows or the columns, the coarsest first, and those grouping by hand on no
-        axis; as they go, dates that are on no axis take their place. Numbers grouped or ungrouped
-        lose their items' names, hidden items and formats in every table.
+        numbers in place, their field's :class:`xlio.FieldGroup` given or gone; dates and items by
+        hand by fields added after the cache's others, or left out, the field they group naming the
+        last of them as its ``parent``; ``fields`` then has a field for each, placed on the axes
+        like the others. The pivot cache's fields are its tables', so ``refreshes`` gives every
+        table on the cache. In the others Excel puts fields grouping dates before the dates they
+        group, where those are on the rows or the columns, the coarsest first, and those grouping
+        by hand on no axis; as they go, dates that are on no axis take their place. Numbers grouped
+        or ungrouped lose their items' names, hidden items and formats in every table.
 
         Args:
             table: The pivot table, its sheet's name and its own (case aside).
