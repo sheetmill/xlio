@@ -58,13 +58,15 @@ def broken_groupings(
 ) -> frozenset[int]:
     """The source fields, by index, whose grouping a refresh removes.
 
-    Grouped by ranges or periods, one whose values in ``source`` are of other kinds than those it
-    was grouped over: anything joining numbers or dates alone, the blanks leaving one grouped with
-    them, a text joining dates and blanks; a text joining numbers and blanks leaves it. Grouped by
-    hand, one of dates alone that lost a date of a group (capture ``pivot_group_changes``).
+    Grouped by ranges or periods, one whose values in ``source`` are of another class than those it
+    was grouped over (:func:`_class`): anything joining numbers or dates alone, the blanks leaving
+    one grouped with them, a text joining dates and blanks. Grouped by hand, one of dates alone
+    that lost a date of a group (capture ``pivot_group_changes``).
 
     Raises:
-        ValueError: A change of kinds that was not captured.
+        ValueError: A text, a logical or an error joining numbers grouped over blanks: Excel keeps
+            the grouping and saves a file it does not open again. Values all of another kind than
+            before, which was not captured.
     """
     out = set()
     for k, f in enumerate(cache.fields):
@@ -79,8 +81,21 @@ def broken_groupings(
             old, new = _kinds(cache.fields[base].items), _kinds(values)
             if not old:  # a cache that does not list them: as grouped over one kind
                 old = {"number" if group.range.group_by == "range" else "date"}
-            if _breaks(old, new, cache.fields[base].name):
+            if not new:
+                continue
+            if not (old & new) - {"blank"}:  # numbers all become dates, or dates numbers
+                raise ValueError(
+                    "a refresh in which every value of the grouped field "
+                    f"{cache.fields[base].name!r} is of another kind than before (not captured)"
+                )
+            if _class(old) != _class(new) or _class(new) == "mixed":
                 out.add(base)
+            elif group.range.group_by == "range" and new & {"text", "other"}:
+                raise ValueError(
+                    "a refresh in which a text, a logical or an error joins the numbers of "
+                    f"{cache.fields[base].name!r}, grouped over blanks: Excel saves such a table "
+                    "in a file it does not open again"
+                )
         elif _dates(cache.fields[base].items):
             now = {identity(v) for v in values}
             for value, g in zip(cache.fields[base].items, group.discrete, strict=False):
@@ -103,18 +118,12 @@ def _kinds(values: Sequence[CacheValue]) -> set[str]:
     return {kind(v) for v in values}
 
 
-def _breaks(old: set[str], new: set[str], name: str) -> bool:
-    """Whether a column grouped by ranges over values of kinds ``old`` loses it over ``new``."""
-    if old == new or not new:
-        return False
-    if (old < new and len(old) == 1) or (new < old and "blank" in old - new and len(new) == 1):
-        return True  # one kind alone, joined; or left alone by the blanks
-    if old == {"date", "blank"} and new == {"date", "blank", "text"}:
-        return True
-    if old == {"number", "blank"} and new == {"number", "blank", "text"}:
-        return False
-    raise ValueError(f"a refresh in which the kinds of values of the grouped field {name!r} "
-                     f"change from {sorted(old)} to {sorted(new)} (not captured)")  # fmt: skip
+def _class(kinds: set[str]) -> str:
+    """The class of a grouped column's values, which its grouping outlives a refresh within."""
+    if "date" in kinds:
+        others = kinds - {"date"}
+        return "dates" if not others else "dates and blanks" if others == {"blank"} else "mixed"
+    return "numbers" if kinds <= {"number"} else "numbers and others"
 
 
 def _dates(values: Sequence[CacheValue]) -> bool:

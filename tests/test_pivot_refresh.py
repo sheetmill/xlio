@@ -1161,10 +1161,11 @@ def test_the_groupings_a_source_breaks():
     blanks = xlio.PivotCache(None, None, (xlio.CacheField("Num", (1.0, None), group=dataclasses
                                                           .replace(ranges, base=0)),))  # fmt: skip
     assert not broken_groupings(blanks, {0: [2.0, None]})
-    assert not broken_groupings(blanks, {0: [2.0, None, "x"]})
     assert broken_groupings(blanks, {0: [2.0]}) == {0}
-    with pytest.raises(ValueError, match="not captured"):
-        broken_groupings(blanks, {0: [2.0, None, True]})
+    assert broken_groupings(blanks, {0: [2.0, None, one]}) == {0}
+    for value in ("x", True, xlio.ErrorCode.NA):  # Excel's file does not open again
+        with pytest.raises(ValueError, match="joins the numbers"):
+            broken_groupings(blanks, {0: [2.0, None, value]})
 
     def broken(days, numbers):
         return broken_groupings(cache, {0: days, 2: numbers})

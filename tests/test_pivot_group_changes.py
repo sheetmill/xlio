@@ -44,6 +44,11 @@ def _plain(rows: list) -> list[str]:
 def test_a_grouped_table_refreshed(case, platform):
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
     rows = _rows(folder / "pivot_group_changes.tsv", case)
+    if case == "blank_numbers_text":  # a file Excel does not open again
+        with (xlio.edit.open(io.BytesIO(suite._base(case)), platform=platform) as package,
+              pytest.raises(ValueError, match="joins the numbers")):  # fmt: skip
+            package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
+        return
     with xlio.edit.open(io.BytesIO(suite._base(case)), platform=platform) as package:
         package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
         out = io.BytesIO()
