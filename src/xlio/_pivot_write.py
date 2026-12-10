@@ -922,8 +922,10 @@ def layout(
         width = len(slots)
         header_row, data_row = 1, 1 + heads
     else:
-        head_row = top + 1 if classic else top
-        if classic:
+        # "Show the Values row" puts one above two or more values' names (capture pivot_values_row)
+        headed = classic or (table._show_values_row and len(data) > 1)
+        head_row = top + 1 if headed else top
+        if headed:
             place = left if len(data) == 1 else first_column
             name = data[0].name if len(data) == 1 else table.data_caption
             cells[top, place] = (name, "button", 0, 0)
@@ -942,7 +944,7 @@ def layout(
         first_row = head_row + 1
         width = max(len(data), 1) if data else 0
         header_row, data_row = (1 if len(data) <= 1 else 0), 1
-        if classic:
+        if headed:
             header_row, data_row = header_row + 1, 2
     shown_before: tuple[int, ...] = ()
     shown_lines = pairs(refresh.row_lines) if rows or data else []  # none: the headers alone
@@ -1230,15 +1232,19 @@ def _no_fields(
         cells[top + 1, left + 1] = (got, "value", 0, data[0].number_format or 0)
         _page_cells(table, refresh, date1904, item, cells, top, left)
         return Layout(top, left, top + 1, left + 1, 1, 1, 1, cells, page_places(table)[1])
+    headed = int(table._show_values_row and len(data) > 1)  # capture pivot_values_row, two_alone
+    if headed:
+        cells[top, left] = (table.data_caption, "button", 0, 0)
     for d, df in enumerate(data):
         got = refresh.values.get((0, 0, d))
         if isinstance(got, datetime.datetime):
             got = serial(got, date1904)
-        cells[top, left + d] = (df.name, "plain", 0, 0)
-        cells[top + 1, left + d] = (got, "value", 0, df.number_format or 0)
+        cells[top + headed, left + d] = (df.name, "plain", 0, 0)
+        cells[top + headed + 1, left + d] = (got, "value", 0, df.number_format or 0)
     _page_cells(table, refresh, date1904, item, cells, top, left)
-    return Layout(top, left, top + 1, left + len(data) - 1, 1 if len(data) == 1 else 0, 1, 0,
-                  cells, page_places(table)[1])  # fmt: skip
+    return Layout(top, left, top + headed + 1, left + len(data) - 1,
+                  1 if headed or len(data) == 1 else 0, 1 + headed, 0, cells,
+                  page_places(table)[1])  # fmt: skip
 
 
 def _common(a: tuple[int, ...], b: tuple[int, ...]) -> int:

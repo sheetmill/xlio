@@ -13,7 +13,7 @@ from capture import pivot_load
 
 import xlio
 from xlio import ErrorCode
-from xlio._pivot import read_cache
+from xlio._pivot import read_cache, read_pivot_table
 
 BASE = Path(__file__).parent / "files" / "excel" / "pivot_base.xlsx"
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -74,6 +74,33 @@ def test_refresh_on_load_and_save_data():
     cache = _table(data).cache
     assert cache.refresh_on_load
     assert not cache.save_data
+
+
+def test_settings_of_the_cache_the_table_and_a_field():
+    """Auto Refresh, the items kept, the Values row and new items in a manual filter."""
+    main = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    auto = ('<extLst><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar="urn:a">'
+            "<xlpar:autoRefresh>%s</xlpar:autoRefresh></ext></extLst>")  # fmt: skip
+    cache = '<pivotCacheDefinition %s%s><cacheFields><cacheField name="A"/></cacheFields>%s%s'
+
+    def read(attrs: str, ext: str):
+        root = ET.fromstring(cache % (main, attrs, ext, "</pivotCacheDefinition>"))
+        return read_cache(root, "", 1)
+
+    plain, kept = read("", ""), read(' missingItemsLimit="0"', auto % 1)
+    assert (plain._auto_refresh, plain._missing_items_limit) == (False, None)
+    assert (kept._auto_refresh, kept._missing_items_limit) == (True, 0)
+    assert not read("", auto % 0)._auto_refresh
+    hides = ('<extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" xmlns:x14="urn:b">'
+             '<x14:pivotTableDefinition hideValuesRow="1"/></ext></extLst>')  # fmt: skip
+    table = (f"<pivotTableDefinition {main}><pivotFields><pivotField %s/></pivotFields>%s"
+             "</pivotTableDefinition>")  # fmt: skip
+    shown = read_pivot_table(ET.fromstring(table % ("", "")), "", plain)
+    hidden = read_pivot_table(
+        ET.fromstring(table % ('includeNewItemsInFilter="1"', hides)), "", plain)  # fmt: skip
+    assert shown._show_values_row
+    assert not hidden._show_values_row
+    assert [t.fields[0]._include_new_items for t in (shown, hidden)] == [False, True]
 
 
 def test_every_kind_of_cache_value():

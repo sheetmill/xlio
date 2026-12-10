@@ -337,6 +337,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
 ### Fixed
+- A pivot table with two or more values alone on its columns whose options show the Values row is
+  refreshed with that row, the values field's caption above the values' names, in every form
+  (capture `pivot_values_row`, both platforms).
 - `refresh_pivot` and `refresh_pivots` refresh pivot tables that slicers and timelines filter, as
   Excel does (captures `pivot_slicers`, `pivot_slicer_states`, both platforms): the slicer cache's
   choice is the filter, laid on every table it names; the slicers' items are sorted and those

@@ -182,6 +182,7 @@ class PivotField:
     blank_line: bool = False
     sort_by: PivotSortScope | None = None
     multiple_items: bool | None = None
+    _include_new_items: bool = field(default=False, repr=False)  # includeNewItemsInFilter
 
 
 def cache_field_names(headers: Sequence[str]) -> tuple[str, ...]:
@@ -507,6 +508,8 @@ class PivotCache:
     unparsed: tuple[Unparsed, ...] = ()
     pivot_cache_id: int | None = None
     refreshed: datetime.datetime | None = None
+    _auto_refresh: bool = field(default=False, repr=False)  # xlpar:autoRefresh
+    _missing_items_limit: int | None = field(default=None, repr=False)  # missingItemsLimit
     _calculated: tuple[CalculatedItem, ...] = field(default=(), repr=False)
     _records: Callable[[], Iterator[tuple[CacheValue, ...]]] | None = field(
         default=None, repr=False, compare=False
@@ -598,6 +601,7 @@ class PivotTable:
     show_empty: bool = True
     error_text: str | None = None
     merge_labels: bool = False
+    _show_values_row: bool = field(default=True, repr=False)  # x14's hideValuesRow, not
     _compact_data: bool = field(default=True, repr=False)  # compactData, outlineData: the values
     _outline_data: bool = field(default=False, repr=False)  # field's own form on the rows
     _page_wrap: int = field(default=0, repr=False)  # pageWrap, pageOverThenDown: the page fields'
@@ -752,6 +756,16 @@ def _slicer_id(ext_list: ET.Element) -> int | None:
     return None
 
 
+_AUTO_REFRESH_EXT = "{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}"  # xlpar:autoRefresh, Excel's case
+
+
+def _auto_refresh(ext_list: ET.Element) -> bool:
+    """Auto Refresh, the text of an extension of the cache's."""
+    return any(flag((x.text or "").strip(), False)
+               for ext in ext_list if ext.get("uri") == _AUTO_REFRESH_EXT
+               for x in ext if local(x.tag) == "autoRefresh")  # fmt: skip
+
+
 def _calculated(
     element: ET.Element, fields: Sequence[CacheField], unparsed: list[Unparsed]
 ) -> Iterator[CalculatedItem]:
@@ -789,6 +803,7 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
     fields: list[CacheField] = []
     unparsed: list[Unparsed] = []
     slicer_id = None
+    auto_refresh = False
     calculated: tuple[CalculatedItem, ...] = ()
     for child in root:
         name = local(child.tag)
@@ -838,6 +853,7 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
             calculated = tuple(_calculated(child, fields, unparsed))
         elif name == "extLst":
             slicer_id = _slicer_id(child)
+            auto_refresh = _auto_refresh(child)
         if name not in _CACHE_MODELED:
             unparsed.append(Unparsed(f"pivotCacheDefinition/{name}", child))
     return PivotCache(
@@ -853,6 +869,8 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
         tuple(unparsed),
         slicer_id,
         _refreshed(get("refreshedDate")) or _date(get("refreshedDateIso")),
+        auto_refresh,
+        integer(get("missingItemsLimit")),
         calculated,
     )
 
@@ -968,6 +986,7 @@ def _field(element: ET.Element, cache: CacheField | None, unparsed: list[Unparse
         flag(element.get("insertBlankRow"), False),
         sort_by,
         flag(element.get("multipleItemSelectionAllowed"), False),
+        flag(element.get("includeNewItemsInFilter"), False),
     )
 
 
@@ -1076,6 +1095,15 @@ _TABLE_MODELED = frozenset({
 })  # fmt: skip
 
 
+_TABLE_EXT = "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}"  # x14:pivotTableDefinition, Excel's case
+
+
+def _hides_values_row(ext_list: ET.Element) -> bool:
+    return any(flag(x.get("hideValuesRow"), False)
+               for ext in ext_list if ext.get("uri") == _TABLE_EXT
+               for x in ext if local(x.tag) == "pivotTableDefinition")  # fmt: skip
+
+
 def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTable:
     """A pivot table part's root element, read with the cache it names."""
     get = root.get
@@ -1088,6 +1116,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
     row_items: tuple[PivotLine, ...] = ()
     column_items: tuple[PivotLine, ...] = ()
     style = None
+    hides_values_row = False
     filters: tuple[PivotFilter, ...] = ()
     unparsed: list[Unparsed] = []
     for child in root:
@@ -1158,6 +1187,8 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
                 flag(child.get("showColStripes"), False),
                 flag(child.get("showLastColumn"), False),
             )
+        elif name == "extLst":
+            hides_values_row = _hides_values_row(child)
         if name not in _TABLE_MODELED:
             unparsed.append(Unparsed(f"pivotTableDefinition/{name}", child))
     return PivotTable(
@@ -1190,6 +1221,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         flag(get("showMissing"), True),
         (get("errorCaption") or "") if flag(get("showError"), False) else None,
         flag(get("mergeItem"), False),
+        not hides_values_row,
         flag(get("compactData"), True),
         flag(get("outlineData"), False),
         unsigned(get("pageWrap"), 0) or 0,
