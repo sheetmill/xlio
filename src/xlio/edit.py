@@ -4092,6 +4092,25 @@ class Workbook:
 
         return self._edited([table], refreshes, change)
 
+    def _set_pivot_table(
+        self,
+        table: tuple[str, str],
+        definition: xlio.PivotTable,
+        refreshes: Mapping[tuple[str, str], PivotRefresh],
+        texts: Mapping[str, str | None] = {},
+    ) -> dict[tuple[str, str], str]:
+        """Change a pivot table to ``definition``, computed with its refreshes over its cache.
+
+        As Excel changes it (:func:`_pivot_change.changed`, capture ``pivot_changes``).
+        """
+        from xlio import _pivot_change
+
+        def change(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
+            data = unprefixed(step.table_data)
+            return _with_table(step, _pivot_change.changed(data, step.table, definition, texts))
+
+        return self._edited([table], refreshes, change)
+
     def _edited(
         self,
         tables: Sequence[tuple[str, str]],
