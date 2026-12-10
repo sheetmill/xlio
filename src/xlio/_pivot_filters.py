@@ -273,10 +273,7 @@ _AFTER_MEASURE = (
 
 
 def measured(data: bytes, table: PivotTable) -> bytes:
-    """The definition with ``measureFilter`` on the fields that value filters filter, no other.
-
-    A grouped field's value filters apply nothing, and leave it without one.
-    """
+    """The definition with ``measureFilter`` on the fields that value filters filter, no other."""
     block = BLOCK.search(data)
     mine = set()
     for m in FILTER.finditer((block[1] or b"") if block is not None else b""):
@@ -286,11 +283,10 @@ def measured(data: bytes, table: PivotTable) -> bytes:
             continue
         if kind[1].startswith(b"value") or kind[1].decode() in TOP:
             mine.add(int(field[1]))
-    grouped = {k for k, f in enumerate(table.cache.fields) if f.group is not None}
     out, cursor = b"", 0
     for k, m in enumerate(re.finditer(rb"<pivotField\b[^>]*?(?=/?>)", data)):
         head = re.sub(rb'\smeasureFilter="[^"]*"', b"", m[0])
-        if k in mine - grouped:
+        if k in mine:
             later = re.search(_AFTER_MEASURE, head)
             at = later.start() if later is not None else len(head)
             head = head[:at] + b' measureFilter="1"' + head[at:]

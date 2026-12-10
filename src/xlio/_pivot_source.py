@@ -1,4 +1,4 @@
-"""A pivot table's fields rebuilt after its source renamed a header or gained a column.
+"""A pivot table's fields rebuilt after its source changed its columns, or broke a grouping.
 
 As Excel's refresh rebuilds them (capture ``pivot_source_change``, alike on both platforms): the
 cache's fields become the source's columns in order, each matched to the old field of its name
@@ -6,17 +6,29 @@ whatever the case (the name taken as the source writes it); an old field no colu
 the table, with its place on an axis, its data field, its filters and grouping, its calculated
 items and every format naming it (capture ``pivot_source_driven``); a column no old field names is a
 new field on no axis. Every field index in the table and the cache is renumbered.
+
+A grouping the source's values no longer fit goes the same way (:func:`broken_groupings`): the
+fields it added leave, and the field they grouped stays only where it stood itself.
 """
 
 from __future__ import annotations
 
+import datetime
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from xml.sax.saxutils import unescape
 
-from xlio._pivot import PivotCache
+from xlio._pivot import CacheValue, PivotCache
+from xlio._pivot_write import _NEIGHBORS, identity
 
-__all__ = ["field_map", "rebuilt_cache", "rebuilt_table", "with_added"]
+__all__ = [
+    "broken_groupings",
+    "field_map",
+    "rebuilt_cache",
+    "rebuilt_table",
+    "repointed",
+    "with_added",
+]
 
 _FIELD = re.compile(rb"<cacheField\b[^>]*?(?:/>|>.*?</cacheField>)", re.S)
 _PIVOT_FIELD = re.compile(rb"<pivotField\b[^>]*?(?:/>|>.*?</pivotField>)", re.S)
@@ -41,13 +53,51 @@ def field_map(old: Sequence[str], new: Sequence[str]) -> list[int | None]:
     return [index.get(n.casefold()) for n in new]
 
 
-def with_added(cache: PivotCache, mapping: Sequence[int | None]) -> list[int | None]:
+def broken_groupings(
+    cache: PivotCache, source: Mapping[int, Sequence[CacheValue]]
+) -> frozenset[int]:
+    """The source fields, by index, whose grouping a refresh removes.
+
+    Grouped by ranges or periods, one whose values in ``source`` are no longer all numbers or all
+    dates; grouped by hand, one of dates alone that lost a date of a group (capture
+    ``pivot_group_changes``).
+    """
+    out = set()
+    for k, f in enumerate(cache.fields):
+        group = f.group
+        if group is None or (group.range is None and not group.discrete):
+            continue
+        base = k if group.base is None else group.base
+        values = source.get(base)
+        if values is None:
+            continue
+        if group.range is not None:
+            numbers = all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values)
+            if not numbers and not _dates(values):
+                out.add(base)
+        elif _dates(cache.fields[base].items):
+            now = {identity(v) for v in values}
+            for value, g in zip(cache.fields[base].items, group.discrete, strict=False):
+                named = 0 <= g < len(group.items) and isinstance(group.items[g], str)
+                if named and identity(value) not in now:
+                    out.add(base)
+    return frozenset(out)
+
+
+def _dates(values: Sequence[CacheValue]) -> bool:
+    return all(isinstance(v, datetime.datetime) for v in values)
+
+
+def with_added(
+    cache: PivotCache, mapping: Sequence[int | None], broken: Collection[int] = ()
+) -> list[int | None]:
     """``mapping`` with the fields grouping or a formula adds after the source's.
 
-    Those that group a field the source lost go with it, through their parents' chain; one a
-    formula makes stays, whatever its formula names (capture ``pivot_source_driven``).
+    Those that group a field the source lost go with it, through their parents' chain, as do those
+    of a grouping of ``broken`` removed; one a formula makes stays, whatever its formula names
+    (capture ``pivot_source_driven``).
     """
-    kept = {k for k in mapping if k is not None}
+    kept = {k for k in mapping if k is not None} - set(broken)
     out = list(mapping)
     for k, f in enumerate(cache.fields):
         if f.database_field:
@@ -58,12 +108,18 @@ def with_added(cache: PivotCache, mapping: Sequence[int | None]) -> list[int | N
     return out
 
 
-def rebuilt_cache(data: bytes, new: Sequence[str], mapping: Sequence[int | None]) -> bytes:
+def rebuilt_cache(
+    data: bytes,
+    new: Sequence[str],
+    mapping: Sequence[int | None],
+    ungrouped: Collection[int] = (),
+) -> bytes:
     """The cache definition with its fields rebuilt: kept ones renamed, new ones empty.
 
     ``mapping`` may go on past ``new``: the fields grouping or a formula adds
     (:func:`with_added`), as they are. A grouped field's base and parent, and a calculated
     item's field and references, are renumbered; the calculated items of a field that left go.
+    ``ungrouped``: the old fields whose grouping goes.
     """
     moved = {k: j for j, k in enumerate(mapping) if k is not None}
     block = re.search(rb"<cacheFields\b[^>]*>(.*?)</cacheFields>", data, re.S)
@@ -87,6 +143,9 @@ def rebuilt_cache(data: bytes, new: Sequence[str], mapping: Sequence[int | None]
             assert head is not None
             renamed = head[1] + _esc(new[j]).encode() + b'"'
             field = field[: head.start()] + renamed + field[head.end() :]
+        if k in ungrouped:
+            field = re.sub(rb"<fieldGroup\b[^>]*?(?:/>|>.*?</fieldGroup>)", b"", field, count=1,
+                           flags=re.S)  # fmt: skip
         for attribute in (b"par", b"base"):
             field = re.sub(rb'(<fieldGroup\b[^>]*?\s)(%s)="(\d+)"' % attribute, group, field)
         out.append(field)
@@ -156,12 +215,13 @@ def rebuilt_table(
     *,
     values_stay: bool = True,
     formats: Sequence[int] = (),
+    ungrouped: bool = False,
 ) -> bytes:
     """The table definition with its fields rebuilt and every index renumbered.
 
     ``values_stay``: a data field leaving beside others is refused, where the caller does not
     write the values field's place anew. ``formats``: the source's fields' number formats, which
-    a new one takes.
+    a new one takes. ``ungrouped``: the fields that leave are those of a grouping removed.
 
     A field that left takes along its filters, its sort by values and the data fields shown
     relative to it, which become normal; a data field that left, the sorts and filters by its
@@ -192,7 +252,8 @@ def rebuilt_table(
             continue
         xs = [int(x) for x in re.findall(rb'<field x="(-?\d+)"/>', m[1])]
         kept = [x if x < 0 else moved[x] for x in xs if x < 0 or x in moved]
-        if len(kept) != len(xs) and -2 in xs:
+        last = ungrouped and xs[-1] == -2  # capture pivot_group_changes, values_rows
+        if len(kept) != len(xs) and -2 in xs and not last:
             raise ValueError("a field leaving an axis beside the values field (not captured)")
         new = (b'<%s count="%d">' % (tag, len(kept))
                + b"".join(b'<field x="%d"/>' % x for x in kept) + b"</%s>" % tag)  # fmt: skip
@@ -240,6 +301,50 @@ def _sorted_by(field: bytes, moved: dict[int, int], places: dict[int, int]) -> b
             new = re.sub(rb'<x v="(\d+)"', lambda v: b'<x v="%d"' % places[int(v[1])], ref)
             scope = scope.replace(ref, new, 1)
     return field[: m.start()] + _fields_moved(scope, moved) + field[m.end() :]
+
+
+def repointed(
+    data: bytes, moved: Callable[[int, int], int | None], counts: Mapping[int, int]
+) -> bytes:
+    """The table definition pointing at its items where the refresh leaves them.
+
+    A value shown relative to an item follows it, and is shown normally once the item is dropped; a
+    sort at an item keeps its position, and goes once past the end (capture ``pivot_items_gone``).
+    ``moved``: an item's new position by its field and old one; ``counts``: the items of each field
+    the refresh gives.
+    """
+
+    def shown(m: re.Match[bytes]) -> bytes:
+        element = m[0]
+        form = re.search(rb'\sshowDataAs="(\w+)"', element)
+        base = re.search(rb'\sbaseField="(\d+)"', element)
+        item = re.search(rb'\sbaseItem="(\d+)"', element)
+        if form is None or base is None or form[1] not in _AT_ITEM:
+            return element
+        k, at = int(base[1]), int(item[1]) if item is not None else 0
+        if k not in counts or at in _NEIGHBORS:
+            return element
+        new = moved(k, at)
+        if new is None:
+            element = element.replace(form[0], b"", 1)
+            return re.sub(rb'\s(baseField|baseItem)="\d+"', rb' \1="0"', element)
+        return re.sub(rb'\sbaseItem="\d+"', b' baseItem="%d"' % new, element, count=1)
+
+    def sort(m: re.Match[bytes]) -> bytes:
+        scope = re.search(rb"<autoSortScope\b.*?</autoSortScope>", m[0], re.S)
+        at = (
+            re.findall(rb'<reference field="(\d+)"[^>]*>\s*<x v="(\d+)"', scope[0]) if scope else []
+        )
+        if scope is None or all(int(v) < counts.get(int(f), int(v) + 1) for f, v in at):
+            return m[0]
+        head = m[0][: scope.start()] + m[0][scope.end() :]
+        return re.sub(rb'(<pivotField\b[^>]*?)\ssortType="\w+"', rb"\1", head, count=1)
+
+    data = _PIVOT_FIELD.sub(sort, data)
+    return re.sub(rb"<dataField\b[^>]*>", shown, data)
+
+
+_AT_ITEM = frozenset({b"difference", b"percent", b"percentDiff"})
 
 
 def _shown_as(element: bytes, moved: dict[int, int]) -> bytes:

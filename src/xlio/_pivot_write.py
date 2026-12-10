@@ -15,8 +15,8 @@ the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
   0) and ``sharedItems``: a field on an axis lists its items (the refresh's, a value no record
   holds now marked ``u="1"``) with ``count``; every field gets the flags its values call for
   (``containsBlank``, ``containsNumber``, ..., ``minValue``, ``maxValue``, ``minDate``,
-  ``maxDate``: the latest date, a day later when it is a whole day). The rest is kept, ``extLst``
-  included.
+  ``maxDate``: the latest date, each whole day counting as the day after). The rest is kept,
+  ``extLst`` included.
 - **The records:** one ``<r>`` per source row, an axis field's value as its shared item's index
   (``<x v="i"/>``), the others inline.
 - **The table:** ``location`` (its range and offsets), each axis field's items (``m="1"`` for an
@@ -140,7 +140,11 @@ class PivotRefresh:
             group with the computed items and bounds (``xlrecalc``'s ``GroupResult``). A grouped
             field's items index its group's ``items``; ``source`` holds only the fields with
             records (``CacheField.database_field``), and ``shared_items`` each such field on an
-            axis or grouped.
+            axis or grouped. A grouping Excel removes is left out, its fields with it, here and in
+            the items and lines (``compute``'s ``ungrouped``): one by ranges or periods over values
+            no longer all numbers or all dates, one by hand over dates alone that lost a date of a
+            group. The refresh takes its fields out of the cache and the table (capture
+            ``pivot_group_changes``).
         item_texts: Each axis field's items by name, in the order of ``items``, as the pivot
             shows them (the field's number format, or ``m/d/yyyy`` for a date in a field
             without one; the workbook's regional settings), computed by the caller (through
@@ -156,7 +160,8 @@ class PivotRefresh:
             (``PageField.item``), or ``None`` for all. One no record holds any more gives way to
             the next item that has data, as in Excel. A field left out shows what it showed; the
             choice of one whose only item a slicer chose and the source lost is ``None``, as
-            Excel then shows all (capture ``pivot_slicer_states``).
+            Excel then shows all (capture ``pivot_slicer_states``), and one whose item the refresh
+            drops shows all too (capture ``pivot_items_gone``).
         kept_records: For each field with label or date filters, by name, whether those keep each
             record of ``source``, as ``compute`` gives it, a filter by value aside. Needed where a
             slicer on another field stands beside a label or date filter, which marks the slicer's
@@ -413,9 +418,8 @@ def flags(values: Sequence[CacheValue], *, count: int | None) -> str:
             a.append(("containsInteger", "1"))
         a += [("minValue", number_text(min(numbers))), ("maxValue", number_text(max(numbers)))]
     if dates:
-        latest = max(dates)
-        whole = latest == datetime.datetime(latest.year, latest.month, latest.day)
-        last = latest + datetime.timedelta(days=1) if whole else latest
+        midnight, day = datetime.time(), datetime.timedelta(days=1)
+        last = max(d + day if d.time() == midnight else d for d in dates)
         a += [("minDate", _iso(min(dates))), ("maxDate", _iso(last))]
     if count is not None:
         a.append(("count", str(count)))
@@ -691,6 +695,12 @@ def _label(item: PivotItem | None, date1904: bool) -> Any:
 
 def _dated(item: PivotItem | None) -> bool:
     return item is not None and item.caption is None and isinstance(item.value, datetime.datetime)
+
+
+def _item_format(table: PivotTable, name: str, item: PivotItem | None) -> int:
+    """The number format of an item's own cell: its field's, a text's too, or a date's 14."""
+    own = next((f.number_format for f in table.fields if f.name == name), None) or 0
+    return 0 if item is None else own or (14 if _dated(item) else 0)
 
 
 def _text(refresh: PivotRefresh, field: str, position: int, label: Any) -> str:
@@ -1036,6 +1046,7 @@ def _column_heads(
     names = [f.name for f in table.fields]
     fields = _column_fields(table)
     place = fields.index(-2) if -2 in fields else len(fields)
+    formats = {i: table.fields[i].number_format or 0 for i in fields if i >= 0}
     data = table.data_fields
     source_names = [f.name for f in table.cache.fields]
     grand = table.grand_total_caption or "Grand Total"
@@ -1059,7 +1070,8 @@ def _column_heads(
         slots.append((j, d or 0))
         if kind == "grand":
             text = grand if place == len(fields) else f"Total {data[d or 0].name}"
-            cells[top + 1, column] = (text, "plain", 0, 0)
+            form = formats.get(fields[0], 0)  # the outer field's (pivot_group_changes)
+            cells[top + 1, column] = (text, "label" if form else "plain", 0, form)
             shown = ()
         elif kind == "subtotal" or kind in FUNCTIONS:  # "2023 Max" (pivot_options)
             f = len(members) - 1
@@ -1072,14 +1084,21 @@ def _column_heads(
             ):  # each data field's: "East Sum of Amount" (pivot_options)
                 word = data[d or 0].name if kind == "subtotal" else (
                     f"{word} of {source_names[data[d or 0].field]}")  # fmt: skip
-            cells[top + 1 + f, column] = (f"{text} {word}", "plain", 0, 0)
+            form = formats.get(fields[f], 0) if kind == "subtotal" else 0
+            cells[top + 1 + f, column] = (
+                f"{text} {word}", "label" if form else "plain", 0, form)  # fmt: skip
             shown = members[:f]  # the outer labels stay (capture pivot_three_fields)
         else:
             for f, position in enumerate(members):
-                if shown[: f + 1] != members[: f + 1]:
-                    value = data[position].name if f == place else (
-                        _label(item(name_of(f), position), date1904))  # fmt: skip
-                    cells[top + 1 + f, column] = (value, "plain", 0, 0)
+                if shown[: f + 1] == members[: f + 1]:
+                    continue
+                if f == place:
+                    cells[top + 1 + f, column] = (data[position].name, "plain", 0, 0)
+                else:  # in its field's number format (capture pivot_items_gone)
+                    held = item(name_of(f), position)
+                    form = _item_format(table, name_of(f), held)
+                    value = _label(held, date1904)
+                    cells[top + 1 + f, column] = (value, "label" if form else "plain", 0, form)
             shown = members
     return slots
 
@@ -1124,9 +1143,12 @@ def _page_cells(
         cell = page_text(refresh.items.get(name, ())) if picked is None else picked
         chosen = cell if isinstance(cell, str) else _label(item(name, cell), date1904)
         shown = None if isinstance(cell, str) else item(name, cell)
-        # a number to the left, as a row's label (pivot_slicers, page_other)
-        number = isinstance(chosen, (int, float)) and not _dated(shown)
-        cells[row, column + 1] = (chosen, "row" if number else "plain", 0, 0)
+        # a number or date to the left, as a row's label, in its field's format (captures
+        # pivot_slicers, page_other; pivot_items_gone)
+        number = isinstance(chosen, (int, float))
+        form = _item_format(table, name, shown)
+        role = "row" if number else "label" if form else "plain"
+        cells[row, column + 1] = (chosen, role, 0, form)
 
 
 _GRAY, _WHITE = '<color rgb="FFABABAB"/>', '<color indexed="65"/>'

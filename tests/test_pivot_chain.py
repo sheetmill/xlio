@@ -38,6 +38,9 @@ from capture import (
     pivot_function_formats,
     pivot_functions,
     pivot_group,
+    pivot_group_changes,
+    pivot_items_gone,
+    pivot_label_formats,
     pivot_layouts,
     pivot_more_layouts,
     pivot_options,
@@ -307,13 +310,41 @@ def _filters(table: xlio.PivotTable, k: int, spans: dict) -> tuple:
             values = [column.top10.value, None]
         elif f.filter_type.startswith("value"):
             values = [*(float(c.value or 0) for c in column.custom), None]
+        elif f.filter_type.startswith("caption"):  # the criterion Excel applies, not value1
+            if column.values:
+                (listed,) = column.values
+                values = [listed, None]
+            else:
+                values = [c.value for c in column.custom]
+                values = [*(_literal(f.filter_type, v) for v in values), None]
         elif f.filter_type.startswith("date"):
             epoch = datetime.datetime(1899, 12, 30)
             days = (float(c.value or 0) for c in column.custom)
             values = [*(epoch + datetime.timedelta(days=d) for d in days), None]
         kind = pivot.FILE_FILTER_KINDS[f.filter_type]
-        out.append(pivot.Filter(kind, values[0], values[1], f.data_field, bool(f.whole_day)))
+        out.append(pivot.Filter(kind, values[0], values[1], f.data_field, bool(f.whole_day),
+                                match_shown_text=bool(column.values)))  # fmt: skip
     return tuple(out)
+
+
+def _literal(filter_type: str, criterion: str | None) -> str | None:
+    """A label filter's criterion without the wildcards its kind puts around it."""
+    if criterion is None:
+        return None
+    kind = filter_type.removeprefix("caption").removeprefix("Not")
+    if kind in ("EndsWith", "Contains"):
+        criterion = criterion.removeprefix("*")
+    return criterion.removesuffix("*") if kind in ("BeginsWith", "Contains") else criterion
+
+
+def _number_format(styles: xlio.Styles, table: xlio.PivotTable, k: int, platform: str) -> Any:
+    """The pivot field's own number format code, in which label filters read numbers."""
+    import xlformat
+
+    n = table.fields[k].number_format
+    if n is None:
+        return None
+    return styles.number_formats.get(n) or xlformat.builtin_format(n, platform=platform)
 
 
 def _chain(
@@ -323,6 +354,8 @@ def _chain(
     sorts: dict | None = None,
     slicers: tuple[xlio.SlicerCache, ...] = (),
     timelines: tuple[xlio.TimelineCache, ...] = (),
+    *,
+    styles: xlio.Styles,
 ) -> PivotRefresh:
     """``table`` refreshed through ``compute`` from the source Excel's refresh read.
 
@@ -354,7 +387,7 @@ def _chain(
         columns=[names[i] for i in table.column_fields if i >= 0],
         values=[_data_field(table, d) for d in table.data_fields],
         items={names[i]: [pivot.Item(_to(x.value), x.missing, x.index or 0, hidden(i, x),
-                                     x.show_details)
+                                     x.show_details, x.caption)
                           for x in table.fields[i].items if x.type == "data"]
                for i in (*axis, *bases)},
         shared_items={names[i]: [_to(v) for v in _shared(cache, i)] for i in (*axis, *bases)},
@@ -368,6 +401,7 @@ def _chain(
             sort_by=sorts.get(names[i], (None, None))[0],
             sort_at=sorts.get(names[i], (None, None))[1] or None,
             filters=_filters(table, i, spans),
+            number_format=_number_format(styles, table, i, platform),
         ) for i in (*axis, *(k for k in bases if spans.get(names[k])))},
         pages=shown,
         grand_totals_for_columns=table.row_grand_totals,  # xlio's names are the file's
@@ -400,6 +434,7 @@ def _chain(
         assert group.range is not None
         bounds = dataclasses.replace(group.range, start=found.start, end=found.end)
         groups[name] = dataclasses.replace(group, items=found.items, range=bounds)
+    shown = {n: k for n, k in shown.items() if n in result.items}  # not a group's that left
     return PivotRefresh(
         source=excel.source,
         items=items,
@@ -422,7 +457,8 @@ _SUITES = [
     pivot_page_columns, pivot_values_form,
     pivot_totals, pivot_tabular, pivot_fields, pivot_filters, pivot_combos, pivot_functions,
     pivot_pages, pivot_group, pivot_page_formats, pivot_layouts, pivot_shapes, pivot_options,
-    pivot_values_first, pivot_tabular_functions,
+    pivot_values_first, pivot_tabular_functions, pivot_group_changes, pivot_items_gone,
+    pivot_label_formats,
 ]  # fmt: skip
 _REFUSED = {"empty_pages"}  # page fields alone
 _COMPUTE_REFUSES = {  # a value shown relative to a column field with subtotals, two data fields
@@ -433,6 +469,10 @@ _COMPUTE_REFUSES = {  # a value shown relative to a column field with subtotals,
 
 
 _COUNTS = {f"function_{form}_first_2" for form in ("menu", "outline", "tabular")}
+
+
+# a text arriving among dates grouped by hand: Excel drops the date it replaced, compute keeps it
+_BY_HAND = {"by_hand_text", "by_hand_alone_text", "by_hand_other_text"}
 
 
 def _written(case: str) -> bool:
@@ -463,15 +503,22 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
         excel = _captured(rows)
     else:
         excel = _excel(suite.FILES / f"{case}.after.xlsx")
-    (table,) = xlio.open(_before(suite, case))["Pivot"].pivot_tables
+    book = xlio.open(_before(suite, case))
+    (table,), styles = book["Pivot"].pivot_tables, book.styles
     data = suite._base(case) if hasattr(suite, "_base") else b""
     if suite is pivot_options and case in _COMPUTE_REFUSES:
         with pytest.raises(xlrecalc.UnsupportedError, match="column field with subtotals"):
-            _chain(table, excel, platform, _sorts(data, table))
+            _chain(table, excel, platform, _sorts(data, table), styles=styles)
         return
-    refresh = _chain(table, excel, platform, _sorts(data, table) if data else None)
+    refresh = _chain(table, excel, platform, _sorts(data, table) if data else None, styles=styles)
     if suite is pivot_more_layouts and case in _COUNTS:
         pytest.xfail("Excel shows 0 as the grand total column's count there, compute the count")
+    if suite is pivot_group_changes and case in _BY_HAND:
+        pytest.xfail("Excel drops a date of dates alone that a text replaces, compute keeps it")
+    if suite is pivot_label_formats:  # a subtotal's date or number, the caller's too
+        from tests.test_pivot_items_gone import _texts
+
+        refresh = _texts(rows, refresh)
     if suite is pivot_options:  # the years' texts, the caller's (through xlformat)
         from tests.test_pivot_refresh import _years
 
@@ -496,6 +543,11 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
 
     records = getattr(suite, "records", pivot_refresh.records)
     ours, theirs = plain(records(out.getvalue())), plain(rows)
+    if suite in (pivot_group_changes, pivot_items_gone, pivot_label_formats):
+        from tests.test_pivot_group_changes import _plain
+        from tests.test_pivot_items_gone import _renumbered
+
+        ours, theirs = (_renumbered(_plain(r)) for r in (records(out.getvalue()), rows))
     if suite is pivot_page_columns:  # the base's older cells, above its moved table
         ours, theirs = (
             [x for x in r if x[:4] != "cell" or int(x.split("\t")[1].split(",")[1]) > 25]
@@ -513,8 +565,9 @@ def test_dates_excel_grouped_on_its_own_computed():
 
     rows = _rows(CAPTURES / "windows" / "pivot_autogroup.tsv", "auto")
     path = pivot_group.FILES / "auto.grouped.xlsx"
-    (table,) = xlio.open(path)["Pivot"].pivot_tables
-    refresh = _chain(table, _captured(rows), "windows")
+    book = xlio.open(path)
+    (table,) = book["Pivot"].pivot_tables
+    refresh = _chain(table, _captured(rows), "windows", styles=book.styles)
     out = io.BytesIO()
     with xlio.edit.open(path) as package:
         package.sheet("Pivot").refresh_pivot("PT", refresh)
@@ -545,11 +598,11 @@ def test_slicers_timelines_and_calculated_items_computed(suite, case, platform):
     data = suite.before(case) if calculated else _before(suite.SUITE, case)
     with xlio.open(io.BytesIO(data)) as book:
         tables = {(s.name, t.name): t for s in book for t in s.pivot_tables}
-        slicers, timelines = book.slicer_caches, book.timeline_caches
+        slicers, timelines, styles = book.slicer_caches, book.timeline_caches, book.styles
     if calculated and case in items.REFUSED:
         excel = _captured(_rows(folder / "pivot_calc_items.tsv", "u_rc"), suite.before("u_rc"))
         with pytest.raises(xlrecalc.UnsupportedError):
-            _chain(tables["Pivot", "PT"], excel["Pivot", "PT"], platform)
+            _chain(tables["Pivot", "PT"], excel["Pivot", "PT"], platform, styles=styles)
         return
     refreshes = {}
     for key, excel in _captured(rows, data).items():
@@ -562,7 +615,7 @@ def test_slicers_timelines_and_calculated_items_computed(suite, case, platform):
         refreshes[key] = _chain(
             table, excel, platform, sorts,
             tuple(c for c in slicers if key in c.tables),
-            tuple(c for c in timelines if key in c.tables),
+            tuple(c for c in timelines if key in c.tables), styles=styles,
         )  # fmt: skip
     after = _refreshed(data, refreshes, platform)
     assert items._compared(pivot_slicers.records(after), case) == items._compared(rows, case)

@@ -1145,21 +1145,30 @@ def test_a_renamed_group_keeps_its_name():
         assert b'<item n="Renamed" x="7"/>' in z.read("xl/pivotTables/pivotTable1.xml")
 
 
-def test_a_grouped_date_leaving_its_field_is_refused():
-    """Excel removes the whole hand grouping then; refused."""
-    from xlio.edit import _grouped_date_gone
+def test_the_groupings_a_source_breaks():
+    """By hand: a date of a group gone; by ranges: anything but all numbers or all dates."""
+    from xlio._pivot_source import broken_groupings
 
     day = datetime.datetime
-    base = xlio.CacheField("Day", (day(2024, 1, 1), day(2024, 1, 2)))
-    group = xlio.FieldGroup(base=0, discrete=(2, 1), items=(day(2024, 1, 1), day(2024, 1, 2), "G"))
-    cache = xlio.PivotCache(None, None, (base, xlio.CacheField("Day2", (), group=group,
-                                                               database_field=False)))  # fmt: skip
-    kept = PivotRefresh(source={"Day": [day(2024, 1, 1), day(2024, 1, 3)]}, items={},
-                        shared_items={}, row_lines=[], column_lines=[], values={},
-                        refreshed_by="Author")  # fmt: skip
-    assert _grouped_date_gone(cache, kept) is None  # 2 Jan, ungrouped, may go
-    gone = dataclasses.replace(kept, source={"Day": [day(2024, 1, 2)]})
-    assert _grouped_date_gone(cache, gone) == "Day"  # 1 Jan, in group G, went
+    one, two, three = day(2024, 1, 1), day(2024, 1, 2), day(2024, 1, 3)
+    group = xlio.FieldGroup(base=0, discrete=(2, 1), items=(one, two, "G"))
+    ranges = xlio.FieldGroup(base=2, range=xlio.GroupRange(interval=10.0), items=("<1",))
+    cache = xlio.PivotCache(None, None, (
+        xlio.CacheField("Day", (one, two)),
+        xlio.CacheField("Day2", (), group=group, database_field=False),
+        xlio.CacheField("Num", (1.0,), group=ranges),
+    ))  # fmt: skip
+
+    def broken(days, numbers):
+        return broken_groupings(cache, {0: days, 2: numbers})
+
+    assert not broken([one, three], [1.0])  # 2 Jan, ungrouped, may go
+    assert broken([two], [1.0]) == {0}  # 1 Jan, in group G, went
+    assert broken([two, "x"], [1.0, 2.0]) == {0}
+    assert not broken([one, "x"], [1.0])
+    assert not broken([one], [one, two])
+    for value in (None, "x", True, xlio.ErrorCode.NA, one):
+        assert broken([one], [1.0, value]) == {2}
 
 
 SPILL = Path(__file__).parent / "files" / "pivot_spill"

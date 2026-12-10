@@ -330,7 +330,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   0.5, `5/1/2024` as its serial), an equals by a text as a list of it, one by a value or held as a
   list in the form it has, and a filter that
   can apply nothing dropped (a label filter on dates, a date filter on none, one by a data field
-  the table lacks). `measureFilter` marks the fields filtered by value.
+  the table lacks). `measureFilter` marks the fields filtered by value, grouped ones too (capture
+  `pivot_group_changes`).
+- A refresh whose source no longer fits a grouping removes it, as Excel does (capture
+  `pivot_group_changes`, both platforms), refused before: a blank, a text, a logical, an error or a
+  number not shown as a date among dates grouped by periods, anything but numbers among numbers
+  grouped by ranges, a date of a group gone from dates grouped by hand. The groups' fields leave the
+  cache and the table, page fields too; the field they grouped stays only where it stood itself.
+- A refresh that drops an item (one of dates alone, or a text among numbers) moves what points at
+  its field's items by position (capture `pivot_items_gone`, both platforms): the page shown and the
+  item a value is shown relative to follow their item, and once it is dropped the page field shows
+  all and the value is shown normally; a sort at an item keeps its position, and goes once that is
+  past the end.
+- Dates and numbers on the columns and the pages take their field's number format, a date without
+  one the short date, as on the rows (capture `pivot_label_formats`, both platforms).
+- A pivot cache's `maxDate` counts a whole day as the day after beside a time of that day.
 - A pivot table with a slicer beside a filter by label, value, date or Top 10 is refreshed (capture
   `pivot_slicer_filters`, `pivot_two_filters`, both platforms), refused before: `PivotRefresh.kept_records` says which
   records a label or date filter keeps, which mark the slicer's items without data; a filter by
