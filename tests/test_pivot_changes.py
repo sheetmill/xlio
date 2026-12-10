@@ -39,6 +39,14 @@ def _changed(case: str, platform: str) -> tuple[list, list]:
     data = suite._base(case)
     definition, texts = _table(rows)
     refreshes = _captured(rows, data)
+    if case == "shared_source":  # its new cache is the second
+        source = xlio.PivotSource("worksheet", "Data", "A1:E14")
+        cache = dataclasses.replace(definition.cache, source=source)
+        definition = dataclasses.replace(definition, cache=cache)
+    if case == "source_headers":  # the table as it was: the refresh rebuilds its fields
+        (held,) = xlio.open(io.BytesIO(data))["Pivot"].pivot_tables
+        cache = dataclasses.replace(held.cache, source=definition.cache.source)
+        definition = dataclasses.replace(held, cache=cache)
     if suite.CASES[case][0] == "label":  # the labels with a "t", as shown
         names = {i.value: i.caption or i.value for f in definition.fields if f.name == "Region"
                  for i in f.items}  # fmt: skip
@@ -87,10 +95,10 @@ def _alike(rows: list, case: str) -> list[str]:
 _REFUSED = {
     "style_none": "draws borders", "fmt_format": "Excel adds one",
     "field_tabular": "neither in compact, outline nor tabular", "fmt_outline": "outline form",
-    "fmt_blank_line": "blank lines",
+    "fmt_blank_line": "blank lines", **dict.fromkeys(
+        ("label_source", "slicer_source", "shared_source"), "a cache of its own"),
 }  # fmt: skip
-_ITEMS = [c for c in suite.ITEMS if "source" not in c and c != "page_hide"]
-_CASES = [("windows", c) for c in suite.SETTINGS] + [("mac", c) for c in _ITEMS]
+_CASES = [("windows", c) for c in suite.SETTINGS] + [("mac", c) for c in suite.ITEMS]
 
 
 @pytest.mark.parametrize(("platform", "case"), _CASES, ids=[c for _, c in _CASES])

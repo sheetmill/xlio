@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 
-from xlio._pivot import DataField, PivotField, PivotTable
+from xlio._pivot import DataField, PivotField, PivotSource, PivotTable
 from xlio._pivot_write import (
     _SUBTOTAL_ATTRIBUTES,
     TableBuild,
@@ -257,6 +257,30 @@ def changed(
         made += "".join(f' {n}="{int(v)}"' for n, v in flags) + "/>"
         data = re.sub(rb"<pivotTableStyleInfo\b[^>]*/>", lambda _: made.encode(), data, count=1)
     return data
+
+
+def with_source(data: bytes, source: PivotSource | None) -> bytes:
+    """The cache definition reading ``source``, as Excel's Change Data Source leaves it.
+
+    Its records and fields are the refresh's, which follows (capture ``pivot_changes``).
+
+    Raises:
+        ValueError: A source that is no range, table or name of the workbook.
+    """
+    if (
+        source is None
+        or source.type != "worksheet"
+        or (source.ref is None) == (source.name is None)
+    ):
+        raise ValueError("a pivot table's source changed to no range, table or name of the "
+                         "workbook")  # fmt: skip
+    if source.name is not None:
+        made = f'<worksheetSource name="{_esc(source.name)}"/>'
+    else:
+        made = f'<worksheetSource ref="{source.ref}" sheet="{_esc(source.sheet or "")}"/>'
+    data = re.sub(rb"<worksheetSource\b[^>]*/>", lambda _: made.encode(), data, count=1)
+    return re.sub(rb'(<pivotCacheDefinition\b[^>]*?\screatedVersion=")\d+"', rb'\g<1>8"', data,
+                  count=1)  # fmt: skip
 
 
 def _values_place(table: PivotTable) -> tuple[bool, int | None]:

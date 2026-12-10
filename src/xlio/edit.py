@@ -4109,7 +4109,22 @@ class Workbook:
             data = unprefixed(step.table_data)
             return _with_table(step, _pivot_change.changed(data, step.table, definition, texts))
 
-        return self._edited([table], refreshes, change)
+        step = self._package._pivot_step(*table, True)
+        source = definition.cache.source
+        if source == step.table.cache.source:
+            return self._edited([table], refreshes, change)
+        if step.sharing or step.slicers or step.timelines:
+            raise ValueError("the source changed of a pivot table that shares its cache with "
+                             "another or with a slicer, for which Excel makes it a cache of its "
+                             "own (not modeled yet)")  # fmt: skip
+        ((key, refresh),) = refreshes.items()  # another source: a refresh that reads it
+        step = change(step, refresh)
+        cache = _pivot_change.with_source(unprefixed(step.cache_data), source)
+        step = _with_cache(step, cache, step.table.calculated_items)
+        sheet = self._package.sheet(key[0])
+        ((step, refresh),) = _slicers_applied([(step, refresh)], self._package.platform)
+        with _all_or_nothing([sheet]):
+            return {key: sheet._refresh(step, refresh)}
 
     def _edited(
         self,

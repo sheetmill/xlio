@@ -32,7 +32,7 @@ from capture import apply_job, cli, pivot_formats, pivot_slicers, pivot_totals
 from capture.probe import CAPTURES
 
 SUITE = "pivot_changes"
-COPIES = CAPTURES / f"{SUITE}_copies"  # not committed: the other platform refreshes them
+COPIES = CAPTURES.parent.parent / "captures_copies"  # not committed: the other platform's bases
 FILES = Path(__file__).resolve().parent.parent / "tests" / "files"
 BASES = {
     "rc": "pivot_options/rc",  # rows Region, Product; columns Year; Sum and Count of Amount
