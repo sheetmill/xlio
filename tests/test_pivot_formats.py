@@ -239,8 +239,24 @@ def test_formats_beside_the_values_field_among_the_columns(path):
     """Excel's refreshes of tables with the values field among two or more column levels, their
     pivot formats of every shape (the values field a column level, an outer column
     item's values its block, subtotal flags its subtotal lines, ``collapsedLevelsAreSubtotals``,
-    labels by the deepest level, offsets per piece, page conditions, ``fieldPosition``): the
-    table refreshed from its own data gives Excel's cells and records again."""
+    labels by the deepest level, offsets per piece, page conditions, ``fieldPosition``)."""
+    _as_excel_again(path)
+
+
+ROWS = Path(__file__).parent / "files" / "pivot_formats_rows"
+
+
+@pytest.mark.parametrize("path", sorted(ROWS.glob("*.xlsx")), ids=lambda p: p.stem)
+def test_formats_with_the_values_field_on_the_rows(path):
+    """Excel's refreshes of tables with the values field first, between or last on the rows, in
+    compact, outline and tabular form, beside column and page fields (the values field a
+    row level, an item's values its block of lines, a grand line per data field, ``outline`` the
+    blocks' first lines, offsets to the last column and row)."""
+    _as_excel_again(path)
+
+
+def _as_excel_again(path: Path) -> None:
+    """The table refreshed from its own data gives Excel's cells and records again."""
     from tests.test_pivot_refresh import _refresh_of
 
     data = path.read_bytes()

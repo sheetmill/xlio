@@ -31,7 +31,6 @@ from capture import (
     pivot_fields,
     pivot_filters,
     pivot_format_shapes,
-    pivot_formats,
     pivot_formats_columns,
     pivot_formats_rest,
     pivot_functions,
@@ -183,6 +182,8 @@ def _values_on_rows(table: xlio.PivotTable, cells: dict) -> tuple[list, dict]:
         elif len(members) <= place:  # an item's own line (compact form): no values
             seen[members, "item"] = len(lines)
             lines.append((members, "item"))
+            continue
+        elif len(members) == place + 1 < len(table.row_fields):  # a data field's own line
             continue
         else:  # the data field's member at the values field's place
             logical = (members[:place] + members[place + 1 :], "item")
@@ -729,25 +730,6 @@ def test_formats_beside_two_column_fields(case, platform):
     """Formats on each axis of a table with two column fields (capture ``pivot_col_formats``)."""
     ours, excel = _layouts(case, platform, pivot_col_formats)
     assert ours == excel
-
-
-def test_formats_beside_the_values_field_placed_otherwise_are_refused(tmp_path):
-    """Pivot formats with the values on the rows only where it is last, without column fields
-    (the formats' captured geometry)."""
-    rows = _rows(CAPTURES / "windows" / "pivot_values_rows.tsv", "first_tab")
-    base = tmp_path / "base.xlsx"
-    base.write_bytes(pivot_values_rows._base("first_tab"))
-    data = pivot_formats.template(
-        "compact",
-        [("red", ('outline="0" collapsedLevelsAreSubtotals="1" fieldPosition="0"', []))],
-        {},
-        base=base,
-    )
-    with (
-        xlio.edit.open(io.BytesIO(data)) as package,
-        pytest.raises(ValueError, match="values on the rows, not last"),
-    ):
-        package.sheet("Pivot").refresh_pivot("PT", _captured(rows))
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])

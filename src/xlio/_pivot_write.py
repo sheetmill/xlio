@@ -760,6 +760,36 @@ def tabular_form(table: PivotTable) -> bool:
     return not any(f.compact for f in placed) and not any(f.outline for f in outer)
 
 
+@dataclass(frozen=True)
+class RowLevel:
+    """A level of the rows of a table whose values field is among them (:func:`row_levels`)."""
+
+    field: int  # -2: the values field
+    own: bool  # its items on lines of their own, before the lines inside them
+    column: int  # its column among the row labels'
+    indent: int  # its place among the levels sharing that column
+
+
+def row_levels(table: PivotTable) -> list[RowLevel]:
+    """The row fields, the values field (-2) among them, each with its place on the sheet.
+
+    A field in outline form has its items on lines of their own, and one that is compact too
+    leaves the next field in its column. The values field's form is the table's own ``outline``
+    and ``compact`` (as Excel's menus write them: ``outline="1"``): without ``outline`` its
+    names stand beside their blocks' first lines, in a column of their own, whatever the fields'
+    form (captures ``pivot_options``, ``pivot_values_rows``; ``tests/files/pivot_formats_rows``).
+    """
+    out: list[RowLevel] = []
+    column = first = 0
+    last = len(table.row_fields) - 1
+    for k, i in enumerate(table.row_fields):
+        form = table if i < 0 else table.fields[i]
+        out.append(RowLevel(i, bool(form.outline) and k < last, column, k - first))
+        if not (form.compact and form.outline):
+            column, first = column + 1, k + 1
+    return out
+
+
 def layout(
     table: PivotTable, refresh: PivotRefresh, date1904: bool, repeat: frozenset[str] = frozenset()
 ) -> Layout:
@@ -969,7 +999,7 @@ def value_columns(
     if -2 not in fields:
         return [(j, members, kind, 0) for j, (members, kind) in enumerate(lines)]
     return _value_lines(lines, fields.index(-2), len(fields) - 1, len(table.data_fields),
-                        own_lines=False, tops=False)  # fmt: skip
+                        own=(False,) * len(fields), tops=False)  # fmt: skip
 
 
 def _column_heads(
@@ -1155,7 +1185,7 @@ def value_rows(
     """
     return _value_lines(pairs(refresh.row_lines), list(table.row_fields).index(-2),
                         len(table.row_fields) - 1, len(table.data_fields),
-                        own_lines=not tabular_form(table), tops=True)  # fmt: skip
+                        own=[level.own for level in row_levels(table)], tops=True)  # fmt: skip
 
 
 def _value_lines(
@@ -1164,13 +1194,15 @@ def _value_lines(
     depth: int,
     count: int,
     *,
-    own_lines: bool,
+    own: Sequence[bool],
     tops: bool,
 ) -> list[tuple[int, tuple[int, ...], str, int | None]]:
     """Lines of an axis with the values field at ``place`` among its ``depth`` fields.
 
-    ``own_lines``: an item's own line before its children (compact rows); ``tops``: a subtotal
-    given at the top of its group is its parent's line (rows).
+    ``own``: for each level, the values field one of them, whether its items have a line of
+    their own before their children's (outline and compact form), the values field's without
+    values or a line of the refresh (its index -1); ``tops``: a subtotal given at the top of its
+    group is its parent's line (rows).
     """
     ordered: list[tuple[int, tuple[int, ...], str]] = []
     waiting: list[tuple[int, tuple[int, ...]]] = []  # subtotals moved after their groups
@@ -1189,7 +1221,8 @@ def _value_lines(
             if len(members) <= place:  # outside the values field: after the group
                 waiting.append((k, members))
             continue
-        if kind == "item" and len(members) < depth and own_lines:
+        level = len(members) - (len(members) <= place)  # among all, the values field's too
+        if kind == "item" and len(members) < depth and own[level]:
             kind = "parent"
         ordered.append((k, members, kind))
     close(None)
@@ -1198,6 +1231,8 @@ def _value_lines(
 
     def flush() -> None:
         for d in range(count):
+            if block and own[place]:
+                out.append((-1, (*block[0][1][:place], d), "parent", d))
             for k, m, kind in block:
                 out.append((k, (*m[:place], d, *m[place:]), kind, d))
         block.clear()
@@ -1221,7 +1256,7 @@ def _value_lines(
             out.extend((k, members, kind, d) for d in range(count))
         else:
             flush()
-            if own_lines:  # compact form: the item on a line of its own, without values
+            if own[len(members) - 1]:  # the item on a line of its own, without values
                 out.append((k, members, "parent", None))
             if len(members) == depth:  # the values field last: each data field's line
                 out.extend((k, (*members, d), "item", d) for d in range(count))
@@ -1264,12 +1299,11 @@ def _values_on_rows(
     """The layout of a table whose values field is on the rows (:func:`value_rows`' lines).
 
     As Excel lays it out (captures ``pivot_layouts``, ``pivot_shapes``, ``pivot_options``,
-    ``pivot_values_rows``): in compact form the fields up to the values field in the first
-    column, indented by level, those after it in a second column headed by the first one's
-    name; the values field's names beside their block's first line, or on lines of their own
-    where it is last; in tabular form each field in a column of its own, the values field's
-    under a ``Values`` button. A subtotal of a field before the values field reads ``East Sum
-    of Amount``, of one after it ``East Total``; the grand total ``Total Sum of Amount``.
+    ``pivot_values_rows``; ``tests/files/pivot_formats_rows``): each field in the column and at
+    the indent :func:`row_levels` gives, each column headed by its first field's name (the
+    values field's ``Values``), the first one by ``Row Labels`` in compact form. A subtotal of a
+    field before the values field reads ``East Sum of Amount``, of one after it ``East Total``;
+    the grand total ``Total Sum of Amount``.
 
     Raises:
         ValueError: Subtotals by function on the row lines, or no row fields.
@@ -1280,75 +1314,65 @@ def _values_on_rows(
     place = list(table.row_fields).index(-2)
     data = table.data_fields
     tabular = tabular_form(table)
+    placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
+    # the fields' names as the headers and plain labels, as in layout()
+    named = tabular or not (table.compact or any(f.compact for f in placed))
     cols = [names[i] for i in table.column_fields if i >= 0]
     if any(k in FUNCTIONS for _, k in pairs(refresh.row_lines)):
         raise ValueError("a pivot table with its values on the rows and subtotals by function "
                          "on its row lines")  # fmt: skip
     formats = {f.name: f.number_format or 0 for f in table.fields}
-    span = len(rows) + 1 if tabular else (1 if place == len(rows) else 2)
+    levels = row_levels(table)
+    span = levels[-1].column + 1
     first_column = left + span
     width = len(refresh.column_lines) if cols else 1
     heads = len(cols)
     if cols:
-        _column_heads(table, refresh, date1904, item, cells, top, first_column, tabular)
-    if tabular:
-        for f in range(len(rows) + 1):
-            name = table.data_caption if f == place else rows[f if f < place else f - 1]
-            head = (table.row_header_caption or "Row Labels") if f == 0 and table.compact else name
-            cells[top + heads, left + f] = (head, "button", 0, 0)
-    else:
-        caption = (table.row_header_caption or "Row Labels") if rows else table.data_caption
-        cells[top + heads, left] = (caption, "button", 0, 0)
-        if place < len(rows):
-            cells[top + heads, left + 1] = (rows[place], "button", 0, 0)
+        _column_heads(table, refresh, date1904, item, cells, top, first_column, named)
+    row_caption = table.row_header_caption or "Row Labels"
+    for k, level in enumerate(levels):  # each column headed by its first field's name
+        if level.indent:
+            continue
+        head = table.data_caption if level.field < 0 else names[level.field]
+        if k == 0 and (table.compact if tabular else rows and not named):
+            head = row_caption
+        cells[top + heads, left + level.column] = (head, "button", 0, 0)
 
-    def column(f: int) -> int:  # a field's column of labels, by its place among the fields
-        return left + (f if tabular else 0 if f <= place else 1)
-
-    def indent(f: int) -> int:
-        return 0 if tabular else f if f <= place else f - place - 1
-
-    def label(f: int, position: int) -> tuple[Any, int]:
-        name = rows[f if f < place else f - 1]
+    def label(k: int, position: int) -> tuple[Any, int]:
+        if k == place:
+            return data[position].name, 0
+        name = names[levels[k].field]
         shown = item(name, position)
         number_format = formats[name] or (14 if _dated(shown) else 0)
         return _label(shown, date1904), number_format
 
+    aligned = "plain" if named else "row"  # a total's label
     row = top + heads + 1
     shown: tuple[int, ...] = ()
     for i, members, kind, d in value_rows(table, refresh):
         if kind == "grand":
             assert d is not None
-            cells[row, left] = (f"Total {data[d].name}", "plain" if tabular else "row", 0, 0)
+            cells[row, left] = (f"Total {data[d].name}", aligned, 0, 0)
         elif kind == "subtotal":
             assert d is not None
-            f = len(members) - 1
-            text = _text(refresh, rows[f if f < place else f - 1], members[-1],
-                         label(f, members[-1])[0])  # fmt: skip
-            word = data[d].name if f < place else "Total"
-            role = "plain" if tabular else "row"
-            cells[row, column(f)] = (f"{text} {word}", role, indent(f), 0)
-            shown = members[:f]  # the outer labels stay, the data field's name too
-        elif tabular:
-            for f, position in enumerate(members):
-                if shown[: f + 1] != members[: f + 1]:
-                    if f == place:
-                        cells[row, column(f)] = (data[position].name, "plain", 0, 0)
-                    else:
-                        value, number_format = label(f, position)
-                        role = "label" if number_format else "plain"
-                        cells[row, column(f)] = (value, role, 0, number_format)
-            shown = members
+            k = len(members) - 1
+            text = _text(refresh, names[levels[k].field], members[-1], label(k, members[-1])[0])
+            word = data[d].name if k < place else "Total"
+            at = levels[k]
+            cells[row, left + at.column] = (f"{text} {word}", aligned, at.indent, 0)
+            shown = members[:k]  # the outer labels stay, the data field's name too
         else:
-            f = len(members) - 1
-            if f == place:  # alone on the rows, plain (capture pivot_grand_formats)
-                role = "row" if rows else "plain"
-                cells[row, column(f)] = (data[members[f]].name, role, indent(f), 0)
-            else:
-                value, number_format = label(f, members[f])
-                cells[row, column(f)] = (value, "row", indent(f), number_format)
-            if d is not None and f > place and shown[: place + 1] != members[: place + 1]:
-                cells[row, column(place)] = (data[d].name, "row", indent(place), 0)
+            for k, position in enumerate(members):
+                if shown[: k + 1] == members[: k + 1]:
+                    continue
+                value, number_format = label(k, position)
+                at = levels[k]
+                if named or (k == place and not rows):  # the values alone on the rows, plain
+                    # (capture pivot_grand_formats)
+                    role = "label" if number_format else "plain"
+                    cells[row, left + at.column] = (value, role, 0, number_format)
+                else:
+                    cells[row, left + at.column] = (value, "row", at.indent, number_format)
             shown = members
         for j in range(width):
             got = None if d is None else refresh.values.get((i, j, d))

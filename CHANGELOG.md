@@ -111,8 +111,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   returns the table's new range. A table's own formats (`<formats>`: parts of the table a person
   formatted) are kept and laid on the cells they cover after the refresh, as Excel lays them
   (labels, values, grand lines, the origin, buttons, offsets; fills, fonts and number formats);
-  shapes whose cells are not captured are refused by name (outline form, page fields, borders,
-  ...); beside a collapsed item, whose line in tabular form is a data line labeled as an item, its
+  shapes whose cells are not captured are refused by name (outline form with the values field
+  elsewhere than on the rows, ...); beside a collapsed item, whose line in tabular form is a data line labeled as an item, its
   label covers that line across the label columns (capture `pivot_collapsed_formats`). Where the
   cache drops items no longer in the source (`missingItemsLimit="0"`), the records' items are
   renumbered to their new places and a record naming only items gone is removed, the list too
@@ -126,10 +126,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the lines holding the matching items' totals at the deepest level referenced; column labels by
   the deepest referenced level, a subtotal's and the grand columns' down the header rows;
   references to the values field filter a grand line, a grand column's row references pick its
-  rows; offsets apply to each contiguous piece, row 256 every row; page references beside the
+  rows; offsets apply to each contiguous piece, column `IV` its last column and row 256 its last row; page references beside the
   values field are conditions; a references pair on both axes labels the axis of its selected
-  ones; and a refresh places each column-axis record that names a field at that field's column
-  index (`fieldPosition`) (`tests/files/pivot_formats_columns`, Excel's refreshes; capture
+  ones; and a refresh places each record of an axis that names a field at that field's index
+  among the axis's fields (`fieldPosition`) and sorts a record's references by field, the values
+  field's first (`tests/files/pivot_formats_columns`, Excel's refreshes; capture
   `pivot_formats_columns`, `collapsedLevelsAreSubtotals` left out). Formats beside the values
   field between two column fields, or beside collapsed column items and the values field, are
   refused. With two or more column fields a format of column labels selects the
@@ -186,16 +187,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drops the default `indent="1"` as Excel does (capture `pivot_classic`).
   A table with its values field on the rows (after its row fields) shows each line once per data
   field as Excel lays it out (in compact form each item on a line of its own, a parent's
-  subtotals after its group), its formats too in tabular form, a format on the grand column
-  covering the values' header and the values. A table without row or column fields shows its
+  subtotals after its group), its formats too, wherever the values field is among the rows: an
+  item's values are its block of lines, not its totals (with `outline` on, each block's first
+  line), subtotal flags select the deepest field's subtotal lines, a grand row is a line per data
+  field of which only a reference to the values field picks, and the values field's own labels
+  cover its blocks (`tests/files/pivot_formats_rows`, Excel's refreshes). Formats beside collapsed
+  items in tabular form, and `collapsedLevelsAreSubtotals` on the last field but one with the
+  values field outside it and not named, are refused there. A table without row or column fields shows its
   data fields' names over their totals; one with no data fields either keeps the location the
   dialog gave it and its placeholder drawn as borders, as Excel saves an empty table (page fields
   alone, or an empty table elsewhere, are refused).
   Pivot formats on the page area are laid as Excel lays them (a page field's button, its item
   cell, page references as conditions); a chosen page item that leaves the data moves to the next
   item with data, wrapping to the first, never to (All). A page field with several items chosen
-  shows `(Multiple Items)`, or the one item shown that has data. Page fields across columns, and
-  values-field references with page conditions are refused.
+  shows `(Multiple Items)`, or the one item shown that has data. Page fields across columns are
+  refused.
   Data fields shown as another value (every Show Values As form) are refreshed, their cells with
   the data field's own number format, as Excel writes them; a field sorted by a data field's
   values keeps its items and its sort scope, its lines in the refresh's order; a field's one
@@ -210,10 +216,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   among the row or the column fields, compact or in tabular form, beside page fields and any
   number of fields on the other axis, as Excel lays it out: as a field whose items are the data
   fields (captures `pivot_values_first`, `pivot_values_rows`). The lines under each item of the
-  fields before it come once per data field, in a block each; on the rows in compact form the
-  fields after it take a column of their own, headed by the first one's name, each data field's
-  name beside its block's first line; in tabular form it has its own column under a Values
-  button. A subtotal of a field before it is shown once per data field ("East Sum of Amount"),
+  fields before it come once per data field, in a block each; on the rows its own form is the
+  table's `compact` and `outline`: with `outline` on, as Excel's menus write it, each data field's
+  name is on a line of its own (in compact form in the one column, indented), and without it
+  beside its block's first line, the fields after it in a column of their own; in outline and
+  tabular form it has its own column under a Values button. A subtotal of a field before it is shown once per data field ("East Sum of Amount"),
   of a field after it within each block ("East Total"); the grand total once per data field.
   Subtotal functions shown on lines with the values on the rows stay refused.
   In tabular form a subtotal function is a line of its own below its group, named even when
