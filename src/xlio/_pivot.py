@@ -607,6 +607,8 @@ class PivotTable:
     _page_wrap: int = field(default=0, repr=False)  # pageWrap, pageOverThenDown: the page fields'
     _page_over: bool = field(default=False, repr=False)  # places above the table
     _classic: bool = field(default=False, repr=False)  # gridDropZones: "Classic PivotTable layout"
+    _data_position: int | None = field(default=None, repr=False)  # dataPosition: the values
+    # field's place on its axis, kept while it is on none; None: the last
 
 
 def _value(item: ET.Element) -> CacheValue:
@@ -1227,4 +1229,5 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         unsigned(get("pageWrap"), 0) or 0,
         flag(get("pageOverThenDown"), False),
         flag(get("gridDropZones"), False),
+        integer(get("dataPosition")),
     )

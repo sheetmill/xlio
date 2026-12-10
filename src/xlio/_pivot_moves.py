@@ -1,0 +1,259 @@
+"""A pivot table's own formats after its fields change places, as Excel rewrites their records.
+
+A record (``<format>``) names fields, not axes, so most stay as they are when a field moves between
+the rows, the columns and the page fields, leaves or returns, and as data fields are added or leave
+(capture ``pivot_field_moves``). What changes is written here: the records that go with a field or a
+place, the axis and the place of the field a record is named after, its grand total flags, and the
+data fields' numbers.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping, Sequence
+from typing import NamedTuple
+
+from xlio._pivot import PivotTable
+
+__all__ = ["Places", "dropped", "moved", "places"]
+
+_VALUES = -2
+_DATA = 4294967294  # the values field in a reference
+
+Attributes = dict[str, str]
+
+
+class Places(NamedTuple):
+    """Where a table's fields stand, by index: the values field is ``-2``."""
+
+    rows: tuple[int, ...]
+    columns: tuple[int, ...]
+    pages: tuple[int, ...]
+    data: int  # how many data fields
+
+    def of(self, field: int) -> tuple[str, int] | None:
+        """A field's axis and its place there."""
+        for axis, fields in self.axes().items():
+            if field in fields:
+                return axis, fields.index(field)
+        return None
+
+    def axes(self) -> dict[str, tuple[int, ...]]:
+        return {"axisRow": self.rows, "axisCol": self.columns, "axisPage": self.pages}
+
+
+def places(table: PivotTable) -> Places:
+    """Where the fields of ``table`` stand."""
+    pages = tuple(p.field for p in table.page_fields)
+    return Places(table.row_fields, table.column_fields, pages, len(table.data_fields))
+
+
+class _Reference(NamedTuple):
+    field: int
+    attributes: Attributes
+    items: tuple[int, ...]
+    raw: bytes
+
+
+class _Area(NamedTuple):
+    attributes: Attributes
+    references: tuple[_Reference, ...]
+
+
+_ATTRIBUTE = re.compile(rb'\s([\w:]+)="([^"]*)"')
+_REFERENCE = re.compile(rb"<reference\b([^>]*?)(?:/>|>(.*?)</reference>)", re.S)
+
+
+def _attributes(head: bytes) -> Attributes:
+    return {m[1].decode(): m[2].decode() for m in _ATTRIBUTE.finditer(head)}
+
+
+def _read(record: bytes) -> _Area:
+    head = re.search(rb"<pivotArea\b([^>]*)>", record)
+    if head is None:
+        raise ValueError("a pivot format without its area")
+    references = []
+    for m in _REFERENCE.finditer(record):
+        attributes = _attributes(m[1])
+        field = int(attributes.get("field", _DATA))
+        items = tuple(int(x) for x in re.findall(rb'<x\b[^>]*?\bv="(\d+)"', m[2] or b""))
+        references.append(_Reference(_VALUES if field in (_VALUES, _DATA) else field, attributes,
+                                     items, m[0]))  # fmt: skip
+    return _Area(_attributes(head[1].removesuffix(b"/")), tuple(references))
+
+
+def _turned(offset: str) -> str:
+    """An offset inside a label's cells with its columns and rows changed over.
+
+    ``IV1`` (the last column of the old grid, the first row) is ``A256``, and back.
+    """
+
+    def one(cell: str) -> str:
+        found = re.fullmatch(r"([A-Z]+)(\d+)", cell)
+        if found is None:
+            raise ValueError(f"a pivot format with the offset {offset!r}")
+        column, letters = 0, ""
+        for c in found[1]:
+            column = column * 26 + ord(c) - 64
+        n = int(found[2])
+        while n:
+            n, k = divmod(n - 1, 26)
+            letters = chr(65 + k) + letters
+        return f"{letters}{column}"
+
+    return ":".join(one(a) for a in offset.split(":"))
+
+
+def _named(area: _Area, before: Places, after: Places) -> None:
+    """The attributes of a record named after a field, written for the field's new place."""
+    at = area.attributes
+    if "field" not in at:
+        return
+    field = int(at["field"])
+    field = _VALUES if field == _DATA else field
+    old, new = before.of(field), after.of(field)
+    if new is None:
+        if old is None:
+            return
+        at.pop("axis", None)  # it stays, on no axis
+        at.pop("fieldPosition", None)
+        for name, fields in (("grandRow", after.rows), ("grandCol", after.columns)):
+            if not any(k >= 0 for k in fields):  # with the axis's grand total line gone
+                at.pop(name, None)
+        if field == _VALUES and after.data:  # the one data field's own name
+            at["axis"], at["fieldPosition"] = "axisValues", "0"
+        return
+    axis, place = new
+    at["axis"], at["fieldPosition"] = axis, str(place)
+    if at.get("type") == "button":
+        return
+    label = at.get("labelOnly") == "1"
+    own, other = ("grandRow", "grandCol") if axis == "axisRow" else ("grandCol", "grandRow")
+    across = after.columns if axis == "axisRow" else after.rows
+    if old is not None and {old[0], axis} == {"axisRow", "axisCol"}:
+        # the flags turn with the field: its own axis's grand total line, or else the other axis's,
+        # unless that axis holds the values field alone
+        if at.pop(other, None):
+            at[own] = "1"
+        else:
+            at.pop(own, None)
+            if not label and across != (_VALUES,):
+                at[other] = "1"
+    else:  # a flag goes with the line, as an axis comes to hold the values field alone
+        for name, side, was, now in (
+            ("grandCol", "axisCol", before.columns, after.columns),
+            ("grandRow", "axisRow", before.rows, after.rows),
+        ):
+            if side != axis and at.get(name) == "1" and now == (_VALUES,) != was:
+                at.pop(name)
+
+
+def _offset_kept(area: _Area, before: Places, after: Places) -> bool:
+    """Whether a label's record of some of its cells stays, its offset turned with its fields.
+
+    It goes where a field it references changes its place on its axis or goes to the page fields;
+    one that changes axis is put last there, and keeps it where it is last still.
+    """
+    at = area.attributes
+    kept = True
+    for ref in area.references:
+        old, new = before.of(ref.field), after.of(ref.field)
+        if new is None or old is None:
+            kept = kept and not (ref.field == _VALUES and old is not None)
+        elif new[0] == old[0]:
+            kept = kept and new[1] == old[1]
+        elif new[0] == "axisPage":
+            kept = False
+        else:
+            kept = kept and new[1] == len(after.axes()[new[0]]) - 1
+            if ref.attributes.get("selected", "1") == "1":
+                at["offset"] = _turned(at["offset"])
+    return kept
+
+
+def _moved(
+    record: bytes, before: Places, after: Places, data: Mapping[int, int | None]
+) -> bytes | None:
+    """A record after the change, or ``None`` where it goes."""
+    area = _read(record)
+    references = []
+    for ref in area.references:
+        if ref.field == _VALUES and ref.items:
+            items = [n for x in ref.items if (n := data.get(x)) is not None]
+            if not items:  # its data fields all left
+                return None
+            if tuple(items) != ref.items:
+                body = b"".join(b'<x v="%d"/>' % x for x in items)
+                head = re.match(rb"<reference\b[^>]*>", ref.raw)
+                assert head is not None
+                start = re.sub(rb'\scount="\d+"', b' count="%d"' % len(items), head[0])
+                ref = ref._replace(items=tuple(items), raw=start + body + b"</reference>")
+        elif ref.field != _VALUES and before.of(ref.field) and not after.of(ref.field):
+            return None  # of a field that left the table
+        references.append(ref)
+    held = dict(area.attributes)
+    _named(area, before, after)
+    label = area.attributes.get("labelOnly") == "1"
+    if (
+        label
+        and "offset" in held
+        and references
+        and not _offset_kept(_Area(area.attributes, tuple(references)), before, after)
+    ):
+        return None
+    for old, new in zip(area.references, references, strict=True):
+        if new.raw != old.raw:
+            record = record.replace(old.raw, new.raw, 1)
+    if area.attributes != held:
+        record = _with_area(record, area.attributes)
+    return record
+
+
+_AREA_ORDER = ("field", "type", "dataOnly", "labelOnly", "grandRow", "grandCol", "cacheIndex",
+               "outline", "offset", "collapsedLevelsAreSubtotals", "axis",
+               "fieldPosition")  # fmt: skip
+
+
+def _with_area(record: bytes, attributes: Attributes) -> bytes:
+    ordered = sorted(attributes, key=lambda n: _AREA_ORDER.index(n) if n in _AREA_ORDER else 99)
+    made = "".join(f' {n}="{attributes[n]}"' for n in ordered).encode()
+    return re.sub(rb"(<pivotArea\b)[^>]*?(/?>)", lambda m: m[1] + made + m[2], record, count=1)
+
+
+def _records(data: bytes) -> tuple[re.Match[bytes], list[bytes]] | None:
+    found = re.search(rb"<formats\b[^>]*>(.*?)</formats>", data, re.S)
+    if found is None:
+        return None
+    return found, re.findall(rb"<format\b[^>]*?(?:/>|>.*?</format>)", found[1], re.S)
+
+
+def moved(data: bytes, before: Places, after: Places, numbers: Mapping[int, int | None]) -> bytes:
+    """The definition ``data`` with its ``<formats>`` as Excel rewrites them.
+
+    ``numbers``: each data field's number after the change by its number before, ``None`` one that
+    left.
+    """
+    held = _records(data)
+    if held is None:
+        return data
+    found, records = held
+    made = [r for record in records if (r := _moved(record, before, after, numbers)) is not None]
+    if made == records:
+        return data
+    body = b'<formats count="%d">' % len(made) + b"".join(made) + b"</formats>" if made else b""
+    return data[: found.start()] + body + data[found.end() :]
+
+
+def dropped(
+    data: bytes, before: Places, after: Places, numbers: Mapping[int, int | None]
+) -> list[Sequence[int]]:
+    """The records :func:`moved` leaves out, each as the fields it names, by index, in order."""
+    held = _records(data)
+    out: list[Sequence[int]] = []
+    for record in held[1] if held is not None else ():
+        if _moved(record, before, after, numbers) is None:
+            area = _read(record)
+            named = [int(area.attributes["field"])] if "field" in area.attributes else []
+            fields = [*named, *(r.field for r in area.references)]
+            out.append(tuple(dict.fromkeys(_VALUES if k == _DATA else k for k in fields)))
+    return out

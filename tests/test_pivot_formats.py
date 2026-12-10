@@ -23,7 +23,6 @@ from typing import Any
 import pytest
 from capture import pivot_formats, pivot_formats_pages, pivot_formats_styles, pivot_pages
 from capture.pivot_formats import (
-    _ALL,
     _DAT,
     _LAB,
     FORMATTED,
@@ -108,16 +107,10 @@ def test_every_case_excel_formatted_differently_is_here():
 @pytest.mark.parametrize(
     ("made", "message"),
     [
-        (("outline", [("red", (_LAB, [(0, [2], "")]))], {}), "in outline form"),
         (("compact", [("red", (_LAB, [(0, [3], "")]))], {}), "not a data item"),
         (("compact", [("red", ('type="data" fieldPosition="0"', []))], {}), "of type data"),
-        (("compact", [("red", ('outline="0" ' + _DAT, [(0, [2], _ALL), (1, [1], _ALL)]))], {}),
-         "two references flagged"),
         (("compact", [("red", ('field="0" type="button" dataOnly="0" labelOnly="1" '
                                'axis="axisPage" fieldPosition="0"', []))], {}), "on a page field"),
-        (("compact", [("red", ('dataOnly="0" labelOnly="1" fieldPosition="0"',
-                               [(0, [2], ""), (4294967294, [0], 'selected="0"')]))], {}),
-         "more than one axis"),
     ],
 )  # fmt: skip
 def test_shapes_not_captured_are_refused_by_name(made, message):

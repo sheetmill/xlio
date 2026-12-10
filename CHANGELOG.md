@@ -46,8 +46,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   items; the data fields, their function, name (`""` for Excel's), number format and Show Values
   As; its filters by label, value, date and Top 10, as Excel's object model writes them; its
   source (a table that shares its cache then gets one of its own); its name, and with `cell` its
-  place, on another sheet too (capture `pivot_moved`). A definition that contradicts itself is refused, naming where, before anything is
-  written; fields moved between axes and groupings are refused. `add_pivot_table(filters=,
+  place, on another sheet too (capture `pivot_moved`); its fields moved between the rows, the
+  columns and the page fields, taken off and put back, with the table's own formats following them
+  as Excel rewrites them (capture `pivot_field_moves`). A definition that contradicts itself is
+  refused, naming where, before anything is written; groupings are refused. `add_pivot_table(filters=,
   multiple_field_filters=)` takes the same `PivotFilter`s, whose `None`s are derived: the type and
   the values alone give the comparison Excel writes. A date filter has whole days (`whole_day`)
   only where asked, as from Excel's menus.
@@ -337,6 +339,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
 ### Fixed
+- The formats of a pivot table in outline form, with its values field between column fields, with
+  three or more column fields or beside page conditions are kept and drawn, as are more of their
+  records' shapes (capture `pivot_field_moves`); a field off the table that one of them names keeps
+  its items at a refresh, and an edit keeps the cache's items of every field off the table.
+- A pivot table's values field alone on the rows is left aligned in compact form.
 - A pivot table with two or more values alone on its columns whose options show the Values row is
   refreshed with that row, the values field's caption above the values' names, in every form
   (capture `pivot_values_row`, both platforms).

@@ -85,7 +85,27 @@ def test_two_names_left_to_excel():
     assert [d.name for d in got.data_fields] == ["Sum of Amount", "Count of Amount2"]
 
 
+def test_a_field_on_an_axis_and_in_the_values():
+    """Region on the rows and counted, as ``add_pivot_table`` builds it."""
+    count = xlio.DataField("", REGION, "count")
+    with xlio.open(R1) as book:
+        held = book["Pivot"].pivot_tables[0]
+    got, part = _set(dataclasses.replace(held, data_fields=(count,)))
+    assert [d.name for d in got.data_fields] == ["Count of Region"]
+    assert got.row_fields == (REGION, PRODUCT)
+    assert (got.fields[REGION].axis, got.fields[REGION].data_field) == ("axisRow", True)
+    assert b'<pivotField axis="axisRow" dataField="1"' in part
+
+
 _SUM = xlio.DataField("Sum of Amount", AMOUNT, "sum")
+
+
+def _filtered_page(table: xlio.PivotTable) -> xlio.PivotTable:
+    """Region on the page fields with a label filter, which Excel takes off there."""
+    return dataclasses.replace(
+        table, row_fields=(PRODUCT,), page_fields=(xlio.PageField(REGION, None),),
+        filters=(xlio.PivotFilter(REGION, "captionBeginsWith", value1="E"),),
+    )  # fmt: skip
 
 
 @pytest.mark.parametrize(
@@ -119,8 +139,9 @@ _SUM = xlio.DataField("Sum of Amount", AMOUNT, "sum")
         (lambda t: dataclasses.replace(t, filters=(xlio.PivotFilter(12, "today"),)),
          "field 12, which the pivot cache lacks"),
         (lambda t: dataclasses.replace(t, fields=t.fields[:-1]), "one of other fields"),
-        (lambda t: dataclasses.replace(t, row_fields=(1, 0)), "moved, put on an axis or taken"),
-        (lambda t: dataclasses.replace(t, row_fields=(0,)), "'Product' moved"),
+        (lambda t: _filtered_page(t), "'Region', which goes to the page fields"),
+        (lambda t: _field(t, REGION, sort_by=xlio.PivotSortScope(0, ((PRODUCT, 0),))),
+         "'Region' sorted at an item of field 'Product'"),
     ],
 )  # fmt: skip
 def test_a_definition_that_contradicts_itself_is_refused(change, match):

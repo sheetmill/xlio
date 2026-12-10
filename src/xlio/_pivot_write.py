@@ -1517,8 +1517,10 @@ def _values_on_rows(
                     continue
                 value, number_format = label(k, position)
                 at = levels[k]
-                if named or (k == place and not rows):  # the values alone on the rows, plain
-                    # (capture pivot_grand_formats)
+                # the values field alone on the rows is plain (capture pivot_grand_formats), but in
+                # a table whose own form is compact and outline (pivot_field_moves)
+                lone = not rows and not (table._compact_data and table._outline_data)
+                if named or (k == place and lone):
                     role = "label" if number_format else "plain"
                     cells[row, left + at.column] = (value, role, 0, number_format)
                 else:
@@ -1669,16 +1671,17 @@ def table_xml(
 
     data = unprefixed(data)
 
+    drawn = (at.top, at.left) != (at.bottom, at.right) or at.cells  # not: #SPILL!
     location = (f'<location ref="{ref_of((at.top, at.left, at.bottom, at.right))}" '
                 f'firstHeaderRow="{at.header_row}" firstDataRow="{at.data_row}" '
                 f'firstDataCol="{at.data_column}"'
                 + (f' rowPageCount="{at.pages}" colPageCount="{page_places(table)[2]}"'
-                   if at.pages else ""))  # fmt: skip
+                   if at.pages and drawn else ""))  # fmt: skip
     data = re.sub(rb"<location\b[^>]*?(?=/?>)", lambda _: location.encode(), data, count=1)
     if not edits:
         data = re.sub(rb"<pivotTableDefinition\b[^>]*>",
                       lambda m: _of_version(m[0], b"updatedVersion"), data, count=1)  # fmt: skip
-    if (at.top, at.left) == (at.bottom, at.right) and not at.cells:  # not drawn: #SPILL!
+    if not drawn:
         # Excel turns off autofitting columns on update (capture pivot_spill, case corner: the
         # one built with it on)
         data = re.sub(rb'(<pivotTableDefinition\b[^>]*?)\s+useAutoFormatting="[^"]*"', rb"\1",
@@ -1700,7 +1703,10 @@ def table_xml(
             if re.search(rb"<items\b", element):
                 element = _first(rb"<items\b.*?</items>|<items\b[^>]*/>", element, items)
             else:  # a field on no axis a slicer or timeline has come to filter (pivot_slicers)
-                items = _items_xml(data_items, tail or [b'<item t="default"/>'], mine)
+                # its subtotals' items after them
+                kinds = ["default", *_SUBTOTAL_ATTRIBUTES]
+                made = [f'<item t="{k}"/>'.encode() for k in kinds if k in f.subtotals]
+                items = _items_xml(data_items, tail or made, mine)
                 element = _with_items(element, items)
         elif not edits and f.axis is None and re.search(rb"<items\b", element):
             # a field on no axis keeps no items (capture pivot_layouts, case columns)

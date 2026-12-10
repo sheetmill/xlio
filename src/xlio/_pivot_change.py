@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Mapping, Sequence
 from xml.sax.saxutils import unescape
 
+from xlio import _pivot_moves
 from xlio._pivot import (
     Axis,
     CacheValue,
@@ -216,7 +217,9 @@ def _placed(
             data[k] = dataclasses.replace(d, name=name)
     rows, columns = list(new.row_fields), list(new.column_fields)
     if len(data) > 1 and _VALUES not in (*rows, *columns):
-        (rows if new.data_on_rows else columns).append(_VALUES)
+        side = rows if new.data_on_rows else columns  # its old place (capture pivot_field_moves)
+        at = old._data_position if new.data_on_rows == old.data_on_rows else None
+        side.insert(len(side) if at is None else at, _VALUES)
     if len(data) < 2:
         rows = [k for k in rows if k != _VALUES]
         columns = [k for k in columns if k != _VALUES]
@@ -228,7 +231,10 @@ def _placed(
     for k, (was, f) in enumerate(zip(old.fields, new.fields, strict=True)):
         axis = on.get(k) if f.axis == was.axis else f.axis
         used = k in shown if f.data_field == was.data_field else f.data_field
-        fields.append(dataclasses.replace(f, axis=axis, data_field=used))
+        # a field with items hidden comes to the page fields with several chosen, which stays
+        several = f.multiple_items or (
+            axis == "axisPage" != was.axis and any(i.hidden for i in f.items))  # fmt: skip
+        fields.append(dataclasses.replace(f, axis=axis, data_field=used, multiple_items=several))
     return dataclasses.replace(
         new, data_fields=tuple(data), row_fields=tuple(rows), column_fields=tuple(columns),
         fields=tuple(fields),
@@ -302,6 +308,17 @@ def _refused(old: PivotTable, new: PivotTable) -> None:
         if p.item is not None and not 0 <= p.item < len(items):
             raise ValueError(f"page field {names[p.field]!r} showing item {p.item}, and it has "
                              f"{len(items)}")  # fmt: skip
+    sides = (set(new.row_fields), set(new.column_fields))
+    for k, f in enumerate(new.fields):
+        for at, _ in f.sort_by.line if f.sort_by is not None else ():
+            if f.axis is not None and not any(
+                    k in a and at in b for a, b in (sides, sides[::-1])):  # fmt: skip
+                raise ValueError(f"field {names[k]!r} sorted at an item of field {names[at]!r}, "
+                                 "and the two are not on the rows and on the columns"
+                                 )  # fmt: skip
+        if f.axis == "axisPage" and any(c.field == k for c in new.calculated_items):
+            raise ValueError(f"field {names[k]!r} with calculated items on the page fields, "
+                             "which Excel refuses")  # fmt: skip
     for x in new.filters:  # what else a new one may not be: _pivot_filters.checked
         if not 0 <= x.field < count:
             raise ValueError(f"a filter of field {x.field}, which the pivot cache lacks")
@@ -331,7 +348,6 @@ def readdressed(data: bytes, old: tuple[int, str], new: tuple[int, str]) -> byte
 
 def _unmodeled(old: PivotTable, new: PivotTable) -> None:
     """Refuse the changes whose writing by Excel was not captured."""
-    names = [f.name for f in old.cache.fields]
     if [f.group for f in new.cache.fields] != [f.group for f in old.cache.fields]:
         raise ValueError("a field grouped or ungrouped (not modeled yet)")
     if new.calculated_items != old.calculated_items or [f.formula for f in new.cache.fields] != [
@@ -342,17 +358,6 @@ def _unmodeled(old: PivotTable, new: PivotTable) -> None:
     held, given = ([(u.path, ET.tostring(u.element)) for u in t.unparsed] for t in (old, new))
     if given != held:  # by what they say: two readings of one file hold elements of their own
         raise ValueError("what the reader does not model (PivotTable.unparsed) changed")
-    was = {d.field for d in old.data_fields}
-    valued = {d.field for d in new.data_fields} - was
-    for now, then in ((new.row_fields, old.row_fields), (new.column_fields, old.column_fields),
-                      (tuple(p.field for p in new.page_fields),
-                       tuple(p.field for p in old.page_fields))):  # fmt: skip
-        mine = [k for k in now if k >= 0]
-        kept = [k for k in then if k >= 0 and (k not in valued or k in mine)]
-        if mine != kept:
-            k = next(iter(set(mine) ^ set(kept)), mine[0] if mine else -1)
-            raise ValueError(f"field {names[k]!r} moved, put on an axis or taken off one "
-                             "(not modeled yet)")  # fmt: skip
 
 
 def checked(
@@ -372,6 +377,23 @@ def checked(
     _refused(old, new)
     _unmodeled(old, new)
     return new
+
+
+def numbered(old: PivotTable, new: PivotTable) -> dict[int, int | None]:
+    """Each data field of ``old``'s number in ``new``, ``None`` one that left.
+
+    By its name; one renamed is the one of its field in its place.
+    """
+    names = [d.name for d in new.data_fields]
+    was = {d.name for d in old.data_fields}
+    out: dict[int, int | None] = {}
+    for k, d in enumerate(old.data_fields):
+        if d.name in names:
+            out[k] = names.index(d.name)
+            continue
+        same = k < len(names) and names[k] not in was and new.data_fields[k].field == d.field
+        out[k] = k if same else None
+    return out
 
 
 def changed(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
@@ -414,8 +436,8 @@ def changed(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
     say("outlineData", old.outline, new.outline, "1" if new.outline else None)
     say("multipleFieldFilters", old.multiple_field_filters, new.multiple_field_filters,
         None if new.multiple_field_filters else "0")  # fmt: skip
-    place = _values_place(new)
-    if place != _values_place(old):
+    if _VALUES in (*new.row_fields, *new.column_fields) and not _values_stay(old, new):
+        place = _values_place(new)
         wanted["dataOnRows"] = "1" if place[0] else None
         wanted["dataPosition"] = None if place[1] is None else str(place[1])
     start = _with_attributes(head[0][:-1], wanted, _TABLE_ORDER) + b">"
@@ -445,6 +467,8 @@ def changed(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
                                    for d in new.data_fields):  # fmt: skip
         raise ValueError("a value's number format changed in a pivot table with formats of its "
                          "own, where Excel adds one (not modeled yet)")  # fmt: skip
+    data = _pivot_moves.moved(data, _pivot_moves.places(old), _pivot_moves.places(new),
+                              numbered(old, new))  # fmt: skip
     if old.style != new.style and new.style is not None:
         s = new.style
         flags = (("showRowHeaders", s.show_row_headers), ("showColHeaders", s.show_column_headers),
@@ -479,6 +503,24 @@ def with_source(data: bytes, source: PivotSource | None) -> bytes:
     data = re.sub(rb"<worksheetSource\b[^>]*/>", lambda _: made.encode(), data, count=1)
     return re.sub(rb'(<pivotCacheDefinition\b[^>]*?\screatedVersion=")\d+"', rb'\g<1>8"', data,
                   count=1)  # fmt: skip
+
+
+def _values_stay(old: PivotTable, new: PivotTable) -> bool:
+    """Whether the values field keeps its place among the fields that stay on its axis.
+
+    ``dataPosition`` is then left as it is, though others come before it or leave; gone with the
+    second data field, it stays in the file, for the values field to come back to (capture
+    ``pivot_field_moves``).
+    """
+    if _values_place(new)[0] != old.data_on_rows:
+        return False
+    axes = [(t.row_fields if old.data_on_rows else t.column_fields) for t in (old, new)]
+    if _VALUES not in axes[0]:  # back
+        at = axes[1].index(_VALUES)
+        return at == (len(axes[1]) - 1 if old._data_position is None else old._data_position)
+    both = set(axes[0]) & set(axes[1])
+    (a, b) = ([k for k in axis if k in both] for axis in axes)
+    return a.index(_VALUES) == b.index(_VALUES)
 
 
 def _values_place(table: PivotTable) -> tuple[bool, int | None]:

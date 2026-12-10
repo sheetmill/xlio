@@ -102,6 +102,7 @@ from xlio._pivot_write import (
     new_table_xml,
     normal_lines,
     outer_rows,
+    page_places,
     pairs,
     records_xml,
     saved_form,
@@ -1275,7 +1276,7 @@ class Sheet:
         step = self._find_pivot(self.name, name, False)
         ((step, refresh),) = _slicers_applied([(step, refresh)], self._edit_platform)
         with _all_or_nothing([self]):
-            out = self._refresh(step, refresh)
+            out = self._refresh(step._replace(kept=_kept_off(step)), refresh)
         self._drop_views(step)
         return out
 
@@ -1304,6 +1305,14 @@ class Sheet:
                 for c in range(b[1], b[3] + 1):
                     self._cells[r, c] = Blank(0)
         self._steps += [MergeStep("unmark", m) for m in step.merges]
+
+    def _filled(self, row: int, column: int) -> bool:
+        """Whether a cell holds a value or a formula, after the edits made to it."""
+        cell = self._cells.get((row, column))
+        if cell is not None:
+            return isinstance(cell, Edit) and (cell.value is not None or cell.formula is not None)
+        assert self._stored_cells is not None
+        return bool(list(self._stored_cells(self.name, ref_of((row, column, row, column)))))
 
     def _check_room(self, box: Box, own: Sequence[Box]) -> None:
         """Refuse a pivot table moved over another table, merged cells or a value.
@@ -1342,6 +1351,10 @@ class Sheet:
         if self._styles is None or self._stored_cells is None:
             raise ValueError("a sheet not from a package")
         table = step.table
+        if step.down and (box := parse_box(table.location.ref)) is not None:
+            ref = _range_ref(box[0] + step.down, box[1], box[2] + step.down, box[3])
+            place = dataclasses.replace(table.location, ref=ref)
+            table = dataclasses.replace(table, location=place)
         refresh = normal_lines(table, refresh)
         _check_pivot(table, refresh, step.driven)
         options = step.options or _Options()
@@ -1349,7 +1362,7 @@ class Sheet:
             raise ValueError("a pivot table with blank lines after items and formats of its "
                              "own (not modeled yet)")  # fmt: skip
         refresh, at, merges = _laid_out(table, refresh, options, step.date1904)
-        old = parse_box(table.location.ref) or (at.top, at.left, at.top, at.left)
+        old = parse_box(step.table.location.ref) or (at.top, at.left, at.top, at.left)
         new = (at.top, at.left, at.bottom, at.right)
         if left is not None:
             first = min([at.top, *(r for r, _ in at.cells)])  # the page fields' rows included
@@ -1372,6 +1385,18 @@ class Sheet:
             and not (old[0] <= r <= old[2] and old[1] <= c <= old[3])
             and isinstance(cell, Edit) and (cell.value is not None or cell.formula is not None)
         ]  # fmt: skip
+        # a new page field's cells too, and once they kept the table from being drawn (capture
+        # pivot_field_moves, above_filter)
+        if step.edits or ":" not in step.table.location.ref:
+            own = [b for b in (parse_box(m) for m in step.merges) if b is not None]
+            own += _own_boxes(step.table)
+            above = [p for p in at.cells if p[0] < new[0]
+                     and not any(b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3] for b in own)
+                     and self._filled(*p)]  # fmt: skip
+            if (above or grown) and step.down:
+                raise ValueError("new page fields push the pivot table down where a cell is "
+                                 "filled (not captured)")  # fmt: skip
+            grown += above
         styles = self._styles()._edit
         base = styles.records["cellXfs"][0] if styles.records["cellXfs"] else "<xf/>"
         covered: dict[tuple[int, int], list[tuple[int, frozenset[str]]]] = {}
@@ -1424,7 +1449,8 @@ class Sheet:
                 else:
                     self.set(r, c, value, style=style)
         place = table.location
-        if at.pages < place.rows_per_page:  # a page field that left (pivot_group_changes)
+        if at.pages < place.rows_per_page or step.down:  # a page field that left
+            # (pivot_group_changes), or one that came and pushed the table down
             for r in range(max(1, old[0] - 1 - place.rows_per_page), old[0] - 1):
                 for c in range(old[1], old[1] + 3 * max(place.columns_per_page, 1) - 1):
                     self._cells[r, c] = Blank(0)
@@ -2255,8 +2281,12 @@ class _PivotStep(NamedTuple):
     """An edit of the table over the cache's own records, not a refresh: no refresh stamps."""
     listed: frozenset[str] = frozenset()
     """The fields on no axis whose values the cache goes on listing (a grouping by hand gone)."""
+    kept: frozenset[str] = frozenset()
+    """The fields on no axis of the tables refreshed whose items a refresh keeps."""
     gone: tuple[xlio.SlicerCache | xlio.TimelineCache, ...] = ()
     """The slicer and timeline caches of fields the source lost, which the refresh removes."""
+    down: int = 0
+    """How many rows an edit's new page fields push the table down."""
 
 
 def _source_changed(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
@@ -3127,10 +3157,51 @@ def _over_its_records(cache: xlio.PivotCache, refresh: PivotRefresh) -> None:
                          "edit is computed (PivotCache.records)")  # fmt: skip
 
 
+def _kept_off(step: _PivotStep) -> frozenset[str]:
+    """The fields on no axis whose items a refresh keeps, where it empties the others.
+
+    Those one of the table's own formats names, by its button perhaps (capture
+    ``pivot_field_moves``, case ``one_r_hid``). A slicer's, and a group's base, are the refresh's.
+    """
+    named = {k for f in step.formats for k in (f.field, *(r.field for r in f.references))}
+    return frozenset(f.name for k, f in enumerate(step.table.fields)
+                     if k in named and f.axis is None and f.items)  # fmt: skip
+
+
+def _items_kept(p: _PivotStep, cache: PivotRefresh, refresh: PivotRefresh) -> PivotRefresh:
+    """The table's refresh with the items of its fields kept on no axis, by the cache's items."""
+    items = dict(refresh.items)
+    for f in p.table.fields:
+        if f.name not in p.kept or f.name in items or f.axis is not None or not f.items:
+            continue
+        shared = [identity(v) for v in cache.shared_items[f.name]]
+        seen = {identity(v) for v in refresh.source[f.name]}
+        held = [i for i in f.items if i.type == "data" and identity(i.value) in shared]
+        held = [dataclasses.replace(i, index=shared.index(v), missing=v not in seen)
+                for i in held for v in (identity(i.value),)]  # fmt: skip
+        mine = {i.index for i in held}
+        held += [xlio.PivotItem("data", k, v) for k, v in enumerate(cache.shared_items[f.name])
+                 if k not in mine]  # fmt: skip
+        items[f.name] = held
+    return dataclasses.replace(refresh, items=items)
+
+
 def _still_listed(p: _PivotStep, refresh: PivotRefresh) -> PivotRefresh:
-    """The refresh with the values the cache lists of ``p.listed``, first seen first."""
+    """The refresh with the values the cache lists of ``p.listed``, first seen first.
+
+    And in an edit, those of the fields no table has on an axis, which go at a refresh alone
+    (capture ``pivot_field_moves``).
+    """
     shared = dict(refresh.shared_items)
     for f in p.table.cache.fields:
+        if p.edits and f.items and f.database_field:
+            shared.setdefault(f.name, f.items)
+        elif f.name in p.kept and f.name not in shared:
+            values = {identity(v): v for v in (*f.items, *refresh.source[f.name])}
+            if p.drops_missing:
+                seen = {identity(v) for v in refresh.source[f.name]}
+                values = {k: v for k, v in values.items() if k in seen}
+            shared[f.name] = tuple(values.values())
         if f.name in p.listed and f.name not in shared:
             shared[f.name] = list({identity(v): v for v in reversed(refresh.source[f.name])
                                    }.values())[::-1]  # fmt: skip
@@ -3248,8 +3319,9 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
             if t1 != t0 or not p.edits:
                 data = _slicer_write.timeline_xml(edit.read(t0.part), t0, t1, p.sheet_ids)
                 edit.set(t0.part, data)
+    refresh = p.refresh if p.edits else _items_kept(p, cache, p.refresh)
     data = table_xml(p.table_data if p.rebuilt or p.rebuilt_table else edit.read(p.part), p.table,
-                     p.refresh, p.layout, edits=p.edits)  # fmt: skip
+                     refresh, p.layout, edits=p.edits)  # fmt: skip
     data = re.sub(
         rb'(<(?:\w+:)?pivotTableDefinition\b[^>]*?)\sindent="1"', rb"\1", data, count=1
     )  # the default, which Excel's refresh drops (capture pivot_classic)
@@ -4196,8 +4268,9 @@ class Workbook:
                 group = [(steps[k], refreshes[k]) for k in members]
                 group = _slicers_applied(group, package.platform)
                 merged = _merged([refresh for _, refresh in group])
+                kept = frozenset[str]().union(*(_kept_off(step) for step, _ in group))
                 for k, (key, (step, refresh)) in enumerate(zip(members, group, strict=True)):
-                    step = step._replace(cache_refresh=merged, writes_cache=k == 0)
+                    step = step._replace(cache_refresh=merged, writes_cache=k == 0, kept=kept)
                     out[key] = package.sheet(key[0])._refresh(step, refresh)
                 lost.append(group[0][0])
         for step in lost:
@@ -4252,8 +4325,22 @@ class Workbook:
 
         A field's ``axis`` and ``data_field`` follow the fields on the rows, columns, pages and
         values unless given otherwise than the table had them. The values field (``-2``) goes last
-        on the columns where two data fields have it nowhere, and goes with the second. A data
-        field added from the rows or columns leaves them, as in Excel: take it off there.
+        on the columns where two data fields have it nowhere, or to the axis and place it had
+        before, and goes with the second. A field may be both on an axis and in the values, as
+        :meth:`Sheet.add_pivot_table` builds one: the definition says both.
+
+        Fields move between the rows, the columns and the page fields, leave the table and come
+        back, as Excel moves them (capture ``pivot_field_moves``): a field keeps its items, settings
+        and filters wherever it goes, off the table too, until a refresh empties the items of one
+        that is off it (not a slicer's, nor one a format of the table's still names). Filters by
+        label, value and date do not go to the page fields, nor does a sort at an item of a field
+        no longer across from it: leave them out. A field with items hidden comes to the page fields
+        with several chosen; a page field's one item chosen is lost as it leaves. New page fields
+        push the table down where they need the room. The table's own formats follow their
+        fields; those of a field or a data field that leaves are gone for good, as are some of
+        single label cells when a field changes place. A table that a filled cell keeps from being
+        drawn is changed all the same and collapses to one cell, as at a refresh
+        (:meth:`Sheet.refresh_pivot`).
 
         Args:
             table: The pivot table, its sheet's name and its own (case aside).
@@ -4278,24 +4365,37 @@ class Workbook:
                 without room above for the page fields, or over a value, a table, another pivot
                 table or merged cells; a filter Excel refuses (a
                 second label or date filter, or a second value filter, on a field; a label filter on
-                dates, a date filter on none; a negative Top 10 sum, whose file it does not open); a
-                field moved between axes, grouped or ungrouped, or another change not captured; a
-                calculated field or item changed (:meth:`set_calculated_fields`,
-                :meth:`set_calculated_items`); a refresh left out or computed from other values than
-                the records; or anything :meth:`Sheet.refresh_pivot` refuses. Nothing is written.
+                dates, a date filter on none, one on a page field; a negative Top 10 sum, whose file
+                it does not open); a field with calculated items on the page fields; a field grouped
+                or ungrouped, or another change not captured; a calculated field or item changed
+                (:meth:`set_calculated_fields`, :meth:`set_calculated_items`); a refresh left out or
+                computed from other values than the records; or anything :meth:`Sheet.refresh_pivot`
+                refuses. Nothing is written.
         """
         from xlio import _pivot_change
+        from xlio._clear import parse_box
 
         def change(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
             wanted = _pivot_change.checked(step.table, definition, refresh.source)
             own = step.table.filters
             data = _pivot_change.changed(unprefixed(step.table_data), step.table, wanted)
             renamed = self._new_place(step, wanted.name, cell)
+            timed = _slicer_write.driven_fields(step.sheet, step.table, step.timelines)
+            paged = {p.field for p in wanted.page_fields}
+            paged -= {p.field for p in step.table.page_fields}
+            for f in wanted.filters:
+                name = step.table.fields[f.field].name
+                if f.field in paged and name not in timed:
+                    raise ValueError(f"a {f.filter_type} filter of field {name!r}, which goes to "
+                                     "the page fields, where Excel keeps none")  # fmt: skip
             step = _with_table(step, data)._replace(renamed=renamed, to=cell)
+            if cell is None and paged:  # room for them above (capture pivot_field_moves)
+                box = parse_box(step.table.location.ref)
+                need = page_places(step.table)[1] + 2
+                step = step._replace(down=max(0, need - box[0]) if box is not None else 0)
             if wanted.filters == own:
                 return step
             given = _pivot_filters.checked(wanted.filters, step.table, refresh)
-            timed = _slicer_write.driven_fields(step.sheet, step.table, step.timelines)
             today = (refresh.refreshed or datetime.datetime.now()).date()
             data = _pivot_filters.given(data, given, step.table, timed, today, step.date1904)
             return _with_table(step, data)

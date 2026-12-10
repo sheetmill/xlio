@@ -632,8 +632,6 @@ def test_formats_on_page_fields_and_a_page_item_leaving(case, platform):
 
 _P = pivot_page_formats
 _PAGE_REFUSALS = {
-    "values field with page conditions": [("red", (_P._LAB, [(4294967294, [0], ""),
-                                                             (1, [2], 'selected="0"')]))],
     "button off the page axis": [("red", ('field="1" type="button" dataOnly="0" labelOnly="1" '
                                           'axis="axisRow" fieldPosition="0"', []))],
     "button at another position": [("red", (_P._BUTTON.replace('fieldPosition="0"',
