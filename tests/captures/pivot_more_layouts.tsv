@@ -9601,13 +9601,3 @@ function_tabular_last_2	cell	1,40	'Total Count of Amount2'	0	<font><sz val="11"/
 function_tabular_last_2	cell	4,40	8.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
 function_tabular_last_2	cell	5,40	7.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
 function_tabular_last_2	cell	6,40	15.0	0	<font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>	<fill><patternFill patternType="none"/></fill>		applyNumberFormat
-pages_three_down_0	refused		63:207: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
-pages_three_down_1	refused		63:207: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
-pages_three_down_2	refused		63:207: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
-pages_three_down_3	refused		63:207: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
-pages_three_over_0	refused		63:207: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
-pages_three_over_1	refused		63:207: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
-pages_three_over_2	refused		63:207: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
-pages_three_over_3	refused		63:207: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
-pages_two_down_1	refused		63:207: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
-pages_two_over_1	refused		63:207: execution error: Microsoft Excel got an error: Parameter error. (-50)\n

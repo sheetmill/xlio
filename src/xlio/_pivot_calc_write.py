@@ -93,6 +93,9 @@ def table_with_fields(
     if None in mapping[:-1] or len([k for k in mapping if k is not None]) < len(table.fields):
         gone = len([k for k in mapping if k is not None]) < len(table.fields)
         if gone:
+            if re.search(rb"<autoSortScope\b", data):
+                raise ValueError("a calculated field leaving a pivot table sorted by values (not "
+                                 "captured)")  # fmt: skip
             new = [k for k in mapping if k is not None]
             data = rebuilt_table(data, new, values_stay=False)
     made = b""

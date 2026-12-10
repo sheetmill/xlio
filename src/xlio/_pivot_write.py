@@ -836,7 +836,7 @@ def layout(
     if -2 in table.row_fields:
         return _values_on_rows(table, refresh, date1904, item, cells, (top, left), repeat)
     if not rows and not cols:  # capture pivot_shapes, cases empty_*
-        return _no_fields(table, refresh, date1904, cells, (top, left, box[2], box[3]))
+        return _no_fields(table, refresh, date1904, item, cells, (top, left, box[2], box[3]))
     # tabular form: each row field in a column of its own, the fields' names as the headers,
     # labels plain and subtotals below their groups (capture pivot_tabular)
     tabular = tabular_form(table)
@@ -986,7 +986,7 @@ def layout(
     if first_column - 1 + width < left:  # no column a cell could take
         raise ValueError("a pivot table whose refresh leaves it no columns")
     return Layout(top, left, bottom, first_column - 1 + width, header_row, data_row, span, cells,
-                  len(table.page_fields))  # fmt: skip
+                  page_places(table)[1])  # fmt: skip
 
 
 def _column_fields(table: PivotTable) -> list[int]:
@@ -1084,6 +1084,23 @@ def _column_heads(
     return slots
 
 
+def page_places(table: PivotTable) -> tuple[list[tuple[int, int]], int, int]:
+    """Each page field's (row, column) among the rows and the pairs of columns above the table.
+
+    And how many rows and pairs they take: a column of them, or as "Report filter fields per
+    column" (or per row, over then down) lays them, a pair of cells each, one column empty
+    between two pairs (capture ``pivot_page_columns``).
+    """
+    count = len(table.page_fields)
+    if not count:
+        return [], 0, 0
+    line = min(table._page_wrap or count, count)
+    other = -(-count // line)
+    if table._page_over:
+        return [(k // line, k % line) for k in range(count)], other, line
+    return [(k % line, k // line) for k in range(count)], line, other
+
+
 def _page_cells(
     table: PivotTable,
     refresh: PivotRefresh,
@@ -1097,17 +1114,19 @@ def _page_cells(
 
     Each shows "(All)", or the item shown (captures ``pivot_pages``, ``pivot_filters``).
     """
+    places, rows, _ = page_places(table)
     for k, page in enumerate(table.page_fields):
-        row = top - 1 - len(table.page_fields) + k
+        row = top - 1 - rows + places[k][0]
+        column = left + 3 * places[k][1]
         name = table.fields[page.field].name
-        cells[row, left] = (name, "button", 0, 0)
+        cells[row, column] = (name, "button", 0, 0)
         picked = chosen_items(table, refresh)[k]
         cell = page_text(refresh.items.get(name, ())) if picked is None else picked
         chosen = cell if isinstance(cell, str) else _label(item(name, cell), date1904)
         shown = None if isinstance(cell, str) else item(name, cell)
         # a number to the left, as a row's label (pivot_slicers, page_other)
         number = isinstance(chosen, (int, float)) and not _dated(shown)
-        cells[row, left + 1] = (chosen, "row" if number else "plain", 0, 0)
+        cells[row, column + 1] = (chosen, "row" if number else "plain", 0, 0)
 
 
 _GRAY, _WHITE = '<color rgb="FFABABAB"/>', '<color indexed="65"/>'
@@ -1135,12 +1154,14 @@ def _no_fields(
     table: PivotTable,
     refresh: PivotRefresh,
     date1904: bool,
+    item: Any,
     cells: dict[tuple[int, int], tuple[Any, str, int, int]],
     box: tuple[int, int, int, int],
 ) -> Layout:
     """The layout of a table without row or column fields (capture ``pivot_shapes``).
 
-    Its data fields' names in a row, their totals under them, from the table's top left. With
+    Its data fields' names in a row, their totals under them, from the table's top left, its page
+    fields above (capture ``pivot_page_columns``). With
     no data fields either, the location is kept, the one the Insert > PivotTable dialog gives
     an empty table (18 rows of 3 columns, ``firstHeaderRow`` and ``firstDataRow`` 1), and the
     placeholder Excel draws over it written as its cells' borders (role ``frame``, the level
@@ -1168,8 +1189,9 @@ def _no_fields(
             got = serial(got, date1904)
         cells[top, left + d] = (df.name, "plain", 0, 0)
         cells[top + 1, left + d] = (got, "value", 0, df.number_format or 0)
+    _page_cells(table, refresh, date1904, item, cells, top, left)
     return Layout(top, left, top + 1, left + len(data) - 1, 1 if len(data) == 1 else 0, 1, 0,
-                  cells, 0)  # fmt: skip
+                  cells, page_places(table)[1])  # fmt: skip
 
 
 def _common(a: tuple[int, ...], b: tuple[int, ...]) -> int:
@@ -1455,7 +1477,7 @@ def _values_on_rows(
         row += 1
     _page_cells(table, refresh, date1904, item, cells, top, left)
     return Layout(top, left, row - 1, first_column + width - 1, 1, 1 + heads if cols else 1,
-                  span, cells, len(table.page_fields))  # fmt: skip
+                  span, cells, page_places(table)[1])  # fmt: skip
 
 
 def _shown(items: Sequence[PivotItem], position: int) -> bool:
@@ -1595,7 +1617,8 @@ def table_xml(
     location = (f'<location ref="{ref_of((at.top, at.left, at.bottom, at.right))}" '
                 f'firstHeaderRow="{at.header_row}" firstDataRow="{at.data_row}" '
                 f'firstDataCol="{at.data_column}"'
-                + (f' rowPageCount="{at.pages}" colPageCount="1"' if at.pages else ""))  # fmt: skip
+                + (f' rowPageCount="{at.pages}" colPageCount="{page_places(table)[2]}"'
+                   if at.pages else ""))  # fmt: skip
     data = re.sub(rb"<location\b[^>]*?(?=/?>)", lambda _: location.encode(), data, count=1)
     if (at.top, at.left) == (at.bottom, at.right) and not at.cells:  # not drawn: #SPILL!
         # Excel turns off autofitting columns on update (capture pivot_spill, case corner: the

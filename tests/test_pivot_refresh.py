@@ -1252,10 +1252,6 @@ def test_source_changes_not_captured_are_refused():
     assert field_map(["Region", "Amount"], ["region", "Color", "Sales"]) == [0, None, None]
     with pytest.raises(ValueError, match="two fields of one name"):
         field_map(["A"], ["Units", "units"])
-    sorted_by = (b'<pivotTableDefinition><pivotFields count="1"><pivotField axis="axisRow">'
-                 b"<autoSortScope/></pivotField></pivotFields></pivotTableDefinition>")  # fmt: skip
-    with pytest.raises(ValueError, match="sorted by values"):
-        rebuilt_table(sorted_by, [None])
     beside = (b'<pivotTableDefinition><pivotFields count="2"><pivotField axis="axisCol"/>'
               b'<pivotField dataField="1"/></pivotFields><colFields count="2"><field x="0"/>'
               b'<field x="-2"/></colFields></pivotTableDefinition>')  # fmt: skip

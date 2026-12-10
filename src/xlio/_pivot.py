@@ -583,6 +583,8 @@ class PivotTable:
     multiple_field_filters: bool = True
     _compact_data: bool = field(default=True, repr=False)  # compactData, outlineData: the values
     _outline_data: bool = field(default=False, repr=False)  # field's own form on the rows
+    _page_wrap: int = field(default=0, repr=False)  # pageWrap, pageOverThenDown: the page fields'
+    _page_over: bool = field(default=False, repr=False)  # places above the table
 
 
 def _value(item: ET.Element) -> CacheValue:
@@ -1168,4 +1170,6 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         flag(get("multipleFieldFilters"), True),
         flag(get("compactData"), True),
         flag(get("outlineData"), False),
+        unsigned(get("pageWrap"), 0) or 0,
+        flag(get("pageOverThenDown"), False),
     )

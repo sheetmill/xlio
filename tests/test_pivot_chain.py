@@ -33,10 +33,15 @@ from capture import (
     pivot_combos,
     pivot_fields,
     pivot_filters,
+    pivot_formats_drawn,
+    pivot_formats_rows,
+    pivot_function_formats,
     pivot_functions,
     pivot_group,
     pivot_layouts,
+    pivot_more_layouts,
     pivot_options,
+    pivot_page_columns,
     pivot_page_formats,
     pivot_pages,
     pivot_refresh,
@@ -49,6 +54,7 @@ from capture import (
     pivot_totals,
     pivot_two_filters,
     pivot_values_first,
+    pivot_values_form,
 )
 
 import xlio
@@ -412,6 +418,8 @@ def _chain(
 
 
 _SUITES = [
+    pivot_formats_drawn, pivot_formats_rows, pivot_function_formats, pivot_more_layouts,
+    pivot_page_columns, pivot_values_form,
     pivot_totals, pivot_tabular, pivot_fields, pivot_filters, pivot_combos, pivot_functions,
     pivot_pages, pivot_group, pivot_page_formats, pivot_layouts, pivot_shapes, pivot_options,
     pivot_values_first, pivot_tabular_functions,
@@ -424,16 +432,15 @@ _COMPUTE_REFUSES = {  # a value shown relative to a column field with subtotals,
 }  # fmt: skip
 
 
-def _written(suite: Any, case: str) -> bool:
-    """Whether ``refresh_pivot`` writes the case (test_pivot_refresh lists those it refuses)."""
-    from tests.test_pivot_refresh import _OPTIONS_REFUSED
+_COUNTS = {f"function_{form}_first_2" for form in ("menu", "outline", "tabular")}
 
-    if suite is pivot_options:
-        return case not in _OPTIONS_REFUSED
+
+def _written(case: str) -> bool:
+    """Whether ``refresh_pivot`` writes the case (test_pivot_refresh lists those it refuses)."""
     return case not in _REFUSED
 
 
-_AREAS = [(m, c) for m in _SUITES for c in m.CASES if _written(m, c)]
+_AREAS = [(m, c) for m in _SUITES for c in m.CASES if _written(c)]
 
 
 def _before(suite: Any, case: str) -> Any:
@@ -463,6 +470,8 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
             _chain(table, excel, platform, _sorts(data, table))
         return
     refresh = _chain(table, excel, platform, _sorts(data, table) if data else None)
+    if suite is pivot_more_layouts and case in _COUNTS:
+        pytest.xfail("Excel shows 0 as the grand total column's count there, compute the count")
     if suite is pivot_options:  # the years' texts, the caller's (through xlformat)
         from tests.test_pivot_refresh import _years
 
@@ -487,6 +496,11 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
 
     records = getattr(suite, "records", pivot_refresh.records)
     ours, theirs = plain(records(out.getvalue())), plain(rows)
+    if suite is pivot_page_columns:  # the base's older cells, above its moved table
+        ours, theirs = (
+            [x for x in r if x[:4] != "cell" or int(x.split("\t")[1].split(",")[1]) > 25]
+            for r in (ours, theirs)
+        )
     if case == "empty_none":  # the base's cells of its build beside the location (column D)
         ours, theirs = ([x for x in r if not x.startswith("cell\t4,")] for r in (ours, theirs))
     assert ours == theirs

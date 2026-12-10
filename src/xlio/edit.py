@@ -1274,7 +1274,27 @@ class Sheet:
         step = self._find_pivot(self.name, name, False)
         ((step, refresh),) = _slicers_applied([(step, refresh)], self._edit_platform)
         with _all_or_nothing([self]):
-            return self._refresh(step, refresh)
+            out = self._refresh(step, refresh)
+        self._drop_views(step)
+        return out
+
+    def _drop_views(self, step: _PivotStep) -> None:
+        """Remove the slicers and timelines of the fields a refresh's source lost."""
+        package = self._package
+        if not step.gone or package is None or package._reading is None:
+            return
+        for cache in step.gone:
+            slicer = isinstance(cache, xlio.SlicerCache)
+            kind = _slicer_parts.SLICER if slicer else _slicer_parts.TIMELINE
+            views = [(s.name, v.name) for s in package._reading.sheets if s.kind == "worksheet"
+                     for v in (s.slicers if slicer else s.timelines)
+                     if v.cache.casefold() == cache.name.casefold()]  # fmt: skip
+            for k, (sheet, name) in enumerate(views):
+                part = cache.part if k == len(views) - 1 else None
+                package.sheet(sheet)._views.append(_slicer_parts.RemoveView(kind, name, part))
+            names = [n.name.casefold() for n in package._reading.defined_names]
+            if cache.name.casefold() in names:
+                package._books().apply(DeleteName(cache.name))
 
     def _refresh(self, step: _PivotStep, refresh: PivotRefresh) -> str:
         """Refresh the pivot table of ``step``, and its cache where ``step.writes_cache``."""
@@ -1282,7 +1302,6 @@ class Sheet:
 
         if self._styles is None or self._stored_cells is None:
             raise ValueError("a sheet not from a package")
-        step = _source_changed(step, refresh)
         table = step.table
         refresh = normal_lines(table, refresh)
         _check_pivot(table, refresh, step.driven)
@@ -1914,13 +1933,15 @@ class Sheet:
         box = parse_box(table.location.ref)
         if box is None:
             raise ValueError("the pivot table has no location")
-        pages = table.location.rows_per_page
-        box = (max(1, box[0] - pages - 1) if pages else box[0], *box[1:])
         # an earlier refresh of it in this edit, and the cells it wrote
         moved = [p for p in self._pivot_steps if p.part == step.part]
         self._pivot_steps = [p for p in self._pivot_steps if p.part != step.part]
-        boxes = [box, *((at.top, at.left, at.bottom, at.right)
+        boxes: list[Box] = [box, *((at.top, at.left, at.bottom, at.right)
                         for p in moved if (at := p.layout) is not None)]  # fmt: skip
+        place = table.location
+        if place.rows_per_page:  # the page fields above it
+            boxes.append((max(1, box[0] - 1 - place.rows_per_page), box[1], box[0] - 2,
+                          box[1] + 3 * max(place.columns_per_page, 1) - 2))  # fmt: skip
         for b in boxes:
             stored = self._stored_cells(self.name, _range_ref(*b))
             edited = [(r, c) for r, c in self._cells if b[0] <= r <= b[2] and b[1] <= c <= b[3]]
@@ -2164,6 +2185,8 @@ class _PivotStep(NamedTuple):
     """The slicer caches whose items an edit does not mark anew."""
     edits: bool = False
     """An edit of the table over the cache's own records, not a refresh: no refresh stamps."""
+    gone: tuple[xlio.SlicerCache | xlio.TimelineCache, ...] = ()
+    """The slicer and timeline caches of fields the source lost, which the refresh removes."""
 
 
 def _source_changed(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
@@ -2172,33 +2195,46 @@ def _source_changed(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
     As Excel's refresh rebuilds them (capture ``pivot_source_change``; ``_pivot_source``).
 
     Raises:
-        ValueError: A cache with fields grouping or a formula adds, or a rebuild not captured.
+        ValueError: A rebuild not captured.
     """
     from xlio._pivot_formats import read_formats
-    from xlio._pivot_source import field_map, rebuilt_cache, rebuilt_table
+    from xlio._pivot_source import field_map, rebuilt_cache, rebuilt_table, with_added
 
     cache = step.table.cache
     names = [f.name for f in cache.fields if f.database_field]
     new = list(refresh.source)
     if new == names:
         return step
-    if step.slicers or step.timelines or step.table.filters or cache._calculated:
-        raise ValueError("a pivot table with slicers, timelines, filters or calculated items "
-                         "whose source changed its fields (not captured)")  # fmt: skip
-    if any(not f.database_field for f in cache.fields):
-        raise ValueError("a pivot table whose source changed its fields beside fields grouping "
-                         "or a formula adds (not captured)")  # fmt: skip
-    mapping = field_map(names, new)
+    mapping = with_added(cache, field_map(names, new))
     fromstring = xml.etree.ElementTree.fromstring
     cache_data = rebuilt_cache(step.cache_data, new, mapping)
-    table_data = rebuilt_table(step.table_data, mapping)
+    # a new field without blanks takes its column's format (capture pivot_source_driven)
+    formats_of = [refresh.number_formats.get(n, 0) if None not in refresh.source[n] else 0
+                  for n in new]  # fmt: skip
+    table_data = rebuilt_table(step.table_data, mapping, formats=formats_of)
     rebuilt = read_cache(fromstring(cache_data), step.cache, cache.id)
     rebuilt = dataclasses.replace(rebuilt, _records=cache._records)
+    if step.table.filters:
+        named = read_pivot_table(fromstring(table_data), step.part, rebuilt)
+        table_data = _pivot_filters.measured(table_data, named)
     root = fromstring(table_data)
     table = read_pivot_table(root, step.part, rebuilt)
+    if len(table.page_fields) != len(step.table.page_fields):
+        raise ValueError("a page field leaving a pivot table (not captured)")
     formats = read_formats(root) if step.formats else ()
+    # a slicer or a timeline of a field that left goes with it (capture pivot_source_driven)
+    left = {f.name for f in rebuilt.fields}
+    slicers = tuple(c for c in step.slicers if c.source_name in left)
+    timelines = tuple(c for c in step.timelines if c.source_name in left)
+    views: tuple[Any, ...] = (*step.slicers, *step.timelines)
+    gone = tuple(c for c in views if c.source_name not in left)
+    driven = _slicer_write.driven_fields(step.sheet, table, (*slicers, *timelines))
+    timed = [t for t in step.timelines if _slicer_write.filters_table(t, step.sheet, step.table)]
+    if timed and not any(t in timelines for t in timed):  # it needs no later Excel any more
+        table_data = _pivot_filters.versioned(table_data, True, False)
     return step._replace(table=table, table_data=table_data, cache_data=cache_data, rebuilt=True,
-                         formats=formats, options=_layout_options(root, table))  # fmt: skip
+                         formats=formats, options=_layout_options(root, table), slicers=slicers,
+                         timelines=timelines, driven=driven, gone=gone)  # fmt: skip
 
 
 def _shown_items(
@@ -2595,15 +2631,12 @@ def _slicers_applied(
         ValueError: A refresh that shows an item against a slicer or a page item its field
             lacks, or a shape not captured.
     """
+    group = [(_source_changed(step, refresh), refresh) for step, refresh in group]
     for step, refresh in group:
         _check_pages(step.table, refresh)
     first = group[0][0]
     if not first.slicers and not first.timelines:
         return group
-    if any(list(r.source) != [f.name for f in s.table.cache.fields if f.database_field]
-           for s, r in group):  # fmt: skip
-        raise ValueError("a pivot table with slicers, timelines or filters whose source changed "
-                         "its fields (not captured)")  # fmt: skip
     members = [_slicer_write.Member(s.sheet, s.table, normal_lines(s.table, r)) for s, r in group]
     after = _slicer_write.driven(members, first.slicers, first.timelines, platform, first.plain,
                                  beside, refreshes=not first.edits,
@@ -2813,8 +2846,6 @@ def _check_pivot(
     cols = [i for i in table.column_fields if i >= 0]
     if not table.data_fields and table.page_fields:
         raise ValueError("a pivot table with page fields alone")
-    if table.location.columns_per_page > 1:  # page fields across columns (not in the captures)
-        raise ValueError("a pivot table with its page fields across columns")
     for d in table.data_fields:  # average, max and min: capture pivot_fields
         if d.function not in (
             "sum",
@@ -2995,7 +3026,8 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
         data = cache_xml(p.cache_data if p.rebuilt else edit.read(p.cache), cache, names, count,
                          p.when, cache.calculated_items or p.table.calculated_items,
                          stamps=not p.edits)  # fmt: skip
-        grouped = any(f.group is not None for f in p.table.cache.fields)
+        grouped = any(f.group is not None for f in p.table.cache.fields) or (
+            p.rebuilt and b"<fieldGroup" in edit.read(p.cache))  # fmt: skip
         if (
             platform == "windows" and grouped and not p.edits
         ):  # Windows' refresh drops it from a cache that
@@ -3948,6 +3980,7 @@ class Workbook:
                 raise ValueError(f"pivot table {other!r} on sheet {other_sheet!r} shares a "
                                  f"cache with {key[1]!r} and needs its refresh too")  # fmt: skip
         out: dict[tuple[str, str], str] = {}
+        lost: list[_PivotStep] = []
         touched = self._touched(refreshes)
         with _all_or_nothing(touched):  # a refusal leaves no table refreshed
             for members in caches.values():
@@ -3957,6 +3990,9 @@ class Workbook:
                 for k, (key, (step, refresh)) in enumerate(zip(members, group, strict=True)):
                     step = step._replace(cache_refresh=merged, writes_cache=k == 0)
                     out[key] = package.sheet(key[0])._refresh(step, refresh)
+                lost.append(group[0][0])
+        for step in lost:
+            package.sheet(step.sheet)._drop_views(step)
         return out
 
     def _touched(self, refreshes: Mapping[tuple[str, str], PivotRefresh]) -> list[Sheet]:

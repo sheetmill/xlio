@@ -61,6 +61,7 @@ from xlio._pivot_write import (
     _column_fields,
     chosen_items,
     identity,
+    page_places,
     pairs,
     row_levels,
     tabular_form,
@@ -747,7 +748,8 @@ def _rows_picked(g: _Grid, f: PivotFormat) -> set[int]:
                 or g.table.fields[at.field].subtotal_top):  # fmt: skip
             own = set()  # totals below the group
         kinds = {"subtotal"}
-        if named - kinds and len(named) < len(_SUBTOTALS):  # functions by name: their lines alone
+        if named and "subtotal" not in named:  # functions by name: their lines alone (one beside
+            # the automatic flag makes no difference: capture pivot_formats_drawn)
             own, kinds = set(), set(named)
         out = own | grand
         out |= {i for i, ln in totals.items() if ln.kind in kinds and len(ln.members) - 1 in real
@@ -862,6 +864,8 @@ def _check(
     """Refuse a table whose formats' cells have not been captured."""
     placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
     on_rows = -2 in table.row_fields
+    if page_places(table)[2] > 1:
+        raise ValueError("pivot formats on a table with its page fields across columns")
     if not on_rows and any(not f.compact and f.outline for f in placed):
         raise ValueError("pivot formats on a table in outline form")
     columns = list(table.column_fields)

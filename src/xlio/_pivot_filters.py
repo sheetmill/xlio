@@ -201,7 +201,7 @@ def _replaced(data: bytes, filters: Sequence[bytes]) -> bytes:
     return data[:at] + made + data[at:]
 
 
-def _versioned(data: bytes, had: bool, timed: bool) -> bytes:
+def versioned(data: bytes, had: bool, timed: bool) -> bytes:
     """The definition with the version a filter by whole days needs, the first Excel reads it in.
 
     5 in every table Excel gives one, 3 in one without (``tests/files/pivot_set_filters.xlsx``), and
@@ -409,4 +409,4 @@ def given(
         if f.id is None:
             highest += 1
         out.append(filter_xml(f, highest, today, date1904))
-    return measured(_versioned(_replaced(data, out), whole, bool(timed)), table)
+    return measured(versioned(_replaced(data, out), whole, bool(timed)), table)

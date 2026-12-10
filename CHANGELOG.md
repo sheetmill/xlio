@@ -204,8 +204,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Pivot formats on the page area are laid as Excel lays them (a page field's button, its item
   cell, page references as conditions); a chosen page item that leaves the data moves to the next
   item with data, wrapping to the first, never to (All). A page field with several items chosen
-  shows `(Multiple Items)`, or the one item shown that has data. Page fields across columns are
-  refused.
+  shows `(Multiple Items)`, or the one item shown that has data. Page fields laid across
+  columns (`pageWrap`, `pageOverThenDown`) are placed as Excel places them (capture
+  `pivot_page_columns`), formats of the table's own beside them refused.
   Data fields shown as another value (every Show Values As form) are refreshed, their cells with
   the data field's own number format, as Excel writes them; a field sorted by a data field's
   values keeps its items and its sort scope, its lines in the refresh's order; a field's one
@@ -335,6 +336,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `pivot_header_labels`, both platforms); it wrote `Row Labels` and `Column Labels`. With one
   field compact beside others not, it writes those, and outline and tabular fields mixed are laid
   out, where they were refused.
+- A refresh whose source renamed a header or gained a column rebuilds the fields of a table with
+  slicers, timelines, filters, calculated items or fields, groupings, a sort by values or values
+  shown as others, refused before (capture `pivot_source_driven`, both platforms): what is built
+  on a field that left goes with it, its slicer or timeline too, a calculated field's formula reads
+  `#NAME?` for it, and everything else is renumbered.
+- A pivot table with page fields and values alone keeps its page area on a refresh.
 - A pivot table with three fields or more on its rows or columns, built or refreshed, writes an
   outer item's label once over its group, as Excel does (capture `pivot_three_fields`, both
   platforms): it wrote it again after each inner subtotal in tabular form, on the columns and with

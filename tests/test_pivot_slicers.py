@@ -78,7 +78,8 @@ def _captured(rows: list[list[str]], data: bytes) -> dict[Key, PivotRefresh]:
             if len(caches) == 1 or v[0].pivot_cache_id == table.cache.pivot_cache_id
         )  # fmt: skip
         after = read_pivot_table(root, "t", cache)
-        driven = {c.source_name for c in drivers if (sheet, table.name) in c.tables}
+        driven = {c.source_name for c in drivers if (sheet, table.name) in c.tables
+                  and c.source_name in {f.name for f in cache.fields}}  # fmt: skip
         refresh = _refresh_of(after, records, cells[sheet], driven)
         refresh = dataclasses.replace(refresh, items={
             n: [dataclasses.replace(i, hidden=i.hidden and not i.missing) for i in items]
