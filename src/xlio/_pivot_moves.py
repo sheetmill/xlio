@@ -10,12 +10,12 @@ data fields' numbers.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from typing import NamedTuple
 
 from xlio._pivot import PivotTable
 
-__all__ = ["Places", "dropped", "moved", "places"]
+__all__ = ["Places", "dropped", "moved", "naming", "places", "without"]
 
 _VALUES = -2
 _DATA = 4294967294  # the values field in a reference
@@ -244,16 +244,40 @@ def moved(data: bytes, before: Places, after: Places, numbers: Mapping[int, int 
     return data[: found.start()] + body + data[found.end() :]
 
 
+def without(data: bytes, fields: Collection[int]) -> bytes:
+    """The definition ``data`` without the format records referencing any of ``fields``.
+
+    One only named after such a field, its button's, stays (capture ``pivot_regroup``).
+    """
+    held = _records(data)
+    if held is None:
+        return data
+    found, records = held
+    made = [r for r in records if not any(x.field in fields for x in _read(r).references)]
+    if len(made) == len(records):
+        return data
+    body = b'<formats count="%d">' % len(made) + b"".join(made) + b"</formats>" if made else b""
+    return data[: found.start()] + body + data[found.end() :]
+
+
+def naming(data: bytes, fields: Collection[int]) -> list[Sequence[int]]:
+    """The records :func:`without` leaves out, each as the fields it names, by index, in order."""
+    held = _records(data)
+    every = [_read(r) for r in (held[1] if held is not None else ())]
+    return [_fields(a) for a in every if any(x.field in fields for x in a.references)]
+
+
+def _fields(area: _Area) -> tuple[int, ...]:
+    """The fields a record names, its own first, each once; the values field ``-2``."""
+    named = [int(area.attributes["field"])] if "field" in area.attributes else []
+    every = [_VALUES if k == _DATA else k for k in (*named, *(r.field for r in area.references))]
+    return tuple(dict.fromkeys(every))
+
+
 def dropped(
     data: bytes, before: Places, after: Places, numbers: Mapping[int, int | None]
 ) -> list[Sequence[int]]:
     """The records :func:`moved` leaves out, each as the fields it names, by index, in order."""
     held = _records(data)
-    out: list[Sequence[int]] = []
-    for record in held[1] if held is not None else ():
-        if _moved(record, before, after, numbers) is None:
-            area = _read(record)
-            named = [int(area.attributes["field"])] if "field" in area.attributes else []
-            fields = [*named, *(r.field for r in area.references)]
-            out.append(tuple(dict.fromkeys(_VALUES if k == _DATA else k for k in fields)))
-    return out
+    return [_fields(_read(record)) for record in (held[1] if held is not None else ())
+            if _moved(record, before, after, numbers) is None]  # fmt: skip

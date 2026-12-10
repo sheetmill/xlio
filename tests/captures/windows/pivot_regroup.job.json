@@ -1,0 +1,1378 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261210-141959-pivot-regroup",
+  "package": "xlio",
+  "purpose": "pivot_regroup: open a workbook, build a pivot table and copy it beside itself, then group a field by the Grouping dialog or by hand and ungroup it, saving a copy after each",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Date"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A3:B28",
+          "destination": "Pivot!K3"
+        },
+        {
+          "op": "save_as",
+          "name": "case000.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 3
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case000.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "left"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case000.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Date",
+            "Region"
+          ],
+          "columns": [
+            "Channel"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A3:D53",
+          "destination": "Pivot!K3"
+        },
+        {
+          "op": "save_as",
+          "name": "case001.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 3
+            },
+            {
+              "chord": [
+                "alt",
+                "b"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "key": "space"
+            },
+            {
+              "key": "down"
+            },
+            {
+              "key": "space"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case001.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "left"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case001.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Date"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A3:B28",
+          "destination": "Pivot!K3"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "orientation": "rows"
+            },
+            {
+              "field": "Date",
+              "orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case002.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "K4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 3
+            },
+            {
+              "chord": [
+                "alt",
+                "b"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "key": "space"
+            },
+            {
+              "key": "down"
+            },
+            {
+              "key": "space"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case002.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "K4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "left"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case002.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Date"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A3:B28",
+          "destination": "Pivot!K3"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "orientation": "rows"
+            },
+            {
+              "field": "Date",
+              "orientation": "filters"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case003.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "K4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 3
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case003.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "K4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "left"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case003.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Date"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A3:B28",
+          "destination": "Pivot!K3"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "orientation": "rows"
+            },
+            {
+              "field": "Date",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case004.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "K4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 3
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case004.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "K4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "left"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case004.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Date",
+            "Region"
+          ],
+          "columns": [
+            "Channel"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Date",
+              "auto_sort": {
+                "order": "descending"
+              },
+              "subtotals": [
+                "sum"
+              ],
+              "caption": "Day"
+            }
+          ]
+        },
+        {
+          "op": "format",
+          "range": "Pivot!A5",
+          "interior": {
+            "color": 2097413
+          }
+        },
+        {
+          "op": "format",
+          "range": "Pivot!B5",
+          "number_format": "0.0\\b"
+        },
+        {
+          "op": "format",
+          "range": "Pivot!A6",
+          "borders": {
+            "bottom": {
+              "line_style": 1,
+              "weight": 2,
+              "color": 783
+            }
+          }
+        },
+        {
+          "op": "format",
+          "range": "Pivot!B6",
+          "font": {
+            "bold": true,
+            "color": 4195348
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case005.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 3
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case005.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "left"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case005.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Size"
+          ],
+          "columns": [
+            "Channel"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A3:D10",
+          "destination": "Pivot!K3"
+        },
+        {
+          "op": "save_as",
+          "name": "case006.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 3
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case006.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 3
+            },
+            {
+              "chord": [
+                "alt",
+                "b"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            "20",
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case006.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "left"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case006.3.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Size",
+            "Region"
+          ],
+          "columns": [
+            "Channel"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Size",
+              "auto_sort": {
+                "order": "descending"
+              },
+              "subtotals": [
+                "sum"
+              ],
+              "caption": "Sz"
+            }
+          ]
+        },
+        {
+          "op": "set_text",
+          "range": "Pivot!A5",
+          "text": [
+            [
+              "Big"
+            ]
+          ]
+        },
+        {
+          "op": "format",
+          "range": "Pivot!A5",
+          "interior": {
+            "color": 2097413
+          }
+        },
+        {
+          "op": "format",
+          "range": "Pivot!B5",
+          "number_format": "0.0\\b"
+        },
+        {
+          "op": "format",
+          "range": "Pivot!A6",
+          "borders": {
+            "bottom": {
+              "line_style": 1,
+              "weight": 2,
+              "color": 783
+            }
+          }
+        },
+        {
+          "op": "format",
+          "range": "Pivot!B6",
+          "font": {
+            "bold": true,
+            "color": 4195348
+          }
+        },
+        {
+          "op": "format",
+          "range": "Pivot!A4",
+          "interior": {
+            "color": 2098457
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case007.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 3
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case007.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "left"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case007.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Size"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A3:B9",
+          "destination": "Pivot!K3"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "orientation": "rows"
+            },
+            {
+              "field": "Size",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case008.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "K4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 3
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case008.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "K4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "left"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case008.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Region"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A3:B8",
+          "destination": "Pivot!K3"
+        },
+        {
+          "op": "save_as",
+          "name": "case009.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A4:A5",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case009.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "left"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case009.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Region"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A3:B8",
+          "destination": "Pivot!K3"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "rows"
+            },
+            {
+              "field": "Region",
+              "orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case010.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "K4:K5",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case010.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "K4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "left"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case010.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case10.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:F25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "auto_sort": {
+                "order": "descending"
+              },
+              "subtotals": [
+                "max"
+              ],
+              "caption": "Area"
+            }
+          ]
+        },
+        {
+          "op": "set_text",
+          "range": "Pivot!A5",
+          "text": [
+            [
+              "Westy"
+            ]
+          ]
+        },
+        {
+          "op": "format",
+          "range": "Pivot!A5",
+          "interior": {
+            "color": 2097413
+          }
+        },
+        {
+          "op": "format",
+          "range": "Pivot!B5",
+          "number_format": "0.0\\b"
+        },
+        {
+          "op": "format",
+          "range": "Pivot!A6",
+          "borders": {
+            "bottom": {
+              "line_style": 1,
+              "weight": 2,
+              "color": 783
+            }
+          }
+        },
+        {
+          "op": "format",
+          "range": "Pivot!A4",
+          "font": {
+            "bold": true,
+            "color": 4195348
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case011.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A6:A7",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case011.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case011.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case11.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

@@ -1235,22 +1235,32 @@ def test_a_refresh_without_an_author_leaves_refreshed_by_out():
     assert b'refreshedDate="' in cache
 
 
-def test_a_cache_part_written_with_a_prefix_refreshes_as_excel_writes_it():
-    """A cache definition whose elements carry a prefix (``<x:pivotCacheDefinition>``, as
-    other programs write them) is written as Excel writes the part, without one."""
+def _respelled(kind: str, default: str) -> bytes:
+    """``basic.before`` with a pivot part's elements prefixed, and a default namespace beside."""
     main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
-    prefixed = io.BytesIO()
+    out = io.BytesIO()
     with (
         zipfile.ZipFile(FILES / "basic.before.xlsx") as src,
-        zipfile.ZipFile(prefixed, "w") as dst,
+        zipfile.ZipFile(out, "w") as dst,
     ):
         for info in src.infolist():
             part = src.read(info)
-            if info.filename == "xl/pivotCache/pivotCacheDefinition1.xml":
-                text = part.decode().replace(f'xmlns="{main}"', f'xmlns:x="{main}"', 1)
-                text = re.sub(r"<(/?)(?![\w.-]+:)(?=\w)", r"<\1x:", text)
-                part = text.encode()
+            if kind in info.filename and "_rels" not in info.filename:
+                text = part.decode().replace(f'xmlns="{main}"', f'xmlns:x="{main}"{default}', 1)
+                part = re.sub(r"<(/?)(?![\w.-]+:)(?=\w)", r"<\1x:", text).encode()
             dst.writestr(info, part)
+    return out.getvalue()
+
+
+_SAME = ' xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+
+
+@pytest.mark.parametrize("default", ["", _SAME], ids=["prefix alone", "default too"])
+@pytest.mark.parametrize("kind", ["pivotCacheDefinition1", "pivotCacheRecords1", "pivotTable1"])
+def test_a_pivot_part_written_with_a_prefix_refreshes_as_excel_writes_it(kind, default):
+    """A part whose elements carry a prefix (``<x:pivotCacheDefinition>``, as other programs write
+    them) is written as Excel writes the part, without one."""
+    prefixed = io.BytesIO(_respelled(kind, default))
     refresh = _refresh(FILES / "basic.after.xlsx")
     outs = []
     for data in (prefixed.getvalue(), (FILES / "basic.before.xlsx").read_bytes()):
@@ -1260,6 +1270,16 @@ def test_a_cache_part_written_with_a_prefix_refreshes_as_excel_writes_it():
             package.save_to(out)
         outs.append(_normal(pivot_refresh.records(out.getvalue())))
     assert outs[0] == outs[1]
+
+
+@pytest.mark.parametrize("kind", ["pivotCacheDefinition1", "pivotCacheRecords1", "pivotTable1"])
+def test_a_pivot_part_of_another_default_namespace_is_refused_before_anything_changes(kind):
+    data = _respelled(kind, ' xmlns="urn:other"')
+    refresh = _refresh(FILES / "basic.after.xlsx")
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        with pytest.raises(ValueError, match="another default namespace"):
+            package.book.refresh_pivots({("Pivot", "PT"): refresh})
+        assert not package.sheet("Pivot")._cells
 
 
 def test_source_changes_not_captured_are_refused():

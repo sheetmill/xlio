@@ -22,10 +22,10 @@ from xlio.edit import PivotRefresh
 
 
 @functools.cache
-def _excel(case: str) -> dict[int, list[list[str]]]:
+def _excel(case: str, name: str = suite.SUITE) -> dict[int, list[list[str]]]:
     """Excel's records after each step of a case."""
     out: dict[int, list[list[str]]] = {}
-    for row in _rows(CAPTURES / "windows" / f"{suite.SUITE}.tsv", case):
+    for row in _rows(CAPTURES / "windows" / f"{name}.tsv", case):
         n, kind = row[0].split(":")
         out.setdefault(int(n), []).append([kind, *row[1:]])
     return out
@@ -110,3 +110,33 @@ def _compared(rows: list[list[str]]) -> list[str]:
     stamps = r' (?:refreshedDate|refreshedBy|refreshedVersion|updatedVersion)="[^"]*"'
     number = r' pivotCacheId="[^"]*"'  # drawn at random where a slicer is added
     return [re.sub(f"{stamps}|{number}", "", row) for row in _alike(rows, "")]
+
+
+@pytest.mark.parametrize("case", list(suite.CASES))
+def test_the_formats_a_change_drops_are_told(case):
+    """As many as Excel's table holds no more, and nothing written."""
+    layout, _ = suite.CASES[case]
+    data = (suite.FILES / f"{layout}.xlsx").read_bytes()
+    with xlio.open(io.BytesIO(data)) as book:
+        (held,) = book["Pivot"].pivot_tables
+        before = book.parts.read(held.part).count(b"<format ")
+    rows = _excel(case)[1]
+    after = next(r[2] for r in rows if "pivotTables/" in r[1]).count("<format ")
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        told = package.book._pivot_formats_dropped(("pivot", "pt"), _given(held, _table(rows)))
+        assert not package.sheet("Pivot")._pivot_steps
+    assert len(told.get(("Pivot", "PT"), ())) == before - after
+
+
+def test_a_dropped_format_names_its_fields():
+    data = (suite.FILES / "two.xlsx").read_bytes()
+    (held,) = xlio.open(io.BytesIO(data))["Pivot"].pivot_tables
+    wanted = dataclasses.replace(held, row_fields=(0,))  # Product off the table
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        ((key, told),) = package.book._pivot_formats_dropped(("Pivot", "PT"), wanted).items()
+    assert key == ("Pivot", "PT")
+    assert told
+    assert all("Product" in fields for fields in told)
+    assert {name for fields in told for name in fields} <= {f.name for f in held.fields} | {
+        "Values"
+    }

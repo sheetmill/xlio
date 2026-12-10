@@ -158,3 +158,43 @@ def test_a_definition_that_contradicts_itself_is_refused(change, match):
 def test_no_such_table():
     with xlio.edit.open(R1) as package, pytest.raises(KeyError):
         package.book.set_pivot_table(("Pivot", "No"), _table(), {KEY: _refresh(R1)})
+
+
+def test_new_items_in_a_filter_and_the_values_row():
+    """``includeNewItemsInFilter`` and the Values row, on and back off, the part as it was."""
+    table = _table(RC)
+    wanted = _field(table, REGION, _include_new_items=True)
+    got, part = _set(dataclasses.replace(wanted, _show_values_row=True), RC)
+    assert got._show_values_row
+    assert got.fields[REGION]._include_new_items
+    assert b'includeNewItemsInFilter="1"' in part
+    assert b"{962EF5D1" not in part
+    assert b"{747A6164" in part  # the other extension stays
+    shown = io.BytesIO()
+    with xlio.edit.open(RC) as package:
+        wanted = dataclasses.replace(wanted, _show_values_row=True)
+        package.book.set_pivot_table(KEY, wanted, {KEY: _refresh(RC)})
+        package.save_to(shown)
+    off = _field(dataclasses.replace(_table(shown), _show_values_row=False), REGION,
+                 _include_new_items=False)  # fmt: skip
+    with xlio.open(RC) as book:
+        assert _set(off, shown, _refresh(RC))[1] == book.parts.read(table.part)
+
+
+def test_auto_refresh_turned_on_and_off():
+    """An extension of the cache's, which Excel leaves out where it is off."""
+    table = _table()
+    part = table.cache.part
+    data: object = R1
+    for on in (True, False):
+        with xlio.open(data) as book:
+            (held,) = book["Pivot"].pivot_tables
+        wanted = dataclasses.replace(held, cache=dataclasses.replace(held.cache, _auto_refresh=on))
+        out = io.BytesIO()
+        with xlio.edit.open(data) as package:
+            package.book.set_pivot_table(KEY, wanted, {KEY: _refresh(R1)})
+            package.save_to(out)
+        with xlio.open(out) as book:
+            assert book["Pivot"].pivot_tables[0].cache._auto_refresh is on
+            assert (b"{DA1E1B2C" in book.parts.read(part)) is on
+        data = out

@@ -470,16 +470,18 @@ def unprefixed(data: bytes) -> bytes:
 
     Other programs write ``<x:pivotCacheDefinition xmlns:x="...">``; Excel writes the parts it
     saves without one, the namespace the default. Unchanged when the root has no prefix, its
-    prefix is not the main namespace's, or the root already declares a default namespace.
+    prefix is not the main namespace's, or the root declares another default namespace.
     """
     root = re.match(rb"\s*(?:<\?xml\b[^>]*\?>)?\s*<([\w.-]+):[\w.-]+\b[^>]*>", data)
     if root is None:
         return data
     prefix = re.escape(root[1])
     declared = re.compile(rb"\sxmlns:" + prefix + b'="' + re.escape(_MAIN_NS) + b'"')
-    if not declared.search(root[0]) or re.search(rb'\sxmlns="', root[0]):
+    default = re.search(rb'\sxmlns="([^"]*)"', root[0])
+    if not declared.search(root[0]) or (default is not None and default[1] != _MAIN_NS):
         return data
-    head = declared.sub(b' xmlns="' + _MAIN_NS + b'"', root[0], count=1)
+    named = b"" if default is not None else b' xmlns="' + _MAIN_NS + b'"'
+    head = declared.sub(lambda _: named, root[0], count=1)
     data = head + data[root.end() :]
     return re.sub(rb"<(/?)" + prefix + rb":", rb"<\1", data)
 
@@ -1127,7 +1129,9 @@ def _column_heads(
             shown = members[:f]  # the outer labels stay (capture pivot_three_fields)
         else:
             for f, position in enumerate(members):
-                if shown[: f + 1] == members[: f + 1]:
+                # repeated in every form over its block, not over totals (pivot_repeat_columns)
+                again = f != place and table.fields[fields[f]].repeat_labels
+                if shown[: f + 1] == members[: f + 1] and not again:
                     continue
                 if f == place:
                     cells[top + 1 + f, column] = (data[position].name, "plain", 0, 0)
@@ -1690,7 +1694,7 @@ def table_xml(
     out, cursor = b"", 0
     for f, m in zip(table.fields, fields, strict=False):
         element = _sort_dropped(m[0], table)
-        if f.name in refresh.items:
+        if refresh.items.get(f.name) or (f.name in refresh.items and f.axis is not None):
             tail = [
                 t[0]
                 for t in re.finditer(rb"<item\b[^>]*?/>", element)
@@ -1775,6 +1779,11 @@ CACHE_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotC
 RECORDS_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheRecords+xml"
 TABLE_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml"
 # The extensions the Insert > PivotTable dialog writes (capture pivot_create, case dialog).
+_AUTO_REFRESH = (
+    '<ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" '
+    'xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh">'
+    "<xlpar:autoRefresh>1</xlpar:autoRefresh></ext>"
+)
 _CACHE_EXTENSIONS = (
     '<extLst><ext uri="{725AE2AE-9491-48be-B2B4-4EB974FC3084}" '
     'xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">'
@@ -1782,24 +1791,80 @@ _CACHE_EXTENSIONS = (
     '<ext uri="{9F748A41-CAEA-4470-BF7A-CE61E8FFA7F9}" '
     'xmlns:xxpvi="http://schemas.microsoft.com/office/spreadsheetml/2022/pivotVersionInfo">'
     "<xxpvi:cacheVersionInfo><xxpvi:lastRefreshFeature>Autorefresh</xxpvi:lastRefreshFeature>"
-    "</xxpvi:cacheVersionInfo></ext>"
-    '<ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" '
-    'xmlns:xlpar="http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh">'
-    "<xlpar:autoRefresh>1</xlpar:autoRefresh></ext>"
+    f"</xxpvi:cacheVersionInfo></ext>{_AUTO_REFRESH}"
     '<ext uri="{F4336242-56EE-4DD3-A5F7-E900642BF6E9}" '
     'xmlns:xlpdsc="http://schemas.microsoft.com/office/spreadsheetml/2026/pivotDataSourceClean">'
     "<xlpdsc:dataSourceClean>1</xlpdsc:dataSourceClean></ext></extLst>"
 )
-_TABLE_EXTENSIONS = (
-    '<extLst><ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" '
+_VALUES_ROW_HIDDEN = (
+    '<ext uri="{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}" '
     'xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">'
     '<x14:pivotTableDefinition hideValuesRow="1" '
     'xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"/></ext>'
+)
+_TABLE_EXTENSIONS = (
+    f"<extLst>{_VALUES_ROW_HIDDEN}"
     '<ext uri="{747A6164-185A-40DC-8AA5-F01512510D54}" '
     'xmlns:xpdl="http://schemas.microsoft.com/office/spreadsheetml/2016/pivotdefaultlayout">'
     "<xpdl:pivotTableDefinition16/></ext></extLst>"
 )
 RECORDS_PLACEHOLDER = "rId0"
+
+
+def _extended(data: bytes, root: bytes, uri: str, made: str, before: Sequence[str] = ()) -> bytes:
+    """A part with its root's extension ``uri`` written as ``made``, gone where that is empty.
+
+    A new one goes before the first of the extensions ``before``, else last.
+    """
+    end = data.rindex(b"</" + root + b">")
+    lists = [m for m in re.finditer(rb"<extLst\b[^>]*>(.*?)</extLst>", data, re.S)
+             if not data[m.end() : end].strip()]  # fmt: skip
+    if not lists:
+        new = f"<extLst>{made}</extLst>".encode() if made else b""
+        return data[:end] + new + data[end:]
+    whole = lists[-1]
+    pattern = rb'<ext\b[^>]*\buri="%s"[^>]*?(?:/>|>.*?</ext>)'
+    held = re.search(pattern % re.escape(uri).encode(), whole[1], re.S)
+    if held is not None:
+        body = whole[1][: held.start()] + made.encode() + whole[1][held.end() :]
+    else:
+        later = [m.start() for u in before
+                 if (m := re.search(pattern % re.escape(u).encode(), whole[1], re.S))]  # fmt: skip
+        at = min(later, default=len(whole[1]))
+        body = whole[1][:at] + made.encode() + whole[1][at:]
+    new = b"<extLst>" + body + b"</extLst>" if body.strip() else b""
+    return data[: whole.start()] + new + data[whole.end() :]
+
+
+def with_auto_refresh(data: bytes, on: bool) -> bytes:
+    """The cache definition with Auto Refresh on or off: off, Excel writes no extension for it."""
+    return _extended(data, b"pivotCacheDefinition", "{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}",
+                     _AUTO_REFRESH if on else "",
+                     ("{F4336242-56EE-4DD3-A5F7-E900642BF6E9}",))  # fmt: skip
+
+
+def with_values_row(data: bytes, shown: bool) -> bytes:
+    """The table definition showing its Values row or not: shown, Excel writes no extension for it.
+
+    One that says something else is kept without ``hideValuesRow``.
+    """
+    uri = "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}"
+    held = re.search(
+        rb'<ext\b[^>]*\buri="%s"[^>]*>(.*?)</ext>' % re.escape(uri).encode(), data, re.S
+    )
+    inner = None if held is None else re.search(rb"<(\w+:)?pivotTableDefinition\b[^>]*>", held[1])
+    if held is not None and inner is not None:
+        bare = re.sub(rb'\s(?:hideValuesRow|xmlns:\w+)="[^"]*"', b"", inner[0])
+        if re.search(rb"\s\w+=", bare) or not inner[0].endswith(b"/>"):  # it says more
+            head = re.sub(rb'\shideValuesRow="[^"]*"', b"", inner[0])
+            if not shown:
+                name = re.match(rb"<[\w:]+", head)
+                assert name is not None
+                head = name[0] + b' hideValuesRow="1"' + head[name.end() :]
+            at = held.start(1)
+            return data[: at + inner.start()] + head + data[at + inner.end() :]
+    return _extended(data, b"pivotTableDefinition", uri, "" if shown else _VALUES_ROW_HIDDEN,
+                     ("{747A6164-185A-40DC-8AA5-F01512510D54}",))  # fmt: skip
 
 
 def new_cache_xml(
@@ -1963,6 +2028,8 @@ def _new_field_xml(k: int, f: PivotField, build: TableBuild) -> str:
         a += ' showAll="0"'
     if f.blank_line:
         a += ' insertBlankRow="1"'
+    if f._include_new_items:
+        a += ' includeNewItemsInFilter="1"'
     if f.sort_type != "manual":
         a += f' sortType="{f.sort_type}"'
     functions = [s for s in _SUBTOTAL_ATTRIBUTES if s in f.subtotals]

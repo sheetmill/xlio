@@ -37,7 +37,13 @@ from contextlib import ExitStack, contextmanager
 from typing import Any, BinaryIO, Literal, NamedTuple, cast, get_args
 
 import xlio
-from xlio import _pivot_calc_write, _pivot_filters, _slicer_parts, _slicer_write
+from xlio import (
+    _pivot_calc_write,
+    _pivot_filters,
+    _pivot_regroup,
+    _slicer_parts,
+    _slicer_write,
+)
 from xlio._book import Book
 from xlio._calculated import CalculatedColumn
 from xlio._calculated import apply as apply_calculated
@@ -52,7 +58,7 @@ from xlio._copy_write import copy_drawings as prepare_drawing_copies
 from xlio._copy_write import prepare_tables as prepare_table_copies
 from xlio._datavalidation import DataValidation
 from xlio._edit import PackageEdit, rels_part, without_empty
-from xlio._errors import ErrorCode  # noqa: F401  (CacheValue's, for the documentation)
+from xlio._errors import ErrorCode
 from xlio._filter_write import autofilter_stage, sort_state_stage, table_sort_xml
 from xlio._hooks import Stage, combine
 from xlio._layout import (
@@ -109,6 +115,7 @@ from xlio._pivot_write import (
     table_xml,
     tabular_form,
     unprefixed,
+    with_auto_refresh,
 )
 from xlio._protection import SheetProtection, WorkbookProtection, workbook_element
 from xlio._protection import sheet_stage as protection_stage
@@ -2281,6 +2288,8 @@ class _PivotStep(NamedTuple):
     """An edit of the table over the cache's own records, not a refresh: no refresh stamps."""
     listed: frozenset[str] = frozenset()
     """The fields on no axis whose values the cache goes on listing (a grouping by hand gone)."""
+    renewed: frozenset[str] = frozenset()
+    """The fields whose items an edit makes anew: their numbers grouped no more."""
     kept: frozenset[str] = frozenset()
     """The fields on no axis of the tables refreshed whose items a refresh keeps."""
     gone: tuple[xlio.SlicerCache | xlio.TimelineCache, ...] = ()
@@ -2818,7 +2827,12 @@ def _laid_out(
     if options.blank and -2 not in table.row_fields:  # there value_rows adds them
         # laid out by Excel, not computed (pivot_layout_options)
         refresh = blank_lines(refresh, options.blank)
-    at = layout(table, refresh, date1904, options.repeat)
+    once, across = table, {i for i in table.column_fields if i >= 0}
+    if options.merge and any(table.fields[i].repeat_labels for i in across):
+        once = dataclasses.replace(table, fields=tuple(  # merged as without their labels repeated
+            dataclasses.replace(f, repeat_labels=False) if i in across else f
+            for i, f in enumerate(table.fields)))  # (capture pivot_repeat_columns) # fmt: skip
+    at = layout(once, refresh, date1904, options.repeat)
     if options.indent:  # each level indent + 1 characters (capture pivot_classic)
         for at_cell, (value, role, level, number_format) in list(at.cells.items()):
             if role == "row" and level:
@@ -2833,7 +2847,13 @@ def _laid_out(
     merges: list[str] = []
     if options.merge:
         has_columns = any(i >= 0 for i in table.column_fields)
-        merges = [_range_ref(*m) for m in _merged_labels(at, tabular_form(table), has_columns)]
+        ranges = _merged_labels(at, tabular_form(table), has_columns)
+        if once is not table:  # the labels repeated stand in the merges' other cells
+            for k, (value, _, level, form) in layout(table, refresh, date1904,
+                                                     options.repeat).cells.items():  # fmt: skip
+                if at.top < k[0] < at.top + at.data_row and at.cells[k][0] is None:
+                    at.cells[k] = (value, at.cells[k][1], level, form)
+        merges = [_range_ref(*m) for m in ranges]
     return refresh, at, merges
 
 
@@ -3157,52 +3177,103 @@ def _over_its_records(cache: xlio.PivotCache, refresh: PivotRefresh) -> None:
                          "edit is computed (PivotCache.records)")  # fmt: skip
 
 
+def _by_value(item: xlio.PivotItem) -> tuple[int, Any]:
+    """Numbers in order, then dates, texts and the rest, as Excel sorts a field's items."""
+    v = item.value
+    if isinstance(v, bool) or v is None or isinstance(v, ErrorCode):
+        return 3, str(v)
+    if isinstance(v, (int, float)):
+        return 0, v
+    return (1, v) if isinstance(v, datetime.datetime) else (2, str(v).casefold())
+
+
 def _kept_off(step: _PivotStep) -> frozenset[str]:
     """The fields on no axis whose items a refresh keeps, where it empties the others.
 
-    Those one of the table's own formats names, by its button perhaps (capture
-    ``pivot_field_moves``, case ``one_r_hid``). A slicer's, and a group's base, are the refresh's.
+    Those one of the table's own formats names, by its button perhaps, those with calculated items
+    and those grouping adds (capture ``pivot_off_refresh``). A slicer's, and the dates and items a
+    field groups, are the refresh's to give.
     """
+    table = step.table
     named = {k for f in step.formats for k in (f.field, *(r.field for r in f.references))}
-    return frozenset(f.name for k, f in enumerate(step.table.fields)
+    named |= {c.field for c in table.calculated_items}
+    named |= {k for k, f in enumerate(table.cache.fields)
+              if f.group is not None and not f.database_field}  # fmt: skip
+    return frozenset(f.name for k, f in enumerate(table.fields)
                      if k in named and f.axis is None and f.items)  # fmt: skip
 
 
-def _items_kept(p: _PivotStep, cache: PivotRefresh, refresh: PivotRefresh) -> PivotRefresh:
-    """The table's refresh with the items of its fields kept on no axis, by the cache's items."""
+def _items_off(p: _PivotStep, cache: PivotRefresh, refresh: PivotRefresh) -> PivotRefresh:
+    """The table's refresh with the items of its fields on no axis, by the cache's items.
+
+    A field kept (:func:`_kept_off`) marks the items gone from the source and takes the new ones
+    last, hidden beside hidden ones unless it includes new items; numbers grouped in place keep
+    none (capture ``pivot_off_refresh``).
+    """
     items = dict(refresh.items)
-    for f in p.table.fields:
-        if f.name not in p.kept or f.name in items or f.axis is not None or not f.items:
+    for f, field in zip(p.table.fields, p.table.cache.fields, strict=True):
+        if f.axis is not None:
             continue
-        shared = [identity(v) for v in cache.shared_items[f.name]]
-        seen = {identity(v) for v in refresh.source[f.name]}
-        held = [i for i in f.items if i.type == "data" and identity(i.value) in shared]
+        if f.name in items and not p.edits and f.name not in p.driven:
+            group = field.group
+            if group is not None and group.range is not None and field.database_field:
+                items[f.name] = []
+        if f.name not in p.kept or f.name in items:
+            continue
+        given = refresh.groups.get(f.name)
+        if not field.database_field and given is not None:  # added by grouping
+            values, seen = given.items, {identity(v) for v in given.items}
+            new = _pivot_regroup.off_axis_items(given)
+        else:
+            values = tuple(cache.shared_items[f.name])
+            mine = {c.name for c in p.table.calculated_items
+                    if p.table.cache.fields[c.field].name == f.name}  # fmt: skip
+            seen = {identity(v) for v in (*refresh.source[f.name], *mine)}
+            new = tuple(xlio.PivotItem("data", k, v) for k, v in enumerate(values))
+        if f.name in p.renewed:  # its numbers again, sorted (capture pivot_regroup, numbers_off)
+            if f.items:
+                items[f.name] = sorted(new, key=_by_value)
+            continue
+        if given is not None and given.range is not None:  # groups in order, whatever their texts
+            was = {i.index: i for i in f.items if i.type == "data"}
+            items[f.name] = [
+                i if (h := was.get(i.index)) is None
+                else dataclasses.replace(i, hidden=h.hidden, caption=h.caption) for i in new
+            ]  # fmt: skip
+            continue
+        shared = [identity(v) for v in values]
         held = [dataclasses.replace(i, index=shared.index(v), missing=v not in seen)
-                for i in held for v in (identity(i.value),)]  # fmt: skip
-        mine = {i.index for i in held}
-        held += [xlio.PivotItem("data", k, v) for k, v in enumerate(cache.shared_items[f.name])
-                 if k not in mine]  # fmt: skip
-        items[f.name] = held
+                for i in f.items if i.type == "data"
+                for v in (identity(i.value),) if v in shared]  # fmt: skip
+        places = {i.index for i in held}
+        hides = any(i.hidden for i in held) and not f._include_new_items
+        added = [dataclasses.replace(i, hidden=hides) for i in new if i.index not in places]
+        items[f.name] = [*held, *added]
     return dataclasses.replace(refresh, items=items)
 
 
 def _still_listed(p: _PivotStep, refresh: PivotRefresh) -> PivotRefresh:
     """The refresh with the values the cache lists of ``p.listed``, first seen first.
 
-    And in an edit, those of the fields no table has on an axis, which go at a refresh alone
-    (capture ``pivot_field_moves``).
+    In an edit, those of the fields no table has on an axis, which go at a refresh alone (capture
+    ``pivot_field_moves``); at a refresh, those of the fields it keeps off the table, the ones gone
+    from the source after the source's, and the calculated items last (``pivot_off_refresh``).
     """
     shared = dict(refresh.shared_items)
+    calculated = {(p.table.cache.fields[c.field].name, c.name) for c in p.table.calculated_items}
     for f in p.table.cache.fields:
-        if p.edits and f.items and f.database_field:
-            shared.setdefault(f.name, f.items)
-        elif f.name in p.kept and f.name not in shared:
-            values = {identity(v): v for v in (*f.items, *refresh.source[f.name])}
-            if p.drops_missing:
-                seen = {identity(v) for v in refresh.source[f.name]}
-                values = {k: v for k, v in values.items() if k in seen}
-            shared[f.name] = tuple(values.values())
-        if f.name in p.listed and f.name not in shared:
+        if f.name in shared or not f.database_field:
+            continue
+        if p.edits and f.items:
+            shared[f.name] = f.items
+        elif f.name in p.kept:
+            seen = {identity(v): v for v in refresh.source[f.name]}
+            values = list(seen.values())
+            own = [v for v in f.items if (f.name, v) in calculated]
+            if p.table.cache._missing_items_limit != 0:
+                values += [v for v in f.items if identity(v) not in seen and v not in own]
+            shared[f.name] = tuple(values + own)
+        elif f.name in p.listed:
             shared[f.name] = list({identity(v): v for v in reversed(refresh.source[f.name])
                                    }.values())[::-1]  # fmt: skip
     return dataclasses.replace(refresh, shared_items=shared)
@@ -3319,7 +3390,7 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
             if t1 != t0 or not p.edits:
                 data = _slicer_write.timeline_xml(edit.read(t0.part), t0, t1, p.sheet_ids)
                 edit.set(t0.part, data)
-    refresh = p.refresh if p.edits else _items_kept(p, cache, p.refresh)
+    refresh = _items_off(p, cache, p.refresh)
     data = table_xml(p.table_data if p.rebuilt or p.rebuilt_table else edit.read(p.part), p.table,
                      refresh, p.layout, edits=p.edits)  # fmt: skip
     data = re.sub(
@@ -3626,6 +3697,14 @@ class Package:
                 if source is not None and f"{{{_REL}}}id" in source.attrib:
                     raise ValueError("a pivot table whose source is a range of another workbook")
                 slicers, timelines = _caches_of(reading, table.cache)
+                for part, root in ((table.part, b"pivotTableDefinition"),
+                                   (cache, b"pivotCacheDefinition"),
+                                   (records, b"pivotCacheRecords")):  # fmt: skip
+                    data = None if part is None else unprefixed(reading.parts.read(part))
+                    if data is not None and not re.search(rb"<%s\b" % root, data[:4096]):
+                        raise ValueError(f"the part {part} is spelled with another default "
+                                         "namespace, as no program is known to write it"
+                                         )  # fmt: skip
                 options = _layout_options(reading.parts.xml(table.part), table)
                 formats: tuple[Any, ...] = ()
                 drops = False
@@ -4342,6 +4421,16 @@ class Workbook:
         drawn is changed all the same and collapses to one cell, as at a refresh
         (:meth:`Sheet.refresh_pivot`).
 
+        A field is grouped or ungrouped by the definition's ``cache`` (capture ``pivot_regroup``):
+        numbers in place, their field's :class:`FieldGroup` given or gone; dates and items by hand
+        by fields added after the cache's others, or left out, the field they group naming the last
+        of them as its ``parent``; ``fields`` then has a field for each, placed on the axes like the
+        others. The pivot cache's fields are its tables', so ``refreshes`` gives every table on the
+        cache. In the others Excel puts fields grouping dates before the dates they group, where
+        those are on the rows or the columns, the coarsest first, and those grouping by hand on no
+        axis; as they go, dates that are on no axis take their place. Numbers grouped or ungrouped
+        lose their items' names, hidden items and formats in every table.
+
         Args:
             table: The pivot table, its sheet's name and its own (case aside).
             definition: The table as it should be, its fields by their index in the cache. A data
@@ -4366,42 +4455,40 @@ class Workbook:
                 table or merged cells; a filter Excel refuses (a
                 second label or date filter, or a second value filter, on a field; a label filter on
                 dates, a date filter on none, one on a page field; a negative Top 10 sum, whose file
-                it does not open); a field with calculated items on the page fields; a field grouped
-                or ungrouped, or another change not captured; a calculated field or item changed
-                (:meth:`set_calculated_fields`, :meth:`set_calculated_items`); a refresh left out or
+                it does not open); a field with calculated items on the page fields, or grouped; a
+                field grouped otherwise than before without ungrouping it first, or one a slicer or
+                a timeline filters by; another change not captured; a calculated field or item
+                changed (:meth:`set_calculated_fields`, :meth:`set_calculated_items`); a refresh
+                left out or
                 computed from other values than the records; or anything :meth:`Sheet.refresh_pivot`
                 refuses. Nothing is written.
         """
-        from xlio import _pivot_change
-        from xlio._clear import parse_box
 
         def change(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
-            wanted = _pivot_change.checked(step.table, definition, refresh.source)
-            own = step.table.filters
-            data = _pivot_change.changed(unprefixed(step.table_data), step.table, wanted)
-            renamed = self._new_place(step, wanted.name, cell)
-            timed = _slicer_write.driven_fields(step.sheet, step.table, step.timelines)
-            paged = {p.field for p in wanted.page_fields}
-            paged -= {p.field for p in step.table.page_fields}
-            for f in wanted.filters:
-                name = step.table.fields[f.field].name
-                if f.field in paged and name not in timed:
-                    raise ValueError(f"a {f.filter_type} filter of field {name!r}, which goes to "
-                                     "the page fields, where Excel keeps none")  # fmt: skip
-            step = _with_table(step, data)._replace(renamed=renamed, to=cell)
-            if cell is None and paged:  # room for them above (capture pivot_field_moves)
-                box = parse_box(step.table.location.ref)
-                need = page_places(step.table)[1] + 2
-                step = step._replace(down=max(0, need - box[0]) if box is not None else 0)
-            if wanted.filters == own:
-                return step
-            given = _pivot_filters.checked(wanted.filters, step.table, refresh)
-            today = (refresh.refreshed or datetime.datetime.now()).date()
-            data = _pivot_filters.given(data, given, step.table, timed, today, step.date1904)
-            return _with_table(step, data)
+            return self._changed(step, definition, refresh, cell)
+
+        from xlio import _pivot_change
 
         step = self._package._pivot_step(*table, True)
         source = definition.cache.source
+        plan = _pivot_regroup.planned(step.table.cache, definition.cache)
+        auto = definition.cache._auto_refresh
+        if auto != step.table.cache._auto_refresh:  # the cache's: each table's on it
+            if plan is not None or source != step.table.cache.source:
+                raise ValueError("Auto Refresh changed with the source or a grouping: one, then "
+                                 "the other")  # fmt: skip
+
+            def switched(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
+                data = with_auto_refresh(unprefixed(step.cache_data), auto)
+                return self._changed(_with_cache(step, data, step.table.calculated_items),
+                                     definition, refresh, cell)  # fmt: skip
+
+            return self._edited([table], refreshes, switched)
+        if plan is not None:
+            if source != step.table.cache.source:
+                raise ValueError("a field grouped or ungrouped as the source changes: one, then "
+                                 "the other")  # fmt: skip
+            return self._regrouped(table, definition, refreshes, cell, plan)
         if source == step.table.cache.source:
             return self._edited([table], refreshes, change)
         if len(refreshes) != 1:
@@ -4421,6 +4508,155 @@ class Workbook:
             ((step, refresh),) = _slicers_applied([(step, refresh)], self._package.platform)
         with _all_or_nothing(self._touched(refreshes, [step.to[0]] if step.to else [])):
             return {key: self._laid(key, step, refresh)}
+
+    def _pivot_formats_dropped(
+        self, table: tuple[str, str], definition: xlio.PivotTable
+    ) -> dict[tuple[str, str], tuple[tuple[str, ...], ...]]:
+        """The formats of pivot tables that :meth:`set_pivot_table` drops with a change.
+
+        Excel drops some of a table's own formats as its fields move, for good (capture
+        ``pivot_field_moves``): those naming a field or a data field that leaves, those of single
+        label cells whose fields change place; and as a field is grouped or ungrouped, in every
+        table on the pivot cache, those naming it (``pivot_regroup``). Nothing is written.
+
+        Args:
+            table: The pivot table, its sheet's name and its own (case aside).
+            definition: The table as it should be, as :meth:`set_pivot_table` takes it.
+
+        Returns:
+            Each table that loses formats, by its sheet's name and its own, with an entry per
+            format: the names of the fields it names, the values field by its caption
+            (``PivotTable.data_caption``), or none.
+
+        Raises:
+            KeyError: No such sheet or pivot table.
+            ValueError: A definition :meth:`set_pivot_table` refuses.
+        """
+        from xlio import _pivot_change, _pivot_moves
+
+        package = self._package
+        first = package._pivot_step(*table, True)
+        plan = _pivot_regroup.planned(first.table.cache, definition.cache)
+        keys = [(first.sheet, first.table.name), *(first.sharing if plan is not None else ())]
+        out = {}
+        for key in keys:
+            step = package._pivot_step(*key, True)
+            data, held, wanted = unprefixed(step.table_data), step.table, definition
+            lost: list[Sequence[int]] = []
+            if plan is not None:
+                data = _pivot_regroup.table_over_both(data, plan)
+                fromstring = xml.etree.ElementTree.fromstring
+                cache = fromstring(
+                    _pivot_regroup.cache_over_both(unprefixed(step.cache_data), plan)
+                )
+                held = read_pivot_table(fromstring(data), step.part,
+                                        read_cache(cache, step.cache, held.cache.id))  # fmt: skip
+                lost += _pivot_moves.naming(data, plan.renewed)
+                data = _pivot_regroup.renewed(data, plan)
+                wanted = (_pivot_regroup.over_both(definition, held, plan) if key == keys[0]
+                          else _pivot_regroup.followed(held, plan))  # fmt: skip
+            names = [f.name for f in first.table.cache.fields if f.database_field]
+            source: dict[str, list[CacheValue]] = {n: [] for n in names}
+            if any(not d.name for d in wanted.data_fields):
+                for record in first.table.cache.records():
+                    for n, value in zip(names, record, strict=False):
+                        source[n].append(value)
+            wanted = _pivot_change.checked(held, wanted, source)
+            lost += _pivot_moves.dropped(data, _pivot_moves.places(held),
+                                         _pivot_moves.places(wanted),
+                                         _pivot_change.numbered(held, wanted))  # fmt: skip
+            if lost:
+                out[key] = tuple(
+                    tuple(held.data_caption if j < 0 else held.fields[j].name for j in fields)
+                    for fields in lost
+                )
+        return out
+
+    def _changed(
+        self,
+        step: _PivotStep,
+        definition: xlio.PivotTable,
+        refresh: PivotRefresh,
+        cell: tuple[str, int, int] | None = None,
+    ) -> _PivotStep:
+        """The step with its table changed to ``definition``."""
+        from xlio import _pivot_change
+        from xlio._clear import parse_box
+
+        wanted = _pivot_change.checked(step.table, definition, refresh.source)
+        own = step.table.filters
+        data = _pivot_change.changed(unprefixed(step.table_data), step.table, wanted)
+        renamed = self._new_place(step, wanted.name, cell)
+        timed = _slicer_write.driven_fields(step.sheet, step.table, step.timelines)
+        paged = {p.field for p in wanted.page_fields}
+        paged -= {p.field for p in step.table.page_fields}
+        for f in wanted.filters:
+            name = step.table.fields[f.field].name
+            if f.field in paged and name not in timed:
+                raise ValueError(f"a {f.filter_type} filter of field {name!r}, which goes to "
+                                 "the page fields, where Excel keeps none")  # fmt: skip
+        step = _with_table(step, data)._replace(renamed=renamed, to=cell)
+        if cell is None and paged:  # room for them above (capture pivot_field_moves)
+            box = parse_box(step.table.location.ref)
+            need = page_places(step.table)[1] + 2
+            step = step._replace(down=max(0, need - box[0]) if box is not None else 0)
+        if wanted.filters == own:
+            return step
+        given = _pivot_filters.checked(wanted.filters, step.table, refresh)
+        today = (refresh.refreshed or datetime.datetime.now()).date()
+        data = _pivot_filters.given(data, given, step.table, timed, today, step.date1904)
+        return _with_table(step, data)
+
+    def _regrouped(
+        self,
+        table: tuple[str, str],
+        definition: xlio.PivotTable,
+        refreshes: Mapping[tuple[str, str], PivotRefresh],
+        cell: tuple[str, int, int] | None,
+        plan: _pivot_regroup.Regrouping,
+    ) -> dict[tuple[str, str], str]:
+        """Fields of the table's pivot cache grouped or ungrouped, in every table on it."""
+        self._whole_cache(refreshes)
+        first = self._package._pivot_step(*table, True)
+        touched = {plan.fields[k].name for k in (*plan.gone, *plan.renewed)}
+        drivers: tuple[xlio.SlicerCache | xlio.TimelineCache, ...] = first.views
+        for driver in drivers:
+            if driver.source_name in touched:
+                raise ValueError(f"a slicer or timeline of field {driver.source_name!r}, grouped "
+                                 "or ungrouped (not modeled yet)")  # fmt: skip
+        bases = {g.base for k in plan.added if (g := plan.fields[k].group) is not None}
+        for item in first.table.calculated_items:
+            if item.field in bases | plan.renewed:
+                raise ValueError(f"field {plan.fields[item.field].name!r} with calculated items "
+                                 "grouped, which Excel refuses")  # fmt: skip
+        fromstring = xml.etree.ElementTree.fromstring
+
+        def read(step: _PivotStep, cache_data: bytes, table_data: bytes) -> _PivotStep:
+            held = step.table.cache
+            cache = read_cache(fromstring(cache_data), step.cache, held.id)
+            cache = dataclasses.replace(cache, _records=held._records)
+            before = read_pivot_table(fromstring(table_data), step.part, cache)
+            step = step._replace(table=before, cache_data=cache_data, rebuilt=True)
+            return _with_table(step, table_data)
+
+        def change(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
+            data = _pivot_regroup.table_over_both(unprefixed(step.table_data), plan)
+            step = read(step, _pivot_regroup.cache_over_both(unprefixed(step.cache_data), plan),
+                        data)  # fmt: skip
+            step = _with_table(step, _pivot_regroup.renewed(data, plan))
+            mine = (step.sheet.casefold(), step.table.name.casefold()) == (
+                table[0].casefold(), table[1].casefold())  # fmt: skip
+            wanted = (_pivot_regroup.over_both(definition, step.table, plan) if mine
+                      else _pivot_regroup.followed(step.table, plan))  # fmt: skip
+            step = self._changed(step, wanted, refresh, cell if mine else None)
+            added = frozenset(plan.fields[k].name for k in plan.added)
+            bare = frozenset(plan.fields[k].name for k in plan.renewed
+                             if plan.fields[k].group is None)  # fmt: skip
+            step = read(step, _pivot_regroup.cache_after(step.cache_data, plan),
+                        _pivot_regroup.table_after(step.table_data, plan))  # fmt: skip
+            return step._replace(kept=added | bare, renewed=bare)
+
+        return self._edited(list(refreshes), refreshes, change)
 
     def _edited(
         self,

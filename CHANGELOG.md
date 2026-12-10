@@ -49,7 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   place, on another sheet too (capture `pivot_moved`); its fields moved between the rows, the
   columns and the page fields, taken off and put back, with the table's own formats following them
   as Excel rewrites them (capture `pivot_field_moves`). A definition that contradicts itself is
-  refused, naming where, before anything is written; groupings are refused. `add_pivot_table(filters=,
+  refused, naming where, before anything is written. Dates, numbers and items by hand are grouped
+  and ungrouped in every table on the cache (capture `pivot_regroup`). `add_pivot_table(filters=,
   multiple_field_filters=)` takes the same `PivotFilter`s, whose `None`s are derived: the type and
   the values alone give the comparison Excel writes. A date filter has whole days (`whole_day`)
   only where asked, as from Excel's menus.
@@ -344,6 +345,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   records' shapes (capture `pivot_field_moves`); a field off the table that one of them names keeps
   its items at a refresh, and an edit keeps the cache's items of every field off the table.
 - A pivot table's values field alone on the rows is left aligned in compact form.
+- A refresh empties the items of a field off the table, and keeps those of one with calculated
+  items, one grouping adds and one a format names, the items gone from the source marked and the new
+  ones last (capture `pivot_off_refresh`); numbers grouped in place keep none.
+- Pivot parts whose elements carry a prefix beside a default namespace are read and refreshed; with
+  another default namespace they are refused before anything is changed.
+- A column field's item labels repeated ("Repeat All Item Labels") stand over each column of their
+  item's block, in every form (capture `pivot_repeat_columns`, both platforms).
 - A pivot table with two or more values alone on its columns whose options show the Values row is
   refreshed with that row, the values field's caption above the values' names, in every form
   (capture `pivot_values_row`, both platforms).
