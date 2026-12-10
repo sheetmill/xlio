@@ -16,6 +16,7 @@ from xml.sax.saxutils import escape
 
 from xlio._collate import slicer_order
 from xlio._pivot import CacheField, PivotItem, PivotTable
+from xlio._pivot_filters import BLOCK, FILTER
 from xlio._pivot_write import PivotRefresh, chosen_items, identity, serial
 from xlio._slicers import SlicerCache, SlicerItem, TimelineCache
 
@@ -255,6 +256,7 @@ def driven(
     timelines: Sequence[TimelineCache],
     platform: str,
     plain: frozenset[str] = frozenset(),
+    beside: frozenset[tuple[str, str]] = frozenset(),
 ) -> Driven:
     """The refreshes of the tables on one pivot cache, and its slicers and timelines after them.
 
@@ -264,11 +266,19 @@ def driven(
         timelines: Its timeline caches.
         platform: Whose order of text sorts the slicers' items.
         plain: The slicer caches, by name, that do not sort by custom lists.
+        beside: The cache's tables that are left alone, by sheet and name, which stay connected.
 
     Raises:
         ValueError: A refresh that shows an item against a slicer, or a shape not captured.
     """
     members = list(members)
+    kept = frozenset((s.casefold(), t.casefold()) for s, t in beside)
+
+    def connected(cache: SlicerCache | TimelineCache) -> tuple[tuple[str, str], ...]:
+        here = {(m.sheet.casefold(), m.table.name.casefold()) for m in members}
+        return tuple(k for k in cache.tables
+                     if (k[0].casefold(), k[1].casefold()) in here | kept)  # fmt: skip
+
     choices = [_slicer_after(slicer, members) for slicer in slicers]
     after = []
     for slicer, (chosen, shared) in zip(slicers, choices, strict=True):
@@ -276,12 +286,11 @@ def driven(
         order = slicer_order(shared, platform, descending=slicer.sort_order == "descending",
                              lists=slicer.name not in plain)  # fmt: skip
         items = _items(slicer, chosen, shared, tables, slicers, timelines, order)
-        names = tuple((m.sheet, m.table.name) for m in tables)
-        after.append(dataclasses.replace(slicer, items=items, tables=names))
+        after.append(dataclasses.replace(slicer, items=items, tables=connected(slicer)))
     bounded = []
     for timeline in timelines:
         field = _field(timeline, members[0])
-        names = tuple((m.sheet, m.table.name) for m in members if _named(timeline, m))
+        names = connected(timeline)
         if not names:
             raise ValueError(f"the timeline {timeline.name!r} filters no pivot table (not "
                              "captured)")  # fmt: skip
@@ -353,7 +362,6 @@ def timeline_xml(data: bytes, before: TimelineCache, after: TimelineCache) -> by
     )  # fmt: skip
 
 
-_FILTER = re.compile(rb"<filter\b[^>]*>.*?</filter>", re.S)
 _X15 = "http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"
 
 
@@ -363,6 +371,7 @@ def date_filters(
     timelines: Sequence[TimelineCache],
     sliced: frozenset[str],
     date1904: bool,
+    moves: bool = True,
 ) -> bytes:
     """The table's definition with its timelines' filters, as a refresh rewrites them.
 
@@ -375,11 +384,12 @@ def date_filters(
         timelines: The timeline caches that filter it.
         sliced: The fields its slicers filter.
         date1904: The workbook's dates count from 1904.
+        moves: The ids of the filters it held move, as in a refresh.
     """
     if not timelines:
         return data
-    block = re.search(rb"<filters\b[^>]*>(.*?)</filters>", data, re.S)
-    stored = [m[0] for m in _FILTER.finditer(block[1])] if block is not None else []
+    block = BLOCK.search(data)
+    stored = [m[0] for m in FILTER.finditer(block[1] or b"")] if block is not None else []
     filters: list[bytes | None] = list(stored)
     for timeline in timelines:
         k = next(i for i, f in enumerate(table.cache.fields) if f.name == timeline.source_name)
@@ -391,9 +401,11 @@ def date_filters(
             for i in places:
                 filters[i] = None
             continue
-        last = max((f.id for f in table.filters), default=0)
-        number = table.filters[places[0]].id if places else last
-        number += 1 if table.fields[k].axis is not None or timeline.source_name in sliced else 2
+        last = max((f.id or 0 for f in table.filters), default=0)
+        number = (table.filters[places[0]].id or 0) if places else last
+        if moves or not places:
+            on = table.fields[k].axis is not None or timeline.source_name in sliced
+            number += 1 if on else 2
         new = _date_filter(timeline, k, number, date1904)
         if places:
             filters[places[0]] = new

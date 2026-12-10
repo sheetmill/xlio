@@ -462,21 +462,26 @@ def cache_xml(
     records: int,
     now: datetime.datetime,
     calculated: Sequence[CalculatedItem] = (),
+    stamps: bool = True,
 ) -> bytes:
     """The cache definition ``data`` as Excel writes it after ``refresh``.
 
-    ``calculated``: its calculated items, in file order.
+    ``calculated``: its calculated items, in file order. ``stamps``: who refreshed it and when, and
+    the fields' number formats, are the refresh's; an edit of a table leaves them.
     """
     data = unprefixed(data)
     root = re.search(rb"<pivotCacheDefinition\b[^>]*>", data)
     if root is None:
         raise ValueError("the pivot cache definition is not as Excel writes it")
     head = root[0]
-    if refresh.refreshed_by is None:  # an attribute the schema leaves optional
+    if not stamps:
+        pass
+    elif refresh.refreshed_by is None:  # an attribute the schema leaves optional
         head = re.sub(rb'\s+refreshedBy="[^"]*"', b"", head, count=1)
     else:
         head = _set_attr(head, b"refreshedBy", refresh.refreshed_by)
-    head = _set_attr(head, b"refreshedDate", repr(serial(now)))
+    if stamps:
+        head = _set_attr(head, b"refreshedDate", repr(serial(now)))
     head = _set_attr(head, b"recordCount", str(records))
     data = data[: root.start()] + head + data[root.end() :]
     fields = list(_FIELD.finditer(data))
@@ -485,7 +490,7 @@ def cache_xml(
     out, at = b"", 0
     for name, m in zip(names, fields, strict=True):
         element = m[0]
-        number_format = refresh.number_formats.get(name)
+        number_format = refresh.number_formats.get(name) if stamps else None
         if number_format is not None:
             open_tag = re.match(rb"<cacheField\b[^>]*>", element)
             assert open_tag is not None

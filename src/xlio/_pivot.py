@@ -281,6 +281,11 @@ class PivotFilter:
 
     The items hidden one by one, or by a slicer, are not filters: ``PivotItem.hidden``.
 
+    The reader fills ``id``, ``eval_order`` and ``whole_day``, and gives ``value1`` and ``value2``
+    as texts. Given to :mod:`xlio.edit`, ``None`` there and for ``auto_filter`` means "derive it",
+    in the form Excel writes for the type: the next id, an ``eval_order`` of -1 (Excel applies
+    filters in their order and ignores it), and the comparison made of ``value1`` and ``value2``.
+
     Attributes:
         field: The pivot field, by index (``fld``).
         filter_type: What it compares, as the file names it (``type``: ``captionEqual``,
@@ -289,24 +294,29 @@ class PivotFilter:
         eval_order: When it is applied among the filters (``evalOrder``).
         name: Its name, or ``None``; a timeline's filter has the field's.
         auto_filter: The comparison and its values, as an autofilter of one column, or ``None``.
-        whole_day: Dates compared by whole days (the ``x15`` extension's ``useWholeDay``).
+        whole_day: Dates compared by whole days (the ``x15`` extension's ``useWholeDay``);
+            without it, "equals" a day keeps its midnight alone. A new filter by given dates needs
+            it, ``True`` or ``False``; a relative one's ``None`` writes no mark.
         data_field: For a value or Top 10 filter, the data field whose totals it compares, by its
             place among the table's data fields (``iMeasureFld``), or ``None``.
         value1: The value it compares with, as the file stores it, a text (``stringValue1``), or
-            ``None``: a label or value filter's; the others' are in ``auto_filter`` alone.
+            ``None``: a label or value filter's; the others' are in ``auto_filter`` alone. Of a new
+            filter, a text or number for a label filter (the file keeps no difference: ``"5"`` is
+            5), a number for a value filter, a ``datetime`` for a date filter. A Top 10 filter's is
+            in its ``auto_filter`` (:class:`Top10`), which it needs.
         value2: The second, where it has two (``stringValue2``), or ``None``.
     """
 
     field: int
     filter_type: str
-    id: int
-    eval_order: int = 0
+    id: int | None = None
+    eval_order: int | None = None
     name: str | None = None
     auto_filter: AutoFilter | None = None
-    whole_day: bool = False
+    whole_day: bool | None = None
     data_field: int | None = None
-    value1: str | None = None
-    value2: str | None = None
+    value1: str | float | datetime.datetime | None = None
+    value2: str | float | datetime.datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)

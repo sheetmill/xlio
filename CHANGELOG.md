@@ -39,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a label or value filter compares with (`value1`, `value2`); `PivotTable.calculated_items` (`CalculatedItem`, in the solve order) and
   `PivotItem.calculated`; `PivotTable.custom_list_sort` and `multiple_field_filters`; and
   `PivotCache.refreshed`, when the cache was last refreshed.
+- `xlio.edit.Workbook.set_pivot_filters(table, filters, refreshes)`: a pivot table's filters by
+  label, value, date and Top 10 replaced, written as Excel's object model writes them, over the
+  records its cache holds; and `add_pivot_table(filters=, multiple_field_filters=)`. Both take the
+  reader's `PivotFilter`, whose `None`s are derived: the type and the values alone give the
+  comparison Excel writes. A date filter's `whole_day` is written as given and needed beside given
+  dates.
 - `xlio.cache_field_names(headers)`: the names a pivot cache gives a source's fields, a repeated
   header numbered as Excel numbers it (`Units`, `Units2`), for `PivotRefresh.source` and
   `xlrecalc.pivot.compute`'s inputs.
@@ -284,6 +290,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plain items gone from the source; what Excel refuses to refresh beside them is refused. A
   formula Excel rewrites as it saves it (`East+West` to `Region[East]+Region[West]`) is written as
   `PivotRefresh.calculated_items` gives it, and refused where the refresh gives none.
+- A refresh writes a pivot table's filters anew, as Excel does: the days a relative date filter
+  spans counted from the refresh's day, an equals filter as a list of its value, and a filter that
+  can apply nothing dropped (a label filter on dates, a date filter on none, one by a data field
+  the table lacks). `measureFilter` marks the fields filtered by value.
 - `PivotRefresh.page_items`: the item each page field shows, as the computation took it; a page
   item its slicer chose that left the source gives way to all, as in Excel (capture
   `pivot_slicer_states`).

@@ -170,6 +170,8 @@ def test_filters_and_calculated_items():
         0,
         "valueBetween",
         1,
+        0,
+        whole_day=False,
         data_field=1,
         value1="2",
         value2="5",

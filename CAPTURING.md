@@ -239,6 +239,9 @@ Some rules rest on captures that other sheetmill projects keep, cited with a lin
   ([`whitespace.tsv`](https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/whitespace.tsv));
 - dynamic-array and rich-value metadata
   ([`arrays.tsv`](https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/arrays.tsv));
+- pivot tables with filters by label, value, date and Top 10, refreshed on both platforms: which
+  filters a refresh drops, and how it rewrites the others
+  ([`pivot_filter.tsv`](https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/windows/pivot_filter.tsv));
 - text results read by Excel
   ([`test_excel_live.py`](https://github.com/sheetmill/xlrecalc/blob/main/tests/test_excel_live.py));
 - when Excel recalculates on opening: it keeps the cached values of a file it saved itself and
@@ -527,3 +530,7 @@ other Excel-saved workbooks, the VBA project kept byte for byte.
 `tests/files/marker_typed.xlsx`, `iterate_cached.xlsx` and `excel_formulas.xlsx` were saved by
 Excel for Mac for xlrecalc's tests (https://github.com/sheetmill/xlrecalc/blob/main/CAPTURING.md)
 and copied from there, stripped of paths and editors.
+`tests/files/pivot_set_filters.xlsx` was saved by Excel for Windows (Microsoft 365, build
+16.0.20527.20196, on 2026-12-09) after its object model made a pivot table for each kind of filter
+and added the filter (`PivotFilters.Add2`; whole days asked for with given dates alone); it is
+stripped of names and paths.
