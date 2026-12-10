@@ -74,9 +74,9 @@ def ref(case: str) -> str:
 records = slicers.records
 
 
-def _steps() -> dict[str, list[dict[str, object]]]:
+def _steps(cases: dict[str, dict[str, Any]] = CASES) -> dict[str, list[dict[str, object]]]:
     out: dict[str, list[dict[str, object]]] = {}
-    for k, (name, case) in enumerate(CASES.items()):
+    for k, (name, case) in enumerate(cases.items()):
         build: dict[str, object] = {
             "op": "pivot_table", "source": f"Data!{slicers.REF}", "destination": "Pivot!A3",
             "name": "PT", "values": [{"field": "Amount", "function": "sum"}],
