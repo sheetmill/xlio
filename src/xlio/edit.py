@@ -4699,13 +4699,14 @@ class Workbook:
 
         Read over the workbook as edited so far, its pending cells included; a formula's value is
         its cached one. A cache that is missing matches its source, and nothing else: one that
-        cannot be compared is there, with the reason (:attr:`StaleSource.not_compared`). Dates match
+        cannot be compared is there, with the reason (``not_compared``). Dates match
         to the second, numbers to 15 digits, texts whatever their case, which a record does not
         tell; a header shown through a number format is taken as its field's name.
 
         Returns:
-            A :class:`StaleSource` by :attr:`xlio.PivotCache.part`. A source of another size has no
-            list of its cells; where the size is the same, every cell that differs is listed.
+            A :class:`StaleSource` by the cache's part (``PivotCache.part``). A source of another
+            size has no list of its cells; where the size is the same, every cell that differs is
+            listed.
 
         Raises:
             PackageError: The edited package cannot be read back.
