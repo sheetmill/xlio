@@ -43,8 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   label, value, date and Top 10 replaced, written as Excel's object model writes them, over the
   records its cache holds; and `add_pivot_table(filters=, multiple_field_filters=)`. Both take the
   reader's `PivotFilter`, whose `None`s are derived: the type and the values alone give the
-  comparison Excel writes. A date filter's `whole_day` is written as given, and `None` as Excel's
-  menus write one, without it.
+  comparison Excel writes. A date filter has whole days (`whole_day`) only where asked, as from
+  Excel's menus.
 - `xlio.edit.Workbook.set_slicer_items(cache, items, refreshes)` and
   `set_timeline_selection(cache, selection, refreshes)`: a slicer's items or a timeline's dates
   chosen, with every pivot table it filters, as Excel writes a choice made in the view.
@@ -306,7 +306,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   can apply nothing dropped (a label filter on dates, a date filter on none, one by a data field
   the table lacks). `measureFilter` marks the fields filtered by value.
 - A pivot table with a slicer beside a filter by label, value, date or Top 10 is refreshed (capture
-  `pivot_slicer_filters`, both platforms), refused before: `PivotRefresh.kept_records` says which
+  `pivot_slicer_filters`, `pivot_two_filters`, both platforms), refused before: `PivotRefresh.kept_records` says which
   records a label or date filter keeps, which mark the slicer's items without data; a filter by
   value or Top 10 marks none.
 - `PivotRefresh.page_items`: the item each page field shows, as the computation took it; a page

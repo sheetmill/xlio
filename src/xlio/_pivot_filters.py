@@ -41,6 +41,8 @@ _WHOLE_DAY = (
     '<x15:pivotFilter useWholeDay="1"/></ext></extLst>'
 )
 
+_WHOLE = b'pivotFilter useWholeDay="1"'
+
 
 def _month(year: int, month: int) -> datetime.date:
     """The first day of a month, ``month`` counted on past the year's end or back before it."""
@@ -197,6 +199,21 @@ def _replaced(data: bytes, filters: Sequence[bytes]) -> bytes:
     after = re.search(rb"<(?:rowHierarchiesUsage|colHierarchiesUsage|extLst)\b", data[_top(data) :])
     at = _top(data) + after.start() if after is not None else data.rindex(b"</")
     return data[:at] + made + data[at:]
+
+
+def _versioned(data: bytes, had: bool, timed: bool) -> bytes:
+    """The definition with the version a filter by whole days needs, the first Excel reads it in.
+
+    5 in every table Excel gives one, 3 in one without (``tests/files/pivot_set_filters.xlsx``), and
+    3 again once the last is cleared (capture ``pivot_two_filters``, case ``whole_cleared``), but
+    for a table a timeline filters. ``had``: it held one before.
+    """
+    pattern = rb'(<pivotTableDefinition\b[^>]*\sminRefreshableVersion=")%s"'
+    if _WHOLE in data:
+        return re.sub(pattern % b"[0-4]", rb'\g<1>5"', data, count=1)
+    if had and not timed:
+        return re.sub(pattern % b"5", rb'\g<1>3"', data, count=1)
+    return data
 
 
 def _top(data: bytes) -> int:
@@ -379,6 +396,7 @@ def given(
     own = (
         dict(zip(table.filters, stored, strict=False)) if len(stored) == len(table.filters) else {}
     )
+    whole = block is not None and _WHOLE in block[0]
     names = [f.name for f in table.cache.fields]
     filters = [*(f for f in own if f not in filters and f.filter_type == "dateBetween"
                  and names[f.field] in timed), *filters]  # fmt: skip
@@ -391,4 +409,4 @@ def given(
         if f.id is None:
             highest += 1
         out.append(filter_xml(f, highest, today, date1904))
-    return measured(_replaced(data, out), table)
+    return measured(_versioned(_replaced(data, out), whole, bool(timed)), table)

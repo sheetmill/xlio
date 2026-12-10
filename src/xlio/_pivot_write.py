@@ -157,9 +157,10 @@ class PivotRefresh:
             the next item that has data, as in Excel. A field left out shows what it showed; the
             choice of one whose only item a slicer chose and the source lost is ``None``, as
             Excel then shows all (capture ``pivot_slicer_states``).
-        kept_records: For each field with filters of its own, by name, whether they keep each
-            record of ``source``, as ``compute`` gives it. Needed where a slicer on another field
-            stands beside a label or date filter, which marks the slicer's items without data.
+        kept_records: For each field with label or date filters, by name, whether those keep each
+            record of ``source``, as ``compute`` gives it, a filter by value aside. Needed where a
+            slicer on another field stands beside a label or date filter, which marks the slicer's
+            items without data.
     """
 
     source: Mapping[str, Sequence[CacheValue]]

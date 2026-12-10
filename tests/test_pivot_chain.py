@@ -47,6 +47,7 @@ from capture import (
     pivot_tabular,
     pivot_tabular_functions,
     pivot_totals,
+    pivot_two_filters,
     pivot_values_first,
 )
 
@@ -511,18 +512,13 @@ _SLICED = [(m, c) for m, cases in (
     (pivot_slicers, pivot_slicers.CASES), (pivot_slicer_states, pivot_slicer_states.NAMES),
     (pivot_calc_items, pivot_calc_items.CASES),
     (pivot_slicer_filters, pivot_slicer_filters.CASES),
+    (pivot_two_filters, pivot_two_filters.CASES),
 ) for c in cases]  # fmt: skip
-
-
-_COMPUTE_DIFFERS = {
-    "top_columns": "compute drops the column items a Top 10 filter on the rows leaves without "
-    "data, which Excel keeps",
-}
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize(("suite", "case"), _SLICED, ids=[f"{m.SUITE}-{c}" for m, c in _SLICED])
-def test_slicers_timelines_and_calculated_items_computed(suite, case, platform, request):
+def test_slicers_timelines_and_calculated_items_computed(suite, case, platform):
     """The tables slicers and timelines filter, and those with calculated items, their refresh
     computed (captures ``pivot_slicers``, ``pivot_slicer_states``, ``pivot_calc_items``)."""
     from tests import test_pivot_calc_items as items
@@ -541,8 +537,6 @@ def test_slicers_timelines_and_calculated_items_computed(suite, case, platform, 
         with pytest.raises(xlrecalc.UnsupportedError):
             _chain(tables["Pivot", "PT"], excel["Pivot", "PT"], platform)
         return
-    if case in _COMPUTE_DIFFERS:
-        request.applymarker(pytest.mark.xfail(reason=_COMPUTE_DIFFERS[case], strict=True))
     refreshes = {}
     for key, excel in _captured(rows, data).items():
         table = tables[key]

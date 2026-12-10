@@ -1,5 +1,6 @@
 """Pivot tables with slicers and timelines refreshed, as Excel refreshes them on both platforms
-(captures ``pivot_slicers``, ``pivot_slicer_states``, ``pivot_slicer_filters``)."""
+(captures ``pivot_slicers``, ``pivot_slicer_states``, ``pivot_slicer_filters``,
+``pivot_two_filters``)."""
 
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from capture import pivot_slicer_filters, pivot_slicer_states, pivot_slicers
+from capture import pivot_slicer_filters, pivot_slicer_states, pivot_slicers, pivot_two_filters
 
 import xlio
 import xlio.edit
@@ -30,8 +31,8 @@ D = datetime.datetime
 def _before(suite: str, case: str) -> bytes:
     if suite == "pivot_slicer_states":
         return pivot_slicer_states.before(case)
-    files = pivot_slicer_filters.FILES if suite == "pivot_slicer_filters" else pivot_slicers.FILES
-    return (files / f"{case}.before.xlsx").read_bytes()
+    suites = {m.SUITE: m for m in (pivot_slicers, pivot_slicer_filters, pivot_two_filters)}
+    return (suites[suite].FILES / f"{case}.before.xlsx").read_bytes()
 
 
 def _value(text: str):
@@ -127,6 +128,7 @@ CASES = [
     *(("pivot_slicers", c) for c in pivot_slicers.CASES),
     *(("pivot_slicer_states", c) for c in pivot_slicer_states.NAMES),
     *(("pivot_slicer_filters", c) for c in pivot_slicer_filters.CASES),
+    *(("pivot_two_filters", c) for c in pivot_two_filters.CASES),
 ]
 
 
@@ -136,6 +138,10 @@ KEEPS: dict[str, tuple[str, Callable[[Any], bool]]] = {
     "own_label": ("Region", lambda v: "t" in v),
     "dates": ("Date", lambda v: D(2024, 3, 1) <= v < D(2025, 1, 1)),
     "own_dates": ("Date", lambda v: D(2024, 3, 1) <= v < D(2025, 1, 1)),
+    "label_value": ("Region", lambda v: "o" not in v),
+    "label_top": ("Region", lambda v: "o" not in v),
+    "dates_top": ("Date", lambda v: D(2024, 3, 1) <= v < D(2025, 1, 1)),
+    "own": ("Region", lambda v: "o" not in v),
 }
 """The cases filtered by label or date: the field, and the values the filter keeps."""
 

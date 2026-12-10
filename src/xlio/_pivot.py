@@ -281,10 +281,10 @@ class PivotFilter:
 
     The items hidden one by one, or by a slicer, are not filters: ``PivotItem.hidden``.
 
-    The reader fills ``id``, ``eval_order`` and ``whole_day``, and gives ``value1`` and ``value2``
-    as texts. Given to :mod:`xlio.edit`, ``None`` there and for ``auto_filter`` means "derive it",
-    in the form Excel writes for the type: the next id, an ``eval_order`` of -1 (Excel applies
-    filters in their order and ignores it), and the comparison made of ``value1`` and ``value2``.
+    The reader fills ``id`` and ``eval_order``, and gives ``value1`` and ``value2`` as texts. Given
+    to :mod:`xlio.edit`, ``None`` there and for ``auto_filter`` means "derive it", in the form Excel
+    writes for the type: the next id, an ``eval_order`` of -1 (Excel applies filters in their order
+    and ignores it), and the comparison made of ``value1`` and ``value2``.
 
     Attributes:
         field: The pivot field, by index (``fld``).
@@ -295,8 +295,8 @@ class PivotFilter:
         name: Its name, or ``None``; a timeline's filter has the field's.
         auto_filter: The comparison and its values, as an autofilter of one column, or ``None``.
         whole_day: Dates compared by whole days (the ``x15`` extension's ``useWholeDay``);
-            without it, "equals" a day keeps its midnight alone. Of a new filter, ``None`` is
-            ``False``: Excel's menus, and its object model unless asked, write no mark
+            without it, "equals" a day keeps its midnight alone. Excel's menus, and its object
+            model unless asked, write no mark
             (https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/windows/pivot_whole_day.tsv).
         data_field: For a value or Top 10 filter, the data field whose totals it compares, by its
             place among the table's data fields (``iMeasureFld``), or ``None``.
@@ -314,7 +314,7 @@ class PivotFilter:
     eval_order: int | None = None
     name: str | None = None
     auto_filter: AutoFilter | None = None
-    whole_day: bool | None = None
+    whole_day: bool = False
     data_field: int | None = None
     value1: str | float | datetime.datetime | None = None
     value2: str | float | datetime.datetime | None = None

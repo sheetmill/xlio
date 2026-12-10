@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
+from capture import pivot_two_filters
 
 import xlio
 import xlio.edit
@@ -60,7 +61,7 @@ def _plain(f: xlio.PivotFilter) -> xlio.PivotFilter:
     values = [*values, None, None]
     return xlio.PivotFilter(
         f.field, f.filter_type, data_field=f.data_field, value1=values[0], value2=values[1],  # type: ignore[arg-type]
-        whole_day=True if f.filter_type.startswith("date") else None,
+        whole_day=f.filter_type.startswith("date"),
         auto_filter=f.auto_filter if column.top10 is not None else None,
     )  # fmt: skip
 
@@ -100,6 +101,39 @@ def test_a_tables_own_filters_given_back_stay(excel, name):
     table, refresh, definition = excel[name]
     made = _edited(FILE.read_bytes(), name, table.filters, refresh)
     assert _part(made, name)[1] == definition
+
+
+def _version(data: bytes) -> bytes:
+    found = re.search(rb'\sminRefreshableVersion="(\d+)"', data)
+    assert found is not None
+    return found[1]
+
+
+def test_whole_days_raise_the_version_a_table_needs(excel):
+    """On a table without a filter, as on Excel's own (every one of them)."""
+    for name, (table, _, definition) in excel.items():
+        whole = any(f.whole_day for f in table.filters)
+        assert (name, _version(definition)) == (name, b"5" if whole else b"3")
+    table, refresh, _ = excel["d_between"]  # and lower it again once cleared, as Excel does
+    cleared = _edited(FILE.read_bytes(), table.name, (), refresh)
+    assert _version(_part(cleared, table.name)[1]) == b"3"
+    for case, version in (("whole", b"5"), ("whole_cleared", b"3")):
+        with xlio.open(pivot_two_filters.FILES / f"{case}.before.xlsx") as book:
+            (stored,) = book["Pivot"].pivot_tables
+            assert _version(book.parts.read(stored.part)) == version
+    table, refresh, _ = excel["r_date_this_week"]
+    assert _version(_part(FILE.read_bytes(), table.name)[1]) == b"3"
+    for whole, version in ((True, b"5"), (False, b"3")):
+        f = xlio.PivotFilter(DATE, "dateNewerThan", value1=D(2024, 1, 5), whole_day=whole)
+        made = _edited(FILE.read_bytes(), table.name, [f], refresh)
+        assert _version(_part(made, table.name)[1]) == version
+        out = io.BytesIO()
+        with xlio.edit.open(FILE) as package:
+            package.sheet("Pivot").add_pivot_table(
+                f"Data!{table.cache.source.ref}", refresh, row=3, column=20, name="New",
+                rows=["Date"], values=[("Amount", "sum")], filters=[f])  # fmt: skip
+            package.save_to(out)
+        assert _version(_part(out.getvalue(), "New")[1]) == version
 
 
 def _built(table: xlio.PivotTable, refresh: PivotRefresh, filters, **more) -> xlio.PivotTable:
@@ -183,11 +217,10 @@ def test_an_edit_needs_the_tables_refresh(excel):
 def test_whole_days_as_given(excel):
     table, refresh, _ = excel["d_specific_date"]
     for whole, when, value in ((True, D(2024, 1, 5, 18), "45296.75"),
-                               (False, D(2024, 1, 5), "45296"),
-                               (None, D(2024, 1, 5), "45296")):  # fmt: skip
+                               (False, D(2024, 1, 5), "45296")):  # fmt: skip
         f = xlio.PivotFilter(DATE, "dateEqual", value1=when, whole_day=whole)
         after, text = _part(_edited(FILE.read_bytes(), table.name, [f], refresh), table.name)
-        assert after.filters[0].whole_day is bool(whole)
+        assert after.filters[0].whole_day is whole
         assert f'<customFilter val="{value}"/>'.encode() in text
     f = xlio.PivotFilter(DATE, "today", whole_day=True)  # the mark on a relative date's too
     after, _ = _part(_edited(FILE.read_bytes(), table.name, [f], refresh), table.name)

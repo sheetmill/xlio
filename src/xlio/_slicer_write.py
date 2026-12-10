@@ -148,11 +148,12 @@ def _passing(
 def _filtered(member: Member, timed: frozenset[str]) -> dict[str, Sequence[bool]]:
     """Which records each field's label and date filters keep, a timeline's left out.
 
-    A filter by value or Top 10 marks no slicer's items, nor does one on a field on no axis, which
-    applies nothing (capture ``pivot_slicer_filters``, both platforms).
+    A filter by value or Top 10 marks no slicer's items, beside another of its field or not, nor
+    does one on a field on no axis, which applies nothing (captures ``pivot_slicer_filters``,
+    ``pivot_two_filters``, both platforms).
 
     Raises:
-        ValueError: The refresh does not say, or the field has a filter by value too.
+        ValueError: The refresh does not say.
     """
     table, given = member.table, member.refresh.kept_records
     count = len(next(iter(member.refresh.source.values()), ()))
@@ -166,9 +167,6 @@ def _filtered(member: Member, timed: frozenset[str]) -> dict[str, Sequence[bool]
                 continue
             raise ValueError(f"a slicer beside a filter of the field {name!r} by {f.filter_type}: "
                              "the refresh needs the records it keeps (kept_records)")  # fmt: skip
-        if any(g.field == f.field and kind_of(g.filter_type) == "value" for g in table.filters):
-            raise ValueError(f"a slicer beside filters of the field {name!r} by label or date and "
-                             "by value (kept_records does not tell them apart)")  # fmt: skip
         if len(given[name]) != count:
             raise ValueError(f"the refresh's kept_records of field {name!r} are not one a record")
         out[name] = given[name]
