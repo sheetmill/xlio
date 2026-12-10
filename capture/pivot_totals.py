@@ -150,11 +150,13 @@ def mac_refreshes(
     method: str,
     records: Callable[[bytes], list[list[str]]] = pivot_refresh.records,
     table: str = "1",
+    body: Callable[[str], str] | None = None,
 ) -> Path:
     """``tests/captures/<suite>.tsv``: each case's base opened in Excel for Mac, sheet
     ``Next``'s ``ref`` copied over ``Data`` (nothing copied where ``ref`` gives ``None``), the
     pivot table refreshed and a copy saved. ``table``: which of sheet ``Pivot``'s, as
-    AppleScript names it (``"PT"`` quoted, or its number)."""
+    AppleScript names it (``"PT"`` quoted, or its number); ``body``: a case's own AppleScript
+    lines on the workbook ``wb`` instead of the copy and the refresh."""
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
@@ -175,8 +177,12 @@ def mac_refreshes(
                 'tell application "Microsoft Excel"\nset display alerts to false\n'
                 f"open workbook workbook file name {_quoted(str(src))}\nend tell\ndelay 1",
                 'tell application "Microsoft Excel"\nset wb to active workbook\n'
-                + copy
-                + f'refresh table (pivot table {table} of worksheet "Pivot" of wb)\nend tell',
+                + (
+                    body(case)
+                    if body is not None
+                    else copy + f'refresh table (pivot table {table} of worksheet "Pivot" of wb)\n'
+                )
+                + "end tell",
                 'tell application "Microsoft Excel" to save workbook as active workbook '
                 f"filename {_quoted(str(out))} file format workbook normal file format",
             ]
