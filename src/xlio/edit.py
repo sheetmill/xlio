@@ -40,6 +40,7 @@ import xlio
 from xlio import (
     _pivot_calc_write,
     _pivot_filters,
+    _pivot_join,
     _pivot_regroup,
     _slicer_parts,
     _slicer_write,
@@ -88,6 +89,7 @@ from xlio._pictures_write import prepare as prepare_pictures
 from xlio._pivot import ALL_ITEMS, CacheValue, read_cache, read_pivot_table
 from xlio._pivot_borders import bordered, draws_borders, frame_sides, table_borders
 from xlio._pivot_formats import cell_formats, restyle
+from xlio._pivot_source import rebuilt_table
 from xlio._pivot_write import (
     CACHE_TYPE,
     FUNCTIONS,
@@ -362,6 +364,7 @@ class Sheet:
         self._find_pivot: Callable[[str, str, bool], _PivotStep] | None = None
         self._edit_platform: Platform = "windows"
         self._pivot_adds: list[_PivotAdd] = []
+        self._joins: tuple[str, str] | None = None  # the table whose cache the next one joins
         self._pivot_removes: list[_PivotStep] = []
         self._pivot_room: Callable[[str], _PivotRoom] | None = None
         self._styles: Callable[[], Styles] | None = None
@@ -1872,6 +1875,7 @@ class Sheet:
             raise ValueError("a sheet not from a package")
         if self._package is None:
             raise ValueError("a sheet not from a package")
+        fromstring = xml.etree.ElementTree.fromstring
         written, box = self._package._pivot_source(source)
         if row < 1 or column < 1:
             raise ValueError(f"a pivot table at row {row}, column {column}, off the sheet")
@@ -1881,6 +1885,11 @@ class Sheet:
                for n, g in refresh.groups.items()):  # fmt: skip
             raise ValueError("a source field grouped on another")
         formulas = {n: f.removeprefix("=") for n, f in (calculated_fields or {}).items()}
+        joined = None if self._joins is None else self._package._joined(*self._joins)
+        if joined is not None:
+            own = fromstring(new_cache_xml(written, names, formats, _new_uid()))
+            _pivot_join.checked(joined.cache, read_cache(own, "", None).source, refresh, formulas)
+            refresh = _pivot_join.aligned(joined.cache, refresh)
         build, refresh = _resolve_build(
             names, box, refresh, formats, rows, columns, pages, values, fields, form,
             values_axis, values_position, formulas,
@@ -1907,7 +1916,6 @@ class Sheet:
         cache_data = new_cache_xml(written, names, formats, uid, refresh.groups,
                                    formulas)  # fmt: skip
         table_data = new_table_xml(name, top_left, build, _new_uid())
-        fromstring = xml.etree.ElementTree.fromstring
         root = fromstring(table_data)
         table = read_pivot_table(root, "", read_cache(fromstring(cache_data), "", None))
         if refresh.calculated_items:
@@ -1984,9 +1992,31 @@ class Sheet:
                 self.set(r, c, value, style=styles._index("cellXfs", xf))
         self._steps += [MergeStep("mark", m) for m in merges]
         when = refresh.refreshed or datetime.datetime.now()
-        self._pivot_adds.append(_PivotAdd(name, new, cache_data, table_data, table, refresh,
-                                          at, when))  # fmt: skip
+        self._pivot_adds.append(_PivotAdd(
+            name, new, cache_data, table_data, table, refresh, at, when,
+            None if joined is None else joined.part, None if joined is None else joined.added,
+        ))  # fmt: skip
         return name
+
+    def _add_joined(
+        self, cache_of: tuple[str, str], source: str, refresh: PivotRefresh, **settings: Any
+    ) -> str:
+        """:meth:`add_pivot_table` on the pivot cache of a table that exists, or was added before.
+
+        As Excel puts a second table over a source on the first's cache (capture ``pivot_join``):
+        the refresh's source is the cache's records, its groups, calculated fields and calculated
+        items the cache's own.
+
+        Raises:
+            KeyError: No such sheet or pivot table.
+            ValueError: A refresh that contradicts the cache, or what :meth:`add_pivot_table`
+                refuses; nothing is written.
+        """
+        self._joins = cache_of
+        try:
+            return self.add_pivot_table(source, refresh, **settings)
+        finally:
+            self._joins = None
 
     def remove_pivot_table(self, name: str) -> None:
         """Remove a pivot table, as Excel's Clear All over its whole range does.
@@ -2308,13 +2338,7 @@ def _source_changed(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
         ValueError: A rebuild not captured.
     """
     from xlio._pivot_formats import read_formats
-    from xlio._pivot_source import (
-        broken_groupings,
-        field_map,
-        rebuilt_cache,
-        rebuilt_table,
-        with_added,
-    )
+    from xlio._pivot_source import broken_groupings, field_map, rebuilt_cache, with_added
 
     cache = step.table.cache
     names = [f.name for f in cache.fields if f.database_field]
@@ -2464,6 +2488,18 @@ class _PivotAdd(NamedTuple):
     refresh: PivotRefresh
     layout: Any
     when: datetime.datetime
+    joins: str | None = None
+    """The pivot cache's part it joins, stored."""
+    joins_added: _PivotAdd | None = None
+    """The table added before on whose cache it goes."""
+
+
+class _Joined(NamedTuple):
+    """The pivot cache a new table joins."""
+
+    cache: xlio.PivotCache
+    part: str | None
+    added: _PivotAdd | None
 
 
 class _PivotRoom(NamedTuple):
@@ -3420,8 +3456,56 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
 _REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 
-def _add_pivot(edit: PackageEdit, workbook: str, sheet: str, a: _PivotAdd) -> None:
-    """A new pivot table's parts and relationships, and its cache listed in the workbook."""
+def _add_joined_pivot(
+    edit: PackageEdit, workbook: str, sheet: str, a: _PivotAdd, cache: str
+) -> None:
+    """A new pivot table's part on a pivot cache that is there, which lists its fields' values.
+
+    Who refreshed the cache and when stay (capture ``pivot_join``).
+    """
+    data = unprefixed(edit.read(cache))
+    held = read_cache(xml.etree.ElementTree.fromstring(data), cache, None)
+    records = next((t for _, kind, t, external in edit.relationships(cache)
+                    if not external and kind.endswith("/pivotCacheRecords")), None)  # fmt: skip
+    names = [f.name for f in held.fields]
+    shared = _pivot_join.listed(held, a.refresh)
+    if any(tuple(shared[f.name]) != f.items for f in held.fields if f.name in shared):
+        groups = {f.name: f.group for f in held.fields if f.group is not None
+                  and (f.group.range is not None or f.group.discrete)}  # fmt: skip
+        refresh = dataclasses.replace(a.refresh, shared_items=shared, groups=groups)
+        count = len(next(iter(refresh.source.values())))
+        edit.set(cache, cache_xml(data, refresh, names, count, a.when, held._calculated,
+                                  stamps=False))  # fmt: skip
+        if records is not None:
+            edit.set(records, records_xml(edit.read(records), refresh, names, count))
+    book = edit.read(workbook)
+    rid = next(r for r, _, t, external in edit.relationships(workbook)
+               if t == cache and not external)  # fmt: skip
+    entry = next(m[0] for m in re.finditer(rb"<(?:[\w.-]+:)?pivotCache\b[^>]*>", book)
+                 if b'"%s"' % rid.encode() in m[0])  # fmt: skip
+    number = re.search(rb'\bcacheId="(\d+)"', entry)
+    assert number is not None
+    part = edit.free_name("xl/pivotTables/pivotTable{}.xml")
+    order = [f.name for f in a.table.cache.fields]
+    table, build = a.table_data, a.table
+    if order != names:  # the cache's fields in their own order
+        table = rebuilt_table(table, [order.index(n) for n in names])
+        build = read_pivot_table(xml.etree.ElementTree.fromstring(table), part, held)
+    table = table.replace(b'cacheId="0"', b'cacheId="%s"' % number[1], 1)
+    # the fields grouping added and the table does not place list their groups as stored
+    items = {f.name: [xlio.PivotItem("data", k, v) for k, v in enumerate(f.group.items)]
+             for f in held.fields if f.group is not None and not f.database_field}  # fmt: skip
+    given = dataclasses.replace(a.refresh, items={**items, **a.refresh.items})
+    edit.add(part, table_xml(table, build, given, a.layout), TABLE_TYPE)
+    edit.relate(part, cache, f"{_REL}/pivotCacheDefinition")
+    edit.relate(sheet, part, f"{_REL}/pivotTable")
+
+
+def _add_pivot(edit: PackageEdit, workbook: str, sheet: str, a: _PivotAdd) -> str:
+    """A new pivot table's parts and relationships, and its cache listed in the workbook.
+
+    Returns the cache's part.
+    """
     cache = edit.free_name("xl/pivotCache/pivotCacheDefinition{}.xml")
     records = edit.free_name("xl/pivotCache/pivotCacheRecords{}.xml")
     part = edit.free_name("xl/pivotTables/pivotTable{}.xml")
@@ -3443,6 +3527,7 @@ def _add_pivot(edit: PackageEdit, workbook: str, sheet: str, a: _PivotAdd) -> No
     edit.add(part, table_xml(table, a.table, a.refresh, a.layout), TABLE_TYPE)
     edit.relate(part, cache, f"{_REL}/pivotCacheDefinition")
     edit.relate(sheet, part, f"{_REL}/pivotTable")
+    return cache
 
 
 # The workbook's children after pivotCaches (ECMA-376 Part 1, 18.2.27).
@@ -3728,6 +3813,35 @@ class Package:
                                   plain=_plain_sorts(reading, slicers),
                                   sheet_ids=_sheet_ids(reading))  # fmt: skip
         raise KeyError(f"no pivot table named {name!r} on sheet {sheet!r}")
+
+    def _joined(self, sheet: str, name: str) -> _Joined:
+        """The pivot cache of a table, stored or added in this edit."""
+        for mine in self._sheets.values():
+            for a in mine._pivot_adds if mine.name.casefold() == sheet.casefold() else ():
+                if a.name.casefold() == name.casefold():
+                    return self._joined_of(a)
+        step = self._pivot_step(sheet, name, True)
+        for other in self._sheets.values():
+            if any(p.cache == step.cache for p in other._pivot_steps):
+                raise ValueError(f"the pivot cache of {name!r} is changed already: save the "
+                                 "package first")  # fmt: skip
+        return _Joined(step.table.cache, step.cache, None)
+
+    def _joined_of(self, a: _PivotAdd) -> _Joined:
+        """The cache of a table added before, its own or the one it joined."""
+        table = a.table
+        names = [f.name for f in table.cache.fields if f.database_field]
+        columns = [list(a.refresh.source[n]) for n in names]
+        fields = tuple(
+            dataclasses.replace(f, items=tuple(a.refresh.shared_items.get(f.name, ())),
+                                group=a.refresh.groups.get(f.name, f.group))
+            for f in table.cache.fields)  # fmt: skip
+        cache = dataclasses.replace(
+            table.cache, fields=fields, _calculated=tuple(a.refresh.calculated_items),
+            _records=lambda: iter(list(zip(*columns, strict=True))),
+        )  # fmt: skip
+        own = a.joins is None and a.joins_added is None
+        return _Joined(cache, a.joins, a if own else a.joins_added)
 
     def _pivot_source(self, source: str) -> tuple[str, Box]:
         """Where a new pivot table reads: its ``worksheetSource``'s attributes, and the range.
@@ -4086,6 +4200,15 @@ class Package:
                     hooks, inserts = combine(stages)
                     layouts[s.name] = layout._replace(elements=hooks, inserts=inserts)
                     edits.setdefault(s.name, {})
+            made: dict[int, str] = {}  # the new tables last, those joining another's cache after it
+            adds = [(s, a) for s in parted for a in s._pivot_adds]
+            for s, a in adds:
+                if a.joins is None and a.joins_added is None:
+                    made[id(a)] = _add_pivot(edit, self.workbook_part, s.part, a)
+            for s, a in adds:
+                part = made[id(a.joins_added)] if a.joins_added is not None else a.joins
+                if part is not None:
+                    _add_joined_pivot(edit, self.workbook_part, s.part, a, part)
             for v in views:
                 if isinstance(v, _slicer_parts.RemoveView) and v.cache is not None:
                     _slicer_parts.remove_cache(edit, self.workbook_part, v.kind, v.cache)
@@ -4198,8 +4321,6 @@ class Package:
             _write_pivot(edit, p, self.platform)
         for part, state in s._table_sorts.items():
             edit.set(part, table_sort_xml(edit.read(part), state))
-        for a in s._pivot_adds:
-            _add_pivot(edit, self.workbook_part, s.part, a)
         stages += [
             prepare_comment_copies(edit, s.part, dataclasses.replace(c, platform=self.platform))
             for c in s._comment_copies
