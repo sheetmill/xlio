@@ -13,6 +13,8 @@ object), then deleted (Delete), or its Report Connections opened from its menu (
 the first or the second table there ticked or unticked (Space) and the dialog accepted.
 Operations listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+A second slicer on a field of a table that has one is not among them: Excel's object model refuses
+it ("This slicer cache already exists").
 Windows only: Excel for Mac's AppleScript adds no slicer and reaches none.
 Recorded per case: the pivot, slicer, timeline and drawing parts by name, the workbook's defined
 names and extensions, each sheet's extensions, and the cells of the sheets whose names start with
@@ -74,8 +76,6 @@ ADDED: dict[str, dict[str, Any]] = {
     "add_off": {"rows": ["Region"], "edit": [_slicer("Product")]},
     "add_number": {"rows": ["Region"], "edit": [_slicer("Code")]},
     "add_date": {"rows": ["Region"], "edit": [_slicer("Date")]},
-    "add_again": {"rows": ["Region"], "first": [_slicer("Region"), _select("Region", "East")],
-                  "edit": [_slicer("Region")]},
     "add_beside_choice": {"rows": ["Region"],
                           "first": [_slicer("Region"), _select("Region", "East")],
                           "edit": [_slicer("Product")]},
