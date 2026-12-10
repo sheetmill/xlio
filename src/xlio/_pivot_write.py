@@ -1478,8 +1478,14 @@ def _with_items(element: bytes, items: bytes) -> bytes:
     return element[: head.end()] + items + element[head.end() :]
 
 
-def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout) -> bytes:
-    """The table definition ``data`` as Excel writes it after ``refresh``."""
+def table_xml(
+    data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout, *, edits: bool = False
+) -> bytes:
+    """The table definition ``data`` as Excel writes it after ``refresh``.
+
+    ``edits``: an edit, which leaves the items of a field on no axis (capture
+    ``pivot_slicer_edits``, case ``remove_off``), not a refresh.
+    """
     from xlio._clear import ref_of
 
     data = unprefixed(data)
@@ -1513,7 +1519,7 @@ def table_xml(data: bytes, table: PivotTable, refresh: PivotRefresh, at: Layout)
             else:  # a field on no axis a slicer or timeline has come to filter (pivot_slicers)
                 items = _items_xml(data_items, tail or [b'<item t="default"/>'], mine)
                 element = _with_items(element, items)
-        elif f.axis is None and re.search(rb"<items\b", element):
+        elif not edits and f.axis is None and re.search(rb"<items\b", element):
             # a field on no axis keeps no items (capture pivot_layouts, case columns)
             element = re.sub(rb"<items\b.*?</items>|<items\b[^>]*/>", b"", element, count=1,
                              flags=re.S)  # fmt: skip

@@ -283,9 +283,15 @@ def driven(
         return tuple(k for k in cache.tables
                      if (k[0].casefold(), k[1].casefold()) in here | kept)  # fmt: skip
 
-    choices = [_slicer_after(slicer, members) for slicer in slicers]
+    # one an edit leaves on none of the tables it changes keeps its items
+    idle = {s.name for s in slicers if not refreshes and not any(_named(s, m) for m in members)}
+    choices = [None if s.name in idle else _slicer_after(s, members) for s in slicers]
     after = []
-    for slicer, (chosen, shared) in zip(slicers, choices, strict=True):
+    for slicer, choice in zip(slicers, choices, strict=True):
+        if choice is None:
+            after.append(dataclasses.replace(slicer, tables=connected(slicer)))
+            continue
+        chosen, shared = choice
         tables = [m for m in members if _named(slicer, m)]
         order = slicer_order(shared, platform, descending=slicer.sort_order == "descending",
                              lists=slicer.name not in plain)  # fmt: skip
@@ -299,7 +305,7 @@ def driven(
     for timeline in timelines:
         field = _field(timeline, members[0])
         names = connected(timeline)
-        if not names:
+        if not names and refreshes:
             raise ValueError(f"the timeline {timeline.name!r} filters no pivot table (not "
                              "captured)")  # fmt: skip
         if field.group is not None and timeline.selection is not None:
@@ -329,7 +335,16 @@ def _connections(
     kept = _kept(before, after)
     block = re.search(rb"<((?:\w+:)?)pivotTables\b[^>]*>(.*?)</\1pivotTables>", data, re.S)
     if block is None:
-        return data
+        if not after.tables:
+            return data
+        root = re.search(rb"<((?:\w+:)?)(?:slicer|timeline)CacheDefinition\b[^>]*>", data)
+        if root is None:
+            raise ValueError(f"the cache {before.name!r} is not as Excel writes it")
+        empty = b"<" + root[1] + b"pivotTables></" + root[1] + b"pivotTables>"
+        data = data[: root.end()] + empty + data[root.end() :]
+        return _connections(data, before, after, ids)
+    if not after.tables:  # disconnected from them all
+        return data[: block.start()] + data[block.end() :]
     tables = re.findall(rb"<(?:\w+:)?pivotTable\b[^>]*/>", block[2])
     had = {(s.casefold(), t.casefold()) for s, t in before.tables}
     new = [(s, t) for s, t in after.tables if (s.casefold(), t.casefold()) not in had]
@@ -428,6 +443,8 @@ def date_filters(
     """
     if not timelines:
         return data
+    data = re.sub(rb'(<pivotTableDefinition\b[^>]*\sminRefreshableVersion=")[0-4]"', rb'\g<1>5"',
+                  data, count=1)  # fmt: skip
     block = BLOCK.search(data)
     stored = [m[0] for m in FILTER.finditer(block[1] or b"")] if block is not None else []
     filters: list[bytes | None] = list(stored)
@@ -458,9 +475,7 @@ def date_filters(
     style = re.search(rb"<pivotTableStyleInfo\b[^>]*/>", data)  # the element before filters
     if style is None:
         raise ValueError("a timeline on a pivot table without a style (not modeled yet)")
-    data = data[: style.end()] + made + data[style.end() :]
-    return re.sub(rb'(<pivotTableDefinition\b[^>]*\sminRefreshableVersion=")[0-4]"', rb'\g<1>5"',
-                  data, count=1) if made else data  # fmt: skip
+    return data[: style.end()] + made + data[style.end() :]
 
 
 def page_fields(

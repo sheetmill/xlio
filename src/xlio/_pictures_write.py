@@ -114,6 +114,15 @@ class PictureStep:
     cstate: str | None = None
 
 
+@dataclass(frozen=True)
+class ShapeStep:
+    """Another shape: where, its id, and its content, given a new creation id."""
+
+    box: DrawingBox
+    id: int
+    xml: Callable[[str], str]
+
+
 def image_type(image: bytes) -> str:
     """``png``, ``gif``, ``jpeg``, ``tiff``, ``emf`` or ``wmf`` from an image's first bytes.
 
@@ -314,7 +323,6 @@ def _blip(kind: str, rid: str, cstate: str | None = None) -> str:
 def anchor_xml(step: PictureStep, rid: str) -> str:
     """The anchor element Excel writes for ``step``'s picture, its image related as ``rid``."""
     b = step.box
-    a = b.anchor
     descr = f' descr="{_attr_esc(step.description)}"' if step.description is not None else ""
     locks = '<a:picLocks noChangeAspect="1"/>' if step.lock_aspect else "<a:picLocks/>"
     pic = (
@@ -329,6 +337,12 @@ def anchor_xml(step: PictureStep, rid: str) -> str:
         '</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>'
         "<xdr:clientData/>"
     )
+    return anchored(b, pic)
+
+
+def anchored(box: DrawingBox, pic: str) -> str:
+    """The anchor of a shape's box around its content."""
+    a = box.anchor
     if a.kind == "twoCell":
         assert a.from_ is not None
         assert a.to is not None
@@ -356,7 +370,7 @@ def drawing_of(edit: PackageEdit, part: str) -> str | None:
 
 
 def prepare(
-    edit: PackageEdit, part: str, steps: Sequence[PictureStep]
+    edit: PackageEdit, part: str, steps: Sequence[PictureStep | ShapeStep]
 ) -> tuple[
     dict[str, Callable[[bytes, bytes], bytes | None]],
     dict[str, tuple[Sequence[str], Callable[[bytes], bytes]]],
@@ -382,6 +396,9 @@ def prepare(
     media = {n: edit.read(n) for n in edit._names() if n.startswith("xl/media/") and edit.exists(n)}
     added = ""
     for step in steps:
+        if isinstance(step, ShapeStep):
+            added += anchored(step.box, step.xml(_uid()))
+            continue
         extension, content_type = TYPES[step.kind]
         target = next((n for n, data in media.items() if data == step.image), None)
         if target is None:
