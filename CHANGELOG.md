@@ -45,7 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   captions, texts, merged labels and style; a field's subtotals, form, labels, sort, caption and
   items; the data fields, their function, name (`""` for Excel's), number format and Show Values
   As; its filters by label, value, date and Top 10, as Excel's object model writes them; its
-  source. A definition that contradicts itself is refused, naming where, before anything is
+  source (a table that shares its cache then gets one of its own). A definition that contradicts itself is refused, naming where, before anything is
   written; fields moved between axes and groupings are refused. `add_pivot_table(filters=,
   multiple_field_filters=)` takes the same `PivotFilter`s, whose `None`s are derived: the type and
   the values alone give the comparison Excel writes. A date filter has whole days (`whole_day`)

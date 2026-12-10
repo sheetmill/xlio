@@ -347,7 +347,7 @@ def driven(
 # The parts ------------------------------------------------------------------------------------
 
 
-def _connections(
+def connected(
     data: bytes,
     before: SlicerCache | TimelineCache,
     after: SlicerCache | TimelineCache,
@@ -368,7 +368,7 @@ def _connections(
             raise ValueError(f"the cache {before.name!r} is not as Excel writes it")
         empty = b"<" + root[1] + b"pivotTables></" + root[1] + b"pivotTables>"
         data = data[: root.end()] + empty + data[root.end() :]
-        return _connections(data, before, after, ids)
+        return connected(data, before, after, ids)
     if not after.tables:  # disconnected from them all
         return data[: block.start()] + data[block.end() :]
     tables = re.findall(rb"<(?:\w+:)?pivotTable\b[^>]*/>", block[2])
@@ -396,7 +396,7 @@ def slicer_xml(
     data: bytes, before: SlicerCache, after: SlicerCache, ids: Mapping[str, int]
 ) -> bytes:
     """The slicer cache part as Excel writes it after a refresh or an edit."""
-    data = _connections(data, before, after, ids)
+    data = connected(data, before, after, ids)
     found = re.search(rb"<((?:\w+:)?)tabular\b[^>]*?(/?)>", data)
     if found is None:
         raise ValueError(f"the slicer cache {before.name!r} is not as Excel writes it")
@@ -421,7 +421,7 @@ def timeline_xml(
     data: bytes, before: TimelineCache, after: TimelineCache, ids: Mapping[str, int]
 ) -> bytes:
     """The timeline cache part as Excel writes it: its bounds moved, its dates as chosen."""
-    data = _connections(data, before, after, ids)
+    data = connected(data, before, after, ids)
     if after.selection != before.selection:
         data = re.sub(rb"<(?:\w+:)?selection\b[^>]*/>", b"", data, count=1)
         state = re.search(rb"<((?:\w+:)?)state\b[^>]*>", data)

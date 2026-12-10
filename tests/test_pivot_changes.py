@@ -12,9 +12,9 @@ from capture import pivot_changes as suite
 
 import xlio
 import xlio.edit
-from tests.test_pivot_refresh import CAPTURES, _rows
-from tests.test_pivot_slicers import _captured, _plain
-from xlio._pivot import read_cache, read_pivot_table
+from tests.test_pivot_refresh import CAPTURES, _refresh_of, _rows
+from tests.test_pivot_slicers import _captured, _plain, _value
+from xlio._pivot import read_cache, read_pivot_table, read_records
 from xlio.edit import PivotRefresh
 
 
@@ -28,6 +28,26 @@ def _table(rows: list) -> xlio.PivotTable:
     return read_pivot_table(root("pivotTables/"), "", read_cache(root("CacheDefinition"), "", None))
 
 
+_OWN = ("shared_source", "slicer_source", "label_source")
+
+
+def _own(rows: list) -> tuple[xlio.PivotTable, PivotRefresh]:
+    """The table over the cache Excel made it, and its refresh."""
+    parts = {r[1]: r[2][r[2].index("<", 1) :].encode() for r in rows if r[0] == "part"}
+    name = next(n for n, x in parts.items() if "CacheDef" in n and b"pivotCacheId=" not in x)
+    cache = read_cache(ET.fromstring(parts[name]), "", None)
+    records = read_records(io.BytesIO(parts[name.replace("Definition", "Records")]), "",
+                           cache.fields, 1 << 20)  # fmt: skip
+    table = read_pivot_table(ET.fromstring(parts["xl/pivotTables/pivotTable1.xml"]), "", cache)
+    cells = {}
+    for r in rows:
+        if r[0] == "cell" and r[1].startswith("Pivot!"):
+            column, row = map(int, r[1].split("!")[1].split(","))
+            cells[row, column] = _value(r[2])
+    listed = {f.name for f in table.fields if f.items and f.axis is None}  # a slicer's
+    return table, _refresh_of(table, list(records), cells, listed)
+
+
 def _changed(case: str, platform: str) -> tuple[list, list]:
     """Ours and Excel's records for a case."""
     folder = CAPTURES / "windows" if platform == "windows" else CAPTURES
@@ -39,10 +59,10 @@ def _changed(case: str, platform: str) -> tuple[list, list]:
         _table(rows), unparsed=held.unparsed, calculated_items=held.calculated_items
     )
     refreshes = _captured(rows, data)
-    if case == "shared_source":  # its new cache is the second
-        source = xlio.PivotSource("worksheet", "Data", "A1:E14")
-        cache = dataclasses.replace(definition.cache, source=source)
-        definition = dataclasses.replace(definition, cache=cache)
+    if case in _OWN:  # its new cache, the one without a number for slicers
+        definition, refresh = _own(rows)
+        definition = dataclasses.replace(definition, unparsed=held.unparsed)
+        refreshes = {("Pivot", "PT"): refresh}
     if case == "source_headers":  # the table as it was: the refresh rebuilds its fields
         cache = dataclasses.replace(held.cache, source=definition.cache.source)
         definition = dataclasses.replace(held, cache=cache)
@@ -84,6 +104,8 @@ def _alike(rows: list, case: str) -> list[str]:
         if "Pivot (2)" in row:
             row = re.sub(r' (applyNumberFormat|pivotButton)="1"', "", row)
         row = re.sub(r' xr:uid="[^"]*"| cacheId="[^"]*"', "", row.replace("&gt;", ">"))
+        if case in _OWN:  # dates among numbers: a known deviation (CAPTURING.md)
+            row = re.sub(r' (?:min|max)Date="[^"]*"', "", row)
         row = re.sub(r"</reference>", "", re.sub(r"(<reference\b[^>]*)/>", r"\1>", row))
         row = re.sub(r' dxfId="\d+"', "", row)
         row = re.sub(r'(<reference\b[^>]*?) count="\d+"', r"\1", row)
@@ -94,8 +116,7 @@ def _alike(rows: list, case: str) -> list[str]:
 _REFUSED = {
     "fmt_format": "Excel adds one",
     "field_tabular": "neither in compact, outline nor tabular", "fmt_outline": "outline form",
-    "fmt_blank_line": "blank lines", **dict.fromkeys(
-        ("label_source", "slicer_source", "shared_source"), "a cache of its own"),
+    "fmt_blank_line": "blank lines",
 }  # fmt: skip
 _CASES = [("windows", c) for c in suite.SETTINGS] + [("mac", c) for c in suite.ITEMS]
 

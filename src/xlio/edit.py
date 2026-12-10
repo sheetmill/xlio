@@ -24,6 +24,7 @@ import dataclasses
 import datetime
 import io
 import os
+import posixpath
 import re
 import secrets
 import shutil
@@ -50,7 +51,7 @@ from xlio._copy_write import copy_comments as prepare_comment_copies
 from xlio._copy_write import copy_drawings as prepare_drawing_copies
 from xlio._copy_write import prepare_tables as prepare_table_copies
 from xlio._datavalidation import DataValidation
-from xlio._edit import PackageEdit, without_empty
+from xlio._edit import PackageEdit, rels_part, without_empty
 from xlio._errors import ErrorCode  # noqa: F401  (CacheValue's, for the documentation)
 from xlio._filter_write import autofilter_stage, sort_state_stage, table_sort_xml
 from xlio._hooks import Stage, combine
@@ -2176,6 +2177,8 @@ class _PivotStep(NamedTuple):
     """``table_data`` alone is changed, by an edit."""
     sheet: str = ""
     """The sheet's name."""
+    workbook: str = ""
+    """The workbook's part."""
     slicers: tuple[xlio.SlicerCache, ...] = ()
     """The slicer caches of its pivot cache, whichever tables they filter."""
     timelines: tuple[xlio.TimelineCache, ...] = ()
@@ -2188,6 +2191,8 @@ class _PivotStep(NamedTuple):
     """The slicer and timeline caches after the refresh, on the step that writes the cache."""
     stored: tuple[tuple[xlio.SlicerCache, ...], tuple[xlio.TimelineCache, ...]] | None = None
     """``slicers`` and ``timelines`` as the file holds them, where an edit changes them."""
+    own_cache: bool = False
+    """The refresh makes it a pivot cache of its own (a source changed beside what stays on it)."""
     sheet_ids: Mapping[str, int] = {}
     """Each sheet's ``sheetId`` by its name, casefolded."""
     marks_left: frozenset[str] = frozenset()
@@ -3069,8 +3074,50 @@ def _still_listed(p: _PivotStep, refresh: PivotRefresh) -> PivotRefresh:
     return dataclasses.replace(refresh, shared_items=shared)
 
 
+def _with_own_cache(edit: PackageEdit, p: _PivotStep) -> _PivotStep:
+    """The table's step over a pivot cache made for it, the one it shared left as it is.
+
+    As Excel writes it (capture ``pivot_changes``, cases ``shared_source``, ``slicer_source``): the
+    cache's fields go on, its number among the slicers' caches does not, and a slicer or timeline
+    leaves the table unless it filters no other.
+    """
+    cache = edit.free_name("xl/pivotCache/pivotCacheDefinition{}.xml")
+    records = edit.free_name("xl/pivotCache/pivotCacheRecords{}.xml")
+    data = re.sub(rb'(<x14:pivotCacheDefinition\b[^>]*?)\spivotCacheId="\d+"', rb"\1", p.cache_data)
+    data = re.sub(rb'(\sxr:uid=")[^"]*"', b'\\g<1>%s"' % _new_uid().encode(), data, count=1)
+    edit.add(cache, data, CACHE_TYPE)
+    edit.add(records, new_records_xml(), RECORDS_TYPE)  # the refresh's, as any cache's
+    rid = edit.relate(cache, records, f"{_REL}/pivotCacheRecords")
+    data = re.sub(rb'\sr:id="[^"]*"', f' r:id="{rid}"'.encode(), data, count=1)
+    edit.set(cache, data)
+    workbook, book = p.workbook, edit.read(p.workbook)
+    ids = re.findall(rb"<(?:[\w.-]+:)?pivotCache\b[^>]*?\bcacheId=\"(\d+)\"", book)
+    number = max(map(int, ids), default=0) + 1
+    edit.set(workbook, _with_pivot_cache(
+        book, number, edit.relate(workbook, cache, f"{_REL}/pivotCacheDefinition")))  # fmt: skip
+    rels = rels_part(p.part)
+    old, new = (posixpath.relpath(n, posixpath.dirname(p.part)).encode() for n in (p.cache, cache))
+    held = edit.read(rels)
+    absolute = f"/{p.cache}".encode()
+    edit.set(rels, held.replace(b'Target="%s"' % old, b'Target="%s"' % new).replace(
+        b'Target="%s"' % absolute, b'Target="%s"' % new))  # fmt: skip
+    table = re.sub(rb'(\bcacheId=")\d+"', f'\\g<1>{number}"'.encode(), p.table_data, count=1)
+    here = (p.sheet.casefold(), p.table.name.casefold())
+    drivers: list[xlio.SlicerCache | xlio.TimelineCache] = [*p.slicers, *p.timelines]
+    for driver in drivers:
+        rest = tuple(k for k in driver.tables if (k[0].casefold(), k[1].casefold()) != here)
+        if rest and len(rest) < len(driver.tables):
+            after = dataclasses.replace(driver, tables=rest)
+            edit.set(driver.part, _slicer_write.connected(
+                edit.read(driver.part), driver, after, p.sheet_ids))  # fmt: skip
+    return p._replace(cache=cache, records=records, table_data=table, cache_data=data,
+                      slicers=(), timelines=(), driven=frozenset())  # fmt: skip
+
+
 def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") -> None:
     """The refresh's cache definition, records and table definition, written into ``edit``."""
+    if p.own_cache:
+        p = _with_own_cache(edit, p)
     assert p.refresh is not None
     assert p.when is not None
     names = [f.name for f in p.table.cache.fields]
@@ -3417,7 +3464,8 @@ class Package:
                                   merges=_merges_inside(reading[sheet].merges, table),
                                   table_data=reading.parts.read(table.part),
                                   cache_data=reading.parts.read(cache),
-                                  sheet=reading[sheet].name, slicers=slicers, timelines=timelines,
+                                  sheet=reading[sheet].name, workbook=self.workbook_part,
+                                  slicers=slicers, timelines=timelines,
                                   driven=_slicer_write.driven_fields(
                                       reading[sheet].name, table, (*slicers, *timelines)),
                                   plain=_plain_sorts(reading, slicers),
@@ -4087,7 +4135,9 @@ class Workbook:
         :meth:`xlio.PivotCache.records`, with the new definition. Who refreshed the cache and when
         stay; of :class:`PivotRefresh`, ``refreshed`` is the day relative dates count from, and
         ``refreshed_by`` and ``number_formats`` are not read. Another ``cache.source`` is a
-        refresh (Change Data Source): its records are the new source's, and it is stamped.
+        refresh (Change Data Source): its records are the new source's, and it is stamped. Where
+        another table or a slicer reads the cache, Excel makes the table a cache of its own, and a
+        slicer that filters another table too leaves it; ``refreshes`` is then its own alone.
 
         A field's ``axis`` and ``data_field`` follow the fields on the rows, columns, pages and
         values unless given otherwise than the table had them. The values field (``-2``) goes last
@@ -4135,16 +4185,22 @@ class Workbook:
         source = definition.cache.source
         if source == step.table.cache.source:
             return self._edited([table], refreshes, change)
-        if step.sharing or step.slicers or step.timelines:
-            raise ValueError("the source changed of a pivot table that shares its cache with "
-                             "another or with a slicer, for which Excel makes it a cache of its "
-                             "own (not modeled yet)")  # fmt: skip
+        if len(refreshes) != 1:
+            raise ValueError("a pivot table whose source changes needs its own refresh alone")
         ((key, refresh),) = refreshes.items()  # another source: a refresh that reads it
         step = change(step, refresh)
         cache = _pivot_change.with_source(unprefixed(step.cache_data), source)
         step = _with_cache(step, cache, step.table.calculated_items)
         sheet = self._package.sheet(key[0])
-        ((step, refresh),) = _slicers_applied([(step, refresh)], self._package.platform)
+        names = [f.name for f in step.table.cache.fields]
+        if step.sharing or step.slicers or step.timelines:  # a cache of its own
+            driven = _slicer_write.driven_fields(step.sheet, step.table, step.timelines)
+            if any(names[f.field] in driven for f in step.table.filters):
+                raise ValueError("the source changed of a pivot table a timeline filters "
+                                 "(not captured)")  # fmt: skip
+            step = step._replace(own_cache=True)  # its slicers' fields keep their items
+        else:
+            ((step, refresh),) = _slicers_applied([(step, refresh)], self._package.platform)
         with _all_or_nothing([sheet]):
             return {key: sheet._refresh(step, refresh)}
 
