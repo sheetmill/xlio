@@ -79,7 +79,7 @@ _BASES = {  # base: the grouped column's cell changed
     "numbers_10": "B6",
     **dict.fromkeys(("columns", "inside", "outside", "around", "with_base", "with_base_columns",
                      "page", "page_alone", "two_values", "two_values_alone", "values_rows",
-                     "tabular", "outline", "two_fields"), "A6"),
+                     "tabular", "outline", "two_fields", "two_pages", "two_pages_last"), "A6"),
     **dict.fromkeys(("numbers_inside", "numbers_columns", "numbers_page"), "B6"),
     **dict.fromkeys(("by_hand", "by_hand_alone"), "A5"),
 }  # fmt: skip
@@ -100,6 +100,8 @@ def _cases() -> dict[str, tuple[str, str, str]]:
                 out[f"{base}_{change}"] = (base, cell, change)
         elif f"{base}_text" not in out:
             out[f"{base}_text"] = (base, cell, "text")
+    for change in ("text", "blank", "left"):  # at a date in no group
+        out[f"by_hand_other_{change}"] = ("by_hand", "A2", change)
     out["two_fields_numbers"] = ("two_fields", "B6", "text")
     out["with_base_blank"] = ("with_base", "A6", "blank")
     out["values_rows_blank"] = ("values_rows", "A6", "blank")
