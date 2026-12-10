@@ -321,7 +321,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   formula Excel rewrites as it saves it (`East+West` to `Region[East]+Region[West]`) is written as
   `PivotRefresh.calculated_items` gives it, and refused where the refresh gives none.
 - A refresh writes a pivot table's filters anew, as Excel does: the days a relative date filter
-  spans counted from the refresh's day, an equals filter as a list of its value, and a filter that
+  spans counted from the refresh's day, a label filter's criterion as the value it reads as (`50%` as
+  0.5, `5/1/2024` as its serial), an equals by a text as a list of it, one by a value or held as a
+  list in the form it has, and a filter that
   can apply nothing dropped (a label filter on dates, a date filter on none, one by a data field
   the table lacks). `measureFilter` marks the fields filtered by value.
 - A pivot table with a slicer beside a filter by label, value, date or Top 10 is refreshed (capture

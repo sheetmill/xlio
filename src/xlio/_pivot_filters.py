@@ -1,8 +1,9 @@
 """A pivot table's field filters (``filters``), refreshed and new, as Excel writes them.
 
-A refresh writes the days a relative date filter spans, an equals filter as a list of one value,
-and drops the filters that can apply nothing (both platforms: xlrecalc's
-https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/windows/pivot_filter.tsv). A new
+A refresh writes the days a relative date filter spans, a label filter's criterion as the value it
+reads as, an equals by a text as a list of it, and drops the filters that can apply nothing (both
+platforms: xlrecalc's captures ``pivot_filter`` and ``pivot_number_format``,
+https://github.com/sheetmill/xlrecalc/tree/main/tests/captures/windows). A new
 filter takes the form Excel for Windows' object model gives its kind
 (``tests/files/pivot_set_filters.xlsx``).
 """
@@ -10,15 +11,14 @@ filter takes the form Excel for Windows' object model gives its kind
 from __future__ import annotations
 
 import datetime
-import math
 import re
 from collections.abc import Callable, Sequence
 
+from xlio import _entry
 from xlio._filter_write import autofilter_element
 from xlio._pivot import CacheValue, PivotFilter, PivotTable
 from xlio._pivot_write import PivotRefresh, _esc, _first, serial
 from xlio._tables import AutoFilter, CustomFilter, DynamicFilter, FilterColumn
-from xlio._types import finite
 from xlio._write import number_text
 
 BLOCK = re.compile(rb"<filters\b[^>]*>(.*)</filters>|<filters\b[^>]*/>", re.S)
@@ -119,6 +119,32 @@ def _unescaped(text: str) -> str | None:
     return re.sub(r"~([*?~])", r"\1", text)
 
 
+_FRACTION = re.compile(r" *(-?)(\d+)/(\d+) *")
+_CRITERION = re.compile(rb"(<customFilter\b[^>]*?\sval=\")[^\"]*\"")
+
+
+def _read(text: str, today: datetime.date, date1904: bool) -> str | None:
+    """A label filter's criterion as a refresh writes the value it reads as; ``None``: a text.
+
+    It is read as a text typed into a cell, but that two whole numbers with a slash are a fraction
+    (``5/1`` is 5), as each of the capture's is (``pivot_number_format``). Dates it has none of,
+    without a year or in the 1904 system, stay as they are written, as does one longer than the 255
+    characters Excel takes.
+    """
+    if len(text) > 255:
+        return text
+    if (m := _FRACTION.fullmatch(text)) and int(m[3]) != 0:
+        return number_text(int(m[2]) / int(m[3]) * (-1 if m[1] else 1))
+    value = _entry._general(text, today, "typed")
+    if value is None or value[0] not in "nbe":
+        return None
+    if value[0] != "n":
+        return str(value[1]).upper()
+    if value[2] == 16 or (date1904 and value[2] in (14, 15, 17, 22)):
+        return text
+    return number_text(float(value[1]))  # type: ignore[arg-type]
+
+
 def applies(f: PivotFilter, values: Sequence[CacheValue], data_fields: int) -> bool:
     """Whether a refresh keeps the filter, given its field's values and the count of data fields.
 
@@ -175,15 +201,27 @@ def _rewritten(element: bytes, f: PivotFilter, today: datetime.date, date1904: b
 
         return re.sub(rb"(<dynamicFilter\b[^>]*?)(/?>)", dynamic, element, count=1)
     columns = f.auto_filter.columns if f.auto_filter is not None else ()
-    if f.filter_type == "captionEqual" and len(columns) == 1 and len(columns[0].custom) == 1:
-        custom = columns[0].custom[0]
-        literal = _unescaped(custom.value) if custom.value is not None else None
-        if literal is not None and math.isfinite(finite(literal, float("nan"))):
-            literal = None  # one that reads as a number stays a comparison (case l_num_eq25)
-        if custom.operator == "equal" and literal is not None:
+    comparison = f.filter_type.removeprefix("caption").removeprefix("Not")
+    if not f.filter_type.startswith("caption") or comparison in _PATTERNS or len(columns) != 1:
+        return element
+    custom = columns[0].custom  # the list form (``filters``) has none, and stays as it is
+    if not custom or any(c.value is None for c in custom):
+        return element
+    written = [c.value or "" for c in custom]
+    read = [None if _unescaped(v) is None else _read(v, today, date1904) for v in written]
+    if f.filter_type == "captionEqual" and len(custom) == 1 and read[0] is None:
+        literal = _unescaped(written[0])
+        if custom[0].operator == "equal" and literal is not None:
             listed = f'<filters><filter val="{_esc(literal)}"/></filters>'
             return _first(rb"<customFilters\b.*?</customFilters>", element, listed.encode())
-    return element
+        return element
+    values = iter(zip(written, read, strict=True))
+
+    def criterion(m: re.Match[bytes]) -> bytes:
+        old, new = next(values)
+        return m[0] if new is None or new == old else m[1] + _esc(new).encode() + b'"'
+
+    return _CRITERION.sub(criterion, element, count=len(custom))
 
 
 def _replaced(data: bytes, filters: Sequence[bytes]) -> bytes:

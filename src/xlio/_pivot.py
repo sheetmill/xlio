@@ -302,9 +302,16 @@ class PivotFilter:
             place among the table's data fields (``iMeasureFld``), or ``None``.
         value1: The value it compares with, as the file stores it, a text (``stringValue1``), or
             ``None``: a label or value filter's; the others' are in ``auto_filter`` alone. Of a new
-            filter, a text or number for a label filter (the file keeps no difference: ``"5"`` is
-            5), a number for a value filter, a ``datetime`` for a date filter. A Top 10 filter's is
-            in its ``auto_filter`` (:class:`Top10`), which it needs.
+            filter, a text or number for a label filter (the file keeps no difference between
+            ``"5"`` and 5), a number for a value filter, a ``datetime`` for a date filter. A Top 10
+            filter's is in its ``auto_filter`` (:class:`Top10`), which it needs.
+
+            A new ``captionEqual`` without an ``auto_filter`` is written as Excel's object model
+            writes it, a list of one text (``FilterColumn.values``), which Excel matches with the
+            whole text an item shows, never by value: ``0.5`` does not match a half shown as
+            ``50%``. For a comparison of values, as Excel's menus write one by a number, give
+            ``auto_filter`` with a :class:`CustomFilter`
+            (https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/windows/pivot_number_format.tsv).
         value2: The second, where it has two (``stringValue2``), or ``None``.
     """
 

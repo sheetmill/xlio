@@ -261,12 +261,48 @@ def _listed(value: str) -> str:
 @pytest.mark.parametrize(
     ("value", "after"),
     [("apple", _listed("apple")), ("(blank)", _listed("(blank)")), ("a~*b", _listed("a*b")),
-     ("a*", _custom("a*")), ("a?b", _custom("a?b")), ("2.5", _custom("2.5"))],
+     ("a*", _custom("a*")), ("a?b", _custom("a?b")), ("2.5", _custom("2.5")),
+     ("50%", _custom("0.5")), ("1,234.50", _custom("1234.5")), ("$5.00", _custom("5")),
+     (" 7", _custom("7")), ("5E0", _custom("5")), ("1/2", _custom("0.5")), ("5/1", _custom("5")),
+     ("5/1/2024", _custom("45413")), ("1-May-24", _custom("45413")),
+     ("May 1, 2024", _custom("45413")), ("10:05", _custom("0.4201388888888889")),
+     ("TRUE", _custom("TRUE")), ("#N/A", _custom("#N/A")), ("5x", _listed("5x")),
+     ("9" * 300, _custom("9" * 300))],
 )  # fmt: skip
 def test_an_equals_filter_refreshed(excel, value, after):
     table, refresh, _ = excel["l_equals"]
     stored = _label(value, _custom(value))
     assert _refreshed(table, refresh, stored) == _label(value, after)
+
+
+@pytest.mark.parametrize("value", ["50%", "5/1/2024", "TRUE", "0.5", "7*"])
+def test_an_equals_filter_held_as_a_list_stays(excel, value):
+    table, refresh, _ = excel["l_equals"]
+    assert _refreshed(table, refresh, _label(value, _listed(value))) == _label(
+        value, _listed(value)
+    )
+
+
+@pytest.mark.parametrize(
+    ("kind", "before", "after"),
+    [("NotEqual", ["50%"], ["0.5"]), ("NotEqual", ["true"], ["TRUE"]), ("NotEqual", ["a"], ["a"]),
+     ("GreaterThan", ["1 1/2"], ["1.5"]), ("GreaterThan", ["(5)"], ["-5"]),
+     ("LessThan", ["1/1/2025"], ["45658"]), ("GreaterThan", ["5x"], ["5x"]),
+     ("Between", ["20%", "60%"], ["0.2", "0.6"]), ("Between", ["5", "m"], ["5", "m"]),
+     ("NotBetween", ["1/1/2025", "1/1/2027"], ["45658", "46388"]),
+     ("NotEqual", ["*5*"], ["*5*"]), ("BeginsWith", ["5/1*"], ["5/1*"])],
+)  # fmt: skip
+def test_a_label_filters_criterion_refreshed(excel, kind, before, after):
+    """The value it reads as: cases of
+    https://github.com/sheetmill/xlrecalc/blob/main/tests/captures/windows/pivot_number_format.tsv."""
+    table, refresh, _ = excel["l_equals"]
+
+    def stored(values):
+        inner = "".join(f'<customFilter val="{v}"/>' for v in values)
+        return (_label("x", f"<customFilters>{inner}</customFilters>")
+                .replace("captionEqual", f"caption{kind}"))  # fmt: skip
+
+    assert _refreshed(table, refresh, stored(before)) == stored(after)
 
 
 def test_a_relative_date_refreshed(excel):
