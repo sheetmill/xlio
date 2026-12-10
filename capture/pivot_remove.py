@@ -6,7 +6,8 @@
 
 Each case's base is a table Excel built for another capture (``CASES``): alone on its cache, with
 page fields, with a second table on its cache or on another, with slicers and timelines of its own
-or connected to another table too, with calculated items, with formats and merged labels. ``PT``'s
+or connected to another table too, with calculated items, with formats and merged labels, under a
+validation, a link, a note and a conditional format (``dressed``). ``PT``'s
 whole range, its page fields' rows included, is cleared, on Windows by the job's ``clear``, an
 operation listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
@@ -48,15 +49,19 @@ CASES: dict[str, str] = {
     "slicer_shared": "states:both",
     "timeline": "pivot_slicers/timeline.before",
     "timeline_slicer": "pivot_slicers/timeline_own_slicer.before",
+    "timeline_alone": "pivot_slicers/timeline_rows.before",
     "calculated": "pivot_calc_items/a_chain",
     "formatted": "pivot_formats/base",
     "merged": "layout:merge_tab",
+    "dressed": "dressed:",
 }
 
 
 def _base(case: str) -> bytes:
     name = CASES[case]
     kind, colon, inner = name.partition(":")
+    if kind == "dressed":
+        return _dressed((FILES / "pivot_refresh" / "basic.before.xlsx").read_bytes())
     if kind == "shared":
         return pivot_shared.base()
     if kind == "states":
@@ -64,6 +69,26 @@ def _base(case: str) -> bytes:
     if colon:
         return pivot_layout_options._base(inner)
     return (FILES / f"{name}.xlsx").read_bytes()
+
+
+def _dressed(data: bytes) -> bytes:
+    """A validation, a link, a note and a conditional format over cells in and below the table."""
+    import xlio
+    import xlio.edit
+    from xlio import Hyperlink, Rule
+
+    bold = xlio.DifferentialFormat(font=xlio.Font(bold=True))
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        sheet = package.sheet("Pivot")
+        rule = xlio.DataValidation(type="whole", operator="between", formula1="1", formula2="9")
+        sheet.add_data_validation([(4, 2, 12, 2)], rule)
+        sheet.set_hyperlink(5, 1, 5, 1, Hyperlink(target="https://example.com/"))
+        box = xlio.edit.NoteBox((3, 15, 0, 2, 5, 31, 4, 1), 1, 1, 108, 59)
+        sheet.set_note(6, 2, "A note", author="user", box=box)
+        sheet.add_conditional_format([(4, 2, 12, 2)], Rule("duplicateValues", dxf=bold))
+        package.save_to(out)
+    return out.getvalue()
 
 
 def _whole(case: str) -> str:
@@ -87,7 +112,8 @@ def records(data: bytes) -> list[list[str]]:
         for name in sorted(z.namelist()):
             out.append(["name", name, ""])
             if re.search(r"\.rels$|workbook\.xml|Content_Types|worksheets/|drawings/", name):
-                out.append(["part", name, _one_line(z.read(name).decode())])
+                text = re.sub(r"<x15ac:absPath[^>]*/>", "", z.read(name).decode())
+                out.append(["part", name, _one_line(text)])
     return out + pivot_slicers.records(data)
 
 
