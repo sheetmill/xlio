@@ -82,6 +82,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (capture `pivot_slicer_settings`). Read with them: `Slicer.show_header`; `Timeline.show_header`,
   `show_selection_label`, `show_time_level` and `show_scrollbar`; `SlicerCache.custom_list_sort` and
   `hide_items_with_no_data`.
+- A pivot table of more than 5,000,000 value cells, the empty ones counted, is refused before anything
+  is written: Excel writes each with its format, and so would xlio, at half a kilobyte of memory.
+- A merge over cells of a shared formula is taken where no cell is left without its text: it keeps
+  the group's first cell, or empties the whole group. Otherwise the message names the cell whose
+  own formula is to be written first.
 - Slicers and timelines on grouped fields (capture `pivot_grouped_slicers`): pivot tables with a slicer
   on months, quarters, years, steps of numbers or groups by hand, or a timeline on dates grouped
   too, are refreshed and changed (both platforms); such a slicer is added by `add_slicer` and chosen

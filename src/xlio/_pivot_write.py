@@ -854,6 +854,15 @@ def row_levels(table: PivotTable) -> list[RowLevel]:
     return out
 
 
+_MOST_VALUES = 5_000_000
+"""The most value cells a table is laid out with, the empty ones among them.
+
+Excel writes each, with its number format, so a table's cost is its lines times its columns
+however few hold a value: about half a kilobyte and 12 microseconds a cell. A table above this is
+refused before anything is written.
+"""
+
+
 def layout(
     table: PivotTable, refresh: PivotRefresh, date1904: bool, repeat: frozenset[str] = frozenset()
 ) -> Layout:
@@ -864,6 +873,11 @@ def layout(
     top row goes where nothing is left in it. The page fields above keep theirs, and the classic
     layout its row for dropped fields.
     """
+    count = (max(len(refresh.row_lines), 1) * max(len(refresh.column_lines), 1)
+             * max(len(table.data_fields), 1))  # fmt: skip
+    if count > _MOST_VALUES:
+        raise ValueError(f"a pivot table of {count:,} values, empty ones among them, where xlio "
+                         f"writes {_MOST_VALUES:,} at most")  # fmt: skip
     at = _layout(table, refresh, date1904, repeat)
     if table.show_field_headers or not at.cells:
         return at

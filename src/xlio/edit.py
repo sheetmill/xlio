@@ -547,7 +547,8 @@ class Sheet:
         as one Excel edit after another: the copy is of the format the top-left cell has at
         this call (a format given it earlier in the same edit included), a change made earlier
         to another cell of the range is emptied with it, and a change made later is kept. A
-        range of one cell, one that overlaps another merge, or one over an array formula is
+        range of one cell, one that overlaps another merge, one over an array formula, or one that
+        empties the first cell of a shared formula another cell keeps is
         refused (``ValueError``) when the package is read back or saved.
         """
         ref = _range_ref(first_row, first_column, last_row, last_column)
@@ -1286,7 +1287,8 @@ class Sheet:
         Raises:
             KeyError: The sheet has no pivot table of that name.
             ValueError: A pivot table outside the core subset (the message names what), or a
-                ``refresh`` that does not fit its fields.
+                ``refresh`` that does not fit its fields, or one of more than 5,000,000 value
+                cells, the empty ones counted.
         """
         if self._find_pivot is None:
             raise ValueError("a sheet not from a package")

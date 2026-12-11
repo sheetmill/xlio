@@ -607,6 +607,9 @@ def plan(
     cells: dict[tuple[int, int], Cell] = {}
     current: dict[tuple[int, int], int] = {}
     filled: set[tuple[int, int]] = set()  # cells in a step's range that hold a value or formula
+    # shared formulas by index: the first cell of one a merge empties, and a cell that keeps one
+    firsts: dict[int | None, tuple[int, int]] = {}
+    using: dict[int | None, tuple[int, int]] = {}
     for cell in sheet.cells():
         at = (cell.row, cell.column)
         current[at] = cell.style
@@ -614,17 +617,27 @@ def plan(
             cell.type != "none" or cell.formula is not None
         ):
             filled.add(at)
-        if cell.formula is not None and any(_overlap((*at, *at), g) for g in merging):
-            if cell.formula.kind == "array" or (
-                cell.formula.kind == "shared" and cell.formula.ref is not None
-            ):
-                raise ValueError(f"{name}: a merge over an array or shared formula")
-            drop_chain = True
+        if cell.formula is not None:
+            over = [g for g in merging if _overlap((*at, *at), g)]
+            if over and cell.formula.kind == "array":
+                raise ValueError(f"{name}: a merge over an array formula")
+            emptied = any(at != g[:2] for g in over)
+            if cell.formula.kind == "shared":
+                if not emptied:
+                    using.setdefault(cell.formula.si, at)
+                elif cell.formula.ref is not None:
+                    firsts[cell.formula.si] = at
+            drop_chain = drop_chain or bool(over)
         col_change = _combine(*(c.format for (lo, hi), c in wanted_cols
                                 if lo <= cell.column <= hi))  # fmt: skip
         style = _combine(col_change, row_styles.get(cell.row), change.cells.get(at))
         if style is not None:
             cells[at] = Restyle(styles.cell_format(cell.style, style))
+    for si in firsts.keys() & using.keys():  # its text is the first cell's, moved
+        lost, left = (_ref((*at, *at)).partition(":")[0] for at in (firsts[si], using[si]))
+        raise ValueError(f"{name}: a merge that empties {lost}, the first cell of a shared "
+                         f"formula, which {left} keeps: write that one's own formula first (xlio "
+                         "moves no formula text)")  # fmt: skip
     for at, style in change.cells.items():  # cells the sheet lacks
         if at not in current:
             cells[at] = Restyle(styles.cell_format(0, style))
