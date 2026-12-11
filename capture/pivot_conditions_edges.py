@@ -118,6 +118,8 @@ _LAST = {
     "values": (_scale, "I12:I27"), "labels": (_scale, "H12:H27"), "top": (_scale, "I6:I11"),
     "top_both": (_scale, "H6:I11"), "rows": (_scale, "H10:L23"), "around": (_scale, "F6:L27"),
     "bar_left": (_bar, "H12:L13"), "icons": (_icons, "I12:L13"), "icons_left": (_icons, "H12:L13"),
+    "to_edge": (_scale, "F12:I13"), "below": (_scale, "H20:I27"), "above_right": (_scale, "H6:L11"),
+    "below_right": (_scale, "H20:L27"),
     "two": (_scale, "I12:L13"), "bare": (_scale, "I12:L13"),
 }  # fmt: skip
 ORDER_CASES: dict[str, list[list[Step]]] = {
