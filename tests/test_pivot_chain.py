@@ -411,8 +411,9 @@ def _chain(
             sort_at=sorts.get(names[i], (None, None))[1] or None,
             filters=_filters(table, i, spans),
             number_format=_number_format(styles, table, i, platform),
-        ) for i in (*axis, *(k for k in bases
-                           if spans.get(names[k]) or is_grouped(cache.fields[k])), *groups)},
+            hidden_by_slicer=names[i] in chosen or bool(spans.get(names[i])),
+        ) for i in (*axis, *(k for k in bases if names[k] in chosen or spans.get(names[k])
+                           or is_grouped(cache.fields[k])), *groups)},
         pages=shown,
         grand_totals_for_columns=table.row_grand_totals,  # xlio's names are the file's
         grand_totals_for_rows=table.column_grand_totals,
