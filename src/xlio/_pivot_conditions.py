@@ -1,0 +1,420 @@
+"""The conditional formats of a pivot table's fields, kept as the table changes.
+
+Excel writes such a rule twice: in the sheet, a ``<conditionalFormatting pivot="1">`` whose
+``sqref`` is where it applies now (with a data bar, its Excel 2010 twin in the sheet's ``extLst``
+too); and in the table's part, a ``<conditionalFormat>`` of the same ``priority`` whose pivot
+areas say which of the table's values those are. The areas are those of the table's own formats
+(``_pivot_formats``). Where the table is laid out anew, the areas stay and the ``sqref`` is
+computed from them (captures ``pivot_conditions_made`` and ``pivot_conditions``).
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import re
+import xml.etree.ElementTree as ET
+from collections.abc import Mapping, Sequence
+from typing import NamedTuple
+
+from xlio import _cf_write, _clear, ns
+from xlio._extlist import add_entry, entry_span
+from xlio._hooks import Stage
+from xlio._pivot import PivotTable
+from xlio._pivot_formats import PivotFormat, _area, _cells, _Grid, _local, remapped
+from xlio._pivot_write import Layout, PivotRefresh
+
+__all__ = [
+    "Carried",
+    "Condition",
+    "Lifted",
+    "added",
+    "collapsed",
+    "lifted",
+    "placed",
+    "read_conditions",
+    "rectangles",
+    "stage",
+]
+
+Cell = tuple[int, int]
+Rectangle = tuple[int, int, int, int]
+
+
+class Condition(NamedTuple):
+    """A record of ``<conditionalFormats>``: its sheet rule's priority, and its areas."""
+
+    priority: int
+    areas: tuple[PivotFormat, ...]
+
+
+def read_conditions(root: ET.Element) -> tuple[Condition, ...]:
+    """The table part's ``<conditionalFormats>`` records.
+
+    Raises:
+        ValueError: A record of a shape not modeled (named in the message).
+    """
+    out: list[Condition] = []
+    for held in (c for c in root if _local(c.tag) == "conditionalFormats"):
+        for record in held:
+            areas = []
+            for child in record:
+                if _local(child.tag) == "extLst":
+                    continue
+                if _local(child.tag) != "pivotAreas":
+                    raise ValueError(f"a pivot table's conditional format with "
+                                     f"<{_local(child.tag)}>")  # fmt: skip
+                areas += [_area(None, a) for a in child]
+            out.append(Condition(int(record.get("priority", "0")), tuple(areas)))
+    return tuple(out)
+
+
+def rectangles(cells: set[Cell]) -> list[Rectangle]:
+    """The cells as rectangles: rows alike in their columns together, then each run of columns."""
+    columns: dict[int, list[int]] = {}
+    for r, c in sorted(cells):
+        columns.setdefault(r, []).append(c)
+    bands: list[tuple[int, int, list[int]]] = []
+    for r, held in columns.items():
+        if bands and bands[-1][1] == r - 1 and bands[-1][2] == held:
+            bands[-1] = (bands[-1][0], r, held)
+        else:
+            bands.append((r, r, held))
+    out: list[Rectangle] = []
+    for top, bottom, held in bands:
+        start = last = held[0]
+        for c in held[1:]:
+            if c != last + 1:
+                out.append((top, start, bottom, last))
+                start = c
+            last = c
+        out.append((top, start, bottom, last))
+    return out
+
+
+def placed(
+    table: PivotTable, refresh: PivotRefresh, at: Layout, conditions: Sequence[Condition]
+) -> dict[int, list[Rectangle] | None]:
+    """Where each rule applies in the table laid out ``at``, by its priority.
+
+    Its areas in their order, a cell two of them cover given by both; ``None`` for a rule that goes,
+    an area of its naming only items gone. An area naming a field on the report filters covers
+    nothing, but where it names the item chosen there (captures ``pivot_conditions``, cases
+    ``*_filter``, and ``pivot_conditions_more``).
+    """
+    g = _Grid(table, refresh, at)
+    out: dict[int, list[Rectangle] | None] = {}
+    for condition in conditions:
+        areas = [a for a in remapped(table, refresh, condition.areas) if a is not None]
+        if len(areas) < len(condition.areas):
+            out[condition.priority] = None
+            continue
+        seen: list[Rectangle] = []
+        for area in areas:
+            pages = [r for r in area.references if r.field in g.page_fields]
+            if any(r.items is None or not g.page_matches(r) for r in pages):
+                continue
+            rest = tuple(r for r in area.references if r not in pages)
+            # the values alone, as a normal area's
+            kind = "normal" if area.kind == "data" else area.kind
+            area = dataclasses.replace(area, kind=kind, references=rest)
+            seen += rectangles(_cells(g, area))
+        out[condition.priority] = seen
+    return out
+
+
+def collapsed(table: PivotTable, top: int, left: int, conditions: Sequence[Condition]
+              ) -> dict[int, list[Rectangle] | None]:  # fmt: skip
+    """Where the rules apply while the table has no room to be drawn, ``#SPILL!`` in its one cell.
+
+    There, those for a value's every cell, or for the outermost field of each axis; nowhere, the
+    others (capture ``pivot_conditions_more``, case ``in_the_way``).
+    """
+    first = {next((k for k in axis if k >= 0), None)
+             for axis in (table.row_fields, table.column_fields)}  # fmt: skip
+    return {c.priority: [(top, left, top, left)] if all(
+                r.field == -2 or (r.items is None and r.field in first)
+                for a in c.areas for r in a.references)
+            and not any(a.grand_row or a.grand_col for a in c.areas) else []
+            for c in conditions}  # fmt: skip
+
+
+class Carried(NamedTuple):
+    """What moves with a table: the boxes it leaves, and how many rows and columns on."""
+
+    boxes: tuple[Rectangle, ...]
+    rows: int
+    columns: int
+
+    def split(self, box: Rectangle) -> tuple[list[Rectangle], list[Rectangle]]:
+        """What of a rule's range stays, and what moves, where it goes."""
+        stays, moves = [box], []
+        for b in self.boxes:
+            inside = (max(box[0], b[0]), max(box[1], b[1]), min(box[2], b[2]), min(box[3], b[3]))
+            if inside[0] > inside[2] or inside[1] > inside[3]:
+                continue
+            stays = _clear.cut(stays, b, visual=False)
+            moves.append((inside[0] + self.rows, inside[1] + self.columns,
+                          inside[2] + self.rows, inside[3] + self.columns))  # fmt: skip
+        return stays, moves
+
+
+_P = rb"(?:[\w.-]+:)?"
+_X14_FORMAT = re.compile(
+    rb"<(" + _P + rb")conditionalFormatting\b[^>]*>.*?</\1conditionalFormatting>", re.S
+)
+_EMPTIED = re.compile(
+    rb"<(" + _P + rb")ext\b[^>]*>\s*<(" + _P + rb")conditionalFormattings\b[^>]*>\s*"
+    rb"</\2conditionalFormattings>\s*</\1ext>")  # fmt: skip
+
+
+def _joined(element: bytes | None) -> bytes | None:
+    """What is left of a rule's ranges, each joined to the one right under it, as Excel does."""
+
+    def join(m: re.Match[bytes]) -> bytes:
+        out: list[Rectangle] = []
+        for ref in m[2].decode().split():
+            box = _clear.parse_box(ref)
+            if box is None:
+                return m[0]
+            while near := [b for b in out if (b[1], b[3]) == (box[1], box[3])
+                           and (b[2] + 1 == box[0] or box[2] + 1 == b[0])]:  # fmt: skip
+                out.remove(near[0])
+                box = (min(near[0][0], box[0]), box[1], max(near[0][2], box[2]), box[3])
+            out.append(box)
+        return m[1] + " ".join(_clear.ref_of(b) for b in out).encode() + m[3]
+
+    if element is None:
+        return None
+    element = re.sub(rb'(\ssqref=")([^"]*)(")', join, element, count=1)
+    return re.sub(rb"(<xm:sqref>)([^<]*)(<)", join, element)
+
+
+_ATTRIBUTE = re.compile(rb'\ssqref="([^"]*)"')
+_ELEMENT = re.compile(rb"<(" + _P + rb")sqref>([^<]*)</\1sqref>")
+_PIVOT = re.compile(rb'^<[^>]*\bpivot="(?:1|true)"')
+
+
+def _carry(element: bytes, held: re.Pattern[bytes], carried: Carried, away: bool) -> bytes:
+    """A rule of the sheet's own with the part of its range a moved table takes along moved.
+
+    ``away``: to another sheet, where it is written apart; ``b""`` where nothing is left.
+    """
+    found = held.search(element)
+    if found is None:
+        return element
+    group = held.groups
+    boxes = [_clear.parse_box(r) for r in found[group].decode().split()]
+    new: list[Rectangle] = []
+    for box in boxes:
+        if box is None:
+            return element
+        stays, moves = carried.split(box)
+        new += stays + ([] if away else moves)
+    if not new:
+        return b""
+    text = " ".join(map(_clear.ref_of, new)).encode()
+    return element[: found.start(group)] + text + element[found.end(group) :]
+
+
+class Lifted(NamedTuple):
+    """The rules a table takes to another sheet, as written there."""
+
+    rules: tuple[bytes, ...]  # <conditionalFormatting>, each in the source's order
+    twins: tuple[bytes, ...]  # <x14:conditionalFormatting>
+    priorities: Mapping[int, int]  # each rule's there, by its priority here
+
+
+def lifted(
+    data: bytes, areas: Mapping[int, Sequence[Rectangle] | None], carried: Carried
+) -> Lifted:
+    """What goes with a table from its sheet, part ``data``, to another one.
+
+    Its fields' rules, where ``areas`` says, and of the sheet's own rules the part of their ranges
+    that lies in the cells moved. They take the priorities from 1 on in their order, before the
+    rules of the sheet they come to (capture ``pivot_conditions_more``, case ``moved_over_rules``).
+    """
+
+    def there(boxes: str) -> list[Rectangle]:
+        held = [_clear.parse_box(r) for r in boxes.split()]
+        return [m for b in held if b is not None for m in carried.split(b)[1]]
+
+    def number(element: bytes) -> list[int]:
+        return [int(k) for k in re.findall(
+            rb"<" + _P + rb'cfRule\b[^>]*?\spriority="(\d+)"', element)]  # fmt: skip
+
+    tail = data[max(data.rfind(b"</sheetData>"), 0) :]
+    cut = tail.find(b"extLst>", max(tail.rfind(b"</conditionalFormatting>"), 0))
+    extension = tail[cut:] if cut >= 0 else b""
+    ids: dict[bytes, int] = {}
+    rules: list[bytes] = []
+    for m in _X14_FORMAT.finditer(tail):
+        if m[1].endswith(b"x14:"):
+            continue
+        numbers, found = number(m[0]), _ATTRIBUTE.search(m[0])
+        if _PIVOT.match(m[0]):
+            if not numbers or (held := areas.get(numbers[0])) is None:
+                continue
+            boxes = list(held)
+        else:
+            boxes = there(found[1].decode()) if found is not None else []
+            if not boxes:
+                continue
+        for link in re.findall(rb"<" + _P + rb"id>([^<]*)<", m[0]):
+            ids[link.lower()] = numbers[0]
+        bare = _ATTRIBUTE.sub(b"", m[0], count=1)
+        rules.append(_with_sqref(bare, boxes))
+    twins: list[bytes] = []
+    for m in _X14_FORMAT.finditer(extension):
+        own = re.search(rb"<" + _P + rb'cfRule\b[^>]*?\sid="([^"]*)"', m[0])
+        numbers, found = number(m[0]), _ELEMENT.search(m[0])
+        priority = ids.get(own[1].lower()) if own is not None else None
+        if _PIVOT.match(m[0]):
+            priority = priority if priority is not None or not numbers else numbers[0]
+            if priority is None or (held := areas.get(priority)) is None:
+                continue
+            boxes = list(held)
+        else:
+            boxes = there(found[2].decode()) if found is not None else []
+            if not boxes:
+                continue
+        twins.append(_with_x14_sqref(_ELEMENT.sub(b"", m[0]), boxes))
+    every = sorted({k for e in (*rules, *twins) for k in number(e)})
+    places = {k: n for n, k in enumerate(every, 1)}
+
+    def placed(element: bytes) -> bytes:
+        return re.sub(rb"(<" + _P + rb'cfRule\b[^>]*?\spriority=")(\d+)"',
+                      lambda r: r[1] + b'%d"' % places[int(r[2])], element)  # fmt: skip
+
+    return Lifted(tuple(map(placed, rules)), tuple(map(placed, twins)), places)
+
+
+def _with_sqref(element: bytes, boxes: Sequence[Rectangle]) -> bytes:
+    """A ``<conditionalFormatting>`` without a range given ``boxes``, none left out."""
+    if not boxes:
+        return element
+    head = re.match(rb"<[^>]*?(/?>)", element)
+    assert head is not None
+    text = " ".join(map(_clear.ref_of, boxes)).encode()
+    return element[: head.start(1)] + b' sqref="%s"' % text + element[head.start(1) :]
+
+
+def _with_x14_sqref(element: bytes, boxes: Sequence[Rectangle]) -> bytes:
+    if not boxes:
+        return element
+    close = element.rindex(b"</")
+    text = " ".join(map(_clear.ref_of, boxes)).encode()
+    return element[:close] + b"<xm:sqref>%s</xm:sqref>" % text + element[close:]
+
+
+def added(rules: Lifted, stored: int) -> Stage:
+    """The hooks that write ``rules`` after a sheet's ``stored`` formats, theirs moved down."""
+    count = len(rules.priorities)
+    seen = [0, 0]  # its formats passed, and whether the new ones are written
+
+    def tail() -> bytes:
+        if seen[0] < stored or seen[1]:
+            return b""
+        seen[1] = 1
+        return b"".join(rules.rules)
+
+    def base(element: bytes, prefix: bytes) -> bytes | None:
+        seen[0] += 1
+        return _cf_write._bump(element, count) + tail()
+
+    uri = ns.EXT_CONDITIONAL_FORMATTINGS
+
+    def extension(element: bytes, prefix: bytes) -> bytes | None:
+        span = entry_span(element, uri)
+        twins = b"".join(rules.twins)
+        if span is None:
+            if not twins:
+                return None
+            entry = (b'<%sext uri="%s" xmlns:x14="%s"><x14:conditionalFormattings>' % (
+                         prefix, uri.encode(), _cf_write.X14.encode())
+                     + twins + b"</x14:conditionalFormattings></%sext>" % prefix)  # fmt: skip
+            return add_entry(element, prefix, uri, entry)
+        entry = _cf_write._bump(element[span[0] : span[1]], count)
+        close = entry.rfind(b"</x14:conditionalFormattings>")
+        if close < 0 and twins:
+            raise ValueError("the sheet's format extension is not as Excel writes it")
+        if twins:
+            entry = entry[:close] + twins + entry[close:]
+        return element[: span[0]] + entry + element[span[1] :]
+
+    hooks = {"conditionalFormatting": base, "extLst": extension}
+    return hooks, {
+        "conditionalFormatting": (_cf_write.AFTER, lambda prefix: tail()),
+        "extLst": ((), lambda prefix: extension(b"", prefix) or b""),
+    }
+
+
+def stage(
+    areas: Mapping[int, Sequence[Rectangle] | None],
+    values: Sequence[Rectangle] = (),
+    carried: Sequence[tuple[Carried, bool]] = (),
+) -> Stage:
+    """The hooks that write where a sheet's rules apply after its pivot tables are laid out.
+
+    ``areas``: a pivot table's rules by their priority, each where it applies now, ``None`` where it
+    goes; one that applies nowhere stays, without its range. ``values``: where the tables' values
+    are, which the sheet's other rules no longer cover. ``carried``: what moved with a table, and
+    whether to another sheet (captures ``pivot_conditions`` and ``pivot_conditions_more``).
+    """
+    ids: dict[bytes, int] = {}  # the base rules' links to their twins, read as they pass
+    plain, plain_x14 = _clear._cf_hook(values), _clear._ext_hook(values, pivots=False)
+
+    def base(element: bytes, prefix: bytes) -> bytes | None:
+        head = re.match(rb"<[^>]*>", element)
+        if head is None or _PIVOT.match(head[0]) is None:
+            kept = element
+            for moved, away in carried:
+                kept = kept and _carry(kept, _ATTRIBUTE, moved, away)
+            cut = _joined(plain(kept, prefix)) if values and kept else None
+            return cut if cut is not None else kept if kept != element else None
+        found = re.search(rb"<" + _P + rb'cfRule\b[^>]*?\spriority="(\d+)"', element)
+        if found is None or int(found[1]) not in areas:
+            return None
+        for link in re.findall(rb"<" + _P + rb"id>([^<]*)<", element):
+            ids[link.lower()] = int(found[1])
+        sqref = areas[int(found[1])]
+        if sqref is None:
+            return b""
+        return _with_sqref(_ATTRIBUTE.sub(b"", element, count=1), sqref)
+
+    def twin(m: re.Match[bytes]) -> bytes:
+        rule = re.search(rb"<" + _P + rb"cfRule\b[^>]*>", m[0])
+        if rule is None:
+            return m[0]
+        own = re.search(rb'\sid="([^"]*)"', rule[0])
+        number = re.search(rb'\spriority="(\d+)"', rule[0])
+        priority = ids.get(own[1].lower()) if own is not None else None
+        if priority is None and number is not None and int(number[1]) in areas:
+            priority = int(number[1])  # a rule of Excel 2010 alone
+        if priority is None:
+            return m[0]
+        sqref = areas[priority]
+        if sqref is None:
+            return b""
+        return _with_x14_sqref(_ELEMENT.sub(b"", m[0]), sqref)
+
+    def extension(element: bytes, prefix: bytes) -> bytes | None:
+        if b"conditionalFormattings" not in element:
+            return None
+
+        def one(m: re.Match[bytes]) -> bytes:
+            if _PIVOT.match(m[0]):
+                return twin(m)
+            kept = m[0]
+            for moved, away in carried:
+                kept = kept and _carry(kept, _ELEMENT, moved, away)
+            return kept
+
+        pivots = _X14_FORMAT.sub(one, element)
+        if pivots != element:
+            pivots = _EMPTIED.sub(b"", pivots)
+            if not re.search(rb"<" + _P + rb"ext\b", pivots):
+                return b""
+        out = _joined(plain_x14(pivots, prefix)) if values else None
+        return out if out is not None else pivots if pivots != element else None
+
+    return {"conditionalFormatting": base, "extLst": extension}, {}

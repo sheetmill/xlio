@@ -979,36 +979,46 @@ def remapped(
     return out
 
 
+def renumbered(
+    block: bytes, table: PivotTable, refresh: PivotRefresh, *, ordered: bool = False
+) -> bytes | None:
+    """A record, or an area, with its items at their places after a refresh.
+
+    ``None``: one of its references names only items gone, and it goes. ``ordered``: the items in
+    their new order, as Excel writes a conditional format's (capture ``pivot_conditions``, case
+    ``one_descending``).
+    """
+    dropped = False
+
+    def renumber(m: re.Match[bytes]) -> bytes:
+        nonlocal dropped
+        field = int(m[2])
+        xs = [int(v) for v in re.findall(rb'<x v="(\d+)"/>', m[4])]
+        if not xs or not 0 <= field < len(table.fields):
+            return m[0]
+        moves = _moves(table, refresh, field)
+        new = [moves[x] for x in xs if x in moves]
+        new = sorted(new) if ordered else new
+        if new == xs:
+            return m[0]
+        if not new:
+            dropped = True
+            return m[0]
+        head = re.sub(rb'\scount="\d+"', b"", m[1]) + b' count="%d"' % len(new)
+        return head + m[3] + b"".join(b'<x v="%d"/>' % v for v in new) + b"</reference>"
+
+    out = re.sub(rb'(<reference\b[^>]*?field="(\d+)"[^>]*?)(>)(.*?)</reference>', renumber,
+                 block, flags=re.S)  # fmt: skip
+    return None if dropped else out
+
+
 def remapped_xml(data: bytes, table: PivotTable, refresh: PivotRefresh) -> bytes:
     """The table part with its ``<formats>`` renumbered as :func:`remapped` renumbers them."""
     found = re.search(rb"<formats\b[^>]*>(.*?)</formats>", data, re.S)
     if found is None:
         return data
     blocks = re.findall(rb"<format\b.*?</format>", found[1], re.S)
-    kept = []
-    for block in blocks:
-        dropped = False
-
-        def renumber(m: re.Match[bytes]) -> bytes:
-            nonlocal dropped
-            field = int(m[2])
-            xs = [int(v) for v in re.findall(rb'<x v="(\d+)"/>', m[4])]
-            if not xs or not 0 <= field < len(table.fields):
-                return m[0]
-            moves = _moves(table, refresh, field)
-            new = [moves[x] for x in xs if x in moves]
-            if new == xs:
-                return m[0]
-            if not new:
-                dropped = True
-                return m[0]
-            head = re.sub(rb'\scount="\d+"', b"", m[1]) + b' count="%d"' % len(new)
-            return head + m[3] + b"".join(b'<x v="%d"/>' % v for v in new) + b"</reference>"
-
-        block = re.sub(rb'(<reference\b[^>]*?field="(\d+)"[^>]*?)(>)(.*?)</reference>', renumber,
-                       block, flags=re.S)  # fmt: skip
-        if not dropped:
-            kept.append(block)
+    kept = [b for block in blocks if (b := renumbered(block, table, refresh)) is not None]
     if not kept:  # none left: the list goes
         return data[: found.start()] + data[found.end() :]
     body = b'<formats count="%d">' % len(kept) + b"".join(kept) + b"</formats>"

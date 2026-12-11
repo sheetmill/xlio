@@ -176,7 +176,8 @@ def _cf_hook(boxes: Sequence[Box]) -> Hook:
     return hook
 
 
-def _ext_hook(boxes: Sequence[Box]) -> Hook:
+def _ext_hook(boxes: Sequence[Box], *, pivots: bool = True) -> Hook:
+    """``pivots``: the rules of a pivot table's fields too."""
     block = re.compile(
         rb"<(" + _P + rb")conditionalFormatting\b[^>]*>.*?</\1conditionalFormatting>", re.S
     )
@@ -184,7 +185,7 @@ def _ext_hook(boxes: Sequence[Box]) -> Hook:
     def one(m: re.Match[bytes]) -> bytes:
         text = m[0]
         sq = re.search(rb"<(" + _P + rb")sqref>([^<]*)</\1sqref>", text)
-        if sq is None:
+        if sq is None or (not pivots and b'pivot="1"' in text.split(b">", 1)[0]):
             return text
         kinds = set(re.findall(rb"<" + _P + rb'cfRule\b[^>]*?\btype="([^"]*)"', text))
         visual = bool(kinds) and {k.decode() for k in kinds} <= _VISUAL

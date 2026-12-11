@@ -432,7 +432,7 @@ def test_refusals():
         package.sheet("Pivot").refresh_pivot("PT", refresh)
     for tag, message in (
         ("formats", "workbook lacks"),  # dxf 0 of a workbook without differential formats
-        ("conditionalFormats", "conditional formats of its own"),
+        ("conditionalFormats", "conditional format with <pivotArea>"),  # none in pivotAreas
     ):
         formatted = io.BytesIO()
         with (
@@ -603,6 +603,14 @@ def _layouts(
     return _flipped(ours), _flipped(_for_mac(_normal(rows)))
 
 
+def _untouched(rows: list[str]) -> list[str]:
+    """Without what Excel's save drops of cells no one touched: a flag that says nothing, and the
+    empty cells with it alone."""
+    bare = [re.sub(r'(?: |\t)applyNumberFormat(?:="1")?', "", x).rstrip("\t") for x in rows]
+    blank = r"cell\t[\d,]+\tNone\t"
+    return [x for x in bare if not re.match(blank, x)]
+
+
 def _flipped(rows: list) -> list:
     """Without what the bases' changes wrote and Excel's save writes anew: ``dataOnRows``' place,
     the format records (kept as the base has them; the cells are compared)."""
@@ -652,14 +660,16 @@ def test_page_shapes_not_captured_are_refused(shape, tmp_path):
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
-@pytest.mark.parametrize("case", ["empty_none", "empty_values", "empty_values_two"])
+@pytest.mark.parametrize("case", ["empty_none", "empty_values", "empty_values_two", "empty_pages"])
 def test_tables_without_row_or_column_fields(case, platform):
-    """The data fields' names over their totals; with nothing on the table, the location the
-    dialog gives an empty table, kept, its placeholder drawn as borders (capture
-    ``pivot_shapes``)."""
+    """The data fields' names over their totals; with nothing on the table, the place the dialog
+    gives an empty table, its placeholder drawn as borders; with page fields alone, the corner
+    cell, what stood below left as it is (capture ``pivot_shapes``)."""
     ours, excel = _layouts(case, platform, pivot_shapes)
     if case == "empty_none":  # the base's cells of its build beside the location (column D)
         ours, excel = ([x for x in r if not x.startswith("cell\t4,")] for r in (ours, excel))
+    if case == "empty_pages":
+        ours, excel = _untouched(ours), _untouched(excel)
     assert ours == excel
 
 
@@ -805,7 +815,7 @@ def test_a_refresh_leaving_no_columns_is_refused():
     refresh = dataclasses.replace(_captured(rows), column_lines=[])
     with (
         xlio.edit.open(io.BytesIO(pivot_outline._base("nodata_cols"))) as package,
-        pytest.raises(ValueError, match="no columns"),
+        pytest.raises(ValueError, match="no column lines"),
     ):
         package.sheet("Pivot").refresh_pivot("PT", refresh)
 
@@ -929,23 +939,6 @@ def test_classic_layout_and_compact_indents(case, platform):
     """The classic layout and compact indents other than 0 (capture ``pivot_classic``)."""
     ours, excel = _layouts(case, platform, pivot_classic)
     assert _resaved(ours) == _resaved(excel)
-
-
-def test_empty_tables_of_other_shapes_are_refused():
-    """Page fields alone (Excel shrinks the location to its corner and keeps the cells under
-    it), and an empty table elsewhere than the dialog's location."""
-    shapes = CAPTURES / "windows" / "pivot_shapes.tsv"
-    moved = pivot_shapes._table(pivot_shapes._base("empty_none"),
-                                lambda p: p.replace(b'ref="A3:C20"', b'ref="A3:C19"'))  # fmt: skip
-    for case, data, message in (
-        ("empty_pages", pivot_shapes._base("empty_pages"), "page fields alone"),
-        ("empty_none", moved, "location is not the dialog's"),
-    ):
-        with (
-            xlio.edit.open(io.BytesIO(data)) as package,
-            pytest.raises(ValueError, match=message),
-        ):
-            package.sheet("Pivot").refresh_pivot("PT", _captured(_rows(shapes, case)))
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])

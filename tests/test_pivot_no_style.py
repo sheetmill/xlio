@@ -11,11 +11,10 @@ from capture import pivot_no_style as suite
 
 import xlio.edit
 from tests.test_pivot_group_changes import _plain
-from tests.test_pivot_refresh import CAPTURES, _captured, _rows
+from tests.test_pivot_refresh import CAPTURES, _captured, _rows, _untouched
 from xlio.edit import PivotRefresh
 
-_REFUSED = {"shapes_empty_pages": "page fields alone"}
-_REFUSED |= {c: "AutoFormat" for c, (kind, _) in suite.CASES.items() if kind.startswith("auto")}
+_REFUSED = {c: "AutoFormat" for c, (kind, _) in suite.CASES.items() if kind.startswith("auto")}
 
 
 def given(rows: list) -> PivotRefresh:
@@ -65,6 +64,8 @@ def test_a_refresh_draws_the_borders(case, platform):
             refreshed(case, platform)
         return
     ours, excel = refreshed(case, platform)
+    if case == "shapes_empty_pages":
+        ours, excel = _untouched(ours), _untouched(excel)
     assert ours == excel
 
 

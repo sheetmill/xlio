@@ -377,6 +377,10 @@ def _chain(
     bases = [k for k, f in enumerate(cache.fields)
              if k not in axis and (f.name in chosen or f.name in spans
                                    or (f.database_field and f.group is not None))]  # fmt: skip
+    # the groups on no axis no slicer filters: the cache holds them all the same
+    groups = [k for k, f in enumerate(cache.fields)
+              if k not in axis and k not in bases and not f.database_field
+              and f.group is not None]  # fmt: skip
 
     def hidden(i: int, item: xlio.PivotItem) -> bool:
         out = chosen.get(names[i])
@@ -408,7 +412,7 @@ def _chain(
             filters=_filters(table, i, spans),
             number_format=_number_format(styles, table, i, platform),
         ) for i in (*axis, *(k for k in bases
-                           if spans.get(names[k]) or is_grouped(cache.fields[k])))},
+                           if spans.get(names[k]) or is_grouped(cache.fields[k])), *groups)},
         pages=shown,
         grand_totals_for_columns=table.row_grand_totals,  # xlio's names are the file's
         grand_totals_for_rows=table.column_grand_totals,
@@ -466,7 +470,6 @@ _SUITES = [
     pivot_values_first, pivot_tabular_functions, pivot_group_changes, pivot_items_gone,
     pivot_label_formats,
 ]  # fmt: skip
-_REFUSED = {"empty_pages"}  # page fields alone
 _COMPUTE_REFUSES = {  # a value shown relative to a column field with subtotals, two data fields
     "cc_diff_region_prev", "cc_run_region", "cc_of_region_0", "cc_diff_region_0",
     "cc_pdiff_region_next", "cc_rank_region", "cc_parent_region", "cc_run_pct_region",
@@ -474,12 +477,7 @@ _COMPUTE_REFUSES = {  # a value shown relative to a column field with subtotals,
 }  # fmt: skip
 
 
-def _written(case: str) -> bool:
-    """Whether ``refresh_pivot`` writes the case (test_pivot_refresh lists those it refuses)."""
-    return case not in _REFUSED
-
-
-_AREAS = [(m, c) for m in _SUITES for c in m.CASES if _written(c)]
+_AREAS = [(m, c) for m in _SUITES for c in m.CASES]
 
 
 def _before(suite: Any, case: str) -> Any:
@@ -558,6 +556,10 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
         )
     if case == "empty_none":  # the base's cells of its build beside the location (column D)
         ours, theirs = ([x for x in r if not x.startswith("cell\t4,")] for r in (ours, theirs))
+    if case == "empty_pages":
+        from tests.test_pivot_refresh import _untouched
+
+        ours, theirs = _untouched(ours), _untouched(theirs)
     assert ours == theirs
 
 
@@ -626,8 +628,7 @@ def test_slicers_timelines_and_calculated_items_computed(suite, case, platform):
 
 _GROUPED = [(c, steps.index(pivot_grouped_slicers._REFRESH) + 1)
             for c, (_, steps) in pivot_grouped_slicers.CASES.items()
-            if pivot_grouped_slicers._REFRESH in steps
-            and c != "periods_off"]  # compute takes no items of groups on no axis # fmt: skip
+            if pivot_grouped_slicers._REFRESH in steps]  # fmt: skip
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])

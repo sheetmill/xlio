@@ -18,6 +18,7 @@ import re
 from collections.abc import Callable, Collection, Mapping, Sequence
 from xml.sax.saxutils import unescape
 
+from xlio import _pivot_moves
 from xlio._pivot import CacheValue, PivotCache
 from xlio._pivot_write import _NEIGHBORS, identity
 
@@ -455,8 +456,16 @@ def _renumbered(data: bytes, block: bytes, tag: bytes, attr: bytes, moved: dict[
 def _formats(data: bytes, moved: dict[int, int]) -> bytes:
     """The format records renumbered.
 
-    A record naming a field that left is removed, the list too when none is left.
+    A record naming a field that left is removed, the list too when none is left. Likewise the
+    conditional formats of its fields.
     """
+
+    def area(held: bytes) -> bytes | None:
+        named = [int(x) for x in re.findall(rb'\bfield="(\d+)"', held)]
+        return None if any(f != _DATA and f not in moved for f in named) else (
+            _fields_moved(held, moved))  # fmt: skip
+
+    data = _pivot_moves.conditions(data, area)
     m = re.search(rb"<formats\b[^>]*>(.*?)</formats>", data, re.S)
     if m is None:
         return data

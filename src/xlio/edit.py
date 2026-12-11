@@ -39,8 +39,10 @@ from typing import Any, BinaryIO, Literal, NamedTuple, cast, get_args
 import xlio
 from xlio import (
     _pivot_calc_write,
+    _pivot_conditions,
     _pivot_filters,
     _pivot_join,
+    _pivot_moves,
     _pivot_regroup,
     _pivot_stale,
     _slicer_parts,
@@ -89,7 +91,7 @@ from xlio._pictures_write import DrawingBox, PictureStep, ShapeStep, image_size,
 from xlio._pictures_write import prepare as prepare_pictures
 from xlio._pivot import ALL_ITEMS, CacheValue, read_cache, read_pivot_table
 from xlio._pivot_borders import bordered, draws_borders, frame_sides, table_borders
-from xlio._pivot_formats import cell_formats, restyle
+from xlio._pivot_formats import cell_formats, renumbered, restyle
 from xlio._pivot_members import field_items, is_grouped
 from xlio._pivot_source import rebuilt_table
 from xlio._pivot_stale import StaleSource
@@ -1259,15 +1261,21 @@ class Sheet:
         A slicer's cache, not the table, says which items of its field are shown
         (:attr:`xlio.Workbook.slicer_caches`), and a timeline's which dates: compute the refresh
         with them, giving the items of each such field in ``refresh.items`` and
-        ``refresh.shared_items``, on an axis or not. A slicer none of whose chosen items the
-        source still holds shows all. A refresh that shows or hides an item against its slicer is
-        refused. The slicers' items are written as Excel sorts and marks them (a new item not
-        chosen while some are, one gone no longer chosen, those without data under the tables'
-        other filters last), the timelines' bounds and the tables' date filters moved. Refused: a
-        slicer on a grouped field. Beside a filter by label or date the refresh gives the records it
-        keeps
+        ``refresh.shared_items``, on an axis or not. A slicer none of whose chosen items the source
+        still holds shows all. A refresh that shows or hides an item against its slicer is refused.
+        The slicers' items are written as Excel sorts and marks them (a new item not chosen while
+        some are, one gone no longer chosen, those without data under the tables' other filters
+        last), the timelines' bounds and the tables' date filters moved. A slicer may be on a
+        grouped field, or on groups the table does not show (capture ``pivot_grouped_slicers``).
+        Beside a filter by label or date the refresh gives the records it keeps
         (``refresh.kept_records``); one by value or Top 10 marks no item (capture
         ``pivot_slicer_filters``).
+
+        The conditional formats of the table's fields stay as they are, and apply where their cells
+        are now: to the values of the fields or items they name, new items among them where a rule
+        is for a field. One on no cell stays, without a range; one naming only items the cache drops
+        goes. The sheet's other rules no longer cover the cells of the table's values (captures
+        ``pivot_conditions`` and ``pivot_conditions_more``).
 
         A calculated item (``xlio.PivotTable.calculated_items``) is given among its field's
         items and shared items, its place and name kept, its cells computed by the caller; its
@@ -1414,6 +1422,10 @@ class Sheet:
             covered = cell_formats(table, refresh, at, step.formats, step.drops_missing)
             if any(d >= len(styles.records["dxfs"]) for ds in covered.values() for d, _ in ds):
                 raise ValueError("a pivot format whose differential format the workbook lacks")
+        if step.conditions:
+            held = (_pivot_conditions.collapsed(table, at.top, at.left, step.conditions) if grown
+                    else _pivot_conditions.placed(table, refresh, at, step.conditions))  # fmt: skip
+            step = step._replace(ruled={**step.ruled, **held})
         if grown:  # not drawn: #SPILL! at the top left, the old range's cells removed
             spill = SpillAt(new[2] - new[0], new[3] - new[1])
             for r in range(old[0], old[2] + 1):
@@ -1435,11 +1447,14 @@ class Sheet:
             first_xf = bordered(styles, first_xf, lines.get(at_cell), self._edit_platform)
             for dxf, outer in laid:
                 first_xf = restyle(styles, first_xf, styles.records["dxfs"][dxf], outer)
+        # page fields alone: a refresh leaves what stood below them (capture pivot_shapes)
+        fields = (*table.row_fields, *table.column_fields)
+        bare = bool(table.page_fields) and not (fields or table.data_fields or step.edits)
         for r in range(min(old[0], new[0]), max(old[2], new[2]) + 1):
             for c in range(min(old[1], new[1]), max(old[3], new[3]) + 1):
                 inside = (old[0] <= r <= old[2] and old[1] <= c <= old[3]) or (
                     new[0] <= r <= new[2] and new[1] <= c <= new[3])  # fmt: skip
-                if not inside:
+                if not inside or bare:
                     continue
                 found = at.cells.get((r, c))
                 dxfs = covered.get((r, c))
@@ -2473,6 +2488,12 @@ class _PivotStep(NamedTuple):
     """This step writes the cache and records (one step per shared cache does)."""
     formats: tuple[Any, ...] = ()
     """The table's own formats (``_pivot_formats.PivotFormat``)."""
+    conditions: tuple[_pivot_conditions.Condition, ...] = ()
+    """The conditional formats of its fields."""
+    carried: _pivot_conditions.Carried | None = None
+    """Moved: the cells it left, and how far."""
+    ruled: Mapping[int, Sequence[Box] | None] = {}
+    """Where each of their rules applies once laid out, by priority; ``None`` one that goes."""
     drops_missing: bool = False
     """The cache drops missing items (``missingItemsLimit="0"``)."""
     options: Any = None
@@ -2590,7 +2611,8 @@ def _source_changed(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
                               for f in cache.fields))  # fmt: skip
     return step._replace(table=table, table_data=table_data, cache_data=cache_data, rebuilt=True,
                          listed=listed,
-                         formats=formats, options=_layout_options(root, table), slicers=slicers,
+                         formats=formats, conditions=_pivot_conditions.read_conditions(root),
+                         options=_layout_options(root, table), slicers=slicers,
                          timelines=timelines, driven=driven, gone=gone)  # fmt: skip
 
 
@@ -2681,6 +2703,7 @@ def _with_table(step: _PivotStep, data: bytes) -> _PivotStep:
     table = read_pivot_table(root, step.part, step.table.cache)
     formats = read_formats(root) if step.formats else ()
     return step._replace(table=table, table_data=data, rebuilt_table=True, formats=formats,
+                         conditions=_pivot_conditions.read_conditions(root),
                          options=_layout_options(root, table))  # fmt: skip
 
 
@@ -3284,8 +3307,6 @@ def _check_pivot(
         raise ValueError("a pivot table whose source is not a range of the workbook")
     rows = [i for i in table.row_fields if i >= 0]
     cols = [i for i in table.column_fields if i >= 0]
-    if not table.data_fields and table.page_fields:
-        raise ValueError("a pivot table with page fields alone")
     for d in table.data_fields:  # average, max and min: capture pivot_fields
         if d.function not in (
             "sum",
@@ -3311,8 +3332,6 @@ def _check_pivot(
         ):  # by hand too (discretePr; capture pivot_group, case discrete)
             raise ValueError(f"the refresh gives no groups for field {f.name!r}")
     _check_calculated(table, refresh)
-    if any(u.path == "pivotTableDefinition/conditionalFormats" for u in table.unparsed):
-        raise ValueError("a pivot table with conditional formats of its own")
     # subtotals by function: captures pivot_options, pivot_tabular_functions
     names = [f.name for f in table.cache.fields if f.database_field]
     lengths = {len(refresh.source.get(n, ())) for n in names}
@@ -3682,6 +3701,13 @@ def _readdress(edit: PackageEdit, p: _PivotStep) -> None:
         edit.relate(target, p.part, f"{_REL}/pivotTable")
 
 
+def _value_cells(p: _PivotStep) -> Box | None:
+    """Where a pivot table laid out holds its values; ``None`` where it has none."""
+    at = p.layout
+    box = (at.top + at.data_row, at.left + at.data_column, at.bottom, at.right)
+    return box if box[0] <= box[2] and box[1] <= box[3] and p.table.data_fields else None
+
+
 def _own_boxes(table: xlio.PivotTable) -> list[Box]:
     """Where a pivot table is drawn: its location, and its page fields above."""
     from xlio._clear import parse_box
@@ -3696,8 +3722,13 @@ def _own_boxes(table: xlio.PivotTable) -> list[Box]:
     return out
 
 
-def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") -> None:
-    """The refresh's cache definition, records and table definition, written into ``edit``."""
+def _write_pivot(
+    edit: PackageEdit, p: _PivotStep, platform: str = "windows", rules: Mapping[int, int] = {}
+) -> None:
+    """The refresh's cache definition, records and table definition, written into ``edit``.
+
+    ``rules``: the new priorities of its conditional formats, moved to another sheet.
+    """
     if p.own_cache:
         p = _with_own_cache(edit, p)
     assert p.refresh is not None
@@ -3742,6 +3773,10 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
         from xlio._pivot_formats import positioned_xml, remapped_xml  # records placed
 
         data = positioned_xml(remapped_xml(data, p.table, p.refresh), p.table)
+    table, refreshed = p.table, p.refresh
+    data = _pivot_moves.conditions(
+        data, lambda a: renumbered(a, table, refreshed, ordered=True), True, rules
+    )
     if p.drops_formats:
         data = re.sub(rb"<formats\b[^>]*/>|<formats\b.*?</formats>", b"", data, count=1, flags=re.S)
     if p.driven:
@@ -4102,15 +4137,17 @@ class Package:
                                          )  # fmt: skip
                 options = _layout_options(reading.parts.xml(table.part), table)
                 formats: tuple[Any, ...] = ()
-                drops = False
                 if any(u.path == "pivotTableDefinition/formats" for u in table.unparsed):
                     from xlio._pivot_formats import read_formats
 
                     formats = read_formats(reading.parts.xml(table.part))
-                    limit = reading.parts.xml(cache).get("missingItemsLimit")
-                    drops = limit is not None and int(limit) == 0
+                limit = reading.parts.xml(cache).get("missingItemsLimit")
+                drops = limit is not None and int(limit) == 0
+                conditions = _pivot_conditions.read_conditions(reading.parts.xml(table.part))
                 return _PivotStep(table, table.part, cache, records, reading.date1904,
                                   sharing=tuple(sharing), formats=formats,
+                                  conditions=conditions,
+                                  ruled={c.priority: None for c in conditions},
                                   drops_missing=drops, options=options,
                                   merges=_merges_inside(reading[sheet].merges, table),
                                   table_data=reading.parts.read(table.part),
@@ -4501,7 +4538,8 @@ class Package:
                         own[at] = cell
                     elif isinstance(mine, Edit) and mine.style is None:
                         own[at] = mine._replace(style=cell.style)
-        parted = [s for s in sheets if s._parts_changed]
+        left = {p.moved[0] for s in sheets for p in s._pivot_steps if p.moved is not None}
+        parted = [s for s in sheets if s._parts_changed or s.part in left]
         if parted:
             reading = xlio.Workbook(stored)
             taken, ids = self._taken(reading, edit)
@@ -4622,11 +4660,69 @@ class Package:
                 if not isinstance(found, str) and found[0]:
                     edit.set(part, with_clean_mark(edit.read(part), False))
 
+    def _rule_stages(self, sheet: xlio.Sheet, s: Sheet) -> list[Stage]:
+        """Where the sheet's conditional formats apply once its pivot tables are laid out."""
+        here = [p for p in s._pivot_steps if p.moved is None]
+        gone = [p for other in self._sheets.values() for p in other._pivot_steps
+                if p.moved is not None and p.moved[0] == s.part]  # fmt: skip
+        ruled: dict[int, Sequence[Box] | None] = {k: v for p in here for k, v in p.ruled.items()}
+        ruled |= {k: None for p in (*gone, *s._pivot_removes) for k in p.ruled}
+        values = [b for p in here if p.carried is None and (b := _value_cells(p)) is not None]
+        carried = [(p.carried, p.moved is not None) for p in (*here, *gone)
+                   if p.carried is not None]  # fmt: skip
+        stages: list[Stage] = []
+        stored = len(sheet._structure.conditional_formats)
+        if stored and (ruled or values or carried):
+            stages.append(_pivot_conditions.stage(ruled, values, carried))
+        for p in s._pivot_steps:
+            if p.moved is not None and (rules := self._lifted(p)).priorities:
+                stages.append(_pivot_conditions.added(rules, stored))
+                stored += len(rules.rules)
+        return stages
+
+    def _write_pivots(self, edit: PackageEdit, sheet: xlio.Sheet, s: Sheet) -> None:
+        """The sheet's pivot tables, each naming its conditional formats by their priorities.
+
+        Rules written first move the sheet's down, and so the numbers its tables hold: those added
+        there (capture ``pivot_conditions_made``), and those of a table that comes from another
+        sheet (capture ``pivot_conditions_more``).
+        """
+        down = len(s._formats) if s._formats and s._formats[0].first else 0
+        numbers: dict[str, dict[int, int]] = {}
+        for p in reversed(s._pivot_steps):  # the last to come goes first
+            if p.moved is not None:
+                own = self._lifted(p).priorities
+                numbers[p.part] = {k: v + down for k, v in own.items()}
+                down += len(own)
+        for p in s._pivot_steps:
+            stay = {c.priority: c.priority + down for c in p.conditions}
+            _write_pivot(edit, p, self.platform, numbers.get(p.part, stay))
+        if not down:
+            return
+        mine = {p.part for other in self._sheets.values()
+                for p in (*other._pivot_steps, *other._pivot_removes)}  # fmt: skip
+        for table in sheet.pivot_tables:
+            if table.part in mine or not edit.exists(table.part):
+                continue
+            data = unprefixed(edit.read(table.part))
+            held = _pivot_conditions.read_conditions(xml.etree.ElementTree.fromstring(data))
+            if held:
+                edit.set(table.part, _pivot_moves.conditions(
+                    data, lambda area: area, priorities={c.priority: c.priority + down
+                                                         for c in held}))  # fmt: skip
+
+    def _lifted(self, p: _PivotStep) -> _pivot_conditions.Lifted:
+        """The rules a pivot table moved to another sheet takes along."""
+        assert p.moved is not None
+        assert p.carried is not None
+        return _pivot_conditions.lifted(self._edit.read(p.moved[0]), p.ruled, p.carried)
+
     def _stages(
         self, edit: PackageEdit, sheet: xlio.Sheet, s: Sheet, taken: _Names, ids: list[int]
     ) -> list[Stage]:
         """Each writer's hooks and inserts for ``s``, in the order they run."""
         stages: list[Stage] = []
+        stages += self._rule_stages(sheet, s)
         if s._clears:
             stages.append((prepare_clears(edit, sheet, s.part, s._clears), {}))
         if s._formats:
@@ -4693,8 +4789,7 @@ class Package:
                 edit, s.part, s._table_copies, taken, ids, boxes,
                 lambda k: styles.add_dxf(styles.records["dxfs"][k]),
             ))  # fmt: skip
-        for p in s._pivot_steps:
-            _write_pivot(edit, p, self.platform)
+        self._write_pivots(edit, sheet, s)
         for part, state in s._table_sorts.items():
             edit.set(part, table_sort_xml(edit.read(part), state))
         stages += [
@@ -4915,6 +5010,10 @@ class Workbook:
         before, and goes with the second. A field may be both on an axis and in the values, as
         :meth:`Sheet.add_pivot_table` builds one: the definition says both.
 
+        The conditional formats of the table's fields go where their cells go, as at a refresh
+        (:meth:`Sheet.refresh_pivot`), and to the other sheet with a table moved there, before its
+        own; those naming a field or a data field that leaves go with it, for good.
+
         Fields move between the rows, the columns and the page fields, leave the table and come
         back, as Excel moves them (capture ``pivot_field_moves``): a field keeps its items, settings
         and filters wherever it goes, off the table too, until a refresh empties the items of one
@@ -5059,7 +5158,8 @@ class Workbook:
         Excel drops some of a table's own formats as its fields move, for good (capture
         ``pivot_field_moves``): those naming a field or a data field that leaves, those of single
         label cells whose fields change place; and as a field is grouped or ungrouped, in every
-        table on the pivot cache, those naming it (``pivot_regroup``). Nothing is written.
+        table on the pivot cache, those naming it (``pivot_regroup``). The conditional formats that
+        go with a field or a data field are not told. Nothing is written.
 
         Args:
             table: The pivot table, its sheet's name and its own (case aside).
@@ -5074,7 +5174,7 @@ class Workbook:
             KeyError: No such sheet or pivot table.
             ValueError: A definition :meth:`set_pivot_table` refuses.
         """
-        from xlio import _pivot_change, _pivot_moves
+        from xlio import _pivot_change
 
         package = self._package
         first = package._pivot_step(*table, True)
@@ -5352,7 +5452,8 @@ class Workbook:
             return sheet._refresh(step, refresh)
         sheet._vacate(step)
         place = dataclasses.replace(step.table.location, ref=ref)
-        step = step._replace(table=dataclasses.replace(step.table, location=place))
+        along = _pivot_conditions.Carried(tuple(own), row - box[0], column - box[1])
+        step = step._replace(table=dataclasses.replace(step.table, location=place), carried=along)
         if target is not sheet:
             step = step._replace(moved=(sheet.part, target.part, target.name))
         left = [*own, *(b for m in step.merges if (b := parse_box(m)) is not None)]

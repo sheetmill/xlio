@@ -10,12 +10,12 @@ data fields' numbers.
 from __future__ import annotations
 
 import re
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from typing import NamedTuple
 
 from xlio._pivot import PivotTable
 
-__all__ = ["Places", "dropped", "moved", "naming", "places", "without"]
+__all__ = ["Places", "conditions", "dropped", "moved", "naming", "places", "without"]
 
 _VALUES = -2
 _DATA = 4294967294  # the values field in a reference
@@ -233,6 +233,7 @@ def moved(data: bytes, before: Places, after: Places, numbers: Mapping[int, int 
     ``numbers``: each data field's number after the change by its number before, ``None`` one that
     left.
     """
+    data = conditions(data, lambda area: _moved(area, before, after, numbers))
     held = _records(data)
     if held is None:
         return data
@@ -244,11 +245,57 @@ def moved(data: bytes, before: Places, after: Places, numbers: Mapping[int, int 
     return data[: found.start()] + body + data[found.end() :]
 
 
+_CONDITIONS = re.compile(rb"<conditionalFormats\b[^>]*>(.*?)</conditionalFormats>", re.S)
+
+
+def conditions(
+    data: bytes,
+    change: Callable[[bytes], bytes | None],
+    turned: bool = False,
+    priorities: Mapping[int, int] = {},
+) -> bytes:
+    """The definition ``data`` with ``change`` made to each area of its conditional formats.
+
+    A rule one of whose areas goes (``None``) goes with it. ``turned``: the list written the other
+    way round, as Excel writes it at each save (capture ``pivot_conditions``). ``priorities``:
+    the rules' new ones, by their old.
+    """
+    found = _CONDITIONS.search(data)
+    if found is None:
+        return data
+    made = []
+
+    def number(m: re.Match[bytes]) -> bytes:
+        k = int(m[2])
+        return m[1] + b'%d"' % priorities.get(k, k)
+
+    for record in re.findall(rb"<conditionalFormat\b.*?</conditionalFormat>", found[1], re.S):
+        areas = re.findall(rb"<pivotArea\b[^>]*/>|<pivotArea\b.*?</pivotArea>", record, re.S)
+        new = [change(a) for a in areas]
+        if None in new:
+            continue
+        record = re.sub(rb'(<conditionalFormat\b[^>]*?\spriority=")(\d+)"', number, record, count=1)
+        body = b'<pivotAreas count="%d">' % len(new) + b"".join(a or b"" for a in new)
+        made.append(re.sub(rb"<pivotAreas\b.*</pivotAreas>",
+                           lambda _, body=body: body + b"</pivotAreas>",  # type: ignore[misc]
+                           record, count=1, flags=re.S))  # fmt: skip
+    if turned:
+        made.reverse()
+    block = b'<conditionalFormats count="%d">' % len(made) + b"".join(made)
+    return (data[: found.start()] + (block + b"</conditionalFormats>" if made else b"")
+            + data[found.end() :])  # fmt: skip
+
+
 def without(data: bytes, fields: Collection[int]) -> bytes:
     """The definition ``data`` without the format records referencing any of ``fields``.
 
     One only named after such a field, its button's, stays (capture ``pivot_regroup``).
     """
+
+    def kept(area: bytes) -> bytes | None:
+        return None if any(x.field in fields for x in _read(area).references) else area
+
+    data = conditions(data, kept)
     held = _records(data)
     if held is None:
         return data

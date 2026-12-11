@@ -138,6 +138,7 @@ _NOT_A_BUILD = {
 _FIRST = "the values field first among the columns without dataPosition, as the capture's base "
 "wrote it (a build writes it, as Excel does on the rows)"
 _BASES = {  # the capture's base, patched as no build writes it
+    "pivot_shapes": {"empty_pages": "the base's cells, which stay below the page fields"},
     "pivot_merge_more": {"first_tab": _FIRST, "first_tab_lab": _FIRST, "first_cmp": _FIRST},
     "pivot_values_first": {"first": _FIRST, "first_tab": _FIRST, "first_nest": _FIRST,
                            "first_nest_tab": _FIRST},
@@ -148,7 +149,6 @@ _SUBTOTAL_ORDER = ["sum", "countA", "avg", "max", "min", "product", "count", "st
 # Refused as refresh_pivot refuses the same table
 _REFUSED = (
     "needs its items' texts",
-    "page fields alone",
     "not modeled yet",
     "subtotals by function on its row l",
 )

@@ -1100,7 +1100,7 @@ def _layout(
     _page_cells(table, refresh, date1904, item, cells, top, left)
     bottom = first_row + len(shown_lines) - 1
     if first_column - 1 + width < left:  # no column a cell could take
-        raise ValueError("a pivot table whose refresh leaves it no columns")
+        raise ValueError("the refresh has no column lines for a pivot table with column fields")
     return Layout(top, left, bottom, first_column - 1 + width, header_row, data_row, span, cells,
                   page_places(table)[1])  # fmt: skip
 
@@ -1284,22 +1284,20 @@ def _no_fields(
     """The layout of a table without row or column fields (capture ``pivot_shapes``).
 
     Its data fields' names in a row, their totals under them, from the table's top left, its page
-    fields above (capture ``pivot_page_columns``). With
-    no data fields either, the location is kept, the one the Insert > PivotTable dialog gives
-    an empty table (18 rows of 3 columns, ``firstHeaderRow`` and ``firstDataRow`` 1), and the
-    placeholder Excel draws over it written as its cells' borders (role ``frame``, the level
-    the cell's place: 3 x row place + column place, 0 first, 1 between, 2 last).
-
-    Raises:
-        ValueError: An empty table elsewhere than the dialog's location.
+    fields above (capture ``pivot_page_columns``). With no data fields either but page fields, its
+    one top left cell, empty; with nothing at all, the place the Insert > PivotTable dialog gives an
+    empty table, whatever the location was (18 rows of 3 columns, ``firstHeaderRow`` and
+    ``firstDataRow`` 1; capture ``pivot_bare``), and the placeholder Excel draws over it written as
+    its cells' borders (role ``frame``, the level the cell's place: 3 x row place + column place, 0
+    first, 1 between, 2 last).
     """
-    top, left, bottom, right = box
+    top, left = box[:2]
     data = table.data_fields
     if not data:
-        at = table.location
-        if (bottom - top, right - left, at.first_header_row, at.first_data_row,
-                at.first_data_column) != (17, 2, 1, 1, 0):  # fmt: skip
-            raise ValueError("an empty pivot table whose location is not the dialog's")
+        if table.page_fields:
+            _page_cells(table, refresh, date1904, item, cells, top, left)
+            return Layout(top, left, top, left, 0, 0, 0, cells, page_places(table)[1])
+        bottom, right = top + 17, left + 2
         for r in range(top, bottom + 1):
             for c in range(left, right + 1):
                 place = 3 * (0 if r == top else 2 if r == bottom else 1) + (
@@ -1854,8 +1852,8 @@ def table_xml(
         row_items = _value_rows_xml(value_rows(table, refresh))
     elif not [i for i in table.row_fields if i >= 0]:  # one plain line (capture pivot_layouts)
         row_items = '<rowItems count="1"><i/></rowItems>'
-    data = re.sub(rb"<rowItems\b.*?</rowItems>|<rowItems\b[^>]*/>", lambda _: row_items.encode(),
-                  data, count=1, flags=re.S)  # fmt: skip
+    bare = not (table.row_fields or table.column_fields or table.data_fields)
+    data = _with_lines(data, b"rowItems", b"" if bare else row_items.encode(), bool(drawn))
     values_axis = len(table.data_fields) if -2 in table.column_fields else 0
     if values_axis and len(table.column_fields) > 1:  # the values field among the columns
         col_items = _value_rows_xml(value_columns(table, refresh), "colItems")
@@ -1866,8 +1864,33 @@ def table_xml(
         col_items = f'<colItems count="{len(lines)}">{_lines(lines, 0)}</colItems>'
     else:
         col_items = '<colItems count="1"><i/></colItems>'
-    return re.sub(rb"<colItems\b.*?</colItems>|<colItems\b[^>]*/>", lambda _: col_items.encode(),
-                  data, count=1, flags=re.S)  # fmt: skip
+    return _with_lines(data, b"colItems", b"" if bare else col_items.encode(), bool(drawn))
+
+
+_BEFORE_LINES = {b"rowItems": rb"<(?:pivotFields|rowFields)\b",
+                 b"colItems": rb"<(?:pivotFields|rowFields|rowItems|colFields)\b"}  # fmt: skip
+
+
+def _with_lines(data: bytes, tag: bytes, made: bytes, adds: bool) -> bytes:
+    """The definition with its row or column lines written anew, in their place.
+
+    A table with nothing on it but page fields has none (capture ``pivot_bare``), nor one a library
+    wrote without laying it out: they come with its first field (``adds``), and go with its last.
+    """
+    held = rb"<%s\b[^>]*/>|<%s\b.*?</%s>" % (tag, tag, tag)
+    if re.search(held, data, re.S) is not None:
+        return re.sub(held, lambda _: made, data, count=1, flags=re.S)
+    if not made or not adds:
+        return data
+    end = 0
+    for m in re.finditer(_BEFORE_LINES[tag] + rb"[^>]*>", data):
+        name = re.match(rb"<(\w+)", m[0])
+        assert name is not None
+        end = m.end() if m[0].endswith(b"/>") else data.index(b"</%s>" % name[1], m.end()) + (
+            len(name[1]) + 3)  # fmt: skip
+    if not end:
+        raise ValueError("the pivot table definition is not as Excel writes it")
+    return data[:end] + made + data[end:]
 
 
 # A new table ----------------------------------------------------------------------------------

@@ -87,6 +87,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A merge over cells of a shared formula is taken where no cell is left without its text: it keeps
   the group's first cell, or empties the whole group. Otherwise the message names the cell whose
   own formula is to be written first.
+- The conditional formats of a pivot table's fields (Excel's "Apply Rule To" choices; captures
+  `pivot_conditions` and `pivot_conditions_more`): such a table is refreshed, changed, grouped and
+  moved, its rules kept and applied where their cells are now. Rules naming a field or a value that
+  leaves go with it, and a table that moves to another sheet takes its rules there. The sheet's other
+  rules no longer cover the cells of a refreshed table's values, as in Excel. A rule added first to a
+  sheet moves its pivot tables' rules down in their parts too.
+- Pivot tables with page fields alone, and empty ones wherever they are, are refreshed and changed
+  (capture `pivot_bare`), and rows and columns come back to a table whose definition held no lines.
 - Slicers and timelines on grouped fields (capture `pivot_grouped_slicers`): pivot tables with a slicer
   on months, quarters, years, steps of numbers or groups by hand, or a timeline on dates grouped
   too, are refreshed and changed (both platforms); such a slicer is added by `add_slicer` and chosen
