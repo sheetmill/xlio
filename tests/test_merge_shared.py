@@ -6,16 +6,19 @@ import io
 import zipfile
 
 import pytest
-import xlsxwriter
 
 import xlio
 import xlio.edit
 from tests.test_pivot_refresh import _refresh
 from xlio import _pivot_write
 
+pytest.importorskip("xlsxwriter")
+
 
 def _workbook() -> bytes:
     """B2:B4 share ``A2*2``, its text in B2; A1:A4 are numbers."""
+    import xlsxwriter
+
     made, out = io.BytesIO(), io.BytesIO()
     book = xlsxwriter.Workbook(made, {"in_memory": True})
     sheet = book.add_worksheet("S")

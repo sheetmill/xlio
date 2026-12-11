@@ -11,6 +11,8 @@ import xlio
 import xlio.edit
 from tests.test_pivot_refresh import CAPTURES, _rows
 
+pytest.importorskip("xlsxwriter")
+
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize("case", list(suite.CASES))
