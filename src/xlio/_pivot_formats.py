@@ -324,8 +324,9 @@ class _Grid:
                 return {k for k in carries if self._depth(k) <= deepest + 1 and matches(k)}
             if not any(f != -2 for f in self.levels[deepest + 1 :]):  # its items' own lines
                 return {k for k in carries if kinds[k] == "item" and matches(k)}
-            return {k for k in carries if kinds[k] not in ("item", "grand")
-                    and self._depth(k) == deepest + 1 and matches(k)}  # fmt: skip
+            return {k for k in carries if matches(k) and (
+                        self._collapsed_at(k, deepest) if kinds[k] == "item"
+                        else kinds[k] != "grand" and self._depth(k) == deepest + 1)}  # fmt: skip
         if not real:
             return {k for k in every if matches(k)}
         flagged = [r for r in refs if r.subtotal]
@@ -341,6 +342,17 @@ class _Grid:
             return {k for k in carries if kinds[k] not in ("item", "grand")
                     and self._depth(k) == deepest + 1 and matches(k)}  # fmt: skip
         return {k for k in carries if self.holds(k, deepest) and matches(k)}
+
+    def _collapsed_at(self, k: int, level: int) -> bool:
+        """Whether sheet column ``k``'s line is a collapsed item's at ``level``, its totals.
+
+        Not where fields hidden under it stand before the values field, last (capture
+        ``pivot_collapsed_columns``, cases ``cc_dat_east`` and ``cc_dat_east_mid``).
+        """
+        members = self.sheet_cols[k][1]
+        return len(members) < len(self.levels) and all(
+            f == -2 for f in self.levels[level + 1 : len(members)]
+        )
 
     def holds(self, k: int, level: int) -> bool:
         """Whether sheet column ``k`` is in the block of its item at ``level``.
@@ -431,7 +443,15 @@ def _column_labels(g: _Grid, refs: Sequence[Reference], heads: range) -> set[tup
             and g.holds(k, depth)
             and matches(k)
         ):
-            out.add((g.top + 1 + depth, g.first_column + k))
+            row = g.top + 1 + depth
+            out.add((row, g.first_column + k))
+            # a collapsed item's label: the rows of the fields under it, before the values field,
+            # too (capture pivot_collapsed_columns)
+            for hidden in members[depth + 1 :]:
+                if hidden != ALL_ITEMS:
+                    break
+                row += 1
+                out.add((row, g.first_column + k))
     return out
 
 
@@ -867,10 +887,6 @@ def _check(
     on_rows = -2 in table.row_fields
     if page_places(table)[2] > 1:
         raise ValueError("pivot formats on a table with its page fields across columns")
-    columns = list(table.column_fields)
-    if -2 in columns and any(not i.show_details for c in columns if c >= 0
-                             for i in table.fields[c].items):  # fmt: skip
-        raise ValueError("pivot formats beside collapsed column items and the values field")
     if any(line.type in FUNCTIONS for line in refresh.column_lines) or (
         on_rows and any(line.type in FUNCTIONS for line in refresh.row_lines)
     ):

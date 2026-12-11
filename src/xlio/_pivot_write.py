@@ -199,13 +199,15 @@ def normal_lines(table: PivotTable, refresh: PivotRefresh) -> PivotRefresh:
 
     Members whole: ``repeat`` 0. A parent's line holds its totals where its field's subtotals
     are on, at the top, one function or the automatic one, not in tabular form, or where the
-    item is collapsed; with the values on the rows, never.
+    item is collapsed; with the values on the rows, never. A collapsed column item's line is an
+    item's, whatever its totals (capture ``pivot_collapsed_columns``).
 
     Raises:
         ValueError: A blank line, or a line of the values field's.
     """
     names = [f.name for f in table.fields]
     rows = [i for i in table.row_fields if i >= 0]
+    cols = [i for i in table.column_fields if i >= 0]
     tabular = tabular_form(table)
     values = -2 in table.row_fields  # its parents' totals after their groups (pivot_shapes)
     place = list(table.row_fields).index(-2) if values else 0
@@ -242,6 +244,11 @@ def normal_lines(table: PivotTable, refresh: PivotRefresh) -> PivotRefresh:
                 on = bool(field.subtotals) and field.subtotal_top and not tabular
                 if folded or (on and len(functions) <= 1):
                     kind = "default"
+            if not on_rows and kind != "grand" and 0 < len(members) < len(cols):
+                items = [i for i in refresh.items.get(names[cols[len(members) - 1]], ())
+                         if i.type == "data"]  # fmt: skip
+                if 0 <= members[-1] < len(items) and not items[members[-1]].show_details:
+                    kind = "data"  # a collapsed item's line is an item's
             out.append(PivotLine(kind, 0, members))
         return out
 
@@ -1054,13 +1061,19 @@ def _column_fields(table: PivotTable) -> list[int]:
 def value_columns(
     table: PivotTable, refresh: PivotRefresh
 ) -> list[tuple[int, tuple[int, ...], str, int | None]]:
-    """The column lines as Excel shows them, as :func:`value_rows` gives the row lines."""
+    """The column lines as Excel shows them, as :func:`value_rows` gives the row lines.
+
+    A collapsed item has a line per data field, labeled as a shown one (capture
+    ``pivot_collapsed_columns``).
+    """
     fields = _column_fields(table)
     lines = pairs(refresh.column_lines)
     if -2 not in fields:
         return [(j, members, kind, 0) for j, (members, kind) in enumerate(lines)]
     return _value_lines(lines, fields.index(-2), len(fields) - 1, len(table.data_fields),
-                        own=(False,) * len(fields), tops=False)  # fmt: skip
+                        own=(False,) * len(fields), tops=False,
+                        folded=frozenset(m for m, kind in lines if kind == "item"
+                                         and len(m) < len(fields) - 1))  # fmt: skip
 
 
 def _column_heads(
@@ -1130,6 +1143,10 @@ def _column_heads(
             shown = members[:f]  # the outer labels stay (capture pivot_three_fields)
         else:
             for f, position in enumerate(members):
+                if position == ALL_ITEMS:  # hidden under a collapsed item
+                    if table.merge_labels:
+                        cells[top + 1 + f, column] = (None, "hidden", 0, 0)
+                    continue
                 # repeated in every form over its block, not over totals (pivot_repeat_columns)
                 again = f != place and table.fields[fields[f]].repeat_labels
                 if shown[: f + 1] == members[: f + 1] and not again:

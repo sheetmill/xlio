@@ -1291,7 +1291,8 @@ class Sheet:
         step = self._find_pivot(self.name, name, False)
         ((step, refresh),) = _slicers_applied([(step, refresh)], self._edit_platform)
         with _all_or_nothing([self]):
-            out = self._refresh(step._replace(kept=_kept_off(step)), refresh)
+            kept, renewed = _off([step])
+            out = self._refresh(step._replace(kept=kept, renewed=renewed), refresh)
         self._drop_views(step)
         return out
 
@@ -2940,6 +2941,12 @@ def _merged_labels(at: Any, tabular: bool, columns: bool = True) -> list[tuple[i
     cells = at.cells
     first_row, first_column = at.top + at.data_row, at.left + at.data_column
     labels = range(at.left, first_column)  # the row-label columns
+    # the rows of fields hidden under a collapsed column item: each merges across its columns
+    hidden = {k for k, cell in cells.items() if cell[1] == "hidden"}
+    heads: set[tuple[int, int]] = set()  # the first of each
+    for r, c in sorted(hidden):
+        if (r - 1, c) in heads or cells.get((r - 1, c), (None,))[0] is not None:
+            heads.add((r, c))
     for k, (value, role, level, number_format) in list(cells.items()):
         if role == "button" and k[0] >= at.top:  # a page field's above stays as it is
             cells[k] = (value, "button_center", level, number_format)
@@ -2951,7 +2958,7 @@ def _merged_labels(at: Any, tabular: bool, columns: bool = True) -> list[tuple[i
         if role == "button_center":
             continue
         caption = not columns and k[1] >= first_column  # the values' caption: centered only
-        label = value is not None and not caption
+        label = (value is not None or k in heads) and not caption
         cells[k] = (value, "merged" if label else "center", 0, number_format)
 
     def empty(r: int, c: int) -> bool:
@@ -2961,16 +2968,20 @@ def _merged_labels(at: Any, tabular: bool, columns: bool = True) -> list[tuple[i
     last_head = first_row - 1  # the column fields' deepest labels' row
     for r in range(at.top + 1, last_head):  # column labels above the deepest
         for c in range(first_column, at.right + 1):
-            if empty(r, c):
+            if empty(r, c) and (r, c) not in heads:
                 continue
-            if empty(r + 1, c):  # a subtotal's or the grand total's: down the header rows
+            if (
+                empty(r + 1, c) and (r + 1, c) not in hidden
+            ):  # a subtotal's or the grand total's: down the header rows
                 end = r + 1
                 while end + 1 <= last_head and empty(end + 1, c):
                     end += 1
                 out.append((r, c, end, c))
                 continue
             end = c
-            while end + 1 <= at.right and empty(r, end + 1) and not empty(r + 1, end + 1):
+            while end + 1 <= at.right and all(  # to the next label, its own row's or an outer's
+                empty(a, end + 1) and (a, end + 1) not in heads for a in range(at.top + 1, r + 1)
+            ):
                 end += 1
             if end > c:
                 out.append((r, c, r, end))
@@ -3236,6 +3247,9 @@ def _by_value(item: xlio.PivotItem) -> tuple[int, Any]:
     return (1, v) if isinstance(v, datetime.datetime) else (2, str(v).casefold())
 
 
+_OF_AN_ITEM = ("difference", "percent", "percentDiff")  # shown relative to one item of a field
+
+
 def _kept_off(step: _PivotStep) -> frozenset[str]:
     """The fields on no axis whose items a refresh keeps, where it empties the others.
 
@@ -3250,6 +3264,25 @@ def _kept_off(step: _PivotStep) -> frozenset[str]:
               if f.group is not None and not f.database_field}  # fmt: skip
     return frozenset(f.name for k, f in enumerate(table.fields)
                      if k in named and f.axis is None and f.items)  # fmt: skip
+
+
+def _based_off(step: _PivotStep) -> frozenset[str]:
+    """The fields on no axis a value is shown relative to an item of.
+
+    A refresh lists their items anew, the source's alone, sorted (capture ``pivot_off_base``).
+    """
+    table = step.table
+    based = {d.base_field for d in table.data_fields if d.show_data_as in _OF_AN_ITEM}
+    return frozenset(
+        f.name for k, f in enumerate(table.fields) if k in based and f.axis is None and f.items
+    )
+
+
+def _off(steps: Sequence[_PivotStep]) -> tuple[frozenset[str], frozenset[str]]:
+    """What a refresh does to the fields off its tables: the items ``kept``, and ``renewed``."""
+    kept = frozenset[str]().union(*map(_kept_off, steps))
+    renewed = frozenset[str]().union(*map(_based_off, steps)) - kept
+    return kept | renewed, renewed
 
 
 def _items_off(p: _PivotStep, cache: PivotRefresh, refresh: PivotRefresh) -> PivotRefresh:
@@ -3279,8 +3312,8 @@ def _items_off(p: _PivotStep, cache: PivotRefresh, refresh: PivotRefresh) -> Piv
                     if p.table.cache.fields[c.field].name == f.name}  # fmt: skip
             seen = {identity(v) for v in (*refresh.source[f.name], *mine)}
             new = tuple(xlio.PivotItem("data", k, v) for k, v in enumerate(values))
-        if f.name in p.renewed:  # its numbers again, sorted (capture pivot_regroup, numbers_off)
-            if f.items:
+        if f.name in p.renewed:  # its numbers again, sorted (capture pivot_regroup, numbers_off),
+            if f.items:  # or a value's base field's items (pivot_off_base)
                 items[f.name] = sorted(new, key=_by_value)
             continue
         if given is not None and given.range is not None:  # groups in order, whatever their texts
@@ -3306,7 +3339,8 @@ def _still_listed(p: _PivotStep, refresh: PivotRefresh) -> PivotRefresh:
 
     In an edit, those of the fields no table has on an axis, which go at a refresh alone (capture
     ``pivot_field_moves``); at a refresh, those of the fields it keeps off the table, the ones gone
-    from the source after the source's, and the calculated items last (``pivot_off_refresh``).
+    from the source after the source's, and the calculated items last (``pivot_off_refresh``), or
+    the source's alone for one a value is shown relative to (``pivot_off_base``).
     """
     shared = dict(refresh.shared_items)
     calculated = {(p.table.cache.fields[c.field].name, c.name) for c in p.table.calculated_items}
@@ -3318,6 +3352,9 @@ def _still_listed(p: _PivotStep, refresh: PivotRefresh) -> PivotRefresh:
         elif f.name in p.kept:
             seen = {identity(v): v for v in refresh.source[f.name]}
             values = list(seen.values())
+            if f.name in p.renewed:  # none gone from the source
+                shared[f.name] = tuple(values)
+                continue
             own = [v for v in f.items if (f.name, v) in calculated]
             if p.table.cache.missing_items_limit != 0:
                 values += [v for v in f.items if identity(v) not in seen and v not in own]
@@ -4525,9 +4562,11 @@ class Workbook:
                 group = [(steps[k], refreshes[k]) for k in members]
                 group = _slicers_applied(group, package.platform)
                 merged = _merged([refresh for _, refresh in group])
-                kept = frozenset[str]().union(*(_kept_off(step) for step, _ in group))
+                kept, renewed = _off([step for step, _ in group])
                 for k, (key, (step, refresh)) in enumerate(zip(members, group, strict=True)):
-                    step = step._replace(cache_refresh=merged, writes_cache=k == 0, kept=kept)
+                    step = step._replace(
+                        cache_refresh=merged, writes_cache=k == 0, kept=kept, renewed=renewed
+                    )
                     out[key] = package.sheet(key[0])._refresh(step, refresh)
                 lost.append(group[0][0])
         for step in lost:
