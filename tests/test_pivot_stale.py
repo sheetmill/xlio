@@ -68,6 +68,26 @@ def test_a_cell_that_differs():
     assert b"{F4336242" not in cache  # the whole extension, as Excel leaves it out
 
 
+def test_a_stale_cache_keeps_its_mark_where_the_edit_leaves_its_source():
+    """As in Excel: typing beside the source changes nothing; into it, the mark goes."""
+    change, column = _amount(7777.0)
+    stale = _replaced(_edited_file(_marked(), change), CACHE, lambda c: with_clean_mark(c, True))
+    found, cache = _edited(stale, lambda p: p.sheet("Data").set(2, 30, 5.0))
+    assert found == {CACHE: StaleSource(ON, (("Data", 2, column),))}
+    assert marked_clean(cache)
+    found, cache = _edited(stale, _amount(8888.0)[0])
+    assert found == {CACHE: StaleSource(ON, (("Data", 2, column),))}
+    assert not marked_clean(cache)
+
+
+def _edited_file(data: bytes, change) -> bytes:
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        change(package)
+        package.save_to(out)
+    return out.getvalue()
+
+
 def test_a_cell_written_again_with_its_value():
     with xlio.open(io.BytesIO(_marked())) as book:
         held = {(c.row, c.column): c.value for c in book["Data"].cells()}

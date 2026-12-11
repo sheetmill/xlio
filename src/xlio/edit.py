@@ -4403,10 +4403,20 @@ class Package:
         self._mark_stale(stack, edit, source)
         return edit, source
 
+    def _same_source(self, book: xlio.Workbook, cache: xlio.PivotCache) -> bool:
+        """Whether a stored pivot cache's source holds in ``book`` what it holds as stored."""
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        if cache.part not in self._reading.parts:
+            return False
+        was = _pivot_stale.source_digest(self._reading, self._reading._pivot_cache(cache.part))
+        return was is not None and was == _pivot_stale.source_digest(book, cache)
+
     def _mark_stale(self, stack: ExitStack, edit: PackageEdit, source: _Source) -> None:
         """Take the clean mark off each pivot cache whose source this edit leaves different.
 
-        As Excel does when a source cell changes, on both platforms. Only marked caches are
+        As Excel does when a source cell changes, on both platforms: a cache older than its source
+        already keeps its mark where the edit changes nothing of the source. Only marked caches are
         compared, and only where the edit changed the source's sheet, table or name.
         """
 
@@ -4441,6 +4451,8 @@ class Package:
                     by_name and (changed(self.workbook_part)
                                  or any(changed(t.part) for t in book[at[0]].tables))
                 ):  # fmt: skip
+                    continue
+                if not changed(part) and self._same_source(book, cache):
                     continue
                 found = _pivot_stale.compared(book, cache)
                 if not isinstance(found, str) and (found[0] or found[1]):

@@ -66,7 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Workbook.stale_pivot_caches()`: the pivot caches whose source does not hold what their
   records say, each with its tables, the cells that differ, whether the source has another size, or
   why it cannot be compared (`xlio.edit.StaleSource`).
-- An edit that leaves a pivot cache's source different from its records takes Excel's mark for a
+- An edit of a pivot cache's source that leaves it different from the records takes Excel's mark for a
   source unchanged (`dataSourceClean`) off the cache, and a refresh puts it back, as Excel does.
 - `xlio.edit.Workbook.pivot_formats_dropped(table, definition)`: the table's own formats that a
   change by `set_pivot_table` drops for good, each as the names of its fields; nothing is written.

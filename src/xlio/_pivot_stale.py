@@ -7,6 +7,7 @@ on again at a refresh, on both platforms.
 from __future__ import annotations
 
 import datetime
+import hashlib
 import itertools
 import re
 from collections.abc import Iterator
@@ -20,7 +21,7 @@ from xlio._print import _sheet_and_range
 from xlio._types import local
 from xlio._workbook import Sheet, Workbook
 
-__all__ = ["NotCompared", "StaleSource", "compared", "source_range", "stale"]
+__all__ = ["NotCompared", "StaleSource", "compared", "source_digest", "source_range", "stale"]
 
 NotCompared = Literal["no_records", "source_gone", "source_outside"]
 Box = tuple[int, int, int, int]
@@ -207,6 +208,20 @@ def _walk(
             return (), True
         held = next(rows, None)
     return tuple(cells), False
+
+
+def source_digest(book: Workbook, cache: PivotCache) -> str | None:
+    """What a cache's source holds, its range with it, or ``None`` where it is no range here."""
+    at = source_range(book, cache)
+    if isinstance(at, str):
+        return None
+    name, box = at
+    digest = hashlib.sha256(repr(box).encode())
+    for row, cells in _rows(book[name], box):
+        held = [(c, repr(v)) for c, (v, _) in cells.items() if v is not None]
+        if held:
+            digest.update(repr((row, held)).encode())
+    return digest.hexdigest()
 
 
 def stale(book: Workbook) -> dict[str, StaleSource]:
