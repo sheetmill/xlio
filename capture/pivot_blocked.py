@@ -14,7 +14,7 @@ and Year made a page field, which pushes it down over the cell; ``push_free``, t
 cell there. On Windows, a person's keys with Excel's alerts on (``press_keys`` with ``alerts``, an
 operation listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
-which says so from a later version on): ``refresh``, the same table refreshed by Alt+F5, and
+which says so from a later version on): ``refresh``, the same table refreshed by its menu, and
 ``refresh_ribbon``, by the ribbon's Refresh; ``expand``, the collapsed item of a table of capture
 ``pivot_options`` expanded (Data > Show Detail), which needs a filled cell below; and the same
 with no cell there (``refresh_free``, ``expand_free``). No key answers a question: one left open
@@ -150,7 +150,7 @@ def mac() -> Path:
 
 _WAIT = {"wait": 2}
 _ALERTED = {"op": "press_keys", "sheet": "Pivot", "select": "A5", "alerts": True}
-_ALT_F5 = {**_ALERTED, "keys": [{"chord": ["alt", "f5"]}, {"wait": 4}]}
+_MENU = {**_ALERTED, "keys": [{"key": "shift_f10"}, _WAIT, "r", {"wait": 4}]}
 _RIBBON = {**_ALERTED, "keys": [{"key": "alt"}, _WAIT, "j", _WAIT, "t", _WAIT, "f", _WAIT, "r",
                                 {"wait": 4}]}  # fmt: skip
 _EXPAND = {**_ALERTED, "keys": [{"key": "alt"}, _WAIT, "a", _WAIT, "j", {"wait": 4}]}
@@ -164,8 +164,8 @@ def _fill(ref: str, value: str | None) -> dict[str, object]:
 
 # case: (its workbook, the steps): the cell in the way E9 of one, filled there, A18 of the other
 WINDOWS: dict[str, tuple[str, list[dict[str, object]]]] = {
-    "refresh": ("spill", [_NEXT, _ALT_F5]),
-    "refresh_free": ("spill", [_fill("E9", None), _NEXT, _ALT_F5]),
+    "refresh": ("spill", [_NEXT, _MENU]),
+    "refresh_free": ("spill", [_fill("E9", None), _NEXT, _MENU]),
     "refresh_ribbon": ("spill", [_NEXT, _RIBBON]),
     "expand": ("collapsed", [_DRAWN, _fill("A18", "filled"), _EXPAND]),
     "expand_free": ("collapsed", [_DRAWN, _EXPAND]),
