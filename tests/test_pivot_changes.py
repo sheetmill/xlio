@@ -115,7 +115,6 @@ def _alike(rows: list, case: str) -> list[str]:
 
 _REFUSED = {
     "fmt_format": "Excel adds one",
-    "field_tabular": "neither in compact, outline nor tabular",
     "fmt_blank_line": "blank lines",
 }  # fmt: skip
 _CASES = [("windows", c) for c in suite.SETTINGS] + [("mac", c) for c in suite.ITEMS]

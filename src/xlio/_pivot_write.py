@@ -208,7 +208,6 @@ def normal_lines(table: PivotTable, refresh: PivotRefresh) -> PivotRefresh:
     names = [f.name for f in table.fields]
     rows = [i for i in table.row_fields if i >= 0]
     cols = [i for i in table.column_fields if i >= 0]
-    tabular = tabular_form(table)
     values = -2 in table.row_fields  # its parents' totals after their groups (pivot_shapes)
     place = list(table.row_fields).index(-2) if values else 0
 
@@ -229,7 +228,7 @@ def normal_lines(table: PivotTable, refresh: PivotRefresh) -> PivotRefresh:
                 if (
                     len(functions) == 1
                     and field.subtotal_top
-                    and not tabular
+                    and field.outline
                     and len(members) > place
                 ):  # before the values field: its own lines
                     # (capture pivot_more_layouts)
@@ -241,7 +240,7 @@ def normal_lines(table: PivotTable, refresh: PivotRefresh) -> PivotRefresh:
                 k = members[-1]
                 folded = 0 <= k < len(items) and not items[k].show_details
                 functions = set(field.subtotals) - {"default"}
-                on = bool(field.subtotals) and field.subtotal_top and not tabular
+                on = bool(field.subtotals) and field.subtotal_top and bool(field.outline)
                 if folded or (on and len(functions) <= 1):
                     kind = "default"
             if not on_rows and kind != "grand" and 0 < len(members) < len(cols):
@@ -816,6 +815,20 @@ def tabular_form(table: PivotTable) -> bool:
     return not any(f.compact for f in placed) and not any(f.outline for f in outer)
 
 
+def mixed_form(table: PivotTable) -> bool:
+    """Whether its row fields are in different forms: compact or outline, and tabular.
+
+    Each field's form says where the next one goes: its own column where it is compact, the next
+    on lines of its own in outline form, the next beside its first in tabular form (capture
+    ``pivot_mixed_forms``).
+    """
+    placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
+    return bool(placed) and not tabular_form(table) and not (
+        all(f.outline for f in outer_rows(table))
+        and all(f.outline for f in placed if f.compact)
+    )  # fmt: skip
+
+
 @dataclass(frozen=True)
 class RowLevel:
     """A level of the rows of a table whose values field is among them (:func:`row_levels`)."""
@@ -874,7 +887,7 @@ def layout(
     cols = [names[i] for i in table.column_fields if i >= 0]
     data = table.data_fields
     formats = {f.name: f.number_format or 0 for f in table.fields}
-    below = {f.name for f in table.fields if not f.subtotal_top}
+    below = {f.name for f in table.fields if not f.subtotal_top or not f.outline}
     grand = table.grand_total_caption or "Grand Total"
     row_caption = table.row_header_caption or "Row Labels"
     cells: dict[tuple[int, int], tuple[Any, str, int, int]] = {}
@@ -898,8 +911,8 @@ def layout(
     span = max(len(rows), 1) if tabular else 1  # the columns of row labels
     # outline form: a field not compact puts the next in a column of its own, its items on
     # lines of their own as in compact form (capture pivot_outline)
-    placed_rows = [table.fields[i] for i in table.row_fields if i >= 0]
-    column_of = [sum(1 for f in placed_rows[:k] if not f.compact) for k in range(len(rows))]
+    levels = row_levels(table)
+    column_of = [level.column for level in levels]
     if not tabular and rows:
         span = column_of[-1] + 1
     # the classic layout (gridDropZones) keeps a row above the row fields' names and a column beside
@@ -1019,19 +1032,32 @@ def layout(
                                                     number_format)  # fmt: skip
                 shown_before = members
         else:
-            level = len(members) - 1
-            shown = item(rows[level], members[-1])
-            value = _label(shown, date1904)
-            if kind == "subtotal" and rows[level] in below:  # capture pivot_totals
-                value = f"{_text(refresh, rows[level], members[-1], value)} Total"
-            number_format = formats[rows[level]]
-            number_format = number_format or _dated(shown)
-            first = column_of.index(column_of[level])  # its column's first field
-            if plain:  # as in tabular form: no alignment (capture pivot_build_options, outline)
-                cells[row, left + column_of[level]] = (
-                    value, "label" if number_format else "plain", 0, number_format)  # fmt: skip
-            else:
-                cells[row, left + column_of[level]] = (value, "row", level - first, number_format)
+            deepest = len(members) - 1
+            # below its group, but for a collapsed item's own line
+            total = (
+                kind == "subtotal"
+                and rows[deepest] in below
+                and getattr(item(rows[deepest], members[-1]), "show_details", True)
+            )
+            for level, position in enumerate(members):
+                if level < deepest:  # an outer item: on a line of its own, or in tabular form
+                    if levels[level].own:  # beside the first line inside it
+                        continue
+                    above = total or shown_before[: level + 1] == members[: level + 1]
+                    if above and rows[level] not in repeat:
+                        continue
+                shown = item(rows[level], position)
+                value = _label(shown, date1904)
+                if total and level == deepest:  # captures pivot_totals, pivot_mixed_forms
+                    value = f"{_text(refresh, rows[level], position, value)} Total"
+                number_format = formats[rows[level]] or _dated(shown)
+                at = left + column_of[level]
+                if plain:  # as in tabular form: no alignment (capture pivot_build_options, outline)
+                    cells[row, at] = (
+                        value, "label" if number_format else "plain", 0, number_format)  # fmt: skip
+                else:
+                    cells[row, at] = (value, "row", levels[level].indent, number_format)
+            shown_before = members[:-1] if total else members
         for j in range(width if data else 0):  # no data fields: no value cells (pivot_outline)
             c, d = slots[j] if cols else (0, j)
             got = refresh.values.get((i, c, d))
@@ -1244,9 +1270,17 @@ def _no_fields(
                 cells[r, c] = (None, "frame", place, 0)
         return Layout(top, left, bottom, right, 1, 1, 0, cells, 0)
     if table._classic:  # capture pivot_old_formats, classic_value_alone
-        if len(data) > 1:
-            raise ValueError("a pivot table in the classic layout of two or more values alone "
-                             "(not captured)")  # fmt: skip
+        if len(data) > 1:  # a row and a column for the fields dropped there (pivot_mixed_forms)
+            cells[top, left + 1] = (table.data_caption, "button", 0, 0)
+            cells[top + 2, left] = ("Total", "plain", 0, 0)
+            for d, df in enumerate(data):
+                got = refresh.values.get((0, 0, d))
+                got = serial(got, date1904) if isinstance(got, datetime.datetime) else got
+                cells[top + 1, left + 1 + d] = (df.name, "plain", 0, 0)
+                cells[top + 2, left + 1 + d] = (got, "value", 0, df.number_format or 0)
+            _page_cells(table, refresh, date1904, item, cells, top, left)
+            return Layout(top, left, top + 2, left + len(data), 1, 2, 1, cells,
+                          page_places(table)[1])  # fmt: skip
         got = refresh.values.get((0, 0, 0))
         got = serial(got, date1904) if isinstance(got, datetime.datetime) else got
         cells[top, left] = (data[0].name, "button", 0, 0)

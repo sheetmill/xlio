@@ -108,11 +108,11 @@ from xlio._pivot_write import (
     identity,
     layout,
     marked_clean,
+    mixed_form,
     new_cache_xml,
     new_records_xml,
     new_table_xml,
     normal_lines,
-    outer_rows,
     page_places,
     pairs,
     records_xml,
@@ -2897,7 +2897,7 @@ def _laid_out(
     merges: list[str] = []
     if options.merge:
         has_columns = any(i >= 0 for i in table.column_fields)
-        ranges = _merged_labels(at, tabular_form(table), has_columns)
+        ranges = _merged_labels(at, tabular_form(table), has_columns, mixed_form(table))
         if once is not table:  # the labels repeated stand in the merges' other cells
             for k, (value, _, level, form) in layout(table, refresh, date1904,
                                                      options.repeat).cells.items():  # fmt: skip
@@ -2928,7 +2928,9 @@ def _merges_inside(merges: Sequence[str], table: xlio.PivotTable) -> tuple[str, 
     return tuple(inside)
 
 
-def _merged_labels(at: Any, tabular: bool, columns: bool = True) -> list[tuple[int, int, int, int]]:
+def _merged_labels(
+    at: Any, tabular: bool, columns: bool = True, mixed: bool = False
+) -> list[tuple[int, int, int, int]]:
     """A table's merged labels' ranges (``mergeItem``; capture ``pivot_layout_options``).
 
     Its cells are restyled as Excel styles them.
@@ -2936,7 +2938,9 @@ def _merged_labels(at: Any, tabular: bool, columns: bool = True) -> list[tuple[i
     The buttons centered; in the column header rows and the row-label columns of tabular form,
     each label centered (vertically too, wrapped) and each empty cell centered. A label merges
     down over the empty cells of its group, or across where the cells beside it are empty (a
-    subtotal's or the grand total's); the innermost field's labels merge with nothing.
+    subtotal's or the grand total's); the innermost field's labels merge with nothing. With row
+    fields in different forms (``mixed``) the empty cells beside the labels are centered and nothing
+    merges there (capture ``pivot_mixed_forms``).
     """
     cells = at.cells
     first_row, first_column = at.top + at.data_row, at.left + at.data_column
@@ -2960,6 +2964,11 @@ def _merged_labels(at: Any, tabular: bool, columns: bool = True) -> list[tuple[i
         caption = not columns and k[1] >= first_column  # the values' caption: centered only
         label = (value is not None or k in heads) and not caption
         cells[k] = (value, "merged" if label else "center", 0, number_format)
+
+    if mixed:
+        for k in [(r, c) for r in range(first_row, at.bottom + 1) for c in labels]:
+            if cells.get(k, (None,))[0] is None:
+                cells[k] = (None, "center", 0, 0)
 
     def empty(r: int, c: int) -> bool:
         return cells.get((r, c), (None,))[0] is None
@@ -3048,17 +3057,9 @@ def _check_pivot(
     source = table.cache.source
     if source is None or source.type != "worksheet" or (source.ref is None and source.name is None):
         raise ValueError("a pivot table whose source is not a range of the workbook")
-    # outline="1" beside compact changes nothing a refresh writes (capture pivot_build)
-    placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
-    tabular = tabular_form(table)  # by its fields (tests/files/pivot_formats)
-    compact = all(f.compact and f.outline for f in placed) and (bool(placed) or table.compact)
-    outline = (  # captures pivot_outline, pivot_header_labels
-        bool(placed)
-        and all(f.outline for f in outer_rows(table))
-        and all(f.outline for f in placed if f.compact)
-    )
-    if not (compact or tabular or outline):  # tabular form: capture pivot_tabular
-        raise ValueError("a pivot table neither in compact, outline nor tabular form")
+    if -2 in table.row_fields and mixed_form(table):
+        raise ValueError("a pivot table with its values on the rows and row fields in different "
+                         "forms")  # fmt: skip
     rows = [i for i in table.row_fields if i >= 0]
     cols = [i for i in table.column_fields if i >= 0]
     if not table.data_fields and table.page_fields:

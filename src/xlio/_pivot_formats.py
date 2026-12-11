@@ -61,6 +61,7 @@ from xlio._pivot_write import (
     _column_fields,
     chosen_items,
     identity,
+    mixed_form,
     page_places,
     pairs,
     row_levels,
@@ -887,6 +888,8 @@ def _check(
     on_rows = -2 in table.row_fields
     if page_places(table)[2] > 1:
         raise ValueError("pivot formats on a table with its page fields across columns")
+    if mixed_form(table):
+        raise ValueError("pivot formats on a table whose row fields are in different forms")
     if any(line.type in FUNCTIONS for line in refresh.column_lines) or (
         on_rows and any(line.type in FUNCTIONS for line in refresh.row_lines)
     ):
