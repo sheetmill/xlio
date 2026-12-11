@@ -2,8 +2,7 @@
 
 Captures ``pivot_load`` (``capture/pivot_load.py``): Excel for Mac and for Windows, each case built
 from Excel's own pivot (``tests/files/excel/pivot_base.xlsx``) and opened with alerts off; Mac
-twins paired with the Windows rows. xlio writes no pivot yet: these hold the rules a writer that
-leaves the computing to Excel would rest on.
+twins paired with the Windows rows: the rules for a writer that leaves the computing to Excel.
 """
 
 from __future__ import annotations
