@@ -594,8 +594,9 @@ class PivotTable:
         pages_per_line: "Report filter fields per column", or per row where they run over, then
             down (``pageWrap``); 0 for all of them in one.
         pages_over_then_down: The report filters run "Over, Then Down" (``pageOverThenDown``).
-        compact_indent: "When in compact form indent row labels": how many characters, one more
-            than the file's ``indent`` (capture ``pivot_classic``).
+        compact_indent: "When in compact form indent row labels": how many characters, 0 to 127;
+            one more than the file's ``indent``, whose 127 is none (capture
+            ``pivot_hidden_merges``).
         print_expand_buttons: "Print expand/collapse buttons" (``printDrill``).
         print_titles: "Set print titles" (``fieldPrintTitles``): the sheet's print titles are the
             table's labels.
@@ -658,6 +659,9 @@ class PivotTable:
     _data_position: int | None = field(default=None, repr=False)  # dataPosition: the values
     # field's place on its axis, kept while it is on none; None: the last
 
+
+_NO_INDENT = 127
+"""The ``indent`` of a compact form whose labels are not indented."""
 
 OPTIONS: dict[str, tuple[str, bool]] = {
     "pages_over_then_down": ("pageOverThenDown", False),
@@ -1299,7 +1303,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         _outline_data=flag(get("outlineData"), False),
         _data_position=integer(get("dataPosition")),
         pages_per_line=unsigned(get("pageWrap"), 0) or 0,
-        compact_indent=(1 if indent is None else indent) + 1,
+        compact_indent=0 if indent == _NO_INDENT else (1 if indent is None else indent) + 1,
         alt_title=more.get("altText"),
         alt_text=more.get("altTextSummary"),
         **options,

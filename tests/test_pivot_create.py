@@ -244,7 +244,7 @@ def test_refusals(bases):
             add("Data!A1:D1")
         with pytest.raises(ValueError, match="4 fields for 3 columns"):
             add("Data!A1:C9")
-        with pytest.raises(ValueError, match="needs 9 records"):
+        with pytest.raises(ValueError, match="no blank one last"):
             add("Data!A1:D10")
         with pytest.raises(ValueError, match="no field 'Nope'"):
             add(rows=["Nope"])

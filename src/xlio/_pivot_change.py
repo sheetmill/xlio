@@ -17,6 +17,7 @@ from xml.sax.saxutils import unescape
 
 from xlio import _pivot_moves
 from xlio._pivot import (
+    _NO_INDENT,
     OPTIONS,
     Axis,
     CacheValue,
@@ -423,14 +424,15 @@ def with_options(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
         now = getattr(new, name)
         if now != getattr(old, name):
             wanted[attribute] = None if now == absent else str(int(now))
-    for name, least, most in (("pages_per_line", 0, 255), ("compact_indent", 1, 128)):
+    for name, least, most in (("pages_per_line", 0, 255), ("compact_indent", 0, 127)):
         value = getattr(new, name)
         if value != getattr(old, name) and not least <= value <= most:
             raise ValueError(f"a {name} of {value}, {least} to {most}")
     if new.pages_per_line != old.pages_per_line:
         wanted["pageWrap"] = str(new.pages_per_line) if new.pages_per_line else None
     if new.compact_indent != old.compact_indent:
-        wanted["indent"] = None if new.compact_indent == 2 else str(new.compact_indent - 1)
+        stored = new.compact_indent - 1 if new.compact_indent else _NO_INDENT
+        wanted["indent"] = None if stored == 1 else str(stored)
     head = re.search(rb"<pivotTableDefinition\b[^>]*>", data)
     assert head is not None
     start = with_attributes(head[0][:-1], wanted, _TABLE_ORDER) + b">"

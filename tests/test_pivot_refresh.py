@@ -1407,3 +1407,33 @@ def test_cache_field_names_as_excel_numbers_a_repeated_header():
     assert xlio.cache_field_names(["a", "A", "a2", "a"]) == ("a", "A2", "a22", "a3")
     with pytest.raises(ValueError, match="without a header"):
         xlio.cache_field_names(["a", ""])
+
+
+def _spilling(change) -> tuple[str, dict]:
+    """Where the table goes after ``change``, refreshed over the value in its way."""
+    out = io.BytesIO()
+    with xlio.edit.open(SPILL / "column.before.xlsx") as package:
+        sheet = package.sheet("Pivot")
+        change(package, sheet)
+        ref = sheet.refresh_pivot("PT", _refresh(SPILL / "column.after.xlsx"))
+        package.save_to(out)
+    with xlio.open(out) as book:
+        return ref, {(c.row, c.column): c.value for c in book["Pivot"].cells()}
+
+
+def test_a_value_cleared_in_the_same_edit_is_not_in_a_table_s_way():
+    """Its way cleared, a table is drawn; a cell only formatted holds what it held."""
+    with xlio.open(SPILL / "column.before.xlsx") as book:  # the table is at A3:D7
+        stored = {(c.row, c.column): c.value for c in book["Pivot"].cells() if c.value is not None}
+    beside = [at for at in stored if at[0] > 7 or at[1] > 4]
+    assert beside
+    ref, cells = _spilling(lambda p, s: [s.clear(*at) for at in beside])
+    assert ref == "A3:E10"
+    assert all(cells.get(at) != stored[at] for at in beside if at[0] <= 10 and at[1] <= 5)
+    bold = xlio.edit.Change(bold=True)
+    for change in (
+        lambda p, s: None,
+        lambda p, s: [s.set_style(*at, p.styles.cell_format(0, bold)) for at in beside],
+        lambda p, s: [*(s.clear(*at) for at in beside), s.set(10, 5, "new")],
+    ):
+        assert _spilling(change)[0] == "A3"

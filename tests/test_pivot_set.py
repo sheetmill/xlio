@@ -296,7 +296,7 @@ def test_the_alternative_text_and_numbers():
     assert (got.pages_per_line, got.compact_indent) == (2, 4)
     assert b' indent="3"' in part
     assert b'altText="Sales &amp; more" altTextSummary="By region" hideValuesRow="1"' in part
-    for change in ({"pages_per_line": 256}, {"compact_indent": 129}, {"compact_indent": 0}):
+    for change in ({"pages_per_line": 256}, {"compact_indent": 128}, {"compact_indent": -1}):
         with pytest.raises(ValueError, match=r"a (pages_per_line|compact_indent) of"):
             _set(dataclasses.replace(table, **change))
 
@@ -384,6 +384,6 @@ def test_a_table_built_with_its_caches_settings():
     new, _, _ = _made(**CACHES)
     assert {k: getattr(new.cache, k) for k in CACHES} == CACHES
     assert new.cache.record_count
-    for change in ({"missing_items_limit": -1}, {"pages_per_line": -1}, {"compact_indent": 0}):
+    for change in ({"missing_items_limit": -1}, {"pages_per_line": -1}, {"compact_indent": 128}):
         with pytest.raises(ValueError, match=f"a {next(iter(change))} of"):
             _made(**change)

@@ -82,6 +82,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (capture `pivot_slicer_settings`). Read with them: `Slicer.show_header`; `Timeline.show_header`,
   `show_selection_label`, `show_time_level` and `show_scrollbar`; `SlicerCache.custom_list_sort` and
   `hide_items_with_no_data`.
+- `add_pivot_table` takes a source of whole columns (`Data!A:D`, or a name of them) and a range that
+  ends below its data: its records go down to the last used cell of its columns, and a blank one
+  more, as Excel keeps them (capture `pivot_open_ranges`, both platforms).
 - An edit of a pivot cache's source that leaves it different from the records takes Excel's mark for a
   source unchanged (`dataSourceClean`) off the cache, and a refresh puts it back, as Excel does.
 - `xlio.edit.Workbook.pivot_formats_dropped(table, definition)`: the table's own formats that a
@@ -392,6 +395,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   prefix (`<x:sst>`) the new entries carry it too: without it they were in no namespace.
 - Cell formats are added to a styles part whose elements carry a prefix, which raised an
   `IndexError`; the part is then written without the prefix, as Excel writes it.
+- Merged labels of a pivot table in tabular form span the whole group where two label columns or
+  more are inside it (three row fields, or two and the values on the rows; capture
+  `pivot_hidden_merges`, both platforms).
+- A pivot table's refresh, move or build counts a cell cleared in the same edit as empty, and one
+  given only a format as holding what it held.
 - An empty list of pivot caches (`<pivotCaches/>`) or of extensions (`<extLst/>`) takes the entries
   added to it, where a second list was written beside it.
 - The formats of a pivot table in outline form, with its values field between column fields, with
