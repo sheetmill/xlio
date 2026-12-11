@@ -10,7 +10,7 @@ resolution written in: JPEGs with a JFIF density, an EXIF resolution (``XResolut
 frame (``rclFrame``) is twice its bounds' size. Each inserted at B2 of ``picture_add``'s base by
 the Insert Picture dialog, as a person does (the Mac: ``picture_add.applescript``'s ui route;
 Windows: ``picture_win``'s keystrokes, by the job format's ``press_keys``, version 1 as listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md).
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md).
 Recorded as ``picture_types`` records: the drawing part whole (the picture's size, its ``a:blip``
 with any ``cstate``) and each media part's size and SHA-256.
 """

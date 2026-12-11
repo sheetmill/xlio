@@ -6,7 +6,7 @@
 
 On Windows through the job format's ``add_threaded_comment`` and ``add_reply``
 (``CommentThreaded.AddReply``) and ``reopen`` (a copy saved and opened again, so that the reply
-goes to a stored thread), operations of the format's version after the one ``capture/apply_job.py``
+goes to a stored thread), operations of the format's version ``capture/apply_job.py``
 cites, on a plain
 workbook (sheet ``Data``, 1 in A1) or on one holding a thread xlio wrote (``xlio.edit``'s
 ``add_comment``, ``xlio thread``). Cases: one reply; two replies; a reply to a stored thread;

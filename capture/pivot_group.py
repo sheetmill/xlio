@@ -15,7 +15,7 @@ three items grouped by hand), the grouped copy saved (kept stripped as
 refreshed (``refresh table``) and a copy saved. On Windows the job opens each kept grouped
 copy, copies ``Next`` over ``Data`` (``copy_range``), refreshes ``PT`` (``refresh_pivot``) and
 saves a copy, operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Recorded per case: the refreshed copy's pivot parts and sheet ``Pivot``'s cells, as
 ``capture/pivot_refresh.py`` records them.
 """

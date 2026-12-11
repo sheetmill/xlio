@@ -8,7 +8,7 @@ The base (XlsxWriter's, sheet ``Data``, texts in A1:F10) gives column B a width 
 bold format, and row 3 a height of 30, a bold format and an outline level of 1. Each case cuts
 whole lines and pastes them elsewhere: on Windows by the job format's ``cut_range``
 (``Range.Cut`` with a destination, the lines given as the cells they span), an operation of the
-format's version after the one ``capture/apply_job.py`` cites; on the Mac by AppleScript's
+format's version ``capture/apply_job.py`` cites; on the Mac by AppleScript's
 ``cut range`` then ``paste worksheet``. Cases: column B to E; row 3 to row 8. Recorded per case:
 the sheet's ``col`` elements, rows 1 to 10, and ``sheetFormatPr``.
 """

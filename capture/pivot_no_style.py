@@ -19,7 +19,7 @@ its cells without borders, and its own formats dropped but for the ``formats`` c
 
 Each case but the last two kinds is opened, its pivot table refreshed (on Windows by the job's
 ``refresh_pivot``, an operation listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md,
 on the Mac through AppleScript, refresh table) and an ``.xlsx`` copy saved. Recorded per case: the
 pivot parts, and each cell of sheet ``Pivot``: its value, its format's number format and flags, and
 its borders' sides (``left thin rgb=FFABABAB; top thin indexed=65``).

@@ -8,7 +8,7 @@ One base XlsxWriter builds: sheets whose names a formula would quote or leave pl
 quote, a leading digit, a cell reference in A1 and R1C1 form, a hyphen, a letter beyond ASCII, a
 leading underscore, a period), each with a name ``Local`` scoped to it. Excel opens it and saves
 it (on Windows a job with no steps between ``open`` and ``save_as``, version 1 of the format at
-https://github.com/sheetmill/sheetmill/blob/d8d04c88aac2674f356600fa5f0adfe60321f925/docs/capture-jobs.md;
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 on the Mac through AppleScript), and writes ``app.xml`` again. Recorded: each title in
 ``TitlesOfParts``, in order.
 """

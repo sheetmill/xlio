@@ -13,7 +13,7 @@ row fields, made by ``xlio.edit.Sheet.add_pivot_table`` as Excel builds one
 writes it (case ``date_plain``: its row field's number format left out, as a field holding
 dates may have none). Then ``Next`` is copied over ``Data`` and the table refreshed: on Windows
 by the job's ``copy_range`` and ``refresh_pivot``, operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md,
 on the Mac through AppleScript (copy range, refresh table), and an ``.xlsx`` copy saved.
 Recorded per case: the pivot parts and sheet ``Pivot``'s cells, as ``capture/pivot_refresh.py``
 records them.

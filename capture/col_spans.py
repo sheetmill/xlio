@@ -12,7 +12,7 @@ A1:C3 is saved once by Excel for Windows (the ``bases`` job); ``keep`` stores th
 hiding, a bold format), change it and set it back, give the next column the span's width, fit a
 column to its contents, enlarge the font of a cell in a row the sheet lacks (with a value and
 without), and hide such a row: through the job format (version 1, as listed at
-https://github.com/sheetmill/sheetmill/blob/e4ac2a5850112adce2003c8aae9dd7113ca253f5/docs/capture-jobs.md;
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 :data:`WINDOWS_CASES`) on Windows, through
 AppleScript (``style_apply.applescript``, :data:`CASES`) on the Mac. Recorded per case: what
 ``capture/layout_apply.py`` records (the sheet's ``sheetFormatPr``, ``cols``, rows, the cells of

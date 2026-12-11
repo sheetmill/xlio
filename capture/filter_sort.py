@@ -7,7 +7,7 @@
 Each case's base (XlsxWriter's, sheet ``Data``, the list A1:C7: ``Name``, ``Qty``, ``Grade``)
 takes a filter or a sort through the object model: on Windows the job format's ``autofilter``
 (``Range.AutoFilter`` with a field, an operator and criteria) and ``sort`` (``Worksheet.Sort``),
-operations of the format's version after the one ``capture/apply_job.py`` cites; on the Mac
+operations of the format's version ``capture/apply_job.py`` cites; on the Mac
 AppleScript's ``autofilter range`` and ``sort``. Cases (:data:`CASES`): the filter's drop-downs
 alone; a comparison; two comparisons joined by or; values; the top two items; above average; two
 columns filtered; a sort by one column descending; a sort of the filtered list. Recorded per case:

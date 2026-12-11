@@ -7,7 +7,7 @@ Each case opens a copy of a base XlsxWriter builds (sheet ``Data``: a header row
 ``Three`` and numbers in A2:C6; sheet ``Lists`` with two values), applies the job format's
 ``add_hyperlink``, ``add_table``, ``add_conditional_format`` or ``add_data_validation`` (version 1,
 as listed at
-https://github.com/sheetmill/sheetmill/blob/d8d04c88aac2674f356600fa5f0adfe60321f925/docs/capture-jobs.md;
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 Windows only, as the format says) and saves an ``.xlsx`` copy. Two cases add two rules in turn,
 to show which comes first. Recorded per case: what ``capture/add_parts.py`` records, and the cell
 formats and styles, which show Excel applying the Hyperlink cell style to a link's cells as it

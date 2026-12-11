@@ -10,7 +10,7 @@ protected already with the password ``secret``: by XlsxWriter, in the legacy 16-
 (``sha512``). Cases (:data:`CASES`): Review > Protect Sheet by keys with the dialog's defaults, with
 no password and with ``secret`` (Windows only: Alt R P S, the password typed and confirmed);
 the object model's protection of the sheet (``Worksheet.Protect``, the job format's ``protect``,
-an operation of the format's version after the one ``capture/apply_job.py`` cites; the Mac's
+an operation of the format's version ``capture/apply_job.py`` cites; the Mac's
 ``protect worksheet``), without and with ``secret``, and with formatting cells, inserting rows,
 deleting columns, sorting, filtering and pivot tables allowed (the Mac: the first three, its
 AppleScript having no term for the others); the workbook's structure protected

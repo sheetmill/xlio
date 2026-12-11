@@ -6,7 +6,7 @@
 Each case opens a copy of ``tests/files/excel/book_base.xlsx`` (``capture/book_apply.py``) and
 defines names with comments through the job format's ``defined_name`` with ``comment`` (version 1,
 as listed at
-https://github.com/sheetmill/sheetmill/blob/ec7b5d6c5340e650e10b064d7b3a250b889bc862/docs/capture-jobs.md;
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 ``Names.Add``, then ``Name.Comment``), then saves (:data:`WINDOWS_CASES`): a name for the
 workbook and one for a sheet, a comment holding quotes, an ampersand, angle brackets and a line
 break, a comment given to a name the workbook holds, and that name defined again without one.

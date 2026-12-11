@@ -13,7 +13,7 @@ The base is built by Excel for Windows: XlsxWriter writes sheet ``Data`` (A1:C7:
 ``Item``, ``Amount``, six rows) and an empty sheet ``Pivot``; the job's ``pivot_table`` adds a
 pivot table at ``Pivot!A3`` from ``Data!A1:C7`` (rows ``Region``, values the sum of ``Amount``)
 as Insert > PivotTable records it, through the operation listed at
-https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md,
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md,
 and saves an ``.xlsx`` copy, stripped as ``capture/fixtures.py`` strips Excel's copies. The job's
 result is kept as ``tests/captures/windows/pivot_base.tsv`` (the step's result and the base's
 SHA-256) beside its job. A pivot cache names the account that last refreshed it
@@ -33,7 +33,7 @@ location ``A3:B4``). Excel opens each case with alerts off; while it is open, th
 ``Pivot!A1:C10`` are read at once and again 30 s later (on Windows across a ``press_keys`` step
 of waits only, which lets Excel go on with its own work), then the workbook's saved flag, and
 an ``.xlsx`` copy is saved; ``press_keys`` is the operation listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 On Windows the cases that keep the pivot's lines run in one job
 (``main``) and each other case in a job of its own, since Excel may stop while opening one; a
 ``quiet`` job opens ``flag`` and ``stale flag`` and reads them once, sending no keys.

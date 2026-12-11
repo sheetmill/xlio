@@ -6,7 +6,7 @@
 
 The base (XlsxWriter's, sheet ``Data``, texts in A1:F10) gives row 4 a height of 30. Each case
 gives whole lines the built-in cell style Heading 1 (a thick bottom border): on Windows by the
-job format's ``style`` (``Range.Style``), an operation of the format's version after the one
+job format's ``style`` (``Range.Style``), an operation of the format's version
 ``capture/apply_job.py`` cites; on the Mac by AppleScript's ``style object`` of the range. Cases:
 row 3; column B; row 3 then Normal on row 3. Recorded per case: the sheet's ``col`` elements,
 rows 1 to 10 (their elements without cells) and ``sheetFormatPr``, where Excel marks rows and the

@@ -8,7 +8,7 @@ The base (XlsxWriter's, then ``xlio.edit``'s notes): sheet ``Data`` holds notes 
 B14 and B18 (author ``Ann``), their boxes at the anchors of :data:`NOTES` (offsets from 0 to 63
 pixels, boxes two to three columns wide and four rows high); sheet ``Other`` is empty. Each case
 copies B1:B20 by the object model (Windows: the job format's ``copy_range``, as listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md;
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 the Mac: AppleScript's ``copy range`` with a destination): to E3 on the same sheet, or to C5 on
 ``Other``. Recorded per case: what ``capture/copies.py`` records (every sheet's VML part whole).
 """

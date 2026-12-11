@@ -11,7 +11,7 @@ Each case's base (XlsxWriter's, sheet ``Data``, numbers in A1:F20) is plain, has
 is frozen at B2 already, or is split; each case freezes ``rows`` rows and ``columns`` columns, or
 unfreezes (0 and 0). On Windows through the job format's ``freeze_panes`` (the sheet activated,
 panes unfrozen, the window scrolled to A1, ``SplitColumn`` and ``SplitRow`` set, then
-``FreezePanes``), an operation of the format's version after the one ``capture/apply_job.py``
+``FreezePanes``), an operation of the format's version ``capture/apply_job.py``
 cites; on the Mac the same through AppleScript (the active window's ``freeze panes`` off,
 ``scroll row`` and ``scroll column`` 1, ``split row`` and ``split column``, ``freeze panes`` on).
 Recorded per case: the sheet's ``sheetViews`` whole.

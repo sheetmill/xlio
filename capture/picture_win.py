@@ -7,7 +7,7 @@ The Windows twin of ``capture/picture_add.py`` and ``capture/picture_types.py``,
 format's ``add_picture`` (``Shapes.AddPicture2``, embedded, at the picture's own size) and
 ``press_keys`` with ``input_path`` (Insert > Pictures > Place over Cells > This Device: Alt, N, P,
 O, D, the file's path typed, Enter), version 1 as listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 The images are theirs (PNG, GIF, BMP, SVG, EMF, WMF and WebP made in Python; JPEG and TIFF by
 macOS's ``sips`` from the PNG). Cases beyond the Mac's: a picture beside a text box the base
 holds (ids beside another drawing object), the same PNG on two sheets (one media part or two).

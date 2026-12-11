@@ -7,7 +7,7 @@
 XlsxWriter writes sheet ``Data`` (A1:D13: ``Region``, ``Item``, ``Quarter`` as numbers 1 to 4,
 ``Amount``) and empty sheets ``P1`` to ``P4`` and ``Gets``. On Windows the job's ``pivot_table``
 (as listed at
-https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md)
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md)
 builds four pivot tables at ``A3`` of each sheet (:data:`PIVOTS`): rows and columns; two row fields
 and two data fields; a page field; a count. Then ``GETPIVOTDATA`` formulas (:data:`GETS`) are
 written into ``Gets!A1:A10``, their values read while the workbook is open, and an ``.xlsx`` copy is

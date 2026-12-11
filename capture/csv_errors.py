@@ -17,7 +17,7 @@ kept for the record.
 Two files hold the same fields, one per line: quoted (as ``text_forms`` writes them) and bare.
 
 The job format is sheetmill's, version 1:
-https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md
 """
 
 from __future__ import annotations

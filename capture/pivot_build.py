@@ -21,7 +21,7 @@ Three questions, on bases built as ``capture/pivot_refresh.py`` builds its own:
 
 On Windows the job's ``pivot_table`` builds (``PT``, object model) or ``copy_range`` and
 ``refresh_pivot`` refresh, and an ``.xlsx`` copy is saved, operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 On the Mac (refreshes only: Excel for Mac's AppleScript makes no pivot table) each ``outline``
 case's base is opened, ``Next`` copied over ``Data`` and the table refreshed through AppleScript
 (``copy range``, ``refresh table``), and a copy saved. Recorded per case: the pivot parts and

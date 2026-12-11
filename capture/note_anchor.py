@@ -5,7 +5,7 @@
     uv run python -m capture.note_anchor mac                      # tests/captures/note_anchor.tsv
 
 Notes are added (Windows: the job format's ``add_note``, version 1, as listed at
-https://github.com/sheetmill/sheetmill/blob/ec7b5d6c5340e650e10b064d7b3a250b889bc862/docs/capture-jobs.md;
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 Mac: AppleScript's ``add comment``) at cells across the sheet (:data:`CELLS`), on a plain base
 and on one with column B 30 characters wide and row 3 40 points high, all in one workbook per
 base, in the order listed. On the Mac, hyperlinks are also added through AppleScript to a cell

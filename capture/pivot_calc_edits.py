@@ -9,7 +9,7 @@ the case starts from, saves a copy (kept stripped as
 refresh between. Each edit is a person's (``press_keys``): the Insert Calculated Field or Insert
 Calculated Item dialog, opened by its name in the search box (Alt+Q), a name and a formula typed,
 then Enter to add, Modify (Alt+M) or Delete (Alt+D), and OK. Operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Windows only: Excel for Mac's AppleScript reaches neither dialog. Recorded as
 ``capture/pivot_slicers.py`` records its own.
 """

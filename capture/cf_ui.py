@@ -5,7 +5,7 @@
     uv run python -m capture.cf_ui mac                      # tests/captures/cf_ui.tsv
 
 A person's route on Windows, by the job format's ``press_keys`` (version 1, as listed at
-https://github.com/sheetmill/sheetmill/blob/697ec14e6ebbd86ed88677f861d2ed61bb2ee7cc/docs/capture-jobs.md):
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md):
 a range selected, the Home tab's key tips (Alt, H, L, N: Conditional Formatting > New Rule), and
 Enter to accept the dialog's first rule as it opens (a two-color scale), then the copy saved. On
 the Mac, the same by System Events (``cf_ui.applescript``): Format > Conditional Formatting...,

@@ -7,7 +7,7 @@
 ``MOVES``: a table Excel built is cut with its page fields and pasted elsewhere, beside itself,
 over its own place, higher, and to another sheet, as Move PivotTable moves it: on Windows by the
 job's ``cut_range``, an operation listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md,
 on the Mac through AppleScript (cut range, paste worksheet). The tables have page fields, formats
 of their own, no style, a slicer, or merged labels (refreshed first). ``NAMES`` (Mac): a table's
 name set through AppleScript, alone, beside a slicer, and beside another table of the workbook. An

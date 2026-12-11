@@ -14,7 +14,7 @@ data field's function before its caption, where both are set), ``read`` takes th
 text and values, a copy is saved (kept stripped as
 ``tests/files/pivot_build_options/<case>.before.xlsx``), ``copy_range`` copies ``Next`` over
 ``Data``, ``refresh_pivot`` refreshes ``PT`` and an ``.xlsx`` copy is saved, operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 On the Mac each kept copy is refreshed through AppleScript as in ``capture/pivot_totals.py``.
 Recorded per case: the pivot parts and sheet ``Pivot``'s cells, as ``capture/pivot_refresh.py``
 records them, and each cell's format resolved (``capture.pivot_formats.records``).

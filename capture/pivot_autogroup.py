@@ -11,7 +11,7 @@ The base is ``capture/pivot_group.py``'s data without a pivot table. The job bui
 stripped as ``tests/files/pivot_group/auto.grouped.xlsx``), copies ``Next`` over ``Data``
 (``copy_range``), refreshes ``PT`` (``refresh_pivot``) and saves an ``.xlsx`` copy, operations
 listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Recorded: the refreshed copy's pivot parts and sheet ``Pivot``'s cells, as
 ``capture/pivot_refresh.py`` records them.
 """

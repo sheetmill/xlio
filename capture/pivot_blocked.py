@@ -13,8 +13,8 @@ it on the rows and needs the filled cell below the table. Through AppleScript, i
 and Year made a page field, which pushes it down over the cell; ``push_free``, the same with no
 cell there. On Windows, a person's keys with Excel's alerts on (``press_keys`` with ``alerts``, an
 operation listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
-which says so from a later version on): ``refresh``, the same table refreshed by its menu, and
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md):
+``refresh``, the same table refreshed by its menu, and
 ``refresh_ribbon``, by the ribbon's Refresh; ``expand``, the collapsed item of a table of capture
 ``pivot_options`` expanded (Data > Show Detail), which needs a filled cell below; and the same
 with no cell there (``refresh_free``, ``expand_free``). No key answers a question: one left open

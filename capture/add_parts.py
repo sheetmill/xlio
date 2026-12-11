@@ -9,7 +9,7 @@ A1:C3) or on ``capture/clear_ops.py``'s base with notes: one note, two in revers
 beside the notes a workbook has; one thread, two in reverse order (Windows only: Excel's
 AppleScript adds no thread). On Windows through the job format's ``add_note`` and
 ``add_threaded_comment`` (version 1, as listed at
-https://github.com/sheetmill/sheetmill/blob/ec7b5d6c5340e650e10b064d7b3a250b889bc862/docs/capture-jobs.md),
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md),
 on the Mac through AppleScript's ``add comment``. Hyperlinks, tables, conditional formats and
 validation have no operation in the job format: bases XlsxWriter builds with them are opened and
 saved, on both platforms, recording the form Excel saves them in. Every account a save names is

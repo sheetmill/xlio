@@ -11,7 +11,7 @@ by hand) or leaves that to a later step, and takes its steps one after another: 
 timeline added (``slicer``, ``timeline``), items or dates chosen (``slicer_select``, ``timeline``),
 a field grouped or ungrouped (Alt+Shift+Left), a field moved (``pivot_settings``), the changed
 source copied and the table refreshed (``copy_range``, ``refresh_pivot``); operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 A copy is saved before the steps and after each, and kept stripped
 (``tests/files/pivot_grouped_slicers/<case>.<step>.xlsx``); recorded after each as
 ``capture/pivot_slicers.py`` records it. On the Mac, whose AppleScript makes no slicer, the copy

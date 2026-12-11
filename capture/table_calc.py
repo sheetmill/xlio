@@ -10,7 +10,7 @@ each case types formulas into its cells and clears cells, as a person does with 
 fill formulas in tables on (its default): typed in edit mode and entered with Enter (Return), and
 cleared with Delete (forward delete on the Mac) over a selected range. On Windows by the job
 format's ``type_keys`` and ``press_keys``, as listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md;
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 on the Mac by System Events, Excel frontmost and the screen unlocked before every entry,
 AutoComplete off. Cases (:data:`CASES`): an A1 formula typed into the empty column's first data
 row, a structured one, an A1 one typed into a later row; a second, different formula typed into

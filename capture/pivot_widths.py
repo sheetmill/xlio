@@ -12,7 +12,7 @@ fitting on: capture ``pivot_build``); ``refresh_above`` refreshes the table Exce
 ``refresh_narrower`` refreshes it after its source loses two of its three products, so the table
 covers two columns fewer. On Windows the job's ``pivot_table`` builds, or ``copy_range`` and
 ``refresh_pivot`` refresh, and an ``.xlsx`` copy is saved, operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md;
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 on the Mac (refreshes only) through AppleScript as in ``capture/pivot_totals.py``. Recorded per
 case: sheet ``Pivot``'s ``<cols>`` and the table's location.
 """

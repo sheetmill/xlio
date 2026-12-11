@@ -299,9 +299,8 @@ From sheetmosaic (https://github.com/sheetmill/sheetmosaic/):
 The captures kept directly in `tests/captures/` are from Excel for Mac; its folder
 `tests/captures/windows/` holds the captures from Excel for Windows, each beside the job that
 made it (`<suite>.job.json`, in sheetmill's capture-job format, version 1:
-https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md;
-the operations added to the page since are cited by the version that lists them, in each
-script), its header copied
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md,
+the version every script cites, which lists every operation they use), its header copied
 from the job's result:
 
 - `csv_open` (`capture/csv_job.py write`, `read`), with its Mac twin `csv_open.tsv`

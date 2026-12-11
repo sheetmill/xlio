@@ -14,7 +14,7 @@ Go To by Ctrl+G, Ctrl+V; the Mac: the range and the destination selected through
 Command+C and Command+V through System Events, Excel frontmost) and the object model (Windows:
 the job format's ``copy_range``, ``Range.Copy`` with a destination; the Mac: AppleScript's ``copy
 range`` with a destination), operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Recorded per case: every sheet's formulas, ``tableParts``, ``drawing`` and ``legacyDrawing``;
 each table part whole; each sheet's comments, threaded comments, VML and drawing parts whole;
 the persons part; the style records' ``dxfs`` and the count of ``cellXfs``; the defined names;

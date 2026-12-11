@@ -10,7 +10,7 @@ calculated items or fields, a grouping, a sort by values or a value shown as ano
 Each case renames a header (the driving field's, the data field's, one the table does not use) or
 inserts a column after the first one of the source, then refreshes the table: on Windows by the
 job's ``write``, ``insert`` and ``refresh_pivot``, operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md,
 on the Mac through AppleScript. Recorded per case: the pivot, slicer and timeline parts and the
 ``Pivot`` sheets' cells, as ``capture/pivot_slicers.py`` records them.
 """

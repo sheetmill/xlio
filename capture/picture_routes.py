@@ -12,7 +12,7 @@ routes: the Insert Picture dialog, as a person does (the Mac: ``picture_add.appl
 route by System Events; Windows: Alt, N, P, O, D and the file's path by the job format's
 ``press_keys``), and the object model (the Mac: AppleScript's ``make new picture``; Windows: the
 job format's ``add_picture``, ``Shapes.AddPicture2``), version 1 as listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Recorded per case: the input's size and SHA-256, and what ``picture_types`` records (the drawing
 part whole: anchor, size, ``a:blip`` and any ``cstate``; each media part's size and SHA-256).
 """

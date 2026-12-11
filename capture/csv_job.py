@@ -5,7 +5,7 @@
     uv run python -m capture.csv_job mac                      # tests/captures/csv_open.tsv
 
 The job format is sheetmill's, version 1:
-https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md
 
 The cases are ``.csv`` files the job opens, each through Excel's object model (``Workbooks.Open``,
 alerts off), saving an ``.xlsx`` copy, read here as the Mac captures are read:

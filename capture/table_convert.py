@@ -9,7 +9,7 @@ rows; with a total row, B2:E8) with its style and options already set, so Excel 
 A person's route on both platforms: a cell of the table selected, Convert to Range, the question
 answered with Return. On Windows by the job format's ``press_keys`` (Table Design's key tips,
 Alt, J, T, G, Enter, as listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md);
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md);
 on the Mac by System Events (``table_convert.applescript``: the ribbon's Table tab, Convert to
 Range), and once by AppleScript's ``convert to range`` (the object model's ``Unlist``).
 Cases (:data:`CASES`): TableStyleMedium2 with row stripes (Excel's default); Light1, Light9,

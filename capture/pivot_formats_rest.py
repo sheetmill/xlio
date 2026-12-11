@@ -17,7 +17,7 @@ the ``values`` build, Product's button, or labels naming Product (an item, with 
 flag, or beside Region's item). Each case is opened, on the ``base.xlsx`` cases ``Next`` copied
 over ``Data``, the table refreshed (on Windows by the job's ``copy_range`` and ``refresh_pivot``,
 operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md,
 on the Mac through AppleScript, copy range and refresh table) and an ``.xlsx`` copy saved.
 Recorded per case: the pivot parts and sheet ``Pivot``'s cells, as ``capture/pivot_refresh.py``
 records them, and each cell's format resolved (``capture.pivot_formats.records``).

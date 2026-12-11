@@ -8,7 +8,7 @@ Windows only: Excel for Mac's AppleScript makes no pivot table. Each case's base
 the object model as Excel's Insert > PivotTable records it (the job format's ``pivot_table``,
 without a name) or by keys through the Insert > PivotTable dialog (``press_keys``: Alt, N, V, T,
 then Enter, which puts an empty pivot table on a new sheet), operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Cases: one table without a name; two tables from the same range; a date field on the rows; the
 dialog's empty table. Recorded per case: the workbook's sheets and ``pivotCaches``, its
 relationships, the content types' pivot entries, each pivot part whole (``refreshedDate`` and

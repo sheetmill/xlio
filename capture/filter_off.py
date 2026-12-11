@@ -10,7 +10,7 @@ the job format's ``autofilter`` with ``remove``, ``AutoFilterMode = False``; the
 AppleScript's ``autofilter range`` without criteria, which turns the drop-downs off) and by
 keys (Windows: Ctrl+Shift+L through the job format's ``press_keys``; the Mac: Command+Shift+F
 through System Events, Excel frontmost), operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 The blank case filters the third column for blanks alone (``criteria1`` ``=``). Recorded per
 case, as ``capture/filter_sort.py`` records them: the sheet's ``autoFilter`` and ``sortState``,
 the workbook's ``_xlnm._FilterDatabase`` and the rows hidden.

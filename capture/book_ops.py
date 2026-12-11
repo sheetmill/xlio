@@ -11,7 +11,7 @@ Each case opens a copy of a base and saves it after its steps. The base is
 rows 24 points high by default, ``Two`` active) and ``gaps`` (sheets ``Sheet1`` and ``Sheet3``).
 
 On Windows the steps are the job format's (version 1, as listed at
-https://github.com/sheetmill/sheetmill/blob/e4ac2a5850112adce2003c8aae9dd7113ca253f5/docs/capture-jobs.md)
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md)
 ``add_sheet``, ``move_sheet``, ``sheet_visibility``,
 ``tab_color``, ``defined_name``, ``select_sheets`` and ``view`` (:data:`WINDOWS_CASES`); on the
 Mac, statements of Excel's AppleScript dictionary (``style_apply.applescript``; :data:`CASES`).

@@ -11,7 +11,7 @@ a link added to a cell (Windows: the job format's ``add_hyperlink``, ``Hyperlink
 Mac: AppleScript's ``make new hyperlink``), which gives it the Hyperlink style; or a style
 from Home > Cell Styles, as a person picks one. On Windows by the job format's ``press_keys``
 (version 1 as listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md):
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md):
 Home's key tips, Alt, H, J, open the gallery with Normal selected, the arrow keys of
 :data:`ARROWS` reach the style, Enter applies it. On the Mac by System Events
 (``cell_styles.applescript``): the ribbon's Home tab, Cell Styles, the style's item. Recorded

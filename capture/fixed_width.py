@@ -36,7 +36,7 @@ such origin, and ``no breaks`` only on the Mac, the job format's ``open_text`` t
 only with breaks. ``files`` writes nothing to Excel's container.
 
 The job format is sheetmill's, version 1:
-https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md
 """
 
 from __future__ import annotations

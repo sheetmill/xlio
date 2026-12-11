@@ -13,7 +13,7 @@ date before the others). On Windows the job's ``pivot_table`` builds ``PT`` at `
 does; a copy is saved (kept stripped as ``tests/files/pivot_slicers/<case>.before.xlsx``),
 ``copy_range`` copies ``Next`` over ``Data``, ``refresh_pivot`` refreshes ``PT`` and an ``.xlsx``
 copy is saved, operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 On the Mac each kept copy is refreshed through AppleScript as in ``capture/pivot_totals.py``.
 Recorded per case: the pivot, slicer and timeline parts by name, and the cells of the sheets
 whose names start with ``Pivot``.

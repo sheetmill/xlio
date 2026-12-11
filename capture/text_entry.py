@@ -13,7 +13,7 @@ breaks spread it over cells. Each input (:func:`inputs`) has a row of its own wi
 below it, in a column formatted for its target (:data:`TARGETS`) with an empty column beside it, so
 a paste that spreads cannot reach another input. The job (sheetmill's job format, version 1, as
 listed at
-https://github.com/sheetmill/sheetmill/blob/e4ac2a5850112adce2003c8aae9dd7113ca253f5/docs/capture-jobs.md)
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md)
 makes a new workbook, formats the columns,
 enters every input and saves a copy, which is read for what each cell stores; the job's own result
 gives each cell's ``Formula2``, value, number format and prefix character.

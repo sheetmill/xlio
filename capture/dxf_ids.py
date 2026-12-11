@@ -12,7 +12,7 @@ on both platforms; ``column all``, the five data rows of ``Total`` in the first 
 typed into the first. Through the object model (``cf <code>``, Windows
 only), a conditional format on G3 (cell value greater than 0) whose format is the number format
 alone, by the job format's ``add_conditional_format``, version 1 as listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md;
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 ``cf all``, one rule per format, on G3 to G13 in order. Recorded as ``table_dxf`` records them,
 with the sheet's ``conditionalFormatting``.
 """

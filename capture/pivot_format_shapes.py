@@ -15,7 +15,7 @@ not; the grand column of a table without column fields; two row fields' items, b
 subtotal flag; a page field's button without its axis. Each
 case is opened, its pivot table refreshed (on Windows by the job's
 ``refresh_pivot``, an operation listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md,
 on the Mac through AppleScript, refresh table) and an ``.xlsx`` copy saved. Recorded as
 ``capture/pivot_formats_rest.py`` records its own.
 """

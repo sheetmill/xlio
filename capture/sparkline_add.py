@@ -10,7 +10,7 @@ the data range typed into its first box, Return. On the Mac by System Events
 (``sparkline_add.applescript``: the ribbon's Insert tab, Sparklines, Line, Column or Win/Loss;
 and once by the menu's Insert > Sparklines..., whose dialog has no kind); on Windows by the
 job format's ``press_keys`` (Insert's key tips: Alt, N, S, then L, O or W), version 1 as listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 The bases are XlsxWriter's: sheet ``Data`` with numbers in B2:D5 (some negative) and a sheet
 ``Sales data`` with the same numbers; ``cf``, the same with a data bar over B2:B5 (a
 conditional-format extension). Cases: each kind over G2:G5 from B2:D5; a second group (column over

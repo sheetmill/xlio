@@ -11,7 +11,7 @@ each) as ``capture/pivot_formats.py`` writes its templates: labels and values se
 references to the outer column field, the inner one or both, a subtotal's label, the grand
 column, the column fields' buttons, the area right of them, every label. Each case is opened,
 its pivot table refreshed (on Windows by the job's ``refresh_pivot``, an operation listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md,
 on the Mac through AppleScript, refresh table) and an ``.xlsx`` copy saved. Recorded per case:
 the pivot parts and sheet ``Pivot``'s cells, as ``capture/pivot_refresh.py`` records them, and
 each cell's format resolved (``capture.pivot_formats.records``).

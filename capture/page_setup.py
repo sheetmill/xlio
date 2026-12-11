@@ -6,8 +6,8 @@
 
 Each case's base (XlsxWriter's, sheet ``Data``, texts in A1:C7) has one group of page setup
 properties set through the object model: on Windows the job format's ``page_setup`` (the
-``PageSetup`` properties, in the step's order), an operation of the format's version after the
-one ``capture/apply_job.py`` cites; on the Mac AppleScript's ``page setup object`` of the sheet,
+``PageSetup`` properties, in the step's order), an operation of the format's version
+``capture/apply_job.py`` cites; on the Mac AppleScript's ``page setup object`` of the sheet,
 the same properties (margins in points). Cases (:data:`CASES`): landscape; A4 paper; a zoom of
 75; one page wide and automatic tall; margins; a center header and footers with codes; print
 gridlines, headings and centering; a first page number; over then down; black and white with

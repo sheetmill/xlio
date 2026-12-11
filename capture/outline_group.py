@@ -8,7 +8,7 @@ Each case's base (XlsxWriter's, sheet ``Data``, texts in A1:A10 and B1:F1; for `
 rows above their detail) takes a person's keys on whole rows or columns selected from their
 cells: on Windows by ``press_keys`` (Shift+Space or Ctrl+Space, then Data > Group as
 Shift+Alt+Right, and Hide Detail as Alt A H), the operation listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md;
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 on the Mac the lines selected through AppleScript, grouped by Command+Shift+K and collapsed by
 the Data menu's Group and Outline > Hide Detail, Excel frontmost and the screen unlocked before
 each key. Recorded per case: the sheet's ``sheetPr`` and ``sheetFormatPr``, its ``col`` elements

@@ -13,7 +13,7 @@ rounded down) and the width from the height, and compare what Excel stores with 
 dialog, as ``picture_routes`` inserts them (the Mac: ``picture_add.applescript``'s ui route;
 Windows: Alt, N, P, O, D and the file's path by the job format's ``press_keys``, version 1 as
 listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md).
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md).
 Recorded as ``picture_add`` records (the drawing part whole: size and any ``cstate``; each media
 part's size and SHA-256), with each media part's pixel size (``pixels`` rows).
 """

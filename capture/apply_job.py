@@ -1,7 +1,7 @@
 """Windows jobs that open a copy of a base workbook per case, apply steps and save it.
 
 The job format is sheetmill's, version 1:
-https://github.com/sheetmill/sheetmill/blob/2aa0ec859c71790129d2a35764f50f8f05d35204/docs/capture-jobs.md
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md
 
 Each case is a workbook in the job: ``open``, the case's steps, ``save_as`` an ``.xlsx`` copy. The
 result is read into ``tests/captures/windows/<suite>.tsv``, beside the job, with the columns of

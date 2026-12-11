@@ -8,7 +8,7 @@ Windows only: Excel for Mac's AppleScript filters by no colour. The base (XlsxWr
 in a blue font) is filtered through the object model: the job format's ``autofilter`` with
 ``cell_color`` or ``font_color`` (``Range.AutoFilter`` with ``xlFilterCellColor`` or
 ``xlFilterFontColor``), operations listed at
-https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Cases: one column by fill; two columns by the same fill (one ``dxf`` or two); one by font
 colour; one by fill and one by font, of one colour. Recorded per case: what
 ``capture/filter_sort.py`` records, and the style records' ``dxfs`` whole.
