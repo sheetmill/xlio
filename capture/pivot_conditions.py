@@ -65,7 +65,7 @@ _LOOKS: dict[str, tuple[object, ...]] = {
     # Format only cells that contain: Cell Value, greater than, 100, its font bold
     "than": (_alt("s"), _WAIT, {"key": "down"}, {"wait": 2}, _alt("o"), _WAIT, {"key": "tab"}, "g",
              _WAIT, {"key": "tab"}, "100", _alt("f"), {"wait": 2}, _alt("o"), _WAIT, "Bold",
-             {"key": "enter"}, _WAIT),
+             {"key": "enter"}, _WAIT, {"key": "tab"}),
 }  # fmt: skip
 
 
