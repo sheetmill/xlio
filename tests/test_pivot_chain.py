@@ -39,6 +39,7 @@ from capture import (
     pivot_functions,
     pivot_group,
     pivot_group_changes,
+    pivot_grouped_slicers,
     pivot_items_gone,
     pivot_label_formats,
     pivot_layouts,
@@ -62,6 +63,7 @@ from capture import (
 
 import xlio
 import xlio.edit
+from xlio._pivot_members import field_items, is_grouped
 from xlio._pivot_write import normal_lines
 from xlio.edit import PivotRefresh
 
@@ -283,7 +285,10 @@ def _chosen(
     out = {}
     for c in caches:
         k = [f.name for f in table.cache.fields].index(c.source_name)
-        shared = table.cache.fields[k].items
+        shared = field_items(table.cache.fields[k])
+        if is_grouped(table.cache.fields[k]):  # every group stays listed
+            out[c.source_name] = {i.index for i in c.items if not i.selected}
+            continue
         own = {i.name for i in table.calculated_items if i.field == k}
         left = [
             i.index
@@ -402,7 +407,8 @@ def _chain(
             sort_at=sorts.get(names[i], (None, None))[1] or None,
             filters=_filters(table, i, spans),
             number_format=_number_format(styles, table, i, platform),
-        ) for i in (*axis, *(k for k in bases if spans.get(names[k])))},
+        ) for i in (*axis, *(k for k in bases
+                           if spans.get(names[k]) or is_grouped(cache.fields[k])))},
         pages=shown,
         grand_totals_for_columns=table.row_grand_totals,  # xlio's names are the file's
         grand_totals_for_rows=table.column_grand_totals,
@@ -523,7 +529,9 @@ def test_every_pivot_area_computed_as_excel_refreshes_it(suite, case, platform):
         assert {k: list(v) for k, v in ours.items()} == {k: list(v) for k, v in theirs.items()}
     if -2 not in table.row_fields:  # the values on the rows: a parent's totals at the top
         assert normal_lines(table, refresh).row_lines == normal_lines(table, excel).row_lines
-        assert dict(refresh.values) == dict(excel.values)
+        ours, held = ({k: v for k, v in r.values.items() if v is not None}  # or left out
+                      for r in (refresh, excel))  # fmt: skip
+        assert ours == held
     assert normal_lines(table, refresh).column_lines == normal_lines(table, excel).column_lines
     assert refresh.groups == excel.groups
     out = io.BytesIO()
@@ -614,3 +622,29 @@ def test_slicers_timelines_and_calculated_items_computed(suite, case, platform):
         )  # fmt: skip
     after = _refreshed(data, refreshes, platform)
     assert items._compared(pivot_slicers.records(after), case) == items._compared(rows, case)
+
+
+_GROUPED = [(c, steps.index(pivot_grouped_slicers._REFRESH) + 1)
+            for c, (_, steps) in pivot_grouped_slicers.CASES.items()
+            if pivot_grouped_slicers._REFRESH in steps
+            and c != "periods_off"]  # compute takes no items of groups on no axis # fmt: skip
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize(("case", "n"), _GROUPED)
+def test_slicers_on_grouped_fields_computed(case, n, platform):
+    """Capture ``pivot_grouped_slicers``, its refreshes computed."""
+    from tests import test_pivot_grouped_slicers as suite
+
+    rows, data = suite._given(case, n, platform), suite._base(case, n)
+    with xlio.open(io.BytesIO(data)) as book:
+        tables = {(s.name, t.name): t for s in book for t in s.pivot_tables}
+        slicers, timelines, styles = book.slicer_caches, book.timeline_caches, book.styles
+    refreshes = {}
+    for key, excel in suite._captured(rows, data).items():
+        refreshes[key] = _chain(
+            tables[key], excel, platform, {}, tuple(c for c in slicers if key in c.tables),
+            tuple(c for c in timelines if key in c.tables), styles=styles,
+        )  # fmt: skip
+    after = suite._refreshed(data, refreshes, platform)
+    assert suite._alike(pivot_grouped_slicers.slicers.records(after)) == suite._alike(rows)

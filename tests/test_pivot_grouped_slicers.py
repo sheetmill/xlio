@@ -35,15 +35,17 @@ def _base(case: str, n: int) -> bytes:
     return (suite.FILES / f"{case}.{n - 1}.xlsx").read_bytes()
 
 
+def _alike(rows: list) -> list[str]:
+    """The rows of a refresh compared; Excel for Mac leaves ``>`` in an attribute as it is."""
+    return sorted(r.replace("&gt;", ">") for r in _plain(rows, ""))
+
+
 @pytest.mark.parametrize("platform", ["windows", "mac"])
 @pytest.mark.parametrize(("case", "n"), REFRESHES)
 def test_refreshed(case, n, platform):
     rows, data = _given(case, n, platform), _base(case, n)
     out = _refreshed(data, _captured(rows, data), platform)
-    # Excel for Mac leaves > in an attribute as it is
-    ours, excel = ([r.replace("&gt;", ">") for r in _plain(x, "")]
-                   for x in (suite.slicers.records(out), rows))  # fmt: skip
-    assert sorted(ours) == sorted(excel)
+    assert _alike(suite.slicers.records(out)) == _alike(rows)
 
 
 _LEFT = re.compile(r'\s(?:pivotCacheId|scrollPosition|mc:Ignorable|xmlns:\w+)="[^"]*"')
