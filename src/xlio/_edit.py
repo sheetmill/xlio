@@ -30,9 +30,11 @@ from typing import BinaryIO
 from xlio._package import Package
 from xlio._zip import ZipWriter
 
-__all__ = ["CONTENT_TYPES", "PackageEdit", "at_root_end", "rels_part", "without_empty"]
+__all__ = ["CONTENT_TYPES", "PackageEdit", "at_root_end", "rels_part", "unprefixed",
+           "without_empty"]  # fmt: skip
 
 CONTENT_TYPES = "[Content_Types].xml"
+_MAIN_NS = b"http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 _CHUNK = 1 << 16
 _ZIP64_ABOVE = 2 << 30  # a rewritten part larger than this in the source reserves Zip64 room
 _RELATIONSHIP = re.compile(rb"<(?:[\w.-]+:)?Relationship\b[^>]*?/>")
@@ -46,6 +48,27 @@ def at_root_end(data: bytes, root: bytes, children: bytes) -> bytes:
         whole = b"<" + p + root + closed["a"] + b">" + children + b"</" + p + root + b">"
         return data[: closed.start()] + whole + data[closed.end() :]
     return re.sub(rb"</([\w.-]+:)?" + root + rb">", lambda m: children + m[0], data, count=1)
+
+
+def unprefixed(data: bytes) -> bytes:
+    """A part written with a prefix on the main namespace's elements, as Excel writes it.
+
+    Other programs write ``<x:styleSheet xmlns:x="...">``; Excel writes the parts it
+    saves without one, the namespace the default. Unchanged when the root has no prefix, its
+    prefix is not the main namespace's, or the root declares another default namespace.
+    """
+    root = re.match(rb"\s*(?:<\?xml\b[^>]*\?>)?\s*<([\w.-]+):[\w.-]+\b[^>]*>", data)
+    if root is None:
+        return data
+    prefix = re.escape(root[1])
+    declared = re.compile(rb"\sxmlns:" + prefix + b'="' + re.escape(_MAIN_NS) + b'"')
+    default = re.search(rb'\sxmlns="([^"]*)"', root[0])
+    if not declared.search(root[0]) or (default is not None and default[1] != _MAIN_NS):
+        return data
+    named = b"" if default is not None else b' xmlns="' + _MAIN_NS + b'"'
+    head = declared.sub(lambda _: named, root[0], count=1)
+    data = head + data[root.end() :]
+    return re.sub(rb"<(/?)" + prefix + rb":", rb"<\1", data)
 
 
 def without_empty(data: bytes, element: bytes, attribute: bytes, value: str) -> bytes:

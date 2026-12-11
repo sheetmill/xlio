@@ -54,6 +54,7 @@ from collections.abc import Container, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
+from xlio._edit import unprefixed
 from xlio._errors import ErrorCode
 from xlio._pivot import (
     ALL_ITEMS,
@@ -467,30 +468,6 @@ def _first(pattern: bytes, data: bytes, new: bytes) -> bytes:
     """``data`` with the first match of ``pattern`` replaced by ``new`` (taken as is)."""
     m = re.search(pattern, data, re.S)
     return data if m is None else data[: m.start()] + new + data[m.end() :]
-
-
-_MAIN_NS = b"http://schemas.openxmlformats.org/spreadsheetml/2006/main"
-
-
-def unprefixed(data: bytes) -> bytes:
-    """A part written with a prefix on the main namespace's elements, as Excel writes it.
-
-    Other programs write ``<x:pivotCacheDefinition xmlns:x="...">``; Excel writes the parts it
-    saves without one, the namespace the default. Unchanged when the root has no prefix, its
-    prefix is not the main namespace's, or the root declares another default namespace.
-    """
-    root = re.match(rb"\s*(?:<\?xml\b[^>]*\?>)?\s*<([\w.-]+):[\w.-]+\b[^>]*>", data)
-    if root is None:
-        return data
-    prefix = re.escape(root[1])
-    declared = re.compile(rb"\sxmlns:" + prefix + b'="' + re.escape(_MAIN_NS) + b'"')
-    default = re.search(rb'\sxmlns="([^"]*)"', root[0])
-    if not declared.search(root[0]) or (default is not None and default[1] != _MAIN_NS):
-        return data
-    named = b"" if default is not None else b' xmlns="' + _MAIN_NS + b'"'
-    head = declared.sub(lambda _: named, root[0], count=1)
-    data = head + data[root.end() :]
-    return re.sub(rb"<(/?)" + prefix + rb":", rb"<\1", data)
 
 
 def cache_xml(
@@ -1933,6 +1910,7 @@ def _extended(data: bytes, root: bytes, uri: str, made: str, before: Sequence[st
 
     A new one goes before the first of the extensions ``before``, else last.
     """
+    data = re.sub(rb"<extLst\s*/>", b"", data)
     end = data.rindex(b"</" + root + b">")
     lists = [m for m in re.finditer(rb"<extLst\b[^>]*>(.*?)</extLst>", data, re.S)
              if not data[m.end() : end].strip()]  # fmt: skip

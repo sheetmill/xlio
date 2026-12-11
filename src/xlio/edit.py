@@ -59,7 +59,7 @@ from xlio._copy_write import copy_comments as prepare_comment_copies
 from xlio._copy_write import copy_drawings as prepare_drawing_copies
 from xlio._copy_write import prepare_tables as prepare_table_copies
 from xlio._datavalidation import DataValidation
-from xlio._edit import PackageEdit, rels_part, without_empty
+from xlio._edit import PackageEdit, rels_part, unprefixed, without_empty
 from xlio._errors import ErrorCode
 from xlio._filter_write import autofilter_stage, sort_state_stage, table_sort_xml
 from xlio._hooks import Stage, combine
@@ -121,7 +121,6 @@ from xlio._pivot_write import (
     saved_form,
     table_xml,
     tabular_rows,
-    unprefixed,
     with_clean_mark,
     with_values_row,
 )
@@ -3817,6 +3816,7 @@ def _with_pivot_cache(book: bytes, cache_id: int, rid: str) -> bytes:
 
 
 def _pivot_chart(reading: xlio.Workbook, sheet: str, name: str) -> str | None:
+    book = re.sub(rb"<" + re.escape(prefix) + rb"pivotCaches\s*/>", b"", book, count=1)
     """The part of a chart that shows the pivot table ``name`` of ``sheet``, or ``None``."""
     for part in reading.parts:
         if not re.search(r"/charts?/[^/]+\.xml$|/chartEx[^/]*\.xml$", part):

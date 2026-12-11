@@ -33,6 +33,7 @@ from typing import Any, Literal
 
 import xlio
 from xlio._book import Book
+from xlio._edit import unprefixed
 from xlio._package import ReadLimits
 from xlio._styles import (
     Border,
@@ -277,7 +278,8 @@ class StylesEdit:
     """``styles.xml`` with records appended; :meth:`data` gives the part as edited."""
 
     def __init__(self, data: bytes) -> None:
-        self._text = data.decode("utf-8")
+        self._stored = data
+        self._text = unprefixed(data).decode("utf-8")
         self.records: dict[str, list[str]] = {}
         for name, tag in _LISTS.items():
             m = re.search(rf"<{name}\b[^>]*?(?:/>|>(.*?)</{name}>)", self._text, re.S)
@@ -553,6 +555,8 @@ class StylesEdit:
 
     def data(self) -> bytes:
         """The part with the added records at the end of their lists, and the counts updated."""
+        if not any(self._added.values()):
+            return self._stored
         text = self._text
         for name, added in self._added.items():
             if not added:

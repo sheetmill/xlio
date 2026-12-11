@@ -387,6 +387,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
 ### Fixed
+- Text given to a cell where the shared strings are an empty, closed element (`<sst/>`), as other
+  programs write them, is saved, which raised `PackageError`; and where their elements carry a
+  prefix (`<x:sst>`) the new entries carry it too: without it they were in no namespace.
+- Cell formats are added to a styles part whose elements carry a prefix, which raised an
+  `IndexError`; the part is then written without the prefix, as Excel writes it.
+- An empty list of pivot caches (`<pivotCaches/>`) or of extensions (`<extLst/>`) takes the entries
+  added to it, where a second list was written beside it.
 - The formats of a pivot table in outline form, with its values field between column fields, with
   three or more column fields or beside page conditions are kept and drawn, as are more of their
   records' shapes (capture `pivot_field_moves`); a field off the table that one of them names keeps

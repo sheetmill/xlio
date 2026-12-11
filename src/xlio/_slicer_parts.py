@@ -269,6 +269,7 @@ def _numbered(data: bytes, number: int) -> bytes:
     root = re.search(rb"<((?:[\w.-]+:)?)pivotCacheDefinition\b", data)
     if root is None:
         raise ValueError("the pivot cache definition is not as Excel writes it")
+    data = re.sub(rb"<" + root[1] + rb"extLst\s*/>", b"", data)
     q = root[1].decode()
     whole = (f'<{q}ext uri="{_PIVOT_CACHE_EXT}" xmlns:x14="{_X14}"><x14:pivotCacheDefinition '
              f'pivotCacheId="{number}"/></{q}ext>').encode()  # fmt: skip

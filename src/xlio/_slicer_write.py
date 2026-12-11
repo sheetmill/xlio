@@ -412,6 +412,7 @@ def _settings(before: SlicerCache, after: SlicerCache) -> dict[str, str | None]:
 
 def _hiding(data: bytes, hides: bool) -> bytes:
     """The cache part with "Hide items with no data", an extension of its own, or without."""
+    data = re.sub(rb"<(?:\w+:)?extLst\s*/>", b"", data)
     end = data.rindex(b"</")
     lists = [m for m in re.finditer(rb"<((?:\w+:)?)extLst\b[^>]*>(.*?)</\1extLst>", data, re.S)
              if m.end() == end]  # fmt: skip

@@ -117,7 +117,7 @@ class SharedStrings:
     def changed(self) -> bool:
         return bool(self.references or self.released)
 
-    def _new_entries(self) -> bytes:
+    def _new_entries(self, prefix: bytes = b"") -> bytes:
         out = bytearray()
         for text in self._added:
             space = (
@@ -125,7 +125,8 @@ class SharedStrings:
                 if text and (text[0] in _SPACE or text[-1] in _SPACE)
                 else b""
             )
-            out += b"<si><t" + space + b">" + self._escape(text).encode("utf-8") + b"</t></si>"
+            held = self._escape(text).encode("utf-8")
+            out += b"<%ssi><%st%s>%s</%st></%ssi>" % (prefix, prefix, space, held, prefix, prefix)
         return bytes(out)
 
     def new_part(self) -> bytes:
@@ -139,7 +140,11 @@ class SharedStrings:
         )
 
     def write_part(self, spool: BinaryIO) -> None:
-        """The part as stored, its counts set and the new entries before its end tag."""
+        """The part as stored, its counts set and the new entries before its end tag.
+
+        An empty one (``<sst/>``), as other programs write it, gets an end tag with them. The
+        entries take the root's prefix, where it has one.
+        """
         assert self._open is not None
         unique = self.entries + len(self._added)
         head = True
@@ -151,16 +156,14 @@ class SharedStrings:
                 data = tail + chunk
                 tail, data = data[-64:], data[:-64]  # the end tag is looked for in the last bytes
                 spool.write(data)
-        ends = list(re.finditer(rb"</(?:[\w.-]+:)?sst\s*>", tail))
-        m = ends[-1] if ends else None
-        if m is None:
-            if re.search(rb"<(?:[\w.-]+:)?sst\b[^>]*/>", tail):
-                raise PackageError("shared strings: an empty <sst/> is not extended")
+        ends = list(re.finditer(rb"</([\w.-]+:)?sst\s*>", tail))
+        if not ends:
             raise PackageError("shared strings: no end tag")
-        spool.write(tail[: m.start()] + self._new_entries() + tail[m.start() :])
+        at = ends[-1].start()
+        spool.write(tail[:at] + self._new_entries(ends[-1][1] or b"") + tail[at:])
 
     def _start_tag(self, chunk: bytes, unique: int) -> bytes:
-        m = re.search(rb"<(?:[\w.-]+:)?sst\b[^>]*>", chunk)
+        m = re.search(rb"<([\w.-]+:)?sst\b[^>]*>", chunk)
         if m is None:
             raise PackageError("shared strings: no <sst> start tag in the first bytes")
         tag = m[0]
@@ -170,6 +173,8 @@ class SharedStrings:
             tag = tag[: count.start()] + b'count="%d"' % total + tag[count.end() :]
         if self._added:
             tag = re.sub(rb'\buniqueCount="\d*"', b'uniqueCount="%d"' % unique, tag)
+        if tag.endswith(b"/>"):
+            tag = tag[:-2].rstrip() + b"></" + (m[1] or b"") + b"sst>"
         return chunk[: m.start()] + tag + chunk[m.end() :]
 
 
