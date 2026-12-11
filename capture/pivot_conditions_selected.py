@@ -33,7 +33,9 @@ SELECTED: dict[str, str] = {
     "A17:D17 D16:D17 B6:C16",
     "two": "B7:C7 B7:B9 C7:D7 B7:D8 F7:F9 F7:G7 B18:E18 B6:G18 B7:G7 E7:F8 B10:C10 G18 B6:C18 "
     "C18:D18 B6:B18",
-    "values_rows": "B7 B7:B8 B7:B11 B15 B15:C16 B5:B8 D7:D8 B41:D42 B7:D7 B6 B13:B16 B5:D42",
+    # not the lines of an item's name alone (row 5, 6): with one among them the keys stop, as the
+    # dialog opens, on a window of no name
+    "values_rows": "B7 B7:B8 B7:B11 B15 B15:C16 D7:D8 B41:D42 B7:D7 B13:B16 B7:C7",
     "tabular": "C5 C5:C7 C5:E7 C8 C5:D8 C7:D9 E5:E8 C17:E17 E17 C5:E17 C16:E17 B5:C5 C8:D8",
     "alone": "B4 B4:B6 B4:B7 B6:B7 B5",
     "columns": "B6 B6:D6 C6:E6 D6:D8 D6:G6 B9:C9 D9 G6:H7 B6:H6 B6:H9 F8:H9 H9 B6:G8 D9:H9",

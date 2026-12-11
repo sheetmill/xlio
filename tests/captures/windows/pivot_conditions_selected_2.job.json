@@ -1,0 +1,1102 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261211-095832-conditions-selected-2",
+  "package": "xlio",
+  "purpose": "pivot_conditions_selected_2: build a pivot table and give selected cells conditional formats by the New Formatting Rule dialog's keys, or clear the rules of selected cells and refresh it",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:G25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            },
+            {
+              "field": "Units",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "values_orientation": "rows"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "values_rows.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B7",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B7:B8",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B7:B11",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B15",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B15:C16",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "D7:D8",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B41:D42",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B7:D7",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B13:B16",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B7:C7",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:G25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Region",
+            "Product"
+          ],
+          "columns": [
+            "Channel"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "tabular"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "tabular.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "C5",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "C5:C7",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "C5:E7",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "C8",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "C5:D8",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "C7:D9",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "E5:E8",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "C17:E17",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "E17",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "C5:E17",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "C16:E17",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B5:C5",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "C8:D8",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_table",
+          "source": "Data!A1:G25",
+          "destination": "Pivot!A3",
+          "name": "PT",
+          "rows": [
+            "Region"
+          ],
+          "values": [
+            {
+              "field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "alone.0.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B4:B6",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B4:B7",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B6:B7",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B5",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}
