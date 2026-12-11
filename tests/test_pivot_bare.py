@@ -10,8 +10,9 @@ from capture import pivot_bare as suite
 
 import xlio
 import xlio.edit
-from tests.test_pivot_field_moves import _compared, _excel, stepped
+from tests.test_pivot_field_moves import _compared, _excel, _refresh, _texts, stepped
 from tests.test_pivot_moved import _given
+from tests.test_pivot_refresh import CAPTURES, _rows
 
 
 @functools.cache
@@ -51,6 +52,17 @@ def test_a_table_a_library_wrote_laid_out_as_excel_does(case):
     at = [r[2].split("<location ")[1].split("/>")[0] for found in (ours, rows) for r in found
           if "pivotTables/" in r[1]]  # fmt: skip
     assert at[0] == at[1]
+
+
+@pytest.mark.parametrize("case", [c for c, s in suite.CASES.items() if s[0] == suite._REFRESH])
+def test_tables_with_little_on_them_on_the_mac(case):
+    rows = _rows(CAPTURES / f"{suite.SUITE}.tsv", case)
+    refresh, out = _texts(_refresh(_base(case), rows)), io.BytesIO()
+    with xlio.edit.open(io.BytesIO(_base(case)), platform="mac") as package:
+        package.sheet("Pivot").refresh_pivot("PT", refresh)
+        package.save_to(out)
+    ours, excel = ([r for r in found if r[0] == "cell"] for found in (_split(out.getvalue()), rows))
+    assert _compared(ours) == _compared(excel)
 
 
 def test_a_table_built_with_page_fields_alone():

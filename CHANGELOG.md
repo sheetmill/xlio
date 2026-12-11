@@ -7,526 +7,133 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+A dependent pinned to `xlio==0.8.*` moves to `xlio==0.9.*` to use what is added below: pivot
+tables, slicers and timelines read, refreshed, changed and made, protection, page setup, filters
+and frozen panes. Three changes can touch its code: a font's flags may be `None`,
+`xlio.edit.PictureBox` is `DrawingBox`, and `unparsed` no longer lists what is now read (Changed).
+
 ### Added
-- `Sheet.pivot_tables`: a sheet's pivot tables read from their parts, each with the cache it reads
-  from (`PivotTable`, `PivotCache` and their parts: `PivotLocation`, `PivotField`, `PivotItem`,
-  `PivotLine`, `DataField`, `PageField`, `PivotStyleInfo`, `PivotSource`, `CacheField`, with the
-  types `CacheValue` and `SubtotalFunction`): the location, fields and their items with the cached
-  values they show, the rows and columns of the body as stored, the data fields, the style, and
-  the cache's source, fields, shared items with their flags and bounds, and `refreshOnLoad`; an
-  item's missing flag and a field's `sort_type`; and `PivotCache.records()`, the cache's records
-  streamed under `ReadLimits.max_cells`. The elements of a field not modeled (a pivot field's
-  `autoSortScope`, a data field's `extLst`, a cache field's `mpMap`) are listed in `unparsed`. A
-  cache field's grouping is read (`CacheField.group`, `FieldGroup`, `GroupRange`, `GroupBy`: its
-  parent and base fields, ranges by number or date period, groups by hand, the groups' items), as
-  is `CacheField.database_field`, false for the fields grouping adds. A field's subtotal functions written without
-  `defaultSubtotal="0"`, as Excel writes them, replace the automatic subtotal
-  (`PivotField.subtotals`); a field's repeated labels (`PivotField.repeat_labels`, the `x14`
-  extension's `fillDownLabels`), blank line after each item (`blank_line`, `insertBlankRow`) and
-  sort by a data field's values (`sort_by`, `PivotSortScope`: the data field and the other
-  axis's line, `autoSortScope`); `PivotField`'s attributes after `name` take defaults, and
-  `compact`, `outline` and `show_all` are `bool | None` (the reader always fills them; `None`
-  is a build's "not given"); `DataField.show_data_as` reads the six forms Excel stores in the data
-  field's x14 extension (`percentOfParentRow`, `percentOfParentCol`, `percentOfParent`,
-  `percentOfRunningTotal`, `rankAscending`, `rankDescending`).
-- Slicers and timelines read: `Workbook.slicer_caches` and `Workbook.timeline_caches`
-  (`SlicerCache` with its `SlicerItem`s, `TimelineCache`: the pivot tables each filters, the items
-  or dates chosen; a data model's slicer cache is listed, `olap` true, its selection in
-  `unparsed`), `Sheet.slicers` and `Sheet.timelines` (`Slicer`, its `row_height` in points, and
-  `Timeline`), and `PivotCache.pivot_cache_id`, the number those caches name a pivot cache by.
-- `PivotTable.filters` (`PivotFilter`): a pivot table's filters by label, value, date or Top 10, a
-  timeline's among them, with the data field a value filter compares (`data_field`) and the values
-  a label or value filter compares with (`value1`, `value2`); `PivotTable.calculated_items` (`CalculatedItem`, in the solve order) and
-  `PivotItem.calculated`; `PivotTable.custom_list_sort` and `multiple_field_filters`; and
-  `PivotCache.refreshed`, when the cache was last refreshed.
-- `xlio.edit.Workbook.set_pivot_table(table, definition, refreshes, *, cell=None)`: an existing pivot table
-  changed to the definition given, the reader's `PivotTable` with what changes replaced, as Excel
-  changes one (capture `pivot_changes`, over the records its cache holds): its form, totals,
-  captions, texts, merged labels and style; a field's subtotals, form, labels, sort, caption and
-  items; the data fields, their function, name (`""` for Excel's), number format and Show Values
-  As; its filters by label, value, date and Top 10, as Excel's object model writes them; its
-  source (a table that shares its cache then gets one of its own); its name, and with `cell` its
-  place, on another sheet too (capture `pivot_moved`); its fields moved between the rows, the
-  columns and the page fields, taken off and put back, with the table's own formats following them
-  as Excel rewrites them (capture `pivot_field_moves`). A definition that contradicts itself is
-  refused, naming where, before anything is written. Dates, numbers and items by hand are grouped
-  and ungrouped in every table on the cache (capture `pivot_regroup`). `add_pivot_table(filters=,
-  multiple_field_filters=)` takes the same `PivotFilter`s, whose `None`s are derived: the type and
-  the values alone give the comparison Excel writes. A date filter has whole days (`whole_day`)
-  only where asked, as from Excel's menus.
-- `PivotField.include_new_items` ("Include new items in manual filter"), `PivotTable.show_values_row`
-  ("Show the Values row"), `PivotCache.auto_refresh` ("Auto Refresh") and
-  `PivotCache.missing_items_limit` ("Number of items to retain per field"): read, and
-  written by `set_pivot_table`. `add_pivot_table(show_values_row=False, auto_refresh=None)`
-  takes two of them as Excel's dialog leaves them; `auto_refresh` belongs to the cache: `None` is on
-  for a new one and its own setting for a shared one, where another value is refused.
-- `add_pivot_table(share_cache_with=(sheet, table))`: a new pivot table on the cache of one over the
-  same source, as Excel puts it there (capture `pivot_join`); a computation over other values than
-  the cache's records, or one that contradicts the cache, is refused.
-- `xlio.edit.Workbook.stale_pivot_caches()`: the pivot caches whose source does not hold what their
-  records say, each with its tables, whether a refresh would read another number of records, or why
-  it cannot be compared (`xlio.edit.StaleSource`); `StaleSource.cells()` gives the cells that differ,
-  read as the caller goes.
-- The options of Excel's PivotTable Options dialog, read (`PivotTable`), changed by
-  `set_pivot_table` and taken by `add_pivot_table`: `autofit_columns`, `preserve_formatting`,
-  `show_field_headers`, `show_expand_buttons`, `show_tooltips`, `classic_layout`,
-  `enable_show_details`, `sort_field_list`, `pages_per_line`, `pages_over_then_down`,
-  `compact_indent`, `print_expand_buttons`, `print_titles` (the sheet's print titles with it),
-  `repeat_labels_on_pages`, `alt_title` and `alt_text`, with `PivotField.page_break` (capture
-  `pivot_table_options`). `set_pivot_table` writes the cache's `refresh_on_load`, `save_data` and
-  `missing_items_limit` too, and `add_pivot_table` takes them, `custom_list_sort`, and a
-  `PivotStyleInfo` as its `style`.
-- `xlio.edit.Sheet.set_slicer` and `set_timeline`: a slicer or a timeline changed to the one given,
-  its name, caption, style, place and what its tab sets; and
-  `xlio.edit.Workbook.set_slicer_cache(definition, refreshes)`: what the Slicer Settings dialog sets
-  (capture `pivot_slicer_settings`). Read with them: `Slicer.show_header`; `Timeline.show_header`,
-  `show_selection_label`, `show_time_level` and `show_scrollbar`; `SlicerCache.custom_list_sort` and
-  `hide_items_with_no_data`.
-- A pivot table of more than 5,000,000 value cells, the empty ones counted, is refused before anything
-  is written: Excel writes each with its format, and so would xlio, at half a kilobyte of memory.
-- A merge over cells of a shared formula is taken where no cell is left without its text: it keeps
+
+Pivot tables. xlio computes no totals: a refresh is the result of a computation
+(`xlrecalc.pivot.compute`'s, field for field) given as an `xlio.edit.PivotRefresh`, and xlio lays
+it out and writes the cache, its records, the table and its cells as Excel does.
+
+- `Sheet.pivot_tables`: a sheet's pivot tables with the cache each reads from (`PivotTable`,
+  `PivotCache` and their parts): location, fields and items, row and column lines, data fields,
+  filters, calculated fields and items, groupings, style, and the options of Excel's PivotTable
+  Options dialog; `PivotCache.records()` streams the cache's records under `ReadLimits.max_cells`.
+  What is not modeled is listed in `unparsed`.
+- `xlio.edit.Sheet.refresh_pivot(name, refresh)` and
+  `xlio.edit.Workbook.refresh_pivots(refreshes)`: pivot tables refreshed from their source as
+  Excel refreshes them, tables that share a cache together. The source is a range of the workbook,
+  whole columns, a table or a name. Every layout is laid out: compact, outline and tabular form,
+  mixed too, and the classic layout; the values on the rows or the columns; subtotals, by function
+  too; report filters; merged, repeated and collapsed labels; blank lines; borders where the table
+  has no style. A source whose columns changed, or whose values no longer fit a grouping, changes
+  the fields as in Excel, and a table without room shows `#SPILL!` in one cell.
+- A refresh keeps what a person did to the table: the formats given to parts of it and the
+  conditional formats of its fields (each of the dialog's "Apply Rule To" choices) go where their
+  cells go, and filters, sorts, slicers' and timelines' choices, calculated items and renamed
+  items stay. As in Excel, a sheet's other conditional formats no longer cover the table's values
+  after it.
+- `xlio.edit.Sheet.add_pivot_table(source, refresh, *, row, column, ...)`: a pivot table made as
+  Excel's Insert > PivotTable makes one, its fields, values, form, totals, texts, style, filters,
+  groupings, calculated fields and items and the dialog's options given; `share_cache_with` puts
+  it on the cache of another table over the same source. `remove_pivot_table(name)` takes one away
+  as Clear All does.
+- `xlio.edit.Workbook.set_pivot_table(table, definition, refreshes, *, cell=None)`: a pivot table
+  changed to the definition given, the reader's `PivotTable` with what changes replaced: its
+  fields moved between the areas, taken off and put back, grouped and ungrouped; their subtotals,
+  form, sort, caption and items; its values and how they are shown; its filters, source, name,
+  options and, with `cell`, its place, on another sheet too. A definition that contradicts itself
+  is refused, naming where, before anything is written. `pivot_formats_dropped` tells which of the
+  table's formats a change would drop for good.
+- `xlio.edit.Workbook.set_calculated_fields` and `set_calculated_items`: the calculated fields and
+  items of a pivot cache replaced, with every pivot table on it.
+- `xlio.edit.Workbook.stale_pivot_caches()`: the pivot caches whose source no longer holds what
+  their records say, with the cells that differ (`xlio.edit.StaleSource`).
+- `xlio.cache_field_names(headers)`: the names a pivot cache gives a source's columns, a repeated
+  header numbered as Excel numbers it; `xlio.ALL_ITEMS`, a pivot line's member for every item.
+
+Slicers and timelines.
+
+- Read: `Workbook.slicer_caches` and `timeline_caches` (what each filters, and the items or dates
+  chosen), `Sheet.slicers` and `Sheet.timelines`.
+- `xlio.edit.Sheet.add_slicer`, `add_timeline`, `set_slicer`, `set_timeline`, `remove_slicer` and
+  `remove_timeline`; `xlio.edit.Workbook.set_slicer_items` and `set_timeline_selection` choose in
+  them, `set_slicer_tables` and `set_timeline_tables` connect them to pivot tables, and
+  `set_slicer_cache` changes what the Slicer Settings dialog sets. On grouped fields too.
+
+What a pivot table or slicer may hold that xlio does not write yet is refused by name, before
+anything is changed: a source in another workbook, a connection or a data model, a table
+AutoFormat of Excel 2003, a timeline on dates grouped in place, some of a table's own formats
+beside blank lines, report filters laid across columns or subtotals by function on the columns,
+and a table of more than 5,000,000 value cells, the empty ones counted.
+
+Sheets and workbooks.
+
+- Protection: `Sheet.protection` and `Workbook.protection` are read (`PasswordHash.verify` checks
+  a password), `xlio.password_hash` makes the hash Excel stores, and
+  `xlio.edit.Sheet.set_protection` and `xlio.edit.Workbook.set_protection` write them.
+- `xlio.edit.Sheet.set_page_setup(PageSetupChange)`: paper, orientation, scale and fitting,
+  margins, print options, headers and footers. What Excel takes from the machine's printer is not
+  written.
+- `xlio.edit.Sheet.set_autofilter`, `set_sort_state` and `set_table_sort_state`: a sheet's
+  AutoFilter with its criteria, and the sort state of a range or a table; which rows are hidden
+  and in what order is the caller's.
+- `xlio.edit.Sheet.freeze(rows, columns)`, `unfreeze()` and `set_selection(areas, *,
+  active_cell=None)`.
+- `xlio.edit.Sheet.copy_table`, `copy_comments` and `copy_drawings`: a table, the notes and
+  threaded comments of a range, and its pictures and shapes, copied as Excel pastes them; the
+  cells are the caller's. `add_reply` answers a threaded comment.
+- Rows and columns: `outline_level`, `collapsed` and `style` on `xlio.edit.ColumnChange` and
+  `RowChange`, `reset_columns` and `reset_rows` (back to the sheet's defaults),
+  `set_outline_properties`, and `thick_top` and `thick_bottom` on `RowChange` and `SheetFormat`,
+  the marks Excel writes beside thick borders.
+- `xlio.edit.Styles.add_differential(dxf)`: a differential format added to the workbook's list,
+  for a color filter. `Table.insert_row`, read and written. `Workbook.external_books`: the
+  workbook each external link reads, in the order formulas number links.
+- A merge over cells of a shared formula is made where no cell is left without its text: it keeps
   the group's first cell, or empties the whole group. Otherwise the message names the cell whose
   own formula is to be written first.
-- The conditional formats of a pivot table's fields (Excel's "Apply Rule To" choices; captures
-  `pivot_conditions` and `pivot_conditions_more`): such a table is refreshed, changed, grouped and
-  moved, its rules kept and applied where their cells are now. Rules naming a field or a value that
-  leaves go with it, and a table that moves to another sheet takes its rules there. The sheet's other
-  rules no longer cover the cells of a refreshed table's values, as in Excel. A rule added first to a
-  sheet moves its pivot tables' rules down in their parts too.
-- Pivot tables with page fields alone, and empty ones wherever they are, are refreshed and changed
-  (capture `pivot_bare`), and rows and columns come back to a table whose definition held no lines.
-- Slicers and timelines on grouped fields (capture `pivot_grouped_slicers`): pivot tables with a slicer
-  on months, quarters, years, steps of numbers or groups by hand, or a timeline on dates grouped
-  too, are refreshed and changed (both platforms); such a slicer is added by `add_slicer` and chosen
-  in by `set_slicer_items`, its items the groups' names; and a field that has a slicer or a
-  timeline is grouped and ungrouped by `set_pivot_table`: the slicers of the fields that go leave
-  with them, one on numbers grouped in place chooses every group. A slicer cache's name ends
-  without the `_` of a last character no name takes (`Slicer_Months__Date`), as Excel names it.
-- `add_pivot_table` takes a source of whole columns (`Data!A:D`, or a name of them) and a range that
-  ends below its data: its records go down to the last used cell of its columns, and a blank one
-  more, as Excel keeps them (capture `pivot_open_ranges`, both platforms).
-- An edit of a pivot cache's source that leaves it different from the records takes Excel's mark for a
-  source unchanged (`dataSourceClean`) off the cache, and a refresh puts it back, as Excel does.
-- `xlio.edit.Workbook.pivot_formats_dropped(table, definition)`: the table's own formats that a
-  change by `set_pivot_table` drops for good, each as the names of its fields; nothing is written.
-- Collapsed items among a pivot table's column fields: one column, or one per data field, labeled
-  as a shown item, and the table's own formats beside them, the values field on the columns too
-  (capture `pivot_collapsed_columns`, both platforms). A refresh lists anew the items of a field off
-  the table that a value is shown relative to an item of (capture `pivot_off_base`).
-- Pivot tables whose row fields are in different forms, compact, outline and tabular, each laid out by
-  its own, and the classic layout with two or more values alone (capture `pivot_mixed_forms`, both
-  platforms), the table's own formats, blank lines, subtotals by function and the values on the rows
-  beside them too (capture `pivot_forms_more`). A field in outline form that repeats its labels
-  repeats them on the lines inside its items.
-- `set_pivot_table` writes the pivot cache's `refresh_on_load`, `save_data` (without its records when
-  off) and `missing_items_limit`. A refresh follows the options of a table's dialog that change the
-  sheet (capture `pivot_table_options`, both platforms): field headers hidden, its print titles
-  set, formats not preserved dropped, the source's data not saved.
-- `PivotTable.empty_text`, `show_empty`, `error_text` and `merge_labels`: what empty cells and
-  error values show, and item labels merged, as `add_pivot_table` takes them.
-  The text, or 0, goes on the lines that hold values alone, not on an item's own line whose totals
-  stand elsewhere or on a blank one (capture `pivot_empty_cells`, both platforms).
-- `xlio.edit.Workbook.set_slicer_items(cache, items, refreshes)` and
-  `set_timeline_selection(cache, selection, refreshes)`: a slicer's items or a timeline's dates
-  chosen, with every pivot table it filters, as Excel writes a choice made in the view.
-- `xlio.edit.Sheet.add_slicer`, `add_timeline`, `remove_slicer` and `remove_timeline`, and
-  `xlio.edit.Workbook.set_slicer_tables` and `set_timeline_tables`: slicers and timelines put on a
-  sheet, taken away, and connected to other pivot tables, with every part, name and shape Excel
-  gives them (capture `pivot_slicer_edits`, Excel for Windows) and the tables that change.
-- A pivot table without a style gets the borders Excel draws in its cells, at each refresh and when
-  built (capture `pivot_no_style`, both platforms: gray on an area's outline, white inside,
-  whatever borders the cells had); a table in the classic layout (`gridDropZones`) without column
-  or row fields keeps Excel's extra header row or column and its `Total`; a refresh stamps the
-  table and its cache as of today's Excel (`updatedVersion`, `refreshedVersion` 8). A table with
-  one of Excel 2003's table AutoFormats instead of a style is refused. A field's caption heads its
-  column and its page cell in every form, where its source's name was written; formats of the
-  values' captions follow the classic layout's extra row; a built-in number format in a table's own
-  format is written by its number.
-- A pivot table's labels of times of day and dates with a time keep their number and take Excel's
-  formats for them (19 and 22, where 14 was written and a date before March 1900 was one day less);
-  the alignment of the workbook's Normal style stays in a pivot table's cells; borders of a table's
-  own format end between a line's labels and its values; a format of the values field's label alone
-  marks no cell of a table with one data field (captures `pivot_old_formats`, `pivot_old_headers`).
-- `xlio.edit.Sheet.remove_pivot_table(name)`: a pivot table taken away as Excel's Clear All over its
-  whole range does it: its part, its cells with their formats, notes, links, rules and merges, the
-  page fields above it, and its cache and connections unless another pivot table, slicer or
-  timeline reads the cache (capture `pivot_remove`, both platforms). Slicers connected to it stay,
-  without it; a pivot table with a PivotChart is refused.
-- `xlio.edit.Workbook.set_calculated_fields(calculated_fields, refreshes, *, added_values=None)` and
-  `set_calculated_items(refreshes)`: the calculated fields or items of a pivot cache replaced, with
-  every pivot table on it, as Excel's dialogs write them (capture `pivot_calc_edits`, Excel for
-  Windows); and `add_pivot_table` writes the calculated items its refresh gives.
-- `xlio.cache_field_names(headers)`: the names a pivot cache gives a source's fields, a repeated
-  header numbered as Excel numbers it (`Units`, `Units2`), for `PivotRefresh.source` and
-  `xlrecalc.pivot.compute`'s inputs.
-- `xlio.edit.Sheet.set_selection(areas, *, active_cell=None)`: the sheet's saved selection, on the
-  first view's active pane, as Excel saves one. `Table.insert_row` (`insertRow`).
-- `xlio.edit.Sheet.freeze(rows, columns)` and `unfreeze()`: frozen panes in the sheet's first view,
-  as View > Freeze Panes writes them from the sheet scrolled to A1 (a pane or split the view holds
-  is replaced).
-- `xlio.edit.Sheet.add_reply(row, column, text, *, author, when=None)`: a reply to a cell's threaded
-  comment, stored or added in the same edit, as Excel's Reply writes one (after the thread's last
-  reply, with a `Reply:` line in the placeholder note).
-- `outline_level` and `collapsed` on `xlio.edit.ColumnChange` and `RowChange`: grouped and
-  collapsed lines as Data > Group and Hide Detail write them, the sheet's `outlineLevelRow` and
-  `outlineLevelCol` kept at the deepest level. A new `<col>` takes the default width the same
-  edit gives the sheet.
-- `xlio.edit.Sheet.set_page_setup(PageSetupChange)`: paper, orientation, scale and fitting, the
-  first page number, page order, black and white, draft, notes and errors in print, margins, print
-  options, headers and footers, written as Excel writes them; what Excel takes from the machine's
-  printer (a paper size, resolutions, a printer settings part) is not written.
-- `xlio.edit.Sheet.set_autofilter(AutoFilter | None)` and `set_sort_state(SortState | None)`: a
-  sheet's AutoFilter with its criteria, and the sort state of a range (the `xlrd2` namespace
-  declared on it), written as Excel writes them, with the hidden `_xlnm._FilterDatabase` name Excel keeps for a sheet's filter, even once it
-  is removed; which rows a filter hides is the caller's.
-- `xlio.edit.Sheet.set_table_sort_state(table, state)`: a table's own sort state (`None`
-  removes it), in the table's part after its `autoFilter`, as Excel writes it when a person sorts
-  a table; the rows are the caller's to move.
-- `style` on `xlio.edit.ColumnChange` and `RowChange` (a line's cell format set outright),
-  `xlio.edit.Sheet.reset_columns` and `reset_rows` (lines back to the sheet's defaults, as Excel
-  leaves lines cut away), and `set_outline_properties(summary_below=, summary_right=)`.
-- `Workbook.external_books`: the workbook each external link reads (its `externalBook`
-  relationship's target, as stored), in the order formulas number links (`[1]` first); `None` for a
-  link to no workbook.
-- `xlio.edit.Styles.add_differential(dxf)`: a differential format added to the workbook's list, its
-  index returned, for a colour filter (`ColorFilter(dxf_id=...)`); each is its own, as Excel gives
-  each colour filter one (a solid fill of the colour over white, for a font colour too).
-- `xlio.edit.Sheet.refresh_pivot(name, refresh)` with `xlio.edit.PivotRefresh`: a pivot table of the
-  core subset (one source range of the workbook (a range of another workbook is refused), by
-  reference or by a table's or a defined name's, row and
-  column fields, two or more data fields beside them, sum, count, average, max
-  and min, fields sorted by their items, compact
-  layout flagged `outline` or not, or tabular form, automatic subtotals on, off or at the bottom,
-  grand totals on or off, page fields showing every item or one, items hidden, dates and numbers
-  grouped by ranges or by hand (`PivotRefresh.groups`, a group by hand's `discrete` and `items`
-  written as `discretePr` and `groupItems`; capture `pivot_group`; a refresh in which a date
-  grouped by hand leaves a field of dates alone is refused, as Excel then removes the whole
-  grouping), items keeping a caption they had (a renamed item or group), calculated fields
-  (a cache field with a `formula`, `databaseField="0"`) kept as they were, their cells'
-  values the refresh's (`tests/files/pivot_calc`, Excel's refreshes); a table with
-  conditional formats of its own is refused) refreshed
-  from a computed result as Excel writes a refresh (its row and column lines given as the reader's
-  `PivotLine`s, typed as the file types them, members as the file writes them or whole): the cache definition with its shared items and
-  flags, the records, the table's items, lines and location, and its cells with Excel's formats;
-  returns the table's new range. A table's own formats (`<formats>`: parts of the table a person
-  formatted) are kept and laid on the cells they cover after the refresh, as Excel lays them
-  (labels, values, grand lines, the origin, buttons, offsets; fills, fonts and number formats);
-  an item's values are its whole block of lines, or with `outline` on its first one, its totals
-  with `collapsedLevelsAreSubtotals` alone (capture `pivot_function_formats`);
-  shapes whose cells are not captured are refused by name (outline form with the values field
-  elsewhere than on the rows, ...); beside a collapsed item, whose line in tabular form is a data line labeled as an item, its
-  label covers that line across the label columns (capture `pivot_collapsed_formats`). Where the
-  cache drops items no longer in the source (`missingItemsLimit="0"`), the records' items are
-  renumbered to their new places and a record naming only items gone is removed, the list too
-  when none is left (capture `pivot_missing_formats`); the same renumbering follows items that
-  move, in a sorted field (capture `pivot_more_formats`). A border's inner lines (`<vertical>`,
-  `<horizontal>`) are drawn between the record's cells, and a format on the values field's button
-  covers the cell where it sits. Beside two or more data fields among the column fields, formats
-  are laid with the values field a column level whose member is each line's data field: an outer
-  column item's values are its block's item lines (not its totals, unlike the rows), subtotal
-  flags select its subtotal lines with the values field a filter, `collapsedLevelsAreSubtotals`
-  the lines holding the matching items' totals at the deepest level referenced; column labels by
-  the deepest referenced level, a subtotal's and the grand columns' down the header rows;
-  references to the values field filter a grand line, a grand column's row references pick its
-  rows; offsets apply to each contiguous piece, column `IV` its last column and row 256 its last row; page references beside the
-  values field are conditions; a references pair on both axes labels the axis of its selected
-  ones; and a refresh places each record of an axis that names a field at that field's index
-  among the axis's fields (`fieldPosition`) and sorts a record's references by field, the values
-  field's first (`tests/files/pivot_formats_columns`, Excel's refreshes; capture
-  `pivot_formats_columns`, `collapsedLevelsAreSubtotals` left out). Formats beside the values
-  field between two column fields, or beside collapsed column items and the values field, are
-  refused. With two or more column fields a format of column labels selects the
-  deepest referenced field's labels in its header row, a subtotal's or the grand column's label
-  down to the last header row, a column field's button a cell of its own in compact form too, and
-  an area of labels without references nothing (capture `pivot_col_formats`). Tabular form is taken from the fields on the table's
-  axes, as Excel takes it; with the table's own `compact` flag on, each axis's first header shows
-  its caption (`Row Labels`, `Column Labels`). A refresh whose lines go deeper than the table's
-  fields or past their items is refused (before, it could fail with an `IndexError`). Outline
-  form lays each field that is not compact's next field in a column of its own, under the field's
-  name, each item on a line of its own as in compact form; a table without data fields shows its
-  labels and no value cells, with column fields alone only its header rows (capture
-  `pivot_outline`).
-  Tabular form takes dates and numbers on its rows, with their field's number format (a date
-  without one as `m/d/yyyy`), the grand total's label with the outer field's; a subtotal label of a
-  date or number takes its text from the new
-  `PivotRefresh.item_texts` (the caller's, as the field's number format shows each item; refused
-  naming the field without it), in compact layout too. Excel for Windows keeps
-  the cache's `autoRefresh` extension on refresh unless the cache groups fields.
-  A pivot format's differential fill of no pattern clears the cell's fill, and a solid one giving
-  both colors is laid with them swapped, as Excel lays them. Pivot formats are laid on tables with page fields too,
-  `type="all"` covering the page fields' cells; a format on a page field itself is refused.
-  A refresh whose source renamed a header or gained a column (`PivotRefresh.source` naming
-  other fields) rebuilds the cache's fields as Excel does (capture `pivot_source_change`): matched
-  by name whatever the case, a field no column names leaving the table with its axis, data field
-  and formats, a new column a field on no axis, every index renumbered. A table's formats add
-  their fonts, fills and borders to the workbook in the records' order, as Excel adds them.
-  A pivot format's borders are drawn on the outline of the cells it covers, and its alignment's
-  attributes replace the pivot's (the indent kept unless given), those left at their defaults
-  dropped, as Excel lays them (captures `pivot_formats`, `pivot_formats_rest`). A format on the
-  button of a field on no axis covers nothing; one naming an item of a field on no axis is removed
-  by the refresh (capture `pivot_formats_rest`).
-  A table without row fields is refreshed as Excel lays it out: with one data field its name
-  beside the values, with two or more no row-label column, the values from the table's first
-  column (capture `pivot_axis_formats`); a field on no axis keeps no items after a refresh.
-  Formats on tables without row fields or without column fields are laid as Excel lays them: with
-  no column fields the values' column is the grand column and the area right of the buttons
-  starts at its header; the origin is the cells above the row fields' buttons, none when they
-  are in the table's top row. A format on the grand row and the grand column together selects
-  their shared value, and one on the grand row with references to column fields the grand row's
-  values under the matching column lines, labels in neither (capture `pivot_grand_formats`). The
-  values field alone on the rows shows a line per data field, its name plain, under a `Values`
-  header, without grand lines. With a text for empty cells (`missingCaption`) or empty cells not
-  shown (`showMissing="0"`) the empty value cells are written as 0; with a text for error values
-  (`showError`) error cells hold that text, or nothing without one; a field's repeated item labels
-  (`fillDownLabels`) are written on each of its lines in tabular form (capture
-  `pivot_layout_options`), and in outline form with the values field on the rows; merged item labels (`mergeItem`; beside two data fields, page fields
-  and pivot formats too: capture `pivot_merge_more`) are merged down
-  their group or across their empty neighbors and centered, the buttons and the label areas'
-  empty cells too, the table's earlier merged ranges undone; a row field's blank line after each
-  of its items (`insertBlankRow`) is laid out by xlio after the group's last line, in each data
-  field's block where the values field before it is on the rows, the refresh's lines given without
-  them. The classic layout (`gridDropZones`) changes no cell; a compact
-  indent other than 0 indents each level by that many characters and one more, and a refresh
-  drops the default `indent="1"` as Excel does (capture `pivot_classic`).
-  A table with its values field on the rows (after its row fields) shows each line once per data
-  field as Excel lays it out (in compact form each item on a line of its own, a parent's
-  subtotals after its group), its formats too, wherever the values field is among the rows: an
-  item's values are its block of lines, not its totals (with `outline` on, each block's first
-  line), subtotal flags select the deepest field's subtotal lines, a grand row is a line per data
-  field of which only a reference to the values field picks, and the values field's own labels
-  cover its blocks (`tests/files/pivot_formats_rows`, Excel's refreshes; capture
-  `pivot_formats_rows`). Formats beside collapsed
-  items in tabular form, and `collapsedLevelsAreSubtotals` on the last field but one with the
-  values field outside it and not named, are refused there. A table without row or column fields shows its
-  data fields' names over their totals; one with no data fields either keeps the location the
-  dialog gave it and its placeholder drawn as borders, as Excel saves an empty table (page fields
-  alone, or an empty table elsewhere, are refused).
-  Pivot formats on the page area are laid as Excel lays them (a page field's button, its item
-  cell, page references as conditions); a chosen page item that leaves the data moves to the next
-  item with data, wrapping to the first, never to (All). A page field with several items chosen
-  shows `(Multiple Items)`, or the one item shown that has data. Page fields laid across
-  columns (`pageWrap`, `pageOverThenDown`) are placed as Excel places them (capture
-  `pivot_page_columns`), formats of the table's own beside them refused.
-  Data fields shown as another value (every Show Values As form) are refreshed, their cells with
-  the data field's own number format, as Excel writes them; a field sorted by a data field's
-  values keeps its items and its sort scope, its lines in the refresh's order; a field's one
-  subtotal function at the top of its groups takes the automatic subtotal's place, and a function
-  on a line of its own (two or more, below the groups, the innermost field's after every group) is
-  written as Excel names it (`<i t="countA">`, "East Count", "2023 Max"; `PivotRefresh.item_texts`
-  for a column field's dates and numbers too). Pivot formats follow the subtotals by function on
-  the rows, each flag (`sumSubtotal`, ...) its function's lines; those beside subtotals by function
-  on the columns, or with the values on the rows, are refused. Data fields summarized by
-  product, a count of numbers, standard deviations or variances are refreshed; a sort by values
-  whose data field is shown relative to a previous or next item is dropped as Excel drops it
-  (`sortType` and the sort scope removed, `rankBy="0"`). The values field is laid out anywhere
-  among the row or the column fields, compact or in tabular form, beside page fields and any
-  number of fields on the other axis, as Excel lays it out: as a field whose items are the data
-  fields (captures `pivot_values_first`, `pivot_values_rows`). The lines under each item of the
-  fields before it come once per data field, in a block each; on the rows its own form is the
-  table's `outlineData` and `compactData` (capture `pivot_values_form`): with the first on, as
-  Excel's menus write it, each data field's
-  name is on a line of its own (in compact form in the one column, indented), and without it
-  beside its block's first line, the fields after it in a column of their own; in outline and
-  tabular form it has its own column under a Values button. A subtotal of a field before it is shown once per data field ("East Sum of Amount"),
-  of a field after it within each block ("East Total"); the grand total once per data field.
-  A subtotal by function there is a line of its own per data field ("East Count of Amount", by the
-  source field's name), inside the values field's blocks "East Count"; a collapsed item before the
-  values field has a line per data field under its own (capture `pivot_more_layouts`).
-  In tabular form a subtotal function is a line of its own below its group, named even when
-  alone ("East Sum"), the innermost field's in its own column ("A Sum"); two or more data fields
-  after one column field show a Values button beside the column field's (capture
-  `pivot_tabular_functions`).
-  A pivot part whose elements carry a namespace prefix (`<x:pivotCacheDefinition>`, as other
-  programs write it) is refreshed and written as Excel writes the part, without one; it was
-  refused before. A table that would grow over a value is left as Excel leaves it,
-  `#SPILL!` in its top-left cell.
-- `thick_top` and `thick_bottom` on `xlio.edit.RowChange` (`thickTop`, `thickBot`) and on
-  `xlio.edit.SheetFormat` (`thickTop`, `thickBottom`), `False` removing them: the marks Excel
-  writes on rows and sheets whose whole lines take a style with thick borders (Heading 1); which
-  rows to mark is the caller's.
-- `xlio.ALL_ITEMS` (1048832): a pivot line's member standing for every item of its field, as the
-  file writes it (the outer members of the innermost field's subtotal-by-function lines).
-- `xlio.edit.Workbook.refresh_pivots(refreshes)`: pivot tables refreshed by sheet and name, those
-  sharing a cache together as Excel refreshes them (every table on a touched cache required, the
-  cache and its records written once); `refresh_pivot` refuses a table whose cache another
-  table shares.
-- `xlio.edit.Sheet.add_pivot_table(source, refresh, *, row, column, rows=(), columns=(), pages=(),
-  values, fields={}, form="compact", values_axis="columns", values_position=None,
-  row_grand_totals=True, column_grand_totals=True, empty_text=None, error_text=None,
-  merge_labels=False, style="PivotStyleLight16", name=None)`: a pivot table of any shape
-  `refresh_pivot` refreshes made from a range of the workbook: page fields (above the table,
-  which moves down where the rows above cannot hold them; one item chosen, or several), data
-  fields by any of the eleven functions or given as `xlio.DataField`s (shown as another value,
-  their names and number formats), the values field on the rows or columns at any place,
-  compact, outline or tabular form, fields grouped (`refresh.groups`: a source field's own
-  ranges, or the fields grouping adds), grand totals off, texts for empty cells and errors, merged
-  labels, a style, and each field's settings given as the reader's `xlio.PivotField` (caption,
-  subtotals, their place, items without data, number format, order, sort by values, repeated
-  labels, blank lines), what a build derives (axis, data field, items, and where `None`, the
-  form's and Excel's own settings) checked against what is given, calculated fields by their
-  formulas (`calculated_fields`), empty cells shown without the text (`show_empty=False`), a page
-  field's multiple selection (`PivotField.multiple_items`, read as `multipleItemSelectionAllowed`);
-  each setting as Excel for Windows builds it by the object model and both platforms refresh it
-  (capture `pivot_build_options`, 33 tables); in outline form without column fields the row
-  headers and labels are laid as in tabular form, as Excel lays them; made as Excel's
-  Insert > PivotTable dialog makes one (its own cache, `createdVersion` 8, `PivotStyleLight16`,
-  data fields with their field's number format, named as Excel names fields added in turn
-  (`Sum of Amount`, `Count of Amount2`), fitting columns on update
-  unless a value lies below the table in its columns), its cache, items, lines and cells written
-  from the computed result as a refresh writes them; `name=None` takes the first `PivotTableN` the
-  workbook does not hold. A table over a value, a table, another pivot table or merged cells is
-  refused; the columns' widths are the caller's.
-  Its source is a range, or the name of a table or of a workbook-wide defined name that is one
-  range (`add_pivot_table("Sales", ...)`), those made in the same edit too: the cache then names
-  it, as Excel does, and follows it as it grows (capture `pivot_source`).
-- `xlio.edit.Sheet.copy_table(source_sheet, table, *, name, row, column)`,
-  `copy_comments(source_sheet, area, *, rows, columns, column_width, row_height)` (the sizes in points,
-  to place the copied notes' boxes) and `copy_drawings(source_sheet, area, *,
-  rows, columns)`: a stored table, the notes and threaded comments on a range's cells, and the
-  pictures and shapes anchored in it, copied as Excel pastes them (new ids, the table's formulas
-  naming the copy, its differential formats copied, images shared); the cells are the caller's.
-- Sheet and workbook protection: `Sheet.protection` and `Workbook.protection` read
-  `sheetProtection` and `workbookProtection` (`SheetProtection`, `WorkbookProtection`, with the
-  password's `PasswordHash`, whose `verify` checks a password against Excel's iterated SHA-512 hash
-  or the legacy 16-bit one); `xlio.password_hash` makes the hash Excel stores; and
-  `xlio.edit.Sheet.set_protection` and `xlio.edit.Workbook.set_protection` write them as Excel does.
 
 ### Changed
-- `xlio.edit.PictureBox` is `xlio.edit.DrawingBox`: the same class under a name that fits the
-  other shapes it places. Code naming the class changes the name.
 - `xlio.Font`'s flags (`bold`, `italic`, `strike`, `outline`, `shadow`, `condense`, `extend`) are
-  `bool | None`, `None` by default: `True` where the file sets the flag (`<b/>`), `False` where it
-  turns it off (`<b val="0"/>`), `None` where it does not say. Before, `False` stood for both.
-  Code reading `if font.bold:` sees no change; code comparing a flag with `False`, or comparing
-  two fonts, now tells a font that turns bold off from one that says nothing (in a cell's font the
-  two draw alike; in a differential format `False` turns the flag off over the cell's own). A
-  differential format's font is written as given: `<b val="0"/>` for `False`, and an underline of
-  `none` as `<u val="none"/>` (it was dropped); `xlio.edit.Change(bold=False)` in a conditional
-  format writes `<b val="0"/>`, turning bold off where it wrote nothing before.
+  `bool | None`: `True` where the file sets the flag, `False` where it turns it off (`<b
+  val="0"/>`), `None`, the default, where it does not say. Before, `False` stood for both. Code
+  reading `if font.bold:` sees no change; code comparing a flag with `False`, or two fonts, does.
+  A differential format's font is written as given: `False` turns the flag off over the cell's own
+  (`xlio.edit.Change(bold=False)` wrote nothing before), and an underline of `none` is kept.
+- `xlio.edit.PictureBox` is `xlio.edit.DrawingBox`, since it places other shapes too: code naming
+  the class changes the name.
 - `Workbook.unparsed` no longer lists the workbook's `pivotCaches` and `workbookProtection`, nor
   `Sheet.unparsed` a sheet's `sheetProtection`: they are read as `Sheet.pivot_tables`,
   `Workbook.protection` and `Sheet.protection`.
+- An edit of cells a pivot cache reads takes off the mark by which Excel knows its source
+  unchanged, as Excel's own edit does.
 - The README, the documentation and `SECURITY.md` name the sheetmill renderer by its current name,
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
 ### Fixed
-- Text written to a workbook that another program saved with prefixed XML. Where the shared strings'
-  elements carry a prefix (`<x:sst>`, which Excel never writes), 0.8.0 added new texts without it,
-  and Excel does not open such a file without repairing it (capture `strings_prefix`, both
-  platforms). A file saved that way has plain `<si>` entries beside `<x:si>` ones in
+- Text written to a workbook that another program saved with prefixed XML. Where the shared
+  strings' elements carry a prefix (`<x:sst>`, which Excel never writes), 0.8.0 added new texts
+  without it, and Excel does not open such a file without repairing it (capture `strings_prefix`,
+  both platforms). A file saved that way has plain `<si>` entries beside `<x:si>` ones in
   `xl/sharedStrings.xml`: write it again from the original.
 - Text written to a workbook whose shared strings are one empty element (`<sst/>`), as another
   program leaves a workbook without texts, raised `PackageError` and saved nothing.
+- A conditional format added first on a sheet that holds a pivot table with conditional formats on
+  its fields moves those down in the table's part too, which names them by their priority: 0.8.0
+  moved them on the sheet alone, and the two no longer matched.
 - Cell formats are added to a styles part whose elements carry a prefix, which raised an
   `IndexError`; the part is then written without the prefix, as Excel writes it.
-- A pivot table with merged labels and its field headers hidden is refreshed and made, as Excel lays it
-  out (capture `pivot_hidden_merges`, both platforms): with two values or more, the column labels are
-  merged a row too low, over the captions below them. In outline form, the empty cells beside merged
-  labels are centered, as in Excel.
-- Merged labels of a pivot table in tabular form span the whole group where two label columns or
-  more are inside it (three row fields, or two and the values on the rows; capture
-  `pivot_hidden_merges`, both platforms).
-- A pivot table's refresh, move or build counts a cell cleared in the same edit as empty, and one
-  given only a format as holding what it held.
-- An empty list of pivot caches (`<pivotCaches/>`) or of extensions (`<extLst/>`) takes the entries
-  added to it, where a second list was written beside it.
-- The formats of a pivot table in outline form, with its values field between column fields, with
-  three or more column fields or beside page conditions are kept and drawn, as are more of their
-  records' shapes (capture `pivot_field_moves`); a field off the table that one of them names keeps
-  its items at a refresh, and an edit keeps the cache's items of every field off the table.
-- A pivot table's values field alone on the rows is left aligned in compact form.
-- `set_pivot_table` names a new data field beside one of a calculated field, which raised a
-  `KeyError`, and keeps a data field the file leaves without a name as it is.
-- A refresh empties the items of a field off the table, and keeps those of one with calculated
-  items, one grouping adds and one a format names, the items gone from the source marked and the new
-  ones last (capture `pivot_off_refresh`); numbers grouped in place keep none.
-- Pivot parts whose elements carry a prefix beside a default namespace are read and refreshed; with
-  another default namespace they are refused before anything is changed.
-- A column field's item labels repeated ("Repeat All Item Labels") stand over each column of their
-  item's block, in every form (capture `pivot_repeat_columns`, both platforms).
-- A pivot table with two or more values alone on its columns whose options show the Values row is
-  refreshed with that row, the values field's caption above the values' names, in every form
-  (capture `pivot_values_row`, both platforms).
-- `refresh_pivot` and `refresh_pivots` refresh pivot tables that slicers and timelines filter, as
-  Excel does (captures `pivot_slicers`, `pivot_slicer_states`, both platforms): the slicer cache's
-  choice is the filter, laid on every table it names; the slicers' items are sorted and those
-  without data marked, the timelines' bounds and the tables' date filters moved. A refresh against a
-  slicer's choice is refused.
-- `refresh_pivot` and `refresh_pivots` refresh pivot tables with calculated items (capture
-  `pivot_calc_items`, both platforms): the items and their formulas are kept, where they came out as
-  plain items gone from the source; what Excel refuses to refresh beside them is refused. A
-  formula Excel rewrites as it saves it (`East+West` to `Region[East]+Region[West]`) is written as
-  `PivotRefresh.calculated_items` gives it, and refused where the refresh gives none.
-- A refresh writes a pivot table's filters anew, as Excel does: the days a relative date filter
-  spans counted from the refresh's day, a label filter's criterion as the value it reads as (`50%` as
-  0.5, `5/1/2024` as its serial), an equals by a text as a list of it, one by a value or held as a
-  list in the form it has, and a filter that
-  can apply nothing dropped (a label filter on dates, a date filter on none, one by a data field
-  the table lacks). `measureFilter` marks the fields filtered by value, grouped ones too (capture
-  `pivot_group_changes`).
-- A refresh whose source no longer fits a grouping removes it, as Excel does (capture
-  `pivot_group_changes`, both platforms), refused before: a blank, a text, a logical, an error or a
-  number not shown as a date among dates grouped by periods, anything but numbers among numbers
-  grouped by ranges, the blanks gone from a column grouped with blanks, a date of a group gone from
-  dates grouped by hand. A column grouped with blanks keeps its grouping while it has some; a text, a logical or an
-  error joining numbers grouped so is refused, since Excel saves that table in a file it does not open again. The groups' fields leave the
-  cache and the table, page fields too; the field they grouped stays only where it stood itself.
-- A refresh that drops an item (one of dates alone, or a text among numbers) moves what points at
-  its field's items by position (capture `pivot_items_gone`, both platforms): the page shown and the
-  item a value is shown relative to follow their item, and once it is dropped the page field shows
-  all and the value is shown normally; a sort at an item keeps its position, and goes once that is
-  past the end.
-- Dates and numbers on the columns and the pages take their field's number format, a date without
-  one the short date, as on the rows (capture `pivot_label_formats`, both platforms).
-- A pivot cache's `maxDate` counts a whole day as the day after beside a time of that day.
-- A pivot table with a slicer beside a filter by label, value, date or Top 10 is refreshed (capture
-  `pivot_slicer_filters`, `pivot_two_filters`, both platforms), refused before: `PivotRefresh.kept_records` says which
-  records a label or date filter keeps, which mark the slicer's items without data; a filter by
-  value or Top 10 marks none.
-- `PivotRefresh.page_items`: the item each page field shows, as the computation took it; a page
-  item its slicer chose that left the source gives way to all, as in Excel (capture
-  `pivot_slicer_states`).
-- A pivot table in outline form beside column fields, built or refreshed, heads its axes with the
-  fields' names where neither the table nor a field on an axis is compact, as Excel does (capture
-  `pivot_header_labels`, both platforms); it wrote `Row Labels` and `Column Labels`. With one
-  field compact beside others not, it writes those, and outline and tabular fields mixed are laid
-  out, where they were refused.
-- A refresh whose source renamed a header or gained a column rebuilds the fields of a table with
-  slicers, timelines, filters, calculated items or fields, groupings, a sort by values or values
-  shown as others, refused before (capture `pivot_source_driven`, both platforms): what is built
-  on a field that left goes with it, its slicer or timeline too, a calculated field's formula reads
-  `#NAME?` for it, and everything else is renumbered.
-- A pivot table with page fields and values alone keeps its page area on a refresh.
-- A pivot table with three fields or more on its rows or columns, built or refreshed, writes an
-  outer item's label once over its group, as Excel does (capture `pivot_three_fields`, both
-  platforms): it wrote it again after each inner subtotal in tabular form, on the columns and with
-  the values on the rows, and `rowItems` without their repeated members after one. Repeated labels
-  stand on the inner subtotals' lines too, and one blank line follows where two groups end.
-- `refresh_pivot` keeps and lays more shapes of format records (capture `pivot_format_shapes`, both
-  platforms), refused before: the values button of a table with one data field, a row field named
-  on the grand row, the grand column without column fields, two outer fields flagged for subtotals,
-  a page field's button without its axis.
-- A refreshed cache field's flags and bounds count its items gone from the source, and a number
-  chosen in a page field is aligned left, as Excel writes them.
-- `xlio.edit.Sheet.add_table(insert_row=True)` writes `insertRow`; the flag was lost before the save.
-- A refresh writes a pivot table's text for empty cells into them as Excel does, as a cell typed
-  with it (capture `pivot_null_string`): text as text, `-` and a number as numbers; it wrote 0
-  for every text. A text Excel may read as a number, date or time otherwise is refused.
-- `xlio.edit.Sheet.add_table` writes its columns' `data_dxf_id`, `header_row_dxf_id` and (with totals)
-  `totals_row_dxf_id`, which it ignored.
-- `refresh_pivot` and `refresh_pivots` change nothing when they refuse: a refusal that came while
-  a table's cells were laid (a pivot format's differential format, for example) could leave the
-  table half written and formats added for it; now every change of the call is undone first, so
-  a refused refresh leaves the package as it was.
-- A table, picture or note added to a sheet whose root binds no `r` prefix (openpyxl's sheets)
-  is no longer written with an unbound `r:id`: the root declares the namespace, as Excel's do.
-- A row an edit leaves with no cells and no attribute that counts (`reset_rows` of a row kept
-  for its height) is dropped, as Excel drops it, not left as an empty `<row>`.
-- `set_rows` on rows `reset_rows` resets in the same edit keeps its change (the reset first).
-- `set_outline_properties` back to the defaults drops a `sheetPr` it leaves empty.
+- `xlio.edit.Sheet.add_table` writes its columns' `data_dxf_id`, `header_row_dxf_id` and (with
+  totals) `totals_row_dxf_id`, which it ignored.
+- A table, picture or note added to a sheet whose root binds no `r` prefix (openpyxl's sheets) is
+  no longer written with an unbound `r:id`: the root declares the namespace, as Excel's do.
 - `xlio.edit.Sheet.set_calculated_column` adds the column's differential format to `styles.xml`
-  once: each further `save`, `save_to` or `Package.workbook()` while the change is pending added it
-  again and moved the column's `dataDxfId` to the new copy.
+  once: each further `save`, `save_to` or `Package.workbook()` while the change is pending added
+  it again and moved the column's `dataDxfId` to the new copy.
 
 ## [0.8.0] - 2026-12-06
 
