@@ -248,6 +248,13 @@ def moved(data: bytes, before: Places, after: Places, numbers: Mapping[int, int 
 _CONDITIONS = re.compile(rb"<conditionalFormats\b[^>]*>(.*?)</conditionalFormats>", re.S)
 
 
+_CONDITION = re.compile(rb"<conditionalFormat\b.*?</conditionalFormat>", re.S)
+
+
+def _areas(record: bytes) -> list[bytes]:
+    return re.findall(rb"<pivotArea\b[^>]*/>|<pivotArea\b.*?</pivotArea>", record, re.S)
+
+
 def conditions(
     data: bytes,
     change: Callable[[bytes], bytes | None],
@@ -269,9 +276,8 @@ def conditions(
         k = int(m[2])
         return m[1] + b'%d"' % priorities.get(k, k)
 
-    for record in re.findall(rb"<conditionalFormat\b.*?</conditionalFormat>", found[1], re.S):
-        areas = re.findall(rb"<pivotArea\b[^>]*/>|<pivotArea\b.*?</pivotArea>", record, re.S)
-        new = [change(a) for a in areas]
+    for record in _CONDITION.findall(found[1]):
+        new = [change(a) for a in _areas(record)]
         if None in new:
             continue
         record = re.sub(rb'(<conditionalFormat\b[^>]*?\spriority=")(\d+)"', number, record, count=1)
@@ -307,11 +313,28 @@ def without(data: bytes, fields: Collection[int]) -> bytes:
     return data[: found.start()] + body + data[found.end() :]
 
 
-def naming(data: bytes, fields: Collection[int]) -> list[Sequence[int]]:
-    """The records :func:`without` leaves out, each as the fields it names, by index, in order."""
+def _every(data: bytes) -> list[list[bytes]]:
+    """Each record's areas: the table's formats, then the conditional formats of its fields."""
     held = _records(data)
-    every = [_read(r) for r in (held[1] if held is not None else ())]
-    return [_fields(a) for a in every if any(x.field in fields for x in a.references)]
+    out = [[r] for r in (held[1] if held is not None else ())]
+    found = _CONDITIONS.search(data)
+    if found is not None:
+        out += [_areas(r) for r in _CONDITION.findall(found[1])]
+    return out
+
+
+def _told(areas: Sequence[bytes]) -> Sequence[int]:
+    """The fields a record names, over its areas, each once."""
+    return tuple(dict.fromkeys(k for a in areas for k in _fields(_read(a))))
+
+
+def naming(data: bytes, fields: Collection[int]) -> list[Sequence[int]]:
+    """The records :func:`without` leaves out, each as the fields it names, by index, in order.
+
+    The table's formats, then the conditional formats of its fields.
+    """
+    return [_told(areas) for areas in _every(data)
+            if any(x.field in fields for a in areas for x in _read(a).references)]  # fmt: skip
 
 
 def _fields(area: _Area) -> tuple[int, ...]:
@@ -324,7 +347,6 @@ def _fields(area: _Area) -> tuple[int, ...]:
 def dropped(
     data: bytes, before: Places, after: Places, numbers: Mapping[int, int | None]
 ) -> list[Sequence[int]]:
-    """The records :func:`moved` leaves out, each as the fields it names, by index, in order."""
-    held = _records(data)
-    return [_fields(_read(record)) for record in (held[1] if held is not None else ())
-            if _moved(record, before, after, numbers) is None]  # fmt: skip
+    """The records :func:`moved` leaves out, as :func:`naming` gives them."""
+    return [_told(areas) for areas in _every(data)
+            if any(_moved(a, before, after, numbers) is None for a in areas)]  # fmt: skip

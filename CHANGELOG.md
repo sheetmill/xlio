@@ -35,7 +35,7 @@ it out and writes the cache, its records, the table and its cells as Excel does.
   conditional formats of its fields (each of the dialog's "Apply Rule To" choices) go where their
   cells go, and filters, sorts, slicers' and timelines' choices, calculated items and renamed
   items stay. As in Excel, a sheet's other conditional formats no longer cover the table's values
-  after it.
+  after it; they move with the part of a table they lie on, and give way where it comes to stand.
 - `xlio.edit.Sheet.add_pivot_table(source, refresh, *, row, column, ...)`: a pivot table made as
   Excel's Insert > PivotTable makes one, its fields, values, form, totals, texts, style, filters,
   groupings, calculated fields and items and the dialog's options given; `share_cache_with` puts
@@ -47,7 +47,7 @@ it out and writes the cache, its records, the table and its cells as Excel does.
   form, sort, caption and items; its values and how they are shown; its filters, source, name,
   options and, with `cell`, its place, on another sheet too. A definition that contradicts itself
   is refused, naming where, before anything is written. `pivot_formats_dropped` tells which of the
-  table's formats a change would drop for good.
+  table's formats, and which conditional formats of its fields, a change would drop for good.
 - `xlio.edit.Workbook.set_calculated_fields` and `set_calculated_items`: the calculated fields and
   items of a pivot cache replaced, with every pivot table on it.
 - `xlio.edit.Workbook.stale_pivot_caches()`: the pivot caches whose source no longer holds what

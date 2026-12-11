@@ -1423,14 +1423,17 @@ class Sheet:
             if any(d >= len(styles.records["dxfs"]) for ds in covered.values() for d, _ in ds):
                 raise ValueError("a pivot format whose differential format the workbook lacks")
         if step.conditions:
-            held = (_pivot_conditions.collapsed(table, at.top, at.left, step.conditions) if grown
-                    else _pivot_conditions.placed(table, refresh, at, step.conditions))  # fmt: skip
+            held = _pivot_conditions.placed(table, refresh, at, step.conditions)
+            if grown:
+                held = _pivot_conditions.collapsed(held, at)
             step = step._replace(ruled={**step.ruled, **held})
         if grown:  # not drawn: #SPILL! at the top left, the old range's cells removed
             spill = SpillAt(new[2] - new[0], new[3] - new[1])
-            for r in range(old[0], old[2] + 1):
-                for c in range(old[1], old[3] + 1):
-                    self._cells[r, c] = Blank(0)
+            # its page fields' too (capture pivot_conditions_edges, case room_page)
+            for b in (old, *(_own_boxes(step.table)[1:] if left is None else ())):
+                for r in range(b[0], b[2] + 1):
+                    for c in range(b[1], b[3] + 1):
+                        self._cells[r, c] = Blank(0)
             number_format = (table.data_fields[0].number_format or 0) if table.data_fields else 0
             style = styles._index("cellXfs", _pivot_xf(base, "value", 0, number_format))
             self._cells[new[0], new[1]] = Edit(None, ("e", spill), style=style)
@@ -4668,16 +4671,17 @@ class Package:
         ruled: dict[int, Sequence[Box] | None] = {k: v for p in here for k, v in p.ruled.items()}
         ruled |= {k: None for p in (*gone, *s._pivot_removes) for k in p.ruled}
         values = [b for p in here if p.carried is None and (b := _value_cells(p)) is not None]
-        carried = [(p.carried, p.moved is not None) for p in (*here, *gone)
-                   if p.carried is not None]  # fmt: skip
+        moves = [(p.carried, p.moved is None, True) for p in s._pivot_steps
+                 if p.carried is not None]  # fmt: skip
+        moves += [(p.carried, True, False) for p in gone if p.carried is not None]
         stages: list[Stage] = []
         stored = len(sheet._structure.conditional_formats)
-        if stored and (ruled or values or carried):
-            stages.append(_pivot_conditions.stage(ruled, values, carried))
-        for p in s._pivot_steps:
-            if p.moved is not None and (rules := self._lifted(p)).priorities:
-                stages.append(_pivot_conditions.added(rules, stored))
-                stored += len(rules.rules)
+        if stored and (ruled or values or moves):
+            number = max((r.priority or 0 for f in sheet.conditional_formats for r in f.rules),
+                         default=0)  # fmt: skip
+            stages.append(_pivot_conditions.stage(ruled, values, moves, (stored, number)))
+        come = [self._lifted(p) for p in s._pivot_steps if p.moved is not None]
+        stages += [_pivot_conditions.added(rules, stored) for rules in come if rules.priorities]
         return stages
 
     def _write_pivots(self, edit: PackageEdit, sheet: xlio.Sheet, s: Sheet) -> None:
@@ -4715,7 +4719,9 @@ class Package:
         """The rules a pivot table moved to another sheet takes along."""
         assert p.moved is not None
         assert p.carried is not None
-        return _pivot_conditions.lifted(self._edit.read(p.moved[0]), p.ruled, p.carried)
+        return _pivot_conditions.lifted(
+            self._edit.read(p.moved[0]), p.ruled, p.carried, _value_cells(p)
+        )
 
     def _stages(
         self, edit: PackageEdit, sheet: xlio.Sheet, s: Sheet, taken: _Names, ids: list[int]
@@ -5158,8 +5164,10 @@ class Workbook:
         Excel drops some of a table's own formats as its fields move, for good (capture
         ``pivot_field_moves``): those naming a field or a data field that leaves, those of single
         label cells whose fields change place; and as a field is grouped or ungrouped, in every
-        table on the pivot cache, those naming it (``pivot_regroup``). The conditional formats that
-        go with a field or a data field are not told. Nothing is written.
+        table on the pivot cache, those naming it (``pivot_regroup``). So too the conditional
+        formats of a table's fields that name a field or a data field that leaves, or whose items
+        are made anew (``pivot_conditions``). What a change of the source takes is not told: it is
+        its refresh that says which fields the source has. Nothing is written.
 
         Args:
             table: The pivot table, its sheet's name and its own (case aside).
@@ -5167,8 +5175,8 @@ class Workbook:
 
         Returns:
             Each table that loses formats, by its sheet's name and its own, with an entry per
-            format: the names of the fields it names, the values field by its caption
-            (``PivotTable.data_caption``), or none.
+            format, the table's own first, then the conditional formats: the names of the fields
+            it names, the values field by its caption (``PivotTable.data_caption``), or none.
 
         Raises:
             KeyError: No such sheet or pivot table.
@@ -5452,7 +5460,8 @@ class Workbook:
             return sheet._refresh(step, refresh)
         sheet._vacate(step)
         place = dataclasses.replace(step.table.location, ref=ref)
-        along = _pivot_conditions.Carried(tuple(own), row - box[0], column - box[1])
+        whole = (min(b[0] for b in own), box[1], box[2], max(b[3] for b in own))  # as one is cut
+        along = _pivot_conditions.Carried(whole, row - box[0], column - box[1])
         step = step._replace(table=dataclasses.replace(step.table, location=place), carried=along)
         if target is not sheet:
             step = step._replace(moved=(sheet.part, target.part, target.name))

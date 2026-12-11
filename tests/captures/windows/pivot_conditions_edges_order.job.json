@@ -1,0 +1,1218 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261210-235652-pivot-conditions-order",
+  "package": "xlio",
+  "purpose": "pivot_conditions_edges_order: open a pivot table, lay conditional formats over the cells it goes to and cut it there, saving a copy after each step",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!H12:L13",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case00.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!F12:L13",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case01.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case01.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!F12:H13",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case02.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case02.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!I12:I27",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case03.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case03.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!H12:H27",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case04.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case04.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!I6:I11",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case05.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case05.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!H6:I11",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case06.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case06.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!H10:L23",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case07.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case07.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!F6:L27",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case08.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case08.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!H12:L13",
+          "type": "data_bar",
+          "min": {
+            "type": "auto_min"
+          },
+          "max": {
+            "type": "auto_max"
+          },
+          "color": 13012579
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case09.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case09.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!I12:L13",
+          "type": "icon_set",
+          "icons": "3Arrows"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case10.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case10.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case10.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!H12:L13",
+          "type": "icon_set",
+          "icons": "3Arrows"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case11.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case11.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case11.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case12.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!F12:I13",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case12.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case12.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case12.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case13.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!H20:I27",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case13.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case13.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case13.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case14.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!H6:L11",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case14.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case14.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case15.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!H20:L27",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case15.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case15.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case15.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case16.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!I12:L13",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!I12:L13",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "3",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case16.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:B14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case16.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case16.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case17.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J2:J4",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "1",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!I12:L13",
+          "type": "color_scale",
+          "points": [
+            {
+              "type": "min",
+              "color": 2650623
+            },
+            {
+              "type": "max",
+              "color": 10285055
+            }
+          ]
+        },
+        {
+          "op": "add_conditional_format",
+          "range": "Pivot!J30:J32",
+          "type": "cell_value",
+          "operator": "greater",
+          "formula1": "2",
+          "format": {
+            "font": {
+              "bold": true
+            }
+          }
+        },
+        {
+          "op": "save_as",
+          "name": "case17.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!P1:Q14",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case17.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case17.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

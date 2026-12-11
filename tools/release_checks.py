@@ -1,7 +1,8 @@
 """Run the release checks on a committed tree, the slow ones at the same time.
 
     python3 tools/release_checks.py [--ref REF] [--work DIR] [--linux 3.11 3.14]
-        [--linux-image TEMPLATE] [--consumer PATH[@REF] ...] [--timeout SECONDS]
+        [--linux-image TEMPLATE] [--consumer PATH[@REF][+PATH[@REF]...] ...]
+        [--timeout SECONDS]
 
 The tree of ``--ref`` (``HEAD`` by default) is exported with ``git archive`` into ``--work`` (a
 new directory; by default a temporary one, kept for its logs). The wheel and the sdist are built
@@ -22,7 +23,9 @@ under ``<work>/logs``:
   the consumer's next release would be (:func:`retarget`): its xlio pin moved to the candidate's
   minor, xlio taken from the candidate wheel (and every other dependency's requirement on xlio
   overridden, as their next releases will move too), its other path sources made absolute; then
-  locked, synced from that lock, and its suite run.
+  locked, synced from that lock, and its suite run. After ``+``, the packages it needs that are
+  not released yet (``../xlcraft@push2+../xlrecalc+../xlformat``): each one's wheel is built from
+  its ``REF`` (its ``main`` by default) and taken in place of the released one.
 
 Each check is a single process (the containers share Docker's own CPU
 and memory limits), so the machine's peak is the sum of a handful of test runs.
@@ -179,18 +182,19 @@ def checks(args: argparse.Namespace, work: Path, src: Path, dist: Path) -> list[
             f"{image} bash -c '{inner}'",
             work,
         ))  # fmt: skip
-    for spec in args.consumer:
-        path, _, ref = spec.partition("@")
-        repo = Path(path).resolve()
+    for given in args.consumer:
+        spec, *needed = given.split("+")
+        repo, ref = _at(spec)
         name = repo.name + (f"-{re.sub(r'[^A-Za-z0-9]+', '-', ref)}" if ref else "")
         clone = work / f"consumer-{name}"
+        wheels = work / f"consumer-{name}.wheels"
+        built = "".join(_checkout(*_at(n), wheels / "src" / _at(n)[0].name)
+                        + f"uv build -q --wheel -o {wheels} && " for n in needed)  # fmt: skip
         out.append(Check(
             f"consumer-{name}",
-            f"git clone -q {repo} {clone} && cd {clone} && "
-            f"(git checkout -q --detach origin/{ref or 'main'} 2>/dev/null || "
-            f"git checkout -q --detach {ref or 'main'}) && "
-            "git log -1 --format='%h %s' && "
-            f"python3 {Path(__file__).resolve()} --retarget {clone} {repo} {wheel} && "
+            f"{built}{_checkout(repo, ref, clone)}"
+            f"python3 {Path(__file__).resolve()} --retarget {clone} {repo} {wheel}"
+            f"{f' {wheels}/*.whl' if needed else ''} && "
             "uv lock -q && uv sync -q --locked && "
             "uv run --no-sync python -c 'import xlio; print(\"xlio\", xlio.__version__)' && "
             "uv run --no-sync pytest -q -p no:cacheprovider",
@@ -199,16 +203,34 @@ def checks(args: argparse.Namespace, work: Path, src: Path, dist: Path) -> list[
     return out
 
 
+def _at(spec: str) -> tuple[Path, str]:
+    """A repository and its ref, of ``PATH[@REF]``."""
+    path, _, ref = spec.partition("@")
+    return Path(path).resolve(), ref
+
+
+def _checkout(repo: Path, ref: str, into: Path) -> str:
+    """The commands that clone ``repo`` at ``ref`` and go there, its commit printed."""
+    return (
+        f"git clone -q {repo} {into} && cd {into} && "
+        f"(git checkout -q --detach origin/{ref or 'main'} 2>/dev/null || "
+        f"git checkout -q --detach {ref or 'main'}) && "
+        f"git log -1 --format='{repo.name} %h %s' && "
+    )
+
+
 _SOURCE = re.compile(r'(?m)^(\w[\w.-]*)\s*=\s*\{\s*path\s*=\s*"([^"]+)"')
 
 
-def retarget(clone: Path, repo: Path, wheel: Path) -> None:
+def retarget(clone: Path, repo: Path, wheel: Path, *others: Path) -> None:
     """Make a consumer's copy depend on the candidate as its next release will.
 
     In ``clone/pyproject.toml``: the ``xlio==X.Y.*`` pin becomes the candidate's minor; xlio's
     source becomes the wheel, and an ``override-dependencies`` entry holds every other package
     to that pin (a released sibling still pins the last minor); every other relative path source
-    is resolved from ``repo``, the consumer's own checkout. Prints the lines it changed.
+    is resolved from ``repo``, the consumer's own checkout. ``others``: the wheels of unreleased
+    packages, each its package's source, whatever version any package asks of it. Prints the lines
+    it changed.
     """
     pyproject = clone / "pyproject.toml"
     text = pyproject.read_text(encoding="utf-8")
@@ -217,23 +239,27 @@ def retarget(clone: Path, repo: Path, wheel: Path) -> None:
     text, count = re.subn(r"xlio==\d+\.\d+\.\*", pin, text)
     if not count:
         sys.exit(f"{pyproject}: no xlio pin")
+    wheels = {"xlio": wheel, **{w.name.split("-")[0]: w for w in others}}
 
     def source(m: re.Match[str]) -> str:
-        if m[1] == "xlio":
-            return f'xlio = {{ path = "{wheel}"'
+        if m[1] in wheels:
+            return f'{m[1]} = {{ path = "{wheels[m[1]]}"'
         target = Path(m[2])
         return m[0] if target.is_absolute() else m[0].replace(m[2], str((repo / target).resolve()))
 
     text = _SOURCE.sub(source, text)
-    if not re.search(r"(?m)^xlio\s*=\s*\{\s*path", text):
+    missing = [f'{name} = {{ path = "{w}" }}' for name, w in wheels.items()
+               if not re.search(rf"(?m)^{name}\s*=\s*\{{\s*path", text)]  # fmt: skip
+    if missing:
+        lines = "\n".join(missing)
         if re.search(r"(?m)^\[tool\.uv\.sources\]", text):
-            line = f'xlio = {{ path = "{wheel}" }}'
             text = re.sub(
-                r"(?m)^\[tool\.uv\.sources\]\n", f"[tool.uv.sources]\n{line}\n", text, count=1
+                r"(?m)^\[tool\.uv\.sources\]\n", f"[tool.uv.sources]\n{lines}\n", text, count=1
             )
         else:
-            text += f'\n[tool.uv.sources]\nxlio = {{ path = "{wheel}" }}\n'
-    override = f'override-dependencies = ["{pin}"]'
+            text += f"\n[tool.uv.sources]\n{lines}\n"
+    held = ", ".join(f'"{pin if name == "xlio" else name}"' for name in wheels)
+    override = f"override-dependencies = [{held}]"
     if re.search(r"(?m)^\[tool\.uv\]", text):
         text = re.sub(r"(?m)^\[tool\.uv\]\n", f"[tool.uv]\n{override}\n", text, count=1)
     else:
@@ -279,10 +305,12 @@ def main(argv: list[str] | None = None) -> int:
                         help="Python versions to run on Linux (none to skip)")  # fmt: skip
     parser.add_argument("--linux-image", default=LINUX_IMAGE,
                         help="the image, with {version} (default %(default)s)")  # fmt: skip
-    parser.add_argument("--consumer", action="append", default=[], metavar="PATH[@REF]",
-                        help="a dependent package's repository to test the wheel with")  # fmt: skip
+    parser.add_argument("--consumer", action="append", default=[],
+                        metavar="PATH[@REF][+PATH[@REF]...]",
+                        help="a dependent package's repository to test the wheel with, and the "
+                        "unreleased packages it needs")  # fmt: skip
     parser.add_argument("--timeout", type=float, default=1800, help="seconds per check")
-    parser.add_argument("--retarget", nargs=3, type=Path, metavar=("CLONE", "REPO", "WHEEL"),
+    parser.add_argument("--retarget", nargs="+", type=Path,
                         help=argparse.SUPPRESS)  # fmt: skip
     args = parser.parse_args(argv)
     if args.retarget:
