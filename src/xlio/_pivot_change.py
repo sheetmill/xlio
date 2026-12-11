@@ -17,9 +17,11 @@ from xml.sax.saxutils import unescape
 
 from xlio import _pivot_moves
 from xlio._pivot import (
+    OPTIONS,
     Axis,
     CacheValue,
     DataField,
+    PivotCache,
     PivotField,
     PivotSource,
     PivotTable,
@@ -32,6 +34,8 @@ from xlio._pivot_write import (
     _new_data_field_xml,
     _new_field_xml,
     data_field_names,
+    with_auto_refresh,
+    with_table_extension,
     with_values_row,
 )
 
@@ -119,6 +123,7 @@ def _field_changes(old: PivotField, new: PivotField) -> dict[str, str | None]:
         "1" if new.multiple_items else None)  # fmt: skip
     say("showAll", old.show_all, new.show_all, None if new.show_all else "0")
     say("insertBlankRow", old.blank_line, new.blank_line, "1" if new.blank_line else None)
+    say("insertPageBreak", old._page_break, new._page_break, "1" if new._page_break else None)
     say("includeNewItemsInFilter", old.include_new_items, new.include_new_items,
         "1" if new.include_new_items else None)  # fmt: skip
     say("sortType", old.sort_type, new.sort_type,
@@ -403,6 +408,37 @@ def numbered(old: PivotTable, new: PivotTable) -> dict[int, int | None]:
     return out
 
 
+def with_options(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
+    """The definition with the options of the PivotTable Options dialog that differ.
+
+    Each an attribute, left out where it says what a file without it does, but for the two a new
+    table has on; the alternative text goes to the ``x14`` extension.
+
+    Raises:
+        ValueError: A number of page fields in a line, or of characters to indent by, out of range.
+    """
+    wanted: dict[str, str | None] = {}
+    for name, (attribute, absent) in OPTIONS.items():
+        now = getattr(new, name)
+        if now != getattr(old, name):
+            wanted[attribute] = None if now == absent else str(int(now))
+    for said, value, most in (("pageWrap", new._page_wrap, 255), ("indent", new._indent, 127)):
+        if not 0 <= value <= most:
+            raise ValueError(f"{said} {value} of a pivot table, 0 to {most}")
+    if new._page_wrap != old._page_wrap:
+        wanted["pageWrap"] = str(new._page_wrap) if new._page_wrap else None
+    if new._indent != old._indent:
+        wanted["indent"] = None if new._indent == 1 else str(new._indent)
+    head = re.search(rb"<pivotTableDefinition\b[^>]*>", data)
+    assert head is not None
+    start = _with_attributes(head[0][:-1], wanted, _TABLE_ORDER) + b">"
+    data = data[: head.start()] + start + data[head.end() :]
+    texts = {"altText": (old._alt_title, new._alt_title),
+             "altTextSummary": (old._alt_text, new._alt_text)}  # fmt: skip
+    changes = {k: now or None for k, (was, now) in texts.items() if (was or None) != (now or None)}
+    return with_table_extension(data, changes) if changes else data
+
+
 def changed(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
     """The definition ``data`` of the table ``old`` changed to say ``new``.
 
@@ -448,7 +484,7 @@ def changed(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
         wanted["dataOnRows"] = "1" if place[0] else None
         wanted["dataPosition"] = None if place[1] is None else str(place[1])
     start = _with_attributes(head[0][:-1], wanted, _TABLE_ORDER) + b">"
-    data = data[: head.start()] + start + data[head.end() :]
+    data = with_options(data[: head.start()] + start + data[head.end() :], old, new)
     out, cursor = b"", 0
     for k, m in enumerate(_FIELD.finditer(data)):
         out += data[cursor : m.start()] + _field(m[0], k, old.fields[k], new.fields[k])
@@ -487,6 +523,40 @@ def changed(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
         made = "<pivotTableStyleInfo" + ("" if s.name is None else f' name="{_esc(s.name)}"')
         made += "".join(f' {n}="{int(v)}"' for n, v in flags) + "/>"
         data = re.sub(rb"<pivotTableStyleInfo\b[^>]*/>", lambda _: made.encode(), data, count=1)
+    return data
+
+
+_CACHE_ORDER = (
+    "id", "invalid", "saveData", "refreshOnLoad", "optimizeMemory", "enableRefresh", "refreshedBy",
+    "refreshedDate", "refreshedDateIso", "backgroundQuery", "missingItemsLimit", "createdVersion",
+    "refreshedVersion", "minRefreshableVersion", "recordCount", "upgradeOnRefresh",
+    "tupleCache", "supportSubquery", "supportAdvancedDrill",
+)  # fmt: skip
+
+
+def with_cache_settings(data: bytes, old: PivotCache, new: PivotCache) -> bytes:
+    """The cache definition with the settings of the dialog's Data tab that differ.
+
+    Raises:
+        ValueError: A limit on the items gone from the source below 0 or above 1,048,576.
+    """
+    limit = new.missing_items_limit
+    if limit is not None and not 0 <= limit <= 1_048_576:
+        raise ValueError(f"a missing_items_limit of {limit}, 0 to 1048576")
+    wanted: dict[str, str | None] = {}
+    if new.save_data != old.save_data:
+        wanted["saveData"] = None if new.save_data else "0"
+    if new.refresh_on_load != old.refresh_on_load:
+        wanted["refreshOnLoad"] = "1" if new.refresh_on_load else None
+    if limit != old.missing_items_limit:
+        wanted["missingItemsLimit"] = None if limit is None else str(limit)
+    head = re.search(rb"<pivotCacheDefinition\b[^>]*>", data)
+    if head is None:
+        raise ValueError("the pivot cache definition is not as Excel writes it")
+    start = _with_attributes(head[0][:-1], wanted, _CACHE_ORDER) + b">"
+    data = data[: head.start()] + start + data[head.end() :]
+    if new.auto_refresh != old.auto_refresh:
+        data = with_auto_refresh(data, new.auto_refresh)
     return data
 
 

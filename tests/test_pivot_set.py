@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import io
+import re
 import zipfile
 
 import pytest
@@ -12,6 +13,7 @@ from capture import pivot_options
 import xlio
 import xlio.edit
 from tests.test_pivot_refresh import _refresh
+from xlio._pivot import OPTIONS
 
 R1, RC = (pivot_options.FILES / f"{name}.xlsx" for name in ("r1", "rc"))
 REGION, PRODUCT, YEAR, AMOUNT = range(4)
@@ -172,7 +174,7 @@ def _filtered_page(table: xlio.PivotTable) -> xlio.PivotTable:
          "field 12, which the pivot cache lacks"),
         (lambda t: dataclasses.replace(t, fields=t.fields[:-1]), "one of other fields"),
         (lambda t: dataclasses.replace(t, cache=dataclasses.replace(
-            t.cache, missing_items_limit=0)), "missing_items_limit changed"),
+            t.cache, missing_items_limit=-1)), "missing_items_limit of -1"),
         (lambda t: _filtered_page(t), "'Region', which goes to the page fields"),
         (lambda t: _field(t, REGION, sort_by=xlio.PivotSortScope(0, ((PRODUCT, 0),))),
          "'Region' sorted at an item of field 'Product'"),
@@ -257,3 +259,75 @@ def test_a_build_shows_the_values_row_and_leaves_auto_refresh_off():
             texts[shown] = {(c.row, c.column): c.value for c in book["Pivot"].cells()}
     assert texts[True][40, 2] == "Values"
     assert texts[True][41, 2] == texts[False][40, 2]
+
+
+@pytest.mark.parametrize("name", sorted(OPTIONS))
+def test_an_option_of_the_dialog_set_and_back(name):
+    """One attribute each, as ``OPTIONS`` names it; put back, the part is as it was."""
+    table = _table()
+    attribute, absent = OPTIONS[name]
+    was = getattr(table, name)
+    got, part = _set(dataclasses.replace(table, **{name: not was}))
+    assert getattr(got, name) is not was
+    said = re.search(rb'\s%s="(\d)"' % attribute.encode(), part)
+    assert (said is None) == (was is not absent)
+    changed = io.BytesIO()
+    with xlio.edit.open(R1) as package:
+        package.book.set_pivot_table(
+            KEY, dataclasses.replace(table, **{name: not was}), {KEY: _refresh(R1)})  # fmt: skip
+        package.save_to(changed)
+    back = dataclasses.replace(_table(changed), **{name: was})
+    with xlio.open(R1) as book:
+        assert _alike(_set(back, changed, _refresh(R1))[1]) == _alike(book.parts.read(table.part))
+
+
+def _alike(part: bytes) -> tuple[list[bytes], bytes]:
+    """A definition whatever the order of its root's attributes."""
+    head = re.search(rb"<pivotTableDefinition\b[^>]*>", part)
+    return sorted(re.findall(rb'[\w:]+="[^"]*"', head[0])), part[head.end() :]
+
+
+def test_the_alternative_text_and_numbers():
+    table = _table()
+    wanted = {"_alt_title": "Sales & more", "_alt_text": "By region", "_page_wrap": 2, "_indent": 3}
+    got, part = _set(dataclasses.replace(table, **wanted))
+    assert (got._alt_title, got._alt_text) == ("Sales & more", "By region")
+    assert (got._page_wrap, got._indent) == (2, 3)
+    assert b'altText="Sales &amp; more" altTextSummary="By region" hideValuesRow="1"' in part
+    for change in ({"_page_wrap": 256}, {"_indent": 128}, {"_indent": -1}):
+        with pytest.raises(ValueError, match="of a pivot table, 0 to"):
+            _set(dataclasses.replace(table, **change))
+
+
+def test_a_page_break_after_each_item():
+    got, part = _set(_field(_table(), REGION, _page_break=True))
+    assert got.fields[REGION]._page_break
+    assert part.count(b'insertPageBreak="1"') == 1
+
+
+def test_the_caches_settings():
+    """Every table's on it; without its records, the cache's part names none."""
+    cache = _table().cache
+    wanted = dataclasses.replace(
+        _table(), cache=dataclasses.replace(
+            cache, refresh_on_load=True, missing_items_limit=0, save_data=False),
+    )  # fmt: skip
+    out = io.BytesIO()
+    with xlio.edit.open(R1) as package:
+        package.book.set_pivot_table(KEY, wanted, {KEY: _refresh(R1)})
+        package.save_to(out)
+    with xlio.open(out) as book:
+        got = book["Pivot"].pivot_tables[0].cache
+        assert (got.refresh_on_load, got.missing_items_limit, got.save_data) == (True, 0, False)
+        assert list(got.records()) == []
+        assert not [n for n in book.parts if "pivotCacheRecords" in n]
+        assert b"r:id" not in book.parts.read(got.part)
+    again = io.BytesIO()
+    with xlio.edit.open(out) as package:  # saved with them again at a refresh
+        data = package.read(cache.part).replace(b' saveData="0"', b"")
+        package.set(cache.part, data)
+        package.sheet("Pivot").refresh_pivot("PT", _refresh(R1))
+        package.save_to(again)
+    with xlio.open(again) as book, xlio.open(R1) as first:
+        assert list(book["Pivot"].pivot_tables[0].cache.records()) == list(
+            first["Pivot"].pivot_tables[0].cache.records())  # fmt: skip

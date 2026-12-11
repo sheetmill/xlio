@@ -185,6 +185,7 @@ class PivotField:
     sort_by: PivotSortScope | None = None
     multiple_items: bool | None = None
     include_new_items: bool = False
+    _page_break: bool = field(default=False, repr=False)  # insertPageBreak
 
 
 def cache_field_names(headers: Sequence[str]) -> tuple[str, ...]:
@@ -618,6 +619,38 @@ class PivotTable:
     _classic: bool = field(default=False, repr=False)  # gridDropZones: "Classic PivotTable layout"
     _data_position: int | None = field(default=None, repr=False)  # dataPosition: the values
     # field's place on its axis, kept while it is on none; None: the last
+    # options of the PivotTable Options dialog, by OPTIONS' attributes
+    _autofit_columns: bool = field(default=False, repr=False)
+    _preserve_formatting: bool = field(default=True, repr=False)
+    _expand_buttons: bool = field(default=True, repr=False)
+    _tooltips: bool = field(default=True, repr=False)
+    _field_headers: bool = field(default=True, repr=False)
+    _details: bool = field(default=True, repr=False)
+    _sorted_field_list: bool = field(default=False, repr=False)
+    _print_expand_buttons: bool = field(default=False, repr=False)
+    _print_titles: bool = field(default=False, repr=False)
+    _labels_on_pages: bool = field(default=False, repr=False)
+    _indent: int = field(default=1, repr=False)  # indent: the compact form's, less one
+    _alt_title: str | None = field(default=None, repr=False)  # x14 altText, altTextSummary
+    _alt_text: str | None = field(default=None, repr=False)
+
+
+OPTIONS: dict[str, tuple[str, bool]] = {
+    "_page_over": ("pageOverThenDown", False),
+    "_classic": ("gridDropZones", False),
+    "_autofit_columns": ("useAutoFormatting", False),
+    "_preserve_formatting": ("preserveFormatting", True),
+    "_expand_buttons": ("showDrill", True),
+    "_tooltips": ("showDataTips", True),
+    "_field_headers": ("showHeaders", True),
+    "_details": ("enableDrill", True),
+    "_sorted_field_list": ("fieldListSortAscending", False),
+    "_print_expand_buttons": ("printDrill", False),
+    "_print_titles": ("fieldPrintTitles", False),
+    "_labels_on_pages": ("itemPrintTitles", False),
+    "custom_list_sort": ("customListSort", True),
+}
+"""A table's options that are one attribute each: its name, and what a file without it says."""
 
 
 def _value(item: ET.Element) -> CacheValue:
@@ -998,6 +1031,7 @@ def _field(element: ET.Element, cache: CacheField | None, unparsed: list[Unparse
         sort_by,
         flag(element.get("multipleItemSelectionAllowed"), False),
         flag(element.get("includeNewItemsInFilter"), False),
+        flag(element.get("insertPageBreak"), False),
     )
 
 
@@ -1109,10 +1143,11 @@ _TABLE_MODELED = frozenset({
 _TABLE_EXT = "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}"  # x14:pivotTableDefinition, Excel's case
 
 
-def _hides_values_row(ext_list: ET.Element) -> bool:
-    return any(flag(x.get("hideValuesRow"), False)
-               for ext in ext_list if ext.get("uri") == _TABLE_EXT
-               for x in ext if local(x.tag) == "pivotTableDefinition")  # fmt: skip
+def _extended(ext_list: ET.Element) -> dict[str, str]:
+    """The attributes of a table's ``x14:pivotTableDefinition``."""
+    return {k: v for ext in ext_list if ext.get("uri") == _TABLE_EXT
+            for x in ext if local(x.tag) == "pivotTableDefinition"
+            for k, v in x.attrib.items()}  # fmt: skip
 
 
 def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTable:
@@ -1127,7 +1162,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
     row_items: tuple[PivotLine, ...] = ()
     column_items: tuple[PivotLine, ...] = ()
     style = None
-    hides_values_row = False
+    more: dict[str, str] = {}
     filters: tuple[PivotFilter, ...] = ()
     unparsed: list[Unparsed] = []
     for child in root:
@@ -1199,9 +1234,11 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
                 flag(child.get("showLastColumn"), False),
             )
         elif name == "extLst":
-            hides_values_row = _hides_values_row(child)
+            more = _extended(child)
         if name not in _TABLE_MODELED:
             unparsed.append(Unparsed(f"pivotTableDefinition/{name}", child))
+    options: dict[str, Any] = {k: flag(get(name), absent) for k, (name, absent) in OPTIONS.items()}
+    custom_lists = options.pop("custom_list_sort")
     return PivotTable(
         get("name", ""),
         cache,
@@ -1226,17 +1263,19 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         tuple(unparsed),
         filters,
         cache._calculated,
-        flag(get("customListSort"), True),
+        custom_lists,
         flag(get("multipleFieldFilters"), True),
         get("missingCaption"),
         flag(get("showMissing"), True),
         (get("errorCaption") or "") if flag(get("showError"), False) else None,
         flag(get("mergeItem"), False),
-        not hides_values_row,
+        not flag(more.get("hideValuesRow"), False),
         flag(get("compactData"), True),
         flag(get("outlineData"), False),
         unsigned(get("pageWrap"), 0) or 0,
-        flag(get("pageOverThenDown"), False),
-        flag(get("gridDropZones"), False),
-        integer(get("dataPosition")),
+        _data_position=integer(get("dataPosition")),
+        _indent=unsigned(get("indent"), 1),
+        _alt_title=more.get("altText"),
+        _alt_text=more.get("altTextSummary"),
+        **options,
     )

@@ -56,8 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only where asked, as from Excel's menus.
 - `PivotField.include_new_items` ("Include new items in manual filter"), `PivotTable.show_values_row`
   ("Show the Values row"), `PivotCache.auto_refresh` ("Auto Refresh") and
-  `PivotCache.missing_items_limit` ("Number of items to retain per field"): read, and all but the
-  last written by `set_pivot_table`. `add_pivot_table(show_values_row=False, auto_refresh=None)`
+  `PivotCache.missing_items_limit` ("Number of items to retain per field"): read, and
+  written by `set_pivot_table`. `add_pivot_table(show_values_row=False, auto_refresh=None)`
   takes two of them as Excel's dialog leaves them; `auto_refresh` belongs to the cache: `None` is on
   for a new one and its own setting for a shared one, where another value is refused.
 - `add_pivot_table(share_cache_with=(sheet, table))`: a new pivot table on the cache of one over the
@@ -79,6 +79,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   platforms), the table's own formats, blank lines, subtotals by function and the values on the rows
   beside them too (capture `pivot_forms_more`). A field in outline form that repeats its labels
   repeats them on the lines inside its items.
+- `set_pivot_table` writes the pivot cache's `refresh_on_load`, `save_data` (without its records when
+  off) and `missing_items_limit`. A refresh follows the options of a table's dialog that change the
+  sheet (capture `pivot_table_options`, both platforms): field headers hidden, its print titles
+  set, formats not preserved dropped, the source's data not saved.
 - `PivotTable.empty_text`, `show_empty`, `error_text` and `merge_labels`: what empty cells and
   error values show, and item labels merged, as `add_pivot_table` takes them.
 - `xlio.edit.Workbook.set_slicer_items(cache, items, refreshes)` and

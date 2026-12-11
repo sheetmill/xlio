@@ -118,7 +118,7 @@ from xlio._pivot_write import (
     records_xml,
     saved_form,
     table_xml,
-    tabular_form,
+    tabular_rows,
     unprefixed,
     with_auto_refresh,
     with_clean_mark,
@@ -1413,6 +1413,9 @@ class Sheet:
         styles = self._styles()._edit
         base = styles.records["cellXfs"][0] if styles.records["cellXfs"] else "<xf/>"
         covered: dict[tuple[int, int], list[tuple[int, frozenset[str]]]] = {}
+        if not (table._preserve_formatting or step.edits):  # "Preserve cell formatting on update"
+            # off: a refresh drops the table's formats (capture pivot_table_options)
+            step = step._replace(formats=(), drops_formats=True)
         if step.formats and not grown:
             covered = cell_formats(table, refresh, at, step.formats, step.drops_missing)
             if any(d >= len(styles.records["dxfs"]) for ds in covered.values() for d, _ in ds):
@@ -1480,7 +1483,28 @@ class Sheet:
         self._steps += [MergeStep("mark", m) for m in merges]
         when = refresh.refreshed or datetime.datetime.now()
         self._pivot_steps.append(step._replace(refresh=refresh, layout=at, when=when))
+        self._title(table, at)
         return new_ref
+
+    def _title(self, table: xlio.PivotTable, at: Any) -> None:
+        """The sheet's print titles as the table's "Set print titles" sets them, where it is on.
+
+        Its label columns and its header rows (capture ``pivot_table_options``).
+        """
+        if not table._print_titles or self._package is None or not (at.data_column and at.data_row):
+            return
+        from xlio._clear import _letters
+
+        columns = f"${_letters(at.left)}:${_letters(at.left + at.data_column - 1)}"
+        rows = f"${at.top}:${at.top + at.data_row - 1}"
+        sheet = _quoted_sheet(self.name)
+        titles = f"{sheet}!{columns},{sheet}!{rows}"
+        held = next((xml.sax.saxutils.unescape(n.text)
+                     for n in self._package.book._edit.model.names
+                     if n.name == "_xlnm.Print_Titles" and n.sheet is not None
+                     and n.sheet.name == self.name), None)  # fmt: skip
+        if held != titles:
+            self._package.book.set_name("Print_Titles", titles, sheet=self.name)
 
     def add_slicer(
         self,
@@ -2340,6 +2364,8 @@ class _PivotStep(NamedTuple):
     """The slicer and timeline caches of fields the source lost, which the refresh removes."""
     down: int = 0
     """How many rows an edit's new page fields push the table down."""
+    drops_formats: bool = False
+    """The table's own formats go, not preserved on a refresh."""
 
 
 def _source_changed(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
@@ -2895,9 +2921,12 @@ def _laid_out(
         elif isinstance(value, xlio.ErrorCode) and options.error_text is not None:
             at.cells[at_cell] = (options.error_text or None, role, level, number_format)
     merges: list[str] = []
+    if options.merge and not table._field_headers:  # Excel merges a row too low then (capture
+        # pivot_table_options, case head_rc_merge)
+        raise ValueError("a pivot table with its labels merged and its field headers hidden")
     if options.merge:
         has_columns = any(i >= 0 for i in table.column_fields)
-        ranges = _merged_labels(at, tabular_form(table), has_columns, mixed_form(table))
+        ranges = _merged_labels(at, tabular_rows(table), has_columns, mixed_form(table))
         if once is not table:  # the labels repeated stand in the merges' other cells
             for k, (value, _, level, form) in layout(table, refresh, date1904,
                                                      options.repeat).cells.items():  # fmt: skip
@@ -3403,6 +3432,38 @@ def _with_own_cache(edit: PackageEdit, p: _PivotStep) -> _PivotStep:
                       slicers=(), timelines=(), driven=frozenset())  # fmt: skip
 
 
+def _records_saved(edit: PackageEdit, cache: str, records: str | None) -> str | None:
+    """The cache's records part as "Save source data with file" has it: gone, or there.
+
+    Off (``saveData="0"``), Excel saves no records, the definition naming none (capture
+    ``pivot_table_options``, case ``unsaved``); on, a cache that has none gets a part, empty until
+    a refresh fills it. Returns the part, ``None`` where there is none.
+    """
+    data = unprefixed(edit.read(cache))
+    head = re.search(rb"<pivotCacheDefinition\b[^>]*>", data)
+    if head is None:
+        return records
+    saved = re.search(rb'\ssaveData="(?:0|false)"', head[0]) is None
+    held = records is not None and edit.exists(records)
+    if saved == held:
+        return records
+    if not saved:
+        assert records is not None
+        edit.remove(records)
+        tag = re.sub(rb'\sr:id="[^"]*"', b"", head[0])
+    else:
+        records = edit.free_name("xl/pivotCache/pivotCacheRecords{}.xml")
+        edit.add(records, new_records_xml(), RECORDS_TYPE)
+        rid = edit.relate(cache, records, f"{_REL}/pivotCacheRecords")
+        tag = re.sub(rb'\sr:id="[^"]*"', b"", head[0])
+        if b"xmlns:r=" not in tag:
+            tag = tag.replace(b"<pivotCacheDefinition",
+                              f'<pivotCacheDefinition xmlns:r="{_REL}"'.encode(), 1)  # fmt: skip
+        tag = tag[:-1] + f' r:id="{rid}">'.encode()
+    edit.set(cache, data[: head.start()] + tag + data[head.end() :])
+    return records if saved else None
+
+
 def _readdress(edit: PackageEdit, p: _PivotStep) -> None:
     """What names a table renamed or moved to another sheet, as Excel writes it.
 
@@ -3462,8 +3523,9 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
             data = re.sub(rb'<ext uri="\{DA1E1B2C-A1EE-400B-A0BD-712935E3C959\}".*?</ext>', b"",
                           data, flags=re.S)  # fmt: skip
         edit.set(p.cache, data)
-        if p.records is not None and edit.exists(p.records):
-            edit.set(p.records, records_xml(edit.read(p.records), cache, names, count))
+        stored_records = _records_saved(edit, p.cache, p.records)
+        if stored_records is not None and edit.exists(stored_records):
+            edit.set(stored_records, records_xml(edit.read(stored_records), cache, names, count))
     if p.writes_cache and p.after is not None:
         slicers, timelines = p.stored or (p.slicers, p.timelines)
         for s0, s1 in zip(slicers, p.after.slicers, strict=True):
@@ -3484,6 +3546,8 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
         from xlio._pivot_formats import positioned_xml, remapped_xml  # records placed
 
         data = positioned_xml(remapped_xml(data, p.table, p.refresh), p.table)
+    if p.drops_formats:
+        data = re.sub(rb"<formats\b[^>]*/>|<formats\b.*?</formats>", b"", data, count=1, flags=re.S)
     if p.driven:
         sliced = _slicer_write.driven_fields(p.sheet, p.table, p.slicers)
         mine = [t for t in p.timelines if _slicer_write.filters_table(t, p.sheet, p.table)]
@@ -4491,6 +4555,9 @@ class Package:
         self.close()
 
 
+_CACHE_SETTINGS = ("auto_refresh", "refresh_on_load", "save_data", "missing_items_limit")
+
+
 class Workbook:
     """The workbook's sheets and names as an edit changes them (from :attr:`Package.book`).
 
@@ -4617,8 +4684,10 @@ class Workbook:
         another table or a slicer reads the cache, Excel makes the table a cache of its own, and a
         slicer that filters another table too leaves it; ``refreshes`` is then its own alone.
 
-        The definition's ``cache.auto_refresh`` is the cache's, and so every table's on it; the
-        cache's other settings are not changed here.
+        The definition's ``cache.auto_refresh``, ``refresh_on_load``, ``save_data`` and
+        ``missing_items_limit`` are the cache's, and so every table's on it. With ``save_data`` off
+        the records are not saved: no edit computes over them again before a refresh. A limit on
+        the items gone from the source drops them at the next refresh.
 
         A field's ``axis`` and ``data_field`` follow the fields on the rows, columns, pages and
         values unless given otherwise than the table had them. The values field (``-2``) goes last
@@ -4691,17 +4760,16 @@ class Workbook:
         step = self._package._pivot_step(*table, True)
         source = definition.cache.source
         plan = _pivot_regroup.planned(step.table.cache, definition.cache)
-        for setting in ("missing_items_limit", "refresh_on_load", "save_data"):
-            if getattr(definition.cache, setting) != getattr(step.table.cache, setting):
-                raise ValueError(f"the pivot cache's {setting} changed (not modeled yet)")
-        auto = definition.cache.auto_refresh
-        if auto != step.table.cache.auto_refresh:  # the cache's: each table's on it
+        held, given = (tuple(getattr(c, k) for k in _CACHE_SETTINGS)
+                       for c in (step.table.cache, definition.cache))  # fmt: skip
+        if given != held:  # the cache's: each table's on it
             if plan is not None or source != step.table.cache.source:
-                raise ValueError("Auto Refresh changed with the source or a grouping: one, then "
-                                 "the other")  # fmt: skip
+                raise ValueError("a setting of the pivot cache changed with the source or a "
+                                 "grouping: one, then the other")  # fmt: skip
 
             def switched(step: _PivotStep, refresh: PivotRefresh) -> _PivotStep:
-                data = with_auto_refresh(unprefixed(step.cache_data), auto)
+                data = _pivot_change.with_cache_settings(
+                    unprefixed(step.cache_data), step.table.cache, definition.cache)  # fmt: skip
                 return self._changed(_with_cache(step, data, step.table.calculated_items),
                                      definition, refresh, cell)  # fmt: skip
 

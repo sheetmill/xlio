@@ -815,6 +815,19 @@ def tabular_form(table: PivotTable) -> bool:
     return not any(f.compact for f in placed) and not any(f.outline for f in outer)
 
 
+def tabular_rows(table: PivotTable) -> bool:
+    """Whether the row labels are in tabular form, whatever the column fields' form.
+
+    The table's headers are those of tabular form only where the column fields are too, and the
+    innermost row field's outline flag counts where they are not (:func:`tabular_form`; captures
+    ``pivot_table_options``, ``pivot_mixed_forms``).
+    """
+    rows = [table.fields[i] for i in table.row_fields if i >= 0]
+    return tabular_form(table) or (
+        bool(rows) and not any(f.compact for f in rows) and not any(f.outline for f in rows)
+    )
+
+
 def mixed_form(table: PivotTable) -> bool:
     """Whether its row fields are in different forms: compact or outline, and tabular.
 
@@ -823,7 +836,7 @@ def mixed_form(table: PivotTable) -> bool:
     ``pivot_mixed_forms``).
     """
     placed = [table.fields[i] for i in (*table.row_fields, *table.column_fields) if i >= 0]
-    return bool(placed) and not tabular_form(table) and not (
+    return bool(placed) and not tabular_rows(table) and not (
         all(f.outline for f in outer_rows(table))
         and all(f.outline for f in placed if f.compact)
     )  # fmt: skip
@@ -865,6 +878,31 @@ def row_levels(table: PivotTable) -> list[RowLevel]:
 
 def layout(
     table: PivotTable, refresh: PivotRefresh, date1904: bool, repeat: frozenset[str] = frozenset()
+) -> Layout:
+    """The cells :func:`_layout` gives, the fields' headers left out where the table hides them.
+
+    "Display field captions and filter drop downs" off (``showHeaders="0"``; capture
+    ``pivot_table_options``): every button of the table is blank but a lone value's name, and its
+    top row goes where nothing is left in it. The page fields above keep theirs, and the classic
+    layout its row for dropped fields.
+    """
+    at = _layout(table, refresh, date1904, repeat)
+    if table._field_headers or not at.cells:
+        return at
+    one = len(table.data_fields) == 1 and -2 not in table.row_fields
+    name = table.data_fields[0].name if one else None
+    cells = {k: cell for k, cell in at.cells.items()
+             if k[0] < at.top or cell[1] != "button" or (k == (at.top, at.left)
+                                                         and cell[0] == name)}  # fmt: skip
+    if table._classic or any(r == at.top for r, _ in cells):
+        return replace(at, cells=cells)
+    cells = {(r - (r > at.top), c): cell for (r, c), cell in cells.items()}
+    return replace(at, cells=cells, bottom=at.bottom - 1, header_row=max(at.header_row - 1, 0),
+                   data_row=at.data_row - 1)  # fmt: skip
+
+
+def _layout(
+    table: PivotTable, refresh: PivotRefresh, date1904: bool, repeat: frozenset[str]
 ) -> Layout:
     """The compact layout's cells for ``refresh`` of ``table`` at its location's top left.
 
@@ -969,12 +1007,13 @@ def layout(
         header_row, data_row = (1 if len(data) <= 1 else 0), 1
         if headed:
             header_row, data_row = header_row + 1, 2
+    beside = tabular_rows(table)  # tabular form's row labels
     shown_before: tuple[int, ...] = ()
     shown_lines = pairs(refresh.row_lines) if rows or data else []  # none: the headers alone
     for i, (members, kind) in enumerate(shown_lines):
         row = first_row + i
         if kind == "blank":  # its label cell empty in compact form (pivot_layout_options)
-            if not tabular and not plain:  # at its field's level (pivot_three_fields)
+            if not beside and not plain:  # at its field's level (pivot_three_fields)
                 level = len(members) - 1
                 first = column_of.index(column_of[level])
                 cells[row, left + column_of[level]] = (None, "row", level - first, 0)
@@ -984,7 +1023,7 @@ def layout(
             cells[row, left] = ("Total" if classic else data[0].name, "plain", 0, 0)
         elif kind == "grand":
             number_format = formats[rows[0]] if rows else 0
-            if tabular or plain:  # the outer field's format (capture pivot_tabular_formats)
+            if beside or plain:  # the outer field's format (capture pivot_tabular_formats)
                 cells[row, left] = (grand, "label" if number_format else "plain", 0, number_format)
             else:
                 cells[row, left] = (grand, "row", 0, number_format)
@@ -992,11 +1031,11 @@ def layout(
             level = len(members) - 1  # tabular form (pivot_options, pivot_tabular_functions)
             label = _label(item(rows[level], members[-1]), date1904)
             text = _text(refresh, rows[level], members[-1], label)
-            if tabular:
+            if beside:
                 cells[row, left + level] = (f"{text} {function_word(kind)}", "plain", 0, 0)
             else:
                 cells[row, left] = (f"{text} {function_word(kind)}", "row", level, 0)
-        elif tabular:
+        elif beside:
             folded = kind == "subtotal" and not getattr(
                 item(rows[len(members) - 1], members[-1]), "show_details", True
             )
@@ -1537,6 +1576,7 @@ def _values_on_rows(
         number_format = formats[name] or _dated(shown)
         return _label(shown, date1904), number_format
 
+    named = named or tabular_rows(table)  # its labels, the headers above by the columns' form too
     if levels[place].indent or (levels[place].outline and table._compact_data and rows):
         named = False  # a column shared with the values field: labels as compact form's
     aligned = "plain" if named else "row"  # a total's label
@@ -1914,28 +1954,43 @@ def with_clean_mark(data: bytes, clean: bool) -> bytes:
     return _extended(data, b"pivotCacheDefinition", _CLEAN, _CLEAN_MARK if clean else "")
 
 
-def with_values_row(data: bytes, shown: bool) -> bytes:
-    """The table definition showing its Values row or not: shown, Excel writes no extension for it.
+_TABLE_EXT_ORDER = ("fillDownLabelsDefault", "altText", "altTextSummary", "hideValuesRow")
 
-    One that says something else is kept without ``hideValuesRow``.
+
+def with_table_extension(data: bytes, changes: Mapping[str, str | None]) -> bytes:
+    """The table definition with attributes of its ``x14`` extension set, or gone (``None``).
+
+    An extension left saying nothing goes.
     """
     uri = "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}"
     held = re.search(
         rb'<ext\b[^>]*\buri="%s"[^>]*>(.*?)</ext>' % re.escape(uri).encode(), data, re.S
     )
     inner = None if held is None else re.search(rb"<(\w+:)?pivotTableDefinition\b[^>]*>", held[1])
+    wanted = [(k, changes[k]) for k in reversed(_TABLE_EXT_ORDER) if k in changes]
+    head = b"<x14:pivotTableDefinition/>" if inner is None else inner[0]
+    for name, value in wanted:
+        head = re.sub(rb'\s%s="[^"]*"' % name.encode(), b"", head)
+        if value is not None:
+            start = re.match(rb"<[\w:]+", head)
+            assert start is not None
+            head = head[: start.end()] + f' {name}="{_esc(value)}"'.encode() + head[start.end() :]
     if held is not None and inner is not None:
-        bare = re.sub(rb'\s(?:hideValuesRow|xmlns:\w+)="[^"]*"', b"", inner[0])
-        if re.search(rb"\s\w+=", bare) or not inner[0].endswith(b"/>"):  # it says more
-            head = re.sub(rb'\shideValuesRow="[^"]*"', b"", inner[0])
-            if not shown:
-                name = re.match(rb"<[\w:]+", head)
-                assert name is not None
-                head = name[0] + b' hideValuesRow="1"' + head[name.end() :]
+        bare = re.sub(rb'\sxmlns:\w+="[^"]*"', b"", head)
+        if re.search(rb"\s\w+=", bare) or not head.endswith(b"/>"):  # it says something
             at = held.start(1)
             return data[: at + inner.start()] + head + data[at + inner.end() :]
-    return _extended(data, b"pivotTableDefinition", uri, "" if shown else _VALUES_ROW_HIDDEN,
+        made = ""
+    else:
+        said = re.sub(rb"/>$", b"", head)[len(b"<x14:pivotTableDefinition") :].decode()
+        made = _VALUES_ROW_HIDDEN.replace(' hideValuesRow="1"', said) if said else ""
+    return _extended(data, b"pivotTableDefinition", uri, made,
                      ("{747A6164-185A-40DC-8AA5-F01512510D54}",))  # fmt: skip
+
+
+def with_values_row(data: bytes, shown: bool) -> bytes:
+    """The table definition showing its Values row or not: shown, Excel writes nothing for it."""
+    return with_table_extension(data, {"hideValuesRow": None if shown else "1"})
 
 
 def new_cache_xml(

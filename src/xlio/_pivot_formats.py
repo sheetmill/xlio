@@ -64,7 +64,7 @@ from xlio._pivot_write import (
     page_places,
     pairs,
     row_levels,
-    tabular_form,
+    tabular_rows,
     value_columns,
     value_rows,
 )
@@ -217,7 +217,7 @@ class _Grid:
         self.levels = _column_fields(table) if self.cols else []
         self.vlevel = self.levels.index(-2) if -2 in self.levels else None
         self.sheet_cols = value_columns(table, refresh) if self.cols else []
-        self.tabular = tabular_form(table)
+        self.tabular = tabular_rows(table)
         # with the values field on the rows it is a row level, and each sheet row a
         # line of its own with the data field it shows
         self.on_rows = -2 in table.row_fields
@@ -227,6 +227,7 @@ class _Grid:
         self.top, self.left, self.bottom, self.right = at.top, at.left, at.bottom, at.right
         self.first_row = at.top + at.data_row
         self.first_column = at.left + at.data_column
+        self.heads = self.first_row - len(self.levels)  # the first row of column labels
         self.span = at.data_column  # the row-label columns
         self.header = self.first_row - 1  # the row of the row fields' buttons
         self.pages = [
@@ -437,13 +438,13 @@ def _column_labels(g: _Grid, refs: Sequence[Reference], heads: range) -> set[tup
     for k, (_, members, kind, _) in enumerate(g.sheet_cols):
         if marked:
             if kind not in ("item", "grand") and len(members) == depth + 1 and matches(k):
-                out |= {(row, g.first_column + k) for row in heads if row >= g.top + 1 + depth}
+                out |= {(row, g.first_column + k) for row in heads if row >= g.heads + depth}
         elif (
             all(g.member(k, level[r.field]) is not None for r in refs)
             and g.holds(k, depth)
             and matches(k)
         ):
-            row = g.top + 1 + depth
+            row = g.heads + depth
             out.add((row, g.first_column + k))
             # a collapsed item's label: the rows of the fields under it, before the values field,
             # too (capture pivot_collapsed_columns)
@@ -487,7 +488,7 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     data_refs = [r for r in f.references if r.field == -2 and not g.on_rows]
     if g.cols:  # the columns: the values field a column level
         side = [*col_refs, *(data_refs if g.vlevel is not None else [])]
-        heads = range(g.top + 1, g.top + 1 + len(g.levels))  # the header rows
+        heads = range(g.heads, g.first_row)  # the header rows
         if f.grand_col:  # the grand columns' whole height, by data field
             picks = g.column_picks([r for r in side if r.field == -2], False)
             return {(row, g.first_column + k) for k, (_, _, kind, _) in enumerate(g.sheet_cols)
@@ -895,7 +896,7 @@ def _check(
         raise ValueError("pivot formats on a table with subtotals by function on its "
                          + ("rows, the values there too" if on_rows else "columns"))  # fmt: skip
     pages = {p.field for p in table.page_fields}
-    if on_rows and tabular_form(table) and any(
+    if on_rows and tabular_rows(table) and any(
         i.type == "data" and not i.show_details
         for c in table.row_fields if c >= 0 for i in refresh.items.get(table.fields[c].name, ())
     ):  # fmt: skip
