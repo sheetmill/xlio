@@ -34,6 +34,7 @@ __all__ = [
     "read_conditions",
     "rectangles",
     "stage",
+    "uncovered",
 ]
 
 Cell = tuple[int, int]
@@ -211,6 +212,17 @@ def _joined(element: bytes | None) -> bytes | None:
         return None
     element = re.sub(rb'(\ssqref=")([^"]*)(")', join, element, count=1)
     return re.sub(rb"(<xm:sqref>)([^<]*)(<)", join, element)
+
+
+def uncovered(boxes: Sequence[Rectangle], values: Rectangle) -> list[Rectangle]:
+    """A sheet's own rule's ranges as a table laid out with its ``values`` leaves them."""
+    if not any(_clear._meets(b, values) for b in boxes):
+        return list(boxes)
+    left = _clear.cut(boxes, values)
+    joined = _joined(b' sqref="%s"' % " ".join(map(_clear.ref_of, left)).encode())
+    assert joined is not None
+    held = [_clear.parse_box(r) for r in joined[8:-1].decode().split()]
+    return [b for b in held if b is not None]
 
 
 _ATTRIBUTE = re.compile(rb'\ssqref="([^"]*)"')
@@ -437,7 +449,7 @@ def stage(
     ``<conditionalFormatting>`` the sheet holds, and its rules' last priority.
     """
     ids: dict[bytes, int] = {}  # the base rules' links to their twins, read as they pass
-    plain, plain_x14 = _clear._cf_hook(values), _clear._ext_hook(values, pivots=False)
+    plain, plain_x14 = _clear._cf_hook(values), _clear._ext_hook(values, ())
 
     seen, number, held_back = 0, last[1], list[bytes]()
 

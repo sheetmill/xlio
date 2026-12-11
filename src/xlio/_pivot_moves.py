@@ -15,7 +15,7 @@ from typing import NamedTuple
 
 from xlio._pivot import PivotTable
 
-__all__ = ["Places", "conditions", "dropped", "moved", "naming", "places", "without"]
+__all__ = ["Places", "conditions", "dropped", "moved", "naming", "places", "with_rules", "without"]
 
 _VALUES = -2
 _DATA = 4294967294  # the values field in a reference
@@ -290,6 +290,61 @@ def conditions(
     block = b'<conditionalFormats count="%d">' % len(made) + b"".join(made)
     return (data[: found.start()] + (block + b"</conditionalFormats>" if made else b"")
             + data[found.end() :])  # fmt: skip
+
+
+_CLOSED = re.compile(rb"</(?:location|pivotFields|rowFields|rowItems|colFields|colItems|pageFields|"
+                     rb"dataFields|formats)>")  # fmt: skip
+_AFTER = re.compile(rb"<(?:chartFormats|pivotHierarchies|pivotTableStyleInfo|filters|"
+                    rb"rowHierarchiesUsage|colHierarchiesUsage|extLst)\b|"
+                    rb"</pivotTableDefinition>")  # fmt: skip
+
+
+def with_rules(data: bytes, rules: Mapping[int, Sequence[bytes] | None]) -> bytes:
+    """The definition ``data`` with the conditional formats ``rules`` gives, by their priority.
+
+    Each its areas, as Excel's dialog writes them for selected cells; ``None``: its record goes. One
+    there keeps its place and loses its ``scope``, the others go last, in their order (Excel's
+    dialog and Clear Rules: ``tests/captures/windows/pivot_conditions_selected_1.tsv`` to
+    ``_4.tsv``).
+
+    Raises:
+        ValueError: A definition spelled with another default namespace.
+    """
+    if not rules:
+        return data
+    found = _CONDITIONS.search(data)
+    made, left = [], dict(rules)
+    for record in _CONDITION.findall(found[1]) if found is not None else ():
+        number = re.search(rb'^<conditionalFormat\b[^>]*?\spriority="(\d+)"', record)
+        if number is None or int(number[1]) not in rules:
+            made.append(record)
+            continue
+        areas = left.pop(int(number[1]), None)
+        if areas is None:
+            continue
+        head = re.match(rb"<conditionalFormat\b[^>]*>", record)
+        assert head is not None
+        record = re.sub(rb'\sscope="[^"]*"', b"", head[0]) + record[head.end() :]
+        body = _pivot_areas(areas)
+        made.append(re.sub(rb"<pivotAreas\b.*</pivotAreas>", lambda _, body=body: body,  # type: ignore[misc]
+                           record, count=1, flags=re.S))  # fmt: skip
+    made += [b'<conditionalFormat priority="%d">' % k + _pivot_areas(v) + b"</conditionalFormat>"
+             for k, v in left.items() if v is not None]  # fmt: skip
+    block = (b'<conditionalFormats count="%d">' % len(made) + b"".join(made)
+             + b"</conditionalFormats>" if made else b"")  # fmt: skip
+    if found is not None:
+        return data[: found.start()] + block + data[found.end() :]
+    data = re.sub(rb"<conditionalFormats\b[^>]*/>", b"", data)
+    start = max((m.end() for m in _CLOSED.finditer(data)), default=0)
+    at = _AFTER.search(data, start)
+    if at is None or not re.search(rb"<pivotTableDefinition\b", data[:4096]):
+        raise ValueError("a pivot table's part spelled with another default namespace, as no "
+                         "program is known to write it")  # fmt: skip
+    return data[: at.start()] + block + data[at.start() :]
+
+
+def _pivot_areas(areas: Sequence[bytes]) -> bytes:
+    return b'<pivotAreas count="%d">' % len(areas) + b"".join(areas) + b"</pivotAreas>"
 
 
 def without(data: bytes, fields: Collection[int]) -> bytes:

@@ -15,7 +15,7 @@ from typing import NamedTuple
 from xlio._pivot import ALL_ITEMS, PivotTable
 from xlio._pivot_write import tabular_rows
 
-__all__ = ["Shape", "areas", "shape"]
+__all__ = ["Shape", "areas", "laid", "shape"]
 
 Rectangle = tuple[int, int, int, int]
 _VALUES = -2
@@ -27,6 +27,7 @@ class _Block(NamedTuple):
 
     named: tuple[tuple[int, tuple[int, ...]], ...]  # by field, the values field -2
     kind: str  # item, subtotal, grand or all
+    lines: tuple[int, ...]  # those it is of, by their number
 
 
 class _Line(NamedTuple):
@@ -82,29 +83,30 @@ def shape(table: PivotTable) -> Shape | None:
                  tabular_rows(table))  # fmt: skip
 
 
-def _blocks(lines: Sequence[_Line]) -> list[_Block]:
-    """The blocks of consecutive ``lines``."""
+def _blocks(lines: Sequence[_Line], first: int, last: int) -> list[_Block]:
+    """The blocks of the consecutive lines ``first`` to ``last``."""
     out: list[_Block] = []
-    for named, kind in lines:
-        last = out[-1] if out else None
+    for k, (named, kind) in enumerate(lines[first : last + 1], first):
+        held = out[-1] if out else None
         if (
-            last is not None and named and last.kind == kind and len(last.named) == len(named)
-            and [(f, x[0]) for f, x in last.named[:-1]] == list(named[:-1])
-            and all(len(x) == 1 for _, x in last.named[:-1]) and last.named[-1][0] == named[-1][0]
+            held is not None and named and held.kind == kind and len(held.named) == len(named)
+            and [(f, x[0]) for f, x in held.named[:-1]] == list(named[:-1])
+            and all(len(x) == 1 for _, x in held.named[:-1]) and held.named[-1][0] == named[-1][0]
         ):  # fmt: skip
-            field, items = last.named[-1]
-            out[-1] = last._replace(named=(*last.named[:-1], (field, (*items, named[-1][1]))))
+            field, items = held.named[-1]
+            out[-1] = held._replace(named=(*held.named[:-1], (field, (*items, named[-1][1]))),
+                                    lines=(*held.lines, k))  # fmt: skip
         else:
-            out.append(_Block(tuple((f, (x,)) for f, x in named), kind))
+            out.append(_Block(tuple((f, (x,)) for f, x in named), kind, (k,)))
     return out
 
 
 def _columns(g: Shape, first: int, last: int) -> list[_Block]:
     """The blocks of the columns ``first`` to ``last`` of the values."""
     if (first, last) == (0, len(g.columns) - 1) and (len(g.columns) > 1 or not g.columns[0].named):
-        return [_Block((), "all")]
+        return [_Block((), "all", tuple(range(last + 1)))]
     out: list[_Block] = []
-    for block in _blocks(g.columns[first : last + 1]):
+    for block in _blocks(g.columns, first, last):
         held = out[-1] if out else None
         if (
             held is not None and g.across and len(block.named) > 1 and held.kind == block.kind
@@ -114,7 +116,8 @@ def _columns(g: Shape, first: int, last: int) -> list[_Block]:
             # each item of the field outside the values with all of them: together
             field, items = held.named[-2]
             both = (field, items + block.named[-2][1])
-            out[-1] = held._replace(named=(*held.named[:-2], both, held.named[-1]))
+            out[-1] = held._replace(named=(*held.named[:-2], both, held.named[-1]),
+                                    lines=held.lines + block.lines)  # fmt: skip
             continue
         out.append(block)
     return _with_totals(g.columns, out)
@@ -141,7 +144,8 @@ def _with_totals(lines: Sequence[_Line], blocks: list[_Block]) -> list[_Block]:
             if before is not None and whole[-1] and before.named[:-1] == block.named[:-1]:
                 field, items = before.named[-1]
                 out[-1] = before._replace(
-                    named=(*before.named[:-1], (field, items + block.named[-1][1]))
+                    named=(*before.named[:-1], (field, items + block.named[-1][1])),
+                    lines=before.lines + block.lines,
                 )
                 continue
             out.append(block)
@@ -160,17 +164,79 @@ def _size(lines: Sequence[_Line], block: _Block) -> int:
 
 def _rows(g: Shape, first: int, last: int) -> list[_Block]:
     if (first, last) == (0, len(g.rows) - 1):
-        return [_Block((), "all")]
-    return _with_totals(g.rows, _blocks(g.rows[first : last + 1]))
+        return [_Block((), "all", tuple(range(last + 1)))]
+    return _with_totals(g.rows, _blocks(g.rows, first, last))
 
 
 def areas(g: Shape, box: Rectangle) -> list[bytes] | None:
     """The areas of the cells of ``box``; ``None`` where they are not all values of the table."""
+    found = laid(g, [box])
+    return None if found is None else [area for area, _ in found]
+
+
+def _runs(lines: Sequence[int]) -> list[tuple[int, int]]:
+    """Each run of consecutive ``lines``, its first and its last."""
+    out: list[tuple[int, int]] = []
+    for k in lines:
+        if out and out[-1][1] == k - 1:
+            out[-1] = (out[-1][0], k)
+        else:
+            out.append((k, k))
+    return out
+
+
+def laid(g: Shape, boxes: Sequence[Rectangle]) -> list[tuple[bytes, list[Rectangle]]] | None:
+    """The areas of the cells of ``boxes``, each with the cells it is for.
+
+    ``None`` where they are not all values of the table. The cells can be fewer than selected:
+    :func:`_with_totals`.
+    """
+    out = []
+    for box in boxes:
+        found = _laid(g, box)
+        if found is None:
+            return None
+        out += found
+    return out
+
+
+def _laid(g: Shape, box: Rectangle) -> list[tuple[bytes, list[Rectangle]]] | None:
     top, left = box[0] - g.first_row, box[1] - g.first_column
     bottom, right = box[2] - g.first_row, box[3] - g.first_column
     if top < 0 or left < 0 or bottom >= len(g.rows) or right >= len(g.columns):
         return None
-    return [_area(g, r, c) for r in _rows(g, top, bottom) for c in _columns(g, left, right)]
+    if not g.across and g.data > 1:  # the values on the rows: from an item's own line, of no
+        # values, or over an outer one's: not captured.
+        depth = max(len(line.named) for line in g.rows) - 1
+        for k, line in enumerate(g.rows[top : bottom + 1]):
+            bare = line.kind == "item" and all(f != _VALUES for f, _ in line.named)
+            if bare and (k == 0 or len(line.named) < depth):
+                return None
+    columns = [(c, _runs(c.lines)) for c in _columns(g, left, right)]
+    r0, c0 = g.first_row, g.first_column
+    return [
+        (_area(g, row, column), [(r0 + r1, c0 + c1, r0 + r2, c0 + c2)
+                                 for r1, r2 in _runs(_covered(g, row)) for c1, c2 in across])
+        for row in _rows(g, top, bottom) for column, across in columns
+    ]  # fmt: skip
+
+
+def _covered(g: Shape, block: _Block) -> list[int]:
+    """The lines a row block's area covers.
+
+    With the values on the rows, a subtotal's are its own and every line of its data fields in its
+    group (``tests/captures/windows/pivot_conditions_selected_2.tsv``, ``values_rows``: ``B15``,
+    ``B13:B16``).
+    """
+    if g.across or g.data < 2 or block.kind in ("item", "grand", "all"):
+        return list(block.lines)
+    named = dict(block.named)
+    inside = [
+        k for k, line in enumerate(g.rows)
+        if line.kind == "item" and all(f in dict(line.named) and dict(line.named)[f] in items
+                                       for f, items in named.items())
+    ]  # fmt: skip
+    return sorted({*block.lines, *inside})
 
 
 def _area(g: Shape, row: _Block, column: _Block) -> bytes:

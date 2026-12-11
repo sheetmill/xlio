@@ -35,7 +35,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 from xlio import ns
-from xlio._clear import Box, ref_of
+from xlio._clear import _PIVOT, Box, ref_of
 from xlio._conditional import Cfvo, ColorScale, DataBar, IconSet, Rule
 from xlio._extlist import add_entry, entry_span
 from xlio._restyle import _ALIGN_ORDER, _FONT_ORDER, color_element
@@ -70,6 +70,13 @@ class FormatStep:
     rule: Rule
     dxf_id: int | None = field(default=None)
     first: bool = True  # the New Rule dialog's priority; False: the object model's
+    table: str | None = None  # the pivot table whose values it is for
+    token: int = 0  # its name there until the priorities are known
+    placed: list[Box] | None = None  # where it applies, such a table laid out
+
+    @property
+    def cells(self) -> list[Box]:
+        return self.areas if self.placed is None else self.placed
 
 
 def _esc(text: str) -> str:
@@ -363,6 +370,15 @@ def _sqref(areas: Sequence[Box]) -> str:
     return " ".join(ref_of(a) for a in areas)
 
 
+def numbered(steps: Sequence[FormatStep], last_priority: int) -> list[int]:
+    """The priority each step's rule takes (:func:`prepare`)."""
+    if any(s.first for s in steps):
+        if not all(s.first for s in steps):
+            raise ValueError("rules added by both routes in one edit")
+        return [len(steps) - k for k in range(len(steps))]
+    return [last_priority + k + 1 for k in range(len(steps))]
+
+
 _PRIORITY = re.compile(rb'(<(?:[\w.-]+:)?cfRule\b[^>]*?\bpriority=")(\d+)(")')
 
 
@@ -376,6 +392,11 @@ def _boxes(sqref: bytes) -> list[Box] | None:
 
     boxes = [parse_box(r) for r in sqref.decode().split()]
     return None if any(b is None for b in boxes) else [b for b in boxes if b is not None]
+
+
+def _where(areas: Sequence[Box], step: FormatStep) -> str:
+    own = ' pivot="1"' if step.table is not None else ""
+    return f'{own} sqref="{_sqref(areas)}"' if areas else own
 
 
 def prepare(
@@ -401,29 +422,26 @@ def prepare(
     """
     for step in steps:
         _check(step.rule)
-        if not step.areas:
+        if not step.areas and step.table is None:
             raise ValueError("a conditional format needs a range")
     for step in reversed(steps):  # the last rule's format first, as Excel numbers them
         if step.rule.dxf is not None and not step.rule.extension and step.dxf_id is None:
             step.dxf_id = add_dxf(dxf_record(step.rule.dxf, number_format))
     count = len(steps)
     first = all(s.first for s in steps)
-    if any(s.first for s in steps) and not first:
-        raise ValueError("rules added by both routes in one edit")
-    if first:
-        numbered = [(count - k, s) for k, s in enumerate(steps)]
-    else:
-        numbered = [(last_priority + k + 1, s) for k, s in enumerate(steps)]
-    base = [(n, s) for n, s in numbered if not s.rule.extension]
+    every = list(zip(numbered(steps, last_priority), steps, strict=True))
+    base = [(n, s) for n, s in every if not s.rule.extension]
     twins = {id(s): _uid() for _, s in base if s.rule.x14 is not None}
-    x14_items = [(n, s) for n, s in numbered if s.rule.extension or id(s) in twins]
+    x14_items = [(n, s) for n, s in every if s.rule.extension or id(s) in twins]
     # Rules over the same areas share one element, as Excel keeps them
-    # (tests/captures/windows/add_ops.tsv).
+    # (tests/captures/windows/add_ops.tsv). A pivot table's rule has its own: each is moved by the
+    # areas its table names for it.
     groups: list[tuple[list[Box], list[tuple[int, FormatStep]]]] = []
     for n, s in base:
-        group = next((g for g in groups if g[0] == s.areas), None)
+        group = next((g for g in groups if s.table is None and g[0] == s.areas
+                      and g[1][0][1].table is None), None)  # fmt: skip
         if group is None:
-            groups.append((list(s.areas), [(n, s)]))
+            groups.append((list(s.cells), [(n, s)]))
         else:
             group[1].append((n, s))
     state = {"seen": 0, "tail": False}
@@ -438,7 +456,7 @@ def prepare(
         state["tail"] = True
         p = prefix.decode()
         return "".join(
-            f'<{p}conditionalFormatting sqref="{_sqref(areas)}">{rules(p, items)}'
+            f"<{p}conditionalFormatting{_where(areas, items[0][1])}>{rules(p, items)}"
             f"</{p}conditionalFormatting>"
             for k, (areas, items) in enumerate(groups)
             if k not in joined
@@ -448,9 +466,9 @@ def prepare(
         state["seen"] += 1
         out = element = _bump(element, count) if first else element
         head = re.match(rb"<[^>]*?\bsqref=\"([^\"]*)\"[^>]*?(/?)>", element)
-        boxes = _boxes(head[1]) if head is not None else None
+        boxes = _boxes(head[1]) if head is not None and not _PIVOT.match(element) else None
         k = next((k for k, g in enumerate(groups) if boxes is not None and g[0] == boxes
-                  and k not in joined), None)  # fmt: skip
+                  and k not in joined and g[1][0][1].table is None), None)  # fmt: skip
         if k is not None and head is not None:
             joined.add(k)
             more = rules(prefix.decode(), groups[k][1]).encode()
@@ -483,8 +501,9 @@ def prepare(
             else:
                 assert s.rule.x14 is not None
                 rule = x14_rule(s.rule.x14, twins[id(s)], None, None, p)
-            sqref = f"<xm:sqref>{_sqref(s.areas)}</xm:sqref>"
-            out += (f'<x14:conditionalFormatting xmlns:xm="{XM}">{rule}{sqref}'
+            sqref = f"<xm:sqref>{_sqref(s.cells)}</xm:sqref>" if s.cells else ""
+            own = ' pivot="1"' if s.table is not None else ""
+            out += (f'<x14:conditionalFormatting{own} xmlns:xm="{XM}">{rule}{sqref}'
                     "</x14:conditionalFormatting>")  # fmt: skip
         return out.encode()
 

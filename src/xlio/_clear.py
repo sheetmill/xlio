@@ -59,6 +59,10 @@ class ClearStep:
 
     kind: Literal["hyperlinks", "notes", "conditional_formats", "data_validations"]
     box: Box
+    pivots: bool = True
+    """A pivot table's rules are cut too (no table of the sheet accounts for them)."""
+    after: bool = False
+    """Made after a pivot table of the sheet was laid out anew in the same edit."""
 
 
 def _column(letters: str) -> int:
@@ -157,16 +161,21 @@ def _sqref(
 
 # Conditional formats --------------------------------------------------------------------------
 
+_PIVOT = re.compile(rb'^<[^>]*\bpivot="(?:1|true)"')
 
-def _cf_hook(boxes: Sequence[Box]) -> Hook:
+
+def _cf_hook(boxes: Sequence[Box], pivots: Sequence[Box] | None = None) -> Hook:
+    """``pivots``: the cells the rules of a pivot table's fields lose (``None``: as the others)."""
+
     def hook(element: bytes, prefix: bytes) -> bytes | None:
         head = re.match(rb"<[^>]*>", element)
+        own = pivots is not None and head is not None and _PIVOT.match(head[0])
         m = re.search(rb'\bsqref="([^"]*)"', head[0]) if head else None
         if m is None:
             return None
         kinds = set(re.findall(rb"<" + _P + rb'cfRule\b[^>]*?\btype="([^"]*)"', element))
         visual = bool(kinds) and {k.decode() for k in kinds} <= _VISUAL
-        new = _sqref(m[1].decode(), boxes, visual)
+        new = _sqref(m[1].decode(), pivots if own and pivots is not None else boxes, visual)
         if new is None:
             return None
         if not new:
@@ -176,8 +185,8 @@ def _cf_hook(boxes: Sequence[Box]) -> Hook:
     return hook
 
 
-def _ext_hook(boxes: Sequence[Box], *, pivots: bool = True) -> Hook:
-    """``pivots``: the rules of a pivot table's fields too."""
+def _ext_hook(boxes: Sequence[Box], pivots: Sequence[Box] | None = None) -> Hook:
+    """``pivots``: as for :func:`_cf_hook`."""
     block = re.compile(
         rb"<(" + _P + rb")conditionalFormatting\b[^>]*>.*?</\1conditionalFormatting>", re.S
     )
@@ -185,11 +194,12 @@ def _ext_hook(boxes: Sequence[Box], *, pivots: bool = True) -> Hook:
     def one(m: re.Match[bytes]) -> bytes:
         text = m[0]
         sq = re.search(rb"<(" + _P + rb")sqref>([^<]*)</\1sqref>", text)
-        if sq is None or (not pivots and b'pivot="1"' in text.split(b">", 1)[0]):
+        if sq is None:
             return text
+        own = pivots is not None and _PIVOT.match(text)
         kinds = set(re.findall(rb"<" + _P + rb'cfRule\b[^>]*?\btype="([^"]*)"', text))
         visual = bool(kinds) and {k.decode() for k in kinds} <= _VISUAL
-        new = _sqref(sq[2].decode(), boxes, visual)
+        new = _sqref(sq[2].decode(), pivots if own and pivots is not None else boxes, visual)
         if new is None:
             return text
         if not new:
@@ -472,14 +482,15 @@ def prepare(
         _notes(edit, part, notes, hooks)
     if notes:
         _drop_empty_rels(edit, part)
-    formats = [s.box for s in steps if s.kind == "conditional_formats"]
-    if formats:
+    cleared = [s for s in steps if s.kind == "conditional_formats"]
+    if cleared:
+        formats, own = [s.box for s in cleared], [s.box for s in cleared if s.pivots]
         touched = any(
             _touched(ref, formats) for cf in sheet.conditional_formats for ref in cf.sqref.split()
         )
-        if touched:
-            hooks["conditionalFormatting"] = _cf_hook(formats)
-            hooks["extLst"] = _ext_hook(formats)
+        if touched or any(s.after for s in cleared):
+            hooks["conditionalFormatting"] = _cf_hook(formats, own)
+            hooks["extLst"] = _ext_hook(formats, own)
     rules = [s.box for s in steps if s.kind == "data_validations"]
     if rules:
         touched = any(
