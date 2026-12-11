@@ -67,9 +67,10 @@ class StaleSource:
         The workbook is read as it is when the first cell is asked for, the edits made since
         :meth:`Workbook.stale_pivot_caches` with it and those made later not: a cell put back by
         then is not listed, and a source that has another size by then is compared row by row as far
-        as both go. The package stays open until then.
+        as both go. The package must still be open then.
 
         Raises:
+            ValueError: The package is closed.
             LimitError: The cache's records hold more values than ``ReadLimits.max_cells``.
             PackageError: The edited package cannot be read back.
         """

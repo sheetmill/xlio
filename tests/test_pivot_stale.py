@@ -206,6 +206,8 @@ def test_the_cells_are_read_as_the_caller_goes():
         sheet.set(1, 1, "Else")
         assert list(found.cells()) == []
         assert list(StaleSource(ON, resized=True).cells()) == []
+    with pytest.raises(ValueError, match="the package is closed"):
+        next(found.cells())
 
 
 @pytest.mark.parametrize("ends", ["below", "name"])

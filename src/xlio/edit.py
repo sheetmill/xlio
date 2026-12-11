@@ -4994,7 +4994,18 @@ class Workbook:
             LimitError: A cache's records hold more values than ``ReadLimits.max_cells``.
         """
         with self._package.workbook() as book:
-            return _pivot_stale.stale(book, self._package.workbook)
+            return _pivot_stale.stale(book, self._reread)
+
+    def _reread(self) -> xlio.Workbook:
+        """The workbook as edited by now, for the cells of a stale source.
+
+        Raises:
+            ValueError: The package is closed.
+        """
+        if self._package._book.package._zip.fp is None:
+            raise ValueError("the package is closed: a stale source's cells are read while it is "
+                             "open")  # fmt: skip
+        return self._package.workbook()
 
     def pivot_formats_dropped(
         self, table: tuple[str, str], definition: xlio.PivotTable
