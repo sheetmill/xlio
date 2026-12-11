@@ -1,7 +1,7 @@
 """Which of a pivot table's values a rule made over selected cells is for, by Excel's dialog.
 
-    uv run python -m capture.pivot_conditions_selected write JOB_ID OUT_DIR     # the Windows job
-    uv run python -m capture.pivot_conditions_selected read JOB_DIR RESULT_DIR  # <suite>.tsv
+    uv run python -m capture.pivot_conditions_selected write JOB_ID OUT_DIR PART     # a Windows job
+    uv run python -m capture.pivot_conditions_selected read JOB_DIR RESULT_DIR PART  # its .tsv
 
 ``SELECTED``: the tables of capture ``pivot_conditions``, built anew without rules, and one of
 them copied beside itself; in each, cells selected and a rule given them by a person's keys in
@@ -64,11 +64,17 @@ CLEARED: dict[str, tuple[str, str]] = {
 }  # fmt: skip
 
 
+PARTS: dict[str, tuple[str, ...]] = {  # a job each, a hundred dialogs being many for one
+    "1": ("one", "one_more", "two"), "2": ("values_rows", "tabular", "alone"),
+    "3": ("columns", "deep", "page", "beside"), "4": (*CLEARED, "by_formula"),
+}  # fmt: skip
+
+
 def _layout(name: str) -> str:
     return {"one_more": "one", "beside": "one", "by_formula": "one"}.get(name, name)
 
 
-def _steps() -> dict[str, list[Step]]:
+def _steps(part: str) -> dict[str, list[Step]]:
     out: dict[str, list[Step]] = {}
     for name, cells in SELECTED.items():
         build = conditions.LAYOUTS[_layout(name)][0]
@@ -80,32 +86,35 @@ def _steps() -> dict[str, list[Step]]:
     for case, (_, cells) in CLEARED.items():
         copy: Step = {"op": "save_as", "name": f"{case}.1.xlsx", "format": "xlsx"}
         out[case] = [_keys(cells, *_CLEAR), copy, *SAME]
-    out["by_formula"] = out.pop("by_formula")  # the last: its keys are the newest
+    return {name: out[name] for name in PARTS[part]}
+
+
+def bases(folder: Path, part: str) -> dict[str, Path]:
+    folder.mkdir(parents=True, exist_ok=True)
+    out = {}
+    for name in PARTS[part]:
+        if name in CLEARED:
+            out[name] = conditions.FILES / f"{CLEARED[name][0]}.xlsx"
+            continue
+        out[name] = folder / f"{SUITE}_{name}.xlsx"
+        pivot_refresh._book(out[name], conditions._DATA)
     return out
 
 
-def bases(folder: Path) -> dict[str, Path]:
-    folder.mkdir(parents=True, exist_ok=True)
-    out = {}
-    for name in SELECTED:
-        out[name] = folder / f"{SUITE}_{name}.xlsx"
-        pivot_refresh._book(out[name], conditions._DATA)
-    return {**out, **{c: conditions.FILES / f"{t}.xlsx" for c, (t, _) in CLEARED.items()}}
-
-
-def windows_write(job_id: str, out: Path) -> Path:
+def windows_write(job_id: str, out: Path, part: str) -> Path:
     """The Windows job's folder."""
     purpose = (
-        f"{SUITE}: build a pivot table and give selected cells conditional formats by the New "
-        "Formatting Rule dialog's keys, or clear the rules of selected cells and refresh it"
+        f"{SUITE}_{part}: build a pivot table and give selected cells conditional formats by the "
+        "New Formatting Rule dialog's keys, or clear the rules of selected cells and refresh it"
     )
-    return apply_job.write(job_id, out, purpose, _steps(), bases(out / f"{job_id}.bases"))
+    return apply_job.write(job_id, out, purpose, _steps(part),
+                           bases(out / f"{job_id}.bases", part))  # fmt: skip
 
 
-def windows_read(job: Path, result: Path) -> Path:
-    """``tests/captures/windows/pivot_conditions_selected.tsv``, its job, and the tables."""
+def windows_read(job: Path, result: Path, part: str) -> Path:
+    """``windows/pivot_conditions_selected_<part>.tsv``, its job, and the tables."""
     FILES.mkdir(parents=True, exist_ok=True)
-    for name in SELECTED:
+    for name in (n for n in PARTS[part] if n in SELECTED):
         data = (result / "artifacts" / f"{name}.0.xlsx").read_bytes()
         (FILES / f"{name}.xlsx").write_bytes(strip(anonymous(data)))
     method = [
@@ -123,12 +132,13 @@ def windows_read(job: Path, result: Path) -> Path:
         return [[f"{n}:{row[0]}", *row[1:]] for n, copy in ((1, first), (2, data))
                 for row in conditions.records(copy)]  # fmt: skip
 
-    return apply_job.read(SUITE, "capture/pivot_conditions_selected.py", method, job, result,
-                          _steps(), conditions.records, case_records=every)  # fmt: skip
+    generator = "capture/pivot_conditions_selected.py"
+    return apply_job.read(f"{SUITE}_{part}", generator, method, job, result,
+                          _steps(part), conditions.records, case_records=every)  # fmt: skip
 
 
 if __name__ == "__main__":
     cli.main(__doc__, {
-        "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
-        "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
+        "write": (windows_write, ["job_id", "out:path", "part"], "write the Windows job's folder"),
+        "read": (windows_read, ["job:path", "result:path", "part"], "read its result"),
     })  # fmt: skip
