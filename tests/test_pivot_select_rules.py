@@ -13,6 +13,7 @@ import zipfile
 import pytest
 from capture import pivot_conditions as suite
 from capture import pivot_conditions_selected as selected
+from capture import pivot_conditions_written as written
 
 import xlio
 import xlio.edit
@@ -378,3 +379,54 @@ def test_rules_over_a_table_added_in_the_same_edit():
     one, two = (_state(_split(_added(data, rules, saved)), "Next") for saved in (False, True))
     assert one == two
     assert [v[1] for _, v in sorted(one.items())] == [False, True, True]
+
+
+_WRITTEN = CAPTURES / "windows" / f"{written.SUITE}.tsv"
+
+
+def _job(case: str) -> dict[int, Rows]:
+    return _excel(case, written.SUITE)
+
+
+@pytest.mark.skipif(not _WRITTEN.exists(), reason="the Windows job is not read yet")
+@pytest.mark.parametrize("case", [*written.SELECTED, *written.CLEARED])
+def test_excel_opens_saves_and_refreshes_the_rules_xlio_writes(case):
+    """Each opens without a repair, as written, and a refresh puts the rules where xlio's does."""
+    data = (written.FILES / f"{case}.xlsx").read_bytes()
+    rows = _job(case)
+    assert not any(r[0] == "refused" for r in rows[1])
+    assert _state(_plain(_split(data))) == _state(rows[1])
+    if case == "beside":  # two tables on one cache, refreshed over the same source: their rules
+        # as they were (the sheet's own lose the values, as at any refresh)
+        assert {k: v for k, v in _state(rows[2]).items() if v[1]} == {
+            k: v for k, v in _state(rows[1]).items() if v[1]
+        }
+        return
+    assert _state(_plain(_split(stepped(data, rows[2], True)))) == _state(rows[2])
+
+
+@pytest.mark.skipif(not _WRITTEN.exists(), reason="the Windows job is not read yet")
+@pytest.mark.parametrize("case", list(written.DIALOG))
+def test_the_dialog_s_rules_over_the_same_cells_or_two_ranges(case):
+    data = (selected.FILES / "one.xlsx").read_bytes()
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        for cells in written.DIALOG[case]:
+            boxes = [parse_box(c) for c in cells.split(",")]
+            package.sheet("Pivot").add_conditional_format(boxes, _SCALE)  # type: ignore[arg-type]
+        package.save_to(out)
+    rows = _job(case)
+    assert _state(_split(out.getvalue())) == _state(rows[1])
+    assert _state(_split(stepped(out.getvalue(), rows[2], True))) == _state(rows[2])
+
+
+_ON_THE_MAC = CAPTURES / f"{written.SUITE}.tsv"
+
+
+@pytest.mark.skipif(not _ON_THE_MAC.exists(), reason="the Mac run is not read yet")
+@pytest.mark.parametrize("case", [*written.SELECTED, *written.CLEARED])
+def test_excel_for_mac_opens_and_refreshes_the_rules_xlio_writes(case):
+    data = (written.FILES / f"{case}.xlsx").read_bytes()
+    rows = _rows(_ON_THE_MAC, case)
+    assert not any(r[0] == "refused" for r in rows)
+    assert _state(_plain(_split(stepped(data, rows, True)))) == _state(rows)

@@ -3,6 +3,7 @@
     uv run python -m capture.pivot_conditions_written build                   # the tables, by xlio
     uv run python -m capture.pivot_conditions_written write JOB_ID OUT_DIR    # the Windows job
     uv run python -m capture.pivot_conditions_written read JOB_DIR RESULT_DIR # its .tsv
+    uv run python -m capture.pivot_conditions_written mac                     # in Excel for Mac
 
 ``build`` writes ``tests/files/pivot_conditions_written/``: each table of capture
 ``pivot_conditions_selected`` given by ``xlio.edit`` the rules its dialog made (``SELECTED``),
@@ -10,7 +11,8 @@ those of ``pivot_conditions`` with cells cleared (``CLEARED``), and the same rul
 elements carry a prefix. The job opens each with alerts off (a file Excel would repair is refused),
 saves a copy (recorded as 1), refreshes the table over the same source and saves it (2). ``DIALOG``:
 the dialog's own rules over cells xlio is not yet compared with, two over the same cells and one
-over two ranges (selected by Go To), by a person's keys as ``capture/pivot_conditions_selected.py`` gives them.
+over two ranges (selected by Go To), by a person's keys as ``capture/pivot_conditions_selected.py``
+gives them.
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ import io
 import zipfile
 from pathlib import Path
 
-from capture import apply_job, cli
+from capture import apply_job, cli, pivot_totals
 from capture import pivot_conditions as conditions
 from capture import pivot_conditions_selected as selected
 from capture.pivot_conditions import _LOOKS, _OPEN, _WAIT, SAME
@@ -146,9 +148,24 @@ def windows_read(job: Path, result: Path) -> Path:
                           conditions.records, case_records=every)  # fmt: skip
 
 
+def mac() -> Path:
+    """The Mac capture: ``tests/captures/pivot_conditions_written.tsv``, the refreshes."""
+    method = (
+        "each table of tests/files/pivot_conditions_written/ (written by xlio) opened with alerts "
+        "off (one Excel would repair fails to open), the pivot table refreshed through AppleScript "
+        "(refresh table), and an .xlsx copy saved"
+    )
+    return pivot_totals.mac_refreshes(
+        SUITE, f"capture/{SUITE}.py", [*SELECTED, *CLEARED],
+        lambda case: (FILES / f"{case}.xlsx").read_bytes(), lambda case: None, method,
+        conditions.records, '"PT"',
+    )  # fmt: skip
+
+
 if __name__ == "__main__":
     cli.main(__doc__, {
         "build": (build, [], "write the tables, by xlio"),
         "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
         "read": (windows_read, ["job:path", "result:path"], "read its result"),
+        "mac": (mac, [], "run the refreshes in Excel for Mac"),
     })  # fmt: skip

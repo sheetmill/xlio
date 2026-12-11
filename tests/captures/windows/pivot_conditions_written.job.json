@@ -1,0 +1,513 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261211-110136-conditions-written",
+  "package": "xlio",
+  "purpose": "pivot_conditions_written: open pivot tables whose conditional formats xlio wrote, save them and refresh them; and give selected cells of one rules by the New Formatting Rule dialog's keys",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "one.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "one_more.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "two.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "values_rows.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "tabular.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "alone.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "columns.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "deep.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "page.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "beside.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "prefixed.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case10.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "cleared_block.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case11.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case12.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "cleared_cell.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case12.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case13.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "cleared_columns.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case13.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case14.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "cleared_one.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case15.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B6:B7",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B6:B7",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "twice.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case15.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case16.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B6:B7",
+          "keys": [
+            {
+              "chord": [
+                "ctrl",
+                "g"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            "B6:B7,D6:D7",
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            },
+            "l",
+            {
+              "wait": 1
+            },
+            "n",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "rule"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "apart.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case16.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

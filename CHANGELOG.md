@@ -36,6 +36,11 @@ it out and writes the cache, its records, the table and its cells as Excel does.
   cells go, and filters, sorts, slicers' and timelines' choices, calculated items and renamed
   items stay. As in Excel, a sheet's other conditional formats no longer cover the table's values
   after it; they move with the part of a table they lie on, and give way where it comes to stand.
+- A conditional format over a pivot table's values is the table's, as Excel's New Formatting Rule
+  dialog makes one for selected cells: `xlio.edit.Sheet.add_conditional_format` writes the values'
+  areas in the table's part, so that a refresh or a change keeps the rule on the same items, and
+  returns the cells it applies to (Changed). `clear_conditional_formats` cuts such rules as Clear
+  Rules does, their areas made anew.
 - `xlio.edit.Sheet.add_pivot_table(source, refresh, *, row, column, ...)`: a pivot table made as
   Excel's Insert > PivotTable makes one, its fields, values, form, totals, texts, style, filters,
   groupings, calculated fields and items and the dialog's options given; `share_cache_with` puts
@@ -109,6 +114,12 @@ Sheets and workbooks.
 - `Workbook.unparsed` no longer lists the workbook's `pivotCaches` and `workbookProtection`, nor
   `Sheet.unparsed` a sheet's `sheetProtection`: they are read as `Sheet.pivot_tables`,
   `Workbook.protection` and `Sheet.protection`.
+- `xlio.edit.Sheet.add_conditional_format` returns the cells the rule applies to, which it did
+  not. A rule over the values of one pivot table alone, its totals included, is written as the
+  table's (`pivot="1"`, its areas in the table's part), as Excel's dialog writes it, where it was
+  the sheet's; Excel puts the rule of a group's every line and its subtotal on the subtotal alone,
+  and xlio does too, so fewer cells than given come back. A rule with any cell off the values stays
+  the sheet's own.
 - An edit of cells a pivot cache reads takes off the mark by which Excel knows its source
   unchanged, as Excel's own edit does.
 - The README, the documentation and `SECURITY.md` name the sheetmill renderer by its current name,
