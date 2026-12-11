@@ -10,7 +10,7 @@ those of ``pivot_conditions`` with cells cleared (``CLEARED``), and the same rul
 elements carry a prefix. The job opens each with alerts off (a file Excel would repair is refused),
 saves a copy (recorded as 1), refreshes the table over the same source and saves it (2). ``DIALOG``:
 the dialog's own rules over cells xlio is not yet compared with, two over the same cells and one
-over two ranges, by a person's keys as ``capture/pivot_conditions_selected.py`` gives them.
+over two ranges (selected by Go To), by a person's keys as ``capture/pivot_conditions_selected.py`` gives them.
 """
 
 from __future__ import annotations
@@ -101,10 +101,17 @@ def _steps() -> dict[str, list[Step]]:
     for case in (*SELECTED, *CLEARED):
         out[case] = [{**_SAVED, "name": f"{case}.1.xlsx"}, *SAME]
     for case, cells in DIALOG.items():
-        rules = [_keys(c, *_OPEN, *_LOOKS["scale"], {"picture": "rule"}, {"key": "enter"}, _WAIT)
-                 for c in cells]  # fmt: skip
+        rules = [_keys(c.split(",")[0], *_together(c), *_OPEN, *_LOOKS["scale"],
+                       {"picture": "rule"}, {"key": "enter"}, _WAIT) for c in cells]  # fmt: skip
         out[case] = [*rules, {**_SAVED, "name": f"{case}.1.xlsx"}, *SAME]
     return out
+
+
+def _together(cells: str) -> tuple[object, ...]:
+    """The keys that select ranges together: Go To, given them."""
+    if "," not in cells:
+        return ()
+    return ({"chord": ["ctrl", "g"]}, _WAIT, cells, {"key": "enter"}, _WAIT)
 
 
 def bases() -> dict[str, Path]:
