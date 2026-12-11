@@ -344,7 +344,9 @@ class Sheet:
         self._formats: list[FormatStep] = []
         self._notes: list[NoteStep] = []
         self._pictures: list[PictureStep | ShapeStep] = []
-        self._views: list[_slicer_parts.AddView | _slicer_parts.RemoveView] = []
+        self._views: list[
+            _slicer_parts.AddView | _slicer_parts.SetView | _slicer_parts.RemoveView
+        ] = []
         self._package: Package | None = None
         self._sparklines: list[SparklineGroup] = []
         self._calculated: dict[tuple[str, str], tuple[str, str, CalculatedColumn | None]] = {}
@@ -1671,8 +1673,10 @@ class Sheet:
         new: xlio.SlicerCache | xlio.TimelineCache
         if isinstance(cache, xlio.SlicerCache):
             items = _shown_items(first.table, given, field)
-            new = dataclasses.replace(cache, name=named, pivot_cache_id=number, tables=where,
-                                      items=items, part=part)  # fmt: skip
+            new = dataclasses.replace(
+                cache, name=named, pivot_cache_id=number, tables=where, items=items, part=part,
+                _custom_lists=first.table.custom_list_sort,
+            )  # fmt: skip
         else:
             dates = [v for v in given.source.get(field.name, ()) if v is not None]
             moments = [v for v in dates if isinstance(v, datetime.datetime)]
@@ -1693,6 +1697,51 @@ class Sheet:
         )
         package._books().apply(SetName(named, "#N/A"))
         return view
+
+    def _set_view(
+        self, what: str, name: str, view: xlio.Slicer | xlio.Timeline, box: DrawingBox | None
+    ) -> None:
+        """Change a slicer or a timeline of this sheet to ``view``, at ``box`` where given.
+
+        ``view`` is the one the reader gives (``Sheet.slicers``, ``Sheet.timelines``) with what
+        changes replaced: its name, caption and style; a slicer's columns, buttons' height and
+        header; a timeline's level and four check boxes (capture ``pivot_slicer_settings``). What
+        it shows is its cache's and stays.
+
+        Raises:
+            KeyError: No such slicer or timeline on the sheet.
+            ValueError: Another cache, a name another one has, no column or height, a level other
+                than 0 to 3, or a view changed already in this edit.
+        """
+        package = self._package
+        if package is None:
+            raise ValueError("a sheet not from a package")
+        _, names = package._driver_names()
+        assert package._reading is not None
+        stored = package._reading
+        here = stored[self.name] if self.name in [s.name for s in stored.sheets] else None
+        views: Sequence[Any] = () if here is None else (
+            here.slicers if what == "slicer" else here.timelines)  # fmt: skip
+        held = next((v for v in views if v.name.casefold() == name.casefold()), None)
+        if held is None:
+            raise KeyError(f"no {what} named {name!r} on sheet {self.name!r}")
+        if any(v.before.name == held.name if isinstance(v, _slicer_parts.SetView)
+               else isinstance(v, _slicer_parts.RemoveView) and v.name == held.name
+               for v in self._views):  # fmt: skip
+            raise ValueError(f"the {what} {held.name!r} is changed already: save the package first")
+        if view.cache != held.cache:
+            raise ValueError(f"the {what} {held.name!r} on another cache: it shows its own")
+        if not view.name or (view.name.casefold() != held.name.casefold()
+                             and view.name.casefold() in names):  # fmt: skip
+            raise ValueError(f"a slicer or timeline is named {view.name!r} already"
+                             if view.name else f"a {what} without a name")  # fmt: skip
+        if isinstance(view, xlio.Slicer):
+            if view.column_count < 1 or view.row_height <= 0:
+                raise ValueError("a slicer needs one column of buttons at least, of some height")
+        elif not 0 <= view.level <= 3:
+            raise ValueError(f"a timeline's level {view.level}, 0 to 3")
+        kind = _slicer_parts.SLICER if what == "slicer" else _slicer_parts.TIMELINE
+        self._views.append(_slicer_parts.SetView(kind, held, view, box))
 
     def remove_slicer(
         self, name: str, refreshes: Mapping[tuple[str, str], PivotRefresh] | None = None
@@ -2332,8 +2381,6 @@ class _PivotStep(NamedTuple):
     """The timeline caches, likewise."""
     driven: frozenset[str] = frozenset()
     """The table's fields its slicers and timelines filter."""
-    plain: frozenset[str] = frozenset()
-    """The slicer caches that do not sort by custom lists (``customListSort="0"``)."""
     after: _slicer_write.Driven | None = None
     """The slicer and timeline caches after the refresh, on the step that writes the cache."""
     stored: tuple[tuple[xlio.SlicerCache, ...], tuple[xlio.TimelineCache, ...]] | None = None
@@ -2854,15 +2901,6 @@ def _sheet_ids(reading: xlio.Workbook) -> dict[str, int]:
     return {name.casefold(): number for number, name in reading._sheet_names().items()}
 
 
-def _plain_sorts(reading: xlio.Workbook, slicers: Sequence[xlio.SlicerCache]) -> frozenset[str]:
-    """The slicer caches, by name, whose ``customListSort`` is off."""
-    return frozenset(
-        s.name for s in slicers
-        if any(e.tag.endswith("}tabular") and e.get("customListSort") in ("0", "false")
-               for e in reading.parts.xml(s.part).iter())
-    )  # fmt: skip
-
-
 def _slicers_applied(
     group: list[tuple[_PivotStep, PivotRefresh]],
     platform: str,
@@ -2882,7 +2920,7 @@ def _slicers_applied(
     if not first.slicers and not first.timelines:
         return group
     members = [_slicer_write.Member(s.sheet, s.table, normal_lines(s.table, r)) for s, r in group]
-    after = _slicer_write.driven(members, first.slicers, first.timelines, platform, first.plain,
+    after = _slicer_write.driven(members, first.slicers, first.timelines, platform,
                                  beside, refreshes=not first.edits,
                                  marks_left=first.marks_left)  # fmt: skip
     out = []
@@ -3922,7 +3960,6 @@ class Package:
                                   views=(*slicers, *timelines),
                                   driven=_slicer_write.driven_fields(
                                       reading[sheet].name, table, (*slicers, *timelines)),
-                                  plain=_plain_sorts(reading, slicers),
                                   sheet_ids=_sheet_ids(reading))  # fmt: skip
         raise KeyError(f"no pivot table named {name!r} on sheet {sheet!r}")
 
@@ -4111,6 +4148,8 @@ class Package:
             added = [v for v in s._views if isinstance(v, _slicer_parts.AddView)]
             caches |= {a.cache.name.casefold() for a in added}
             views |= {a.view.name.casefold() for a in added}
+            views |= {v.after.name.casefold() for v in s._views
+                      if isinstance(v, _slicer_parts.SetView)}  # fmt: skip
         return caches, views
 
     def _highest_drawing_id(self, name: str) -> int:
@@ -4423,6 +4462,8 @@ class Package:
             if isinstance(v, _slicer_parts.AddView):
                 stage = _slicer_parts.add_view(edit, s.part, v)
                 stages += [stage] if stage is not None else []
+            elif isinstance(v, _slicer_parts.SetView):
+                _slicer_parts.set_view(edit, s.part, v)
             else:
                 stages += _slicer_parts.remove_view(edit, s.part, v.kind, v.name)
         if s._pictures:
@@ -4706,7 +4747,8 @@ class Workbook:
         fields; those of a field or a data field that leaves are gone for good, as are some of
         single label cells when a field changes place. A table that a filled cell keeps from being
         drawn is changed all the same and collapses to one cell, as at a refresh
-        (:meth:`Sheet.refresh_pivot`); Excel asks nothing before it (capture ``pivot_blocked``).
+        (:meth:`Sheet.refresh_pivot`); Excel asks nothing before it (capture ``pivot_blocked``,
+        both platforms).
 
         A field is grouped or ungrouped by the definition's ``cache`` (capture ``pivot_regroup``):
         numbers in place, their field's :class:`xlio.FieldGroup` given or gone; dates and items by
@@ -5031,6 +5073,9 @@ class Workbook:
             s.name for s in slicers
             if (s is not new_slicer if added else new_timeline is not None or s is new_slicer)
         )  # fmt: skip
+        was = next((s for s in first.slicers if new_slicer and s.name == new_slicer.name), None)
+        if was is not None and new_slicer is not None and _slicer_write._settings(was, new_slicer):
+            left -= {new_slicer.name}  # sorted or marked otherwise: its items laid anew
         for slicer in slicers:
             for s, t in slicer.tables if slicer is not new_slicer else ():
                 if (s.casefold(), t.casefold()) not in given and (s, t) in here:
@@ -5292,6 +5337,37 @@ class Workbook:
             for i in found.items
         ))  # fmt: skip
         return self._edited(found.tables, _unpaged(refreshes, found, self._package), changed=new)
+
+    def _set_slicer_cache(
+        self, definition: xlio.SlicerCache, refreshes: Mapping[tuple[str, str], PivotRefresh]
+    ) -> dict[tuple[str, str], str]:
+        """Change what the Slicer Settings dialog sets of a slicer's cache, its items laid anew.
+
+        The sort, the custom lists, the items without data marked, last or hidden, and those gone
+        from the source shown (capture ``pivot_slicer_settings``); every slicer on the cache shows
+        them. ``refreshes`` as for :meth:`set_slicer_items`, the choice as it is.
+
+        Raises:
+            KeyError: No such slicer cache.
+            ValueError: Another setting changed than these; items without data hidden but not
+                marked, which Excel does not keep; a slicer on no pivot table; or what
+                :meth:`set_slicer_items` refuses of the refreshes.
+        """
+        found: xlio.SlicerCache = self._cache("slicer", definition.name)
+        same = dataclasses.replace(
+            definition, sort_order=found.sort_order, cross_filter=found.cross_filter,
+            show_missing=found.show_missing, unparsed=found.unparsed,
+            _custom_lists=found._custom_lists, _hides_no_data=found._hides_no_data,
+        )  # fmt: skip
+        if same != found:
+            raise ValueError(f"the slicer cache {found.name!r} changed in more than its settings")
+        if definition._hides_no_data and definition.cross_filter == "none":
+            raise ValueError("a slicer hiding the items without data, which it does not mark")
+        if not found.tables:
+            raise ValueError(f"the slicer {found.name!r} filters no pivot table")
+        self._field_of(found, refreshes)
+        return self._edited(found.tables, _unpaged(refreshes, found, self._package),
+                            changed=definition)  # fmt: skip
 
     def set_timeline_selection(
         self,

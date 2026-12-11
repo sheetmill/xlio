@@ -10,7 +10,7 @@ from __future__ import annotations
 import datetime
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from xlio._types import Unparsed, choice, finite, flag, integer, local, unsigned
@@ -73,6 +73,8 @@ class SlicerCache:
     olap: bool = False
     part: str = ""
     unparsed: tuple[Unparsed, ...] = ()
+    _custom_lists: bool = field(default=True, repr=False)  # customListSort
+    _hides_no_data: bool = field(default=False, repr=False)  # x15:slicerCacheHideItemsWithNoData
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +101,7 @@ class Slicer:
     column_count: int = 1
     level: int = 0
     style: str | None = None
+    _show_header: bool = field(default=True, repr=False)  # showCaption
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,6 +155,10 @@ class Timeline:
     selection_level: int = 0
     scroll_position: datetime.datetime | None = None
     style: str | None = None
+    _show_header: bool = field(default=True, repr=False)  # showHeader and the three below
+    _show_selection_label: bool = field(default=True, repr=False)
+    _show_time_level: bool = field(default=True, repr=False)
+    _show_scrollbar: bool = field(default=True, repr=False)
 
 
 def _date(text: str | None) -> datetime.datetime | None:
@@ -190,12 +197,15 @@ def read_slicer_cache(root: ET.Element, part: str, sheets: Mapping[int, str]) ->
     cache_id = None
     sort: SlicerSort = "ascending"
     cross: CrossFilter = "showItemsWithDataAtTop"
-    show_missing, olap = True, False
+    show_missing, olap, lists, hides = True, False, True, False
     for child in root:
         name = local(child.tag)
         if name == "pivotTables":
             tables = _tables(child, sheets, "slicerCacheDefinition", unparsed)
             continue
+        if name == "extLst":
+            hides = hides or any(local(e.tag) == "slicerCacheHideItemsWithNoData"
+                                 for e in child.iter())  # fmt: skip
         if name != "data":
             unparsed.append(Unparsed(f"slicerCacheDefinition/{name}", child))
             continue
@@ -209,6 +219,7 @@ def read_slicer_cache(root: ET.Element, part: str, sheets: Mapping[int, str]) ->
             sort = choice(data.get("sortOrder"), _SORTS, "ascending")
             cross = choice(data.get("crossFilter"), _CROSS, "showItemsWithDataAtTop")
             show_missing = flag(data.get("showMissing"), True)
+            lists = flag(data.get("customListSort"), True)
             for c in data:
                 if local(c.tag) != "items":
                     unparsed.append(Unparsed(f"slicerCacheDefinition/tabular/{local(c.tag)}", c))
@@ -220,7 +231,7 @@ def read_slicer_cache(root: ET.Element, part: str, sheets: Mapping[int, str]) ->
                 ]  # fmt: skip
     return SlicerCache(root.get("name", ""), root.get("sourceName", ""), cache_id, tables,
                        tuple(items), sort, cross, show_missing, olap, part,
-                       tuple(unparsed))  # fmt: skip
+                       tuple(unparsed), lists, hides)  # fmt: skip
 
 
 def read_timeline_cache(root: ET.Element, part: str, sheets: Mapping[int, str]) -> TimelineCache:
@@ -261,6 +272,7 @@ def read_slicers(root: ET.Element) -> list[Slicer]:
             unsigned(s.get("columnCount"), 1),
             unsigned(s.get("level"), 0),
             s.get("style"),
+            flag(s.get("showCaption"), True),
         )
         for s in root
         if local(s.tag) == "slicer"
@@ -278,6 +290,10 @@ def read_timelines(root: ET.Element) -> list[Timeline]:
             unsigned(t.get("selectionLevel"), 0),
             _date(t.get("scrollPosition")),
             t.get("style"),
+            flag(t.get("showHeader"), True),
+            flag(t.get("showSelectionLabel"), True),
+            flag(t.get("showTimeLevel"), True),
+            flag(t.get("showHorizontalScrollbar"), True),
         )
         for t in root
         if local(t.tag) == "timeline"

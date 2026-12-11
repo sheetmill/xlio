@@ -82,7 +82,7 @@ _AFTER = ("pivotFields", "rowFields", "rowItems", "colFields", "colItems", "page
 """The definition's children after its location, in the schema's order."""
 
 
-def _with_attributes(head: bytes, changes: Mapping[str, str | None], order: Sequence[str]) -> bytes:
+def with_attributes(head: bytes, changes: Mapping[str, str | None], order: Sequence[str]) -> bytes:
     """A start tag with attributes set, or gone (``None``), a new one in its place in ``order``."""
     for name, value in changes.items():
         found = re.search(rb'\s%s="[^"]*"' % name.encode(), head)
@@ -142,7 +142,7 @@ def _field(element: bytes, k: int, old: PivotField, new: PivotField) -> bytes:
     assert head is not None
     start = head[0].removesuffix(b"/>").removesuffix(b">")
     body = element[head.end() : len(element) - len(b"</pivotField>")] if not head[1] else b""
-    start = _with_attributes(start, _field_changes(old, new), _FIELD_ORDER)
+    start = with_attributes(start, _field_changes(old, new), _FIELD_ORDER)
     build = TableBuild((), (), (), (), ())
     fresh = _new_field_xml(k, new, build).encode()
     if set(old.subtotals) != set(new.subtotals):  # the items' last ones say them
@@ -431,7 +431,7 @@ def with_options(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
         wanted["indent"] = None if new._indent == 1 else str(new._indent)
     head = re.search(rb"<pivotTableDefinition\b[^>]*>", data)
     assert head is not None
-    start = _with_attributes(head[0][:-1], wanted, _TABLE_ORDER) + b">"
+    start = with_attributes(head[0][:-1], wanted, _TABLE_ORDER) + b">"
     data = data[: head.start()] + start + data[head.end() :]
     texts = {"altText": (old._alt_title, new._alt_title),
              "altTextSummary": (old._alt_text, new._alt_text)}  # fmt: skip
@@ -483,7 +483,7 @@ def changed(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
         place = _values_place(new)
         wanted["dataOnRows"] = "1" if place[0] else None
         wanted["dataPosition"] = None if place[1] is None else str(place[1])
-    start = _with_attributes(head[0][:-1], wanted, _TABLE_ORDER) + b">"
+    start = with_attributes(head[0][:-1], wanted, _TABLE_ORDER) + b">"
     data = with_options(data[: head.start()] + start + data[head.end() :], old, new)
     out, cursor = b"", 0
     for k, m in enumerate(_FIELD.finditer(data)):
@@ -553,7 +553,7 @@ def with_cache_settings(data: bytes, old: PivotCache, new: PivotCache) -> bytes:
     head = re.search(rb"<pivotCacheDefinition\b[^>]*>", data)
     if head is None:
         raise ValueError("the pivot cache definition is not as Excel writes it")
-    start = _with_attributes(head[0][:-1], wanted, _CACHE_ORDER) + b">"
+    start = with_attributes(head[0][:-1], wanted, _CACHE_ORDER) + b">"
     data = data[: head.start()] + start + data[head.end() :]
     if new.auto_refresh != old.auto_refresh:
         data = with_auto_refresh(data, new.auto_refresh)

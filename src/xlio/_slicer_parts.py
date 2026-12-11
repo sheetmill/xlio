@@ -10,13 +10,14 @@ from __future__ import annotations
 import re
 from collections.abc import Collection
 from dataclasses import dataclass
-from typing import NamedTuple
+from typing import Any, NamedTuple
 from xml.sax.saxutils import escape
 
 from xlio._edit import PackageEdit
 from xlio._extlist import add_entry, entry_span
 from xlio._hooks import Stage
-from xlio._pictures_write import DrawingBox, drawing_of
+from xlio._pictures_write import DrawingBox, anchored, drawing_of
+from xlio._pivot_change import with_attributes
 from xlio._slicers import EMU_PER_POINT, Slicer, SlicerCache, Timeline, TimelineCache
 from xlio._write import number_text
 
@@ -98,6 +99,16 @@ class RemoveView:
     kind: Kind
     name: str
     cache: str | None
+
+
+@dataclass(frozen=True)
+class SetView:
+    """A view changed: ``before`` as the sheet has it, ``after``, and its new box, if any."""
+
+    kind: Kind
+    before: Slicer | Timeline
+    after: Slicer | Timeline
+    box: DrawingBox | None = None
 
 
 def _text(text: str) -> str:
@@ -339,6 +350,95 @@ def add_view(edit: PackageEdit, sheet: str, a: AddView) -> Stage | None:
         return add_entry(element, prefix, kind.view_ext, entry.encode())
 
     return {"extLst": hook}, {"extLst": ((), lambda prefix: hook(b"", prefix))}
+
+
+# The views' attributes in the order Excel writes them (capture pivot_slicer_settings).
+_VIEW_ORDER = (
+    "name", "cache", "caption", "startItem", "columnCount", "showCaption", "showHeader",
+    "showSelectionLabel", "showTimeLevel", "showHorizontalScrollbar", "level", "selectionLevel",
+    "scrollPosition", "style", "lockedPosition", "rowHeight",
+)  # fmt: skip
+_BOXES = {"_show_selection_label": "showSelectionLabel", "_show_time_level": "showTimeLevel",
+          "_show_scrollbar": "showHorizontalScrollbar"}  # fmt: skip
+
+
+def _view_changes(before: Any, after: Any) -> dict[str, str | None]:
+    """The attributes of a view that say what differs, ``None`` one Excel leaves out."""
+    out: dict[str, str | None] = {}
+
+    def say(name: str, attribute: str, value: str | None) -> None:
+        if getattr(before, name) != getattr(after, name):
+            out[attribute] = value
+
+    say("name", "name", after.name)
+    say("caption", "caption", after.caption)
+    say("style", "style", after.style)
+    if isinstance(after, Slicer):
+        columns, height = after.column_count, round(after.row_height * EMU_PER_POINT)
+        say("column_count", "columnCount", None if columns == 1 else str(columns))
+        say("row_height", "rowHeight", number_text(float(height)))
+        say("_show_header", "showCaption", None if after._show_header else "0")
+        return out
+    say("level", "level", str(after.level))
+    say("_show_header", "showHeader", None if after._show_header else "0")
+    for name, attribute in _BOXES.items():
+        say(name, attribute, None if getattr(after, name) else "0")
+    return out
+
+
+_ANCHOR = re.compile(rb"<((?:[\w.-]+:)?)(twoCellAnchor|oneCellAnchor|absoluteAnchor)\b.*?</\1\2>",
+                     re.S)  # fmt: skip
+
+
+def set_view(edit: PackageEdit, sheet: str, v: SetView) -> None:
+    """The view's element, and its shape's name and place in the sheet's drawing, changed."""
+    part = _views_part(edit, sheet, v.kind)
+    child = v.kind.root[:-1].encode()
+    named = re.escape(_text(v.before.name)).encode()
+    data = b"" if part is None else edit.read(part)
+    tag = re.search(rb"<(?:[\w.-]+:)?" + child + rb'\b[^>]*?\sname="' + named + rb'"[^>]*>', data)
+    if part is None or tag is None:
+        raise ValueError(f"the sheet's part of {v.kind.root} is not as Excel writes it")
+    end = -2 if tag[0].endswith(b"/>") else -1
+    head = with_attributes(tag[0][:end], _view_changes(v.before, v.after), _VIEW_ORDER)
+    edit.set(part, data[: tag.start()] + head + tag[0][end:] + data[tag.end() :])
+    if v.before.name == v.after.name and v.box is None:
+        return
+    drawing = drawing_of(edit, sheet)
+    text = b"" if drawing is None else edit.read(drawing)
+    shape = b"slicer" if v.kind is SLICER else b"timeslicer"
+    wanted = re.compile(rb"<[\w.-]+:" + shape + rb'\b[^>]*?\sname="' + named + rb'"')
+    mine = next((m for m in _ANCHOR.finditer(text) if wanted.search(m[0])), None)
+    if drawing is None or mine is None:
+        raise ValueError(f"no shape of {v.before.name!r} in the sheet's drawing")
+    one = mine[0]
+    if v.before.name != v.after.name:
+        new = _text(v.after.name).encode()
+        one = re.sub(
+            rb'(<[\w.-]+:(?:cNvPr|' + shape + rb')\b[^>]*?\sname=")' + named + rb'"',
+            lambda m: m[1] + new + b'"', one,
+        )  # fmt: skip
+    if v.box is not None:
+        one = _moved(one, v.box)
+    edit.set(drawing, text[: mine.start()] + one + text[mine.end() :])
+
+
+def _moved(anchor: bytes, box: DrawingBox) -> bytes:
+    """A shape's anchor at another box, what it holds kept, its fallback's place too."""
+    inside = re.search(
+        rb"<(?:[\w.-]+:)?AlternateContent\b.*</(?:[\w.-]+:)?AlternateContent>"
+        rb".*?(?=</(?:[\w.-]+:)?(?:two|one|absolute)\w*Anchor>$)",
+        anchor,
+        re.S,
+    )
+    if inside is None or not anchor.startswith(b"<xdr:"):
+        raise ValueError("the shape of a slicer or timeline is not as Excel writes it")
+    held = re.sub(
+        rb'(<mc:Fallback\b.*?<a:off )x="-?\d+" y="-?\d+"(/><a:ext )cx="\d+" cy="\d+"',
+        rb'\g<1>x="%d" y="%d"\g<2>cx="%d" cy="%d"' % (box.left, box.top, box.width, box.height),
+        inside[0], count=1, flags=re.S,
+    )  # fmt: skip
+    return anchored(box, held.decode("utf-8")).encode("utf-8")
 
 
 def remove_view(edit: PackageEdit, sheet: str, kind: Kind, name: str) -> list[Stage]:

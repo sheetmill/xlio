@@ -16,6 +16,7 @@ from xml.sax.saxutils import escape
 
 from xlio._collate import slicer_order
 from xlio._pivot import CacheField, PivotItem, PivotTable
+from xlio._pivot_change import with_attributes
 from xlio._pivot_filters import BLOCK, FILTER, kind_of
 from xlio._pivot_write import PivotRefresh, chosen_items, identity, serial
 from xlio._slicers import SlicerCache, SlicerItem, TimelineCache
@@ -281,7 +282,6 @@ def driven(
     slicers: Sequence[SlicerCache],
     timelines: Sequence[TimelineCache],
     platform: str,
-    plain: frozenset[str] = frozenset(),
     beside: frozenset[tuple[str, str]] = frozenset(),
     refreshes: bool = True,
     marks_left: frozenset[str] = frozenset(),
@@ -293,7 +293,6 @@ def driven(
         slicers: The cache's slicer caches.
         timelines: Its timeline caches.
         platform: Whose order of text sorts the slicers' items.
-        plain: The slicer caches, by name, that do not sort by custom lists.
         beside: The cache's tables that are left alone, by sheet and name, which stay connected.
         refreshes: The cache is refreshed, which moves the timelines' bounds.
         marks_left: The slicer caches, by name, whose items keep their order and marks.
@@ -320,7 +319,7 @@ def driven(
         chosen, shared = choice
         tables = [m for m in members if _named(slicer, m)]
         order = slicer_order(shared, platform, descending=slicer.sort_order == "descending",
-                             lists=slicer.name not in plain)  # fmt: skip
+                             lists=slicer._custom_lists)  # fmt: skip
         if slicer.name in marks_left:
             items = tuple(dataclasses.replace(i, selected=chosen[identity(shared[i.index])])
                           for i in slicer.items)  # fmt: skip
@@ -392,6 +391,52 @@ def _kept(before: SlicerCache | TimelineCache, after: SlicerCache | TimelineCach
     return [k for k, (s, t) in enumerate(before.tables) if (s.casefold(), t.casefold()) in left]
 
 
+_SETTINGS_ORDER = ("pivotCacheId", "sortOrder", "customListSort", "showMissing", "crossFilter")
+_HIDE = "{470722E0-AACD-4C17-9CDC-17EF765DBC7E}"
+
+
+def _settings(before: SlicerCache, after: SlicerCache) -> dict[str, str | None]:
+    """The attributes of the Slicer Settings dialog that differ (``pivot_slicer_settings``)."""
+    out: dict[str, str | None] = {}
+    if before.sort_order != after.sort_order:
+        out["sortOrder"] = None if after.sort_order == "ascending" else after.sort_order
+    if before._custom_lists != after._custom_lists:
+        out["customListSort"] = None if after._custom_lists else "0"
+    if before.show_missing != after.show_missing:
+        out["showMissing"] = None if after.show_missing else "0"
+    if before.cross_filter != after.cross_filter:
+        marked = after.cross_filter == "showItemsWithDataAtTop"
+        out["crossFilter"] = None if marked else after.cross_filter
+    return out
+
+
+def _hiding(data: bytes, hides: bool) -> bytes:
+    """The cache part with "Hide items with no data", an extension of its own, or without."""
+    end = data.rindex(b"</")
+    lists = [m for m in re.finditer(rb"<((?:\w+:)?)extLst\b[^>]*>(.*?)</\1extLst>", data, re.S)
+             if m.end() == end]  # fmt: skip
+    if not hides:
+        if not lists:
+            return data
+        (held,) = lists
+        ours = (
+            rb'<(?:\w+:)?ext\b[^>]*\buri="%s"[^>]*>.*?</(?:\w+:)?ext>' % re.escape(_HIDE).encode()
+        )
+        body = re.sub(ours, b"", held[2], flags=re.S)
+        if not body.strip():
+            return data[: held.start()] + data[held.end() :]
+        return data[: held.start(2)] + body + data[held.end(2) :]
+    entry = (
+        f'<x:ext uri="{_HIDE}" xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        'xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main">'
+        "<x15:slicerCacheHideItemsWithNoData/></x:ext>"
+    ).encode()
+    if lists:
+        at = lists[0].end(2)
+        return data[:at] + entry + data[at:]
+    return data[:end] + b"<extLst>" + entry + b"</extLst>" + data[end:]
+
+
 def slicer_xml(
     data: bytes, before: SlicerCache, after: SlicerCache, ids: Mapping[str, int]
 ) -> bytes:
@@ -400,6 +445,14 @@ def slicer_xml(
     found = re.search(rb"<((?:\w+:)?)tabular\b[^>]*?(/?)>", data)
     if found is None:
         raise ValueError(f"the slicer cache {before.name!r} is not as Excel writes it")
+    changes = _settings(before, after)
+    if changes or before._hides_no_data != after._hides_no_data:
+        end = -2 if found[2] else -1
+        tag = with_attributes(found[0][:end], changes, _SETTINGS_ORDER) + found[0][end:]
+        data = data[: found.start()] + tag + data[found.end() :]
+        if before._hides_no_data != after._hides_no_data:
+            data = _hiding(data, after._hides_no_data)
+        return slicer_xml(data, after, after, ids)
     p = found[1].decode()
     body = "".join(
         f'<{p}i x="{i.index}"' + (' s="1"' if i.selected else "")
