@@ -390,9 +390,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
 
 ### Fixed
-- Text given to a cell where the shared strings are an empty, closed element (`<sst/>`), as other
-  programs write them, is saved, which raised `PackageError`; and where their elements carry a
-  prefix (`<x:sst>`) the new entries carry it too: without it they were in no namespace.
+- Text written to a workbook that another program saved with prefixed XML. Where the shared strings'
+  elements carry a prefix (`<x:sst>`, which Excel never writes), 0.8.0 added new texts without it,
+  and Excel does not open such a file without repairing it (capture `strings_prefix`, both
+  platforms). A file saved that way has plain `<si>` entries beside `<x:si>` ones in
+  `xl/sharedStrings.xml`: write it again from the original.
+- Text written to a workbook whose shared strings are one empty element (`<sst/>`), as another
+  program leaves a workbook without texts, raised `PackageError` and saved nothing.
 - Cell formats are added to a styles part whose elements carry a prefix, which raised an
   `IndexError`; the part is then written without the prefix, as Excel writes it.
 - A pivot table with merged labels and its field headers hidden is refreshed and made, as Excel lays it

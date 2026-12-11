@@ -1,0 +1,15 @@
+# suite: strings_prefix (capture/strings_prefix.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-10; method: each case's base (written by capture/strings_prefix.py) opened through AppleScript with alerts off, and an .xlsx copy saved
+case	kind	index	xml
+prefixed	cell	1,1	'old'
+prefixed	cell	2,1	'new'
+prefixed	string	0	<si><t>old</t></si>
+prefixed	string	1	<si><t>new</t></si>
+second_bare	refused		63:202: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
+first_bare	refused		63:202: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
+both_bare	refused		63:202: execution error: Microsoft Excel got an error: Parameter error. (-50)\n
+empty	cell	1,1	0.0
+empty	cell	2,1	1.0
+empty_prefixed	cell	1,1	0.0
+empty_prefixed	cell	2,1	1.0
