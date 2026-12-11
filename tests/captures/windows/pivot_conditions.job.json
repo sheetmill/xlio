@@ -1,0 +1,2167 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261210-221200-pivot-conditions",
+  "package": "xlio",
+  "purpose": "pivot_conditions: open a pivot table with conditional formats on its fields, refresh it over a source that changed or change its fields, values, layout, groups or place, saving a copy after each",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case000.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case001.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next2!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case002.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next2!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case003.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case003.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case004.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "rows",
+              "position": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case004.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "position": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case005.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "filters"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case006.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "rows",
+              "position": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case006.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case007.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case007.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "rows",
+              "position": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case007.3.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case008.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "orientation": "rows",
+              "position": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case008.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case009.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "orientation": "rows"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case010.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case10.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case011.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case011.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case11.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case12.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "orientation": "filters"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case012.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case12.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case13.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Year",
+              "orientation": "rows"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case013.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case13.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case14.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Year",
+              "orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case014.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case15.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "add_data_field": "Units",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case015.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B5",
+          "keys": [
+            {
+              "key": "shift_f10"
+            },
+            {
+              "wait": 1
+            },
+            "v",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case015.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case15.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case16.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "tabular"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case016.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case16.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case17.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_grand": false,
+              "column_grand": false
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case017.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case17.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case18.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "subtotals": []
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case018.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case18.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case19.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "auto_sort": {
+                "order": "descending"
+              }
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case019.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case19.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case20.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A7",
+          "keys": [
+            {
+              "key": "shift_f10"
+            },
+            {
+              "wait": 1
+            },
+            "t",
+            {
+              "wait": 1
+            },
+            "h",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case020.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case20.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case21.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A3:D17",
+          "destination": "Pivot!H10"
+        },
+        {
+          "op": "save_as",
+          "name": "case021.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case21.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case22.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A3:D17",
+          "destination": "Next!L3"
+        },
+        {
+          "op": "save_as",
+          "name": "case022.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case22.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case23.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case023.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case23.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case24.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case024.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case24.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case25.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next2!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case025.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case25.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case26.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case026.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case26.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case27.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case027.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case27.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case28.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "orientation": "rows"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case028.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case28.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case29.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case029.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case29.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case30.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "values_orientation": "rows"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case030.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case30.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case31.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "values_position": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case031.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case31.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case32.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "B6",
+          "keys": [
+            {
+              "key": "shift_f10"
+            },
+            {
+              "wait": 1
+            },
+            "v",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case032.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "add_data_field": "Amount",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case032.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case32.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case33.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "C6",
+          "keys": [
+            {
+              "key": "shift_f10"
+            },
+            {
+              "wait": 1
+            },
+            "v",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case033.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case33.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case34.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case034.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case34.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case35.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case035.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case35.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case36.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next2!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case036.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case36.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case37.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "values_orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case037.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case37.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case38.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "values_position": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case038.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case38.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case39.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case039.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case39.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case40.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case040.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case40.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case41.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case041.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case41.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case42.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next2!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case042.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case42.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case43.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case043.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case43.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case44.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "orientation": "rows"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case044.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case44.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case45.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case045.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case45.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case46.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case046.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case46.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case47.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next2!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case047.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case47.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case48.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A4:A5",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "right"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case048.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A4",
+          "keys": [
+            {
+              "chord": [
+                "alt",
+                "shift",
+                "left"
+              ]
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case048.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case48.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case49.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case049.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case49.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case50.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "add_data_field": "Units",
+              "function": "sum"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case050.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case50.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case51.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case051.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case51.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case52.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case052.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Region",
+              "orientation": "rows"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case052.2.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case52.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case53.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case053.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case53.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case54.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case054.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case54.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case55.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next2!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case055.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case55.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case56.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Year",
+              "orientation": "rows"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case056.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case56.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case57.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Year",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case057.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case57.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case58.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case058.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case58.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case59.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Year",
+              "position": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case059.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case59.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case60.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case060.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case60.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case61.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case061.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case61.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case62.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next2!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case062.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case62.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case63.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Product",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case063.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case63.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case64.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case064.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case64.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case65.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Channel",
+              "position": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case065.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case65.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case66.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case066.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case66.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case67.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case067.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case67.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case68.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next2!A1:G25",
+          "destination": "Data!A1"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case068.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case68.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case69.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Year",
+              "orientation": "columns"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case069.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case69.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case70.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Year",
+              "current_page": "2024"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case070.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case70.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case71.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "field": "Year",
+              "orientation": "hidden"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case071.1.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "case71.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

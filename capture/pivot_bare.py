@@ -1,17 +1,20 @@
 """What Excel makes of pivot tables with little on them: page fields alone, columns alone, nothing.
 
-    uv run python -m capture.pivot_bare write JOB_ID OUT_DIR     # the Windows job
-    uv run python -m capture.pivot_bare read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
-    uv run python -m capture.pivot_bare mac                      # <suite>.tsv, the first refresh
+    uv run python -m capture.pivot_bare write JOB_ID OUT_DIR         # the Windows job
+    uv run python -m capture.pivot_bare read JOB_DIR RESULT_DIR      # windows/<suite>.tsv
+    uv run python -m capture.pivot_bare write_written JOB_ID OUT_DIR     # the written tables' job
+    uv run python -m capture.pivot_bare read_written JOB_DIR RESULT_DIR  # <suite>_written.tsv
+    uv run python -m capture.pivot_bare mac                          # <suite>.tsv, first refreshes
 
 ``BUILT``: tables built over the 24 records of ``capture/pivot_field_moves.py`` whose fields and
-values then go (``pivot_settings``, and the menu's Remove by keys), but for their page fields, their
-column field, or none at all; refreshed, moved, and given a field again. ``WRITTEN``: the table
-``columns`` of capture ``pivot_layouts`` written as a library writes a table it never laid out: no
-row or column lines, no items, no cells, the cache without its records or shared items, to be
-refreshed as the file opens (``refreshOnLoad``); with its column field alone, its row field alone, a
-page field alone, or no fields, the empty ones at several locations. A copy is kept before the steps
-(stripped, as ``tests/files/pivot_bare/<case>.xlsx``) and saved after each, and recorded as
+values then go (``pivot_settings``, and the menu's Remove by keys), but for their page fields,
+their column field, or none at all; refreshed, moved, and given a field again. ``WRITTEN``: the
+table ``columns`` of capture ``pivot_layouts`` written as a library writes a table it never laid
+out: no row or column lines, no items but the subtotal's (Excel may quit opening a field with none
+at all: capture ``pivot_load``), no cells, the cache without its records or shared items, to be
+refreshed as the file opens (``refreshOnLoad``); with its column field alone, its row field alone,
+a page field alone, or no fields, the empty ones at several locations. A copy is kept before the
+steps (stripped, as ``tests/files/pivot_bare/<case>.xlsx``) and saved after each, and recorded as
 ``capture/pivot_field_moves.py`` records its own.
 """
 
@@ -77,6 +80,7 @@ WRITTEN: dict[str, tuple[str, str, str]] = {
     "written_nothing_wide": ("none", 'ref="A3:H6" firstHeaderRow="1" firstDataRow="2" '
                              'firstDataCol="1"', ""),
 }  # fmt: skip
+_ITEM = '<items count="1"><item t="default"/></items>'
 _AXES = {"columns": (2, "axisCol", "colFields"), "rows": (0, "axisRow", "rowFields")}
 
 
@@ -88,10 +92,10 @@ def _written_table(case: str, xml: str) -> str:
     placed = ""
     if left in _AXES:
         k, axis, name = _AXES[left]
-        fields[k] = f'<pivotField axis="{axis}" showAll="0"/>'
+        fields[k] = f'<pivotField axis="{axis}" showAll="0">{_ITEM}</pivotField>'
         placed = f'<{name} count="1"><field x="{k}"/></{name}>'
     elif left == "page":
-        fields[1] = '<pivotField axis="axisPage" showAll="0"/>'
+        fields[1] = f'<pivotField axis="axisPage" showAll="0">{_ITEM}</pivotField>'
         placed = '<pageFields count="1"><pageField fld="1" hier="-1"/></pageFields>'
     made = f'<pivotFields count="4">{"".join(fields)}</pivotFields>{placed}'
     xml = re.sub(r"<pivotFields\b.*?</pivotFields>", made, xml)
@@ -128,10 +132,9 @@ def _written(case: str) -> bytes:
     return out.getvalue()
 
 
-CASES: dict[str, list[Step]] = {
-    **{case: steps for case, (_, steps) in BUILT.items()},
-    **{case: [_REFRESH] for case in WRITTEN},
-}
+_OF_BUILT = {case: steps for case, (_, steps) in BUILT.items()}
+_OF_WRITTEN = {case: [_REFRESH] for case in WRITTEN}
+CASES: dict[str, list[Step]] = {**_OF_BUILT, **_OF_WRITTEN}
 
 
 def _copy(k: int, n: int) -> str:
@@ -139,9 +142,9 @@ def _copy(k: int, n: int) -> str:
     return f"case{k:02d}.{n}.xlsx"
 
 
-def _steps() -> dict[str, list[Step]]:
+def _steps(cases: dict[str, list[Step]]) -> dict[str, list[Step]]:
     out: dict[str, list[Step]] = {}
-    for k, (case, steps) in enumerate(CASES.items()):
+    for k, (case, steps) in enumerate(cases.items()):
         every: list[Step] = [*BUILT.get(case, ([], []))[0],
                              {"op": "save_as", "name": _copy(k, 0), "format": "xlsx"}]  # fmt: skip
         for n, step in enumerate(steps, 1):
@@ -150,10 +153,10 @@ def _steps() -> dict[str, list[Step]]:
     return out
 
 
-def bases(folder: Path) -> dict[str, Path]:
+def bases(folder: Path, cases: dict[str, list[Step]]) -> dict[str, Path]:
     folder.mkdir(parents=True, exist_ok=True)
     out = {}
-    for case in CASES:
+    for case in cases:
         out[case] = folder / f"{SUITE}_{case}.xlsx"
         if case in WRITTEN:
             out[case].write_bytes(_written(case))
@@ -163,38 +166,59 @@ def bases(folder: Path) -> dict[str, Path]:
 
 
 def windows_write(job_id: str, out: Path) -> Path:
-    """The Windows job's folder."""
+    """The folder of the Windows job for the tables Excel builds."""
     purpose = (
-        f"{SUITE}: open or build a pivot table with page fields alone, a column field alone or no "
-        "fields, refresh it, move it and give it a field, saving a copy after each"
+        f"{SUITE}: build a pivot table and leave it with page fields alone, a column field alone "
+        "or no fields, refresh it, move it and give it a field, saving a copy after each"
     )
-    return apply_job.write(job_id, out, purpose, _steps(), bases(out / f"{job_id}.bases"))
+    made = bases(out / f"{job_id}.bases", _OF_BUILT)
+    return apply_job.write(job_id, out, purpose, _steps(_OF_BUILT), made)
+
+
+def write_written(job_id: str, out: Path) -> Path:
+    """The folder of the Windows job for the tables written as a library writes them."""
+    purpose = (
+        f"{SUITE}_written: open a workbook whose pivot table a library wrote without laying it "
+        "out, with one field or none, save a copy, refresh the table and save another"
+    )
+    made = bases(out / f"{job_id}.bases", _OF_WRITTEN)
+    return apply_job.write(job_id, out, purpose, _steps(_OF_WRITTEN), made)
+
+
+def _read(suite: str, cases: dict[str, list[Step]], job: Path, result: Path) -> Path:
+    numbers = {case: k for k, case in enumerate(cases)}
+    method = [
+        "method: the job beside this file opens a copy of each case's base (written by",
+        "  capture/pivot_bare.py), builds the table and takes its fields off where the case does,",
+        "  saves a copy (0; kept stripped as tests/files/pivot_bare/<case>.xlsx where Excel built",
+        "  it), takes the case's steps and saves a copy after each, recorded with the number of",
+        "  the step before the kind",
+    ]
+
+    def every(case: str, _: bytes) -> list[list[str]]:
+        out = []
+        for n in range(len(cases[case]) + 1):
+            copy = (result / "artifacts" / _copy(numbers[case], n)).read_bytes()
+            out += [[f"{n}:{row[0]}", *row[1:]] for row in moves.records(copy)]
+        return out
+
+    return apply_job.read(suite, "capture/pivot_bare.py", method, job, result, _steps(cases),
+                          moves.records, case_records=every)  # fmt: skip
 
 
 def windows_read(job: Path, result: Path) -> Path:
     """``tests/captures/windows/pivot_bare.tsv``, its job, and the kept tables."""
     FILES.mkdir(parents=True, exist_ok=True)
-    numbers = {case: k for k, case in enumerate(CASES)}
-    for case in BUILT:
-        path = result / "artifacts" / _copy(numbers[case], 0)
+    for k, case in enumerate(BUILT):
+        path = result / "artifacts" / _copy(k, 0)
         if path.exists():
             (FILES / f"{case}.xlsx").write_bytes(strip(anonymous(path.read_bytes())))
-    method = [
-        "method: the job beside this file opens a copy of each case's base (written by",
-        "  capture/pivot_bare.py), builds the table and takes its fields off where the case does,",
-        "  saves a copy (0; kept stripped as tests/files/pivot_bare/<case>.xlsx), takes the case's",
-        "  steps and saves a copy after each, recorded with the step's number before the kind",
-    ]
+    return _read(SUITE, _OF_BUILT, job, result)
 
-    def every(case: str, _: bytes) -> list[list[str]]:
-        out = []
-        for n in range(len(CASES[case]) + 1):
-            copy = (result / "artifacts" / _copy(numbers[case], n)).read_bytes()
-            out += [[f"{n}:{row[0]}", *row[1:]] for row in moves.records(copy)]
-        return out
 
-    return apply_job.read(SUITE, "capture/pivot_bare.py", method, job, result, _steps(),
-                          moves.records, case_records=every)  # fmt: skip
+def read_written(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/pivot_bare_written.tsv`` and its job."""
+    return _read(f"{SUITE}_written", _OF_WRITTEN, job, result)
 
 
 def mac() -> Path:
@@ -217,5 +241,7 @@ if __name__ == "__main__":
     cli.main(__doc__, {
         "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
         "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
+        "write_written": (write_written, ["job_id", "out:path"], "write the written tables' job"),
+        "read_written": (read_written, ["job:path", "result:path"], "read that job's result"),
         "mac": (mac, [], "run the first refreshes in Excel for Mac"),
     })  # fmt: skip
