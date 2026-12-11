@@ -70,6 +70,8 @@ def _table(xml: str, case: str) -> str:
     xml = pivot_mixed_forms._mixed(xml, plain, options)
     if "page" in options:
         xml = pivot_values_rows._to_page(xml, 2)
+        lines = '<colItems count="1"><i/></colItems>'  # Excel lays them out anew
+        xml = re.sub(r"<colItems\b.*?</colItems>", lines, xml, flags=re.S)
     if "v2" in options:
         xml = pivot_forms_more._values_on_rows(xml, 2)
     if case.startswith("indent"):
