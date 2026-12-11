@@ -1041,10 +1041,12 @@ def layout(
             )
             for level, position in enumerate(members):
                 if level < deepest:  # an outer item: on a line of its own, or in tabular form
-                    if levels[level].own:  # beside the first line inside it
-                        continue
+                    # beside the first line inside it; repeated on the others but in compact form,
+                    # whose column is the inner items' (captures pivot_mixed_forms,
+                    # pivot_forms_more)
+                    again = rows[level] in repeat and levels[level].column != levels[deepest].column
                     above = total or shown_before[: level + 1] == members[: level + 1]
-                    if above and rows[level] not in repeat:
+                    if (levels[level].own or above) and not again:
                         continue
                 shown = item(rows[level], position)
                 value = _label(shown, date1904)

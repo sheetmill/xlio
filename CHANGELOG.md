@@ -76,7 +76,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the table that a value is shown relative to an item of (capture `pivot_off_base`).
 - Pivot tables whose row fields are in different forms, compact, outline and tabular, each laid out by
   its own, and the classic layout with two or more values alone (capture `pivot_mixed_forms`, both
-  platforms).
+  platforms), the table's own formats, blank lines, subtotals by function and the values on the rows
+  beside them too (capture `pivot_forms_more`). A field in outline form that repeats its labels
+  repeats them on the lines inside its items.
 - `PivotTable.empty_text`, `show_empty`, `error_text` and `merge_labels`: what empty cells and
   error values show, and item labels merged, as `add_pivot_table` takes them.
 - `xlio.edit.Workbook.set_slicer_items(cache, items, refreshes)` and

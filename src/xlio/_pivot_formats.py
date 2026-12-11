@@ -61,7 +61,6 @@ from xlio._pivot_write import (
     _column_fields,
     chosen_items,
     identity,
-    mixed_form,
     page_places,
     pairs,
     row_levels,
@@ -261,7 +260,7 @@ class _Grid:
     def separate(self, field: int) -> bool:
         """Whether ``field``'s totals are on a subtotal line of their own."""
         f = self.table.fields[field]
-        return self.tabular or not f.subtotal_top
+        return self.tabular or not f.subtotal_top or not f.outline
 
     def column_of(self, level: int) -> int:
         """Where a row level's labels start: outline form gives a field a column too."""
@@ -286,12 +285,12 @@ class _Grid:
         """Sheet column ``k``'s member at column level ``level``.
 
         The data field at the values field's level; ``None`` where the line has none (a
-        subtotal's or the grand total's).
+        subtotal's or the grand total's, and of a field hidden under a collapsed item).
         """
         _, members, _, d = self.sheet_cols[k]
         if level == self.vlevel:
             return d or 0
-        return members[level] if level < len(members) else None
+        return members[level] if level < len(members) and members[level] != ALL_ITEMS else None
 
     def column_picks(
         self, refs: Sequence[Reference], collapsed: bool, outline: bool = False
@@ -556,7 +555,9 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
             ):
                 out |= {(g.first_row + k, c) for c in range(g.column_of(deepest), last + 1)}
         return out
-    own = f.outline and not g.tabular
+    # on a line of its own: by its own form, the innermost field's by the table's
+    tabular = g.tabular or (deepest < len(g.rows) - 1 and not g.table.fields[field].outline)
+    own = f.outline and not tabular
     for k, (members, kind) in enumerate(g.row_lines):
         if kind == "grand" or len(members) < deepest + 1 or not _matches(members, row_refs, level):
             continue
@@ -564,7 +565,7 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
             (kind == "subtotal" and g.separate(field)) or kind in FUNCTIONS)  # fmt: skip
         items = [i for i in g.table.fields[field].items if i.type == "data"]
         spot = members[deepest] if len(members) > deepest else -1
-        if totals and g.tabular and 0 <= spot < len(items) and not items[spot].show_details:
+        if totals and tabular and 0 <= spot < len(items) and not items[spot].show_details:
             # a collapsed item's line in tabular form: its label across the label columns
             out |= {(g.first_row + k, c) for c in range(g.column_of(deepest), last + 1)}
             continue  # (capture pivot_collapsed_formats)
@@ -888,8 +889,6 @@ def _check(
     on_rows = -2 in table.row_fields
     if page_places(table)[2] > 1:
         raise ValueError("pivot formats on a table with its page fields across columns")
-    if mixed_form(table):
-        raise ValueError("pivot formats on a table whose row fields are in different forms")
     if any(line.type in FUNCTIONS for line in refresh.column_lines) or (
         on_rows and any(line.type in FUNCTIONS for line in refresh.row_lines)
     ):

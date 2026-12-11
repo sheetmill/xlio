@@ -3057,9 +3057,6 @@ def _check_pivot(
     source = table.cache.source
     if source is None or source.type != "worksheet" or (source.ref is None and source.name is None):
         raise ValueError("a pivot table whose source is not a range of the workbook")
-    if -2 in table.row_fields and mixed_form(table):
-        raise ValueError("a pivot table with its values on the rows and row fields in different "
-                         "forms")  # fmt: skip
     rows = [i for i in table.row_fields if i >= 0]
     cols = [i for i in table.column_fields if i >= 0]
     if not table.data_fields and table.page_fields:
