@@ -69,7 +69,7 @@ from xlio._pivot import (
     PivotStyleInfo,
     PivotTable,
 )
-from xlio._write import number_text
+from xlio._write import attribute_escape, number_text
 
 __all__ = [
     "Layout",
@@ -348,9 +348,7 @@ def identity(value: CacheValue) -> tuple[Any, ...]:
 
 
 def _esc(text: str) -> str:
-    return (
-        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
-    )
+    return attribute_escape(text)
 
 
 def _iso(value: datetime.datetime) -> str:

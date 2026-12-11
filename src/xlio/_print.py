@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from xlio._book import DefinedName
+from xlio._cells import unescape
 from xlio._types import choice, finite, flag, integer, local, unsigned
 
 __all__ = [
@@ -151,7 +152,7 @@ class PageSetup:
 
 def read_header_footer(element: ET.Element) -> HeaderFooter:
     """A ``headerFooter`` element."""
-    texts = {local(c.tag): c.text or "" for c in element}
+    texts = {local(c.tag): unescape(c.text or "") for c in element}
     get = element.get
     return HeaderFooter(
         texts.get("oddHeader"),

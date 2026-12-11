@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from xlio import ns
+from xlio._cells import xstring
 from xlio._styles import DifferentialFormat, _dxf
 from xlio._types import Color, choice, flag, integer, local, ranges, unsigned
 
@@ -324,7 +325,7 @@ def _rule(element: ET.Element, dxfs: Sequence[DifferentialFormat], *, extension:
         dxf_id,
         flag(get("stopIfTrue"), False),
         get("operator"),
-        get("text"),
+        xstring(get("text")),
         get("timePeriod"),
         integer(get("rank")),
         flag(get("percent"), False),

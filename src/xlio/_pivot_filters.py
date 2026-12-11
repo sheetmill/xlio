@@ -112,6 +112,13 @@ def kind_of(filter_type: str) -> str:
     raise ValueError(f"no pivot filter of type {filter_type!r}")
 
 
+def _xml(text: str) -> str:
+    """A filter criterion's text, as the AutoFilter's reader gives it back (escapes as stored)."""
+    return (
+        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    )
+
+
 def _unescaped(text: str) -> str | None:
     """A criterion's literal text, its ``~`` escapes undone; ``None`` with a live wildcard."""
     if re.search(r"(?<!~)(?:~~)*[*?]", text):
@@ -212,14 +219,14 @@ def _rewritten(element: bytes, f: PivotFilter, today: datetime.date, date1904: b
     if f.filter_type == "captionEqual" and len(custom) == 1 and read[0] is None:
         literal = _unescaped(written[0])
         if custom[0].operator == "equal" and literal is not None:
-            listed = f'<filters><filter val="{_esc(literal)}"/></filters>'
+            listed = f'<filters><filter val="{_xml(literal)}"/></filters>'
             return _first(rb"<customFilters\b.*?</customFilters>", element, listed.encode())
         return element
     values = iter(zip(written, read, strict=True))
 
     def criterion(m: re.Match[bytes]) -> bytes:
         old, new = next(values)
-        return m[0] if new is None or new == old else m[1] + _esc(new).encode() + b'"'
+        return m[0] if new is None or new == old else m[1] + _xml(new).encode() + b'"'
 
     return _CRITERION.sub(criterion, element, count=len(custom))
 

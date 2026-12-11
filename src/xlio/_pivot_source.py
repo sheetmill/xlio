@@ -19,8 +19,10 @@ from collections.abc import Callable, Collection, Mapping, Sequence
 from xml.sax.saxutils import unescape
 
 from xlio import _pivot_moves
+from xlio._cells import unescape as x_unescape
 from xlio._pivot import CacheValue, PivotCache
 from xlio._pivot_write import _NEIGHBORS, identity
+from xlio._write import attribute_escape
 
 __all__ = [
     "broken_groupings",
@@ -37,7 +39,7 @@ _DATA = 4294967294  # a reference's field: the values field
 
 
 def _esc(text: str) -> str:
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")
+    return attribute_escape(text)
 
 
 def field_map(old: Sequence[str], new: Sequence[str]) -> list[int | None]:
@@ -204,7 +206,7 @@ def rebuilt_cache(
 
 
 def _text(value: bytes) -> str:
-    return unescape(value.decode(), {"&quot;": '"', "&apos;": "'"})
+    return x_unescape(unescape(value.decode(), {"&quot;": '"', "&apos;": "'"}))
 
 
 def _attributes(field: bytes) -> dict[str, str]:

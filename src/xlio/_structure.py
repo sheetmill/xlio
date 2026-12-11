@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from typing import BinaryIO, Literal
 
 from xlio import ns
-from xlio._cells import ROW_ATTRIBUTES, _row
+from xlio._cells import ROW_ATTRIBUTES, _row, xstring
 from xlio._conditional import Extension
 from xlio._package import PackageError
 from xlio._print import PageBreak, PageSetup, read_breaks, read_page_setup
@@ -846,9 +846,9 @@ def _records(
                     Hyperlink(
                         link.get("ref", ""),
                         targets.get(rid) if rid is not None else None,
-                        link.get("location"),
-                        link.get("tooltip"),
-                        link.get("display"),
+                        xstring(link.get("location")),
+                        xstring(link.get("tooltip")),
+                        xstring(link.get("display")),
                         rid,
                         link,
                     )

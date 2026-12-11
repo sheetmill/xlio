@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
+from xlio._cells import xstring
 from xlio._types import choice, flag, local
 
 __all__ = [
@@ -124,10 +125,10 @@ def _read(element: ET.Element, extension: bool) -> DataValidation:
         flag(get("showErrorMessage"), False),
         choice(get("errorStyle"), _STYLES, "stop"),
         choice(ime, _IME, "noControl") if ime in _IME else None,
-        get("errorTitle"),
-        get("error"),
-        get("promptTitle"),
-        get("prompt"),
+        xstring(get("errorTitle")),
+        xstring(get("error")),
+        xstring(get("promptTitle")),
+        xstring(get("prompt")),
         sqref,
         extension,
         element,

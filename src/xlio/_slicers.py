@@ -11,8 +11,9 @@ import datetime
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, overload
 
+from xlio._cells import unescape
 from xlio._types import Unparsed, choice, finite, flag, integer, local, unsigned
 
 EMU_PER_POINT = 12700
@@ -169,6 +170,15 @@ class Timeline:
     show_scrollbar: bool = True
 
 
+@overload
+def _x(text: str) -> str: ...
+@overload
+def _x(text: str | None) -> str | None: ...
+def _x(text: str | None) -> str | None:
+    """A text attribute with its ``_xHHHH_`` escapes decoded, as a pivot cache's are."""
+    return None if text is None else unescape(text)
+
+
 def _date(text: str | None) -> datetime.datetime | None:
     if text is None:
         return None
@@ -193,7 +203,7 @@ def _tables(
         if local(t.tag) != "pivotTable" or sheet is None:
             unparsed.append(Unparsed(f"{root}/pivotTables/{local(t.tag)}", t))
         else:
-            out.append((sheet, t.get("name", "")))
+            out.append((sheet, _x(t.get("name", ""))))
     return tuple(out)
 
 
@@ -239,7 +249,7 @@ def read_slicer_cache(root: ET.Element, part: str, sheets: Mapping[int, str]) ->
                                flag(i.get("nd"), False))
                     for i in c if local(i.tag) == "i"
                 ]  # fmt: skip
-    return SlicerCache(root.get("name", ""), root.get("sourceName", ""), cache_id, tables,
+    return SlicerCache(root.get("name", ""), _x(root.get("sourceName", "")), cache_id, tables,
                        tuple(items), sort, cross, show_missing, olap, part,
                        tuple(unparsed), lists, hides)  # fmt: skip
 
@@ -267,7 +277,7 @@ def read_timeline_cache(root: ET.Element, part: str, sheets: Mapping[int, str]) 
                     unparsed.append(Unparsed(f"timelineCacheDefinition/state/{local(c.tag)}", c))
         else:
             unparsed.append(Unparsed(f"timelineCacheDefinition/{name}", child))
-    return TimelineCache(root.get("name", ""), root.get("sourceName", ""), cache_id, tables,
+    return TimelineCache(root.get("name", ""), _x(root.get("sourceName", "")), cache_id, tables,
                          kind, selection, bounds, part, tuple(unparsed))  # fmt: skip
 
 
@@ -277,7 +287,7 @@ def read_slicers(root: ET.Element) -> list[Slicer]:
         Slicer(
             s.get("name", ""),
             s.get("cache", ""),
-            s.get("caption"),
+            _x(s.get("caption")),
             finite(s.get("rowHeight"), 0) / EMU_PER_POINT,
             unsigned(s.get("columnCount"), 1),
             unsigned(s.get("level"), 0),
@@ -295,7 +305,7 @@ def read_timelines(root: ET.Element) -> list[Timeline]:
         Timeline(
             t.get("name", ""),
             t.get("cache", ""),
-            t.get("caption"),
+            _x(t.get("caption")),
             unsigned(t.get("level"), 0),
             unsigned(t.get("selectionLevel"), 0),
             _date(t.get("scrollPosition")),

@@ -19,6 +19,7 @@ from collections.abc import Callable, Sequence
 from xlio._clear import Box, ref_of
 from xlio._datavalidation import EXT_DATA_VALIDATIONS, DataValidation
 from xlio._extlist import add_entry, entry_span
+from xlio._write import attribute_escape, formula_escape
 
 __all__ = ["prepare"]
 
@@ -33,14 +34,12 @@ AFTER = ("hyperlinks", "printOptions", "pageMargins", "pageSetup", "headerFooter
 
 
 def _esc(text: str) -> str:
-    return (
-        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
-    )
+    return attribute_escape(text)
 
 
 def _text(text: str) -> str:
     """Element text: quotes stay as they are, as Excel writes a formula's."""
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return formula_escape(text)
 
 
 def _attrs(v: DataValidation, sqref: str | None, uid: bool) -> str:

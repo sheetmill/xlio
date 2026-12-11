@@ -16,6 +16,7 @@ from typing import Literal
 
 from xlio._hooks import ORDER, Hook, Insert, Stage
 from xlio._print import HeaderFooter, PageMargins, PrintOptions
+from xlio._write import text_escape
 
 _ATTR = re.compile(rb"""([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
 # CT_PageSetup's attributes in the schema's order (ECMA-376 Part 1, 18.3.1.63).
@@ -156,7 +157,7 @@ def _options(prefix: str, options: PrintOptions) -> str:
 
 
 def _esc(text: str) -> str:
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return text_escape(text)
 
 
 def _header_footer(prefix: str, hf: HeaderFooter) -> str:

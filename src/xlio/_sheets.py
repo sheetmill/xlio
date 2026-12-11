@@ -58,7 +58,7 @@ from xlio._edit import PackageEdit
 from xlio._layout import SheetFormat, new_format
 from xlio._package import ReadLimits
 from xlio._restyle import ColorSpec, color_element
-from xlio._write import with_attrs
+from xlio._write import attribute_escape, formula_escape, with_attrs
 
 __all__ = [
     "Activate",
@@ -344,12 +344,11 @@ def _escape(text: str) -> str:
 def _attr_text(text: str) -> str:
     """``text`` as an attribute's value, as Excel writes a name's comment.
 
-    Escaped, a line break written ``_x000a_`` (``tests/captures/windows/name_comment.tsv``); a
-    carriage return and a tab in the same form, and an underscore that would read as such an
-    escape written ``_x005F_``, as the schema's string escapes have it (not captured).
+    Escaped, a line break written ``_x000a_`` (``tests/captures/windows/name_comment.tsv``), every
+    control character in the same form and an underscore that would read as such an escape
+    written ``_x005f_``, as Excel writes a pivot cache's text (capture ``pivot_control_text``).
     """
-    text = re.sub(r"_(x[0-9A-Fa-f]{4}_)", r"_x005F_\1", text)
-    return _escape(text).replace("\r", "_x000d_").replace("\n", "_x000a_").replace("\t", "_x0009_")
+    return attribute_escape(text)
 
 
 def _unescape(text: str) -> str:
@@ -363,7 +362,12 @@ def _unescape(text: str) -> str:
 
 
 def _check_sheet_name(name: str, taken: Sequence[str]) -> None:
-    if not name or len(name) > 31 or any(ch in name for ch in "[]:*?/\\"):
+    if (
+        not name
+        or len(name) > 31
+        or any(ch in name for ch in "[]:*?/\\")
+        or any(ch < " " for ch in name)
+    ):
         raise ValueError(f"not a sheet name Excel takes: {name!r}")
     if name[0] == "'" or name[-1] == "'" or name.casefold() == "history":
         raise ValueError(f"not a sheet name Excel takes: {name!r}")
@@ -516,7 +520,7 @@ class _Workbook:
             name = _BUILT_IN[name.casefold()]
         else:
             check_name(name)
-        text = _escape(change.text)
+        text = formula_escape(change.text)
         comment = {} if change.comment is None else {"comment": _attr_text(change.comment)}
         if change.hidden:
             comment["hidden"] = "1"

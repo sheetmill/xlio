@@ -11,7 +11,6 @@ import re
 from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Any, NamedTuple
-from xml.sax.saxutils import escape
 
 from xlio._edit import PackageEdit
 from xlio._extlist import add_entry, entry_span
@@ -19,7 +18,7 @@ from xlio._hooks import Stage
 from xlio._pictures_write import DrawingBox, anchored, drawing_of
 from xlio._pivot_change import with_attributes
 from xlio._slicers import EMU_PER_POINT, Slicer, SlicerCache, Timeline, TimelineCache
-from xlio._write import number_text
+from xlio._write import attribute_escape, number_text
 
 _DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
 _MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -112,7 +111,7 @@ class SetView:
 
 
 def _text(text: str) -> str:
-    return escape(text, {'"': "&quot;"})
+    return attribute_escape(text)
 
 
 def unique(name: str, taken: Collection[str], gap: str = "") -> str:

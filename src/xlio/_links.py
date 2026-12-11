@@ -19,6 +19,7 @@ from dataclasses import dataclass
 import xlio
 from xlio._clear import Box, _links_hook, _touched, _unrelate, ref_of
 from xlio._edit import PackageEdit
+from xlio._write import attribute_escape
 
 __all__ = ["HYPERLINK", "LinkStep", "prepare"]
 
@@ -43,9 +44,7 @@ class LinkStep:
 
 
 def _escape(text: str) -> str:
-    return (
-        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
-    )
+    return attribute_escape(text)
 
 
 def _element(prefix: bytes, step: LinkStep, rid: str | None, uid: bool) -> bytes:

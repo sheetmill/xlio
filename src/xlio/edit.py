@@ -161,7 +161,7 @@ from xlio._theme import read_theme
 from xlio._types import cell_ref
 from xlio._validation import prepare as prepare_validations
 from xlio._workbook import SheetState as SheetStateValue
-from xlio._write import Blank, Cell, Edit, FileValue, Fill, Layout, Restyle, apply
+from xlio._write import Blank, Cell, Edit, FileValue, Fill, Layout, Restyle, apply, refuse_unsafe
 
 _Source = str | os.PathLike[str] | BinaryIO
 ClearKind = Literal["hyperlinks", "notes", "conditional_formats", "data_validations"]
@@ -702,11 +702,14 @@ class Sheet:
 
         Raises:
             ValueError: A range off the grid, or a link with both a target and a location, or
-                neither.
+                neither, or a target holding a control character other than a tab or a line
+                break, which a relationship cannot hold.
         """
         _range_ref(first_row, first_column, last_row, last_column)
         if (link.target is None) == (link.location is None):
             raise ValueError("a link needs a target or a location, not both")
+        if link.target is not None:
+            refuse_unsafe(link.target, "a link's target")
         self._links.append(LinkStep((first_row, first_column, last_row, last_column),
                                     link.target, link.location, link.tooltip,
                                     link.display))  # fmt: skip
@@ -1013,8 +1016,12 @@ class Sheet:
 
         Raises:
             ValueError: A cell off the grid, or one given a note or a threaded comment in this
-                edit. At the save: a cell that has a note or a threaded comment.
+                edit; a text or an author holding a control character other than a tab or a line
+                break, which a threaded comment's part cannot hold. At the save: a cell that has a
+                note or a threaded comment.
         """
+        for given in (text, author, *(x for reply in replies for x in reply)):
+            refuse_unsafe(given, "a threaded comment's text or author")
         thread = (tuple((a, t) for a, t in replies), when)
         self._note(NoteStep(row, column, text, author, box, thread))
 
@@ -1044,9 +1051,13 @@ class Sheet:
                 clock at the save.
 
         Raises:
-            ValueError: A cell off the grid. At the save: a cell without a threaded comment.
+            ValueError: A cell off the grid; a text or an author holding a control character other
+                than a tab or a line break, which a threaded comment's part cannot hold. At the
+                save: a cell without a threaded comment.
         """
         _range_ref(row, column, row, column)
+        refuse_unsafe(text, "a threaded comment's text")
+        refuse_unsafe(author, "a threaded comment's author")
         self._replies.append(ReplyStep(row, column, text, author, when))
 
     def _note(self, step: NoteStep) -> None:

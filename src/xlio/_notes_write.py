@@ -36,8 +36,10 @@ import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from xlio._cells import unescape
 from xlio._clear import ref_of
 from xlio._edit import PackageEdit
+from xlio._write import text_escape
 
 __all__ = ["NoteBox", "NoteStep", "prepare"]
 
@@ -139,8 +141,8 @@ def _unesc(text: bytes) -> str:
     s = text.decode()
     s = re.sub(r"&#x([0-9A-Fa-f]+);", lambda m: chr(int(m[1], 16)), s)
     s = re.sub(r"&#(\d+);", lambda m: chr(int(m[1])), s)
-    return s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace(
-        "&apos;", "'").replace("&amp;", "&")  # fmt: skip
+    return unescape(s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace(
+        "&apos;", "'").replace("&amp;", "&"))  # fmt: skip
 
 
 def _uid() -> str:
@@ -168,7 +170,7 @@ def _cell(ref: str) -> tuple[int, int]:
 
 def _t(text: str) -> str:
     space = ' xml:space="preserve"' if text != text.strip() else ""
-    return f"<t{space}>{_esc(text)}</t>"
+    return f"<t{space}>{text_escape(text)}</t>"
 
 
 def _when(moment: datetime.datetime | None) -> str:
@@ -211,7 +213,7 @@ def _author_index(text: bytes, name: str) -> tuple[bytes, int]:
             block = re.search(rb"<" + re.escape(p) + rb"authors\b[^>]*>", text)
             assert block is not None
         at = block.end()
-    element = b"<" + p + b"author>" + _esc(name).encode() + b"</" + p + b"author>"
+    element = b"<" + p + b"author>" + text_escape(name).encode() + b"</" + p + b"author>"
     return text[:at] + element + text[at:], len(authors)
 
 

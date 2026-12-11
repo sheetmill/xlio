@@ -26,6 +26,7 @@ __all__ = [
     "read_cells",
     "read_shared_strings",
     "unescape",
+    "xstring",
 ]
 
 _CHUNK = 1 << 16
@@ -43,6 +44,11 @@ _MAX_ROW = 1_048_576
 _MAX_COL = 16_384
 _INF = float("inf")
 _DBL_MIN = 2.2250738585072014e-308  # the smallest normal double
+
+
+def xstring(text: str | None) -> str | None:
+    """A text attribute as Excel reads it, decoded by :func:`unescape`; ``None`` for none."""
+    return None if text is None else unescape(text)
 
 
 def unescape(text: str) -> str:

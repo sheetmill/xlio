@@ -16,6 +16,7 @@ from collections.abc import Mapping, Sequence
 from xml.sax.saxutils import unescape
 
 from xlio import _pivot_moves
+from xlio._cells import unescape as x_unescape
 from xlio._pivot import (
     _NO_INDENT,
     OPTIONS,
@@ -348,7 +349,7 @@ def readdressed(data: bytes, old: tuple[int, str], new: tuple[int, str]) -> byte
     """
 
     def entry(m: re.Match[bytes]) -> bytes:
-        attrs = {k: unescape(v.decode(), {"&quot;": '"'})
+        attrs = {k: x_unescape(unescape(v.decode(), {"&quot;": '"'}))
                  for k, v in re.findall(rb'(\w+)="([^"]*)"', m[0])}  # fmt: skip
         if (attrs.get(b"tabId"), attrs.get(b"name", "").casefold()) != (
                 str(old[0]), old[1].casefold()):  # fmt: skip

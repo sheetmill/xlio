@@ -31,6 +31,9 @@ it out and writes the cache, its records, the table and its cells as Excel does.
   too; report filters; merged, repeated and collapsed labels; blank lines; borders where the table
   has no style. A source whose columns changed, or whose values no longer fit a grouping, changes
   the fields as in Excel, and a table without room shows `#SPILL!` in one cell.
+- Text holding control characters, or written like `_xHHHH_`, is written in a pivot cache, a
+  table and a slicer in Excel's form (`_xhhhh_`, capture `pivot_control_text`) and read back as
+  the cells hold it.
 - A refresh keeps what a person did to the table: the formats given to parts of it and the
   conditional formats of its fields (each of the dialog's "Apply Rule To" choices) go where their
   cells go, and filters, sorts, slicers' and timelines' choices, calculated items and renamed
@@ -142,6 +145,17 @@ Sheets and workbooks.
   totals) `totals_row_dxf_id`, which it ignored.
 - A table, picture or note added to a sheet whose root binds no `r` prefix (openpyxl's sheets) is
   no longer written with an unbound `r:id`: the root declares the namespace, as Excel's do.
+- Text holding a control character (U+0001 to U+001F but tab and line feed) broke the part it was
+  written into, which then no longer opened: a hyperlink's display or tooltip, a conditional
+  format's text and formulas, a data validation's prompt, error and formulas, a note's text and
+  author, a header or footer, a defined name's formula or comment. Each is written in Excel's
+  `_xHHHH_` form now, and a literal `_xHHHH_` with its underscore escaped, so that the text reads
+  back as given; formulas, taken in file form, keep the rest as given. Where a part has no such
+  form (a threaded comment, a link's target, a sheet's name), the text is refused by name. The
+  reader decodes the form in hyperlinks, validations, a rule's text, headers and footers, as Excel
+  does.
+- A cell given a text that spells the escape of a stored shared string (`a_x0002_b`, beside a
+  stored `a\x02b`) showed that string: the shared strings are matched as the cells show them.
 - `xlio.edit.Sheet.set_calculated_column` adds the column's differential format to `styles.xml`
   once: each further `save`, `save_to` or `Package.workbook()` while the change is pending added
   it again and moved the column's `dataDxfId` to the new copy.

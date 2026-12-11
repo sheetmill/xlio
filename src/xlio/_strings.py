@@ -21,6 +21,7 @@ import xml.parsers.expat
 from collections.abc import Callable, Collection
 from typing import BinaryIO
 
+from xlio._cells import unescape
 from xlio._package import PackageError
 
 SHARED_STRINGS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings"
@@ -81,7 +82,7 @@ class SharedStrings:
             if depth == 3 and local == "t":
                 in_t = False
             if depth == 2 and local == "si":
-                text = "".join(texts)
+                text = unescape("".join(texts))  # as the cell shows it
                 if plain and text in wanted and text not in self._found:
                     self._found[text] = self.entries
                 self.entries += 1

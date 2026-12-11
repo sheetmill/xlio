@@ -110,6 +110,49 @@ def text_escape(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+_ATTRIBUTE_ESCAPED = re.compile(r"_(?=x[0-9A-Fa-f]{4}_)|[\x00-\x1f\ud800-\udfff\ufffe\uffff]")
+
+
+def attribute_escape(text: str) -> str:
+    """Text as an attribute's value, in the form Excel writes a pivot cache's and a table's.
+
+    Every control character, tab and line breaks included, as ``_xhhhh_`` in lower case, and the
+    underscore of a literal ``_xHHHH_`` as ``_x005f_`` (capture ``pivot_control_text``); then XML's
+    escapes.
+    """
+    text = _ATTRIBUTE_ESCAPED.sub(
+        lambda m: "_x005f_" if m[0] == "_" else f"_x{ord(m[0]):04x}_", text
+    )
+    return (
+        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    )
+
+
+_UNSAFE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+_FORMULA_ESCAPED = re.compile(r"[\x00-\x08\x0b-\x1f\ud800-\udfff\ufffe\uffff]")
+
+
+def formula_escape(text: str) -> str:
+    """Text taken in file form (a formula) as an element's content.
+
+    The characters XML cannot hold, and a carriage return, as ``_xHHHH_``; nothing else of the text
+    changes, so that a formula read from a file is written back as it was.
+    """
+    text = _FORMULA_ESCAPED.sub(lambda m: f"_x{ord(m[0]):04X}_", text)
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def refuse_unsafe(text: str, what: str) -> None:
+    """Refuse text a part without OOXML's ``_xHHHH_`` form cannot hold.
+
+    Raises:
+        ValueError: A control character other than a tab or a line break, named with ``what``.
+    """
+    found = _UNSAFE.search(text)
+    if found is not None:
+        raise ValueError(f"{what} holding the control character U+{ord(found[0]):04X}")
+
+
 def _same(old_type: str, old: str | None, new: FileValue) -> bool:
     kind, value = new
     if old is None:

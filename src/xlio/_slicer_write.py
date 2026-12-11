@@ -12,7 +12,6 @@ import datetime
 import re
 from collections.abc import Mapping, Sequence
 from typing import Any, NamedTuple
-from xml.sax.saxutils import escape
 
 from xlio._collate import slicer_order
 from xlio._pivot import CacheField, PivotItem, PivotTable
@@ -21,6 +20,7 @@ from xlio._pivot_filters import BLOCK, FILTER, kind_of
 from xlio._pivot_members import field_items, is_grouped, record_items
 from xlio._pivot_write import PivotRefresh, chosen_items, identity, serial
 from xlio._slicers import SlicerCache, SlicerItem, TimelineCache
+from xlio._write import attribute_escape
 
 
 class Member(NamedTuple):
@@ -384,7 +384,7 @@ def connected(
 
 
 def _table_xml(prefix: str, sheet_id: int, name: str) -> bytes:
-    named = escape(name, {'"': "&quot;"})
+    named = attribute_escape(name)
     return f'<{prefix}pivotTable tabId="{sheet_id}" name="{named}"/>'.encode()
 
 
@@ -599,7 +599,7 @@ def _date_filter(timeline: TimelineCache, field: int, number: int, date1904: boo
     start, end = (
         int(serial(datetime.datetime(d.year, d.month, d.day), date1904)) for d in timeline.selection
     )
-    name = escape(timeline.source_name, {'"': "&quot;"})
+    name = attribute_escape(timeline.source_name)
     return (
         f'<filter fld="{field}" type="dateBetween" evalOrder="-1" id="{number}" name="{name}">'
         '<autoFilter ref="A1"><filterColumn colId="0"><customFilters and="1">'

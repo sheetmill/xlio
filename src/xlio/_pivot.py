@@ -11,8 +11,9 @@ import datetime
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
-from typing import Any, BinaryIO, Literal, TypeAlias, cast
+from typing import Any, BinaryIO, Literal, TypeAlias, cast, overload
 
+from xlio._cells import unescape
 from xlio._errors import ErrorCode
 from xlio._tables import AutoFilter, read_autofilter
 from xlio._types import Unparsed, choice, double, finite, flag, integer, local, unsigned
@@ -684,6 +685,18 @@ OPTIONS: dict[str, tuple[str, bool]] = {
 """A table's options that are one attribute each: its name, and what a file without it says."""
 
 
+@overload
+def _x(text: str) -> str: ...
+@overload
+def _x(text: str | None) -> str | None: ...
+def _x(text: str | None) -> str | None:
+    """A text attribute as Excel reads it, ``_xHHHH_`` escapes decoded.
+
+    As Excel writes text in a pivot cache and a table (capture ``pivot_control_text``).
+    """
+    return None if text is None else unescape(text)
+
+
 def _value(item: ET.Element) -> CacheValue:
     kind, text = local(item.tag), item.get("v")
     if kind == "m" or text is None:
@@ -702,7 +715,7 @@ def _value(item: ET.Element) -> CacheValue:
             return datetime.datetime.fromisoformat(text)
         except ValueError:
             return text
-    return text
+    return unescape(text)
 
 
 _FLAGS = {
@@ -850,7 +863,7 @@ def _calculated(
         xs = [x for r in references for x in r if local(x.tag) == "x"]
         k = integer(references[0].get("field")) if len(references) == 1 else None
         item = integer(xs[0].get("v")) if len(xs) == 1 else None
-        formula = c.get("formula")
+        formula = _x(c.get("formula"))
         if (
             formula is not None
             and k is not None
@@ -886,9 +899,9 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
             sheet = next((c for c in child if local(c.tag) == "worksheetSource"), None)
             source = PivotSource(
                 choice(child.get("type"), _SOURCES, "worksheet"),
-                sheet.get("sheet") if sheet is not None else None,
+                _x(sheet.get("sheet")) if sheet is not None else None,
                 sheet.get("ref") if sheet is not None else None,
-                sheet.get("name") if sheet is not None else None,
+                _x(sheet.get("name")) if sheet is not None else None,
             )
             unparsed += [
                 Unparsed(f"cacheSource/{local(c.tag)}", c)
@@ -914,10 +927,10 @@ def read_cache(root: ET.Element, part: str, cache_id: int | None) -> PivotCache:
                         unparsed.append(Unparsed(f"cacheField/{local(c.tag)}", c))
                 fields.append(
                     CacheField(
-                        f.get("name", ""),
+                        _x(f.get("name", "")),
                         items,
                         unsigned(f.get("numFmtId"), 0),
-                        f.get("formula"),
+                        _x(f.get("formula")),
                         grouped,
                         **_flags(shared),
                         group=group,
@@ -1028,7 +1041,7 @@ def _field(element: ET.Element, cache: CacheField | None, unparsed: list[Unparse
                     kind,
                     index,
                     value,
-                    item.get("n"),
+                    _x(item.get("n")),
                     flag(item.get("h"), False),
                     flag(item.get("sd"), True),
                     flag(item.get("m"), False),
@@ -1046,7 +1059,7 @@ def _field(element: ET.Element, cache: CacheField | None, unparsed: list[Unparse
     axis = element.get("axis")
     return PivotField(
         cache.name if cache is not None else "",
-        element.get("name"),
+        _x(element.get("name")),
         choice(axis, _AXES, "axisRow") if axis in _AXES else None,
         flag(element.get("dataField"), False),
         tuple(items),
@@ -1156,12 +1169,12 @@ def _filter(element: ET.Element, unparsed: list[Unparsed]) -> PivotFilter:
         element.get("type", "unknown"),
         unsigned(element.get("id"), 0),
         _signed(element.get("evalOrder"), 0),
-        element.get("name"),
+        _x(element.get("name")),
         auto_filter,
         whole_day,
         integer(element.get("iMeasureFld")),
-        element.get("stringValue1"),
-        element.get("stringValue2"),
+        _x(element.get("stringValue1")),
+        _x(element.get("stringValue2")),
     )
 
 
@@ -1222,7 +1235,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
                 PageField(
                     unsigned(p.get("fld"), 0),
                     integer(p.get("item")),
-                    p.get("name"),
+                    _x(p.get("name")),
                     p.get("cap"),
                 )
                 for p in child
@@ -1231,7 +1244,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         elif name == "dataFields":
             data = [
                 DataField(
-                    d.get("name", ""),
+                    _x(d.get("name", "")),
                     unsigned(d.get("fld"), 0),
                     choice(d.get("subtotal"), _DATA_FUNCTIONS, "sum"),
                     _show_as(d),
@@ -1272,7 +1285,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
     custom_lists = options.pop("custom_list_sort")
     indent = unsigned(get("indent"), 1)
     return PivotTable(
-        get("name", ""),
+        _x(get("name", "")),
         cache,
         location,
         tuple(fields),
@@ -1282,9 +1295,9 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         tuple(data),
         row_items,
         column_items,
-        get("dataCaption", "Values"),
-        get("grandTotalCaption"),
-        get("rowHeaderCaption"),
+        _x(get("dataCaption", "Values")),
+        _x(get("grandTotalCaption")),
+        _x(get("rowHeaderCaption")),
         flag(get("rowGrandTotals"), True),
         flag(get("colGrandTotals"), True),
         flag(get("compact"), True),
@@ -1297,9 +1310,9 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         cache._calculated,
         custom_lists,
         flag(get("multipleFieldFilters"), True),
-        get("missingCaption"),
+        _x(get("missingCaption")),
         flag(get("showMissing"), True),
-        (get("errorCaption") or "") if flag(get("showError"), False) else None,
+        _x(get("errorCaption") or "") if flag(get("showError"), False) else None,
         flag(get("mergeItem"), False),
         not flag(more.get("hideValuesRow"), False),
         _compact_data=flag(get("compactData"), True),

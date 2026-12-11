@@ -49,6 +49,7 @@ from xlio._styles import (
     PatternFill,
     Protection,
 )
+from xlio._write import attribute_escape, formula_escape
 
 __all__ = ["FormatStep", "dxf_record", "prepare"]
 
@@ -86,7 +87,7 @@ def _esc(text: str) -> str:
 
 
 def _text(text: str) -> str:
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return formula_escape(text)
 
 
 def _number(value: float) -> str:
@@ -253,10 +254,17 @@ def _rule_attrs(rule: Rule, dxf_id: int | None, priority: int | None) -> str:
              ("aboveAverage", "0" if not rule.above_average else None),
              ("percent", "1" if rule.percent else None),
              ("bottom", "1" if rule.bottom else None),
-             ("operator", rule.operator), ("text", rule.text), ("timePeriod", rule.time_period),
+             ("operator", rule.operator),
+             ("text", None if rule.text is None else _Escaped(attribute_escape(rule.text))),
+             ("timePeriod", rule.time_period),
              ("rank", rule.rank), ("stdDev", rule.std_dev),
              ("equalAverage", "1" if rule.equal_average else None)]  # fmt: skip
-    return "".join(f' {k}="{_esc(str(v))}"' for k, v in pairs if v is not None)
+    return "".join(f' {k}="{v if isinstance(v, _Escaped) else _esc(str(v))}"'
+                   for k, v in pairs if v is not None)  # fmt: skip
+
+
+class _Escaped(str):
+    """An attribute's value escaped already."""
 
 
 def _cfvo(c: Cfvo, x14: bool) -> str:
