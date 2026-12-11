@@ -29,11 +29,12 @@ repair.
 ## What it covers
 
 - `open` reads a workbook lazily: its sheets' cells (values typed as Excel reads them, formulas,
-  rich values behind the cells), styles and theme, tables, pivot tables (their definitions and
-  caches, without the records), conditional formats, views, print settings, calculation settings, the drawing (pictures with their outline and effects, shapes,
-  charts' frames, group shapes with their members, each with its box in its group's), notes and
-  threaded comments, and every element it does not model, listed. `check` tells whether Excel
-  would open a file without a repair.
+  rich values behind the cells), styles and theme, tables, pivot tables with their caches and
+  records, slicers and timelines, conditional formats, views, print settings, protection,
+  calculation settings, the drawing (pictures with their outline and effects, shapes, charts'
+  frames, group shapes with their members, each with its box in its group's), notes and threaded
+  comments, and every element it does not model, listed. `check` tells whether Excel would open a
+  file without a repair.
 - `patch` changes cells, cached results and array fills, as Excel's save writes them: text goes to
   the shared strings, each error is written as Excel writes it (the newer ones as `#VALUE!` with a
   rich value), an edited sheet's `<dimension>` is kept current and rows its edits empty are
@@ -47,8 +48,12 @@ repair.
   - columns, rows, merges and a sheet's defaults;
   - sheets and defined names (`Workbook`);
   - hyperlinks, tables (and their calculated columns), conditional formats, data validation,
-    sparklines, notes, threaded comments and pictures added;
-  - a range's hyperlinks, notes, conditional formats and data validation cleared.
+    sparklines, notes, threaded comments, replies and pictures added;
+  - a range's hyperlinks, notes, conditional formats and data validation cleared;
+  - pivot tables refreshed from their source, changed and made, from a refresh the caller computes
+    (xlio computes no totals); slicers and timelines added, changed and connected;
+  - protection, page setup, AutoFilters and sort states, frozen panes and the selection;
+  - tables, a range's notes and threaded comments, and its pictures and shapes copied.
 
   Every part an edit does not touch is copied as stored.
 - `read_csv` and `read_fixed_width` read CSV and fixed-width text into a one-sheet workbook as

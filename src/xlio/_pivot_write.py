@@ -1,14 +1,9 @@
-"""A pivot table refreshed from its source, as Excel writes a refresh (the core subset).
+"""A pivot table refreshed from its source, as Excel writes a refresh.
 
-Behind ``xlio.edit.Sheet.refresh_pivot``. The core subset: one source range in the workbook, row and
-column fields, sum and count, compact layout or tabular form (each row field in a column of its own,
-the fields' names as headers, labels plain, subtotals below their groups: capture
-``pivot_tabular``; dates and numbers with their field's number format and no alignment, a date
-in a field without one as 14, the grand total's label with the outer field's format: capture
-``pivot_tabular_formats``), automatic subtotals on, off or at the bottom, grand totals on or off, no
-grouping, no filters, items in their manual order. What Excel writes when it refreshes such a table,
-the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
-``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows):
+Behind ``xlio.edit.Sheet.refresh_pivot``, whose docstring says which tables it refreshes (the core
+subset). What Excel writes when it refreshes such a table, the same on both platforms (capture
+``pivot_refresh``, Excel for Mac, and ``tests/captures/windows/pivot_refresh.tsv``, Excel for
+Windows):
 
 - **The cache definition:** ``refreshedDate`` (the time, as a serial date), ``refreshedBy``,
   ``recordCount``, each field's ``numFmtId`` (the number format all its source cells share, else

@@ -1,14 +1,18 @@
-"""Editing a workbook: parts, cells, formats, layout, sheets and names, as Excel writes them.
+"""Editing a workbook: parts, cells, formats, layout, sheets, names, pivot tables, as Excel does.
 
 An editing layer over xlio's reading and writing; it may change in any minor release. Open a
 workbook with :func:`open`, change what it holds through the :class:`Package` (its parts as stored),
 its :class:`Sheet` objects (cells; columns and rows with :class:`ColumnChange` and
 :class:`RowChange`; merges; the sheet's defaults with :class:`SheetFormat`; its tab color;
 hyperlinks, tables and their calculated columns, conditional formats, data validation,
-sparklines, notes, threaded comments and pictures added; a range's hyperlinks, notes, conditional
-formats and data validation cleared), its :class:`Styles` (cell formats, described by
-:class:`Change`, and named cell styles) and its :class:`Workbook` (sheets added, moved, hidden and
-selected; defined names), read the edited state back with :meth:`Package.workbook`, and write it
+sparklines, notes, threaded comments, replies and pictures added; a range's hyperlinks, notes,
+conditional formats and data validation cleared; tables, notes, threaded comments and drawings
+copied; pivot tables refreshed and made from a :class:`PivotRefresh`, slicers and timelines;
+protection, page setup, AutoFilters and sort states, frozen panes and the selection), its
+:class:`Styles` (cell formats, described by :class:`Change`, and named cell styles) and its
+:class:`Workbook` (sheets added, moved, hidden and selected; defined names; pivot tables changed,
+refreshed together and their calculated fields and items; slicers' and timelines' choices and
+connections; protection), read the edited state back with :meth:`Package.workbook`, and write it
 with :meth:`Package.save`. Nothing is written until then; every part no change touches is copied as
 stored, compressed bytes included.
 
@@ -250,9 +254,9 @@ class Styles:
     def add_differential(self, dxf: xlio.DifferentialFormat) -> int:
         """Add a differential format (``dxf``) to the workbook's list; returns its index.
 
-        Appended whether or not the list holds an identical one, as Excel gives each colour
+        Appended whether or not the list holds an identical one, as Excel gives each color
         filter and each conditional format's rule its own (captures ``filter_color``, Windows,
-        and ``add_parts``), and written as :meth:`differential`'s formats are. For a colour
+        and ``add_parts``), and written as :meth:`differential`'s formats are. For a color
         filter's ``ColorFilter(dxf_id=...)``, from :meth:`differential` or a ``dxf`` read.
         """
         return self._edit.add_dxf(dxf_record(dxf, self._edit.dxf_number_format))
@@ -1284,44 +1288,50 @@ class Sheet:
     def refresh_pivot(self, name: str, refresh: PivotRefresh) -> str:
         """Refresh a pivot table of this sheet from its source, as Excel writes a refresh.
 
-        For the core subset (one source range in the workbook, by its reference or by a table's or a
-        defined name's (capture ``pivot_source``), row and column fields (two or more data fields
-        beside column fields: captures ``pivot_combos``, ``pivot_options``), sum, count,
-        average, max and min
-        (capture ``pivot_fields``), compact layout, with the outline flag or without (capture
-        ``pivot_build``), or tabular form (capture ``pivot_tabular``; dates and numbers on its
-        rows with their field's number format, capture ``pivot_tabular_formats``; a subtotal of a
-        date or number, whose label is its formatted text, refused), automatic subtotals on,
-        off or at the bottom and grand totals on or off
-        (capture ``pivot_totals``), dates and numbers grouped by ranges (``refresh.groups``; capture
-        ``pivot_group``) or by hand, a grouping the source no longer fits removed as Excel removes
-        it (capture ``pivot_group_changes``), page fields showing every item, one or several
-        (captures ``pivot_pages``,
-        ``pivot_filters``, ``pivot_shapes``), items hidden (capture ``pivot_filters``), the values
-        field on the rows (captures ``pivot_layouts``, ``pivot_shapes``), no row or column fields
-        (capture ``pivot_shapes``), data fields shown as another value, fields sorted by a data
-        field's values, and subtotals by function (capture ``pivot_options``), items in their
-        manual order
-        or sorted by themselves (capture ``pivot_fields``), formats of the table's own
-        (``<formats>``, kept and laid on the cells they cover: ``tests/files/pivot_formats``; the
-        other shapes refused by name)), a source that renamed a header or gained a column
-        (``refresh.source`` naming other fields than the cache's: the cache's fields rebuilt to
-        the source's columns, each matched to the old field of its name whatever the case, an
-        old field no column names leaving the table with its place on an axis, its data field
-        and the formats naming it, a new column a field on no axis, every index renumbered;
-        capture ``pivot_source_change``), and slicers and timelines filtering it (captures
-        ``pivot_slicers``, ``pivot_slicer_states``: below), written as Excel writes a
-        refresh, the same on both platforms (capture ``pivot_refresh``, Excel for Mac, and
-        ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the cache definition
-        (refresh stamps, record count, each field's number format and shared items with their
-        flags), the records, the table's location, items and lines, and its cells with Excel's
-        formats, the old range's cells the new one leaves removed. A table that would grow over a
-        cell holding a value is not drawn, as Excel does it (capture ``pivot_spill``, both
-        platforms): its top-left cell holds ``#SPILL!`` with the extent it needed, the old range's
-        other cells are removed, its location is that one cell, and the cache, items and lines are
-        the refresh's all the same. ``refresh`` is the computation's result
-        (``xlrecalc.pivot.compute``'s, field for field) with the source it read; xlio computes
-        nothing but the layout and the cache's flags.
+        Written as Excel writes a refresh, the same on both platforms (capture ``pivot_refresh``,
+        Excel for Mac, and ``tests/captures/windows/pivot_refresh.tsv``, Excel for Windows): the
+        cache definition (refresh stamps, record count, each field's number format and shared
+        items with their flags), the records, the table's location, items and lines, and its cells
+        with Excel's formats, the old range's cells the new one leaves removed. ``refresh`` is the
+        computation's result (``xlrecalc.pivot.compute``'s, field for field) with the source it
+        read; xlio computes nothing but the layout and the cache's flags.
+
+        The tables it refreshes (the core subset):
+
+        - a source range in the workbook, by its reference or by a table's or a defined name's
+          (capture ``pivot_source``);
+        - row and column fields, two or more data fields beside column fields (captures
+          ``pivot_combos``, ``pivot_options``), or none on an axis (capture ``pivot_shapes``);
+        - sum, count, average, max and min (capture ``pivot_fields``), data fields shown as another
+          value, fields sorted by a data field's values, and subtotals by function (capture
+          ``pivot_options``);
+        - compact layout, with the outline flag or without (capture ``pivot_build``), or tabular
+          form (capture ``pivot_tabular``; dates and numbers on its rows with their field's number
+          format, capture ``pivot_tabular_formats``; a subtotal of a date or number, whose label is
+          its formatted text, refused);
+        - automatic subtotals on, off or at the bottom, grand totals on or off (capture
+          ``pivot_totals``);
+        - dates and numbers grouped by ranges (``refresh.groups``; capture ``pivot_group``) or by
+          hand, a grouping the source no longer fits removed as Excel removes it (capture
+          ``pivot_group_changes``);
+        - page fields showing every item, one or several (captures ``pivot_pages``,
+          ``pivot_filters``, ``pivot_shapes``), and items hidden (capture ``pivot_filters``);
+        - the values field on the rows (captures ``pivot_layouts``, ``pivot_shapes``);
+        - items in their manual order or sorted by themselves (capture ``pivot_fields``);
+        - formats of the table's own (``<formats>``, kept and laid on the cells they cover:
+          ``tests/files/pivot_formats``; the other shapes refused by name);
+        - a source that renamed a header or gained a column (``refresh.source`` naming other fields
+          than the cache's: the cache's fields rebuilt to the source's columns, each matched to the
+          old field of its name whatever the case, an old field no column names leaving the table
+          with its place on an axis, its data field and the formats naming it, a new column a field
+          on no axis, every index renumbered; capture ``pivot_source_change``);
+        - slicers and timelines filtering it (captures ``pivot_slicers``, ``pivot_slicer_states``:
+          below).
+
+        A table that would grow over a cell holding a value is not drawn, as Excel does it (capture
+        ``pivot_spill``, both platforms): its top-left cell holds ``#SPILL!`` with the extent it
+        needed, the old range's other cells are removed, its location is that one cell, and the
+        cache, items and lines are the refresh's all the same.
 
         A slicer's cache, not the table, says which items of its field are shown
         (:attr:`xlio.Workbook.slicer_caches`), and a timeline's which dates: compute the refresh
@@ -2018,8 +2028,9 @@ class Sheet:
         builds each by the object model, alike); the cache, items, lines and cells then
         written as :meth:`refresh_pivot` writes a refresh. Excel also fits the table's
         columns to their contents; the widths are the caller's (:meth:`set_columns`). Excel
-        names a table ``PivotTableN`` by a count kept per session; here ``name=None`` takes
-        the first such name no pivot table of the workbook holds.
+        names a table ``PivotTableN`` by a count kept while it runs (capture ``pivot_join``: its
+        nine cases' tables are ``PivotTable1`` to ``PivotTable9``); here ``name=None`` takes the
+        first such name no pivot table of the workbook holds.
 
         A page field shows the items ``refresh`` leaves shown: all of them, one (Excel's
         chosen item, written without hidden items), or several (the field's multiple
