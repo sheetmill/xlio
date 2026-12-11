@@ -9,10 +9,11 @@ downs" off (``showHeaders="0"``), over tables Excel built: ``r1`` of capture ``p
 (Region and Product on the rows, Year on the columns, one value), ``rc`` (the same, two values),
 and those of capture ``pivot_collapsed_columns`` (Product on the rows, Region and Year on the
 columns: ``c1`` with one value, ``cc`` with two), in tabular, outline and compact form, with Year
-moved above the table as a report filter (``page``), without column fields (``alone``) and with the
-values on the rows (``v2``). And the compact form's indent (``indent``) at the ends of its range and
-not written, over ``r1``. Each case is opened, its pivot table refreshed (on Windows by the job's
-``refresh_pivot``, an operation listed at
+moved above the table as a report filter (``page``), without column fields (``alone``), with the
+values on the rows (``v2``), and over a table with three row fields (``t``, of capture
+``pivot_three_fields``); two of them with the field headers shown too. And the compact form's indent
+(``indent``) at the ends of its range and not written, over ``r1``. Each case is opened, its pivot
+table refreshed (on Windows by the job's ``refresh_pivot``, an operation listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
 on the Mac through AppleScript, refresh table) and an ``.xlsx`` copy saved. Recorded per case as
 ``capture/pivot_layout_options.py`` records it, merged ranges included.
@@ -57,6 +58,9 @@ CASES: dict[str, tuple[str, str, tuple[str, ...], str]] = {
     "alone_tab": ("r1", "tab", ("alone",), _BOTH),
     "alone_two_tab": ("rc", "tab", ("alone",), _BOTH),
     "rows_tab": ("rc", "tab", ("v2",), _BOTH),
+    "rows_tab_shown": ("rc", "tab", ("v2",), 'mergeItem="1"'),
+    "three_tab_shown": ("t", "tab", (), 'mergeItem="1"'),
+    "three_tab": ("t", "tab", (), _BOTH),
     "indent_absent": ("r1", "cc", (), ""),
     "indent_0": ("r1", "cc", (), 'indent="0"'),
     "indent_126": ("r1", "cc", (), 'indent="126"'),
@@ -66,7 +70,7 @@ CASES: dict[str, tuple[str, str, tuple[str, ...], str]] = {
 
 def _table(xml: str, case: str) -> str:
     base, forms, options, attributes = CASES[case]
-    plain = "c" * (1 if base in ("c1", "cc") else 2) if forms == "tab" else forms
+    plain = "c" * {"c1": 1, "cc": 1, "t": 3}.get(base, 2) if forms == "tab" else forms
     xml = pivot_mixed_forms._mixed(xml, plain, options)
     if "page" in options:
         xml = pivot_values_rows._to_page(xml, 2)
