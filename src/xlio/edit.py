@@ -3148,7 +3148,7 @@ def _check_pivot(
             raise ValueError(f"a data field summarized by {d.function} ({d.show_data_as})")
     if table.row_fields.count(-2) > 1 or table.column_fields.count(-2) > 1:
         raise ValueError("a pivot table with its values field twice")
-    for f in table.cache.fields:  # grouped by ranges (capture pivot_group)
+    for f in table.cache.fields:  # grouped by ranges: capture pivot_group
         if (
             f.group is not None
             and (f.group.range is not None or f.group.discrete)

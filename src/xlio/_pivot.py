@@ -380,8 +380,8 @@ class PivotSource:
 class GroupRange:
     """How a grouped field's items are grouped by ranges (``rangePr``).
 
-    Excel groups dates by periods into fields it adds, numbers by steps in place (captures
-    ``pivot_group``): the groups run from ``start`` to ``end`` by ``interval``,
+    Excel groups dates by periods into fields it adds, numbers by steps in place
+    (capture ``pivot_group``): the groups run from ``start`` to ``end`` by ``interval``,
     values outside them under ``<start`` and ``>end``.
 
     Attributes:

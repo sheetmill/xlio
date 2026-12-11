@@ -256,7 +256,7 @@ def _cache(case: str) -> xlio.PivotCache:
 
 
 def test_dates_grouped_by_periods_add_fields():
-    """Capture ``pivot_group``, case ``dates_ymq``."""
+    """Capture ``pivot_group``, case ``dates_ymq`` (dates grouped by three periods)."""
     cache = _cache("dates_ymq")
     names = [f.name for f in cache.fields]
     assert names == ["Date", "Num", "Amount", "Months (Date)", "Quarters (Date)", "Years (Date)"]

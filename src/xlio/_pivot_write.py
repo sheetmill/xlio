@@ -618,7 +618,7 @@ def _when(value: float | datetime.datetime | None) -> str:
 
 
 def _range_xml(span: GroupRange) -> str:
-    """A ``rangePr`` as Excel writes it."""
+    """A ``rangePr`` as Excel writes it (capture ``pivot_group``)."""
     a = ""
     if not span.auto_start:
         a += ' autoStart="0"'
