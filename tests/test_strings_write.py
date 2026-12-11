@@ -9,7 +9,8 @@ the part's links. The differences expected, each checked here:
   new``); Excel drops it at its save and renumbers the later ones. With unreferenced entries
   dropped from ours, the two agree.
 - A line break is written as given (LF); Excel writes CR LF, which XML reads back as LF. Excel
-  also gives the cell a new cell format; ``patch`` writes no formats.
+  also gives the cell a new cell format, which ``patch`` leaves out: it changes a cell's format
+  only for a ``number_format`` given.
 """
 
 from __future__ import annotations

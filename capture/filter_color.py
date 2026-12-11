@@ -1,16 +1,16 @@
-"""What Excel writes for a filter by cell or font colour: the ``colorFilter`` and its ``dxf``.
+"""What Excel writes for a filter by cell or font color: the ``colorFilter`` and its ``dxf``.
 
     uv run python -m capture.filter_color write JOB_ID OUT_DIR     # the Windows job's folder
     uv run python -m capture.filter_color read JOB_DIR RESULT_DIR  # windows/filter_color.tsv
 
-Windows only: Excel for Mac's AppleScript filters by no colour. The base (XlsxWriter's, sheet
+Windows only: Excel for Mac's AppleScript filters by no color. The base (XlsxWriter's, sheet
 ``Data``, the list A1:C7 of ``capture/filter_sort.py``, B2, B4 and C2, C4 filled red, C3 and C5
 in a blue font) is filtered through the object model: the job format's ``autofilter`` with
 ``cell_color`` or ``font_color`` (``Range.AutoFilter`` with ``xlFilterCellColor`` or
 ``xlFilterFontColor``), operations listed at
 https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md.
 Cases: one column by fill; two columns by the same fill (one ``dxf`` or two); one by font
-colour; one by fill and one by font, of one colour. Recorded per case: what
+color; one by fill and one by font, of one color. Recorded per case: what
 ``capture/filter_sort.py`` records, and the style records' ``dxfs`` whole.
 """
 
@@ -77,7 +77,7 @@ def records(data: bytes) -> list[list[str]]:
 def windows_write(job_id: str, out: Path) -> Path:
     """The Windows job's folder."""
     purpose = (
-        f"{SUITE}: open a workbook, filter a list by cell or font colour through the object "
+        f"{SUITE}: open a workbook, filter a list by cell or font color through the object "
         "model, and save an .xlsx copy"
     )
     return apply_job.write(job_id, out, purpose, CASES, bases(out / f"{job_id}.bases"))
@@ -87,7 +87,7 @@ def windows_read(job: Path, result: Path) -> Path:
     """``tests/captures/windows/filter_color.tsv`` and its job."""
     method = [
         "method: the job beside this file opens a copy of the base (built by",
-        "  capture/filter_color.py), filters the list by cell or font colour (autofilter)",
+        "  capture/filter_color.py), filters the list by cell or font color (autofilter)",
         "  and saves an .xlsx copy",
     ]
     return apply_job.read(SUITE, "capture/filter_color.py", method, job, result, CASES, records)

@@ -142,8 +142,8 @@ def _color(case: str) -> dict[str, str]:
 
 
 @pytest.mark.parametrize("case", ["fill", "two fills", "font", "fill and font"])
-def test_colour_filters_with_their_own_formats(tmp_path, case):
-    """Each colour filter its own dxf, as Excel writes them (capture ``filter_color``, Windows)."""
+def test_color_filters_with_their_own_formats(tmp_path, case):
+    """Each color filter its own dxf, as Excel writes them (capture ``filter_color``, Windows)."""
     from xlio._styles import read_differential_formats
 
     excel = _color(case)

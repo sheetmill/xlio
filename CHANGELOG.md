@@ -126,7 +126,8 @@ Sheets and workbooks.
 - An edit of cells a pivot cache reads takes off the mark by which Excel knows its source
   unchanged, as Excel's own edit does.
 - The README, the documentation and `SECURITY.md` name the sheetmill renderer by its current name,
-  [sheetmosaic](https://pypi.org/project/sheetmosaic/), and cite its captures in its repository.
+  [sheetmosaic](https://pypi.org/project/sheetmosaic/), the name sheetpeek now goes by, and cite
+  its captures in its repository. `SECURITY.md` routes xlcraft's reports to its repository too.
 
 ### Fixed
 - Text written to a workbook that another program saved with prefixed XML. Where the shared
