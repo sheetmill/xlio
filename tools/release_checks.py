@@ -24,16 +24,20 @@ under ``<work>/logs``:
   minor, xlio taken from the candidate wheel (and every other dependency's requirement on xlio
   overridden, as their next releases will move too), its other path sources made absolute; then
   locked, synced from that lock, and its suite run. After ``+``, the packages it needs that are
-  not released yet (``../xlcraft@push2+../xlrecalc+../xlformat``): each one's wheel is built from
+  not released yet (``../dependent@main+../xlrecalc+../xlformat``): each one's wheel is built from
   its ``REF`` (its ``main`` by default) and taken in place of the released one.
 
 Each check is a single process (the containers share Docker's own CPU
 and memory limits), so the machine's peak is the sum of a handful of test runs.
 
-Docker is shared with other projects' checks: with any ``--linux`` version, the run takes the
-lock ``~/.linux-check.lock`` (a directory made with ``mkdir``, an ``owner`` file in it naming the
-run) before its checks start, waiting while another run holds it, and removes it when they end,
-on an error or a termination signal too.
+The lock keeps one run's Linux containers at a time on a machine, so that two runs (of this
+package, or of another that takes the same lock) do not share Docker's CPU and memory and time
+out: with any ``--linux`` version, the run takes ``~/.linux-check.lock`` (a directory made with
+``mkdir``, an ``owner`` file in it naming the run) before its checks start, waiting while another
+run holds it, and removes it when they end, on an error or a termination signal too. The wait has
+no time limit: a run killed outright (``kill -9``, a machine shut down) leaves the lock behind;
+once no run is going, read its ``owner`` file and remove the directory
+(``rm -r ~/.linux-check.lock``).
 
 Prints a line per check (pass or fail, seconds, the last summary line of its log), then the
 wall-clock time against the sum of the checks' own times, and exits 1 if any check failed.

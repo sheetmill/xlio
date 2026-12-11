@@ -57,7 +57,8 @@ regresses fails the test instead of exhausting the machine.
 `python3 tools/release_checks.py` runs all of these on a committed tree at once, each in its own
 copy, with the build and sdist jobs, the slow tier on Linux in containers (Docker), and the
 suites of packages that depend on xlio (`--consumer PATH`) against the wheel it builds; `--help`
-lists its options.
+lists its options. Its Linux checks take a lock, `~/.linux-check.lock`, so that one run's containers
+are on the machine at a time; the tool's docstring says how to clear one a killed run leaves.
 
 ## Expected results
 
