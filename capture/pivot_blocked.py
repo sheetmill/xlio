@@ -1,25 +1,38 @@
-"""What Excel for Mac does, its alerts on, where filled cells keep a pivot table from being drawn.
+"""What Excel does, its alerts on, where filled cells keep a pivot table from being drawn.
 
-    uv run python -m capture.pivot_blocked mac     # tests/captures/pivot_blocked.tsv
+    uv run python -m capture.pivot_blocked write JOB_ID OUT_DIR     # the Windows job
+    uv run python -m capture.pivot_blocked read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
+    uv run python -m capture.pivot_blocked mac                      # <suite>.tsv
 
-A person's route (System Events needs Accessibility), to see whether Excel asks before it touches
-the cells: ``refresh``, the table of ``tests/files/pivot_spill/corner.before.xlsx`` grown by its
-changed source over a filled cell, refreshed by Data > Refresh; ``change``, Year ticked in the
-PivotTable Fields pane of ``tests/files/pivot_field_moves/beside.xlsx``, which puts it on the rows
-and needs the filled cell below the table. Through AppleScript, its alerts on too: ``push``, a cell
-filled under the table of ``pivot_field_moves/high.xlsx``, which starts in row 1, and Year made a
-page field, which pushes it down over the cell; ``push_free``, the same with no cell there.
-Recorded per case: every window and sheet Excel shows with its texts and buttons (``shown``; none
-but the workbook's: it asked nothing), then as ``capture/pivot_field_moves.py`` records its own:
-the parts and the cells.
+On the Mac, a person's route (System Events needs Accessibility), to see whether Excel asks before
+it touches the cells: ``refresh``, the table of ``tests/files/pivot_spill/corner.before.xlsx``
+grown by its changed source over a filled cell, refreshed by Data > Refresh; ``change``, Year
+ticked in the PivotTable Fields pane of ``tests/files/pivot_field_moves/beside.xlsx``, which puts
+it on the rows and needs the filled cell below the table. Through AppleScript, its alerts on too:
+``push``, a cell filled under the table of ``pivot_field_moves/high.xlsx``, which starts in row 1,
+and Year made a page field, which pushes it down over the cell; ``push_free``, the same with no
+cell there. On Windows, a person's keys with Excel's alerts on (``press_keys`` with ``alerts``, an
+operation listed at
+https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,
+which says so from a later version on): ``refresh``, the same table refreshed by Alt+F5, and
+``refresh_ribbon``, by the ribbon's Refresh; ``expand``, the collapsed item of a table of capture
+``pivot_options`` expanded (Data > Show Detail), which needs a filled cell below; and the same
+with no cell there (``refresh_free``, ``expand_free``). No key answers a question: one left open
+at the end is declined. Recorded are the windows Excel opened, each with its texts and buttons
+(``shown``; empty: none), then the parts and the cells.
+
+On the Mac, recorded per case: every window and sheet Excel shows with its texts and buttons
+(``shown``; none but the workbook's: it asked nothing), then as ``capture/pivot_field_moves.py``
+records its own: the parts and the cells.
 """
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
-from capture import cli
+from capture import apply_job, cli, pivot_collapsed_formats, pivot_options
 from capture.clear_ops import _one_line
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
@@ -135,7 +148,79 @@ def mac() -> Path:
     return path
 
 
+_WAIT = {"wait": 2}
+_ALERTED = {"op": "press_keys", "sheet": "Pivot", "select": "A5", "alerts": True}
+_ALT_F5 = {**_ALERTED, "keys": [{"chord": ["alt", "f5"]}, {"wait": 4}]}
+_RIBBON = {**_ALERTED, "keys": [{"key": "alt"}, _WAIT, "j", _WAIT, "t", _WAIT, "f", _WAIT, "r",
+                                {"wait": 4}]}  # fmt: skip
+_EXPAND = {**_ALERTED, "keys": [{"key": "alt"}, _WAIT, "a", _WAIT, "j", {"wait": 4}]}
+_NEXT = {"op": "copy_range", "range": "Next!A1:D16", "destination": "Data!A1"}
+_DRAWN = {"op": "refresh_pivot", "pivot": "PT"}  # the collapsed item's rows gone
+
+
+def _fill(ref: str, value: str | None) -> dict[str, object]:
+    return {"op": "write", "range": f"Pivot!{ref}", "values": [[value]]}
+
+
+# case: (its workbook, the steps): the cell in the way E9 of one, filled there, A18 of the other
+WINDOWS: dict[str, tuple[str, list[dict[str, object]]]] = {
+    "refresh": ("spill", [_NEXT, _ALT_F5]),
+    "refresh_free": ("spill", [_fill("E9", None), _NEXT, _ALT_F5]),
+    "refresh_ribbon": ("spill", [_NEXT, _RIBBON]),
+    "expand": ("collapsed", [_DRAWN, _fill("A18", "filled"), _EXPAND]),
+    "expand_free": ("collapsed", [_DRAWN, _EXPAND]),
+}
+
+
+def _bases(folder: Path) -> dict[str, Path]:
+    folder.mkdir(parents=True, exist_ok=True)
+    spill = (FILES / "pivot_spill" / "corner.before.xlsx").read_bytes()
+    collapsed = pivot_collapsed_formats._collapsed((pivot_options.FILES / "r1.xlsx").read_bytes())
+    out = {}
+    for case, (name, _) in WINDOWS.items():
+        out[case] = folder / f"{SUITE}_{case}.xlsx"
+        out[case].write_bytes(spill if name == "spill" else collapsed)
+    return out
+
+
+def _steps() -> dict[str, list[dict[str, object]]]:
+    return {case: steps for case, (_, steps) in WINDOWS.items()}
+
+
+def windows_write(job_id: str, out: Path) -> Path:
+    """The Windows job's folder."""
+    purpose = (
+        f"{SUITE}: open a workbook, refresh its pivot table or expand an item by keys with the "
+        "alerts on, where a filled cell is in the way or none, and save an .xlsx copy"
+    )
+    return apply_job.write(job_id, out, purpose, _steps(), _bases(out / f"{job_id}.bases"))
+
+
+def windows_read(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/pivot_blocked.tsv`` and its job."""
+    outcome = json.loads((result / "result.json").read_text(encoding="utf-8"))
+    shown = {}
+    for case, workbook in zip(WINDOWS, outcome["workbooks"], strict=True):
+        (step,) = [x for x in workbook["steps"] if x["op"] == "press_keys"]
+        shown[case] = "; ".join(
+            _one_line(f"window {b['title']}: {' / '.join(b['texts'])}; buttons "
+                      f"{', '.join(b['buttons'])}; left open {bool(b.get('left_open'))}")
+            for b in step["result"]["boxes"]
+        )  # fmt: skip
+    method = [
+        "method: the job beside this file opens a copy of each case's workbook, refreshes the",
+        "  pivot table or expands its collapsed item by keys with Excel's alerts on (press_keys),",
+        "  the windows that open recorded and none answered, and saves an .xlsx copy",
+    ]
+    return apply_job.read(
+        SUITE, "capture/pivot_blocked.py", method, job, result, _steps(), records,
+        case_records=lambda case, data: [["shown", "", shown[case]], *records(data)],
+    )  # fmt: skip
+
+
 if __name__ == "__main__":
     cli.main(__doc__, {
+        "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
+        "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
         "mac": (mac, [], "run the capture in Excel for Mac"),
     })  # fmt: skip
