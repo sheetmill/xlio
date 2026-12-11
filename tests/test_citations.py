@@ -54,3 +54,15 @@ def test_another_projects_probe_or_test_comes_with_its_link():
                 continue
             after = text[found.end() : found.end() + 160]
             assert f"https://github.com/sheetmill/{found[1]}/" in after, (path.name, found[0])
+
+
+def test_every_capture_is_named_in_capturing_md():
+    """Each capture's stem, or its family's (``pivot_load_<case>``, ``text_launch_*``)."""
+    text = (ROOT / "CAPTURING.md").read_text(encoding="utf-8")
+    named = set(re.findall(r"`([a-z0-9_]+)`", text))
+    families = re.findall(r"`([a-z0-9_]+_)(?:<\w+>|\*)`", text)
+    missing = {
+        stem for stem in CAPTURES
+        if stem not in named and not any(stem.startswith(f) for f in families)
+    }  # fmt: skip
+    assert missing == set()
