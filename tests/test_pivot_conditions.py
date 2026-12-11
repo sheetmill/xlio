@@ -18,8 +18,9 @@ from tests.test_pivot_field_moves import _compared, _excel, _refresh, stepped
 from tests.test_pivot_moved import _given
 from tests.test_pivot_refresh import CAPTURES, _rows
 from tests.test_pivot_regroup import _regrouped
+from tests.watchdog import bounded
 from xlio._clear import ref_of
-from xlio._pivot_conditions import placed, read_conditions
+from xlio._pivot_conditions import _joined, placed, read_conditions
 from xlio._pivot_write import layout, normal_lines
 
 Rows = list[list[str]]
@@ -212,3 +213,10 @@ def test_a_rule_added_first_moves_the_table_s_down_with_the_sheet_s():
     data = (suite.FILES / "one.xlsx").read_bytes()
     rule = xlio.Rule("expression", formulas=("TRUE",))
     assert sorted(_numbers(_with_rule(data, "Pivot", (30, 1, 31, 1), rule))) == list(range(5, 14))
+
+
+@bounded(seconds=60)
+def test_a_long_list_of_ranges_is_joined_in_bounded_time():
+    apart = " ".join(f"A{2 * k + 1}" for k in range(200_000))
+    element = f'<conditionalFormatting sqref="{apart} C3 C1 C2"/>'.encode()
+    assert _joined(element) == element.replace(b"C3 C1 C2", b"C1:C3")

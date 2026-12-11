@@ -171,17 +171,25 @@ def _joined(element: bytes | None) -> bytes | None:
     """What is left of a rule's ranges, each joined to the one right under it, as Excel does."""
 
     def join(m: re.Match[bytes]) -> bytes:
-        out: list[Rectangle] = []
-        for ref in m[2].decode().split():
+        out: dict[int, Rectangle] = {}  # by their order, with where each ends and starts
+        ends: dict[tuple[int, int, int], int] = {}
+        starts: dict[tuple[int, int, int], int] = {}
+        for k, ref in enumerate(m[2].decode().split()):
             box = _clear.parse_box(ref)
             if box is None:
                 return m[0]
-            while near := [b for b in out if (b[1], b[3]) == (box[1], box[3])
-                           and (b[2] + 1 == box[0] or box[2] + 1 == b[0])]:  # fmt: skip
-                out.remove(near[0])
-                box = (min(near[0][0], box[0]), box[1], max(near[0][2], box[2]), box[3])
-            out.append(box)
-        return m[1] + " ".join(_clear.ref_of(b) for b in out).encode() + m[3]
+            top, left, bottom, right = box
+            above = ends.pop((left, right, top - 1), None)
+            if above is not None:
+                top = out.pop(above)[0]
+                starts.pop((left, right, top), None)
+            below = starts.pop((left, right, bottom + 1), None)
+            if below is not None:
+                bottom = out.pop(below)[2]
+                ends.pop((left, right, bottom), None)
+            out[k] = (top, left, bottom, right)
+            ends[left, right, bottom] = starts[left, right, top] = k
+        return m[1] + " ".join(map(_clear.ref_of, out.values())).encode() + m[3]
 
     if element is None:
         return None
