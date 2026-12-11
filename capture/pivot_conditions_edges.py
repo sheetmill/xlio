@@ -2,6 +2,8 @@
 
     uv run python -m capture.pivot_conditions_edges write JOB_ID OUT_DIR     # the Windows job
     uv run python -m capture.pivot_conditions_edges read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
+    uv run python -m capture.pivot_conditions_edges write_after JOB_ID OUT_DIR     # AFTER's job
+    uv run python -m capture.pivot_conditions_edges read_after JOB_DIR RESULT_DIR  # its result
     uv run python -m capture.pivot_conditions_edges mac                      # <suite>.tsv, no room
 
 ``MOVES``: rules laid by the object model over cells partly a pivot table's (``_AROUND``: past its
@@ -12,7 +14,9 @@ elsewhere on its sheet, over part of its own old place, and to another sheet. Th
 has no rules on its fields. ``NO_ROOM``: each table of capture ``pivot_conditions``, its rules
 made in Excel's dialog, with a text in a cell the grown source needs (written by xlio), refreshed
 over that source, where Excel writes ``#SPILL!`` in one cell; refreshed again as it is; then the
-text cleared and the table refreshed. A copy is saved after the rules are laid and after each
+text cleared and the table refreshed. ``AFTER``, a job of its own: color scales, data bars, icon
+sets and plain rules under the place a table goes to, and the moves to another sheet of ``MOVES``,
+each followed by a refresh where it went. A copy is saved after the rules are laid and after each
 step, and recorded as ``capture/pivot_conditions.py`` records its own.
 """
 
@@ -79,11 +83,41 @@ CASES: dict[str, list[list[Step]]] = {
 }
 
 
+def _scale(cells: str) -> Step:
+    return {
+        "op": "add_conditional_format", "range": cells, "type": "color_scale",
+        "points": [{"type": "min", "color": 0x2871FF}, {"type": "max", "color": 0x9CEFFF}],
+    }  # fmt: skip
+
+
+def _icons(cells: str) -> Step:
+    return {"op": "add_conditional_format", "range": cells, "type": "icon_set", "icons": "3Arrows"}
+
+
+# case: (its table, the rules laid, the cells cut, where they go), the table refreshed there after
+AFTER: dict[str, tuple[str, list[Step], str, str]] = {
+    "looks": ("one", [_scale("Pivot!I12:L13"), _bar("Pivot!H15:M16"), _than("Pivot!K23:M24", 1),
+                      _icons("Pivot!J20:N21")], "A3:D17", "Pivot!H10"),
+    "looks_sheet": ("one", [_scale("Next!M5:Q6"), _bar("Next!L8:R9"), _than("Next!O16:R17", 1),
+                            _icons("Next!N12:R13")], "A3:D17", "Next!L3"),
+    "scale": ("high", [_than("Pivot!J2:J4", 1), _scale("Pivot!I12:L13"), _than("Pivot!J30:J32", 2)],
+              "A1:B14", "Pivot!H10"),
+    "bar": ("high", [_than("Pivot!J2:J4", 1), _bar("Pivot!I12:L13"), _than("Pivot!J30:J32", 2)],
+            "A1:B14", "Pivot!H10"),
+    "part": MOVES["part"],
+    "part_sheet": MOVES["part_sheet"],
+    "plain_part_sheet": MOVES["plain_part_sheet"],
+}  # fmt: skip
+AFTER_CASES: dict[str, list[list[Step]]] = {
+    case: [rules, [_cut(cells, to)], SAME] for case, (_, rules, cells, to) in AFTER.items()
+}
+
+
 def _base(case: str) -> bytes:
     import xlio.edit
 
-    if case in MOVES:
-        name = MOVES[case][0]
+    if case in MOVES or case in AFTER:
+        name = (MOVES.get(case) or AFTER[case])[0]
         return ((moves.FILES if name == "high" else conditions.FILES) / f"{name}.xlsx").read_bytes()
     name, out = case.removeprefix("room_"), io.BytesIO()
     with xlio.edit.open(conditions.FILES / f"{name}.xlsx") as package:
@@ -96,9 +130,9 @@ def _copy(k: int, n: int) -> str:
     return f"case{k:02d}.{n}.xlsx"
 
 
-def _steps() -> dict[str, list[Step]]:
+def _steps(cases: dict[str, list[list[Step]]]) -> dict[str, list[Step]]:
     out: dict[str, list[Step]] = {}
-    for k, (case, steps) in enumerate(CASES.items()):
+    for k, (case, steps) in enumerate(cases.items()):
         every: list[Step] = []
         for n, step in enumerate(steps, 1):
             every += [*step, {"op": "save_as", "name": _copy(k, n), "format": "xlsx"}]
@@ -106,10 +140,10 @@ def _steps() -> dict[str, list[Step]]:
     return out
 
 
-def bases(folder: Path) -> dict[str, Path]:
+def bases(folder: Path, cases: dict[str, list[list[Step]]]) -> dict[str, Path]:
     folder.mkdir(parents=True, exist_ok=True)
     out = {}
-    for case in CASES:
+    for case in cases:
         out[case] = folder / f"{SUITE}_{case}.xlsx"
         out[case].write_bytes(_base(case))
     return out
@@ -121,28 +155,48 @@ def windows_write(job_id: str, out: Path) -> Path:
         f"{SUITE}: open a pivot table, lay conditional formats partly over it and cut it to "
         "another place, or refresh one that has no room to be drawn, saving a copy after each step"
     )
-    return apply_job.write(job_id, out, purpose, _steps(), bases(out / f"{job_id}.bases"))
+    made = bases(out / f"{job_id}.bases", CASES)
+    return apply_job.write(job_id, out, purpose, _steps(CASES), made)
 
 
-def windows_read(job: Path, result: Path) -> Path:
-    """``tests/captures/windows/pivot_conditions_edges.tsv`` and its job."""
+def write_after(job_id: str, out: Path) -> Path:
+    """The folder of the Windows job that refreshes the tables where they went."""
+    purpose = (
+        f"{SUITE}_after: open a pivot table, lay conditional formats over it or over the cells it "
+        "goes to, cut it there and refresh it, saving a copy after each step"
+    )
+    made = bases(out / f"{job_id}.bases", AFTER_CASES)
+    return apply_job.write(job_id, out, purpose, _steps(AFTER_CASES), made)
+
+
+def _read(suite: str, cases: dict[str, list[list[Step]]], job: Path, result: Path) -> Path:
     method = [
         "method: the job beside this file opens a copy of the case's table (tests/files/",
         "  pivot_conditions/ or pivot_field_moves/, with a text in the way where capture/",
         "  pivot_conditions_edges.py says), takes the case's steps and saves an .xlsx copy after",
         "  each, recorded with the step's number before the kind",
     ]
-    numbers = {case: k for k, case in enumerate(CASES)}
+    numbers = {case: k for k, case in enumerate(cases)}
 
     def every(case: str, _: bytes) -> list[list[str]]:
         out = []
-        for n in range(1, len(CASES[case]) + 1):
+        for n in range(1, len(cases[case]) + 1):
             copy = (result / "artifacts" / _copy(numbers[case], n)).read_bytes()
             out += [[f"{n}:{row[0]}", *row[1:]] for row in conditions.records(copy)]
         return out
 
-    return apply_job.read(SUITE, "capture/pivot_conditions_edges.py", method, job, result,
-                          _steps(), conditions.records, case_records=every)  # fmt: skip
+    return apply_job.read(suite, "capture/pivot_conditions_edges.py", method, job, result,
+                          _steps(cases), conditions.records, case_records=every)  # fmt: skip
+
+
+def windows_read(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/pivot_conditions_edges.tsv`` and its job."""
+    return _read(SUITE, CASES, job, result)
+
+
+def read_after(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/pivot_conditions_edges_after.tsv`` and its job."""
+    return _read(f"{SUITE}_after", AFTER_CASES, job, result)
 
 
 def mac() -> Path:
@@ -162,5 +216,7 @@ if __name__ == "__main__":
     cli.main(__doc__, {
         "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
         "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
+        "write_after": (write_after, ["job_id", "out:path"], "write the job of AFTER"),
+        "read_after": (read_after, ["job:path", "result:path"], "read that job's result"),
         "mac": (mac, [], "refresh the tables without room in Excel for Mac"),
     })  # fmt: skip
