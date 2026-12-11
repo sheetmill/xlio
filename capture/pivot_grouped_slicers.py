@@ -6,12 +6,11 @@
 
 The source is ``capture/pivot_slicers.py``'s (Region, Product, Code, Date, Amount), and the changed
 one it copies over it. Each case builds a pivot table, groups a field by a person's keys
-(Alt+Shift+Right: dates by months, or by months, quarters and years; numbers by the steps the dialog
-offers; items by hand) or leaves that to a later step, and takes its steps one after another: a
-slicer or a timeline added (``slicer``, ``timeline``), items or dates chosen (``slicer_select``,
-``timeline``), a field grouped or ungrouped (Alt+Shift+Left), a field moved
-(``pivot_settings``), the changed source copied and the table refreshed (``copy_range``,
-``refresh_pivot``); operations listed at
+(Alt+Shift+Right: dates by months, or by months, quarters and years; numbers by steps of 10; items
+by hand) or leaves that to a later step, and takes its steps one after another: a slicer or a
+timeline added (``slicer``, ``timeline``), items or dates chosen (``slicer_select``, ``timeline``),
+a field grouped or ungrouped (Alt+Shift+Left), a field moved (``pivot_settings``), the changed
+source copied and the table refreshed (``copy_range``, ``refresh_pivot``); operations listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md.
 A copy is saved before the steps and after each, and kept stripped
 (``tests/files/pivot_grouped_slicers/<case>.<step>.xlsx``); recorded after each as
@@ -38,6 +37,8 @@ Step = dict[str, Any]
 REF = slicers.REF
 _slicer, _select, _timeline = slicers._slicer, slicers._select, slicers._timeline
 _REFRESH = "refresh"
+_BY_10 = ({"chord": ["alt", "shift", "right"]}, {"wait": 3}, {"chord": ["alt", "b"]}, {"wait": 1},
+          "10", {"key": "enter"}, {"wait": 2})  # fmt: skip
 _YEARS, _QUARTERS, _MONTHS = "Years (Date)", "Quarters (Date)", "Months (Date)"
 
 
@@ -51,7 +52,7 @@ def _build(*rows: str, filters: tuple[str, ...] = ()) -> Step:
 
 def _chosen(field: str, *items: str) -> Step:
     """Items chosen in the slicer of ``field``, its cache named as Excel names it."""
-    name = "".join(c if c.isalnum() else "_" for c in field)
+    name = "".join(c if c.isalnum() else "_" for c in field).removesuffix("_")
     return {"op": "slicer_select", "cache": f"Slicer_{name}", "selected": list(items)}
 
 
@@ -76,12 +77,12 @@ CASES: dict[str, tuple[list[Step], list[Any]]] = {
                                     {"field": _QUARTERS, "orientation": "hidden"},
                                     {"field": _MONTHS, "orientation": "hidden"})],
                     [_slicer(_YEARS), _chosen(_YEARS, "2024"), _REFRESH]),
-    "timeline_months": (_M, [_timeline(None), _timeline(), _REFRESH]),
-    "timeline_periods": (_P, [_timeline(None), _timeline(), _REFRESH]),
+    "timeline_months": (_M, [_timeline(), _REFRESH]),
+    "timeline_periods": (_P, [_timeline(), _REFRESH]),
     "timeline_years": ([*_P, _slicer(_YEARS), _timeline()], [_chosen(_YEARS, "2024"), _REFRESH]),
     "timeline_region": ([*_P, _slicer("Region"), _timeline()],
                         [_chosen("Region", "East", "South"), _REFRESH]),
-    "numbers": ([_build("Code"), _keys("A4", *_GROUP)],
+    "numbers": ([_build("Code"), _keys("A4", *_BY_10)],
                 [_slicer("Code"), _chosen("Code", "2-11"), _REFRESH]),
     "by_hand": ([_build("Region"), _keys("A4:A5", *_BY_HAND)],
                 [_slicer("Region2"), _chosen("Region2", "Group1"), _slicer("Region"), _REFRESH]),
@@ -98,13 +99,13 @@ CASES: dict[str, tuple[list[Step], list[Any]]] = {
     "group_timeline_periods": ([_build("Date"), _timeline()],
                                [_keys("A4", *_PERIODS), _keys("A4", *_UNGROUP)]),
     "group_numbers": ([_build("Code"), _slicer("Code")],
-                      [_chosen("Code", "3", "10"), _keys("A4", *_GROUP)]),
+                      [_chosen("Code", "3", "10"), _keys("A4", *_BY_10)]),
     "group_by_hand": ([_build("Region"), _slicer("Region")],
                       [_chosen("Region", "East", "North", "South"), _keys("A4:A5", *_BY_HAND)]),
     "ungroup_months": ([*_M, _slicer(_MONTHS)], [_chosen(_MONTHS, "Jan", "Mar"),
                                                 _keys("A4", *_UNGROUP)]),
     "ungroup_periods": ([*_P, _slicer(_YEARS), _slicer(_MONTHS)], [_keys("A4", *_UNGROUP)]),
-    "ungroup_numbers": ([_build("Code"), _keys("A4", *_GROUP), _slicer("Code")],
+    "ungroup_numbers": ([_build("Code"), _keys("A4", *_BY_10), _slicer("Code")],
                         [_chosen("Code", "2-11"), _keys("A4", *_UNGROUP)]),
     "ungroup_by_hand": ([_build("Region"), _keys("A4:A5", *_BY_HAND), _slicer("Region2")],
                         [_chosen("Region2", "Group1"), _keys("A4", *_UNGROUP)]),
