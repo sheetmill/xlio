@@ -26,7 +26,7 @@ from xlio._pivot import (
     PivotTable,
 )
 from xlio._pivot_source import rebuilt_cache, rebuilt_table
-from xlio._pivot_write import _esc
+from xlio._pivot_write import _esc, identity
 
 _VALUES = -2
 
@@ -293,12 +293,16 @@ def _base(cache: PivotCache, k: int) -> int | None:
     return g.base if g is not None and not g.discrete else None
 
 
-def off_axis_items(group: FieldGroup) -> tuple[PivotItem, ...]:
+def off_axis_items(group: FieldGroup, held: Sequence[PivotItem] = ()) -> tuple[PivotItem, ...]:
     """The items of a field grouping adds that is on no axis: every group, in order.
 
-    By hand, the groups' names and the items left alone sorted as texts; by ranges as they run.
+    By hand, the groups' names and the items left alone sorted as texts; by ranges as they run, or,
+    but for months, as the field ``held`` them, new ones last (capture ``pivot_grouped_slicers``).
     """
     order = list(range(len(group.items)))
+    places = {identity(i.value): k for k, i in enumerate(i for i in held if i.type == "data")}
+    if places and group.range is not None and group.range.group_by != "months":
+        order.sort(key=lambda k: places.get(identity(group.items[k]), len(places)))
     if group.discrete:
         order.sort(key=lambda k: str(group.items[k]).casefold())
     return tuple(PivotItem("data", k, group.items[k]) for k in order)

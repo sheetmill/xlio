@@ -90,6 +90,7 @@ from xlio._pictures_write import prepare as prepare_pictures
 from xlio._pivot import ALL_ITEMS, CacheValue, read_cache, read_pivot_table
 from xlio._pivot_borders import bordered, draws_borders, frame_sides, table_borders
 from xlio._pivot_formats import cell_formats, restyle
+from xlio._pivot_members import field_items, is_grouped
 from xlio._pivot_source import rebuilt_table
 from xlio._pivot_stale import StaleSource
 from xlio._pivot_write import (
@@ -1522,7 +1523,8 @@ class Sheet:
         items without data under the tables' other filters marked and last.
 
         Args:
-            field: The field, by its name in the pivot cache.
+            field: The field, by its name in the pivot cache; one grouping adds too (``Months
+                (Date)``), whose items are its groups.
             tables: The pivot tables it filters, one at least, each its sheet's name and its own,
                 all on one pivot cache. They show the same items of the field.
             refreshes: Each table's refresh, computed over :meth:`xlio.PivotCache.records` with the
@@ -1544,8 +1546,8 @@ class Sheet:
 
         Raises:
             KeyError: No such pivot table.
-            ValueError: A field the cache lacks, a grouped one (not captured), or one a slicer of
-                these tables is on already, which Excel refuses; a name taken by another slicer or
+            ValueError: A field the cache lacks, or one a slicer of these tables is on already,
+                which Excel refuses; a name taken by another slicer or
                 timeline; tables on two pivot caches, or that show other items; or what
                 :meth:`Workbook.set_slicer_items` refuses of the refreshes.
         """
@@ -1622,11 +1624,11 @@ class Sheet:
         field = next((f for f in first.table.cache.fields if f.name == cache.source_name), None)
         if len({s.cache for s in steps}) > 1:
             raise ValueError("a slicer or a timeline of tables on two pivot caches")
-        if field is None or not field.database_field or field.formula is not None:
+        if field is None or field.formula is not None or not (
+                field.database_field or is_grouped(field)):  # fmt: skip
             raise ValueError(f"no field {cache.source_name!r} with records in the pivot cache")
-        if field.group is not None:
-            raise ValueError(f"a slicer or a timeline on the grouped field {field.name!r} (not "
-                             "captured)")  # fmt: skip
+        if isinstance(cache, xlio.TimelineCache) and is_grouped(field):
+            raise ValueError(f"a timeline of field {field.name!r}, whose items are groups")
         keys = {(s.sheet, s.table.name) for s in steps}
         sliced = isinstance(cache, xlio.SlicerCache)
         stored: tuple[xlio.SlicerCache | xlio.TimelineCache, ...] = (
@@ -2492,6 +2494,8 @@ class _PivotStep(NamedTuple):
     timelines: tuple[xlio.TimelineCache, ...] = ()
     """The timeline caches, likewise."""
     driven: frozenset[str] = frozenset()
+    regroups: bool = False
+    """The edit groups or ungroups a field of the cache."""
     """The table's fields its slicers and timelines filter."""
     after: _slicer_write.Driven | None = None
     """The slicer and timeline caches after the refresh, on the step that writes the cache."""
@@ -2635,7 +2639,7 @@ def _shown_items(
         shown = {identity(data[item].value)}
     else:
         shown = {identity(i.value) for i in data if not i.hidden}
-    return tuple(xlio.SlicerItem(k, identity(v) in shown) for k, v in enumerate(field.items))
+    return tuple(xlio.SlicerItem(k, identity(v) in shown) for k, v in enumerate(field_items(field)))
 
 
 def _unpaged(
@@ -3321,7 +3325,7 @@ def _check_pivot(
     listed = (axis & stored) | {f.name for f in table.cache.fields
                                 if f.database_field and f.group is not None}  # fmt: skip
     listed |= driven & stored
-    if set(refresh.items) != axis | listed or set(refresh.shared_items) != listed:
+    if set(refresh.items) != axis | listed | driven or set(refresh.shared_items) != listed:
         raise ValueError("the refresh's items are not the pivot table's axis fields'"
                          + (" and its slicers' and timelines'" if driven else ""))  # fmt: skip
     for lines, fields, side in ((pairs(refresh.row_lines), rows, "row"),
@@ -3522,7 +3526,7 @@ def _items_off(p: _PivotStep, cache: PivotRefresh, refresh: PivotRefresh) -> Piv
         given = refresh.groups.get(f.name)
         if not field.database_field and given is not None:  # added by grouping
             values, seen = given.items, {identity(v) for v in given.items}
-            new = _pivot_regroup.off_axis_items(given)
+            new = _pivot_regroup.off_axis_items(given, f.items)
         else:
             values = tuple(cache.shared_items[f.name])
             mine = {c.name for c in p.table.calculated_items
@@ -3743,7 +3747,7 @@ def _write_pivot(edit: PackageEdit, p: _PivotStep, platform: str = "windows") ->
         mine = [t for t in p.timelines if _slicer_write.filters_table(t, p.sheet, p.table)]
         data = _slicer_write.page_fields(data, p.table, p.refresh, sliced)
         data = _slicer_write.date_filters(data, p.table, mine, sliced, p.date1904,
-                                          moves=not p.edits)  # fmt: skip
+                                          moves=not p.edits or p.regroups)  # fmt: skip
     if p.table.filters:
         data = _pivot_filters.refreshed(data, p.table, p.refresh, p.when.date(), p.date1904)
     if p.renamed is not None:
@@ -5154,12 +5158,6 @@ class Workbook:
         """Fields of the table's pivot cache grouped or ungrouped, in every table on it."""
         self._whole_cache(refreshes)
         first = self._package._pivot_step(*table, True)
-        touched = {plan.fields[k].name for k in (*plan.gone, *plan.renewed)}
-        drivers: tuple[xlio.SlicerCache | xlio.TimelineCache, ...] = first.views
-        for driver in drivers:
-            if driver.source_name in touched:
-                raise ValueError(f"a slicer or timeline of field {driver.source_name!r}, grouped "
-                                 "or ungrouped (not modeled yet)")  # fmt: skip
         bases = {g.base for k in plan.added if (g := plan.fields[k].group) is not None}
         for item in first.table.calculated_items:
             if item.field in bases | plan.renewed:
@@ -5190,9 +5188,24 @@ class Workbook:
                              if plan.fields[k].group is None)  # fmt: skip
             step = read(step, _pivot_regroup.cache_after(step.cache_data, plan),
                         _pivot_regroup.table_after(step.table_data, plan))  # fmt: skip
-            return step._replace(kept=added | bare, renewed=bare)
+            return step._replace(kept=added | bare, renewed=bare, regroups=True)
 
-        return self._edited(list(refreshes), refreshes, change)
+        def dated(timeline: xlio.TimelineCache) -> xlio.TimelineCache:
+            """A timeline whose dates are grouped or ungrouped: Excel adds a year to its bounds."""
+            if timeline.source_name not in over or timeline.bounds is None:
+                return timeline
+            a, b = timeline.bounds
+            return dataclasses.replace(timeline, bounds=(a, b.replace(year=b.year + 1)))
+
+        # as Excel leaves them (capture pivot_grouped_slicers)
+        was = first.table.cache.fields
+        groups = [plan.fields[k].group for k in plan.added] + [was[k].group for k in plan.gone]
+        over = {plan.fields[g.base].name for g in groups if g is not None and g.base is not None}
+        return self._edited(
+            list(refreshes), refreshes, change, dated=dated,
+            dropped=frozenset(was[k].name for k in plan.gone),
+            renewed=frozenset(plan.fields[k].name for k in plan.renewed if k < plan.old),
+        )  # fmt: skip
 
     def _edited(
         self,
@@ -5201,11 +5214,16 @@ class Workbook:
         change: Callable[[_PivotStep, PivotRefresh], _PivotStep] | None = None,
         *,
         changed: xlio.SlicerCache | xlio.TimelineCache | None = None,
+        dropped: frozenset[str] = frozenset(),
+        renewed: frozenset[str] = frozenset(),
+        dated: Callable[[xlio.TimelineCache], xlio.TimelineCache] | None = None,
     ) -> dict[tuple[str, str], str]:
         """Pivot tables of one cache edited over its records, and what their slicers hold.
 
         ``change`` is made to the step of each of ``tables``; ``changed`` is a slicer's or a
-        timeline's cache as the edit leaves it.
+        timeline's cache as the edit leaves it. The slicers of the fields ``dropped`` go, those of
+        the fields ``renewed``, whose items are others now, choose them all, and ``dated`` is made
+        to each timeline.
         """
         package = self._package
         steps = {key: package._pivot_step(*key, True) for key in refreshes}
@@ -5237,11 +5255,16 @@ class Workbook:
         def sliced(cache: xlio.SlicerCache) -> xlio.SlicerCache:
             return new_slicer if new_slicer and cache.name == new_slicer.name else cache
 
-        held = tuple(s for s in first.slicers if connects(s) or sliced(s) is not s)
-        slicers = tuple(sliced(s) for s in held)
+        gone = tuple(v for v in first.views if v.source_name in dropped)
+        held = tuple(s for s in first.slicers if s not in gone
+                     and (connects(s) or sliced(s) is not s))  # fmt: skip
+        slicers = tuple(dataclasses.replace(s, items=()) if s.source_name in renewed else sliced(s)
+                        for s in held)  # fmt: skip
         spans = first.timelines
         timelines = tuple(new_timeline if new_timeline and t.name == new_timeline.name else t
                           for t in spans)  # fmt: skip
+        if dated is not None:
+            timelines = tuple(dated(t) for t in timelines)
         added = new_slicer is not None and new_slicer not in slicers
         if new_slicer is not None and added:
             held += (dataclasses.replace(new_slicer, tables=(), items=()),)
@@ -5270,7 +5293,7 @@ class Workbook:
         group = []
         for key, step in steps.items():
             everything: list[xlio.SlicerCache | xlio.TimelineCache] = [
-                *(sliced(s) for s in step.slicers), *timelines, *slicers
+                *(sliced(s) for s in step.slicers if s not in gone), *timelines, *slicers
             ]  # fmt: skip
             step = step._replace(
                 slicers=slicers, timelines=timelines, stored=(held, spans), edits=True,
@@ -5286,6 +5309,7 @@ class Workbook:
             for k, (key, (step, refresh)) in enumerate(zip(steps, group, strict=True)):
                 step = step._replace(cache_refresh=merged, writes_cache=k == 0)
                 out[key] = self._laid(key, step, refresh)
+            package.sheet(first.sheet)._drop_views(first._replace(gone=gone))
         return out
 
     def _new_place(
@@ -5504,7 +5528,7 @@ class Workbook:
         if not found.tables:
             raise ValueError(f"the slicer {found.name!r} filters no pivot table")
         field = self._field_of(found, refreshes)
-        values = [identity(v) for v in field.items]
+        values = [identity(v) for v in field_items(field)]
         if items is None:
             chosen = set(values)
         else:

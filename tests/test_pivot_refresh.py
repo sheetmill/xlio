@@ -245,7 +245,7 @@ def _refresh_of(
     source = {n: [r[k] for r in records] for k, n in enumerate(names)}
     stored = [k for k, f in enumerate(cache.fields) if f.database_field]
     grouped = [k for k in stored if cache.fields[k].group is not None]
-    grouped += [k for k in stored if cache.fields[k].name in driven]
+    grouped += [k for k, f in enumerate(cache.fields) if f.name in driven and k not in grouped]
     pages = [p.field for p in table.page_fields]
     axis = [i for i in (*table.row_fields, *table.column_fields, *pages) if i >= 0]
     rows = [i for i in table.row_fields if i >= 0]
@@ -284,7 +284,7 @@ def _refresh_of(
         },
         shared_items={
             cache.fields[i].name: cache.fields[i].items
-            for i in {*(i for i in axis if i in stored), *grouped}
+            for i in {*(i for i in (*axis, *grouped) if i in stored)}
         },
         groups={
             f.name: f.group

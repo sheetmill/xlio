@@ -125,8 +125,11 @@ def unique(name: str, taken: Collection[str], gap: str = "") -> str:
 
 
 def cache_name(kind: Kind, field: str) -> str:
-    """A cache's name for a field: what no defined name takes, ``_``."""
-    return kind.cache_name + re.sub(r"[^\w.]", "_", field)
+    """A cache's name for a field: what no defined name takes, ``_``, but none at its end.
+
+    ``Slicer_Months__Date`` for ``Months (Date)`` (capture ``pivot_grouped_slicers``).
+    """
+    return kind.cache_name + re.sub(r"[^\w.]", "_", re.sub(r"[^\w.]$", "", field))
 
 
 # The cache ------------------------------------------------------------------------------------

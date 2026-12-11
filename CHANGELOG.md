@@ -82,6 +82,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (capture `pivot_slicer_settings`). Read with them: `Slicer.show_header`; `Timeline.show_header`,
   `show_selection_label`, `show_time_level` and `show_scrollbar`; `SlicerCache.custom_list_sort` and
   `hide_items_with_no_data`.
+- Slicers and timelines on grouped fields (capture `pivot_grouped_slicers`): pivot tables with a slicer
+  on months, quarters, years, steps of numbers or groups by hand, or a timeline on dates grouped
+  too, are refreshed and changed (both platforms); such a slicer is added by `add_slicer` and chosen
+  in by `set_slicer_items`, its items the groups' names; and a field that has a slicer or a
+  timeline is grouped and ungrouped by `set_pivot_table`: the slicers of the fields that go leave
+  with them, one on numbers grouped in place chooses every group. A slicer cache's name ends
+  without the `_` of a last character no name takes (`Slicer_Months__Date`), as Excel names it.
 - `add_pivot_table` takes a source of whole columns (`Data!A:D`, or a name of them) and a range that
   ends below its data: its records go down to the last used cell of its columns, and a blank one
   more, as Excel keeps them (capture `pivot_open_ranges`, both platforms).

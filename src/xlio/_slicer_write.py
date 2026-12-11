@@ -18,6 +18,7 @@ from xlio._collate import slicer_order
 from xlio._pivot import CacheField, PivotItem, PivotTable
 from xlio._pivot_change import with_attributes
 from xlio._pivot_filters import BLOCK, FILTER, kind_of
+from xlio._pivot_members import field_items, is_grouped, record_items
 from xlio._pivot_write import PivotRefresh, chosen_items, identity, serial
 from xlio._slicers import SlicerCache, SlicerItem, TimelineCache
 
@@ -114,7 +115,6 @@ def _passing(
     source = refresh.source
     count = len(next(iter(source.values()), ()))
     keep = [True] * count
-    grouped = {f.name for f in table.cache.fields if f.group is not None}
     pages = {
         table.fields[p.field].name: position
         for p, position in zip(table.page_fields, chosen_items(table, refresh), strict=True)
@@ -128,10 +128,8 @@ def _passing(
             out = {identity(i.value) for i in data if i.hidden}
         if name == own or not out:
             continue
-        if name in grouped:
-            raise ValueError(f"a slicer beside items hidden of the grouped field {name!r} "
-                             "(not modeled yet)")  # fmt: skip
-        keep = [k and identity(v) not in out for k, v in zip(keep, source[name], strict=True)]
+        column = record_items(table.cache, refresh, name)
+        keep = [k and identity(v) not in out for k, v in zip(keep, column, strict=True)]
     sliced = {s.source_name for s in slicers if _named(s, member)}
     spans = {t.source_name: t.selection for t in timelines if _named(t, member)}
     for name, flags in _filtered(member, frozenset(spans)).items():
@@ -200,7 +198,7 @@ def _items(
                 continue
             held |= {identity(c.name) for c in member.table.calculated_items}
             keep = _passing(member, name, slicers, timelines)
-            column = member.refresh.source[name]
+            column = record_items(member.table.cache, member.refresh, name)
             held |= {identity(v) for k, v in zip(keep, column, strict=True) if k}
     items = [
         SlicerItem(k, chosen[identity(shared[k])], marks and identity(shared[k]) not in held)
@@ -257,20 +255,24 @@ def _slicer_after(
     """The slicer's choice and its field's shared items after the refresh, laid on its tables."""
     name = slicer.source_name
     field = _field(slicer, members[0])
-    if field.group is not None or not field.database_field:
-        raise ValueError(f"a slicer on the grouped field {name!r} (not captured)")
     mine = [k for k, m in enumerate(members) if _named(slicer, m)]
-    given = [m.refresh.shared_items[name] for m in members if name in m.refresh.shared_items]
+    given: list[Sequence[Any]] = [
+        m.refresh.shared_items[name] for m in members if name in m.refresh.shared_items
+    ]
+    groups = [m.refresh.groups[name].items for m in members if name in m.refresh.groups]
+    if groups:
+        given = list(groups)
     if not given:
         raise ValueError(f"the refresh gives no shared items for field {name!r}, which a slicer "
                          "filters")  # fmt: skip
     if not mine and not all(i.selected for i in slicer.items):
         raise ValueError(f"the slicer {slicer.name!r}, its items chosen, filters no pivot table "
                          "(not captured)")  # fmt: skip
-    present = {identity(v) for v in members[0].refresh.source[name]}
+    present = {identity(v) for v in (
+        given[0] if groups else members[0].refresh.source[name])}  # fmt: skip
     present |= {identity(c.name) for c in members[0].table.calculated_items
                 if members[0].table.cache.fields[c.field].name == name}  # fmt: skip
-    chosen = _selection(slicer, field.items, given[0], present)
+    chosen = _selection(slicer, field_items(field), given[0], present)
     for k in mine:
         if not _page_item(members[k], name, chosen):
             members[k] = _with_selection(members[k], name, chosen)
@@ -333,7 +335,7 @@ def driven(
         if not names and refreshes:
             raise ValueError(f"the timeline {timeline.name!r} filters no pivot table (not "
                              "captured)")  # fmt: skip
-        if field.group is not None and timeline.selection is not None:
+        if is_grouped(field) and timeline.selection is not None:
             raise ValueError(f"a timeline's dates chosen on the grouped field {field.name!r} "
                              "(not captured)")  # fmt: skip
         dates = [v for v in members[0].refresh.source.get(field.name, ())
@@ -541,7 +543,12 @@ def date_filters(
         last = max((f.id or 0 for f in table.filters), default=0)
         number = (table.filters[places[0]].id or 0) if places else last
         if moves or not places:
-            on = table.fields[k].axis is not None or timeline.source_name in sliced
+            # its groups on an axis count as it does (capture pivot_grouped_slicers)
+            on = timeline.source_name in sliced or any(
+                table.fields[i].axis is not None
+                for i, f in enumerate(table.cache.fields)
+                if i == k or (f.group is not None and f.group.base == k)
+            )
             number += 1 if on else 2
         new = _date_filter(timeline, k, number, date1904)
         if places:
