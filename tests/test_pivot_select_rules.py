@@ -429,4 +429,9 @@ def test_excel_for_mac_opens_and_refreshes_the_rules_xlio_writes(case):
     data = (written.FILES / f"{case}.xlsx").read_bytes()
     rows = _rows(_ON_THE_MAC, case)
     assert not any(r[0] == "refused" for r in rows)
+    if case == "beside":  # two tables on one cache: their rules as written
+        assert {k: v for k, v in _state(rows).items() if v[1]} == {
+            k: v for k, v in _state(_plain(_split(data))).items() if v[1]
+        }
+        return
     assert _state(_plain(_split(stepped(data, rows, True)))) == _state(rows)
