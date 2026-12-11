@@ -395,6 +395,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   prefix (`<x:sst>`) the new entries carry it too: without it they were in no namespace.
 - Cell formats are added to a styles part whose elements carry a prefix, which raised an
   `IndexError`; the part is then written without the prefix, as Excel writes it.
+- A pivot table with merged labels and its field headers hidden is refreshed and made, as Excel lays it
+  out (capture `pivot_hidden_merges`, both platforms): with two values or more, the column labels are
+  merged a row too low, over the captions below them. In outline form, the empty cells beside merged
+  labels are centered, as in Excel.
 - Merged labels of a pivot table in tabular form span the whole group where two label columns or
   more are inside it (three row fields, or two and the values on the rows; capture
   `pivot_hidden_merges`, both platforms).

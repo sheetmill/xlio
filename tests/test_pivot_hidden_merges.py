@@ -22,12 +22,7 @@ def test_merged_labels_and_indents(case, platform):
     rows = _rows(folder / f"{suite.SUITE}.tsv", case)
     out = io.BytesIO()
     with xlio.edit.open(io.BytesIO(suite._base(case)), platform=platform) as package:
-        sheet = package.sheet("Pivot")
-        if "showHeaders" in suite.CASES[case][3]:
-            with pytest.raises(ValueError, match="labels merged and its field headers hidden"):
-                sheet.refresh_pivot("PT", _given(rows))
-            return
-        sheet.refresh_pivot("PT", _given(rows))
+        package.sheet("Pivot").refresh_pivot("PT", _given(rows))
         package.save_to(out)
     assert _plain(suite.records(out.getvalue())) == _plain(rows)
 

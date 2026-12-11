@@ -577,14 +577,17 @@ class PivotTable:
             unchecked, they show 0.
         error_text: The text shown for error values (``errorCaption`` where ``showError`` is on;
             ``""`` for none), or ``None``: the errors are shown.
-        merge_labels: Item labels merged and centered (``mergeItem``).
+        merge_labels: Item labels merged and centered (``mergeItem``). With ``show_field_headers``
+            off and two values or more, Excel merges the column labels a row too low, over the
+            captions below them (capture ``pivot_hidden_merges``).
         show_values_row: "Show the Values row": two or more values alone on the columns have a row
             above their names (capture ``pivot_values_row``); on unless the ``x14`` extension's
             ``hideValuesRow`` says otherwise, as Excel writes it for a new table.
         autofit_columns: "Autofit column widths on update" (``useAutoFormatting``).
         preserve_formatting: "Preserve cell formatting on update" (``preserveFormatting``); off, a
             refresh drops the table's own formats.
-        show_field_headers: "Display field captions and filter drop downs" (``showHeaders``).
+        show_field_headers: "Display field captions and filter drop downs" (``showHeaders``). Off
+            with ``merge_labels``, captions are covered, as that says.
         show_expand_buttons: "Show expand/collapse buttons" (``showDrill``).
         show_tooltips: "Show contextual tooltips" (``showDataTips``).
         classic_layout: "Classic PivotTable layout" (``gridDropZones``).

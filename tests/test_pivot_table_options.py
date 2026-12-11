@@ -50,9 +50,5 @@ def _captured(case: str, platform: str) -> list:
 @pytest.mark.parametrize("case", list(suite.CASES))
 def test_options_of_the_dialog(case, platform):
     rows = _captured(case, platform)
-    if case == "head_rc_merge":  # Excel merges the labels a row too low
-        with pytest.raises(ValueError, match="labels merged and its field headers hidden"):
-            _refreshed(case, platform, _given(rows))
-        return
     data = _refreshed(case, platform, _given(rows))
     assert _plain(suite.records(data)) == _plain(rows)

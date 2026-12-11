@@ -109,7 +109,6 @@ from xlio._pivot_write import (
     layout,
     lines_without_values,
     marked_clean,
-    mixed_form,
     new_cache_xml,
     new_records_xml,
     new_table_xml,
@@ -1966,7 +1965,9 @@ class Sheet:
                 ``pivot_layout_options``), ``empty_text`` kept as Excel keeps it.
             error_text: A text shown for error values (``showError``; ``""`` for none), or
                 ``None`` to show the errors.
-            merge_labels: Item labels merged and centered (``mergeItem``).
+            merge_labels: Item labels merged and centered (``mergeItem``). With
+                ``show_field_headers`` off and two values or more, the column labels' merges
+                cover the captions below them, as in Excel (capture ``pivot_hidden_merges``).
             style: The table's style: its name, with the headers on and the stripes off as the
                 dialog makes a table, or a :class:`xlio.PivotStyleInfo`, its boxes with it.
             calculated_fields: Each calculated field's formula by its name, with or without a
@@ -1984,7 +1985,8 @@ class Sheet:
                 table, as Excel turns it.
             preserve_formatting: "Preserve cell formatting on update".
             show_field_headers: "Display field captions and filter drop downs"; off, the rows of
-                headers are as Excel leaves them (capture ``pivot_table_options``).
+                headers are as Excel leaves them (capture ``pivot_table_options``); with
+                ``merge_labels`` too, captions are covered.
             show_expand_buttons: "Show expand/collapse buttons".
             show_tooltips: "Show contextual tooltips".
             classic_layout: "Classic PivotTable layout".
@@ -3069,12 +3071,28 @@ def _laid_out(
         elif isinstance(value, xlio.ErrorCode) and options.error_text is not None:
             at.cells[at_cell] = (options.error_text or None, role, level, number_format)
     merges: list[str] = []
-    if options.merge and not table.show_field_headers:  # Excel merges a row too low then (capture
-        # pivot_hidden_merges)
-        raise ValueError("a pivot table with its labels merged and its field headers hidden")
     if options.merge:
         has_columns = any(i >= 0 for i in table.column_fields)
-        ranges = _merged_labels(at, tabular_rows(table), has_columns, mixed_form(table))
+        apart = not tabular_rows(table) and any(
+            not table.fields[i].compact for i in table.row_fields if i >= 0)  # fmt: skip
+        shape = tabular_rows(table), has_columns, apart
+        ranges = _merged_labels(at, *shape)
+        if not table.show_field_headers:
+            whole = layout(dataclasses.replace(once, show_field_headers=True), refresh, date1904,
+                           options.repeat)  # fmt: skip
+            ranges = _merged_under(at, whole, _merged_labels(whole, *shape))
+            for k in [
+                k
+                for k in at.cells
+                if at.top <= k[0] < at.top + at.data_row
+                and at.data_row < whole.data_row
+                and k[1] >= at.left + at.data_column
+            ]:
+                value, role, level, form = at.cells[k]  # the header cells' formats stay there too
+                if role in ("merged", "center"):
+                    as_shown = whole.cells.get(k, (None, "center", 0, 0))[1]
+                    role = "merged" if as_shown == "merged" else "center"
+                    at.cells[k] = (value, role, level, form)
         if once is not table:  # the labels repeated stand in the merges' other cells
             for k, (value, _, level, form) in layout(table, refresh, date1904,
                                                      options.repeat).cells.items():  # fmt: skip
@@ -3082,6 +3100,25 @@ def _laid_out(
                     at.cells[k] = (value, at.cells[k][1], level, form)
         merges = [_range_ref(*m) for m in ranges]
     return refresh, at, merges
+
+
+def _merged_under(at: Any, whole: Any, ranges: Sequence[Box]) -> list[Box]:
+    """The merged labels of a table without its field headers, ``at``, from those with them.
+
+    Where the row of the column fields' buttons goes, Excel merges the column labels where they
+    would be with the row there, cut at the last header row: over the captions below them, which
+    no longer show. The row labels move up with the table (capture ``pivot_hidden_merges``, both
+    platforms).
+    """
+    up = whole.data_row - at.data_row
+    last = at.top + at.data_row - 1
+    out = []
+    for top, left, bottom, right in ranges:
+        if top >= whole.top + whole.data_row:
+            out.append((top - up, left, bottom - up, right))
+        elif top <= last and (top, left) != (min(bottom, last), right):
+            out.append((top, left, min(bottom, last), right))
+    return out
 
 
 def _merges_inside(merges: Sequence[str], table: xlio.PivotTable) -> tuple[str, ...]:
@@ -3106,7 +3143,7 @@ def _merges_inside(merges: Sequence[str], table: xlio.PivotTable) -> tuple[str, 
 
 
 def _merged_labels(
-    at: Any, tabular: bool, columns: bool = True, mixed: bool = False
+    at: Any, tabular: bool, columns: bool = True, apart: bool = False
 ) -> list[tuple[int, int, int, int]]:
     """A table's merged labels' ranges (``mergeItem``; capture ``pivot_layout_options``).
 
@@ -3116,8 +3153,9 @@ def _merged_labels(
     each label centered (vertically too, wrapped) and each empty cell centered. A label merges
     down over the empty cells of its group, or across where the cells beside it are empty (a
     subtotal's or the grand total's); the innermost field's labels merge with nothing. With row
-    fields in different forms (``mixed``) the empty cells beside the labels are centered and nothing
-    merges there (capture ``pivot_mixed_forms``).
+    labels in columns of their own and not all tabular (``apart``: outline form, or different forms)
+    the empty cells beside the labels are centered and nothing merges there (captures
+    ``pivot_mixed_forms``, ``pivot_hidden_merges``).
     """
     cells = at.cells
     first_row, first_column = at.top + at.data_row, at.left + at.data_column
@@ -3142,7 +3180,7 @@ def _merged_labels(
         label = (value is not None or k in heads) and not caption
         cells[k] = (value, "merged" if label else "center", 0, number_format)
 
-    if mixed:
+    if apart:
         for k in [(r, c) for r in range(first_row, at.bottom + 1) for c in labels]:
             if cells.get(k, (None,))[0] is None:
                 cells[k] = (None, "center", 0, 0)
