@@ -7,11 +7,13 @@ on again at a refresh, on both platforms.
 from __future__ import annotations
 
 import datetime
+import functools
 import hashlib
 import itertools
 import re
-from collections.abc import Iterator
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager
+from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from xlio._clear import _column, parse_box
@@ -25,8 +27,13 @@ __all__ = ["NotCompared", "StaleSource", "compared", "source_digest", "source_ra
 
 NotCompared = Literal["no_records", "source_gone", "source_outside"]
 Box = tuple[int, int, int, int]
+_Row = tuple[int, dict[int, tuple[CacheValue, int]]]
+_EMPTY: tuple[CacheValue, int] = (None, 0)
 _SECOND = 1 / 86400
 _CUT = 255
+
+
+Cell = tuple[str, int, int]
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,9 +42,9 @@ class StaleSource:
 
     Attributes:
         tables: The pivot tables on it, each its sheet's name and its own.
-        cells: Each source cell that does not match its record, as its sheet's name, row and
-            column; empty where ``resized`` or ``not_compared`` says why there are none.
-        resized: The source has other columns or another number of rows than the records.
+        resized: The source has other columns, or a refresh would read another number of records
+            from it: those down to the last used cell of its own columns, and a blank one more
+            where the range goes on below; of a table, every row.
         not_compared: Why the source cannot be compared: the cache was saved without its records
             (``no_records``); its sheet, table or name is not in the workbook, or is not one range
             (``source_gone``); or it is no range of this workbook but another workbook, a
@@ -46,17 +53,34 @@ class StaleSource:
     """
 
     tables: tuple[tuple[str, str], ...]
-    cells: tuple[tuple[str, int, int], ...] = ()
     resized: bool = False
     not_compared: NotCompared | None = None
+    _cells: Callable[[], Iterator[Cell]] | None = field(default=None, repr=False, compare=False)
+
+    def cells(self) -> Iterator[Cell]:
+        """Each source cell that does not match its record: its sheet's name, row and column.
+
+        Compared as the caller goes, row by row, so that one who only needs to know whether some
+        cell counts can stop there. Nothing where ``resized`` or ``not_compared`` says why there
+        are none.
+
+        The workbook is read as it is when the first cell is asked for, the edits made since
+        :meth:`Workbook.stale_pivot_caches` with it and those made later not: a cell put back by
+        then is not listed, and a source that has another size by then is compared row by row as far
+        as both go. The package stays open until then.
+
+        Raises:
+            LimitError: The cache's records hold more values than ``ReadLimits.max_cells``.
+            PackageError: The edited package cannot be read back.
+        """
+        return iter(()) if self._cells is None else self._cells()
 
 
-def _relates(attribute: str) -> bool:
-    return local(attribute) == "id"
+def source_range(book: Workbook, cache: PivotCache) -> tuple[str, Box, bool] | NotCompared:
+    """The sheet and the range, header row included, a cache reads now, or why there is none.
 
-
-def source_range(book: Workbook, cache: PivotCache) -> tuple[str, Box] | NotCompared:
-    """The sheet and the range, header row included, a cache reads now, or why there is none."""
+    And whether it is a table, every row of which is a record.
+    """
     source = cache.source
     if source is None or source.type != "worksheet":
         return "source_outside"
@@ -74,7 +98,7 @@ def source_range(book: Workbook, cache: PivotCache) -> tuple[str, Box] | NotComp
                     box = parse_box(t.ref)
                     if box is None or not t.header_row_count:
                         return "source_gone"
-                    return s.name, (box[0], box[1], box[2] - t.totals_row_count, box[3])
+                    return s.name, (box[0], box[1], box[2] - t.totals_row_count, box[3]), True
         named = [n for n in book.defined_names if n.name.casefold() == name.casefold()]
         places = {s._info.position: s.name.casefold() for s in book.sheets}
         here = None if sheet is None else sheet.casefold()
@@ -83,13 +107,13 @@ def source_range(book: Workbook, cache: PivotCache) -> tuple[str, Box] | NotComp
         if found is None:
             return "source_gone"
         sheet, ref = _sheet_and_range(found.text.strip())
-    box = None if not ref else parse_box(ref) or _columns(ref)
+    box = None if not ref else parse_box(ref) or whole_columns(ref)
     if box is None or sheet is None or sheet.casefold() not in sheets:
         return "source_gone"
-    return sheets[sheet.casefold()], box
+    return sheets[sheet.casefold()], box, False
 
 
-def _columns(ref: str) -> Box | None:
+def whole_columns(ref: str) -> Box | None:
     """Whole columns (``A:D``) as a box."""
     m = re.fullmatch(r"\$?([A-Z]{1,3}):\$?([A-Z]{1,3})", ref.upper())
     if m is None:
@@ -142,10 +166,8 @@ def _headed(value: CacheValue, formatted: bool, name: str, earlier: set[str]) ->
     )
 
 
-def compared(
-    book: Workbook, cache: PivotCache
-) -> tuple[tuple[tuple[str, int, int], ...], bool] | NotCompared:
-    """The source cells that differ from the records, and whether the source was resized."""
+def compared(book: Workbook, cache: PivotCache) -> tuple[bool, bool] | NotCompared:
+    """Whether a cache's source differs from its records, and whether it was resized."""
     at = source_range(book, cache)
     if isinstance(at, str):
         return at
@@ -153,28 +175,54 @@ def compared(
     first = next(records, None)
     if first is None:
         return "no_records"
-    name, (top, left, bottom, right) = at
-    stored = [(k, f) for k, f in enumerate(cache.fields) if f.database_field]
-    if right - left + 1 != len(stored):
-        return (), True
+    name, box, table = at
     sheet = book[name]
-    rows = _rows(sheet, (top, left, bottom, right))
-    heads = next(rows, (top, {}))
-    if heads[0] != top:  # no header row
-        return (), True
+    rows = _rows(sheet, box)
+    if not _heads_match(book, cache, box, rows):
+        return True, True
+    return _walk(sheet, box, table, rows, itertools.chain([first], records),
+                 cache.record_count, book.date1904)  # fmt: skip
+
+
+def differing(book: Workbook, cache: PivotCache) -> Iterator[Cell]:
+    """Each source cell that differs from its record, in order, read as the caller goes."""
+    at = source_range(book, cache)
+    if isinstance(at, str):
+        return
+    name, box, _ = at
+    rows = _rows(book[name], box)
+    if not _heads_match(book, cache, box, rows):
+        return
+    for row, mine, record in _beside(box, rows, cache.records()):
+        if row > box[2] or record is None:
+            return
+        for j, value in enumerate(record):
+            column = box[1] + j
+            if not _same(mine.get(column, _EMPTY)[0], value, book.date1904):
+                yield name, row, column
+
+
+def _heads_match(book: Workbook, cache: PivotCache, box: Box, rows: Iterator[_Row]) -> bool:
+    """Whether the source has the cache's fields as its columns, its header row read."""
+    top, left, _, right = box
+    stored = [f for f in cache.fields if f.database_field]
+    if right - left + 1 != len(stored):
+        return False
+    row, cells = next(rows, (0, {}))
+    if row != top:
+        return False
     earlier: set[str] = set()
     formats = book.styles.cell_formats
-    for j, (_, f) in enumerate(stored):
-        value, style = heads[1].get(left + j, (None, 0))
+    for j, f in enumerate(stored):
+        value, style = cells.get(left + j, _EMPTY)
         formatted = style < len(formats) and formats[style].number_format_id != 0
         if not _headed(value, formatted, f.name, earlier):
-            return (), True
+            return False
         earlier.add(f.name.casefold())
-    return _walk(name, (top, left, bottom, right), rows, itertools.chain([first], records),
-                 book.date1904)  # fmt: skip
+    return True
 
 
-def _rows(sheet: Sheet, box: Box) -> Iterator[tuple[int, dict[int, tuple[CacheValue, int]]]]:
+def _rows(sheet: Sheet, box: Box) -> Iterator[_Row]:
     """Each row of the range with cells: its values and formats by column, in file order."""
     top, left, bottom, right = box
     inside = (c for c in sheet._read(False) if top <= c.row <= bottom and left <= c.column <= right)
@@ -182,32 +230,77 @@ def _rows(sheet: Sheet, box: Box) -> Iterator[tuple[int, dict[int, tuple[CacheVa
         yield row, {c.column: (c.value, c.style) for c in cells}
 
 
-def _walk(
-    name: str,
-    box: Box,
-    rows: Iterator[tuple[int, dict[int, tuple[CacheValue, int]]]],
-    records: Iterator[tuple[CacheValue, ...]],
-    date1904: bool,
-) -> tuple[tuple[tuple[str, int, int], ...], bool]:
-    """The cells that differ, each record beside its row; or a range of another height."""
-    top, left, bottom, _ = box
-    cells: list[tuple[str, int, int]] = []
-    row, held = top, next(rows, None)
+def _beside(
+    box: Box, rows: Iterator[_Row], records: Iterator[tuple[CacheValue, ...]]
+) -> Iterator[tuple[int, dict[int, tuple[CacheValue, int]], tuple[CacheValue, ...] | None]]:
+    """Each row below the header with its cells and its record: ``None`` past the last one.
+
+    Every record has its row; past them, only the rows with cells come.
+    """
+    row, held = box[0], next(rows, None)
     for record in records:
         row += 1
-        if row > bottom:
-            return (), True
         mine: dict[int, tuple[CacheValue, int]] = {}
         if held is not None and held[0] == row:
             mine, held = held[1], next(rows, None)
-        for j, value in enumerate(record):
-            if not _same(mine.get(left + j, (None, 0))[0], value, date1904):
-                cells.append((name, row, left + j))
+        yield row, mine, record
     while held is not None:
-        if any(v is not None for v, _ in held[1].values()):
-            return (), True
+        yield held[0], held[1], None
         held = next(rows, None)
-    return tuple(cells), False
+
+
+def _walk(
+    sheet: Sheet,
+    box: Box,
+    table: bool,
+    rows: Iterator[_Row],
+    records: Iterator[tuple[CacheValue, ...]],
+    known: int | None,
+    date1904: bool,
+) -> tuple[bool, bool]:
+    """Whether a value differs, and whether a refresh would read another number of records.
+
+    Blank records and blank rows at the end are alike, whatever their number. Otherwise a range
+    gives the records down to the last used cell of its own columns, a formatted empty one
+    included, and a blank one where it goes on below; a table gives every row. ``known``: how many
+    records the cache says it has.
+    """
+    top, left, bottom, right = box
+    height = bottom - top
+    differs, count, told, valued = False, 0, 0, 0  # the last record and row that hold a value
+    formatted: list[tuple[int, dict[int, int]]] = []  # the rows of formatted empty cells below it
+    for row, mine, record in _beside(box, rows, records):
+        place = row - top
+        if any(v is not None for v, _ in mine.values()):
+            valued = place
+            formatted.clear()
+        elif mine:
+            formatted.append((place, {c: s for c, (_, s) in mine.items()}))
+        if record is None:
+            differs = differs or valued == place
+            continue
+        count = place
+        if any(v is not None for v in record):
+            told = place
+        differs = differs or not all(
+            _same(mine.get(left + j, _EMPTY)[0], v, date1904) for j, v in enumerate(record)
+        )
+        if differs and (place > height or (table and known == height)):
+            return True, place > height  # the size is settled
+    if not differs or valued == told:
+        return differs, False
+    if table:
+        return True, count != height
+    own = {c: r.style or 0 for r in sheet.columns for c in range(max(r.min, left),
+                                                               min(r.max, right) + 1)}  # fmt: skip
+    used = valued
+    for place, styles in reversed(formatted):
+        row_format = sheet.rows.get(top + place)
+        of_row = None if row_format is None else row_format.style
+        if any(s not in (own.get(c, 0), of_row) for c, s in styles.items()):
+            used = place
+            break
+    return True, count != min(used + 1, height)
 
 
 def source_digest(book: Workbook, cache: PivotCache) -> str | None:
@@ -215,7 +308,7 @@ def source_digest(book: Workbook, cache: PivotCache) -> str | None:
     at = source_range(book, cache)
     if isinstance(at, str):
         return None
-    name, box = at
+    name, box, _ = at
     digest = hashlib.sha256(repr(box).encode())
     for row, cells in _rows(book[name], box):
         held = [(c, repr(v)) for c, (v, _) in cells.items() if v is not None]
@@ -224,8 +317,19 @@ def source_digest(book: Workbook, cache: PivotCache) -> str | None:
     return digest.hexdigest()
 
 
-def stale(book: Workbook) -> dict[str, StaleSource]:
-    """Every pivot cache of the workbook whose source differs or cannot be compared, by part."""
+def stale(
+    book: Workbook, reread: Callable[[], AbstractContextManager[Workbook]]
+) -> dict[str, StaleSource]:
+    """Every pivot cache of the workbook whose source differs or cannot be compared, by part.
+
+    ``reread`` reads the workbook again, for the cells that differ.
+    """
+
+    def cells(part: str) -> Iterator[Cell]:
+        with reread() as now:
+            if part in now.parts:
+                yield from differing(now, now._pivot_cache(part))
+
     tables: dict[str, list[tuple[str, str]]] = {}
     for s in book.sheets:
         for t in s.pivot_tables if s.kind == "worksheet" else ():
@@ -236,6 +340,8 @@ def stale(book: Workbook) -> dict[str, StaleSource]:
         on = tuple(tables.get(part, ()))
         if isinstance(found, str):
             out[part] = StaleSource(on, not_compared=found)
-        elif found[0] or found[1]:
-            out[part] = StaleSource(on, *found)
+        elif found[1]:
+            out[part] = StaleSource(on, resized=True)
+        elif found[0]:
+            out[part] = StaleSource(on, _cells=functools.partial(cells, part))
     return out

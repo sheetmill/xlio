@@ -116,12 +116,12 @@ from xlio._pivot_write import (
     normal_lines,
     page_places,
     pairs,
+    places,
     records_xml,
     saved_form,
     table_xml,
     tabular_rows,
     unprefixed,
-    with_auto_refresh,
     with_clean_mark,
     with_values_row,
 )
@@ -1416,7 +1416,7 @@ class Sheet:
         styles = self._styles()._edit
         base = styles.records["cellXfs"][0] if styles.records["cellXfs"] else "<xf/>"
         covered: dict[tuple[int, int], list[tuple[int, frozenset[str]]]] = {}
-        if not (table._preserve_formatting or step.edits):  # "Preserve cell formatting on update"
+        if not (table.preserve_formatting or step.edits):  # "Preserve cell formatting on update"
             # off: a refresh drops the table's formats (capture pivot_table_options)
             step = step._replace(formats=(), drops_formats=True)
         if step.formats and not grown:
@@ -1494,7 +1494,7 @@ class Sheet:
 
         Its label columns and its header rows (capture ``pivot_table_options``).
         """
-        if not table._print_titles or self._package is None or not (at.data_column and at.data_row):
+        if not table.print_titles or self._package is None or not (at.data_column and at.data_row):
             return
         from xlio._clear import _letters
 
@@ -1676,7 +1676,7 @@ class Sheet:
             items = _shown_items(first.table, given, field)
             new = dataclasses.replace(
                 cache, name=named, pivot_cache_id=number, tables=where, items=items, part=part,
-                _custom_lists=first.table.custom_list_sort,
+                custom_list_sort=first.table.custom_list_sort,
             )  # fmt: skip
         else:
             dates = [v for v in given.source.get(field.name, ()) if v is not None]
@@ -1699,21 +1699,51 @@ class Sheet:
         package._books().apply(SetName(named, "#N/A"))
         return view
 
+    def set_slicer(self, name: str, slicer: xlio.Slicer, *, box: DrawingBox | None = None) -> None:
+        """Change a slicer of this sheet: its name, caption, style, header, columns and place.
+
+        As its tab and its settings do (capture ``pivot_slicer_settings``). What it shows is its
+        cache's: :meth:`Workbook.set_slicer_items`, :meth:`Workbook.set_slicer_cache`.
+
+        Args:
+            name: The slicer's name, case aside.
+            slicer: The slicer as the reader gives it (``xlio.Sheet.slicers``), what changes
+                replaced.
+            box: Its new place and size, measured by the caller as for :meth:`add_slicer`;
+                ``None``: where it is.
+
+        Raises:
+            KeyError: No such slicer on the sheet.
+            ValueError: Another cache, a name another slicer or timeline has, no column or no
+                height of its buttons, or a slicer changed already in this edit.
+        """
+        self._set_view("slicer", name, slicer, box)
+
+    def set_timeline(
+        self, name: str, timeline: xlio.Timeline, *, box: DrawingBox | None = None
+    ) -> None:
+        """Change a timeline of this sheet: its name, caption, style, periods, boxes and place.
+
+        As its tab does (capture ``pivot_slicer_settings``). The dates chosen are its cache's:
+        :meth:`Workbook.set_timeline_selection`.
+
+        Args:
+            name: The timeline's name, case aside.
+            timeline: The timeline as the reader gives it (``xlio.Sheet.timelines``), what changes
+                replaced: its ``level`` and its four parts shown among them.
+            box: Its new place and size, measured by the caller; ``None``: where it is.
+
+        Raises:
+            KeyError: No such timeline on the sheet.
+            ValueError: Another cache, a name another slicer or timeline has, a level other than 0
+                to 3, or a timeline changed already in this edit.
+        """
+        self._set_view("timeline", name, timeline, box)
+
     def _set_view(
         self, what: str, name: str, view: xlio.Slicer | xlio.Timeline, box: DrawingBox | None
     ) -> None:
-        """Change a slicer or a timeline of this sheet to ``view``, at ``box`` where given.
-
-        ``view`` is the one the reader gives (``Sheet.slicers``, ``Sheet.timelines``) with what
-        changes replaced: its name, caption and style; a slicer's columns, buttons' height and
-        header; a timeline's level and four check boxes (capture ``pivot_slicer_settings``). What
-        it shows is its cache's and stays.
-
-        Raises:
-            KeyError: No such slicer or timeline on the sheet.
-            ValueError: Another cache, a name another one has, no column or height, a level other
-                than 0 to 3, or a view changed already in this edit.
-        """
+        """A slicer or a timeline of this sheet changed to ``view``, at ``box`` where given."""
         package = self._package
         if package is None:
             raise ValueError("a sheet not from a package")
@@ -1844,12 +1874,32 @@ class Sheet:
         show_empty: bool = True,
         error_text: str | None = None,
         merge_labels: bool = False,
-        style: str = "PivotStyleLight16",
+        style: str | xlio.PivotStyleInfo = "PivotStyleLight16",
         calculated_fields: Mapping[str, str] | None = None,
         filters: Sequence[xlio.PivotFilter] = (),
         multiple_field_filters: bool = False,
         show_values_row: bool = False,
+        autofit_columns: bool = True,
+        preserve_formatting: bool = True,
+        show_field_headers: bool = True,
+        show_expand_buttons: bool = True,
+        show_tooltips: bool = True,
+        classic_layout: bool = False,
+        enable_show_details: bool = True,
+        sort_field_list: bool = False,
+        custom_list_sort: bool = True,
+        pages_per_line: int = 0,
+        pages_over_then_down: bool = False,
+        compact_indent: int = 1,
+        print_expand_buttons: bool = False,
+        print_titles: bool = False,
+        repeat_labels_on_pages: bool = True,
+        alt_title: str | None = None,
+        alt_text: str | None = None,
         auto_refresh: bool | None = None,
+        refresh_on_load: bool | None = None,
+        save_data: bool | None = None,
+        missing_items_limit: int | None = None,
         share_cache_with: tuple[str, str] | None = None,
         name: str | None = None,
     ) -> str:
@@ -1925,7 +1975,8 @@ class Sheet:
             error_text: A text shown for error values (``showError``; ``""`` for none), or
                 ``None`` to show the errors.
             merge_labels: Item labels merged and centered (``mergeItem``).
-            style: The table's style.
+            style: The table's style: its name, with the headers on and the stripes off as the
+                dialog makes a table, or a :class:`xlio.PivotStyleInfo`, its boxes with it.
             calculated_fields: Each calculated field's formula by its name, with or without a
                 leading ``=``, as ``xlrecalc.pivot.compute`` takes them: fields of the cache
                 after the source's, on no axis, which ``values`` may name
@@ -1937,11 +1988,34 @@ class Sheet:
             multiple_field_filters: "Allow multiple filters per field" (``multipleFieldFilters``).
             show_values_row: "Show the Values row" (capture ``pivot_values_row``); off, as the
                 dialog makes a table.
+            autofit_columns: "Autofit column widths on update". Off where a value is below the
+                table, as Excel turns it.
+            preserve_formatting: "Preserve cell formatting on update".
+            show_field_headers: "Display field captions and filter drop downs"; off, the rows of
+                headers are as Excel leaves them (capture ``pivot_table_options``).
+            show_expand_buttons: "Show expand/collapse buttons".
+            show_tooltips: "Show contextual tooltips".
+            classic_layout: "Classic PivotTable layout".
+            enable_show_details: "Enable show details".
+            sort_field_list: The field list sorted A to Z, not in the source's order.
+            custom_list_sort: "Use Custom Lists when sorting"; ``refresh`` has the order.
+            pages_per_line: "Report filter fields per column", or per row with
+                ``pages_over_then_down``; 0 for all of them in one.
+            pages_over_then_down: The report filters run "Over, Then Down".
+            compact_indent: "When in compact form indent row labels", in characters.
+            print_expand_buttons: "Print expand/collapse buttons".
+            print_titles: "Set print titles": the table's labels become the sheet's print titles.
+            repeat_labels_on_pages: "Repeat row labels on each printed page".
+            alt_title: The alternative text's title.
+            alt_text: The alternative text's description.
             auto_refresh: Excel refreshes the table as its source's cells change ("Auto Refresh"),
-                a setting of the pivot cache. ``None``: on for a cache of its own, as the dialog
-                makes one, and the cache's own setting with ``share_cache_with``, where another
-                value is refused (:meth:`Workbook.set_pivot_table` changes it for every table on
-                the cache).
+                a setting of the pivot cache as the three below. ``None``, for each of the four: a
+                cache of its own has it as the dialog makes one (on for this one), and one shared
+                keeps its own, where another value is refused
+                (:meth:`Workbook.set_pivot_table` changes it for every table on the cache).
+            refresh_on_load: "Refresh data when opening the file"; off in the dialog.
+            save_data: "Save source data with file"; on in the dialog. Off, the file has no records.
+            missing_items_limit: "Number of items to retain per field"; automatic in the dialog.
             share_cache_with: A pivot table over the same source, its sheet's name and its own,
                 whose pivot cache the new one goes on, as Excel puts a second table over a source
                 there (capture ``pivot_join``); one added before in this edit too. ``None``: a
@@ -1974,6 +2048,8 @@ class Sheet:
             raise ValueError("a sheet not from a package")
         if self._package is None:
             raise ValueError("a sheet not from a package")
+        from xlio import _pivot_change
+
         fromstring = xml.etree.ElementTree.fromstring
         written, box = self._package._pivot_source(source)
         if row < 1 or column < 1:
@@ -1984,13 +2060,17 @@ class Sheet:
                for n, g in refresh.groups.items()):  # fmt: skip
             raise ValueError("a source field grouped on another")
         formulas = {n: f.removeprefix("=") for n, f in (calculated_fields or {}).items()}
+        given_settings = (auto_refresh, refresh_on_load, save_data, missing_items_limit)
+        cache_settings: dict[str, Any] = {
+            k: v for k, v in zip(_CACHE_SETTINGS, given_settings, strict=True) if v is not None
+        }
         joined = None if share_cache_with is None else self._package._joined(*share_cache_with)
         if joined is not None:
-            if auto_refresh is not None and auto_refresh != joined.cache.auto_refresh:
-                state = "on" if joined.cache.auto_refresh else "off"
-                raise ValueError(f"auto_refresh={auto_refresh} for a pivot cache whose Auto Refresh"
-                                 f" is {state}: it is the cache's, for every table on it"
-                                 )  # fmt: skip
+            for setting, value in cache_settings.items():
+                held = getattr(joined.cache, setting)
+                if value != held:
+                    raise ValueError(f"{setting}={value} for a pivot cache whose own is {held}: it "
+                                     "is the cache's, for every table on it")  # fmt: skip
             own = fromstring(new_cache_xml(written, names, formats, _new_uid()))
             _pivot_join.checked(joined.cache, read_cache(own, "", None).source, refresh, formulas)
             refresh = _pivot_join.aligned(joined.cache, refresh)
@@ -2001,7 +2081,9 @@ class Sheet:
         build = dataclasses.replace(
             build, row_grand_totals=row_grand_totals, column_grand_totals=column_grand_totals,
             empty_text=empty_text, show_empty=show_empty, error_text=error_text,
-            merge=merge_labels, style=style,
+            merge=merge_labels,
+            style=xlio.PivotStyleInfo(style, True, True, False, False, True)
+            if isinstance(style, str) else style,
         )  # fmt: skip
         room = self._pivot_room(self.name)
         if name is None:
@@ -2012,20 +2094,35 @@ class Sheet:
         elif not name or name.casefold() in room.sheet_names:
             raise ValueError(f"this sheet holds a pivot table named {name!r}")
         # the page fields above the table, it moved down to make room (capture pivot_pages)
-        top = max(row, len(build.pages) + 2) if build.pages else row
+        page_rows = places(len(build.pages), pages_per_line, pages_over_then_down)[1]
+        top = max(row, page_rows + 2) if build.pages else row
         top_left = ref_of((top, column, top, column))
         if not build.rows and not build.columns and not build.data:  # the dialog's frame
             top_left = ref_of((top, column, top + 17, column + 2))  # (capture pivot_shapes)
         uid = _new_uid()
         cache_data = new_cache_xml(written, names, formats, uid, refresh.groups,
                                    formulas)  # fmt: skip
-        if auto_refresh is False:
-            cache_data = with_auto_refresh(cache_data, False)
+        if cache_settings:
+            made = read_cache(fromstring(cache_data), "", None)
+            changed = dataclasses.replace(made, **cache_settings)
+            cache_data = _pivot_change.with_cache_settings(cache_data, made, changed)
         table_data = new_table_xml(name, top_left, build, _new_uid())
         if show_values_row:
             table_data = with_values_row(table_data, True)
+        new_cache = read_cache(fromstring(cache_data), "", None)
+        plain = read_pivot_table(fromstring(table_data), "", new_cache)
+        table_data = _pivot_change.with_options(table_data, plain, dataclasses.replace(
+            plain, autofit_columns=autofit_columns, preserve_formatting=preserve_formatting,
+            show_field_headers=show_field_headers, show_expand_buttons=show_expand_buttons,
+            show_tooltips=show_tooltips, classic_layout=classic_layout,
+            enable_show_details=enable_show_details, sort_field_list=sort_field_list,
+            custom_list_sort=custom_list_sort, pages_per_line=pages_per_line,
+            pages_over_then_down=pages_over_then_down, compact_indent=compact_indent,
+            print_expand_buttons=print_expand_buttons, print_titles=print_titles,
+            repeat_labels_on_pages=repeat_labels_on_pages, alt_title=alt_title, alt_text=alt_text,
+        ))  # fmt: skip
         root = fromstring(table_data)
-        table = read_pivot_table(root, "", read_cache(fromstring(cache_data), "", None))
+        table = read_pivot_table(root, "", new_cache)
         if refresh.calculated_items:
             given = tuple(refresh.calculated_items)
             cache_data = _pivot_calc_write.cache_with_items(cache_data, given, len(table.fields))
@@ -2060,15 +2157,19 @@ class Sheet:
                                         room.date1904)  # fmt: skip
         first = min([at.top, *(r for r, _ in at.cells)])  # the page fields' rows included
         new = moved((first, at.left, at.bottom, at.right), 0, 0)  # on the grid
+        wide = max([at.right, *(c for _, c in at.cells)])
+        areas = [new] if wide == at.right else [  # its page fields side by side, past the table
+            new, moved((first, at.left, first + at.pages - 1, wide), 0, 0)]  # fmt: skip
         taken = [b for b in (*room.boxes, *(a.box for a in self._pivot_adds),
                              *(t.box for t in self._tables), *(c.box for c in self._table_copies))
-                 if _overlaps(b, new)]  # fmt: skip
+                 if any(_overlaps(b, area) for area in areas)]  # fmt: skip
         if taken:
             raise ValueError(f"a pivot table at {ref_of(new)} would cover {ref_of(taken[0])}")
-        filled = [(r, c) for r, c in self._stored_cells(self.name, ref_of(new))]
+        filled = [(r, c) for area in areas
+                  for r, c in self._stored_cells(self.name, ref_of(area))]  # fmt: skip
         filled += [
             (r, c) for (r, c), cell in self._cells.items()
-            if new[0] <= r <= new[2] and new[1] <= c <= new[3]
+            if any(b[0] <= r <= b[2] and b[1] <= c <= b[3] for b in areas)
             and isinstance(cell, Edit) and (cell.value is not None or cell.formula is not None)
         ]  # fmt: skip
         if filled:
@@ -2099,6 +2200,7 @@ class Sheet:
             else:
                 self.set(r, c, value, style=styles._index("cellXfs", xf))
         self._steps += [MergeStep("mark", m) for m in merges]
+        self._title(table, at)
         when = refresh.refreshed or datetime.datetime.now()
         self._pivot_adds.append(_PivotAdd(
             name, new, cache_data, table_data, table, refresh, at, when,
@@ -2962,7 +3064,7 @@ def _laid_out(
         elif isinstance(value, xlio.ErrorCode) and options.error_text is not None:
             at.cells[at_cell] = (options.error_text or None, role, level, number_format)
     merges: list[str] = []
-    if options.merge and not table._field_headers:  # Excel merges a row too low then (capture
+    if options.merge and not table.show_field_headers:  # Excel merges a row too low then (capture
         # pivot_table_options, case head_rc_merge)
         raise ValueError("a pivot table with its labels merged and its field headers hidden")
     if options.merge:
@@ -3680,6 +3782,7 @@ def _add_pivot(edit: PackageEdit, workbook: str, sheet: str, a: _PivotAdd) -> st
     edit.add(part, table_xml(table, a.table, a.refresh, a.layout), TABLE_TYPE)
     edit.relate(part, cache, f"{_REL}/pivotCacheDefinition")
     edit.relate(sheet, part, f"{_REL}/pivotTable")
+    _records_saved(edit, cache, records)
     return cache
 
 
@@ -4455,7 +4558,7 @@ class Package:
                 if not changed(part) and self._same_source(book, cache):
                     continue
                 found = _pivot_stale.compared(book, cache)
-                if not isinstance(found, str) and (found[0] or found[1]):
+                if not isinstance(found, str) and found[0]:
                     edit.set(part, with_clean_mark(edit.read(part), False))
 
     def _stages(
@@ -4866,16 +4969,15 @@ class Workbook:
         tell; a header shown through a number format is taken as its field's name.
 
         Returns:
-            A :class:`StaleSource` by the cache's part (``PivotCache.part``). A source of another
-            size has no list of its cells; where the size is the same, every cell that differs is
-            listed.
+            A :class:`StaleSource` by the cache's part (``PivotCache.part``). Where the source is
+            compared and of the same size, :meth:`StaleSource.cells` gives the cells that differ.
 
         Raises:
             PackageError: The edited package cannot be read back.
             LimitError: A cache's records hold more values than ``ReadLimits.max_cells``.
         """
         with self._package.workbook() as book:
-            return _pivot_stale.stale(book)
+            return _pivot_stale.stale(book, self._package.workbook)
 
     def pivot_formats_dropped(
         self, table: tuple[str, str], definition: xlio.PivotTable
@@ -5353,30 +5455,40 @@ class Workbook:
         ))  # fmt: skip
         return self._edited(found.tables, _unpaged(refreshes, found, self._package), changed=new)
 
-    def _set_slicer_cache(
+    def set_slicer_cache(
         self, definition: xlio.SlicerCache, refreshes: Mapping[tuple[str, str], PivotRefresh]
     ) -> dict[tuple[str, str], str]:
         """Change what the Slicer Settings dialog sets of a slicer's cache, its items laid anew.
 
-        The sort, the custom lists, the items without data marked, last or hidden, and those gone
-        from the source shown (capture ``pivot_slicer_settings``); every slicer on the cache shows
-        them. ``refreshes`` as for :meth:`set_slicer_items`, the choice as it is.
+        As the dialog does (capture ``pivot_slicer_settings``), for every slicer that shows the
+        cache. The items chosen stay chosen.
+
+        Args:
+            definition: The cache as the reader gives it (``xlio.Workbook.slicer_caches``), with
+                what changes replaced: ``sort_order``, ``custom_list_sort``, ``cross_filter``,
+                ``hide_items_with_no_data`` and ``show_missing``.
+            refreshes: The refreshes of the tables it filters, as :meth:`set_slicer_items` takes
+                them, computed with the choice as it is.
+
+        Returns:
+            Each table's new range, by the keys of ``refreshes``.
 
         Raises:
             KeyError: No such slicer cache.
-            ValueError: Another setting changed than these; items without data hidden but not
-                marked, which Excel does not keep; a slicer on no pivot table; or what
-                :meth:`set_slicer_items` refuses of the refreshes.
+            ValueError: Another attribute changed than these; items without data hidden but not
+                marked (``cross_filter="none"``), which Excel does not keep; a slicer on no pivot
+                table; or what :meth:`set_slicer_items` refuses of the refreshes.
         """
         found: xlio.SlicerCache = self._cache("slicer", definition.name)
         same = dataclasses.replace(
             definition, sort_order=found.sort_order, cross_filter=found.cross_filter,
             show_missing=found.show_missing, unparsed=found.unparsed,
-            _custom_lists=found._custom_lists, _hides_no_data=found._hides_no_data,
+            custom_list_sort=found.custom_list_sort,
+            hide_items_with_no_data=found.hide_items_with_no_data,
         )  # fmt: skip
         if same != found:
             raise ValueError(f"the slicer cache {found.name!r} changed in more than its settings")
-        if definition._hides_no_data and definition.cross_filter == "none":
+        if definition.hide_items_with_no_data and definition.cross_filter == "none":
             raise ValueError("a slicer hiding the items without data, which it does not mark")
         if not found.tables:
             raise ValueError(f"the slicer {found.name!r} filters no pivot table")

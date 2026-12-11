@@ -33,11 +33,16 @@ def _marked() -> bytes:
     return _replaced(_twice()[0], CACHE, lambda c: with_clean_mark(c, True))
 
 
-def _edited(data: bytes, change) -> tuple[dict[str, StaleSource], bytes]:
+def _edited(
+    data: bytes, change, listed: list | None = None
+) -> tuple[dict[str, StaleSource], bytes]:
+    """What is reported after ``change``, and the cache as saved; its cells go into ``listed``."""
     out = io.BytesIO()
     with xlio.edit.open(io.BytesIO(data)) as package:
         change(package)
         found = package.book.stale_pivot_caches()
+        for s in found.values() if listed is not None else ():
+            listed += s.cells()
         package.save_to(out)
     with zipfile.ZipFile(out) as z:
         return found, z.read(CACHE)
@@ -62,21 +67,23 @@ def test_a_source_as_the_records_is_not_listed():
 
 def test_a_cell_that_differs():
     change, column = _amount(7777.0)
-    found, cache = _edited(_marked(), change)
-    assert found == {CACHE: StaleSource(ON, (("Data", 2, column),))}
+    cells: list = []
+    found, cache = _edited(_marked(), change, cells)
+    assert found == {CACHE: StaleSource(ON)}
+    assert cells == [("Data", 2, column)]
     assert not marked_clean(cache)
     assert b"{F4336242" not in cache  # the whole extension, as Excel leaves it out
 
 
 def test_a_stale_cache_keeps_its_mark_where_the_edit_leaves_its_source():
     """As in Excel: typing beside the source changes nothing; into it, the mark goes."""
-    change, column = _amount(7777.0)
+    change, _ = _amount(7777.0)
     stale = _replaced(_edited_file(_marked(), change), CACHE, lambda c: with_clean_mark(c, True))
     found, cache = _edited(stale, lambda p: p.sheet("Data").set(2, 30, 5.0))
-    assert found == {CACHE: StaleSource(ON, (("Data", 2, column),))}
+    assert found == {CACHE: StaleSource(ON)}
     assert marked_clean(cache)
     found, cache = _edited(stale, _amount(8888.0)[0])
-    assert found == {CACHE: StaleSource(ON, (("Data", 2, column),))}
+    assert found == {CACHE: StaleSource(ON)}
     assert not marked_clean(cache)
 
 
@@ -100,12 +107,12 @@ def test_a_cell_written_again_with_its_value():
 def test_a_source_of_another_size():
     """A header renamed, or a range of another height: no list of cells."""
     found, cache = _edited(_marked(), lambda p: p.sheet("Data").set(1, 1, "Else"))
-    assert found == {CACHE: StaleSource(ON, (), True)}
+    assert found == {CACHE: StaleSource(ON, resized=True)}
     assert not marked_clean(cache)
     last = int(re.sub(r"\D", "", suite._RANGE.split(":")[1]))
     narrower = suite._RANGE.replace(str(last), str(last - 1)).encode()
     data = _replaced(_marked(), CACHE, lambda c: c.replace(suite._RANGE.encode(), narrower))
-    assert _edited(data, lambda p: None)[0] == {CACHE: StaleSource(ON, (), True)}
+    assert _edited(data, lambda p: None)[0] == {CACHE: StaleSource(ON, resized=True)}
 
 
 @pytest.mark.parametrize(
@@ -139,8 +146,9 @@ def test_a_refresh_puts_the_mark_back():
         refreshed(package)
         _amount(7777.0)[0](package)
 
-    found, cache = _edited(bare, both)
-    assert [len(s.cells) for s in found.values()] == [1]
+    cells: list = []
+    _, cache = _edited(bare, both, cells)
+    assert len(cells) == 1
     assert not marked_clean(cache)
 
 
@@ -155,9 +163,10 @@ def test_a_new_table_joins_a_cache_older_than_its_source():
             values=VALUES, name="Second", **AXES,
         )  # fmt: skip
 
-    (stale,) = _edited(data, add)[0].values()
+    cells: list = []
+    (stale,) = _edited(data, add, cells)[0].values()
     assert stale.tables == (("Pivot", "PT"), ("Pivot", "Second"))
-    assert len(stale.cells) == 1
+    assert len(cells) == 1
 
 
 def test_dates_numbers_and_long_texts_compared():
@@ -177,3 +186,71 @@ def test_dates_numbers_and_long_texts_compared():
     assert not _headed("Units", False, "Units2", set())
     assert _headed(2024.0, False, "2024", set())
     assert not _headed(2024.0, False, "2023", set())
+
+
+def test_the_cells_are_read_as_the_caller_goes():
+    """Over the workbook as it is when the first is asked for, edits since the report included."""
+    change, column = _amount(7777.0)
+    with xlio.open(io.BytesIO(_marked())) as book:
+        held = {(c.row, c.column): c.value for c in book["Data"].cells()}
+    with xlio.edit.open(io.BytesIO(_marked())) as package:
+        sheet = package.sheet("Data")
+        change(package)
+        sheet.set(4, column, 8888.0)
+        (found,) = package.book.stale_pivot_caches().values()
+        going = found.cells()
+        assert next(going) == ("Data", 2, column)
+        sheet.set(4, column, held[4, column])
+        assert list(going) == [("Data", 4, column)]  # read already
+        assert list(found.cells()) == [("Data", 2, column)]
+        sheet.set(1, 1, "Else")
+        assert list(found.cells()) == []
+        assert list(StaleSource(ON, resized=True).cells()) == []
+
+
+@pytest.mark.parametrize("ends", ["below", "name"])
+def test_a_range_that_ends_below_its_data(ends):
+    """Its records go down to the last used cell of its columns, and a blank one more."""
+    last = int(re.sub(r"\D", "", suite._RANGE.split(":")[1]))
+    _, width = _amount(None)
+    to = chr(64 + width)
+
+    def whole(cache: bytes) -> bytes:
+        if ends == "below":
+            return cache.replace(suite._RANGE.encode(), f"A1:{to}1048576".encode())
+        return re.sub(rb"<worksheetSource [^>]*>", b'<worksheetSource name="Both"/>', cache)
+
+    blank = b"<r>" + b"<m/>" * width + b"</r></pivotCacheRecords>"
+    data = _replaced(_marked(), CACHE, whole)
+    data = _replaced(data, RECORDS, lambda r: r.replace(b"</pivotCacheRecords>", blank))
+
+    def found(change):
+        def both(package):
+            package.book.set_name("Both", f"Data!$A:${to}")
+            change(package)
+
+        cells: list = []
+        sources = _edited(data, both, cells)[0]
+        return [s.resized for s in sources.values()], cells
+
+    assert found(lambda p: None) == ([], [])
+    assert found(lambda p: p.sheet("Data").set(last + 9, width + 3, 1.0)) == ([], [])
+    assert found(_amount(7777.0)[0]) == ([False], [("Data", 2, width)])
+    for rows in (1, 2):
+        assert found(lambda p, n=rows: p.sheet("Data").set(last + n, width, 1.0)) == ([True], [])
+
+    def emptied(package, style=None):
+        for column in range(1, width + 1):
+            package.sheet("Data").set(last, column, None, style=style)
+
+    def bold(package):
+        style = package.styles.cell_format(0, xlio.edit.Change(bold=True))
+        package.sheet("Data").set_style(last + 9, 1, style)
+
+    assert found(lambda p: emptied(p, 0)) == ([True], [])
+    resized, cells = found(lambda p: (bold(p), emptied(p, 0)))  # ten blank records more
+    assert (resized, cells) == ([True], [])
+    resized, cells = found(emptied)  # its cells keep their formats, and are used as before
+    assert resized == [False]
+    assert {row for _, row, _ in cells} == {last}
+    assert found(bold) == ([], [])  # blank records more, and nothing else

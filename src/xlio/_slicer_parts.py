@@ -358,8 +358,8 @@ _VIEW_ORDER = (
     "showSelectionLabel", "showTimeLevel", "showHorizontalScrollbar", "level", "selectionLevel",
     "scrollPosition", "style", "lockedPosition", "rowHeight",
 )  # fmt: skip
-_BOXES = {"_show_selection_label": "showSelectionLabel", "_show_time_level": "showTimeLevel",
-          "_show_scrollbar": "showHorizontalScrollbar"}  # fmt: skip
+_BOXES = {"show_selection_label": "showSelectionLabel", "show_time_level": "showTimeLevel",
+          "show_scrollbar": "showHorizontalScrollbar"}  # fmt: skip
 
 
 def _view_changes(before: Any, after: Any) -> dict[str, str | None]:
@@ -377,10 +377,10 @@ def _view_changes(before: Any, after: Any) -> dict[str, str | None]:
         columns, height = after.column_count, round(after.row_height * EMU_PER_POINT)
         say("column_count", "columnCount", None if columns == 1 else str(columns))
         say("row_height", "rowHeight", number_text(float(height)))
-        say("_show_header", "showCaption", None if after._show_header else "0")
+        say("show_header", "showCaption", None if after.show_header else "0")
         return out
     say("level", "level", str(after.level))
-    say("_show_header", "showHeader", None if after._show_header else "0")
+    say("show_header", "showHeader", None if after.show_header else "0")
     for name, attribute in _BOXES.items():
         say(name, attribute, None if getattr(after, name) else "0")
     return out

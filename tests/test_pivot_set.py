@@ -289,19 +289,21 @@ def _alike(part: bytes) -> tuple[list[bytes], bytes]:
 
 def test_the_alternative_text_and_numbers():
     table = _table()
-    wanted = {"_alt_title": "Sales & more", "_alt_text": "By region", "_page_wrap": 2, "_indent": 3}
+    wanted = {"alt_title": "Sales & more", "alt_text": "By region", "pages_per_line": 2,
+              "compact_indent": 4}  # fmt: skip
     got, part = _set(dataclasses.replace(table, **wanted))
-    assert (got._alt_title, got._alt_text) == ("Sales & more", "By region")
-    assert (got._page_wrap, got._indent) == (2, 3)
+    assert (got.alt_title, got.alt_text) == ("Sales & more", "By region")
+    assert (got.pages_per_line, got.compact_indent) == (2, 4)
+    assert b' indent="3"' in part
     assert b'altText="Sales &amp; more" altTextSummary="By region" hideValuesRow="1"' in part
-    for change in ({"_page_wrap": 256}, {"_indent": 128}, {"_indent": -1}):
-        with pytest.raises(ValueError, match="of a pivot table, 0 to"):
+    for change in ({"pages_per_line": 256}, {"compact_indent": 129}, {"compact_indent": 0}):
+        with pytest.raises(ValueError, match=r"a (pages_per_line|compact_indent) of"):
             _set(dataclasses.replace(table, **change))
 
 
 def test_a_page_break_after_each_item():
-    got, part = _set(_field(_table(), REGION, _page_break=True))
-    assert got.fields[REGION]._page_break
+    got, part = _set(_field(_table(), REGION, page_break=True))
+    assert got.fields[REGION].page_break
     assert part.count(b'insertPageBreak="1"') == 1
 
 
@@ -331,3 +333,57 @@ def test_the_caches_settings():
     with xlio.open(again) as book, xlio.open(R1) as first:
         assert list(book["Pivot"].pivot_tables[0].cache.records()) == list(
             first["Pivot"].pivot_tables[0].cache.records())  # fmt: skip
+
+
+BUILT: dict[str, object] = {
+    "autofit_columns": False, "preserve_formatting": False, "show_field_headers": False,
+    "show_expand_buttons": False, "show_tooltips": False, "classic_layout": True,
+    "enable_show_details": False, "sort_field_list": True, "custom_list_sort": False,
+    "pages_per_line": 3, "pages_over_then_down": True, "compact_indent": 4,
+    "print_expand_buttons": True, "print_titles": True, "repeat_labels_on_pages": False,
+    "alt_title": "Sales", "alt_text": "By region",
+    "style": xlio.PivotStyleInfo("PivotStyleDark2", False, True, True, False, False),
+}  # fmt: skip
+CACHES = {"auto_refresh": False, "refresh_on_load": True, "save_data": False,
+          "missing_items_limit": 0}  # fmt: skip
+
+
+def _made(**given) -> tuple[xlio.PivotTable, bytes, list[str]]:
+    base = pivot_options.FILES.parent / "pivot_combos" / "nest_values.before.xlsx"
+    out = io.BytesIO()
+    with xlio.edit.open(base) as package:
+        source = _table(base).cache.source
+        package.sheet("Pivot").add_pivot_table(
+            f"{source.sheet}!{source.ref}", _refresh(base), row=40, column=1,
+            rows=["Region", "Product"], values=[("Amount", "sum"), ("Amount", "count")],
+            name="New", **given,
+        )  # fmt: skip
+        package.save_to(out)
+    with xlio.open(out) as book:
+        (new,) = [t for t in book["Pivot"].pivot_tables if t.name == "New"]
+        titles = [n.text for n in book.defined_names if n.name == "_xlnm.Print_Titles"]
+        return new, book.parts.read(new.part), titles
+
+
+@pytest.mark.parametrize("name", [None, *BUILT])
+def test_a_table_built_with_an_option_of_the_dialog(name):
+    """As the reader names it; a table built without any has each as the dialog makes one."""
+    given = {} if name is None else {name: BUILT[name]}
+    new, part, titles = _made(**given)
+    usual = {k: not v for k, v in BUILT.items() if isinstance(v, bool)} | {
+        "pages_per_line": 0, "compact_indent": 1, "alt_title": None, "alt_text": None,
+        "style": xlio.PivotStyleInfo("PivotStyleLight16", True, True, False, False, True),
+    }  # fmt: skip
+    assert {k: getattr(new, k) for k in BUILT} == {**usual, **given}
+    assert bool(titles) is (name == "print_titles")
+    plain = re.sub(rb'xr:uid="[^"]*"', b"", _made()[1])
+    assert (_alike(re.sub(rb'xr:uid="[^"]*"', b"", part)) == _alike(plain)) is (name is None)
+
+
+def test_a_table_built_with_its_caches_settings():
+    new, _, _ = _made(**CACHES)
+    assert {k: getattr(new.cache, k) for k in CACHES} == CACHES
+    assert new.cache.record_count
+    for change in ({"missing_items_limit": -1}, {"pages_per_line": -1}, {"compact_indent": 0}):
+        with pytest.raises(ValueError, match=f"a {next(iter(change))} of"):
+            _made(**change)

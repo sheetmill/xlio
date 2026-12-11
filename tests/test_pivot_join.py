@@ -104,7 +104,7 @@ def test_auto_refresh_is_the_shared_caches(on):
     data, refresh, held = _twice()
     assert not held.cache.auto_refresh
     if on:
-        with pytest.raises(ValueError, match="whose Auto Refresh is off"):
+        with pytest.raises(ValueError, match="whose own is False"):
             _built(data, refresh, auto_refresh=on, **AXES)
         return
     book, _ = _built(data, refresh, auto_refresh=on, **AXES)

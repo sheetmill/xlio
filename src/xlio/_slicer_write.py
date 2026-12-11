@@ -319,7 +319,7 @@ def driven(
         chosen, shared = choice
         tables = [m for m in members if _named(slicer, m)]
         order = slicer_order(shared, platform, descending=slicer.sort_order == "descending",
-                             lists=slicer._custom_lists)  # fmt: skip
+                             lists=slicer.custom_list_sort)  # fmt: skip
         if slicer.name in marks_left:
             items = tuple(dataclasses.replace(i, selected=chosen[identity(shared[i.index])])
                           for i in slicer.items)  # fmt: skip
@@ -400,8 +400,8 @@ def _settings(before: SlicerCache, after: SlicerCache) -> dict[str, str | None]:
     out: dict[str, str | None] = {}
     if before.sort_order != after.sort_order:
         out["sortOrder"] = None if after.sort_order == "ascending" else after.sort_order
-    if before._custom_lists != after._custom_lists:
-        out["customListSort"] = None if after._custom_lists else "0"
+    if before.custom_list_sort != after.custom_list_sort:
+        out["customListSort"] = None if after.custom_list_sort else "0"
     if before.show_missing != after.show_missing:
         out["showMissing"] = None if after.show_missing else "0"
     if before.cross_filter != after.cross_filter:
@@ -446,12 +446,12 @@ def slicer_xml(
     if found is None:
         raise ValueError(f"the slicer cache {before.name!r} is not as Excel writes it")
     changes = _settings(before, after)
-    if changes or before._hides_no_data != after._hides_no_data:
+    if changes or before.hide_items_with_no_data != after.hide_items_with_no_data:
         end = -2 if found[2] else -1
         tag = with_attributes(found[0][:end], changes, _SETTINGS_ORDER) + found[0][end:]
         data = data[: found.start()] + tag + data[found.end() :]
-        if before._hides_no_data != after._hides_no_data:
-            data = _hiding(data, after._hides_no_data)
+        if before.hide_items_with_no_data != after.hide_items_with_no_data:
+            data = _hiding(data, after.hide_items_with_no_data)
         return slicer_xml(data, after, after, ids)
     p = found[1].decode()
     body = "".join(

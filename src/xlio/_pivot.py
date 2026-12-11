@@ -166,6 +166,7 @@ class PivotField:
             (``multipleItemSelectionAllowed``).
         include_new_items: An item new in the source is shown though others are hidden ("Include
             new items in manual filter", ``includeNewItemsInFilter``); off, it is hidden.
+        page_break: "Insert page break after each item" (``insertPageBreak``).
     """
 
     name: str
@@ -185,7 +186,7 @@ class PivotField:
     sort_by: PivotSortScope | None = None
     multiple_items: bool | None = None
     include_new_items: bool = False
-    _page_break: bool = field(default=False, repr=False)  # insertPageBreak
+    page_break: bool = False
 
 
 def cache_field_names(headers: Sequence[str]) -> tuple[str, ...]:
@@ -580,6 +581,30 @@ class PivotTable:
         show_values_row: "Show the Values row": two or more values alone on the columns have a row
             above their names (capture ``pivot_values_row``); on unless the ``x14`` extension's
             ``hideValuesRow`` says otherwise, as Excel writes it for a new table.
+        autofit_columns: "Autofit column widths on update" (``useAutoFormatting``).
+        preserve_formatting: "Preserve cell formatting on update" (``preserveFormatting``); off, a
+            refresh drops the table's own formats.
+        show_field_headers: "Display field captions and filter drop downs" (``showHeaders``).
+        show_expand_buttons: "Show expand/collapse buttons" (``showDrill``).
+        show_tooltips: "Show contextual tooltips" (``showDataTips``).
+        classic_layout: "Classic PivotTable layout" (``gridDropZones``).
+        enable_show_details: "Enable show details" (``enableDrill``).
+        sort_field_list: The field list sorted A to Z (``fieldListSortAscending``); off, in the
+            source's order.
+        pages_per_line: "Report filter fields per column", or per row where they run over, then
+            down (``pageWrap``); 0 for all of them in one.
+        pages_over_then_down: The report filters run "Over, Then Down" (``pageOverThenDown``).
+        compact_indent: "When in compact form indent row labels": how many characters, one more
+            than the file's ``indent`` (capture ``pivot_classic``).
+        print_expand_buttons: "Print expand/collapse buttons" (``printDrill``).
+        print_titles: "Set print titles" (``fieldPrintTitles``): the sheet's print titles are the
+            table's labels.
+        repeat_labels_on_pages: "Repeat row labels on each printed page" (``itemPrintTitles``).
+        alt_title: The alternative text's title (the ``x14`` extension's ``altText``), or ``None``.
+        alt_text: Its description (``altTextSummary``), or ``None``.
+
+    The options are as a file that does not name them has them; a table Excel makes has
+    ``autofit_columns`` and ``repeat_labels_on_pages`` on and a ``compact_indent`` of 1.
     """
 
     name: str
@@ -612,42 +637,41 @@ class PivotTable:
     error_text: str | None = None
     merge_labels: bool = False
     show_values_row: bool = True
+    autofit_columns: bool = False
+    preserve_formatting: bool = True
+    show_field_headers: bool = True
+    show_expand_buttons: bool = True
+    show_tooltips: bool = True
+    classic_layout: bool = False
+    enable_show_details: bool = True
+    sort_field_list: bool = False
+    pages_per_line: int = 0
+    pages_over_then_down: bool = False
+    compact_indent: int = 2
+    print_expand_buttons: bool = False
+    print_titles: bool = False
+    repeat_labels_on_pages: bool = False
+    alt_title: str | None = None
+    alt_text: str | None = None
     _compact_data: bool = field(default=True, repr=False)  # compactData, outlineData: the values
     _outline_data: bool = field(default=False, repr=False)  # field's own form on the rows
-    _page_wrap: int = field(default=0, repr=False)  # pageWrap, pageOverThenDown: the page fields'
-    _page_over: bool = field(default=False, repr=False)  # places above the table
-    _classic: bool = field(default=False, repr=False)  # gridDropZones: "Classic PivotTable layout"
     _data_position: int | None = field(default=None, repr=False)  # dataPosition: the values
     # field's place on its axis, kept while it is on none; None: the last
-    # options of the PivotTable Options dialog, by OPTIONS' attributes
-    _autofit_columns: bool = field(default=False, repr=False)
-    _preserve_formatting: bool = field(default=True, repr=False)
-    _expand_buttons: bool = field(default=True, repr=False)
-    _tooltips: bool = field(default=True, repr=False)
-    _field_headers: bool = field(default=True, repr=False)
-    _details: bool = field(default=True, repr=False)
-    _sorted_field_list: bool = field(default=False, repr=False)
-    _print_expand_buttons: bool = field(default=False, repr=False)
-    _print_titles: bool = field(default=False, repr=False)
-    _labels_on_pages: bool = field(default=False, repr=False)
-    _indent: int = field(default=1, repr=False)  # indent: the compact form's, less one
-    _alt_title: str | None = field(default=None, repr=False)  # x14 altText, altTextSummary
-    _alt_text: str | None = field(default=None, repr=False)
 
 
 OPTIONS: dict[str, tuple[str, bool]] = {
-    "_page_over": ("pageOverThenDown", False),
-    "_classic": ("gridDropZones", False),
-    "_autofit_columns": ("useAutoFormatting", False),
-    "_preserve_formatting": ("preserveFormatting", True),
-    "_expand_buttons": ("showDrill", True),
-    "_tooltips": ("showDataTips", True),
-    "_field_headers": ("showHeaders", True),
-    "_details": ("enableDrill", True),
-    "_sorted_field_list": ("fieldListSortAscending", False),
-    "_print_expand_buttons": ("printDrill", False),
-    "_print_titles": ("fieldPrintTitles", False),
-    "_labels_on_pages": ("itemPrintTitles", False),
+    "pages_over_then_down": ("pageOverThenDown", False),
+    "classic_layout": ("gridDropZones", False),
+    "autofit_columns": ("useAutoFormatting", False),
+    "preserve_formatting": ("preserveFormatting", True),
+    "show_expand_buttons": ("showDrill", True),
+    "show_tooltips": ("showDataTips", True),
+    "show_field_headers": ("showHeaders", True),
+    "enable_show_details": ("enableDrill", True),
+    "sort_field_list": ("fieldListSortAscending", False),
+    "print_expand_buttons": ("printDrill", False),
+    "print_titles": ("fieldPrintTitles", False),
+    "repeat_labels_on_pages": ("itemPrintTitles", False),
     "custom_list_sort": ("customListSort", True),
 }
 """A table's options that are one attribute each: its name, and what a file without it says."""
@@ -1239,6 +1263,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
             unparsed.append(Unparsed(f"pivotTableDefinition/{name}", child))
     options: dict[str, Any] = {k: flag(get(name), absent) for k, (name, absent) in OPTIONS.items()}
     custom_lists = options.pop("custom_list_sort")
+    indent = unsigned(get("indent"), 1)
     return PivotTable(
         get("name", ""),
         cache,
@@ -1270,12 +1295,12 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         (get("errorCaption") or "") if flag(get("showError"), False) else None,
         flag(get("mergeItem"), False),
         not flag(more.get("hideValuesRow"), False),
-        flag(get("compactData"), True),
-        flag(get("outlineData"), False),
-        unsigned(get("pageWrap"), 0) or 0,
+        _compact_data=flag(get("compactData"), True),
+        _outline_data=flag(get("outlineData"), False),
         _data_position=integer(get("dataPosition")),
-        _indent=unsigned(get("indent"), 1),
-        _alt_title=more.get("altText"),
-        _alt_text=more.get("altTextSummary"),
+        pages_per_line=unsigned(get("pageWrap"), 0) or 0,
+        compact_indent=(1 if indent is None else indent) + 1,
+        alt_title=more.get("altText"),
+        alt_text=more.get("altTextSummary"),
         **options,
     )

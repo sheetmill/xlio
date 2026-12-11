@@ -65,6 +65,7 @@ from xlio._pivot import (
     PivotField,
     PivotItem,
     PivotLine,
+    PivotStyleInfo,
     PivotTable,
 )
 from xlio._write import number_text
@@ -887,14 +888,14 @@ def layout(
     layout its row for dropped fields.
     """
     at = _layout(table, refresh, date1904, repeat)
-    if table._field_headers or not at.cells:
+    if table.show_field_headers or not at.cells:
         return at
     one = len(table.data_fields) == 1 and -2 not in table.row_fields
     name = table.data_fields[0].name if one else None
     cells = {k: cell for k, cell in at.cells.items()
              if k[0] < at.top or cell[1] != "button" or (k == (at.top, at.left)
                                                          and cell[0] == name)}  # fmt: skip
-    if table._classic or any(r == at.top for r, _ in cells):
+    if table.classic_layout or any(r == at.top for r, _ in cells):
         return replace(at, cells=cells)
     cells = {(r - (r > at.top), c): cell for (r, c), cell in cells.items()}
     return replace(at, cells=cells, bottom=at.bottom - 1, header_row=max(at.header_row - 1, 0),
@@ -955,8 +956,8 @@ def _layout(
         span = column_of[-1] + 1
     # the classic layout (gridDropZones) keeps a row above the row fields' names and a column beside
     # the column fields' for the fields dropped there (capture pivot_no_style, classic_*)
-    classic = table._classic and bool(data)
-    if table._classic and not data and not (rows and cols):
+    classic = table.classic_layout and bool(data)
+    if table.classic_layout and not data and not (rows and cols):
         raise ValueError("a pivot table in the classic layout without values, its rows or columns "
                          "empty, where Excel draws a placeholder")  # fmt: skip
     if not rows and cols and len(data) != 1 and not classic:  # none: the values from the table's
@@ -1236,12 +1237,16 @@ def page_places(table: PivotTable) -> tuple[list[tuple[int, int]], int, int]:
     column" (or per row, over then down) lays them, a pair of cells each, one column empty
     between two pairs (capture ``pivot_page_columns``).
     """
-    count = len(table.page_fields)
+    return places(len(table.page_fields), table.pages_per_line, table.pages_over_then_down)
+
+
+def places(count: int, per_line: int, over: bool) -> tuple[list[tuple[int, int]], int, int]:
+    """:func:`page_places` of ``count`` page fields."""
     if not count:
         return [], 0, 0
-    line = min(table._page_wrap or count, count)
+    line = min(per_line or count, count)
     other = -(-count // line)
-    if table._page_over:
+    if over:
         return [(k // line, k % line) for k in range(count)], other, line
     return [(k % line, k // line) for k in range(count)], line, other
 
@@ -1310,7 +1315,7 @@ def _no_fields(
                     0 if c == left else 2 if c == right else 1)  # fmt: skip
                 cells[r, c] = (None, "frame", place, 0)
         return Layout(top, left, bottom, right, 1, 1, 0, cells, 0)
-    if table._classic:  # capture pivot_old_formats, classic_value_alone
+    if table.classic_layout:  # capture pivot_old_formats, classic_value_alone
         if len(data) > 1:  # a row and a column for the fields dropped there (pivot_mixed_forms)
             cells[top, left + 1] = (table.data_caption, "button", 0, 0)
             cells[top + 2, left] = ("Total", "plain", 0, 0)
@@ -1579,7 +1584,7 @@ def _values_on_rows(
         if k == 0 and (table._compact_data if tabular else rows and not named):
             head = row_caption
         cells[top + heads, left + level.column] = (head, "button", 0, 0)
-    if table._classic and not cols:  # capture pivot_no_style, classic_layouts_rows_values_tab
+    if table.classic_layout and not cols:  # capture pivot_no_style, classic_layouts_rows_values_tab
         cells[top + heads, first_column] = ("Total", "plain", 0, 0)
 
     def label(k: int, position: int) -> tuple[Any, int]:
@@ -2095,6 +2100,9 @@ def data_field_names(
     return out
 
 
+_DIALOG_STYLE = PivotStyleInfo("PivotStyleLight16", True, True, False, False, True)
+
+
 @dataclass(frozen=True)
 class TableBuild:
     """A new table's definition, every setting resolved (``add_pivot_table``'s)."""
@@ -2125,7 +2133,7 @@ class TableBuild:
     """The calculated fields (a formula's, on no axis)."""
     form: str = "compact"
     """``compact``, ``outline`` or ``tabular``."""
-    style: str = "PivotStyleLight16"
+    style: PivotStyleInfo = _DIALOG_STYLE
 
 
 _SUBTOTAL_ATTRIBUTES = ("sum", "countA", "avg", "max", "min", "product", "count", "stdDev",
@@ -2134,6 +2142,17 @@ _X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
 _SHOWN_AS_X14 = ("percentOfParentRow", "percentOfParentCol", "percentOfParent",
                  "percentOfRunningTotal", "rankAscending", "rankDescending")  # fmt: skip
 _AXIS_OF = {"axisRow", "axisCol", "axisPage"}
+
+
+def style_xml(style: PivotStyleInfo) -> str:
+    """A table's style and its five boxes, as Excel writes them."""
+    flags = (("showRowHeaders", style.show_row_headers),
+             ("showColHeaders", style.show_column_headers),
+             ("showRowStripes", style.show_row_stripes),
+             ("showColStripes", style.show_column_stripes),
+             ("showLastColumn", style.show_last_column))  # fmt: skip
+    name = "" if style.name is None else f' name="{_esc(style.name)}"'
+    return f"<pivotTableStyleInfo{name}" + "".join(f' {n}="{int(v)}"' for n, v in flags) + "/>"
 
 
 def _new_field_xml(k: int, f: PivotField, build: TableBuild) -> str:
@@ -2168,6 +2187,8 @@ def _new_field_xml(k: int, f: PivotField, build: TableBuild) -> str:
         a += ' showAll="0"'
     if f.blank_line:
         a += ' insertBlankRow="1"'
+    if f.page_break:
+        a += ' insertPageBreak="1"'
     if f.include_new_items:
         a += ' includeNewItemsInFilter="1"'
     if f.sort_type != "manual":
@@ -2281,9 +2302,6 @@ def new_table_xml(name: str, top_left: str, build: TableBuild, uid: str) -> byte
     if build.data:
         body = "".join(_new_data_field_xml(d) for d in build.data)
         out.append(f'<dataFields count="{len(build.data)}">{body}</dataFields>')
-    out.append(
-        f'<pivotTableStyleInfo name="{_esc(build.style)}" showRowHeaders="1" '
-        'showColHeaders="1" showRowStripes="0" showColStripes="0" showLastColumn="1"/>'
-    )
+    out.append(style_xml(build.style))
     out.append(f"{_TABLE_EXTENSIONS}</pivotTableDefinition>")
     return "".join(out).encode()

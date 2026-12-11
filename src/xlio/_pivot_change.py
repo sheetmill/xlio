@@ -34,6 +34,7 @@ from xlio._pivot_write import (
     _new_data_field_xml,
     _new_field_xml,
     data_field_names,
+    style_xml,
     with_auto_refresh,
     with_table_extension,
     with_values_row,
@@ -123,7 +124,7 @@ def _field_changes(old: PivotField, new: PivotField) -> dict[str, str | None]:
         "1" if new.multiple_items else None)  # fmt: skip
     say("showAll", old.show_all, new.show_all, None if new.show_all else "0")
     say("insertBlankRow", old.blank_line, new.blank_line, "1" if new.blank_line else None)
-    say("insertPageBreak", old._page_break, new._page_break, "1" if new._page_break else None)
+    say("insertPageBreak", old.page_break, new.page_break, "1" if new.page_break else None)
     say("includeNewItemsInFilter", old.include_new_items, new.include_new_items,
         "1" if new.include_new_items else None)  # fmt: skip
     say("sortType", old.sort_type, new.sort_type,
@@ -422,19 +423,20 @@ def with_options(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
         now = getattr(new, name)
         if now != getattr(old, name):
             wanted[attribute] = None if now == absent else str(int(now))
-    for said, value, most in (("pageWrap", new._page_wrap, 255), ("indent", new._indent, 127)):
-        if not 0 <= value <= most:
-            raise ValueError(f"{said} {value} of a pivot table, 0 to {most}")
-    if new._page_wrap != old._page_wrap:
-        wanted["pageWrap"] = str(new._page_wrap) if new._page_wrap else None
-    if new._indent != old._indent:
-        wanted["indent"] = None if new._indent == 1 else str(new._indent)
+    for name, least, most in (("pages_per_line", 0, 255), ("compact_indent", 1, 128)):
+        value = getattr(new, name)
+        if value != getattr(old, name) and not least <= value <= most:
+            raise ValueError(f"a {name} of {value}, {least} to {most}")
+    if new.pages_per_line != old.pages_per_line:
+        wanted["pageWrap"] = str(new.pages_per_line) if new.pages_per_line else None
+    if new.compact_indent != old.compact_indent:
+        wanted["indent"] = None if new.compact_indent == 2 else str(new.compact_indent - 1)
     head = re.search(rb"<pivotTableDefinition\b[^>]*>", data)
     assert head is not None
     start = with_attributes(head[0][:-1], wanted, _TABLE_ORDER) + b">"
     data = data[: head.start()] + start + data[head.end() :]
-    texts = {"altText": (old._alt_title, new._alt_title),
-             "altTextSummary": (old._alt_text, new._alt_text)}  # fmt: skip
+    texts = {"altText": (old.alt_title, new.alt_title),
+             "altTextSummary": (old.alt_text, new.alt_text)}  # fmt: skip
     changes = {k: now or None for k, (was, now) in texts.items() if (was or None) != (now or None)}
     return with_table_extension(data, changes) if changes else data
 
@@ -515,13 +517,7 @@ def changed(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
     if old.show_values_row != new.show_values_row:
         data = with_values_row(data, new.show_values_row)
     if old.style != new.style and new.style is not None:
-        s = new.style
-        flags = (("showRowHeaders", s.show_row_headers), ("showColHeaders", s.show_column_headers),
-                 ("showRowStripes", s.show_row_stripes),
-                 ("showColStripes", s.show_column_stripes),
-                 ("showLastColumn", s.show_last_column))  # fmt: skip
-        made = "<pivotTableStyleInfo" + ("" if s.name is None else f' name="{_esc(s.name)}"')
-        made += "".join(f' {n}="{int(v)}"' for n, v in flags) + "/>"
+        made = style_xml(new.style)
         data = re.sub(rb"<pivotTableStyleInfo\b[^>]*/>", lambda _: made.encode(), data, count=1)
     return data
 

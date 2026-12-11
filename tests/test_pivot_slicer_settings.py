@@ -67,11 +67,11 @@ def _caches(data: bytes) -> list[xlio.SlicerCache]:
     "change",
     [
         {"sort_order": "descending"},
-        {"_custom_lists": False},
+        {"custom_list_sort": False},
         {"cross_filter": "none"},
         {"cross_filter": "showItemsWithNoData"},
         {"show_missing": False},
-        {"_hides_no_data": True},
+        {"hide_items_with_no_data": True},
     ],
     ids=lambda c: next(iter(c)) + str(next(iter(c.values()))),
 )
@@ -84,7 +84,7 @@ def test_a_slicers_settings_set_and_back(change):
             change if k == 0 else {n: getattr(found[0], n) for n in change}))  # fmt: skip
         made = io.BytesIO()
         with xlio.edit.open(io.BytesIO(out)) as package:
-            package.book._set_slicer_cache(wanted, _own(out))
+            package.book.set_slicer_cache(wanted, _own(out))
             package.save_to(made)
         out = made.getvalue()
         got = _caches(out)
@@ -104,12 +104,12 @@ def test_a_cache_changed_otherwise_is_refused():
     with xlio.edit.open(io.BytesIO(data)) as package:
         for change, match in (
             ({"source_name": "Code"}, "more than its settings"),
-            ({"_hides_no_data": True, "cross_filter": "none"}, "does not mark"),
+            ({"hide_items_with_no_data": True, "cross_filter": "none"}, "does not mark"),
         ):
             with pytest.raises(ValueError, match=match):
-                package.book._set_slicer_cache(dataclasses.replace(found, **change), _own(data))
+                package.book.set_slicer_cache(dataclasses.replace(found, **change), _own(data))
         with pytest.raises(KeyError):
-            package.book._set_slicer_cache(dataclasses.replace(found, name="None"), _own(data))
+            package.book.set_slicer_cache(dataclasses.replace(found, name="None"), _own(data))
 
 
 def _view(data: bytes, what: str):
@@ -126,16 +126,16 @@ def test_a_view_set_as_excel_writes_it(case):
     one = what[:-1]
     old = _view(data, what)
     if one == "slicer":
-        wanted = dataclasses.replace(old, caption="Where", column_count=2, _show_header=False,
+        wanted = dataclasses.replace(old, caption="Where", column_count=2, show_header=False,
                                      style="SlicerStyleDark3", row_height=30.0)  # fmt: skip
     else:
         wanted = dataclasses.replace(
-            old, caption="When", level=1, style="TimeSlicerStyleLight3", _show_header=False,
-            _show_selection_label=False, _show_time_level=False, _show_scrollbar=False,
+            old, caption="When", level=1, style="TimeSlicerStyleLight3", show_header=False,
+            show_selection_label=False, show_time_level=False, show_scrollbar=False,
         )  # fmt: skip
     out = io.BytesIO()
     with xlio.edit.open(io.BytesIO(data)) as package:
-        package.sheet("Pivot")._set_view(one, old.name.upper(), wanted, None)
+        getattr(package.sheet("Pivot"), f"set_{one}")(old.name.upper(), wanted)
         package.save_to(out)
     assert _view(out.getvalue(), what) == wanted
     rows = _rows(CAPTURES / "windows" / f"{suite.SUITE}.tsv", case)
@@ -161,15 +161,15 @@ def test_a_slicer_renamed_and_moved():
     with xlio.edit.open(io.BytesIO(data)) as package:
         sheet = package.sheet("Pivot")
         renamed = dataclasses.replace(first, name="Where & how")
-        sheet._set_view("slicer", first.name, renamed, box)
+        sheet.set_slicer(first.name, renamed, box=box)
         for change, match in (({"name": "where & HOW"}, "already"), ({"cache": "x"}, "cache"),
                               ({"column_count": 0}, "one column")):  # fmt: skip
             with pytest.raises(ValueError, match=match):
-                sheet._set_view("slicer", second.name, dataclasses.replace(second, **change), None)
+                sheet.set_slicer(second.name, dataclasses.replace(second, **change))
         with pytest.raises(ValueError, match="changed already"):
-            sheet._set_view("slicer", first.name, first, None)
+            sheet.set_slicer(first.name, first)
         with pytest.raises(KeyError):
-            sheet._set_view("slicer", "No such", first, None)
+            sheet.set_slicer("No such", first)
         package.save_to(out)
     with xlio.open(out) as book:
         assert book["Pivot"].slicers == (renamed, second)

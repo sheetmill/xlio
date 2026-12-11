@@ -64,8 +64,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   same source, as Excel puts it there (capture `pivot_join`); a computation over other values than
   the cache's records, or one that contradicts the cache, is refused.
 - `xlio.edit.Workbook.stale_pivot_caches()`: the pivot caches whose source does not hold what their
-  records say, each with its tables, the cells that differ, whether the source has another size, or
-  why it cannot be compared (`xlio.edit.StaleSource`).
+  records say, each with its tables, whether a refresh would read another number of records, or why
+  it cannot be compared (`xlio.edit.StaleSource`); `StaleSource.cells()` gives the cells that differ,
+  read as the caller goes.
+- The options of Excel's PivotTable Options dialog, read (`PivotTable`), changed by
+  `set_pivot_table` and taken by `add_pivot_table`: `autofit_columns`, `preserve_formatting`,
+  `show_field_headers`, `show_expand_buttons`, `show_tooltips`, `classic_layout`,
+  `enable_show_details`, `sort_field_list`, `pages_per_line`, `pages_over_then_down`,
+  `compact_indent`, `print_expand_buttons`, `print_titles` (the sheet's print titles with it),
+  `repeat_labels_on_pages`, `alt_title` and `alt_text`, with `PivotField.page_break` (capture
+  `pivot_table_options`). `set_pivot_table` writes the cache's `refresh_on_load`, `save_data` and
+  `missing_items_limit` too, and `add_pivot_table` takes them, `custom_list_sort`, and a
+  `PivotStyleInfo` as its `style`.
+- `xlio.edit.Sheet.set_slicer` and `set_timeline`: a slicer or a timeline changed to the one given,
+  its name, caption, style, place and what its tab sets; and
+  `xlio.edit.Workbook.set_slicer_cache(definition, refreshes)`: what the Slicer Settings dialog sets
+  (capture `pivot_slicer_settings`). Read with them: `Slicer.show_header`; `Timeline.show_header`,
+  `show_selection_label`, `show_time_level` and `show_scrollbar`; `SlicerCache.custom_list_sort` and
+  `hide_items_with_no_data`.
 - An edit of a pivot cache's source that leaves it different from the records takes Excel's mark for a
   source unchanged (`dataSourceClean`) off the cache, and a refresh puts it back, as Excel does.
 - `xlio.edit.Workbook.pivot_formats_dropped(table, definition)`: the table's own formats that a

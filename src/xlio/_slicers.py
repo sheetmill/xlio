@@ -10,7 +10,7 @@ from __future__ import annotations
 import datetime
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Literal
 
 from xlio._types import Unparsed, choice, finite, flag, integer, local, unsigned
@@ -60,6 +60,9 @@ class SlicerCache:
         part: Its part.
         unparsed: Its elements not modeled (a table's slicer is one in ``extLst``; a data
             model's ``olap``; a connection to a sheet the workbook lacks).
+        custom_list_sort: "Use Custom Lists when sorting" (``customListSort``).
+        hide_items_with_no_data: "Hide items with no data" (the ``x15`` extension
+            ``slicerCacheHideItemsWithNoData``).
     """
 
     name: str
@@ -73,8 +76,8 @@ class SlicerCache:
     olap: bool = False
     part: str = ""
     unparsed: tuple[Unparsed, ...] = ()
-    _custom_lists: bool = field(default=True, repr=False)  # customListSort
-    _hides_no_data: bool = field(default=False, repr=False)  # x15:slicerCacheHideItemsWithNoData
+    custom_list_sort: bool = True
+    hide_items_with_no_data: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,6 +95,7 @@ class Slicer:
         column_count: Its buttons' columns (``columnCount``).
         level: The level of a data model's hierarchy it shows.
         style: Its slicer style's name, or ``None`` (the workbook's default).
+        show_header: "Display header" (``showCaption``).
     """
 
     name: str
@@ -101,7 +105,7 @@ class Slicer:
     column_count: int = 1
     level: int = 0
     style: str | None = None
-    _show_header: bool = field(default=True, repr=False)  # showCaption
+    show_header: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,6 +150,10 @@ class Timeline:
         selection_level: The periods its selection was made in, likewise (``selectionLevel``).
         scroll_position: The date it is scrolled to, or ``None``.
         style: Its timeline style's name, or ``None`` (the workbook's default).
+        show_header: The header shown (``showHeader``).
+        show_selection_label: The label of the dates chosen shown (``showSelectionLabel``).
+        show_time_level: The choice of periods shown (``showTimeLevel``).
+        show_scrollbar: The scrollbar shown (``showHorizontalScrollbar``).
     """
 
     name: str
@@ -155,10 +163,10 @@ class Timeline:
     selection_level: int = 0
     scroll_position: datetime.datetime | None = None
     style: str | None = None
-    _show_header: bool = field(default=True, repr=False)  # showHeader and the three below
-    _show_selection_label: bool = field(default=True, repr=False)
-    _show_time_level: bool = field(default=True, repr=False)
-    _show_scrollbar: bool = field(default=True, repr=False)
+    show_header: bool = True
+    show_selection_label: bool = True
+    show_time_level: bool = True
+    show_scrollbar: bool = True
 
 
 def _date(text: str | None) -> datetime.datetime | None:
@@ -204,8 +212,10 @@ def read_slicer_cache(root: ET.Element, part: str, sheets: Mapping[int, str]) ->
             tables = _tables(child, sheets, "slicerCacheDefinition", unparsed)
             continue
         if name == "extLst":
-            hides = hides or any(local(e.tag) == "slicerCacheHideItemsWithNoData"
-                                 for e in child.iter())  # fmt: skip
+            held = [[local(e.tag) for e in ext] for ext in child]
+            hides = hides or ["slicerCacheHideItemsWithNoData"] in held
+            if all(e == ["slicerCacheHideItemsWithNoData"] for e in held):
+                continue
         if name != "data":
             unparsed.append(Unparsed(f"slicerCacheDefinition/{name}", child))
             continue
