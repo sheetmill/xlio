@@ -107,6 +107,7 @@ from xlio._pivot_write import (
     data_field_names,
     identity,
     layout,
+    lines_without_values,
     marked_clean,
     mixed_form,
     new_cache_xml,
@@ -2951,10 +2952,12 @@ def _laid_out(
         for at_cell, (value, role, level, number_format) in list(at.cells.items()):
             if role == "row" and level:
                 at.cells[at_cell] = (value, role, level * (options.indent + 1), number_format)
+    bare = set() if options.empty is None else {
+        at.top + at.data_row + n for n in lines_without_values(table, refresh)}  # fmt: skip
     for at_cell, (value, role, level, number_format) in list(at.cells.items()):
         if role != "value":
             continue
-        if value is None and options.empty is not None:  # their text, as typed
+        if value is None and options.empty is not None and at_cell[0] not in bare:  # as typed
             at.cells[at_cell] = (options.empty, role, level, number_format)
         elif isinstance(value, xlio.ErrorCode) and options.error_text is not None:
             at.cells[at_cell] = (options.error_text or None, role, level, number_format)

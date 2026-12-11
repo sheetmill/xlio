@@ -1408,6 +1408,20 @@ def value_rows(
     return spaced
 
 
+def lines_without_values(table: PivotTable, refresh: PivotRefresh) -> set[int]:
+    """The places, among the rows of the body, of the lines that hold no values.
+
+    An item's own line whose totals stand elsewhere or nowhere, and a blank line: the text or the
+    0 of "For empty cells show" is not for them (capture ``pivot_empty_cells``).
+    """
+    if -2 in table.row_fields:
+        return {n for n, (i, _, _, d) in enumerate(value_rows(table, refresh))
+                if i < 0 or d is None}  # fmt: skip
+    depth = sum(i >= 0 for i in table.row_fields)
+    return {n for n, (members, kind) in enumerate(pairs(refresh.row_lines))
+            if kind == "blank" or (kind == "item" and len(members) < depth)}  # fmt: skip
+
+
 def _value_lines(
     lines: Sequence[tuple[tuple[int, ...], str]],
     place: int,

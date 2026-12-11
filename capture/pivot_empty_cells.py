@@ -10,7 +10,7 @@ beside it), with "For empty cells show" as it comes (``plain``), off (``showMiss
 ``zero``) or with a text (``missingCaption``, ``text``), and lines that hold no values: Region's
 subtotals at the bottom (``bottom``) or none (``none``), a blank line after each region
 (``blank``), the values field on the rows (``rows``), Region's and Year's subtotals by two
-functions, which cross (``cross``), or Product's subtotals by two functions with East and West
+functions (``cross``), or Product's subtotals by two functions with East and West
 hidden, which leaves D, a product, without records (``inner``). Each case is opened, its pivot
 table refreshed (on Windows by the job's ``refresh_pivot``, an operation listed at
 https://github.com/sheetmill/sheetmill/blob/3b92c772590905bd98f84481257353b149fd211a/docs/capture-jobs.md,

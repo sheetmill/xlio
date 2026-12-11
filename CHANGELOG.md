@@ -85,6 +85,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   set, formats not preserved dropped, the source's data not saved.
 - `PivotTable.empty_text`, `show_empty`, `error_text` and `merge_labels`: what empty cells and
   error values show, and item labels merged, as `add_pivot_table` takes them.
+  The text, or 0, goes on the lines that hold values alone, not on an item's own line whose totals
+  stand elsewhere or on a blank one (capture `pivot_empty_cells`, both platforms).
 - `xlio.edit.Workbook.set_slicer_items(cache, items, refreshes)` and
   `set_timeline_selection(cache, selection, refreshes)`: a slicer's items or a timeline's dates
   chosen, with every pivot table it filters, as Excel writes a choice made in the view.
