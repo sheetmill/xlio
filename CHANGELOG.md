@@ -7,10 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-12
+
 A dependent pinned to `xlio==0.8.*` moves to `xlio==0.9.*` to use what is added below: pivot
 tables, slicers and timelines read, refreshed, changed and made, protection, page setup, filters
-and frozen panes. Three changes can touch its code: a font's flags may be `None`,
-`xlio.edit.PictureBox` is `DrawingBox`, and `unparsed` no longer lists what is now read (Changed).
+and frozen panes. Four changes can touch its code: a font's flags may be `None`,
+`xlio.edit.PictureBox` is `DrawingBox`, `unparsed` no longer lists what is now read, and
+`add_conditional_format` over a pivot table's values makes the table's rule and returns the cells
+it applies to (Changed).
 
 ### Added
 
@@ -758,7 +762,8 @@ change is needed.
 - Each rule read from Excel's behavior rests on a capture from Excel for Mac, with its probe
   (`CAPTURING.md`), and the tests read workbooks Excel saved.
 
-[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/sheetmill/xlio/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sheetmill/xlio/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sheetmill/xlio/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/sheetmill/xlio/compare/v0.5.0...v0.6.0
