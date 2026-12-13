@@ -43,6 +43,7 @@ dev = [
   # skip without them.
   "openpyxl>=3.1",
   "xlsxwriter>=3.3.1",
+  "pytest-xdist>=3.9.0",
 ]
 docs = [
   "furo>=2025.12.19",

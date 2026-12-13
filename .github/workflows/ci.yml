@@ -35,7 +35,7 @@ jobs:
           enable-cache: true
           python-version: ${{ matrix.python-version }}
       - run: uv sync --locked --group dev
-      - run: uv run pytest --tier slow
+      - run: uv run pytest -n auto --dist loadscope --tier slow
 
   # macOS, where the Mac captures were made.
   test-macos:
@@ -47,7 +47,7 @@ jobs:
           enable-cache: true
           python-version: "3.11"
       - run: uv sync --locked --group dev
-      - run: uv run pytest -rs --tier slow
+      - run: uv run pytest -rs -n auto --dist loadscope --tier slow
 
   # Without openpyxl (a development dependency only): tests that need it are skipped, never failed.
   test-without-openpyxl:
@@ -59,7 +59,7 @@ jobs:
           enable-cache: true
       - run: uv sync --locked --group dev
       - run: uv pip uninstall openpyxl
-      - run: uv run --no-sync pytest
+      - run: uv run --no-sync pytest -n auto --dist loadscope
 
   docs:
     runs-on: ubuntu-latest
