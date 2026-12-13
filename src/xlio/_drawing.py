@@ -48,6 +48,12 @@ __all__ = [
     "Marker",
     "ObjectKind",
     "Picture",
+    "TextBody",
+    "TextParagraph",
+    "TextParagraphProperties",
+    "TextRun",
+    "TextRunProperties",
+    "TextSpacing",
     "Vml",
     "VmlShape",
     "read_drawing",
@@ -75,15 +81,10 @@ _KINDS: dict[str, ObjectKind] = {
     "contentPart": "contentPart",
 }
 _EDIT_AS: tuple[AnchorKind, ...] = ("twoCell", "oneCell", "absolute")
-DrawingColorKind = Literal["srgb", "scheme", "system", "preset", "hsl", "scrgb"]
-_COLOR_KINDS: dict[str, DrawingColorKind] = {
-    "srgbClr": "srgb",
-    "schemeClr": "scheme",
-    "sysClr": "system",
-    "prstClr": "preset",
-    "hslClr": "hsl",
-    "scrgbClr": "scrgb",
-}
+DrawingColorKind = Literal["srgbClr", "schemeClr", "sysClr", "prstClr", "hslClr", "scrgbClr"]
+_COLOR_KINDS: tuple[DrawingColorKind, ...] = (
+    "srgbClr", "schemeClr", "sysClr", "prstClr", "hslClr", "scrgbClr",
+)  # fmt: skip
 DrawingFillKind = Literal["noFill", "solidFill", "gradFill", "pattFill", "blipFill", "grpFill"]
 _FILL_KINDS: tuple[DrawingFillKind, ...] = (
     "noFill", "solidFill", "gradFill", "pattFill", "blipFill", "grpFill",
@@ -170,11 +171,12 @@ class DrawingColor:
     :class:`Color`; the record keeps what the file says.
 
     Attributes:
-        kind: ``srgb``, ``scheme``, ``system``, ``preset``, ``hsl`` or ``scrgb``.
-        value: The ``val`` attribute as written: ``RRGGBB`` for ``srgb``, the scheme's slot
-            (``accent1``, ``tx1``, ``phClr``, ...), the system color (``windowText``), the
-            preset name (``red``); ``None`` for ``hsl`` and ``scrgb``, whose components are in
-            ``source``, or when absent.
+        kind: The color's element: ``srgbClr``, ``schemeClr``, ``sysClr``, ``prstClr``,
+            ``hslClr`` or ``scrgbClr``.
+        value: The ``val`` attribute as written: ``RRGGBB`` for ``srgbClr``, the scheme's
+            slot (``accent1``, ``tx1``, ``phClr``, ...), the system color (``windowText``), the
+            preset name (``red``); ``None`` for ``hslClr`` and ``scrgbClr``, whose components
+            are in ``source``, or when absent.
         last: A system color's ``lastClr`` (the color when the file was saved), or ``None``.
         modifiers: Each modifier's name and ``val`` as written (``None`` for one without, such
             as ``inv``), in file order.
@@ -215,7 +217,7 @@ class DrawingLine:
             ``pattFill``, or ``None`` when it names none (the style's or the default).
         color: A solid fill's color, or ``None``.
         dash: ``a:prstDash``'s value as stored (``solid``, ``dash``, ``sysDot``, ...),
-            ``custom`` for ``a:custDash``, or ``None`` when neither is given.
+            ``custDash`` for ``a:custDash``, or ``None`` when neither is given.
         source: The ``a:ln`` element.
         head: The end at the line's start (``a:headEnd``), or ``None``.
         tail: The end at the line's finish (``a:tailEnd``), or ``None``.
@@ -343,6 +345,10 @@ class DrawingShape:
         link_external: The link's target mode is external.
         style: The theme style reference (``xdr:style``: ``lnRef``, ``fillRef``,
             ``effectRef``, ``fontRef``), raw, or ``None``.
+        text: Its text (``xdr:txBody``), or ``None``.
+        text_link: The cell its text is linked to (``textlink``, such as ``$A$1``) as
+            stored, or ``None`` when absent or empty; the linked text is the body's ``fld``
+            run, as saved.
     """
 
     geometry: str | None = None
@@ -356,6 +362,8 @@ class DrawingShape:
     link: str | None = None
     link_external: bool = False
     style: ET.Element | None = field(default=None, compare=False, repr=False)
+    text: TextBody | None = None
+    text_link: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -416,8 +424,8 @@ class DrawingObject:
         hidden: Not drawn (``cNvPr hidden``).
         picture: For a picture, its image; else ``None``.
         alternate: The ``AlternateContent`` it came from, or ``None``.
-        branch: ``choice`` or ``fallback``: the branch read, for an object from
-            ``AlternateContent``; else ``None``.
+        branch: ``Choice`` or ``Fallback``, the ``mc:`` element's name: the branch read, for
+            an object from ``AlternateContent``; else ``None``.
         element: The object's element (``xdr:pic``, ``xdr:sp``, ...), or ``None`` when the
             anchor holds none.
         source: The anchor element as written.
@@ -451,7 +459,7 @@ class DrawingObject:
     hidden: bool = False
     picture: Picture | None = None
     alternate: Alternate | None = None
-    branch: Literal["choice", "fallback"] | None = None
+    branch: Literal["Choice", "Fallback"] | None = None
     element: ET.Element | None = field(default=None, compare=False, repr=False)
     source: ET.Element | None = field(default=None, compare=False, repr=False)
     rotation: float = 0.0
@@ -554,7 +562,7 @@ def _color(element: ET.Element | None) -> DrawingColor | None:
     if color is None:
         return None
     return DrawingColor(
-        _COLOR_KINDS[local(color.tag)],
+        cast(DrawingColorKind, local(color.tag)),
         color.get("val"),
         color.get("lastClr"),
         tuple((local(m.tag), m.get("val")) for m in color if local(m.tag) != "extLst"),
@@ -594,7 +602,7 @@ def _line(ln: ET.Element) -> DrawingLine:
         _color(fill) if fill is not None and kind == "solidFill" else None,
         dash.get("val")
         if dash is not None
-        else "custom"
+        else "custDash"
         if _first(ln, "custDash") is not None
         else None,
         ln,
@@ -703,6 +711,8 @@ def _shape(
         target[0] if target is not None else None,
         target[2] if target is not None else False,
         _first(element, "style"),
+        _text_body(body) if (body := _first(element, "txBody")) is not None else None,
+        element.get("textlink") or None,
     )
 
 
@@ -740,7 +750,7 @@ def _own_xfrm(element: ET.Element) -> ET.Element | None:
 
 def _alternate(
     element: ET.Element, namespaces: Mapping[str, str]
-) -> tuple[Alternate, ET.Element | None, Literal["choice", "fallback"]]:
+) -> tuple[Alternate, ET.Element | None, Literal["Choice", "Fallback"]]:
     choices = tuple(
         (_requires(c.get("Requires", ""), namespaces), c)
         for c in element
@@ -749,10 +759,10 @@ def _alternate(
     fallback = _first(element, "Fallback")
     alternate = Alternate(choices, fallback)
     chosen = alternate.choose()
-    return alternate, chosen, "fallback" if chosen is fallback else "choice"
+    return alternate, chosen, "Fallback" if chosen is fallback else "Choice"
 
 
-_Member = tuple[ET.Element, Alternate | None, Literal["choice", "fallback"] | None]
+_Member = tuple[ET.Element, Alternate | None, Literal["Choice", "Fallback"] | None]
 
 
 def _members_of(group: ET.Element, namespaces: Mapping[str, str]) -> list[_Member]:
@@ -790,7 +800,7 @@ def _built(
     rels: Mapping[str, tuple[str, str | None, bool]],
     content_type: Mapping[str, str | None],
     alternate: Alternate | None,
-    branch: Literal["choice", "fallback"] | None,
+    branch: Literal["Choice", "Fallback"] | None,
     children: tuple[DrawingObject, ...] = (),
     frame: tuple[float, float, float, float] | None = None,
     member: bool = False,
@@ -833,7 +843,7 @@ def _with_members(
     content_type: Mapping[str, str | None],
     namespaces: Mapping[str, str],
     alternate: Alternate | None,
-    branch: Literal["choice", "fallback"] | None,
+    branch: Literal["Choice", "Fallback"] | None,
 ) -> DrawingObject:
     """A top-level object, a group's members built bottom up without recursion."""
     groups = [top] if local(top.tag) == "grpSp" else []
@@ -872,7 +882,7 @@ def _object(
     part: str,
     namespaces: Mapping[str, str],
     alternate: Alternate | None = None,
-    branch: Literal["choice", "fallback"] | None = None,
+    branch: Literal["Choice", "Fallback"] | None = None,
 ) -> DrawingObject:
     name = local(anchor_element.tag)
     kind: AnchorKind = (
@@ -1102,13 +1112,32 @@ def read_vml(data: bytes, part: str, limit: int) -> Vml:
     return Vml(part, data, tuple(shapes))
 
 
-# Text bodies (``xdr:txBody``): not yet public ---------------------------------------------------
+# Text bodies (``xdr:txBody``) -------------------------------------------------------------------
 
 _POINT = 100  # sizes and spacing in points are stored in hundredths
 
 
 @dataclass(frozen=True, slots=True)
-class _RunProps:
+class TextRunProperties:
+    """A run's character properties (``a:rPr``, ``a:defRPr``, ``a:endParaRPr``).
+
+    Attributes:
+        latin: The Latin typeface as stored (``Arial``, or a theme font such as ``+mn-lt``),
+            or ``None``.
+        east_asian: The East Asian typeface (``a:ea``), or ``None``.
+        complex: The complex-script typeface (``a:cs``), or ``None``.
+        size: The size in points (``sz``, stored in hundredths), or ``None``.
+        bold: ``b``, or ``None`` when absent.
+        italic: ``i``, or ``None`` when absent.
+        underline: ``u`` as stored (``sng``, ``dbl``, ``none``, ...), or ``None``.
+        strike: ``strike`` as stored (``sngStrike``, ``dblStrike``, ``noStrike``), or ``None``.
+        baseline: The baseline shift as a fraction of the size (``baseline``; 0.3 for a
+            superscript), or ``None``.
+        fill: The text's fill (a solid fill's color, or a gradient), or ``None``.
+        highlight: The highlight color (``a:highlight``), or ``None``.
+        source: The element.
+    """
+
     latin: str | None = None
     east_asian: str | None = None
     complex: str | None = None
@@ -1124,42 +1153,114 @@ class _RunProps:
 
 
 @dataclass(frozen=True, slots=True)
-class _Spacing:
+class TextSpacing:
+    """Line or paragraph spacing (``a:lnSpc``, ``a:spcBef``, ``a:spcAft``): one of the two.
+
+    Attributes:
+        percent: As a fraction of a line (``a:spcPct``; 1.5 for one and a half), or ``None``.
+        points: In points (``a:spcPts``, stored in hundredths), or ``None``.
+    """
+
     percent: float | None = None
     points: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
-class _ParagraphProps:
+class TextParagraphProperties:
+    """A paragraph's properties (``a:pPr``, or a list style's ``a:lvlNpPr``).
+
+    Attributes:
+        alignment: ``algn`` as stored (``l``, ``ctr``, ``r``, ``just``, ``dist``), or ``None``.
+        level: ``lvl`` (0-based), or ``None``.
+        margin_left: The left margin in EMU (``marL``), or ``None``.
+        indent: The first line's indent in EMU (``indent``, negative for a hanging one), or
+            ``None``.
+        line_spacing: ``a:lnSpc``, or ``None``.
+        space_before: ``a:spcBef``, or ``None``.
+        space_after: ``a:spcAft``, or ``None``.
+        bullet: The bullet's element (``buNone``, ``buAutoNum``, ``buChar``, ``buBlip``), or
+            ``None``; its details stay in ``source``.
+        defaults: The default run properties (``a:defRPr``), or ``None``.
+        source: The element.
+    """
+
     alignment: str | None = None
     level: int | None = None
     margin_left: int | None = None
     indent: int | None = None
-    line_spacing: _Spacing | None = None
-    space_before: _Spacing | None = None
-    space_after: _Spacing | None = None
+    line_spacing: TextSpacing | None = None
+    space_before: TextSpacing | None = None
+    space_after: TextSpacing | None = None
     bullet: str | None = None
-    defaults: _RunProps | None = None
+    defaults: TextRunProperties | None = None
     source: ET.Element | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
-class _Run:
+class TextRun:
+    """A run, a line break or a field of a paragraph.
+
+    Attributes:
+        kind: The element: ``r`` (a run), ``br`` (a line break) or ``fld`` (a field, such as
+            the text of a cell a shape is linked to).
+        text: Its text (``a:t``); ``""`` for a line break.
+        properties: Its run properties (``a:rPr``), or ``None``.
+        field_type: A field's ``type`` as stored (``TxLink``, ...), else ``None``.
+    """
+
     kind: Literal["r", "br", "fld"]
     text: str = ""
-    properties: _RunProps | None = None
+    properties: TextRunProperties | None = None
     field_type: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
-class _Paragraph:
-    properties: _ParagraphProps | None = None
-    runs: tuple[_Run, ...] = ()
-    end: _RunProps | None = None
+class TextParagraph:
+    """A paragraph (``a:p``).
+
+    Attributes:
+        properties: Its properties (``a:pPr``), or ``None``.
+        runs: Its runs, line breaks and fields in file order.
+        end: The end-of-paragraph run properties (``a:endParaRPr``), which size an empty
+            paragraph, or ``None``.
+    """
+
+    properties: TextParagraphProperties | None = None
+    runs: tuple[TextRun, ...] = ()
+    end: TextRunProperties | None = None
 
 
 @dataclass(frozen=True, slots=True)
-class _TextBody:
+class TextBody:
+    """A shape's text (``xdr:txBody``): its box settings, list style and paragraphs.
+
+    Text in drawings; a cell's rich text is :class:`RichString`, with :class:`Run`.
+
+    Attributes:
+        insets: Left, top, right and bottom insets in EMU (``lIns``, ``tIns``, ``rIns``,
+            ``bIns``), each ``None`` when absent.
+        anchor: ``anchor`` as stored (``t``, ``ctr``, ``b``, ``just``, ``dist``), or ``None``.
+        anchor_center: ``anchorCtr``, or ``None`` when absent.
+        wrap: ``wrap`` as stored (``square``, ``none``), or ``None``.
+        vertical: ``vert`` as stored (``horz``, ``vert``, ``vert270``, ``eaVert``, ...), or
+            ``None``.
+        rotation: ``rot`` in degrees, or ``None``.
+        upright: ``upright``, or ``None`` when absent.
+        vertical_overflow: ``vertOverflow`` as stored (``overflow``, ``clip``, ``ellipsis``),
+            or ``None``.
+        horizontal_overflow: ``horzOverflow`` as stored (``overflow``, ``clip``), or ``None``.
+        autofit: The autofit's element (``noAutofit``, ``spAutoFit``, ``normAutofit``), or
+            ``None``.
+        font_scale: ``normAutofit``'s ``fontScale`` as a fraction, or ``None``.
+        line_spacing_reduction: ``normAutofit``'s ``lnSpcReduction`` as a fraction, or ``None``.
+        columns: ``numCol``, or ``None``.
+        column_spacing: ``spcCol`` in EMU, or ``None``.
+        levels: The list style's levels (``a:lstStyle``), each its number (1 to 9) and its
+            properties, in file order.
+        paragraphs: The paragraphs in file order.
+        source: The ``xdr:txBody`` element.
+    """
+
     insets: tuple[int | None, int | None, int | None, int | None] = (None, None, None, None)
     anchor: str | None = None
     anchor_center: bool | None = None
@@ -1174,8 +1275,8 @@ class _TextBody:
     line_spacing_reduction: float | None = None
     columns: int | None = None
     column_spacing: int | None = None
-    levels: tuple[tuple[int, _ParagraphProps], ...] = ()
-    paragraphs: tuple[_Paragraph, ...] = ()
+    levels: tuple[tuple[int, TextParagraphProperties], ...] = ()
+    paragraphs: tuple[TextParagraph, ...] = ()
     source: ET.Element | None = field(default=None, compare=False, repr=False)
 
 
@@ -1189,13 +1290,13 @@ def _points(element: ET.Element | None, name: str) -> float | None:
     return value / _POINT if value is not None else None
 
 
-def _run_props(element: ET.Element | None) -> _RunProps | None:
+def _run_props(element: ET.Element | None) -> TextRunProperties | None:
     if element is None:
         return None
     faces = [_first(element, n) for n in ("latin", "ea", "cs")]
     latin, east_asian, complex_ = (f.get("typeface") if f is not None else None for f in faces)
     highlight = _first(element, "highlight")
-    return _RunProps(
+    return TextRunProperties(
         latin,
         east_asian,
         complex_,
@@ -1211,20 +1312,20 @@ def _run_props(element: ET.Element | None) -> _RunProps | None:
     )
 
 
-def _spacing(element: ET.Element | None) -> _Spacing | None:
+def _spacing(element: ET.Element | None) -> TextSpacing | None:
     if element is None:
         return None
     pct, pts = _first(element, "spcPct"), _first(element, "spcPts")
-    return _Spacing(
+    return TextSpacing(
         _fraction(pct, "val") if pct is not None else None,
         _points(pts, "val"),
     )
 
 
-def _paragraph_props(element: ET.Element | None) -> _ParagraphProps | None:
+def _paragraph_props(element: ET.Element | None) -> TextParagraphProperties | None:
     if element is None:
         return None
-    return _ParagraphProps(
+    return TextParagraphProperties(
         element.get("algn"),
         integer(element.get("lvl")),
         integer(element.get("marL")),
@@ -1238,7 +1339,7 @@ def _paragraph_props(element: ET.Element | None) -> _ParagraphProps | None:
     )
 
 
-def _paragraph(p: ET.Element) -> _Paragraph:
+def _paragraph(p: ET.Element) -> TextParagraph:
     runs = []
     for child in p:
         kind = local(child.tag)
@@ -1246,19 +1347,19 @@ def _paragraph(p: ET.Element) -> _Paragraph:
             continue
         text = _first(child, "t")
         runs.append(
-            _Run(
+            TextRun(
                 cast(Literal["r", "br", "fld"], kind),
                 (text.text or "") if text is not None else "",
                 _run_props(_first(child, "rPr")),
                 child.get("type") if kind == "fld" else None,
             )
         )
-    return _Paragraph(
+    return TextParagraph(
         _paragraph_props(_first(p, "pPr")), tuple(runs), _run_props(_first(p, "endParaRPr"))
     )
 
 
-def _text_body(body: ET.Element) -> _TextBody:
+def _text_body(body: ET.Element) -> TextBody:
     pr = _first(body, "bodyPr")
     if pr is None:
         pr = ET.Element("bodyPr")
@@ -1271,7 +1372,7 @@ def _text_body(body: ET.Element) -> _TextBody:
             props = _paragraph_props(child)
             if props is not None:
                 levels.append((int(name[3:-3]), props))
-    return _TextBody(
+    return TextBody(
         (integer(pr.get("lIns")), integer(pr.get("tIns")),
          integer(pr.get("rIns")), integer(pr.get("bIns"))),
         pr.get("anchor"),

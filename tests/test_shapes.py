@@ -46,7 +46,7 @@ def shapes(objects) -> dict[str, DrawingShape]:
 
 
 def srgb(value: str, *modifiers: tuple[str, str | None]) -> DrawingColor:
-    return DrawingColor("srgb", value, modifiers=modifiers)
+    return DrawingColor("srgbClr", value, modifiers=modifiers)
 
 
 def test_kinds(objects):
@@ -81,6 +81,7 @@ def test_solid_rectangle_with_a_dashed_outline_a_macro_and_a_link(shapes):
     assert props.shadow is None
     assert props.effects == ()
     assert props.style is None
+    assert (props.text, props.text_link) == (None, None)
 
 
 def test_adjusted_presets(shapes):
@@ -88,7 +89,7 @@ def test_adjusted_presets(shapes):
     assert rounded.geometry == "roundRect"
     assert rounded.adjustments == (("adj", "val 25000"),)
     assert rounded.fill == DrawingFill(
-        "solidFill", color=DrawingColor("scheme", "accent2", modifiers=(("lumMod", "75000"),))
+        "solidFill", color=DrawingColor("schemeClr", "accent2", modifiers=(("lumMod", "75000"),))
     )
     assert (rounded.outline, rounded.macro, rounded.link) == (None, None, None)
     arrow = shapes["arrow preset"]
@@ -103,7 +104,7 @@ def test_no_fill_and_a_double_round_outline_inside(shapes):
     line = props.outline
     assert line is not None
     assert (line.compound, line.cap, line.join, line.alignment) == ("dbl", "rnd", "round", "in")
-    assert line.color == DrawingColor("system", "windowText", "000000")
+    assert line.color == DrawingColor("sysClr", "windowText", "000000")
     assert line.width == 38100
 
 
@@ -119,7 +120,7 @@ def test_arrowheads(shapes):
     assert plain.head is None
     assert plain.tail == LineEnd("oval", None, None)
     assert plain.join == "bevel"
-    assert plain.color == DrawingColor("preset", "black")
+    assert plain.color == DrawingColor("prstClr", "black")
 
 
 def test_pattern_fill_and_a_line_without_fill(shapes):
@@ -154,7 +155,7 @@ def test_outer_shadow(shapes):
     assert props.effects == ("outerShdw",)
     assert props.shadow == DrawingShadow(
         38100, 25400, 45.0, "tl", False, (None, None), (None, None),
-        DrawingColor("preset", "black", modifiers=(("alpha", "40000"),)),
+        DrawingColor("prstClr", "black", modifiers=(("alpha", "40000"),)),
     )  # fmt: skip
 
 

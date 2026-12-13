@@ -405,6 +405,29 @@
 
 .. autoclass:: xlio.DrawingShadow
    :members:
+```
+
+Text in drawings (a shape's text box) is a `TextBody` of `TextParagraph`s and `TextRun`s; a
+cell's rich text is a `RichString` of `Run`s.
+
+```{eval-rst}
+.. autoclass:: xlio.TextBody
+   :members:
+
+.. autoclass:: xlio.TextParagraph
+   :members:
+
+.. autoclass:: xlio.TextParagraphProperties
+   :members:
+
+.. autoclass:: xlio.TextSpacing
+   :members:
+
+.. autoclass:: xlio.TextRun
+   :members:
+
+.. autoclass:: xlio.TextRunProperties
+   :members:
 
 .. autoclass:: xlio.DrawingColor
    :members:

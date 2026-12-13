@@ -17,6 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the theme style reference, raw. Nothing is applied: what the file leaves out is `None`.
   Strings are spelled as the file stores them; lengths are in EMU, angles in degrees and
   percentages fractions, each giving the stored integer back exactly.
+- A shape's text (`DrawingShape.text`, a `TextBody`): its insets, anchor, wrap, vertical text,
+  rotation, overflow, autofit with its font scale and line spacing reduction, and columns; its list
+  style's levels; and its paragraphs (`TextParagraph`, with `TextParagraphProperties`: alignment,
+  level, margin, indent, line and paragraph spacing as `TextSpacing`, the bullet's kind, default
+  run properties), each with its runs, line breaks and fields (`TextRun`) and their character
+  properties (`TextRunProperties`: typefaces, size in points, bold, italic, underline, strike,
+  baseline, fill, highlight). `DrawingShape.text_link` gives the cell a shape's text is linked to
+  (`textlink`), whose text as saved is the body's field.
 - `DrawingLine` reads a line's ends (`head`, `tail`, each a `LineEnd`: `type`, `width`,
   `length`, such as `triangle`, `med`, `lg`), and its `compound`, `cap`, `join` and `alignment`.
 
@@ -25,6 +33,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `gradFill` or `pattFill` in place of `solid`, `none`, `gradient` or `pattern`. Its type
   `DrawingLineFill` is now `DrawingFillKind`, shared with a shape's fill, which may also be
   `blipFill` or `grpFill`.
+- `DrawingColor.kind` gives the color's element name: `srgbClr`, `schemeClr`, `sysClr`,
+  `prstClr`, `hslClr` or `scrgbClr` in place of `srgb`, `scheme`, `system`, `preset`, `hsl` or
+  `scrgb` (`DrawingColorKind`).
+- `DrawingLine.dash` gives `custDash` for a custom dash, in place of `custom`, and
+  `DrawingObject.branch` gives `Choice` or `Fallback`, the `mc:` element read, in place of
+  `choice` or `fallback`.
 - An edit of a workbook with pivot tables saves faster: a package's relationships are read once
   per part, and a save reads its pivot caches' sources in the stored package first, writing the
   edited one out to compare them only where the edit may have changed a source. On a workbook

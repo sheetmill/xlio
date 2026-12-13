@@ -11,8 +11,16 @@ from pathlib import Path
 import pytest
 
 import xlio
-from xlio import DrawingColor, DrawingFill
-from xlio._drawing import _first, _Run, _RunProps, _Spacing, _text_body, _TextBody
+from xlio import (
+    DrawingColor,
+    DrawingFill,
+    DrawingShape,
+    TextBody,
+    TextRun,
+    TextRunProperties,
+    TextSpacing,
+)
+from xlio._drawing import _text_body
 
 TEXT = Path(__file__).parent / "files" / "excel" / "shape_text.xlsx"
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"
@@ -20,21 +28,20 @@ XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
 
 
 @pytest.fixture(scope="module")
-def bodies() -> dict[str, tuple[ET.Element, _TextBody]]:
+def bodies() -> dict[str, tuple[DrawingShape, TextBody]]:
     drawing = xlio.open(TEXT)["Text"].drawing
     assert drawing is not None
     out = {}
     for obj in drawing.objects:
-        assert obj.element is not None
-        body = _first(obj.element, "txBody")
-        assert body is not None
-        out[obj.name or ""] = (obj.element, _text_body(body))
+        assert obj.shape is not None
+        assert obj.shape.text is not None
+        out[obj.name or ""] = (obj.shape, obj.shape.text)
     return out
 
 
 def test_plain(bodies):
-    element, body = bodies["plain"]
-    assert element.get("textlink") == ""
+    shape, body = bodies["plain"]
+    assert shape.text_link is None  # stored empty
     assert (body.anchor, body.wrap, body.vertical_overflow) == ("t", "square", "clip")
     assert body.insets == (None, None, None, None)
     (paragraph,) = body.paragraphs
@@ -53,9 +60,9 @@ def test_insets_anchor_and_run_formats(bodies):
     assert paragraph.properties is not None
     assert paragraph.properties.alignment == "ctr"
     props = paragraph.runs[0].properties
-    assert props == _RunProps(
+    assert props == TextRunProperties(
         "Arial", "MS Gothic", "Arial", 14.0, True, True, "sng", "sngStrike", None,
-        DrawingFill("solidFill", color=DrawingColor("srgb", "C00000")),
+        DrawingFill("solidFill", color=DrawingColor("srgbClr", "C00000")),
     )  # fmt: skip
 
 
@@ -92,9 +99,9 @@ def test_paragraphs(bodies):
     props = first.properties
     assert props is not None
     assert props.alignment == "r"
-    assert props.line_spacing == _Spacing(1.5, None)
-    assert props.space_before == _Spacing(None, 6.0)
-    assert props.space_after == _Spacing(0.0, None)
+    assert props.line_spacing == TextSpacing(1.5, None)
+    assert props.space_before == TextSpacing(None, 6.0)
+    assert props.space_after == TextSpacing(0.0, None)
     assert [(r.kind, r.text) for r in first.runs] == [
         ("r", "First"), ("br", ""), ("r", "after a break"),
     ]  # fmt: skip
@@ -104,7 +111,7 @@ def test_paragraphs(bodies):
     assert (bullet.properties.level, bullet.properties.margin_left) == (1, 457200)
     assert (bullet.properties.indent, bullet.properties.bullet) == (-228600, "buChar")
     assert bullet.runs[0].properties is not None
-    assert bullet.runs[0].properties.highlight == DrawingColor("srgb", "FFFF00")
+    assert bullet.runs[0].properties.highlight == DrawingColor("srgbClr", "FFFF00")
     assert numbered.properties is not None
     assert numbered.properties.bullet == "buAutoNum"
     assert numbered.end is not None
@@ -113,10 +120,10 @@ def test_paragraphs(bodies):
 
 
 def test_linked_text(bodies):
-    element, body = bodies["linked"]
-    assert element.get("textlink") == "$A$1"
+    shape, body = bodies["linked"]
+    assert shape.text_link == "$A$1"
     (run,) = body.paragraphs[0].runs
-    assert run == _Run("fld", "linked value", run.properties, "TxLink")
+    assert run == TextRun("fld", "linked value", run.properties, "TxLink")
     assert run.properties is not None
     assert run.properties.size == 11.0
 
@@ -126,7 +133,7 @@ def test_theme_font(bodies):
     assert props is not None
     assert props.latin == "+mn-lt"
     assert props.fill == DrawingFill(
-        "solidFill", color=DrawingColor("scheme", "tx1", modifiers=(("lumMod", "75000"),))
+        "solidFill", color=DrawingColor("schemeClr", "tx1", modifiers=(("lumMod", "75000"),))
     )
 
 

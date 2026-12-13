@@ -210,8 +210,8 @@ def test_alternate_content_keeps_its_place():
     names = [(o.name, o.branch) for o in drawing.objects]
     assert names == [
         ("first", None),
-        ("a14 choice", "choice"),
-        ("fallback", "fallback"),
+        ("a14 choice", "Choice"),
+        ("fallback", "Fallback"),
         ("last", None),
     ]
     alt = drawing.objects[2].alternate
@@ -254,15 +254,15 @@ def test_a_picture_outline_read_as_written():
     ).outline
     assert (solid.width, solid.fill, solid.dash) == (19050, "solidFill", "sysDot")
     assert solid.color == xlio.DrawingColor(
-        "scheme", "accent1", None, (("lumMod", "75000"), ("lumOff", "25000"), ("inv", None))
+        "schemeClr", "accent1", None, (("lumMod", "75000"), ("lumOff", "25000"), ("inv", None))
     )
     system = picture_with(
         '<a:ln><a:solidFill><a:sysClr val="windowText" lastClr="000000"/></a:solidFill>'
         "<a:custDash><a:ds d='1' sp='1'/></a:custDash></a:ln>"
     ).outline
-    assert (system.width, system.dash) == (None, "custom")  # no w: the default, not captured
+    assert (system.width, system.dash) == (None, "custDash")  # no w: the default, not captured
     assert (system.color.kind, system.color.value, system.color.last) == (
-        "system",
+        "sysClr",
         "windowText",
         "000000",
     )
@@ -361,7 +361,7 @@ def test_a_groups_members_are_objects_of_their_own():
         45.0,
         (0.0, 0.5, 0.25, 0.25),
     )
-    assert (choice.name, choice.branch, choice.alternate is not None) == ("choice", "choice", True)
+    assert (choice.name, choice.branch, choice.alternate is not None) == ("choice", "Choice", True)
 
 
 def test_a_zero_or_absent_child_extent_gives_no_frame():
