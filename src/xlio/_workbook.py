@@ -267,6 +267,7 @@ class Parts:
 
     def __init__(self, package: Package) -> None:
         self._package = package
+        self._relationships: dict[str, tuple[Relationship, ...]] = {}  # the package never changes
         self._types: tuple[dict[str, str], dict[str, str]] | None = None
 
     def __iter__(self) -> Iterator[str]:
@@ -323,6 +324,12 @@ class Parts:
 
     def relationships(self, source: str) -> tuple[Relationship, ...]:
         """The relationships of a part, in file order; ``""`` for the package's own."""
+        held = self._relationships.get(source)
+        if held is None:
+            held = self._relationships[source] = self._read_relationships(source)
+        return held
+
+    def _read_relationships(self, source: str) -> tuple[Relationship, ...]:
         folder, base = posixpath.split(source)
         rels = posixpath.join(folder, "_rels", f"{base}.rels")
         if rels not in self._package.names:

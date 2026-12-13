@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- An edit of a workbook with pivot tables saves faster: a package's relationships are read once
+  per part, and a save reads its pivot caches' sources in the stored package first, writing the
+  edited one out to compare them only where the edit may have changed a source. On a workbook
+  of 74 pivot tables, ten rounds of two edits and a reading took 0.90 s in place of 1.45 s.
+- `ReadLimits.max_text_bytes` and `ReadLimits.UNTRUSTED` give the memory `read_csv` takes as
+  `benchmarks/text_memory.py` measures it: about 10 to 14 times a file's size for short distinct
+  fields and 4 to 8 times for an ordinary file (they said 17 and 8), and under about 0.4 GiB for
+  an untrusted text file (0.6).
+
 ## [0.9.0] - 2026-12-12
 
 A dependent pinned to `xlio==0.8.*` moves to `xlio==0.9.*` to use what is added below: pivot

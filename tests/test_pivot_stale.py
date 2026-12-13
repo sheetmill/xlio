@@ -256,3 +256,21 @@ def test_a_range_that_ends_below_its_data(ends):
     assert resized == [False]
     assert {row for _, row, _ in cells} == {last}
     assert found(bold) == ([], [])  # blank records more, and nothing else
+
+
+@pytest.mark.parametrize("sheet", ["Pivot", None])
+def test_an_edit_off_the_source_s_sheet_keeps_the_mark(sheet):
+    """Another sheet's cell, or the workbook changed (a sheet added): the cache is clean still,
+    and a later edit of its source takes the mark off as before."""
+
+    def change(p: xlio.edit.Package) -> None:
+        if sheet is None:
+            p.book.create_sheet("Added")
+        else:
+            p.sheet(sheet).set(40, 20, 5.0)
+
+    _, cache = _edited(_marked(), change)
+    assert marked_clean(cache)
+    edit, _ = _amount(-1.0)
+    _, cache = _edited(_marked(), lambda p: (change(p), edit(p)))
+    assert not marked_clean(cache)

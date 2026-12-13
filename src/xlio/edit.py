@@ -4775,7 +4775,7 @@ class Package:
         ):
             return
         marked = clean()
-        if not marked:
+        if not marked or not self._may_be_stale(marked, changed):
             return
         temp = stack.enter_context(tempfile.TemporaryFile())  # noqa: SIM115
         edit.save_to(temp, source)
@@ -4797,6 +4797,29 @@ class Package:
                 found = _pivot_stale.compared(book, cache)
                 if not isinstance(found, str) and found[0]:
                     edit.set(part, with_clean_mark(edit.read(part), False))
+
+    def _may_be_stale(self, marked: Sequence[str], changed: Callable[[str], bool]) -> bool:
+        """Whether the edit may have changed the source of a cache of ``marked``.
+
+        Read in the stored package, without writing the edited one: ``False`` only where the
+        workbook part is unchanged (no sheet or name renamed, added or removed) and each cache's
+        source is a range whose sheet, and that sheet's tables, the edit leaves as they were.
+        """
+        if changed(self.workbook_part):
+            return True
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        reading = self._reading
+        for part in marked:
+            if part not in reading.parts:
+                return True
+            at = _pivot_stale.source_range(reading, reading._pivot_cache(part))
+            if isinstance(at, str):
+                return True
+            sheet = reading[at[0]]
+            if changed(sheet.part) or any(changed(t.part) for t in sheet.tables):
+                return True
+        return False
 
     def _rule_stages(self, sheet: xlio.Sheet, s: Sheet) -> list[Stage]:
         """Where the sheet's conditional formats apply once its pivot tables are laid out."""
