@@ -252,7 +252,7 @@ def test_a_picture_outline_read_as_written():
         '<a:lumOff val="25000"/><a:inv/></a:schemeClr></a:solidFill>'
         '<a:prstDash val="sysDot"/></a:ln>'
     ).outline
-    assert (solid.width, solid.fill, solid.dash) == (19050, "solid", "sysDot")
+    assert (solid.width, solid.fill, solid.dash) == (19050, "solidFill", "sysDot")
     assert solid.color == xlio.DrawingColor(
         "scheme", "accent1", None, (("lumMod", "75000"), ("lumOff", "25000"), ("inv", None))
     )
@@ -269,8 +269,8 @@ def test_a_picture_outline_read_as_written():
     rgb = picture_with('<a:ln w="-5"><a:solidFill><a:srgbClr val="ff0000"/></a:solidFill></a:ln>')
     assert (rgb.outline.width, rgb.outline.color.value) == (None, "ff0000")  # as written
     assert rgb.outline.source.get("w") == "-5"
-    for fill, kind in (("<a:noFill/>", "none"), ("<a:gradFill/>", "gradient"),
-                       ("<a:pattFill/>", "pattern"), ("", None)):  # fmt: skip
+    for fill, kind in (("<a:noFill/>", "noFill"), ("<a:gradFill/>", "gradFill"),
+                       ("<a:pattFill/>", "pattFill"), ("", None)):  # fmt: skip
         line = picture_with(f'<a:ln w="1">{fill}</a:ln>').outline
         assert (line.fill, line.color) == (kind, None)
     assert picture_with().outline is None

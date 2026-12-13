@@ -388,7 +388,22 @@
 .. autoclass:: xlio.Picture
    :members:
 
+.. autoclass:: xlio.DrawingShape
+   :members:
+
+.. autoclass:: xlio.DrawingFill
+   :members:
+
+.. autoclass:: xlio.DrawingGradientStop
+   :members:
+
 .. autoclass:: xlio.DrawingLine
+   :members:
+
+.. autoclass:: xlio.LineEnd
+   :members:
+
+.. autoclass:: xlio.DrawingShadow
    :members:
 
 .. autoclass:: xlio.DrawingColor
@@ -401,7 +416,7 @@
 
 .. autodata:: xlio.ObjectKind
 
-.. autodata:: xlio.DrawingLineFill
+.. autodata:: xlio.DrawingFillKind
 
 .. autodata:: xlio.DrawingColorKind
 

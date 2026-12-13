@@ -8,6 +8,13 @@ Objects come in file order, which is their z-order across anchor kinds; an objec
 ``mc:AlternateContent`` keeps its place. A linked picture's target is given, never followed.
 A group's members are objects of their own, each with its box as fractions of its group's.
 
+Shapes and connectors carry their own properties (:class:`DrawingShape`). Values follow one rule:
+strings are spelled as the file stores them (``solidFill``, ``triangle``, ``dbl``), and numbers are
+typed as Excel reads them: lengths in EMU, the file's own unit; angles in degrees (the file's
+60,000ths); percentages as fractions (the file's 100,000ths), so that the stored integer is the
+value times 60,000 or 100,000, rounded. An attribute the file leaves out is ``None``: its default
+is Excel's to apply, as theme references and color modifiers are.
+
 VML is often not well-formed XML; its shapes are read by bounded regular expressions, never by a
 lenient XML parser.
 """
@@ -30,9 +37,14 @@ __all__ = [
     "Drawing",
     "DrawingColor",
     "DrawingColorKind",
+    "DrawingFill",
+    "DrawingFillKind",
+    "DrawingGradientStop",
     "DrawingLine",
-    "DrawingLineFill",
     "DrawingObject",
+    "DrawingShadow",
+    "DrawingShape",
+    "LineEnd",
     "Marker",
     "ObjectKind",
     "Picture",
@@ -72,13 +84,12 @@ _COLOR_KINDS: dict[str, DrawingColorKind] = {
     "hslClr": "hsl",
     "scrgbClr": "scrgb",
 }
-DrawingLineFill = Literal["solid", "none", "gradient", "pattern"]
-_LINE_FILLS: dict[str, DrawingLineFill] = {
-    "solidFill": "solid",
-    "noFill": "none",
-    "gradFill": "gradient",
-    "pattFill": "pattern",
-}
+DrawingFillKind = Literal["noFill", "solidFill", "gradFill", "pattFill", "blipFill", "grpFill"]
+_FILL_KINDS: tuple[DrawingFillKind, ...] = (
+    "noFill", "solidFill", "gradFill", "pattFill", "blipFill", "grpFill",
+)  # fmt: skip
+_ANGLE = 60_000
+_PERCENT = 100_000
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,25 +189,173 @@ class DrawingColor:
 
 
 @dataclass(frozen=True, slots=True)
+class LineEnd:
+    """An arrowhead or other end of a line (``a:headEnd``, ``a:tailEnd``), as stored.
+
+    Attributes:
+        type: ``none``, ``triangle``, ``stealth``, ``diamond``, ``oval`` or ``arrow``, or
+            ``None`` when absent.
+        width: ``sm``, ``med`` or ``lg``, or ``None`` when absent.
+        length: ``sm``, ``med`` or ``lg``, or ``None`` when absent.
+    """
+
+    type: str | None = None
+    width: str | None = None
+    length: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class DrawingLine:
-    """An outline as written (``a:ln``).
+    """An outline (``a:ln``).
 
     Attributes:
         width: The width in EMU (``w``; 12,700 to a point), or ``None`` when absent or not a
             non-negative integer (the text stays in ``source``).
-        fill: ``solid``, ``none``, ``gradient`` or ``pattern``: the line's fill, or ``None``
-            when it names none (the style's or the default).
+        fill: The line's fill element: ``solidFill``, ``noFill``, ``gradFill`` or
+            ``pattFill``, or ``None`` when it names none (the style's or the default).
         color: A solid fill's color, or ``None``.
-        dash: ``a:prstDash``'s value as written (``solid``, ``dash``, ``sysDot``, ...),
+        dash: ``a:prstDash``'s value as stored (``solid``, ``dash``, ``sysDot``, ...),
             ``custom`` for ``a:custDash``, or ``None`` when neither is given.
         source: The ``a:ln`` element.
+        head: The end at the line's start (``a:headEnd``), or ``None``.
+        tail: The end at the line's finish (``a:tailEnd``), or ``None``.
+        compound: ``cmpd`` as stored (``sng``, ``dbl``, ``thickThin``, ``thinThick``,
+            ``tri``), or ``None``.
+        cap: ``cap`` as stored (``rnd``, ``sq``, ``flat``), or ``None``.
+        join: The join's element name (``round``, ``bevel``, ``miter``), or ``None``.
+        alignment: ``algn`` as stored (``ctr``, ``in``), or ``None``.
     """
 
     width: int | None = None
-    fill: DrawingLineFill | None = None
+    fill: DrawingFillKind | None = None
     color: DrawingColor | None = None
     dash: str | None = None
     source: ET.Element | None = field(default=None, compare=False, repr=False)
+    head: LineEnd | None = None
+    tail: LineEnd | None = None
+    compound: str | None = None
+    cap: str | None = None
+    join: str | None = None
+    alignment: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class DrawingGradientStop:
+    """A gradient's stop (``a:gs``).
+
+    Attributes:
+        position: Where it stands along the gradient, as a fraction (``pos``), or ``None``
+            when absent or not an integer.
+        color: Its color, or ``None``.
+    """
+
+    position: float | None
+    color: DrawingColor | None
+
+
+@dataclass(frozen=True, slots=True)
+class DrawingFill:
+    """A shape's fill (``a:solidFill``, ``a:gradFill``, ...).
+
+    Attributes:
+        kind: The fill's element: ``noFill``, ``solidFill``, ``gradFill``, ``pattFill``,
+            ``blipFill`` (a picture, kept in ``source``) or ``grpFill`` (its group's fill).
+        color: A solid fill's color, or ``None``.
+        pattern: A pattern fill's preset as stored (``pct50``, ``dkDnDiag``, ...), or ``None``.
+        foreground: A pattern's foreground color (``a:fgClr``), or ``None``.
+        background: A pattern's background color (``a:bgClr``), or ``None``.
+        stops: A gradient's stops in file order.
+        angle: A linear gradient's angle in degrees, clockwise (``a:lin ang``), or ``None``.
+        scaled: A linear gradient's angle scales with the shape (``a:lin scaled``), or ``None``
+            when absent.
+        path: A path gradient's kind as stored (``circle``, ``rect``, ``shape``), or ``None``.
+        focus: A path gradient's focus rectangle (``a:fillToRect``): left, top, right and
+            bottom insets as fractions, each ``None`` when absent; ``None`` without one.
+        rotate_with_shape: ``rotWithShape``, or ``None`` when absent.
+        source: The fill element.
+    """
+
+    kind: DrawingFillKind
+    color: DrawingColor | None = None
+    pattern: str | None = None
+    foreground: DrawingColor | None = None
+    background: DrawingColor | None = None
+    stops: tuple[DrawingGradientStop, ...] = ()
+    angle: float | None = None
+    scaled: bool | None = None
+    path: str | None = None
+    focus: tuple[float | None, float | None, float | None, float | None] | None = None
+    rotate_with_shape: bool | None = None
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class DrawingShadow:
+    """An outer shadow (``a:outerShdw``).
+
+    Attributes:
+        blur: The blur radius in EMU (``blurRad``), or ``None``.
+        distance: How far it falls from the shape, in EMU (``dist``), or ``None``.
+        direction: The direction it falls in, in degrees clockwise from the right (``dir``),
+            or ``None``.
+        alignment: ``algn`` as stored (``tl``, ``ctr``, ``b``, ...), or ``None``.
+        rotate_with_shape: ``rotWithShape``, or ``None`` when absent.
+        scale: Horizontal and vertical scale as fractions (``sx``, ``sy``), each ``None``
+            when absent.
+        skew: Horizontal and vertical skew in degrees (``kx``, ``ky``), each ``None`` when
+            absent.
+        color: Its color, or ``None``.
+        source: The ``a:outerShdw`` element.
+    """
+
+    blur: int | None = None
+    distance: int | None = None
+    direction: float | None = None
+    alignment: str | None = None
+    rotate_with_shape: bool | None = None
+    scale: tuple[float | None, float | None] = (None, None)
+    skew: tuple[float | None, float | None] = (None, None)
+    color: DrawingColor | None = None
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class DrawingShape:
+    """A shape's or connector's own properties (``xdr:sp``, ``xdr:cxnSp``).
+
+    What the shape's ``spPr`` leaves out comes from its theme style reference (``style``) or
+    from Excel's defaults; neither is applied here.
+
+    Attributes:
+        geometry: The preset geometry's name as stored (``rect``, ``roundRect``, ``line``,
+            ``straightConnector1``, ...), or ``None`` for a custom geometry or none.
+        adjustments: The preset's adjustment guides (``a:avLst``): name and formula as stored
+            (``("adj", "val 25000")``), in file order.
+        custom_geometry: A custom geometry (``a:custGeom``), raw, or ``None``.
+        fill: The fill the shape names, or ``None`` (the style's or the default).
+        outline: The outline (``a:ln``), or ``None``.
+        shadow: The first outer shadow among its effects, or ``None``.
+        effects: Its effects by element name in file order, each once (``outerShdw``,
+            ``glow``, ``softEdge``, ...), from ``a:effectLst`` or ``a:effectDag``.
+        macro: The macro run on a click (``macro``), or ``None`` when absent or empty.
+        link: The click's link target (``a:hlinkClick``) as stored, a URL or a place such as
+            ``#Sheet2!A1``, or ``None``; never followed.
+        link_external: The link's target mode is external.
+        style: The theme style reference (``xdr:style``: ``lnRef``, ``fillRef``,
+            ``effectRef``, ``fontRef``), raw, or ``None``.
+    """
+
+    geometry: str | None = None
+    adjustments: tuple[tuple[str, str | None], ...] = ()
+    custom_geometry: ET.Element | None = field(default=None, compare=False, repr=False)
+    fill: DrawingFill | None = None
+    outline: DrawingLine | None = None
+    shadow: DrawingShadow | None = None
+    effects: tuple[str, ...] = ()
+    macro: str | None = None
+    link: str | None = None
+    link_external: bool = False
+    style: ET.Element | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -280,6 +439,7 @@ class DrawingObject:
             ``a:xfrm``, and for every member of a group whose child extent is zero or absent:
             Excel for Mac draws those at their size in EMU from the group's offset, outside
             the anchor's box (capture ``group_place``).
+        shape: For a shape or a connector, its own properties; else ``None``.
     """
 
     anchor: Anchor
@@ -299,6 +459,7 @@ class DrawingObject:
     flip_v: bool = False
     children: tuple[DrawingObject, ...] = ()
     frame: tuple[float, float, float, float] | None = None
+    shape: DrawingShape | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -401,20 +562,147 @@ def _color(element: ET.Element | None) -> DrawingColor | None:
     )
 
 
+def _fraction(element: ET.Element, name: str) -> float | None:
+    value = integer(element.get(name))
+    return value / _PERCENT if value is not None else None
+
+
+def _degrees(element: ET.Element, name: str) -> float | None:
+    value = integer(element.get(name))
+    return value / _ANGLE if value is not None else None
+
+
+def _optional_flag(element: ET.Element, name: str) -> bool | None:
+    text = element.get(name)
+    return None if text is None else flag(text, False)
+
+
+def _end(element: ET.Element | None) -> LineEnd | None:
+    if element is None:
+        return None
+    return LineEnd(element.get("type"), element.get("w"), element.get("len"))
+
+
 def _line(ln: ET.Element) -> DrawingLine:
-    fill = next((c for c in ln if local(c.tag) in _LINE_FILLS), None)
+    fill = next((c for c in ln if local(c.tag) in _FILL_KINDS[:4]), None)
+    kind = cast(DrawingFillKind, local(fill.tag)) if fill is not None else None
     dash = _first(ln, "prstDash")
     width = integer(ln.get("w"))
     return DrawingLine(
         width if width is not None and width >= 0 else None,
-        _LINE_FILLS[local(fill.tag)] if fill is not None else None,
-        _color(fill) if fill is not None and local(fill.tag) == "solidFill" else None,
+        kind,
+        _color(fill) if fill is not None and kind == "solidFill" else None,
         dash.get("val")
         if dash is not None
         else "custom"
         if _first(ln, "custDash") is not None
         else None,
         ln,
+        _end(_first(ln, "headEnd")),
+        _end(_first(ln, "tailEnd")),
+        ln.get("cmpd"),
+        ln.get("cap"),
+        next((local(c.tag) for c in ln if local(c.tag) in ("round", "bevel", "miter")), None),
+        ln.get("algn"),
+    )
+
+
+def _fill(element: ET.Element) -> DrawingFill | None:
+    """The fill an element names among its children (``a:solidFill``, ...), or ``None``."""
+    fill = next((c for c in element if local(c.tag) in _FILL_KINDS), None)
+    if fill is None:
+        return None
+    kind = cast(DrawingFillKind, local(fill.tag))
+    if kind == "solidFill":
+        return DrawingFill(kind, color=_color(fill), source=fill)
+    if kind == "pattFill":
+        return DrawingFill(
+            kind,
+            pattern=fill.get("prst"),
+            foreground=_color(_first(fill, "fgClr")),
+            background=_color(_first(fill, "bgClr")),
+            source=fill,
+        )
+    if kind == "gradFill":
+        listed = _first(fill, "gsLst")
+        stops = tuple(
+            DrawingGradientStop(_fraction(gs, "pos"), _color(gs))
+            for gs in (listed if listed is not None else ())
+            if local(gs.tag) == "gs"
+        )
+        lin, path = _first(fill, "lin"), _first(fill, "path")
+        to = _first(path, "fillToRect") if path is not None else None
+        return DrawingFill(
+            kind,
+            stops=stops,
+            angle=_degrees(lin, "ang") if lin is not None else None,
+            scaled=_optional_flag(lin, "scaled") if lin is not None else None,
+            path=path.get("path") if path is not None else None,
+            focus=(
+                (_fraction(to, "l"), _fraction(to, "t"), _fraction(to, "r"), _fraction(to, "b"))
+                if to is not None
+                else None
+            ),
+            rotate_with_shape=_optional_flag(fill, "rotWithShape"),
+            source=fill,
+        )
+    return DrawingFill(kind, rotate_with_shape=_optional_flag(fill, "rotWithShape"), source=fill)
+
+
+def _shadow(element: ET.Element) -> DrawingShadow:
+    return DrawingShadow(
+        integer(element.get("blurRad")),
+        integer(element.get("dist")),
+        _degrees(element, "dir"),
+        element.get("algn"),
+        _optional_flag(element, "rotWithShape"),
+        (_fraction(element, "sx"), _fraction(element, "sy")),
+        (_degrees(element, "kx"), _degrees(element, "ky")),
+        _color(element),
+        element,
+    )
+
+
+def _shape(
+    element: ET.Element,
+    props: ET.Element | None,
+    rels: Mapping[str, tuple[str, str | None, bool]],
+) -> DrawingShape:
+    """An ``xdr:sp``'s or ``xdr:cxnSp``'s properties; ``props`` is its ``cNvPr``."""
+    sp_pr = _first(element, "spPr")
+    if sp_pr is None:
+        sp_pr = ET.Element("spPr")
+    preset, custom = _first(sp_pr, "prstGeom"), _first(sp_pr, "custGeom")
+    listed = _first(preset, "avLst") if preset is not None else None
+    adjustments = tuple(
+        (gd.get("name") or "", gd.get("fmla"))
+        for gd in (listed if listed is not None else ())
+        if local(gd.tag) == "gd"
+    )
+    ln = _first(sp_pr, "ln")
+    effects: list[str] = []
+    shadow = None
+    for name in ("effectLst", "effectDag"):
+        found = _first(sp_pr, name)
+        for effect in found if found is not None else ():
+            effects.append(local(effect.tag))
+            if local(effect.tag) == "outerShdw" and shadow is None:
+                shadow = _shadow(effect)
+    click = _first(props, "hlinkClick") if props is not None else None
+    link_id = _rel_attr(click, "id") if click is not None else None
+    target = rels.get(link_id) if link_id else None
+    return DrawingShape(
+        preset.get("prst") if preset is not None else None,
+        adjustments,
+        custom,
+        _fill(sp_pr),
+        _line(ln) if ln is not None else None,
+        shadow,
+        tuple(dict.fromkeys(e for e in effects if e != "extLst")),
+        element.get("macro") or None,
+        target[0] if target is not None else None,
+        target[2] if target is not None else False,
+        _first(element, "style"),
     )
 
 
@@ -533,6 +821,7 @@ def _built(
         flag(xfrm.get("flipV"), False) if xfrm is not None else False,
         children,
         frame,
+        _shape(element, props, rels) if kind_of in ("shape", "connector") else None,
     )
 
 

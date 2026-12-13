@@ -7,7 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A shape's or connector's own properties (`DrawingObject.shape`, a `DrawingShape`): its preset
+  geometry (`rect`, `roundRect`, `straightConnector1`, ...) with its adjustment guides, a custom
+  geometry kept raw, its fill (`DrawingFill`: none, solid, a pattern with both colors, a gradient's
+  stops with its linear angle or its path and focus, a picture or its group's fill named), its
+  outline, its effects by name with the first outer shadow read (`DrawingShadow`: blur, distance,
+  direction, alignment, scale, skew, color), the macro, the click's link target (never followed)
+  and the theme style reference, raw. Nothing is applied: what the file leaves out is `None`.
+  Strings are spelled as the file stores them; lengths are in EMU, angles in degrees and
+  percentages fractions, each giving the stored integer back exactly.
+- `DrawingLine` reads a line's ends (`head`, `tail`, each a `LineEnd`: `type`, `width`,
+  `length`, such as `triangle`, `med`, `lg`), and its `compound`, `cap`, `join` and `alignment`.
+
 ### Changed
+- `DrawingLine.fill` gives the fill's element name, as the file stores it: `solidFill`, `noFill`,
+  `gradFill` or `pattFill` in place of `solid`, `none`, `gradient` or `pattern`. Its type
+  `DrawingLineFill` is now `DrawingFillKind`, shared with a shape's fill, which may also be
+  `blipFill` or `grpFill`.
 - An edit of a workbook with pivot tables saves faster: a package's relationships are read once
   per part, and a save reads its pivot caches' sources in the stored package first, writing the
   edited one out to compare them only where the edit may have changed a source. On a workbook
