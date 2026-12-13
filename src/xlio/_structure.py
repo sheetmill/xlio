@@ -618,6 +618,17 @@ class Structure:
     root: str = ""
     """The root element's name, ``{namespace}local``."""
     protection: SheetProtection | None = None
+    controls: ET.Element | None = None
+    """The sheet's ``<controls>``, from the ``mc:AlternateContent`` around it where there is one."""
+
+
+def _controls_in(element: ET.Element) -> ET.Element | None:
+    """The ``<controls>`` a sheet-level ``mc:AlternateContent`` holds, its choice's first."""
+    for branch in sorted(element, key=lambda b: local(b.tag) != "Choice"):
+        found = next((c for c in branch if local(c.tag) == "controls"), None)
+        if found is not None:
+            return found
+    return None
 
 
 def _rel_id(element: ET.Element) -> str | None:
@@ -742,6 +753,7 @@ def _records(
     unparsed: list[Unparsed] = []
     autofilter = sort_state = None
     protection: SheetProtection | None = None
+    controls: ET.Element | None = None
     table_ids: list[str] = []
     formats: list[ET.Element] = []
     validations: list[ET.Element] = []
@@ -755,7 +767,10 @@ def _records(
         if name in _HEAD and i in after:
             # Excel refuses a head record written after the cells (capture views).
             raise PackageError(f"worksheet/{name} after the cells, which Excel refuses")
-        if name not in _MODELED:
+        if name == "controls" or (name == "AlternateContent" and _controls_in(child) is not None):
+            if controls is None:
+                controls = child if name == "controls" else _controls_in(child)
+        elif name not in _MODELED:
             unparsed.append(Unparsed(f"worksheet/{name}", child))
         elif name == "sheetPr":
             properties = SheetProperties.read(child)
@@ -882,4 +897,5 @@ def _records(
         ),
         root,
         protection,
+        controls,
     )

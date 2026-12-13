@@ -449,6 +449,16 @@ def test_vml_that_is_not_xml_is_read_by_the_extractor():
     assert vml.data == VML
 
 
+def test_vml_fields_left_unclosed_are_each_read():
+    data = (
+        b'<xml><v:shape id="s1"><x:ClientData ObjectType="Note"><x:Row>3<x:Column>4'
+        b"<x:AutoFill>False<x:Locked>True</x:ClientData></v:shape></xml>"
+    )
+    (shape,) = xlio.open(io.BytesIO(vml_package(data)))["Data"].legacy_drawing.shapes
+    assert (shape.row, shape.column) == (3, 4)
+    assert shape.client_data == {"Row": "3", "Column": "4", "AutoFill": "False", "Locked": "True"}
+
+
 def test_vml_is_bounded():
     limits = xlio.ReadLimits(max_vml_bytes=100)
     sheet = xlio.open(io.BytesIO(vml_package(VML)), limits=limits)["Data"]

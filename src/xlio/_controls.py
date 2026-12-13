@@ -1,17 +1,16 @@
-"""Form controls: a sheet's ``<controls>`` entries, their ``ctrlProps`` parts, and VML text.
+"""Form controls: a sheet's ``<controls>`` entries and their ``ctrlProps`` parts.
 
-Not yet public. Excel keeps two copies of a form control: the VML shape (``x:ClientData``) and,
-from Excel 2010, a ``ctrlProps`` part with an entry in the sheet's ``<controls>``. Both are read;
-which one Excel takes where they disagree is the consumer's to decide. Strings are spelled as the
-file stores them; numbers are typed (a VML font size, stored in twentieths, in points).
+Excel keeps two copies of a form control: the VML shape (``x:ClientData``) and,
+from Excel 2010, a ``ctrlProps`` part with an entry in the sheet's ``<controls>``. Both are read
+(the VML copy is :class:`VmlShape`); which one Excel takes where they disagree is the consumer's
+to decide. Values are as the file stores them, numbers typed; each field is named after the
+attribute or element it reads, in snake case, so that a reader can look it up.
 """
 
 from __future__ import annotations
 
-import html
-import re
 import xml.etree.ElementTree as ET
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
 from xlio._drawing import Anchor, _marker
@@ -19,7 +18,41 @@ from xlio._types import flag, integer, local
 
 
 @dataclass(frozen=True, slots=True)
-class _FormControl:
+class FormControl:
+    """A form control's properties (a ``ctrlProps`` part's ``formControlPr``).
+
+    Each field is the attribute of the same name (``fmla_link`` is ``fmlaLink``), as stored, or
+    ``None`` when absent; integers and flags typed.
+
+    Attributes:
+        object_type: ``Button``, ``CheckBox``, ``Drop``, ``GBox``, ``Label``, ``List``,
+            ``Radio``, ``Scroll``, ``Spin``, ``EditBox``, ``Dialog``, ...
+        checked: ``Checked``, ``Unchecked`` or ``Mixed``.
+        first_button: The first option button of its group.
+        sel: The selected item, 1-based.
+        sel_type: ``single``, ``multi`` or ``extended``.
+        multi_sel: A multiple selection list box's selected items, as stored.
+        val: The value of a spinner or scroll bar.
+        min: Its minimum.
+        max: Its maximum.
+        inc: Its step.
+        page: A scroll bar's page step.
+        dx: The width of a scroll bar or a drop-down's arrow, as stored.
+        horiz: A horizontal scroll bar.
+        drop_lines: The lines a drop-down shows.
+        drop_style: ``combo``, ``comboedit`` or ``simple``.
+        fmla_link: The linked cell, as stored (``$A$1``).
+        fmla_range: The range a list or drop-down shows.
+        fmla_group: A group box's cell.
+        no_three_d: Drawn flat.
+        text_h_align: The caption's horizontal alignment.
+        text_v_align: The caption's vertical alignment.
+        lock_text: The caption is locked.
+        item_lst: The items of ``itemLst``, each ``item``'s ``val``, in order.
+        part: The ``ctrlProps`` part's name.
+        source: The ``formControlPr`` element.
+    """
+
     object_type: str | None = None
     checked: str | None = None
     first_button: bool | None = None
@@ -32,7 +65,7 @@ class _FormControl:
     inc: int | None = None
     page: int | None = None
     dx: int | None = None
-    horizontal: bool | None = None
+    horiz: bool | None = None
     drop_lines: int | None = None
     drop_style: str | None = None
     fmla_link: str | None = None
@@ -42,7 +75,7 @@ class _FormControl:
     text_h_align: str | None = None
     text_v_align: str | None = None
     lock_text: bool | None = None
-    items: tuple[str, ...] = ()
+    item_lst: tuple[str, ...] = ()
     part: str = ""
     source: ET.Element | None = field(default=None, compare=False, repr=False)
 
@@ -52,11 +85,11 @@ def _optional_flag(element: ET.Element, name: str) -> bool | None:
     return None if text is None else flag(text, False)
 
 
-def read_form_control(root: ET.Element, part: str) -> _FormControl:
+def read_form_control(root: ET.Element, part: str) -> FormControl:
     """A ``ctrlProps`` part's ``formControlPr``."""
     get = root.get
     listed = next((c for c in root if local(c.tag) == "itemLst"), None)
-    return _FormControl(
+    return FormControl(
         get("objectType"),
         get("checked"),
         _optional_flag(root, "firstButton"),
@@ -90,11 +123,31 @@ def read_form_control(root: ET.Element, part: str) -> _FormControl:
 
 
 @dataclass(frozen=True, slots=True)
-class _Control:
+class Control:
+    """An entry of the sheet's ``<controls>``: a form control's place and its properties.
+
+    Attributes:
+        shape_id: ``shapeId``: the VML shape whose ``id`` is ``_x0000_s`` and this number.
+        name: ``name``, or ``None``.
+        relationship_id: ``r:id``, the relationship to its ``ctrlProps`` part, or ``None``.
+        part: That part's name, or ``None`` when the relationship names none in the package.
+        properties: That part's properties, or ``None``.
+        anchor: Its box (``controlPr``'s ``anchor``: a two-cell anchor), or ``None``.
+        move_with_cells: The anchor's ``moveWithCells``, or ``None`` when absent.
+        size_with_cells: The anchor's ``sizeWithCells``, or ``None`` when absent.
+        macro: ``controlPr``'s ``macro``, or ``None`` when absent or empty.
+        alt_text: ``altText``, or ``None``.
+        print: ``print``, or ``None`` when absent.
+        locked: ``locked``, or ``None`` when absent.
+        disabled: ``disabled``, or ``None`` when absent.
+        source: The ``control`` element.
+    """
+
     shape_id: int | None
     name: str | None
     relationship_id: str | None
     part: str | None
+    properties: FormControl | None = None
     anchor: Anchor | None = None
     move_with_cells: bool | None = None
     size_with_cells: bool | None = None
@@ -109,12 +162,17 @@ class _Control:
 _REL = "/relationships}id"
 
 
-def read_controls(controls: ET.Element, targets: Mapping[str, str | None]) -> tuple[_Control, ...]:
+def read_controls(
+    controls: ET.Element,
+    targets: Mapping[str, str | None],
+    read: Callable[[str], FormControl | None],
+) -> tuple[Control, ...]:
     """A ``<controls>`` element's entries, each ``mc:AlternateContent`` taken at its choice.
 
     Args:
         controls: The ``<controls>`` element.
         targets: Relationship id → the part it names (a ``ctrlProps`` part), or ``None``.
+        read: A part's form control properties, or ``None`` when it is not in the package.
     """
     entries: list[ET.Element] = []
     for child in controls:
@@ -143,11 +201,12 @@ def read_controls(controls: ET.Element, targets: Mapping[str, str | None]) -> tu
             anchor = Anchor("twoCell", from_, to)
         pget = pr.get if pr is not None else ET.Element("x").get
         out.append(
-            _Control(
+            Control(
                 integer(entry.get("shapeId")),
                 entry.get("name"),
                 rid,
-                targets.get(rid) if rid is not None else None,
+                part := (targets.get(rid) if rid is not None else None),
+                read(part) if part is not None else None,
                 anchor,
                 _optional_flag(anchor_element, "moveWithCells")
                 if anchor_element is not None
@@ -164,98 +223,3 @@ def read_controls(controls: ET.Element, targets: Mapping[str, str | None]) -> tu
             )
         )
     return tuple(out)
-
-
-# VML text and client data -----------------------------------------------------------------------
-
-# Every pattern stops at the next "<" or is bounded, so the scan is linear in the part's size.
-_TEXTBOX = re.compile(rb"<(?:[\w.-]{1,40}:)?textbox\b[^<>]{0,4096}>")
-_TEXTBOX_END = re.compile(rb"</(?:[\w.-]{1,40}:)?textbox\s*>")
-_TAG = re.compile(rb"<(/?)([A-Za-z][\w.-]{0,40})\b([^<>]{0,4096})>|([^<]+)")
-_ATTR = re.compile(rb"""([\w:.-]{1,80})\s*=\s*(?:"([^"]{0,4096})"|'([^']{0,4096})')""")
-_CLIENT = re.compile(rb"<(?:[\w.-]{1,40}:)?ClientData\b[^<>]{0,4096}>")
-_CLIENT_END = re.compile(rb"</(?:[\w.-]{1,40}:)?ClientData\s*>")
-_CLIENT_FIELD = re.compile(
-    rb"<(?:[\w.-]{1,40}:)?([A-Za-z_][\w.-]{0,80})\b[^<>]{0,1024}?(/>|>([^<]{0,4096})(?=<|\Z))"
-)
-
-
-@dataclass(frozen=True, slots=True)
-class _VmlRun:
-    text: str
-    paragraph: int
-    face: str | None = None
-    size: float | None = None
-    color: str | None = None
-    bold: bool = False
-    italic: bool = False
-    underline: bool = False
-
-
-def _attrs(text: bytes) -> dict[str, str]:
-    return {
-        m[1].decode(): html.unescape((m[2] if m[2] is not None else m[3] or b"").decode())
-        for m in _ATTR.finditer(text)
-    }
-
-
-def vml_text(body: bytes) -> tuple[_VmlRun, ...]:
-    """The runs of a VML shape's text box (``v:textbox``), by bounded regular expressions.
-
-    ``div`` and ``p`` start a paragraph, as ``br`` does; ``font``, ``b``, ``i`` and ``u`` set a
-    run's face, size, color and weight.
-    """
-    start = _TEXTBOX.search(body)
-    if start is None:
-        return ()
-    end = _TEXTBOX_END.search(body, start.end())
-    region = body[start.end() : end.start() if end is not None else len(body)]
-    fonts: list[dict[str, str]] = []
-    bold = italic = underline = 0
-    paragraph = -1
-    runs: list[_VmlRun] = []
-    for m in _TAG.finditer(region):
-        if m[4] is not None:
-            text = html.unescape(m[4].decode("utf-8", "replace"))
-            if not text.strip() and not runs:
-                continue
-            font = fonts[-1] if fonts else {}
-            size = integer(font.get("size"))
-            runs.append(
-                _VmlRun(
-                    text, max(paragraph, 0), font.get("face"),
-                    size / 20 if size is not None else None, font.get("color"),
-                    bold > 0, italic > 0, underline > 0,
-                )
-            )  # fmt: skip
-            continue
-        closing, name = m[1] == b"/", m[2].decode().lower()
-        if (name in ("div", "p") and not closing) or name == "br":
-            paragraph += 1
-        elif name == "font":
-            if closing:
-                if fonts:
-                    fonts.pop()
-            else:
-                inherited = dict(fonts[-1]) if fonts else {}
-                fonts.append(inherited | _attrs(m[3]))
-        elif name == "b":
-            bold += -1 if closing else 1
-        elif name == "i":
-            italic += -1 if closing else 1
-        elif name == "u":
-            underline += -1 if closing else 1
-    return tuple(r for r in runs if r.text.strip() or r.text == " ")
-
-
-def client_fields(body: bytes) -> tuple[tuple[str, str], ...]:
-    """Every child of a VML shape's ``x:ClientData``, in order, repeated names kept."""
-    client = _CLIENT.search(body)
-    if client is None or client[0].rstrip(b">").rstrip().endswith(b"/"):
-        return ()
-    close = _CLIENT_END.search(body, client.end())
-    region = body[client.end() : close.start() if close is not None else len(body)]
-    return tuple(
-        (f[1].decode(), (f[3] or b"").decode("utf-8", "replace").strip())
-        for f in _CLIENT_FIELD.finditer(region)
-    )

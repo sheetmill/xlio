@@ -464,6 +464,15 @@ cell's rich text is a `RichString` of `Run`s.
 .. autoclass:: xlio.VmlShape
    :members:
 
+.. autoclass:: xlio.VmlTextRun
+   :members:
+
+.. autoclass:: xlio.Control
+   :members:
+
+.. autoclass:: xlio.FormControl
+   :members:
+
 .. autoclass:: xlio.Comment
    :members:
 

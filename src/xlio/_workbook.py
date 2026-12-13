@@ -26,6 +26,7 @@ from xlio._comments import (
     read_threaded,
 )
 from xlio._conditional import ConditionalFormat, Extension, read_conditional_formats
+from xlio._controls import Control, FormControl, read_controls, read_form_control
 from xlio._datavalidation import DataValidation, read_data_validations
 from xlio._drawing import Drawing, Vml, read_drawing, read_vml
 from xlio._errors import STORED, ErrorCode
@@ -518,6 +519,25 @@ class Sheet:
         rels = {r.id: (r.target, r.target_part, r.external) for r in parts.relationships(part)}
         types = {t: parts.content_type(t) for _, t, external in rels.values() if t and not external}
         return read_drawing(parts.read(part), part, rels, types)
+
+    @functools.cached_property
+    def controls(self) -> tuple[Control, ...]:
+        """The sheet's form controls (``<controls>``), each with its ``ctrlProps`` properties.
+
+        The VML copy of each control is in :attr:`legacy_drawing`, the shape whose ``id`` is
+        ``_x0000_s`` and the control's ``shape_id``; a file saved before Excel 2010 has only
+        that copy, and no entries here.
+        """
+        element = self._structure.controls
+        if element is None:
+            return ()
+        parts = self._workbook.parts
+        targets = {r.id: r.target_part for r in self.relationships}
+
+        def read(part: str) -> FormControl | None:
+            return read_form_control(parts.xml(part), part) if part in parts else None
+
+        return read_controls(element, targets, read)
 
     @functools.cached_property
     def legacy_drawing(self) -> Vml | None:

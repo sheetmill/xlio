@@ -21,6 +21,7 @@ from xlio._conditional import (
     IconSet,
     Rule,
 )
+from xlio._controls import Control, FormControl
 from xlio._datavalidation import DataValidation
 from xlio._drawing import (
     Alternate,
@@ -52,6 +53,7 @@ from xlio._drawing import (
     TextSpacing,
     Vml,
     VmlShape,
+    VmlTextRun,
 )
 from xlio._entry import TextValue, convert_text
 from xlio._formulas import FormulaCell
@@ -219,6 +221,7 @@ __all__ = [
     "ColumnRange",
     "Comment",
     "ConditionalFormat",
+    "Control",
     "CsvOptions",
     "CustomFilter",
     "DataBar",
@@ -248,6 +251,7 @@ __all__ = [
     "FixedWidthOptions",
     "Font",
     "FontReference",
+    "FormControl",
     "FormatScheme",
     "Formula",
     "FormulaCell",
@@ -347,6 +351,7 @@ __all__ = [
     "ValueOptions",
     "Vml",
     "VmlShape",
+    "VmlTextRun",
     "Workbook",
     "WorkbookKind",
     "WorkbookProperties",

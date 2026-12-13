@@ -22,6 +22,7 @@ lenient XML parser.
 
 from __future__ import annotations
 
+import html
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
@@ -61,6 +62,7 @@ __all__ = [
     "TextSpacing",
     "Vml",
     "VmlShape",
+    "VmlTextRun",
     "read_drawing",
     "read_vml",
 ]
@@ -996,12 +998,12 @@ _SHAPE = re.compile(rb"<(?:[A-Za-z_][\w.-]{0,40}:)?shape\b([^<>]{0,65536})>")
 _ATTR = re.compile(rb"""([\w:.-]{1,80})\s*=\s*(?:"([^"]{0,65536})"|'([^']{0,65536})')""")
 _CLIENT = re.compile(rb"<(?:[\w.-]{1,40}:)?ClientData\b([^<>]{0,4096})>")
 _FIELD = re.compile(
-    rb"<(?:[\w.-]{1,40}:)?(Anchor|Visible|Row|Column)\b[^<>]{0,1024}?(/>|>([^<]{0,4096})<)"
+    rb"<(?:[\w.-]{1,40}:)?(Anchor|Visible|Row|Column)\b[^<>]{0,1024}?(/>|>([^<]{0,4096})(?=<|\Z))"
 )
 _CHILD = re.compile(rb"<(?:[\w.-]{1,40}:)?(fill|stroke|shadow|textbox)\b([^<>]{0,4096})>")
 _CLIENT_END = re.compile(rb"</(?:[\w.-]{1,40}:)?ClientData\s*>")
 _CLIENT_FIELD = re.compile(
-    rb"<(?:[\w.-]{1,40}:)?([A-Za-z_][\w.-]{0,80})\b[^<>]{0,1024}?(/>|>([^<]{0,4096})<)"
+    rb"<(?:[\w.-]{1,40}:)?([A-Za-z_][\w.-]{0,80})\b[^<>]{0,1024}?(/>|>([^<]{0,4096})(?=<|\Z))"
 )
 _END = re.compile(rb"</(?:[\w.-]{1,40}:)?shape\s*>")
 
@@ -1030,6 +1032,9 @@ class VmlShape:
             ``SizeWithCells``, ``TextHAlign``, ``TextVAlign``, ``AutoFill``, ``Locked``,
             ``LockText``, ``Anchor``, ...) to its text as written, ``""`` for an empty
             element; the first of a name is kept.
+        text: The text box's runs (a control's caption, a note's text), in order.
+        client_fields: Every child of ``x:ClientData`` by its name and text, in file order,
+            repeated names kept (a multiple selection list box's ``Sel`` values).
     """
 
     id: str | None
@@ -1046,6 +1051,8 @@ class VmlShape:
     shadow: Mapping[str, str] | None = None
     textbox: Mapping[str, str] | None = None
     client_data: Mapping[str, str] = field(default_factory=dict)
+    text: tuple[VmlTextRun, ...] = ()
+    client_fields: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -1112,9 +1119,117 @@ def read_vml(data: bytes, part: str, limit: int) -> Vml:
                 children.get("shadow"),
                 children.get("textbox"),
                 client_data,
+                _vml_text(body),
+                _client_fields(body),
             )
         )
     return Vml(part, data, tuple(shapes))
+
+
+# VML text and client fields -----------------------------------------------------------------------
+
+# Every pattern stops at the next "<" or is bounded, so the scan is linear in the part's size.
+_TEXTBOX_START = re.compile(rb"<(?:[\w.-]{1,40}:)?textbox\b[^<>]{0,4096}>")
+_TEXTBOX_END = re.compile(rb"</(?:[\w.-]{1,40}:)?textbox\s*>")
+_TAG = re.compile(rb"<(/?)([A-Za-z][\w.-]{0,40})\b([^<>]{0,4096})>|([^<]+)")
+_RUN_ATTR = re.compile(rb"""([\w:.-]{1,80})\s*=\s*(?:"([^"]{0,4096})"|'([^']{0,4096})')""")
+
+
+@dataclass(frozen=True, slots=True)
+class VmlTextRun:
+    """A run of a VML shape's text box (``v:textbox``): a control's caption, a note's text.
+
+    Read by bounded regular expressions from the box's ``div`` and ``font`` markup, as stored.
+
+    Attributes:
+        text: Its text, entities decoded.
+        paragraph: The paragraph it is in, 0-based: each ``div`` or ``p``, and each ``br``,
+            starts one.
+        face: The ``font`` element's ``face``, or ``None``.
+        size: The ``font`` element's ``size`` in points (stored in twentieths), or ``None``.
+        color: The ``font`` element's ``color`` as stored (``#FF0000``), or ``None``.
+        bold: Inside ``b``.
+        italic: Inside ``i``.
+        underline: Inside ``u``.
+    """
+
+    text: str
+    paragraph: int
+    face: str | None = None
+    size: float | None = None
+    color: str | None = None
+    bold: bool = False
+    italic: bool = False
+    underline: bool = False
+
+
+def _run_attrs(text: bytes) -> dict[str, str]:
+    return {
+        m[1].decode(): html.unescape((m[2] if m[2] is not None else m[3] or b"").decode())
+        for m in _RUN_ATTR.finditer(text)
+    }
+
+
+def _vml_text(body: bytes) -> tuple[VmlTextRun, ...]:
+    """The runs of a VML shape's text box (``v:textbox``), by bounded regular expressions.
+
+    ``div`` and ``p`` start a paragraph, as ``br`` does; ``font``, ``b``, ``i`` and ``u`` set a
+    run's face, size, color and weight.
+    """
+    start = _TEXTBOX_START.search(body)
+    if start is None:
+        return ()
+    end = _TEXTBOX_END.search(body, start.end())
+    region = body[start.end() : end.start() if end is not None else len(body)]
+    fonts: list[dict[str, str]] = []
+    bold = italic = underline = 0
+    paragraph = -1
+    runs: list[VmlTextRun] = []
+    for m in _TAG.finditer(region):
+        if m[4] is not None:
+            text = html.unescape(m[4].decode("utf-8", "replace"))
+            if not text.strip() and not runs:
+                continue
+            font = fonts[-1] if fonts else {}
+            size = integer(font.get("size"))
+            runs.append(
+                VmlTextRun(
+                    text, max(paragraph, 0), font.get("face"),
+                    size / 20 if size is not None else None, font.get("color"),
+                    bold > 0, italic > 0, underline > 0,
+                )
+            )  # fmt: skip
+            continue
+        closing, name = m[1] == b"/", m[2].decode().lower()
+        if (name in ("div", "p") and not closing) or name == "br":
+            paragraph += 1
+        elif name == "font":
+            if closing:
+                if fonts:
+                    fonts.pop()
+            else:
+                inherited = dict(fonts[-1]) if fonts else {}
+                fonts.append(inherited | _run_attrs(m[3]))
+        elif name == "b":
+            bold += -1 if closing else 1
+        elif name == "i":
+            italic += -1 if closing else 1
+        elif name == "u":
+            underline += -1 if closing else 1
+    return tuple(r for r in runs if r.text.strip() or r.text == " ")
+
+
+def _client_fields(body: bytes) -> tuple[tuple[str, str], ...]:
+    """Every child of a VML shape's ``x:ClientData``, in order, repeated names kept."""
+    client = _CLIENT.search(body)
+    if client is None or client[1].rstrip().endswith(b"/"):
+        return ()
+    close = _CLIENT_END.search(body, client.end())
+    region = body[client.end() : close.start() if close is not None else len(body)]
+    return tuple(
+        (f[1].decode(), (f[3] or b"").decode("utf-8", "replace"))
+        for f in _CLIENT_FIELD.finditer(region)
+    )
 
 
 # Text bodies (``xdr:txBody``) -------------------------------------------------------------------

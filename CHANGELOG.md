@@ -30,6 +30,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The theme's format scheme (`Theme.formats`, a `FormatScheme`): its fill, line, effect
   (`EffectStyle`) and background fill styles, in the file's order, read as a shape's own are,
   with `phClr` kept as a scheme color, for a shape's style reference to index.
+- A sheet's form controls (`Sheet.controls`, each a `Control`): the sheet's `<controls>` entries,
+  from their `mc:AlternateContent`, with the shape id that links each to its VML copy, its anchor
+  and its options, and its `ctrlProps` part's properties (`FormControl`: object type, state,
+  selection, value range, links, list items; each field the attribute's name in snake case).
+  The VML copy gives its text box's runs (`VmlShape.text`, each a `VmlTextRun`: face, size in
+  points, color, bold, italic, underline, paragraph) and every client data field in order, a
+  name repeated kept (`VmlShape.client_fields`). The sheet's `mc:AlternateContent` holding the
+  controls is no longer listed in `unparsed`.
 - `DrawingLine` reads a line's ends (`head`, `tail`, each a `LineEnd`: `type`, `width`,
   `length`, such as `triangle`, `med`, `lg`), and its `compound`, `cap`, `join` and `alignment`.
 
@@ -52,6 +60,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `benchmarks/text_memory.py` measures it: about 10 to 14 times a file's size for short distinct
   fields and 4 to 8 times for an ordinary file (they said 17 and 8), and under about 0.4 GiB for
   an untrusted text file (0.6).
+
+### Fixed
+- A VML shape whose `x:ClientData` fields, or its `x:Anchor`, `x:Row` or `x:Column`, are left
+  unclosed (VML that is not well-formed) has each field read: every other one was lost.
 
 ## [0.9.0] - 2026-12-12
 

@@ -1,38 +1,35 @@
-"""Form controls: ``<controls>``, ``ctrlProps`` and the VML copy's text and client data.
+"""Form controls: ``<controls>``, ``ctrlProps`` and the VML copy's text and client fields.
 
 ``preserve.xlsx`` holds a button Excel 16 for Mac saved (``capture/fixtures.py``).
 """
 
 from __future__ import annotations
 
+import io
 import time
 import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 
+import xlio
+from tests.test_drawing import rels, sheet_with, vml_package
+from tests.test_read import DOC
 from tests.watchdog import bounded
-from xlio._controls import client_fields, read_controls, read_form_control, vml_text
-from xlio._drawing import Marker
+from xlio import Marker
+from xlio._controls import read_controls, read_form_control
+from xlio._drawing import _client_fields, _vml_text
 
 PRESERVE = Path(__file__).parent / "files" / "excel" / "preserve.xlsx"
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
-
-
-def part(name: str) -> bytes:
-    with zipfile.ZipFile(PRESERVE) as z:
-        return z.read(name)
+R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 
 def test_the_saved_button():
-    sheet = ET.fromstring(part("xl/worksheets/sheet1.xml"))
-    controls = next(e for e in sheet.iter() if e.tag == f"{{{MAIN}}}controls")
-    (button,) = read_controls(controls, {"rId3": "xl/ctrlProps/ctrlProp1.xml"})
-    assert (button.shape_id, button.name, button.part) == (
-        1025,
-        "Button 1",
-        "xl/ctrlProps/ctrlProp1.xml",
-    )
+    sheet = xlio.open(PRESERVE)["Data"]
+    (button,) = sheet.controls
+    assert (button.shape_id, button.name, button.relationship_id, button.part) == (
+        1025, "Button 1", "rId3", "xl/ctrlProps/ctrlProp1.xml",
+    )  # fmt: skip
     assert (button.macro, button.print, button.move_with_cells, button.size_with_cells) == (
         "[0]!Button1_Click", False, True, True,
     )  # fmt: skip
@@ -40,21 +37,27 @@ def test_the_saved_button():
     assert (button.anchor.from_, button.anchor.to) == (
         Marker(6, 0, 1, 0), Marker(7, 203200, 2, 127000),
     )  # fmt: skip
-    props = read_form_control(ET.fromstring(part("xl/ctrlProps/ctrlProp1.xml")), "p")
-    assert (props.object_type, props.lock_text, props.checked) == ("Button", True, None)
+    assert button.properties is not None
+    assert (button.properties.object_type, button.properties.lock_text) == ("Button", True)
+    assert button.properties.checked is None
+    assert not [u for u in sheet.unparsed if u.path == "worksheet/AlternateContent"]
 
 
-def test_the_saved_buttons_vml_text_and_fields():
-    vml = part("xl/drawings/vmlDrawing1.vml")
-    (run,) = vml_text(vml)
-    assert (run.text, run.face, run.size, run.color, run.bold) == (
-        "Press", "Calibri", 11.0, "#000000", False,
+def test_the_saved_buttons_vml_copy():
+    vml = xlio.open(PRESERVE)["Data"].legacy_drawing
+    assert vml is not None
+    (shape,) = vml.shapes
+    assert shape.id == "_x0000_s1025"
+    (run,) = shape.text
+    assert (run.text, run.face, run.size, run.color, run.bold, run.paragraph) == (
+        "Press", "Calibri", 11.0, "#000000", False, 0,
     )  # fmt: skip
-    assert client_fields(vml) == (
-        ("Anchor", "6, 0, 1, 0, 7, 16, 2, 10"), ("PrintObject", "False"),
-        ("AutoFill", "False"), ("FmlaMacro", "[0]!Button1_Click"),
-        ("TextHAlign", "Center"), ("TextVAlign", "Center"),
-    )  # fmt: skip
+    assert [name for name, _ in shape.client_fields] == [
+        "Anchor", "PrintObject", "AutoFill", "FmlaMacro", "TextHAlign", "TextVAlign",
+    ]  # fmt: skip
+    assert dict(shape.client_fields)["FmlaMacro"] == "[0]!Button1_Click"
+    anchor = shape.client_fields[0][1]  # as stored, with its line break and indent
+    assert anchor.split() == ["6,", "0,", "1,", "0,", "7,", "16,", "2,", "10"]
 
 
 def test_runs_in_fonts_and_paragraphs():
@@ -63,7 +66,7 @@ def test_runs_in_fonts_and_paragraphs():
         b'</font><font face="Arial" size="280" color="#FF0000"><b>here</b></font></div>'
         b'<div><font size="200"><i>next &amp; last</i></font></div></v:textbox>'
     )
-    runs = vml_text(body)
+    runs = _vml_text(body)
     assert [(r.text, r.paragraph, r.face, r.size, r.bold, r.italic) for r in runs] == [
         ("Press ", 0, "Calibri", 11.0, False, False),
         ("here", 0, "Arial", 14.0, True, False),
@@ -72,46 +75,57 @@ def test_runs_in_fonts_and_paragraphs():
 
 
 def test_repeated_client_fields_are_kept_in_order():
-    body = (
-        b'<x:ClientData ObjectType="List"><x:SelType>Multi</x:SelType><x:Sel>1</x:Sel>'
-        b"<x:Sel>3</x:Sel><x:NoThreeD/></x:ClientData>"
+    data = (
+        b'<xml><v:shape id="_x0000_s1030"><x:ClientData ObjectType="List">'
+        b"<x:SelType>Multi</x:SelType><x:Sel>1</x:Sel><x:Sel>3</x:Sel><x:NoThreeD/>"
+        b"</x:ClientData></v:shape></xml>"
     )
-    assert client_fields(body) == (
-        ("SelType", "Multi"),
-        ("Sel", "1"),
-        ("Sel", "3"),
-        ("NoThreeD", ""),
-    )
-    assert client_fields(b'<x:ClientData ObjectType="Note"/>') == ()
+    vml = xlio.open(io.BytesIO(vml_package(data)))["Data"].legacy_drawing
+    (shape,) = vml.shapes
+    assert shape.client_fields == (
+        ("SelType", "Multi"), ("Sel", "1"), ("Sel", "3"), ("NoThreeD", ""),
+    )  # fmt: skip
+    assert shape.client_data["Sel"] == "1"  # the first of a name
+    assert _client_fields(b'<x:ClientData ObjectType="Note"/>') == ()
 
 
 def test_form_control_properties_and_items():
     root = ET.fromstring(
-        f'<formControlPr xmlns="{X14}" objectType="List" selType="multi" multiSel="1,3" '
-        'fmlaRange="$D$1:$D$5" sel="2" noThreeD="1" val="x"><itemLst><item val="a"/>'
-        '<item val="b"/></itemLst></formControlPr>'
+        f'<formControlPr xmlns="{X14}" objectType="Scroll" horiz="1" val="x" dx="16" '
+        'selType="multi" multiSel="1,3" fmlaRange="$D$1:$D$5" sel="2" noThreeD="1">'
+        '<itemLst><item val="a"/><item val="b"/></itemLst></formControlPr>'
     )
     props = read_form_control(root, "xl/ctrlProps/ctrlProp2.xml")
-    assert (props.object_type, props.sel_type, props.multi_sel, props.sel) == (
-        "List",
-        "multi",
-        "1,3",
-        2,
-    )
-    assert (props.fmla_range, props.no_three_d, props.val, props.items) == (
-        "$D$1:$D$5", True, None, ("a", "b"),
-    )  # fmt: skip
+    assert (props.object_type, props.horiz, props.val, props.dx) == ("Scroll", True, None, 16)
+    assert (props.sel_type, props.multi_sel, props.sel) == ("multi", "1,3", 2)
+    assert (props.fmla_range, props.no_three_d, props.item_lst) == ("$D$1:$D$5", True, ("a", "b"))
 
 
-def test_a_control_outside_alternate_content_and_a_missing_part():
+def test_a_control_outside_alternate_content_with_a_missing_part():
     controls = ET.fromstring(
-        f'<controls xmlns="{MAIN}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/'
-        '2006/relationships"><control shapeId="1026" r:id="rId9" name="Check Box 2"/></controls>'
+        f'<controls xmlns="{MAIN}" xmlns:r="{R}">'
+        '<control shapeId="1026" r:id="rId9" name="Check Box 2"/></controls>'
     )
-    (control,) = read_controls(controls, {})
-    assert (control.shape_id, control.relationship_id, control.part, control.anchor) == (
-        1026, "rId9", None, None,
-    )  # fmt: skip
+    (control,) = read_controls(controls, {}, lambda part: None)
+    assert (control.shape_id, control.relationship_id, control.part) == (1026, "rId9", None)
+    assert (control.properties, control.anchor) == (None, None)
+
+
+def test_controls_read_from_a_sheet_with_the_fallback_only():
+    sheet = (
+        '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/'
+        '2006"><mc:Fallback><controls><control shapeId="1027" r:id="rId3" name="Spin"/>'
+        "</controls></mc:Fallback></mc:AlternateContent>"
+    )
+    props = f'<formControlPr xmlns="{X14}" objectType="Spin" val="5" min="0" max="10"/>'
+    data = sheet_with(
+        sheet,
+        rels(("rId3", f"{DOC}/ctrlProp", "../ctrlProps/ctrlProp1.xml")),
+        **{"xl/ctrlProps/ctrlProp1.xml": props},
+    )
+    (control,) = xlio.open(io.BytesIO(data))["Data"].controls
+    assert control.properties is not None
+    assert (control.properties.val, control.properties.min, control.properties.max) == (5, 0, 10)
 
 
 @bounded(seconds=60)
@@ -119,8 +133,8 @@ def test_crafted_vml_text_is_read_in_linear_time():
     nested = b"<font size='200'>" * 200_000 + b"x" + b"</font>" * 200_000
     many = b"<div><b>y</b></div>" * 200_000
     start = time.perf_counter()
-    assert len(vml_text(b"<v:textbox>" + nested + b"</v:textbox>")) == 1
-    assert len(vml_text(b"<v:textbox>" + many + b"</v:textbox>")) == 200_000
+    assert len(_vml_text(b"<v:textbox>" + nested + b"</v:textbox>")) == 1
+    assert len(_vml_text(b"<v:textbox>" + many + b"</v:textbox>")) == 200_000
     unclosed = b"<x:ClientData>" + b"<x:Sel>1" * 200_000 + b"</x:ClientData>"
-    assert len(client_fields(unclosed)) == 200_000
+    assert len(_client_fields(unclosed)) == 200_000
     assert time.perf_counter() - start < 20
