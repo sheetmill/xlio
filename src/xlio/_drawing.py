@@ -618,8 +618,11 @@ def _line(ln: ET.Element) -> DrawingLine:
 def _fill(element: ET.Element) -> DrawingFill | None:
     """The fill an element names among its children (``a:solidFill``, ...), or ``None``."""
     fill = next((c for c in element if local(c.tag) in _FILL_KINDS), None)
-    if fill is None:
-        return None
+    return _fill_element(fill) if fill is not None else None
+
+
+def _fill_element(fill: ET.Element) -> DrawingFill:
+    """A fill element (``a:solidFill``, ``a:gradFill``, ...) read."""
     kind = cast(DrawingFillKind, local(fill.tag))
     if kind == "solidFill":
         return DrawingFill(kind, color=_color(fill), source=fill)
@@ -688,14 +691,7 @@ def _shape(
         if local(gd.tag) == "gd"
     )
     ln = _first(sp_pr, "ln")
-    effects: list[str] = []
-    shadow = None
-    for name in ("effectLst", "effectDag"):
-        found = _first(sp_pr, name)
-        for effect in found if found is not None else ():
-            effects.append(local(effect.tag))
-            if local(effect.tag) == "outerShdw" and shadow is None:
-                shadow = _shadow(effect)
+    effects, shadow = _effects_of(sp_pr)
     click = _first(props, "hlinkClick") if props is not None else None
     link_id = _rel_attr(click, "id") if click is not None else None
     target = rels.get(link_id) if link_id else None
@@ -706,7 +702,7 @@ def _shape(
         _fill(sp_pr),
         _line(ln) if ln is not None else None,
         shadow,
-        tuple(dict.fromkeys(e for e in effects if e != "extLst")),
+        effects,
         element.get("macro") or None,
         target[0] if target is not None else None,
         target[2] if target is not None else False,
@@ -1392,3 +1388,67 @@ def _text_body(body: ET.Element) -> TextBody:
         tuple(_paragraph(p) for p in body if local(p.tag) == "p"),
         body,
     )  # fmt: skip
+
+
+# Theme style references (``xdr:style``): not yet public ----------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class _StyleRef:
+    index: int | None
+    color: DrawingColor | None
+
+
+@dataclass(frozen=True, slots=True)
+class _FontRef:
+    index: str | None
+    color: DrawingColor | None
+
+
+@dataclass(frozen=True, slots=True)
+class _ShapeStyle:
+    line: _StyleRef | None = None
+    fill: _StyleRef | None = None
+    effect: _StyleRef | None = None
+    font: _FontRef | None = None
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+def _shape_style(style: ET.Element) -> _ShapeStyle:
+    def ref(name: str) -> _StyleRef | None:
+        found = _first(style, name)
+        return _StyleRef(integer(found.get("idx")), _color(found)) if found is not None else None
+
+    font = _first(style, "fontRef")
+    return _ShapeStyle(
+        ref("lnRef"),
+        ref("fillRef"),
+        ref("effectRef"),
+        _FontRef(font.get("idx"), _color(font)) if font is not None else None,
+        style,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _EffectStyle:
+    effects: tuple[str, ...] = ()
+    shadow: DrawingShadow | None = None
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+def _effects_of(element: ET.Element) -> tuple[tuple[str, ...], DrawingShadow | None]:
+    """The effects an element lists (``a:effectLst``, ``a:effectDag``), and its first shadow."""
+    effects: list[str] = []
+    shadow = None
+    for name in ("effectLst", "effectDag"):
+        found = _first(element, name)
+        for effect in found if found is not None else ():
+            effects.append(local(effect.tag))
+            if local(effect.tag) == "outerShdw" and shadow is None:
+                shadow = _shadow(effect)
+    return tuple(dict.fromkeys(e for e in effects if e != "extLst")), shadow
+
+
+def _effect_style(element: ET.Element) -> _EffectStyle:
+    effects, shadow = _effects_of(element)
+    return _EffectStyle(effects, shadow, element)

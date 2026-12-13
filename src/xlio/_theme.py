@@ -7,6 +7,15 @@ import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from xlio._drawing import (
+    _FILL_KINDS,
+    DrawingFill,
+    DrawingLine,
+    _effect_style,
+    _EffectStyle,
+    _fill_element,
+    _line,
+)
 from xlio._types import local
 
 __all__ = ["ColorScheme", "SchemeColor", "SchemeFonts", "Theme", "read_theme"]
@@ -158,4 +167,38 @@ def read_theme(root: ET.Element, part: str) -> Theme:
         _fonts(minor),
         part,
         root,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _FormatScheme:
+    name: str | None = None
+    fills: tuple[DrawingFill, ...] = ()
+    lines: tuple[DrawingLine, ...] = ()
+    effects: tuple[_EffectStyle, ...] = ()
+    background_fills: tuple[DrawingFill, ...] = ()
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+def _format_scheme(root: ET.Element) -> _FormatScheme | None:
+    """The theme's format scheme (``a:fmtScheme``): its fill, line, effect and background lists."""
+    scheme = _first(root, "fmtScheme")
+    if scheme is None:
+        return None
+    lists = {local(c.tag): c for c in scheme}
+
+    def items(name: str, item: str | None = None) -> list[ET.Element]:
+        found = lists.get(name)
+        return [
+            c for c in (found if found is not None else ())
+            if (local(c.tag) == item if item else local(c.tag) in _FILL_KINDS)
+        ]  # fmt: skip
+
+    return _FormatScheme(
+        scheme.get("name"),
+        tuple(_fill_element(f) for f in items("fillStyleLst")),
+        tuple(_line(ln) for ln in items("lnStyleLst", "ln")),
+        tuple(_effect_style(e) for e in items("effectStyleLst", "effectStyle")),
+        tuple(_fill_element(f) for f in items("bgFillStyleLst")),
+        scheme,
     )
