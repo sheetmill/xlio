@@ -2,7 +2,7 @@
 
     python3 tools/release_checks.py [--ref REF] [--work DIR] [--linux 3.11 3.14]
         [--linux-image TEMPLATE] [--consumer PATH[@REF][+PATH[@REF]...] ...]
-        [--timeout SECONDS]
+        [--timeout SECONDS] [--linux-timeout SECONDS]
 
 The tree of ``--ref`` (``HEAD`` by default) is exported with ``git archive`` into ``--work`` (a
 new directory; by default a temporary one, kept for its logs). The wheel and the sdist are built
@@ -40,7 +40,9 @@ once no run is going, read its ``owner`` file and remove the directory
 (``rm -r ~/.linux-check.lock``).
 
 Prints a line per check (pass or fail, seconds, the last summary line of its log), then the
-wall-clock time against the sum of the checks' own times, and exits 1 if any check failed.
+wall-clock time against the sum of the checks' own times, writes the same lines to
+``<work>/summary.txt``, and exits 1 if any check failed. Each check is stopped after
+``--timeout`` seconds, a Linux one after ``--linux-timeout``.
 """
 
 from __future__ import annotations
@@ -314,6 +316,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="a dependent package's repository to test the wheel with, and the "
                         "unreleased packages it needs")  # fmt: skip
     parser.add_argument("--timeout", type=float, default=1800, help="seconds per check")
+    parser.add_argument("--linux-timeout", type=float, default=1200,
+                        help="seconds per Linux check (default 1200)")  # fmt: skip
     parser.add_argument("--retarget", nargs="+", type=Path,
                         help=argparse.SUPPRESS)  # fmt: skip
     args = parser.parse_args(argv)
@@ -351,7 +355,8 @@ def main(argv: list[str] | None = None) -> int:
         locked = (linux_lock(LINUX_LOCK, owner) if any(c.name.startswith("linux-") for c in todo)
                   else contextlib.nullcontext())  # fmt: skip
         with locked, concurrent.futures.ThreadPoolExecutor(max_workers=len(todo)) as pool:
-            futures = [pool.submit(run, c, logs, args.timeout) for c in todo]
+            futures = [pool.submit(run, c, logs, args.linux_timeout if c.name.startswith("linux-")
+                                   else args.timeout) for c in todo]  # fmt: skip
             for future in concurrent.futures.as_completed(futures):
                 r = future.result()
                 results.append(r)
@@ -359,7 +364,14 @@ def main(argv: list[str] | None = None) -> int:
                       flush=True)  # fmt: skip
     wall = time.monotonic() - start
     total = sum(r.seconds for r in results)
-    print(f"wall clock {wall:.0f} s; the checks' own times sum to {total:.0f} s; logs in {logs}")
+    last = f"wall clock {wall:.0f} s; the checks' own times sum to {total:.0f} s; logs in {logs}"
+    print(last)
+    (work / "summary.txt").write_text(
+        f"checking {commit}\n"
+        + "".join(f"{'pass' if r.ok else 'FAIL'}  {r.seconds:6.0f} s  {r.name}  {r.summary}\n"
+                  for r in results)
+        + last + "\n", encoding="utf-8",
+    )  # fmt: skip
     return 0 if all(r.ok for r in results) else 1
 
 
