@@ -609,6 +609,9 @@ STYLED_BASES: dict[str, tuple[str, str, frozenset[str]]] = {
     "style_timeline_bare": ("pivot_grouped_slicers/group_timeline.0.xlsx",
                             "xl/timelines/timeline1.xml",
                             frozenset({"dxfs", "timeline", "set", "own", "bare"})),
+    "style_timeline_main": ("pivot_grouped_slicers/group_timeline.0.xlsx",
+                            "xl/timelines/timeline1.xml",
+                            frozenset({"dxfs", "table", "timeline", "set", "own", "main"})),
 }  # fmt: skip
 """Excel-saved workbooks with a slicer or a timeline, given a custom style for Excel to save."""
 _X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
@@ -677,6 +680,14 @@ def _styled(name: str) -> Callable[[bytes], bytes]:
                                 text = text.replace(
                                     '<tableStyles count="1"', '<tableStyles count="2"'
                                 )
+                        if "main" in pieces:  # an index only the main list holds
+                            styles = styles.replace('dxfId="0"', 'dxfId="2"')
+                            text = text.replace(
+                                '<dxfs count="1"><dxf><font><b/></font></dxf></dxfs>',
+                                '<dxfs count="3"><dxf><font><b/></font></dxf><dxf><font><u/>'
+                                "</font></dxf><dxf><font><strike/></font></dxf></dxfs>",
+                                1,
+                            )
                         text = re.sub(r"<x15:timelineStyles [^>]*/>", styles, text, count=1)
                     body = text.encode()
                 elif info.filename == part and "set" in pieces:
