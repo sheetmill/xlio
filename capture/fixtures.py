@@ -588,9 +588,19 @@ def _controls_rewrite(data: bytes) -> bytes:
     return out.getvalue()
 
 
-STYLED_BASES = {
-    "slicer_style": ("pivot_slicers/all.before.xlsx", "xl/slicers/slicer1.xml"),
-    "timeline_style": ("pivot_grouped_slicers/group_timeline.0.xlsx", "xl/timelines/timeline1.xml"),
+STYLED_BASES: dict[str, tuple[str, str, frozenset[str]]] = {
+    "slicer_style": ("pivot_slicers/all.before.xlsx", "xl/slicers/slicer1.xml",
+                     frozenset({"dxfs", "table", "slicer", "timeline", "set"})),
+    "timeline_style": ("pivot_grouped_slicers/group_timeline.0.xlsx", "xl/timelines/timeline1.xml",
+                       frozenset({"dxfs", "table", "slicer", "timeline", "set"})),
+    "style_dxfs": ("pivot_slicers/all.before.xlsx", "xl/slicers/slicer1.xml",
+                   frozenset({"dxfs"})),
+    "style_table": ("pivot_slicers/all.before.xlsx", "xl/slicers/slicer1.xml",
+                    frozenset({"table"})),
+    "style_slicer": ("pivot_slicers/all.before.xlsx", "xl/slicers/slicer1.xml",
+                     frozenset({"dxfs", "table", "slicer"})),
+    "style_slicer_set": ("pivot_slicers/all.before.xlsx", "xl/slicers/slicer1.xml",
+                         frozenset({"dxfs", "table", "slicer", "set"})),
 }  # fmt: skip
 """Excel-saved workbooks with a slicer or a timeline, given a custom style for Excel to save."""
 _X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
@@ -622,7 +632,7 @@ _TIMELINE_STYLES = (
 
 def _styled(name: str) -> Callable[[bytes], bytes]:
     """A rewrite giving a committed workbook's slicer or timeline the custom style ``Mine``."""
-    base, part = STYLED_BASES[name]
+    base, part, pieces = STYLED_BASES[name]
 
     def rewrite(_: bytes) -> bytes:
         data = (ROOT / "tests" / "files" / base).read_bytes()
@@ -632,13 +642,19 @@ def _styled(name: str) -> Callable[[bytes], bytes]:
                 body = src.read(info)
                 if info.filename == "xl/styles.xml":
                     text = body.decode()
-                    text = re.sub(r'<dxfs count="0"/>', _STYLE_DXFS, text, count=1)
-                    text = re.sub(r'<tableStyles count="0"[^>]*/>', "", text, count=1)
-                    text = text.replace("<extLst>", "<extLst>" + _EXT_DXFS, 1)
-                    text = re.sub(r"<x14:slicerStyles [^>]*/>", _SLICER_STYLES, text, count=1)
-                    text = re.sub(r"<x15:timelineStyles [^>]*/>", _TIMELINE_STYLES, text, count=1)
+                    if "table" in pieces:
+                        text = re.sub(r'<dxfs count="0"/>', _STYLE_DXFS, text, count=1)
+                        text = re.sub(r'<tableStyles count="0"[^>]*/>', "", text, count=1)
+                    if "dxfs" in pieces:
+                        text = text.replace("<extLst>", "<extLst>" + _EXT_DXFS, 1)
+                    if "slicer" in pieces:
+                        text = re.sub(r"<x14:slicerStyles [^>]*/>", _SLICER_STYLES, text, count=1)
+                    if "timeline" in pieces:
+                        text = re.sub(
+                            r"<x15:timelineStyles [^>]*/>", _TIMELINE_STYLES, text, count=1
+                        )
                     body = text.encode()
-                elif info.filename == part:
+                elif info.filename == part and "set" in pieces:
                     body = re.sub(rb"<(slicer|timeline) name=", rb'<\1 style="Mine" name=', body)
                 dst.writestr(info, body, compress_type=zipfile.ZIP_DEFLATED)
         return out.getvalue()
@@ -663,6 +679,7 @@ FIXTURES: dict[str, Callable[[xlsxwriter.Workbook], None]] = {
     "controls": controls,
     "slicer_style": styled_base,
     "timeline_style": styled_base,
+    **dict.fromkeys(("style_dxfs", "style_table", "style_slicer", "style_slicer_set"), styled_base),
 }
 REWRITES: dict[str, Callable[[bytes], bytes]] = {
     "shapes": _shapes_rewrite,
@@ -670,6 +687,7 @@ REWRITES: dict[str, Callable[[bytes], bytes]] = {
     "controls": _controls_rewrite,
     "slicer_style": _styled("slicer_style"),
     "timeline_style": _styled("timeline_style"),
+    **{n: _styled(n) for n in ("style_dxfs", "style_table", "style_slicer", "style_slicer_set")},
 }
 """Changes made to a fixture's package after XlsxWriter writes it, before Excel opens it."""
 
