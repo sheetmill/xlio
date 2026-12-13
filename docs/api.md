@@ -130,6 +130,12 @@
 .. autoclass:: xlio.SchemeFonts
    :members:
 
+.. autoclass:: xlio.FormatScheme
+   :members:
+
+.. autoclass:: xlio.EffectStyle
+   :members:
+
 .. autoclass:: xlio.Styles
    :members:
 
@@ -404,6 +410,15 @@
    :members:
 
 .. autoclass:: xlio.DrawingShadow
+   :members:
+
+.. autoclass:: xlio.ShapeStyle
+   :members:
+
+.. autoclass:: xlio.StyleReference
+   :members:
+
+.. autoclass:: xlio.FontReference
    :members:
 ```
 

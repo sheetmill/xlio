@@ -36,10 +36,14 @@ from xlio._drawing import (
     DrawingObject,
     DrawingShadow,
     DrawingShape,
+    EffectStyle,
+    FontReference,
     LineEnd,
     Marker,
     ObjectKind,
     Picture,
+    ShapeStyle,
+    StyleReference,
     TextBody,
     TextParagraph,
     TextParagraphProperties,
@@ -160,7 +164,7 @@ from xlio._text import (
     read_csv,
     read_fixed_width,
 )
-from xlio._theme import ColorScheme, SchemeColor, SchemeFonts, Theme
+from xlio._theme import ColorScheme, FormatScheme, SchemeColor, SchemeFonts, Theme
 from xlio._types import CellRef, Color, Unparsed
 from xlio._workbook import (
     BookView,
@@ -234,6 +238,7 @@ __all__ = [
     "DrawingShadow",
     "DrawingShape",
     "DynamicFilter",
+    "EffectStyle",
     "ErrorCode",
     "Extension",
     "Field",
@@ -242,6 +247,8 @@ __all__ = [
     "FilterColumn",
     "FixedWidthOptions",
     "Font",
+    "FontReference",
+    "FormatScheme",
     "Formula",
     "FormulaCell",
     "GradientFill",
@@ -297,6 +304,7 @@ __all__ = [
     "SchemeColor",
     "SchemeFonts",
     "Selection",
+    "ShapeStyle",
     "Sheet",
     "SheetFormat",
     "SheetKind",
@@ -310,6 +318,7 @@ __all__ = [
     "SortCondition",
     "SortState",
     "SparklineGroup",
+    "StyleReference",
     "Styles",
     "SubtotalFunction",
     "Table",

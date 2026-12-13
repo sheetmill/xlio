@@ -14,7 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stops with its linear angle or its path and focus, a picture or its group's fill named), its
   outline, its effects by name with the first outer shadow read (`DrawingShadow`: blur, distance,
   direction, alignment, scale, skew, color), the macro, the click's link target (never followed)
-  and the theme style reference, raw. Nothing is applied: what the file leaves out is `None`.
+  and the theme style reference (`DrawingShape.style`, a `ShapeStyle`: the line, fill and effect
+  references' index and color as `StyleReference`, the font reference as `FontReference`).
+  Nothing is applied: what the file leaves out is `None`.
   Strings are spelled as the file stores them; lengths are in EMU, angles in degrees and
   percentages fractions, each giving the stored integer back exactly.
 - A shape's text (`DrawingShape.text`, a `TextBody`): its insets, anchor, wrap, vertical text,
@@ -25,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   properties (`TextRunProperties`: typefaces, size in points, bold, italic, underline, strike,
   baseline, fill, highlight). `DrawingShape.text_link` gives the cell a shape's text is linked to
   (`textlink`), whose text as saved is the body's field.
+- The theme's format scheme (`Theme.formats`, a `FormatScheme`): its fill, line, effect
+  (`EffectStyle`) and background fill styles, in the file's order, read as a shape's own are,
+  with `phClr` kept as a scheme color, for a shape's style reference to index.
 - `DrawingLine` reads a line's ends (`head`, `tail`, each a `LineEnd`: `type`, `width`,
   `length`, such as `triangle`, `med`, `lg`), and its `compound`, `cap`, `join` and `alignment`.
 

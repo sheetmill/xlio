@@ -9,11 +9,12 @@ Objects come in file order, which is their z-order across anchor kinds; an objec
 A group's members are objects of their own, each with its box as fractions of its group's.
 
 Shapes and connectors carry their own properties (:class:`DrawingShape`). Values follow one rule:
-strings are spelled as the file stores them (``solidFill``, ``triangle``, ``dbl``), and numbers are
-typed as Excel reads them: lengths in EMU, the file's own unit; angles in degrees (the file's
-60,000ths); percentages as fractions (the file's 100,000ths), so that the stored integer is the
-value times 60,000 or 100,000, rounded. An attribute the file leaves out is ``None``: its default
-is Excel's to apply, as theme references and color modifiers are.
+strings the file stores are spelled as it stores them (``solidFill``, ``triangle``, ``dbl``;
+``ObjectKind`` is a classification of xlio's own), and numbers are typed as Excel reads them:
+lengths in EMU, the file's own unit; angles in degrees (the file's 60,000ths); percentages as
+fractions (the file's 100,000ths); sizes in points (the file's hundredths), so that the stored
+integer is the value times its unit, rounded. An attribute the file leaves out is ``None``: its
+default is Excel's to apply, as theme references and color modifiers are.
 
 VML is often not well-formed XML; its shapes are read by bounded regular expressions, never by a
 lenient XML parser.
@@ -44,10 +45,14 @@ __all__ = [
     "DrawingObject",
     "DrawingShadow",
     "DrawingShape",
+    "EffectStyle",
+    "FontReference",
     "LineEnd",
     "Marker",
     "ObjectKind",
     "Picture",
+    "ShapeStyle",
+    "StyleReference",
     "TextBody",
     "TextParagraph",
     "TextParagraphProperties",
@@ -72,6 +77,10 @@ AnchorKind = Literal["twoCell", "oneCell", "absolute"]
 ObjectKind = Literal[
     "picture", "shape", "group", "connector", "chart", "graphicFrame", "contentPart", "other"
 ]
+"""A classification of the drawing's objects, in xlio's own words; the element each comes from
+is ``xdr:pic`` (``picture``), ``xdr:sp`` (``shape``), ``xdr:grpSp`` (``group``), ``xdr:cxnSp``
+(``connector``), ``xdr:graphicFrame`` (``graphicFrame``, or ``chart`` when it holds a chart),
+``xdr:contentPart`` (``contentPart``); ``other`` for an anchor holding none of them."""
 _KINDS: dict[str, ObjectKind] = {
     "pic": "picture",
     "sp": "shape",
@@ -343,8 +352,8 @@ class DrawingShape:
         link: The click's link target (``a:hlinkClick``) as stored, a URL or a place such as
             ``#Sheet2!A1``, or ``None``; never followed.
         link_external: The link's target mode is external.
-        style: The theme style reference (``xdr:style``: ``lnRef``, ``fillRef``,
-            ``effectRef``, ``fontRef``), raw, or ``None``.
+        style: The theme style reference (``xdr:style``), or ``None``: what the shape's own
+            properties leave out comes from the theme's format scheme (``Theme.formats``).
         text: Its text (``xdr:txBody``), or ``None``.
         text_link: The cell its text is linked to (``textlink``, such as ``$A$1``) as
             stored, or ``None`` when absent or empty; the linked text is the body's ``fld``
@@ -361,7 +370,7 @@ class DrawingShape:
     macro: str | None = None
     link: str | None = None
     link_external: bool = False
-    style: ET.Element | None = field(default=None, compare=False, repr=False)
+    style: ShapeStyle | None = None
     text: TextBody | None = None
     text_link: str | None = None
 
@@ -706,7 +715,7 @@ def _shape(
         element.get("macro") or None,
         target[0] if target is not None else None,
         target[2] if target is not None else False,
-        _first(element, "style"),
+        _shape_style(style) if (style := _first(element, "style")) is not None else None,
         _text_body(body) if (body := _first(element, "txBody")) is not None else None,
         element.get("textlink") or None,
     )
@@ -1390,47 +1399,83 @@ def _text_body(body: ET.Element) -> TextBody:
     )  # fmt: skip
 
 
-# Theme style references (``xdr:style``): not yet public ----------------------------------------
+# Theme style references (``xdr:style``) and effect styles -------------------------------------
 
 
 @dataclass(frozen=True, slots=True)
-class _StyleRef:
+class StyleReference:
+    """A shape's reference into the theme's format scheme (``a:lnRef``, ``a:fillRef``, ...).
+
+    Attributes:
+        index: ``idx``: 1-based into the scheme's list (for a fill, 1001 and up into its
+            background fills), 0 for none; ``None`` when absent or not an integer. Applying it
+            is the consumer's.
+        color: The color that takes the place of the style's ``phClr``, or ``None``.
+    """
+
     index: int | None
     color: DrawingColor | None
 
 
 @dataclass(frozen=True, slots=True)
-class _FontRef:
+class FontReference:
+    """A shape's reference to the theme's fonts (``a:fontRef``).
+
+    Attributes:
+        index: ``idx`` as stored: ``major``, ``minor`` or ``none``, or ``None`` when absent.
+        color: The text's color, or ``None``.
+    """
+
     index: str | None
     color: DrawingColor | None
 
 
 @dataclass(frozen=True, slots=True)
-class _ShapeStyle:
-    line: _StyleRef | None = None
-    fill: _StyleRef | None = None
-    effect: _StyleRef | None = None
-    font: _FontRef | None = None
+class ShapeStyle:
+    """A shape's theme style reference (``xdr:style``).
+
+    Attributes:
+        line: The outline's reference (``a:lnRef``), or ``None``.
+        fill: The fill's reference (``a:fillRef``), or ``None``.
+        effect: The effects' reference (``a:effectRef``), or ``None``.
+        font: The text's font reference (``a:fontRef``), or ``None``.
+        source: The ``xdr:style`` element.
+    """
+
+    line: StyleReference | None = None
+    fill: StyleReference | None = None
+    effect: StyleReference | None = None
+    font: FontReference | None = None
     source: ET.Element | None = field(default=None, compare=False, repr=False)
 
 
-def _shape_style(style: ET.Element) -> _ShapeStyle:
-    def ref(name: str) -> _StyleRef | None:
+def _shape_style(style: ET.Element) -> ShapeStyle:
+    def ref(name: str) -> StyleReference | None:
         found = _first(style, name)
-        return _StyleRef(integer(found.get("idx")), _color(found)) if found is not None else None
+        return (
+            StyleReference(integer(found.get("idx")), _color(found)) if found is not None else None
+        )
 
     font = _first(style, "fontRef")
-    return _ShapeStyle(
+    return ShapeStyle(
         ref("lnRef"),
         ref("fillRef"),
         ref("effectRef"),
-        _FontRef(font.get("idx"), _color(font)) if font is not None else None,
+        FontReference(font.get("idx"), _color(font)) if font is not None else None,
         style,
     )
 
 
 @dataclass(frozen=True, slots=True)
-class _EffectStyle:
+class EffectStyle:
+    """One of the theme's effect styles (``a:effectStyle``).
+
+    Attributes:
+        effects: Its effects by element name in file order, each once (``outerShdw``, ...).
+        shadow: Its first outer shadow, or ``None``.
+        source: The element, with its 3-D scene and shape settings (``a:scene3d``, ``a:sp3d``).
+    """
+
     effects: tuple[str, ...] = ()
     shadow: DrawingShadow | None = None
     source: ET.Element | None = field(default=None, compare=False, repr=False)
@@ -1449,6 +1494,6 @@ def _effects_of(element: ET.Element) -> tuple[tuple[str, ...], DrawingShadow | N
     return tuple(dict.fromkeys(e for e in effects if e != "extLst")), shadow
 
 
-def _effect_style(element: ET.Element) -> _EffectStyle:
+def _effect_style(element: ET.Element) -> EffectStyle:
     effects, shadow = _effects_of(element)
-    return _EffectStyle(effects, shadow, element)
+    return EffectStyle(effects, shadow, element)

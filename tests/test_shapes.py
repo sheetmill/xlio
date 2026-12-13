@@ -183,7 +183,8 @@ def test_style_reference_alone(shapes):
     props = shapes["styled"]
     assert (props.fill, props.outline, props.effects) == (None, None, ())
     assert props.style is not None
-    assert props.style.tag == f"{{{XDR}}}style"
+    assert props.style.source is not None
+    assert props.style.source.tag == f"{{{XDR}}}style"
 
 
 # Each typed number of the fixture against the integer the file stores: the value times its

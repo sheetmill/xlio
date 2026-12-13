@@ -11,14 +11,14 @@ from xlio._drawing import (
     _FILL_KINDS,
     DrawingFill,
     DrawingLine,
+    EffectStyle,
     _effect_style,
-    _EffectStyle,
     _fill_element,
     _line,
 )
 from xlio._types import local
 
-__all__ = ["ColorScheme", "SchemeColor", "SchemeFonts", "Theme", "read_theme"]
+__all__ = ["ColorScheme", "FormatScheme", "SchemeColor", "SchemeFonts", "Theme", "read_theme"]
 
 _SLOTS = (
     "dk1", "lt1", "dk2", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5",
@@ -103,7 +103,8 @@ class Theme:
         major_fonts: The headings fonts.
         minor_fonts: The body fonts.
         part: The theme part's name.
-        source: The whole part, for what is not modeled (the format scheme, effects).
+        source: The whole part, for what is not modeled.
+        formats: The format scheme, or ``None`` when the part has none.
     """
 
     name: str | None
@@ -113,6 +114,7 @@ class Theme:
     minor_fonts: SchemeFonts
     part: str
     source: ET.Element = field(compare=False, repr=False)
+    formats: FormatScheme | None = None
 
 
 def _color(element: ET.Element | None) -> SchemeColor:
@@ -167,20 +169,36 @@ def read_theme(root: ET.Element, part: str) -> Theme:
         _fonts(minor),
         part,
         root,
+        _format_scheme(root),
     )
 
 
 @dataclass(frozen=True, slots=True)
-class _FormatScheme:
+class FormatScheme:
+    """The theme's format scheme (``a:fmtScheme``): the styles a shape's ``ShapeStyle`` refers to.
+
+    Each list keeps the file's order: a reference's ``idx`` 1 is the list's first entry, and a
+    fill's ``idx`` 1001 is ``background_fills[0]``. Colors keep ``phClr``, the placeholder the
+    reference's color takes the place of; applying both is the consumer's.
+
+    Attributes:
+        name: The scheme's name, or ``None``.
+        fills: The fill styles (``a:fillStyleLst``).
+        lines: The line styles (``a:lnStyleLst``).
+        effects: The effect styles (``a:effectStyleLst``).
+        background_fills: The background fill styles (``a:bgFillStyleLst``).
+        source: The ``a:fmtScheme`` element.
+    """
+
     name: str | None = None
     fills: tuple[DrawingFill, ...] = ()
     lines: tuple[DrawingLine, ...] = ()
-    effects: tuple[_EffectStyle, ...] = ()
+    effects: tuple[EffectStyle, ...] = ()
     background_fills: tuple[DrawingFill, ...] = ()
     source: ET.Element | None = field(default=None, compare=False, repr=False)
 
 
-def _format_scheme(root: ET.Element) -> _FormatScheme | None:
+def _format_scheme(root: ET.Element) -> FormatScheme | None:
     """The theme's format scheme (``a:fmtScheme``): its fill, line, effect and background lists."""
     scheme = _first(root, "fmtScheme")
     if scheme is None:
@@ -194,7 +212,7 @@ def _format_scheme(root: ET.Element) -> _FormatScheme | None:
             if (local(c.tag) == item if item else local(c.tag) in _FILL_KINDS)
         ]  # fmt: skip
 
-    return _FormatScheme(
+    return FormatScheme(
         scheme.get("name"),
         tuple(_fill_element(f) for f in items("fillStyleLst")),
         tuple(_line(ln) for ln in items("lnStyleLst", "ln")),

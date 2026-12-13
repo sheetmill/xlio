@@ -7,12 +7,10 @@ both were saved by Excel 16 for Mac (``capture/fixtures.py``).
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-import zipfile
 from pathlib import Path
 
 import xlio
-from xlio import DrawingColor, DrawingFill
-from xlio._drawing import _FontRef, _shape_style, _StyleRef
+from xlio import DrawingColor, DrawingFill, FontReference, StyleReference, _drawing
 from xlio._theme import _format_scheme
 
 EXCEL = Path(__file__).parent / "files" / "excel"
@@ -20,11 +18,10 @@ PH = DrawingColor("schemeClr", "phClr")
 
 
 def scheme(name: str):
-    with zipfile.ZipFile(EXCEL / name) as z:
-        root = ET.fromstring(z.read("xl/theme/theme1.xml"))
-    found = _format_scheme(root)
-    assert found is not None
-    return found
+    theme = xlio.open(EXCEL / name).theme
+    assert theme is not None
+    assert theme.formats is not None
+    return theme.formats
 
 
 def test_office_2007_scheme():
@@ -74,20 +71,20 @@ def test_a_theme_without_a_format_scheme():
 def test_shape_style_reference():
     shape = xlio.open(EXCEL / "shapes.xlsx")["Shapes"].drawing.objects[-1].shape
     assert shape is not None
-    assert shape.style is not None
-    style = _shape_style(shape.style)
-    assert style.line == _StyleRef(
+    style = shape.style
+    assert style is not None
+    assert style.line == StyleReference(
         2, DrawingColor("schemeClr", "accent1", modifiers=(("shade", "50000"),))
     )
-    assert style.fill == _StyleRef(1, DrawingColor("schemeClr", "accent1"))
-    assert style.effect == _StyleRef(0, DrawingColor("schemeClr", "accent1"))
-    assert style.font == _FontRef("minor", DrawingColor("schemeClr", "lt1"))
+    assert style.fill == StyleReference(1, DrawingColor("schemeClr", "accent1"))
+    assert style.effect == StyleReference(0, DrawingColor("schemeClr", "accent1"))
+    assert style.font == FontReference("minor", DrawingColor("schemeClr", "lt1"))
 
 
 def test_a_style_with_bad_numbers_and_no_font():
-    style = _shape_style(
+    style = _drawing._shape_style(
         ET.fromstring('<s xmlns:a="urn:a"><a:lnRef idx="x"/><a:fillRef idx="1001"/></s>')
     )
-    assert style.line == _StyleRef(None, None)
-    assert style.fill == _StyleRef(1001, None)
+    assert style.line == StyleReference(None, None)
+    assert style.fill == StyleReference(1001, None)
     assert (style.effect, style.font) == (None, None)
