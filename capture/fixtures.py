@@ -1,6 +1,6 @@
 """Workbooks saved by Excel for the tests: tables and filters, conditional formats, drawings, notes,
 and what `patch` must preserve (dynamic arrays, sparklines, validation, controls, external links),
-and shapes in each fill, outline, arrowhead and effect.
+shapes in each fill, outline, arrowhead and effect, and text boxes in each text form.
 
     uv run python -m capture.fixtures save [NAME ...]
     uv run python -m capture.fixtures adopt FILE NAME [PART ...]
@@ -348,6 +348,121 @@ def _shapes_rewrite(data: bytes) -> bytes:
     return out.getvalue()
 
 
+TEXT_CASES: list[tuple[str, str, str]] = [
+    # (name, the shape's textlink, its txBody's content)
+    (
+        "plain",
+        "",
+        '<a:bodyPr vertOverflow="clip" wrap="square" rtlCol="0" anchor="t"/><a:lstStyle/>'
+        '<a:p><a:r><a:rPr lang="en-US" sz="1100"/><a:t>Plain text</a:t></a:r></a:p>',
+    ),
+    (
+        "insets",
+        "",
+        '<a:bodyPr lIns="0" tIns="45720" rIns="182880" bIns="0" anchor="ctr" anchorCtr="1"/>'
+        '<a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="en-US" sz="1400" b="1" i="1" '
+        'u="sng" strike="sngStrike"><a:solidFill><a:srgbClr val="C00000"/></a:solidFill>'
+        '<a:latin typeface="Arial"/><a:ea typeface="MS Gothic"/><a:cs typeface="Arial"/></a:rPr>'
+        "<a:t>Bold red</a:t></a:r></a:p>",
+    ),
+    (
+        "vertical",
+        "",
+        '<a:bodyPr vert="vert270" rot="5400000" upright="1" horzOverflow="overflow" '
+        'vertOverflow="overflow" wrap="none" anchor="b"/><a:lstStyle/>'
+        '<a:p><a:r><a:rPr lang="en-US" sz="1000"/><a:t>Turned</a:t></a:r></a:p>',
+    ),
+    (
+        "shape autofit",
+        "",
+        '<a:bodyPr wrap="square"><a:spAutoFit/></a:bodyPr><a:lstStyle/>'
+        '<a:p><a:r><a:rPr lang="en-US" sz="1100"/><a:t>Grows</a:t></a:r></a:p>',
+    ),
+    (
+        "text autofit",
+        "",
+        '<a:bodyPr numCol="2" spcCol="91440"><a:normAutofit fontScale="62500" '
+        'lnSpcReduction="20000"/></a:bodyPr><a:lstStyle/>'
+        '<a:p><a:r><a:rPr lang="en-US" sz="1800"/>'
+        "<a:t>Shrunk text in two columns</a:t></a:r></a:p>",
+    ),
+    (
+        "paragraphs",
+        "",
+        '<a:bodyPr/><a:lstStyle><a:lvl1pPr marL="0" indent="0"><a:defRPr sz="1200"/></a:lvl1pPr>'
+        '<a:lvl2pPr marL="457200"><a:defRPr sz="1000" i="1"/></a:lvl2pPr></a:lstStyle>'
+        '<a:p><a:pPr algn="r"><a:lnSpc><a:spcPct val="150000"/></a:lnSpc>'
+        '<a:spcBef><a:spcPts val="600"/></a:spcBef><a:spcAft><a:spcPct val="0"/></a:spcAft>'
+        '</a:pPr><a:r><a:rPr lang="en-US"/><a:t>First</a:t></a:r><a:br><a:rPr lang="en-US"/></a:br>'
+        '<a:r><a:rPr lang="en-US" baseline="30000"/><a:t>after a break</a:t></a:r></a:p>'
+        '<a:p><a:pPr marL="457200" lvl="1" indent="-228600"><a:buFont typeface="Arial"/>'
+        '<a:buChar char="&#8226;"/></a:pPr><a:r><a:rPr lang="en-US"><a:highlight>'
+        '<a:srgbClr val="FFFF00"/></a:highlight></a:rPr><a:t>A bullet</a:t></a:r></a:p>'
+        '<a:p><a:pPr marL="342900" indent="-342900"><a:buAutoNum type="arabicPeriod"/></a:pPr>'
+        '<a:r><a:rPr lang="en-US"/><a:t>Numbered</a:t></a:r>'
+        '<a:endParaRPr lang="en-US" sz="900"/></a:p>',
+    ),
+    (
+        "linked",
+        "$A$1",
+        '<a:bodyPr/><a:lstStyle/><a:p><a:fld id="{8C2E1D3A-0B6C-4F2A-9E1D-3B5C7A9E0F12}" '
+        'type="TxLink"><a:rPr lang="en-US" sz="1100"/><a:pPr/><a:t>linked value</a:t></a:fld>'
+        '<a:endParaRPr lang="en-US" sz="1100"/></a:p>',
+    ),
+    (
+        "theme font",
+        "",
+        '<a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="1100">'
+        '<a:solidFill><a:schemeClr val="tx1"><a:lumMod val="75000"/></a:schemeClr></a:solidFill>'
+        '<a:latin typeface="+mn-lt"/></a:rPr><a:t>Theme font</a:t></a:r></a:p>',
+    ),
+    ("empty", "", '<a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US" sz="1100"/></a:p>'),
+]
+"""The text boxes of the ``shape_text`` fixture, one rectangle per case, a row band each."""
+
+
+def _text_drawing() -> bytes:
+    """The ``shape_text`` fixture's drawing part."""
+    anchors = []
+    for k, (name, link, body) in enumerate(TEXT_CASES):
+        row = 1 + 4 * k
+        anchors.append(
+            f"<xdr:twoCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff>"
+            f"<xdr:row>{row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to>"
+            f"<xdr:col>4</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>{row + 3}</xdr:row>"
+            f'<xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:sp macro="" textlink="{link}">'
+            f'<xdr:nvSpPr><xdr:cNvPr id="{k + 2}" name="{name}"/><xdr:cNvSpPr txBox="1"/>'
+            f'</xdr:nvSpPr><xdr:spPr><a:xfrm><a:off x="609600" y="{190500 * row}"/>'
+            f'<a:ext cx="1828800" cy="571500"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/>'
+            f"</a:prstGeom><a:noFill/></xdr:spPr><xdr:txBody>{body}</xdr:txBody></xdr:sp>"
+            f"<xdr:clientData/></xdr:twoCellAnchor>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+        f'<xdr:wsDr xmlns:xdr="{SHAPES_XDR}" xmlns:a="{SHAPES_A}" xmlns:r="{SHAPES_R}">'
+        + "".join(anchors)
+        + "</xdr:wsDr>"
+    ).encode()
+
+
+def shape_text(wb: xlsxwriter.Workbook) -> None:
+    """Text boxes in each body, paragraph and run form, one linked to A1."""
+    ws = wb.add_worksheet("Text")
+    ws.write("A1", "linked value")
+    ws.insert_textbox("B2", "replaced")
+
+
+def _text_rewrite(data: bytes) -> bytes:
+    """XlsxWriter's workbook with its drawing replaced by the text boxes' own."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            name = info.filename
+            body = _text_drawing() if name == "xl/drawings/drawing1.xml" else src.read(info)
+            dst.writestr(name, body, compress_type=zipfile.ZIP_DEFLATED)
+    return out.getvalue()
+
+
 FIXTURES: dict[str, Callable[[xlsxwriter.Workbook], None]] = {
     "tables": tables,
     "conditional": conditional,
@@ -356,8 +471,12 @@ FIXTURES: dict[str, Callable[[xlsxwriter.Workbook], None]] = {
     "preserve": preserve,
     "links": links,
     "shapes": shapes,
+    "shape_text": shape_text,
 }
-REWRITES: dict[str, Callable[[bytes], bytes]] = {"shapes": _shapes_rewrite}
+REWRITES: dict[str, Callable[[bytes], bytes]] = {
+    "shapes": _shapes_rewrite,
+    "shape_text": _text_rewrite,
+}
 """Changes made to a fixture's package after XlsxWriter writes it, before Excel opens it."""
 
 
