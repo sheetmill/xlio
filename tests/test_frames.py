@@ -76,3 +76,22 @@ def test_custom_styles_read_through_the_extension_formats():
     assert line.elements[0].dxf is not None
     assert line.elements[0].dxf.font is not None
     assert line.elements[0].dxf.font.italic
+
+
+def test_a_custom_slicer_style_as_excel_saved_it():
+    book = xlio.open(FILES / "excel" / "style_slicer_set.xlsx")
+    (mine,) = book.styles.slicer_styles.styles
+    assert mine.name == "Mine"
+    unselected, selected = mine.elements
+    # Excel renumbered the extension list and the elements together: italic, then the red fill.
+    assert (unselected.type, unselected.dxf_id, selected.type, selected.dxf_id) == (
+        "unselectedItemWithData", 0, "selectedItemWithData", 1,
+    )  # fmt: skip
+    assert unselected.dxf is not None
+    assert unselected.dxf.font is not None
+    assert unselected.dxf.font.italic
+    assert selected.dxf is not None
+    assert selected.dxf.fill is not None
+    assert book.styles.table_style("Mine") is not None  # its whole-table part
+    slicer = next(s for s in book if s.drawing is not None).drawing.objects[0]
+    assert slicer.slicer == "Region"

@@ -45,9 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The workbook's slicer and timeline styles (`Styles.slicer_styles`, a `SlicerStyles`, and
   `Styles.timeline_styles`, a `TimelineStyles`): the default style's name and the workbook's own
   styles (`SlicerStyle`, `TimelineStyle`), each element (`SlicerStyleElement`,
-  `TimelineStyleElement`) with its type as stored and its format. The formats are taken from the
-  styles part's extension list of formats, after [MS-XLSX], not yet confirmed on a workbook Excel
-  saved with a custom style.
+  `TimelineStyleElement`) with its type as stored and its format, from the styles part's
+  extension list of formats: as Excel saves a custom slicer style; for a timeline style after
+  [MS-XLSX], not yet confirmed on a workbook Excel saved.
 - `DrawingLine` reads a line's ends (`head`, `tail`, each a `LineEnd`: `type`, `width`,
   `length`, such as `triangle`, `med`, `lg`), and its `compound`, `cap`, `join` and `alignment`.
 

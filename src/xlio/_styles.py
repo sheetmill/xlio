@@ -593,8 +593,9 @@ _EXT_TIMELINE_STYLES = "{9260A510-F301-46a8-8635-F512D64BE5F5}"
 class SlicerStyleElement:
     """One element of a custom slicer style (``x14:slicerStyleElement``).
 
-    Which list ``dxf_id`` indexes is taken from [MS-XLSX] (the ``x14:dxfs`` of the styles part's
-    extensions); it is not yet confirmed on a workbook Excel saved with a custom style.
+    ``dxf_id`` indexes the ``x14:dxfs`` of the styles part's extensions, not the main
+    ``dxfs``: Excel saves a custom slicer style so, renumbering both together
+    (``tests/files/excel/style_slicer_set.xlsx``, which Excel 16 for Mac saved).
 
     Attributes:
         type: The part of the slicer, as stored (``unselectedItemWithData``,
@@ -639,7 +640,8 @@ class TimelineStyleElement:
     """One element of a custom timeline style (``x15:timelineStyleElement``).
 
     Which list ``dxf_id`` indexes is taken from [MS-XLSX] (the ``x14:dxfs`` of the styles part's
-    extensions); it is not yet confirmed on a workbook Excel saved with a custom style.
+    extensions), as for a slicer style; it is not yet confirmed on a workbook Excel saved with a
+    custom timeline style.
 
     Attributes:
         type: The part of the timeline, as stored (``selectionLabel``, ``timeLevel``,
