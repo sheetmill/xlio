@@ -1100,3 +1100,194 @@ def read_vml(data: bytes, part: str, limit: int) -> Vml:
             )
         )
     return Vml(part, data, tuple(shapes))
+
+
+# Text bodies (``xdr:txBody``): not yet public ---------------------------------------------------
+
+_POINT = 100  # sizes and spacing in points are stored in hundredths
+
+
+@dataclass(frozen=True, slots=True)
+class _RunProps:
+    latin: str | None = None
+    east_asian: str | None = None
+    complex: str | None = None
+    size: float | None = None
+    bold: bool | None = None
+    italic: bool | None = None
+    underline: str | None = None
+    strike: str | None = None
+    baseline: float | None = None
+    fill: DrawingFill | None = None
+    highlight: DrawingColor | None = None
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class _Spacing:
+    percent: float | None = None
+    points: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _ParagraphProps:
+    alignment: str | None = None
+    level: int | None = None
+    margin_left: int | None = None
+    indent: int | None = None
+    line_spacing: _Spacing | None = None
+    space_before: _Spacing | None = None
+    space_after: _Spacing | None = None
+    bullet: str | None = None
+    defaults: _RunProps | None = None
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class _Run:
+    kind: Literal["r", "br", "fld"]
+    text: str = ""
+    properties: _RunProps | None = None
+    field_type: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _Paragraph:
+    properties: _ParagraphProps | None = None
+    runs: tuple[_Run, ...] = ()
+    end: _RunProps | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _TextBody:
+    insets: tuple[int | None, int | None, int | None, int | None] = (None, None, None, None)
+    anchor: str | None = None
+    anchor_center: bool | None = None
+    wrap: str | None = None
+    vertical: str | None = None
+    rotation: float | None = None
+    upright: bool | None = None
+    vertical_overflow: str | None = None
+    horizontal_overflow: str | None = None
+    autofit: str | None = None
+    font_scale: float | None = None
+    line_spacing_reduction: float | None = None
+    columns: int | None = None
+    column_spacing: int | None = None
+    levels: tuple[tuple[int, _ParagraphProps], ...] = ()
+    paragraphs: tuple[_Paragraph, ...] = ()
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+_BULLETS = ("buNone", "buAutoNum", "buChar", "buBlip")
+_AUTOFITS = ("noAutofit", "spAutoFit", "normAutofit")
+_RUNS = ("r", "br", "fld")
+
+
+def _points(element: ET.Element | None, name: str) -> float | None:
+    value = integer(element.get(name)) if element is not None else None
+    return value / _POINT if value is not None else None
+
+
+def _run_props(element: ET.Element | None) -> _RunProps | None:
+    if element is None:
+        return None
+    faces = [_first(element, n) for n in ("latin", "ea", "cs")]
+    latin, east_asian, complex_ = (f.get("typeface") if f is not None else None for f in faces)
+    highlight = _first(element, "highlight")
+    return _RunProps(
+        latin,
+        east_asian,
+        complex_,
+        _points(element, "sz"),
+        _optional_flag(element, "b"),
+        _optional_flag(element, "i"),
+        element.get("u"),
+        element.get("strike"),
+        _fraction(element, "baseline"),
+        _fill(element),
+        _color(highlight),
+        element,
+    )
+
+
+def _spacing(element: ET.Element | None) -> _Spacing | None:
+    if element is None:
+        return None
+    pct, pts = _first(element, "spcPct"), _first(element, "spcPts")
+    return _Spacing(
+        _fraction(pct, "val") if pct is not None else None,
+        _points(pts, "val"),
+    )
+
+
+def _paragraph_props(element: ET.Element | None) -> _ParagraphProps | None:
+    if element is None:
+        return None
+    return _ParagraphProps(
+        element.get("algn"),
+        integer(element.get("lvl")),
+        integer(element.get("marL")),
+        integer(element.get("indent")),
+        _spacing(_first(element, "lnSpc")),
+        _spacing(_first(element, "spcBef")),
+        _spacing(_first(element, "spcAft")),
+        next((local(c.tag) for c in element if local(c.tag) in _BULLETS), None),
+        _run_props(_first(element, "defRPr")),
+        element,
+    )
+
+
+def _paragraph(p: ET.Element) -> _Paragraph:
+    runs = []
+    for child in p:
+        kind = local(child.tag)
+        if kind not in _RUNS:
+            continue
+        text = _first(child, "t")
+        runs.append(
+            _Run(
+                cast(Literal["r", "br", "fld"], kind),
+                (text.text or "") if text is not None else "",
+                _run_props(_first(child, "rPr")),
+                child.get("type") if kind == "fld" else None,
+            )
+        )
+    return _Paragraph(
+        _paragraph_props(_first(p, "pPr")), tuple(runs), _run_props(_first(p, "endParaRPr"))
+    )
+
+
+def _text_body(body: ET.Element) -> _TextBody:
+    pr = _first(body, "bodyPr")
+    if pr is None:
+        pr = ET.Element("bodyPr")
+    fit = next((c for c in pr if local(c.tag) in _AUTOFITS), None)
+    listed = _first(body, "lstStyle")
+    levels = []
+    for child in listed if listed is not None else ():
+        name = local(child.tag)
+        if name.startswith("lvl") and name.endswith("pPr") and name[3:-3].isdigit():
+            props = _paragraph_props(child)
+            if props is not None:
+                levels.append((int(name[3:-3]), props))
+    return _TextBody(
+        (integer(pr.get("lIns")), integer(pr.get("tIns")),
+         integer(pr.get("rIns")), integer(pr.get("bIns"))),
+        pr.get("anchor"),
+        _optional_flag(pr, "anchorCtr"),
+        pr.get("wrap"),
+        pr.get("vert"),
+        _degrees(pr, "rot"),
+        _optional_flag(pr, "upright"),
+        pr.get("vertOverflow"),
+        pr.get("horzOverflow"),
+        local(fit.tag) if fit is not None else None,
+        _fraction(fit, "fontScale") if fit is not None else None,
+        _fraction(fit, "lnSpcReduction") if fit is not None else None,
+        integer(pr.get("numCol")),
+        integer(pr.get("spcCol")),
+        tuple(levels),
+        tuple(_paragraph(p) for p in body if local(p.tag) == "p"),
+        body,
+    )  # fmt: skip
