@@ -718,18 +718,7 @@ FIXTURES: dict[str, Callable[[xlsxwriter.Workbook], None]] = {
     "controls": controls,
     "slicer_style": styled_base,
     "timeline_style": styled_base,
-    **dict.fromkeys(
-        (
-            "style_dxfs",
-            "style_table",
-            "style_slicer",
-            "style_slicer_set",
-            "style_timeline",
-            "style_timeline_own",
-            "style_timeline_bare",
-        ),
-        styled_base,
-    ),
+    **dict.fromkeys((n for n in STYLED_BASES if n.startswith("style_")), styled_base),
 }
 REWRITES: dict[str, Callable[[bytes], bytes]] = {
     "shapes": _shapes_rewrite,
@@ -737,18 +726,7 @@ REWRITES: dict[str, Callable[[bytes], bytes]] = {
     "controls": _controls_rewrite,
     "slicer_style": _styled("slicer_style"),
     "timeline_style": _styled("timeline_style"),
-    **{
-        n: _styled(n)
-        for n in (
-            "style_dxfs",
-            "style_table",
-            "style_slicer",
-            "style_slicer_set",
-            "style_timeline",
-            "style_timeline_own",
-            "style_timeline_bare",
-        )
-    },
+    **{n: _styled(n) for n in STYLED_BASES if n.startswith("style_")},
 }
 """Changes made to a fixture's package after XlsxWriter writes it, before Excel opens it."""
 
