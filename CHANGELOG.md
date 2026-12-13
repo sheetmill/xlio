@@ -35,7 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and its options, and its `ctrlProps` part's properties (`FormControl`: object type, state,
   selection, value range, links, list items; each field the attribute's name in snake case).
   The VML copy gives its text box's runs (`VmlShape.text`, each a `VmlTextRun`: face, size in
-  points, color, bold, italic, underline, paragraph) and every client data field in order, a
+  points, color, bold, italic, underline, paragraph; a line break in the markup, which Excel
+  writes when it wraps a caption's line, is one space) and every client data field in order, a
   name repeated kept (`VmlShape.client_fields`). The sheet's `mc:AlternateContent` holding the
   controls is no longer listed in `unparsed`.
 - A slicer's or a timeline's frame in the drawing names it (`DrawingObject.slicer`,

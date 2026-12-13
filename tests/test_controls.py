@@ -138,3 +138,58 @@ def test_crafted_vml_text_is_read_in_linear_time():
     unclosed = b"<x:ClientData>" + b"<x:Sel>1" * 200_000 + b"</x:ClientData>"
     assert len(_client_fields(unclosed)) == 200_000
     assert time.perf_counter() - start < 20
+
+
+# The controls fixture, as Excel 16 for Mac saved ten controls written as VML only ---------------
+
+CONTROLS = PRESERVE.parent / "controls.xlsx"
+
+
+def saved():
+    sheet = xlio.open(CONTROLS)["Controls"]
+    assert sheet.legacy_drawing is not None
+    shapes = {s.id: s for s in sheet.legacy_drawing.shapes}
+    return {c.name: (c, shapes[f"_x0000_s{c.shape_id}"]) for c in sheet.controls}, sheet
+
+
+def test_excel_writes_both_copies_of_every_control():
+    controls, sheet = saved()
+    assert [(c.properties.object_type, v.object_type) for c, v in controls.values()] == [
+        ("Button", "Button"), ("CheckBox", "Checkbox"), ("Radio", "Radio"), ("Drop", "Drop"),
+        ("List", "List"), ("List", "List"), ("Spin", "Spin"), ("Scroll", "Scroll"),
+        ("GBox", "GBox"), ("Label", "Label"),
+    ]  # fmt: skip
+    assert all(c.anchor is not None for c, _ in controls.values())
+    assert not [u for u in sheet.unparsed if u.path == "worksheet/AlternateContent"]
+
+
+def test_states_in_both_copies():
+    controls, _ = saved()
+    check, vml = controls["Check Box 2"]
+    assert (check.properties.checked, check.properties.fmla_link) == ("Checked", "$A$1")
+    assert ("Checked", "1") in vml.client_fields
+    radio = controls["Option Button 3"][0].properties
+    assert (radio.checked, radio.first_button) == ("Checked", True)
+    drop = controls["Drop Down 4"][0].properties
+    assert (drop.sel, drop.drop_lines, drop.drop_style, drop.fmla_range) == (
+        3, 4, "combo", "$D$1:$D$5",
+    )  # fmt: skip
+    single, multi = controls["List Box 5"][0].properties, controls["List Box 6"][0].properties
+    assert (single.sel, single.sel_type, multi.sel, multi.multi_sel) == (2, None, 0, "")
+    assert ("SelType", "Multi") in controls["List Box 6"][1].client_fields
+    spin = controls["Spinner 7"][0].properties
+    assert (spin.val, spin.min, spin.max, spin.fmla_link) == (5, None, 10, "$A$4")
+    scroll = controls["Scroll Bar 8"][0].properties
+    assert (scroll.val, scroll.max, scroll.page, scroll.horiz, scroll.dx) == (30, 100, 10, True, 16)
+
+
+def test_captions():
+    controls, _ = saved()
+    button = controls["Button 1"][1].text
+    assert [(r.text, r.face, r.size, r.color, r.bold) for r in button] == [
+        ("Press ", "Calibri", 11.0, "#000000", False),
+        ("here", "Arial", 14.0, "#FF0000", True),
+    ]
+    assert [r.text for r in controls["Label 10"][1].text] == ["A label"]  # wrapped by Excel
+    assert [r.text for r in controls["Group Box 9"][1].text] == ["Group"]
+    assert controls["Drop Down 4"][1].text == ()

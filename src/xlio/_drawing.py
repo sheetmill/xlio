@@ -1173,6 +1173,7 @@ def read_vml(data: bytes, part: str, limit: int) -> Vml:
 _TEXTBOX_START = re.compile(rb"<(?:[\w.-]{1,40}:)?textbox\b[^<>]{0,4096}>")
 _TEXTBOX_END = re.compile(rb"</(?:[\w.-]{1,40}:)?textbox\s*>")
 _TAG = re.compile(rb"<(/?)([A-Za-z][\w.-]{0,40})\b([^<>]{0,4096})>|([^<]+)")
+_MARKUP_BREAK = re.compile(r"[ \t]*\r?\n[ \t\r\n]*")
 _RUN_ATTR = re.compile(rb"""([\w:.-]{1,80})\s*=\s*(?:"([^"]{0,4096})"|'([^']{0,4096})')""")
 
 
@@ -1228,7 +1229,13 @@ def _vml_text(body: bytes) -> tuple[VmlTextRun, ...]:
     runs: list[VmlTextRun] = []
     for m in _TAG.finditer(region):
         if m[4] is not None:
-            text = html.unescape(m[4].decode("utf-8", "replace"))
+            # A line break in the markup, with the indent after it, is one space: Excel wraps
+            # a caption's line so when it saves, and reads it back unchanged (fixture
+            # controls: "A label" saved as "A", a line break, an indent and "label").
+            raw = html.unescape(m[4].decode("utf-8", "replace"))
+            if not raw.strip() and "\n" in raw:  # the markup's own indent between tags
+                continue
+            text = _MARKUP_BREAK.sub(" ", raw)
             if not text.strip() and not runs:
                 continue
             font = fonts[-1] if fonts else {}
