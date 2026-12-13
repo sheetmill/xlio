@@ -1,6 +1,7 @@
 """Workbooks saved by Excel for the tests: tables and filters, conditional formats, drawings, notes,
 and what `patch` must preserve (dynamic arrays, sparklines, validation, controls, external links),
-shapes in each fill, outline, arrowhead and effect, and text boxes in each text form.
+shapes in each fill, outline, arrowhead and effect, text boxes in each text form, and form
+controls of each kind.
 
     uv run python -m capture.fixtures save [NAME ...]
     uv run python -m capture.fixtures adopt FILE NAME [PART ...]
@@ -463,6 +464,130 @@ def _text_rewrite(data: bytes) -> bytes:
     return out.getvalue()
 
 
+CONTROL_CASES: list[tuple[str, str, str]] = [
+    # (object type, the text box's markup, the client data after the anchor)
+    (
+        "Button",
+        '<div style=\'text-align:center\'><font face="Calibri" size="220" color="#000000">'
+        'Press </font><font face="Arial" size="280" color="#FF0000"><b>here</b></font></div>',
+        "<x:PrintObject>False</x:PrintObject><x:AutoFill>False</x:AutoFill>"
+        "<x:FmlaMacro>[0]!Clicked</x:FmlaMacro><x:TextHAlign>Center</x:TextHAlign>"
+        "<x:TextVAlign>Center</x:TextVAlign>",
+    ),
+    (
+        "Checkbox",
+        '<div style=\'text-align:left\'><font face="Calibri" size="220" color="#000000">'
+        "Checked</font></div>",
+        "<x:AutoFill>False</x:AutoFill><x:AutoLine>False</x:AutoLine>"
+        "<x:TextVAlign>Center</x:TextVAlign><x:FmlaLink>$A$1</x:FmlaLink>"
+        "<x:Checked>1</x:Checked><x:NoThreeD/>",
+    ),
+    (
+        "Radio",
+        '<div style=\'text-align:left\'><font face="Calibri" size="220" color="#000000">'
+        "Option</font></div>",
+        "<x:AutoFill>False</x:AutoFill><x:AutoLine>False</x:AutoLine>"
+        "<x:TextVAlign>Center</x:TextVAlign><x:FmlaLink>$A$2</x:FmlaLink>"
+        "<x:Checked>1</x:Checked><x:FirstButton/>",
+    ),
+    (
+        "Drop",
+        "",
+        "<x:AutoFill>False</x:AutoFill><x:AutoLine>False</x:AutoLine>"
+        "<x:FmlaLink>$A$3</x:FmlaLink><x:FmlaRange>$D$1:$D$5</x:FmlaRange>"
+        "<x:Sel>3</x:Sel><x:DropLines>4</x:DropLines><x:DropStyle>Combo</x:DropStyle>",
+    ),
+    (
+        "List",
+        "",
+        "<x:AutoFill>False</x:AutoFill><x:AutoLine>False</x:AutoLine>"
+        "<x:FmlaRange>$D$1:$D$5</x:FmlaRange><x:Sel>2</x:Sel><x:SelType>Single</x:SelType>",
+    ),
+    (
+        "List",
+        "",
+        "<x:AutoFill>False</x:AutoFill><x:AutoLine>False</x:AutoLine>"
+        "<x:FmlaRange>$D$1:$D$5</x:FmlaRange><x:SelType>Multi</x:SelType>",
+    ),
+    (
+        "Spin",
+        "",
+        "<x:AutoFill>False</x:AutoFill><x:AutoLine>False</x:AutoLine>"
+        "<x:FmlaLink>$A$4</x:FmlaLink><x:Val>5</x:Val><x:Min>0</x:Min><x:Max>10</x:Max>"
+        "<x:Inc>1</x:Inc>",
+    ),
+    (
+        "Scroll",
+        "",
+        "<x:AutoFill>False</x:AutoFill><x:AutoLine>False</x:AutoLine>"
+        "<x:FmlaLink>$A$5</x:FmlaLink><x:Val>30</x:Val><x:Min>0</x:Min><x:Max>100</x:Max>"
+        "<x:Inc>1</x:Inc><x:Page>10</x:Page><x:Horiz/><x:Dx>16</x:Dx>",
+    ),
+    (
+        "GBox",
+        '<div style=\'text-align:left\'><font face="Calibri" size="220" color="#000000">'
+        "Group</font></div>",
+        "<x:AutoFill>False</x:AutoFill><x:AutoLine>False</x:AutoLine><x:NoThreeD/>",
+    ),
+    (
+        "Label",
+        '<div style=\'text-align:left\'><font face="Calibri" size="220" color="#000000">'
+        "A label</font></div>",
+        "<x:AutoFill>False</x:AutoFill><x:AutoLine>False</x:AutoLine>",
+    ),
+]
+"""The form controls of the ``controls`` fixture, one per row band, written as VML only (as
+Excel 2007 wrote them) for Excel to add their ``ctrlProps`` parts and ``<controls>`` entries."""
+
+
+def _controls_vml() -> bytes:
+    """The ``controls`` fixture's VML drawing."""
+    shapes = []
+    for k, (kind, text, client) in enumerate(CONTROL_CASES):
+        row = 1 + 3 * k
+        box = (
+            f"<v:textbox style='mso-direction-alt:auto' o:singleclick=\"f\">{text}</v:textbox>"
+            if text
+            else ""
+        )
+        shapes.append(
+            f'<v:shape id="_x0000_s{1025 + k}" type="#_x0000_t201" style=\'position:absolute;'
+            f"margin-left:120pt;margin-top:{15 * row}pt;width:90pt;height:30pt;z-index:{k + 1}'"
+            f' filled="f" stroked="f" o:insetmode="auto"><o:lock v:ext="edit" rotation="t"/>'
+            f'{box}<x:ClientData ObjectType="{kind}"><x:Anchor>2, 0, {row}, 0, 4, 0, '
+            f"{row + 2}, 0</x:Anchor>{client}</x:ClientData></v:shape>"
+        )
+    return (
+        '<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:'
+        'office" xmlns:x="urn:schemas-microsoft-com:office:excel"><o:shapelayout v:ext="edit">'
+        '<o:idmap v:ext="edit" data="1"/></o:shapelayout><v:shapetype id="_x0000_t201" '
+        'coordsize="21600,21600" o:spt="201" path="m,l,21600r21600,l21600,xe"><v:stroke '
+        'joinstyle="miter"/><v:path shadowok="f" o:extrusionok="f" strokeok="f" fillok="f" '
+        'o:connecttype="rect"/><o:lock v:ext="edit" shapetype="t"/></v:shapetype>'
+        + "".join(shapes)
+        + "</xml>"
+    ).encode()
+
+
+def controls(wb: xlsxwriter.Workbook) -> None:
+    """Form controls of each kind (:data:`CONTROL_CASES`), their links in A, their list in D."""
+    ws = wb.add_worksheet("Controls")
+    ws.write_column("A1", [True, 1, 3, 5, 30])
+    ws.write_column("D1", ["one", "two", "three", "four", "five"])
+    ws.insert_button("C2", {"caption": "replaced"})
+
+
+def _controls_rewrite(data: bytes) -> bytes:
+    """XlsxWriter's workbook with its VML replaced by the controls' own."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            name = info.filename
+            body = _controls_vml() if name.endswith(".vml") else src.read(info)
+            dst.writestr(name, body, compress_type=zipfile.ZIP_DEFLATED)
+    return out.getvalue()
+
+
 FIXTURES: dict[str, Callable[[xlsxwriter.Workbook], None]] = {
     "tables": tables,
     "conditional": conditional,
@@ -472,10 +597,12 @@ FIXTURES: dict[str, Callable[[xlsxwriter.Workbook], None]] = {
     "links": links,
     "shapes": shapes,
     "shape_text": shape_text,
+    "controls": controls,
 }
 REWRITES: dict[str, Callable[[bytes], bytes]] = {
     "shapes": _shapes_rewrite,
     "shape_text": _text_rewrite,
+    "controls": _controls_rewrite,
 }
 """Changes made to a fixture's package after XlsxWriter writes it, before Excel opens it."""
 
