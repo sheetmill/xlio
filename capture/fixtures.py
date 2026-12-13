@@ -1,7 +1,7 @@
 """Workbooks saved by Excel for the tests: tables and filters, conditional formats, drawings, notes,
 and what `patch` must preserve (dynamic arrays, sparklines, validation, controls, external links),
-shapes in each fill, outline, arrowhead and effect, text boxes in each text form, and form
-controls of each kind.
+shapes in each fill, outline, arrowhead and effect, text boxes in each text form, form
+controls of each kind, and a slicer and a timeline in a custom style.
 
     uv run python -m capture.fixtures save [NAME ...]
     uv run python -m capture.fixtures adopt FILE NAME [PART ...]
@@ -588,6 +588,69 @@ def _controls_rewrite(data: bytes) -> bytes:
     return out.getvalue()
 
 
+STYLED_BASES = {
+    "slicer_style": ("pivot_slicers/all.before.xlsx", "xl/slicers/slicer1.xml"),
+    "timeline_style": ("pivot_grouped_slicers/group_timeline.0.xlsx", "xl/timelines/timeline1.xml"),
+}  # fmt: skip
+"""Excel-saved workbooks with a slicer or a timeline, given a custom style for Excel to save."""
+_X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
+_X15 = "http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"
+_STYLE_DXFS = (
+    '<dxfs count="1"><dxf><font><b/></font></dxf></dxfs>'
+    '<tableStyles count="1" defaultTableStyle="TableStyleMedium2" '
+    'defaultPivotStyle="PivotStyleLight16"><tableStyle name="Mine" pivot="0" table="0" '
+    'count="1"><tableStyleElement type="wholeTable" dxfId="0"/></tableStyle></tableStyles>'
+)
+_EXT_DXFS = (
+    f'<ext uri="{{46F421CA-312F-682f-3DD2-61675219B42D}}" xmlns:x14="{_X14}">'
+    '<x14:dxfs count="2"><dxf><fill><patternFill><bgColor rgb="FFFF0000"/></patternFill></fill>'
+    "</dxf><dxf><font><i/></font></dxf></x14:dxfs></ext>"
+)
+_SLICER_STYLES = (
+    '<x14:slicerStyles defaultSlicerStyle="SlicerStyleLight1"><x14:slicerStyle name="Mine">'
+    '<x14:slicerStyleElements><x14:slicerStyleElement type="selectedItemWithData" dxfId="0"/>'
+    '<x14:slicerStyleElement type="unselectedItemWithData" dxfId="1"/>'
+    "</x14:slicerStyleElements></x14:slicerStyle></x14:slicerStyles>"
+)
+_TIMELINE_STYLES = (
+    '<x15:timelineStyles defaultTimelineStyle="TimeSlicerStyleLight1"><x15:timelineStyle '
+    'name="Mine"><x15:timelineStyleElements><x15:timelineStyleElement type="selectionLabel" '
+    'dxfId="0"/><x15:timelineStyleElement type="timeLevel" dxfId="1"/>'
+    "</x15:timelineStyleElements></x15:timelineStyle></x15:timelineStyles>"
+)
+
+
+def _styled(name: str) -> Callable[[bytes], bytes]:
+    """A rewrite giving a committed workbook's slicer or timeline the custom style ``Mine``."""
+    base, part = STYLED_BASES[name]
+
+    def rewrite(_: bytes) -> bytes:
+        data = (ROOT / "tests" / "files" / base).read_bytes()
+        out = io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+            for info in src.infolist():
+                body = src.read(info)
+                if info.filename == "xl/styles.xml":
+                    text = body.decode()
+                    text = re.sub(r'<dxfs count="0"/>', _STYLE_DXFS, text, count=1)
+                    text = re.sub(r'<tableStyles count="0"[^>]*/>', "", text, count=1)
+                    text = text.replace("<extLst>", "<extLst>" + _EXT_DXFS, 1)
+                    text = re.sub(r"<x14:slicerStyles [^>]*/>", _SLICER_STYLES, text, count=1)
+                    text = re.sub(r"<x15:timelineStyles [^>]*/>", _TIMELINE_STYLES, text, count=1)
+                    body = text.encode()
+                elif info.filename == part:
+                    body = re.sub(rb"<(slicer|timeline) name=", rb'<\1 style="Mine" name=', body)
+                dst.writestr(info, body, compress_type=zipfile.ZIP_DEFLATED)
+        return out.getvalue()
+
+    return rewrite
+
+
+def styled_base(wb: xlsxwriter.Workbook) -> None:
+    """A placeholder sheet: the workbook is a committed one (:data:`STYLED_BASES`), rewritten."""
+    wb.add_worksheet("Unused")
+
+
 FIXTURES: dict[str, Callable[[xlsxwriter.Workbook], None]] = {
     "tables": tables,
     "conditional": conditional,
@@ -598,11 +661,15 @@ FIXTURES: dict[str, Callable[[xlsxwriter.Workbook], None]] = {
     "shapes": shapes,
     "shape_text": shape_text,
     "controls": controls,
+    "slicer_style": styled_base,
+    "timeline_style": styled_base,
 }
 REWRITES: dict[str, Callable[[bytes], bytes]] = {
     "shapes": _shapes_rewrite,
     "shape_text": _text_rewrite,
     "controls": _controls_rewrite,
+    "slicer_style": _styled("slicer_style"),
+    "timeline_style": _styled("timeline_style"),
 }
 """Changes made to a fixture's package after XlsxWriter writes it, before Excel opens it."""
 
