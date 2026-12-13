@@ -74,9 +74,9 @@ class ReadLimits:
             for, or, without one, to the range the cells themselves span (never the file's
             ``<dimension>``). The default is the whole sheet.
         max_vml_bytes: Decompressed bytes of a VML drawing part, which is read whole.
-        max_text_bytes: Bytes of a text file (:func:`xlio.read_csv`). Reading one takes up to
-            about 17 times its size in memory (a file of short distinct fields; an ordinary
-            one about 8 times).
+        max_text_bytes: Bytes of a text file (:func:`xlio.read_csv`). Reading one takes about 10
+            to 14 times its size in memory for a file of short distinct fields (less as it grows),
+            and 4 to 8 times for an ordinary one (``benchmarks/text_memory.txt``).
     """
 
     max_parts: int = 100_000
@@ -88,9 +88,10 @@ class ReadLimits:
 
     UNTRUSTED: ClassVar[ReadLimits]
     """The limits for files from people the caller does not trust (10,000 parts, 256 MiB a part,
-    1 GiB in all, one full column of cells, 8 MiB of VML, 32 MiB of text: under about 0.6 GiB
-    of memory for a text file). Limits bound resources, not meaning: a text file's formulas
-    stay formulas (``TextOptions.formulas`` says when to ask for text)."""
+    1 GiB in all, one full column of cells, 8 MiB of VML, 32 MiB of text: under about 0.4 GiB
+    of memory for a text file, ``benchmarks/text_memory.txt``). Limits bound resources, not
+    meaning: a text file's formulas stay formulas (``TextOptions.formulas`` says when to ask for
+    text)."""
 
 
 ReadLimits.UNTRUSTED = ReadLimits(

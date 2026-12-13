@@ -1,0 +1,11 @@
+# xlio 0.9.0, Python 3.11.18, Darwin arm64, 2026-12-13
+kind	MiB	limits	peak MiB above baseline	ratio to size	outcome
+short	8	default	96	12.1	read 1282440 cells
+short	32	default	359	11.2	read 4826920 cells
+short	64	default	616	9.6	read 9552900 cells
+ordinary	8	default	64	8.0	read 605705 cells
+ordinary	32	default	151	4.7	read 2399460 cells
+ordinary	64	default	253	4.0	read 4790825 cells
+short	32	untrusted	344	10.7	refused: LimitError
+ordinary	32	untrusted	156	4.9	refused: LimitError
+long	32	untrusted	221	6.9	read 955860 cells
