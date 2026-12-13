@@ -64,6 +64,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A VML shape whose `x:ClientData` fields, or its `x:Anchor`, `x:Row` or `x:Column`, are left
   unclosed (VML that is not well-formed) has each field read: every other one was lost.
+- An object an anchor holds inside `mc:AlternateContent`, as Excel writes a slicer's or a
+  timeline's frame, is read from the branch taken (`DrawingObject.alternate`, `branch`), as a
+  group's members already were: it was an object of kind `other`, without its name.
 
 ## [0.9.0] - 2026-12-12
 

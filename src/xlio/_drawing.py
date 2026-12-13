@@ -928,7 +928,12 @@ def _object(
         next((k for k in _EDIT_AS if k == edit_as), None),
         repaired,
     )
-    element = next((c for c in anchor_element if local(c.tag) in _OBJECTS), None)
+    # The object, or the one an mc:AlternateContent inside the anchor holds (as Excel writes a
+    # slicer's or a timeline's frame), taken as a group's members are.
+    members = _members_of(anchor_element, namespaces)
+    element = members[0][0] if members else None
+    if members and members[0][1] is not None:
+        alternate, branch = members[0][1], members[0][2]
     if element is None:
         return DrawingObject(
             anchor, "other", alternate=alternate, branch=branch, source=anchor_element
@@ -1612,3 +1617,27 @@ def _effects_of(element: ET.Element) -> tuple[tuple[str, ...], DrawingShadow | N
 def _effect_style(element: ET.Element) -> EffectStyle:
     effects, shadow = _effects_of(element)
     return EffectStyle(effects, shadow, element)
+
+
+# Slicer and timeline frames: not yet public -----------------------------------------------------
+
+_FRAMES = {"slicer": "slicer", "timeslicer": "timeline"}
+
+
+def _frame_link(obj: DrawingObject) -> tuple[Literal["slicer", "timeline"], str] | None:
+    """The slicer or timeline an object shows, by name, from whichever branch holds its frame.
+
+    A timeline's frame is in a choice that requires ``tsle``, so the object read may be its
+    fallback shape, whose own name is empty; the frame's ``name`` is the slicer's or timeline's.
+    """
+    branches = [obj.element] if obj.element is not None else []
+    if obj.alternate is not None:
+        branches += [e for _, e in obj.alternate.choices]
+        if obj.alternate.fallback is not None:
+            branches.append(obj.alternate.fallback)
+    for branch in branches:
+        for e in branch.iter():
+            kind = _FRAMES.get(local(e.tag)) if isinstance(e.tag, str) else None
+            if kind is not None and e.get("name") is not None:
+                return cast(Literal["slicer", "timeline"], kind), e.get("name") or ""
+    return None
