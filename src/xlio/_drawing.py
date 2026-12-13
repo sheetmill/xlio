@@ -459,6 +459,13 @@ class DrawingObject:
             Excel for Mac draws those at their size in EMU from the group's offset, outside
             the anchor's box (capture ``group_place``).
         shape: For a shape or a connector, its own properties; else ``None``.
+        slicer: For a slicer's frame, the slicer's name (``sle:slicer``), from whichever
+            branch of its ``mc:AlternateContent`` holds it; else ``None``.
+        timeline: For a timeline's frame, the timeline's name (``tsle:timeslicer``), from
+            whichever branch holds it; else ``None``. A timeline's frame is in a choice that
+            requires ``tsle``, which xlio does not take (``UNDERSTOOD``): the object read is
+            its fallback, a placeholder shape whose own name is empty, and this field tells
+            it is a timeline.
     """
 
     anchor: Anchor
@@ -479,6 +486,8 @@ class DrawingObject:
     children: tuple[DrawingObject, ...] = ()
     frame: tuple[float, float, float, float] | None = None
     shape: DrawingShape | None = None
+    slicer: str | None = None
+    timeline: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -800,6 +809,32 @@ def _frame(
     return ((off[0] - cx) / cw, (off[1] - cy) / ch, ext[0] / cw, ext[1] / ch)
 
 
+_FRAMES = {"slicer": "slicer", "timeslicer": "timeline"}
+
+
+def _frame_link(
+    element: ET.Element | None, alternate: Alternate | None
+) -> tuple[str | None, str | None]:
+    """The slicer and the timeline a frame shows, by name, from whichever branch holds it."""
+    branches = [element] if element is not None else []
+    if alternate is not None:
+        held = [e for _, e in alternate.choices]
+        if alternate.fallback is not None:
+            held.append(alternate.fallback)
+        branches += [c for b in held for c in b]  # each branch's objects
+    for branch in branches:
+        # A frame's own a:graphic/a:graphicData only: a group's subtree is never walked.
+        frame = branch if local(branch.tag) == "graphicFrame" else None
+        graphic = _first(frame, "graphic") if frame is not None else None
+        data = _first(graphic, "graphicData") if graphic is not None else None
+        for e in data if data is not None else ():
+            kind = _FRAMES.get(local(e.tag)) if isinstance(e.tag, str) else None
+            if kind is not None and e.get("name") is not None:
+                name = e.get("name")
+                return (name, None) if kind == "slicer" else (None, name)
+    return None, None
+
+
 def _built(
     element: ET.Element,
     anchor: Anchor,
@@ -839,6 +874,7 @@ def _built(
         children,
         frame,
         _shape(element, props, rels) if kind_of in ("shape", "connector") else None,
+        *_frame_link(element, alternate),
     )
 
 
@@ -1617,27 +1653,3 @@ def _effects_of(element: ET.Element) -> tuple[tuple[str, ...], DrawingShadow | N
 def _effect_style(element: ET.Element) -> EffectStyle:
     effects, shadow = _effects_of(element)
     return EffectStyle(effects, shadow, element)
-
-
-# Slicer and timeline frames: not yet public -----------------------------------------------------
-
-_FRAMES = {"slicer": "slicer", "timeslicer": "timeline"}
-
-
-def _frame_link(obj: DrawingObject) -> tuple[Literal["slicer", "timeline"], str] | None:
-    """The slicer or timeline an object shows, by name, from whichever branch holds its frame.
-
-    A timeline's frame is in a choice that requires ``tsle``, so the object read may be its
-    fallback shape, whose own name is empty; the frame's ``name`` is the slicer's or timeline's.
-    """
-    branches = [obj.element] if obj.element is not None else []
-    if obj.alternate is not None:
-        branches += [e for _, e in obj.alternate.choices]
-        if obj.alternate.fallback is not None:
-            branches.append(obj.alternate.fallback)
-    for branch in branches:
-        for e in branch.iter():
-            kind = _FRAMES.get(local(e.tag)) if isinstance(e.tag, str) else None
-            if kind is not None and e.get("name") is not None:
-                return cast(Literal["slicer", "timeline"], kind), e.get("name") or ""
-    return None

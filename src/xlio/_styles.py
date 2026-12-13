@@ -36,7 +36,13 @@ __all__ = [
     "PatternFill",
     "PatternType",
     "Protection",
+    "SlicerStyle",
+    "SlicerStyleElement",
+    "SlicerStyles",
     "Styles",
+    "TimelineStyle",
+    "TimelineStyleElement",
+    "TimelineStyles",
     "Underline",
     "read_styles",
 ]
@@ -578,6 +584,164 @@ class DifferentialFormat:
     source: ET.Element | None = field(default=None, compare=False, repr=False)
 
 
+_EXT_DXFS = "{46F421CA-312F-682f-3DD2-61675219B42D}"
+_EXT_SLICER_STYLES = "{EB79DEF2-80B8-43e5-95BD-54CBDDF9020C}"
+_EXT_TIMELINE_STYLES = "{9260A510-F301-46a8-8635-F512D64BE5F5}"
+
+
+@dataclass(frozen=True, slots=True)
+class SlicerStyleElement:
+    """One element of a custom slicer style (``x14:slicerStyleElement``).
+
+    Which list ``dxf_id`` indexes is taken from [MS-XLSX] (the ``x14:dxfs`` of the styles part's
+    extensions); it is not yet confirmed on a workbook Excel saved with a custom style.
+
+    Attributes:
+        type: The part of the slicer, as stored (``unselectedItemWithData``,
+            ``selectedItemWithData``, ``hoveredSelectedItemWithData``, ...).
+        dxf: The differential format it applies, or ``None`` when ``dxf_id`` leads nowhere.
+        dxf_id: The format's index as stored, or ``None``.
+    """
+
+    type: str
+    dxf: DifferentialFormat | None
+    dxf_id: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SlicerStyle:
+    """A custom slicer style (``x14:slicerStyle``): its name and its elements in file order.
+
+    Excel's built-in slicer styles are not in the file and not defined in any standard.
+    """
+
+    name: str
+    elements: tuple[SlicerStyleElement, ...] = ()
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class SlicerStyles:
+    """The workbook's slicer styles (``x14:slicerStyles``).
+
+    Attributes:
+        default_slicer_style: The style a new slicer gets (``defaultSlicerStyle``), or
+            ``None``.
+        styles: The workbook's own styles.
+    """
+
+    default_slicer_style: str | None = None
+    styles: tuple[SlicerStyle, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class TimelineStyleElement:
+    """One element of a custom timeline style (``x15:timelineStyleElement``).
+
+    Which list ``dxf_id`` indexes is taken from [MS-XLSX] (the ``x14:dxfs`` of the styles part's
+    extensions); it is not yet confirmed on a workbook Excel saved with a custom style.
+
+    Attributes:
+        type: The part of the timeline, as stored (``selectionLabel``, ``timeLevel``,
+            ``periodLabel1``, ``periodLabel2``, ``selectedTimeBlock``, ...).
+        dxf: The differential format it applies, or ``None`` when ``dxf_id`` leads nowhere.
+        dxf_id: The format's index as stored, or ``None``.
+    """
+
+    type: str
+    dxf: DifferentialFormat | None
+    dxf_id: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class TimelineStyle:
+    """A custom timeline style (``x15:timelineStyle``): its name and its elements in file order.
+
+    Excel's built-in timeline styles are not in the file and not defined in any standard.
+    """
+
+    name: str
+    elements: tuple[TimelineStyleElement, ...] = ()
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class TimelineStyles:
+    """The workbook's timeline styles (``x15:timelineStyles``).
+
+    Attributes:
+        default_timeline_style: The style a new timeline gets (``defaultTimelineStyle``), or
+            ``None``.
+        styles: The workbook's own styles.
+    """
+
+    default_timeline_style: str | None = None
+    styles: tuple[TimelineStyle, ...] = ()
+
+
+def _extension_styles(
+    extensions: ET.Element | None,
+) -> tuple[SlicerStyles, TimelineStyles]:
+    """The slicer and timeline styles of the styles part's ``extLst``."""
+    by_uri = {
+        e.get("uri", ""): e
+        for e in (extensions if extensions is not None else ())
+        if local(e.tag) == "ext"
+    }
+
+    def first(uri: str, name: str) -> ET.Element | None:
+        ext = by_uri.get(uri)
+        return next((c for c in ext if local(c.tag) == name), None) if ext is not None else None
+
+    found = first(_EXT_DXFS, "dxfs")
+    dxfs = read_differential_formats(found) if found is not None else ()
+
+    def elements(
+        style: ET.Element, tag: str
+    ) -> list[tuple[str, DifferentialFormat | None, int | None]]:
+        out = []
+        for e in style.iter():
+            if isinstance(e.tag, str) and local(e.tag) == tag:
+                dxf_id = integer(e.get("dxfId"))
+                out.append(
+                    (e.get("type", ""), _at(dxfs, dxf_id) if dxf_id is not None else None, dxf_id)
+                )
+        return out
+
+    slicers = first(_EXT_SLICER_STYLES, "slicerStyles")
+    timelines = first(_EXT_TIMELINE_STYLES, "timelineStyles")
+    return (
+        SlicerStyles(
+            slicers.get("defaultSlicerStyle"),
+            tuple(
+                SlicerStyle(
+                    s.get("name", ""),
+                    tuple(SlicerStyleElement(*e) for e in elements(s, "slicerStyleElement")),
+                    s,
+                )
+                for s in slicers
+                if local(s.tag) == "slicerStyle"
+            ),
+        )
+        if slicers is not None
+        else SlicerStyles(),
+        TimelineStyles(
+            timelines.get("defaultTimelineStyle"),
+            tuple(
+                TimelineStyle(
+                    s.get("name", ""),
+                    tuple(TimelineStyleElement(*e) for e in elements(s, "timelineStyleElement")),
+                    s,
+                )
+                for s in timelines
+                if local(s.tag) == "timelineStyle"
+            ),
+        )
+        if timelines is not None
+        else TimelineStyles(),
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class Styles:
     """The styles part, its indices resolved.
@@ -592,6 +756,9 @@ class Styles:
         cell_styles: The named styles.
         differential_formats: The differential formats (``dxfs``).
         table_styles: The workbook's own table styles and its default style names.
+        slicer_styles: The workbook's own slicer styles and its default slicer style's name
+            (from the part's extensions, which ``unparsed`` still lists whole).
+        timeline_styles: The same for timelines.
         indexed_colors: The workbook's own palette (``colors/indexedColors``) as ``AARRGGBB``
             in upper case, or ``None`` when the file keeps Excel's default palette. An entry
             that is not eight hex digits is ``None``.
@@ -615,6 +782,8 @@ class Styles:
     part: str | None = None
     unparsed: tuple[Unparsed, ...] = ()
     source: ET.Element | None = field(default=None, compare=False, repr=False)
+    slicer_styles: SlicerStyles = field(default_factory=SlicerStyles)
+    timeline_styles: TimelineStyles = field(default_factory=TimelineStyles)
 
     def cell_format(self, index: int) -> CellFormat | None:
         """The cell format a cell's ``style`` names, or ``None`` when it leads nowhere."""
@@ -884,4 +1053,5 @@ def read_styles(root: ET.Element, part: str) -> Styles:
         part,
         unparsed,
         root,
+        *_extension_styles(c.get("extLst")),
     )

@@ -291,6 +291,24 @@
 .. autoclass:: xlio.TableStyles
    :members:
 
+.. autoclass:: xlio.SlicerStyles
+   :members:
+
+.. autoclass:: xlio.SlicerStyle
+   :members:
+
+.. autoclass:: xlio.SlicerStyleElement
+   :members:
+
+.. autoclass:: xlio.TimelineStyles
+   :members:
+
+.. autoclass:: xlio.TimelineStyle
+   :members:
+
+.. autoclass:: xlio.TimelineStyleElement
+   :members:
+
 .. autoclass:: xlio.TableStyle
    :members:
 

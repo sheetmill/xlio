@@ -38,6 +38,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   points, color, bold, italic, underline, paragraph) and every client data field in order, a
   name repeated kept (`VmlShape.client_fields`). The sheet's `mc:AlternateContent` holding the
   controls is no longer listed in `unparsed`.
+- A slicer's or a timeline's frame in the drawing names it (`DrawingObject.slicer`,
+  `DrawingObject.timeline`), from whichever branch of its `mc:AlternateContent` holds the frame: a
+  timeline is read as its fallback, a placeholder shape whose own name is empty.
+- The workbook's slicer and timeline styles (`Styles.slicer_styles`, a `SlicerStyles`, and
+  `Styles.timeline_styles`, a `TimelineStyles`): the default style's name and the workbook's own
+  styles (`SlicerStyle`, `TimelineStyle`), each element (`SlicerStyleElement`,
+  `TimelineStyleElement`) with its type as stored and its format. The formats are taken from the
+  styles part's extension list of formats, after [MS-XLSX], not yet confirmed on a workbook Excel
+  saved with a custom style.
 - `DrawingLine` reads a line's ends (`head`, `tail`, each a `LineEnd`: `type`, `width`,
   `length`, such as `triangle`, `med`, `lg`), and its `compound`, `cap`, `join` and `alignment`.
 
