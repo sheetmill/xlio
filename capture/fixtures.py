@@ -1,5 +1,6 @@
 """Workbooks saved by Excel for the tests: tables and filters, conditional formats, drawings, notes,
-and what `patch` must preserve (dynamic arrays, sparklines, validation, controls, external links).
+and what `patch` must preserve (dynamic arrays, sparklines, validation, controls, external links),
+and shapes in each fill, outline, arrowhead and effect.
 
     uv run python -m capture.fixtures save [NAME ...]
     uv run python -m capture.fixtures adopt FILE NAME [PART ...]
@@ -174,6 +175,179 @@ def links(wb: xlsxwriter.Workbook) -> None:
     ws.write("B1", 1)
 
 
+SHAPES_XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
+SHAPES_A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+SHAPES_R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+SHAPE_CASES: list[tuple[str, str, str]] = [
+    # (name, element: sp or cxnSp, the shape properties after a:xfrm)
+    (
+        "solid rect",
+        "sp",
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
+        '<a:solidFill><a:srgbClr val="4472C4"/></a:solidFill>'
+        '<a:ln w="9525"><a:solidFill><a:srgbClr val="1F3864"/></a:solidFill>'
+        '<a:prstDash val="dash"/></a:ln>',
+    ),
+    (
+        "round rect",
+        "sp",
+        '<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 25000"/></a:avLst>'
+        '</a:prstGeom><a:solidFill><a:schemeClr val="accent2"><a:lumMod val="75000"/></a:schemeClr>'
+        "</a:solidFill>",
+    ),
+    (
+        "ellipse",
+        "sp",
+        '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom><a:noFill/>'
+        '<a:ln w="38100" cap="rnd" cmpd="dbl" algn="in"><a:solidFill><a:sysClr val="windowText" '
+        'lastClr="000000"/></a:solidFill><a:round/></a:ln>',
+    ),
+    (
+        "arrow line",
+        "cxnSp",
+        '<a:prstGeom prst="straightConnector1"><a:avLst/></a:prstGeom>'
+        '<a:ln w="19050" cap="flat"><a:solidFill><a:srgbClr val="C00000"/></a:solidFill>'
+        '<a:prstDash val="sysDot"/><a:miter lim="800000"/>'
+        '<a:headEnd type="triangle" w="med" len="lg"/><a:tailEnd type="stealth" w="sm" len="sm"/>'
+        "</a:ln>",
+    ),
+    (
+        "plain line",
+        "sp",
+        '<a:prstGeom prst="line"><a:avLst/></a:prstGeom>'
+        '<a:ln w="76200"><a:solidFill><a:prstClr val="black"/></a:solidFill><a:bevel/>'
+        '<a:tailEnd type="oval"/></a:ln>',
+    ),
+    (
+        "pattern",
+        "sp",
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
+        '<a:pattFill prst="pct50"><a:fgClr><a:srgbClr val="FF0000"/></a:fgClr>'
+        '<a:bgClr><a:srgbClr val="FFFFFF"/></a:bgClr></a:pattFill><a:ln><a:noFill/></a:ln>',
+    ),
+    (
+        "linear gradient",
+        "sp",
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
+        '<a:gradFill flip="none" rotWithShape="1"><a:gsLst>'
+        '<a:gs pos="0"><a:srgbClr val="FFFF00"/></a:gs>'
+        '<a:gs pos="50000"><a:srgbClr val="00B050"/></a:gs>'
+        '<a:gs pos="100000"><a:srgbClr val="0070C0"><a:alpha val="60000"/></a:srgbClr></a:gs>'
+        '</a:gsLst><a:lin ang="5400000" scaled="1"/><a:tileRect/></a:gradFill>',
+    ),
+    (
+        "path gradient",
+        "sp",
+        '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>'
+        '<a:gradFill rotWithShape="1"><a:gsLst>'
+        '<a:gs pos="0"><a:srgbClr val="FFFFFF"/></a:gs>'
+        '<a:gs pos="100000"><a:srgbClr val="7030A0"/></a:gs>'
+        '</a:gsLst><a:path path="circle"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/>'
+        "</a:path></a:gradFill>",
+    ),
+    (
+        "shadow",
+        "sp",
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
+        '<a:solidFill><a:srgbClr val="FFC000"/></a:solidFill>'
+        '<a:effectLst><a:outerShdw blurRad="38100" dist="25400" dir="2700000" algn="tl" '
+        'rotWithShape="0"><a:prstClr val="black"><a:alpha val="40000"/></a:prstClr></a:outerShdw>'
+        "</a:effectLst>",
+    ),
+    (
+        "effects",
+        "sp",
+        '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>'
+        '<a:solidFill><a:srgbClr val="5B9BD5"/></a:solidFill>'
+        '<a:effectLst><a:glow rad="63500"><a:schemeClr val="accent1"><a:alpha val="40000"/>'
+        '</a:schemeClr></a:glow><a:outerShdw blurRad="50800" dist="38100" dir="5400000" '
+        'sx="90000" sy="90000" algn="t" rotWithShape="0"><a:srgbClr val="000000">'
+        '<a:alpha val="43137"/></a:srgbClr></a:outerShdw><a:softEdge rad="31750"/></a:effectLst>',
+    ),
+    (
+        "custom",
+        "sp",
+        '<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/>'
+        '<a:pathLst><a:path w="100" h="100"><a:moveTo><a:pt x="0" y="100"/></a:moveTo>'
+        '<a:lnTo><a:pt x="50" y="0"/></a:lnTo><a:lnTo><a:pt x="100" y="100"/></a:lnTo><a:close/>'
+        "</a:path></a:pathLst></a:custGeom>"
+        '<a:solidFill><a:srgbClr val="70AD47"/></a:solidFill>',
+    ),
+    (
+        "arrow preset",
+        "sp",
+        '<a:prstGeom prst="rightArrow"><a:avLst><a:gd name="adj1" fmla="val 50000"/>'
+        '<a:gd name="adj2" fmla="val 30000"/></a:avLst></a:prstGeom>'
+        '<a:solidFill><a:srgbClr val="ED7D31"/></a:solidFill>',
+    ),
+    ("styled", "sp", '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'),
+]
+"""The shapes of the ``shapes`` fixture, one per case, a row band each; ``styled`` has only a
+theme style reference (``xdr:style``), the macro and the link are on ``solid rect``."""
+STYLE = (
+    '<xdr:style><a:lnRef idx="2"><a:schemeClr val="accent1"><a:shade val="50000"/></a:schemeClr>'
+    '</a:lnRef><a:fillRef idx="1"><a:schemeClr val="accent1"/></a:fillRef>'
+    '<a:effectRef idx="0"><a:schemeClr val="accent1"/></a:effectRef>'
+    '<a:fontRef idx="minor"><a:schemeClr val="lt1"/></a:fontRef></xdr:style>'
+)
+
+
+def _shapes_drawing() -> tuple[bytes, bytes]:
+    """The ``shapes`` fixture's drawing part and its relationships."""
+    anchors = []
+    for k, (name, tag, props) in enumerate(SHAPE_CASES):
+        row = 1 + 4 * k
+        nv = "nvSpPr" if tag == "sp" else "nvCxnSpPr"
+        cnv = "cNvSpPr" if tag == "sp" else "cNvCxnSpPr"
+        link = '<a:hlinkClick r:id="rId1"/>' if name == "solid rect" else ""
+        macro = ' macro="[0]!ShapeClicked"' if name == "solid rect" else ' macro=""'
+        style = STYLE if name == "styled" else ""
+        anchors.append(
+            f"<xdr:twoCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff>"
+            f"<xdr:row>{row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to>"
+            f"<xdr:col>4</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>{row + 3}</xdr:row>"
+            f"<xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:{tag}{macro}><xdr:{nv}>"
+            f'<xdr:cNvPr id="{k + 2}" name="{name}">{link}</xdr:cNvPr><xdr:{cnv}/></xdr:{nv}>'
+            f'<xdr:spPr><a:xfrm><a:off x="609600" y="{190500 * row}"/>'
+            f'<a:ext cx="1828800" cy="571500"/></a:xfrm>{props}</xdr:spPr>{style}'
+            f"</xdr:{tag}><xdr:clientData/></xdr:twoCellAnchor>"
+        )
+    drawing = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+        f'<xdr:wsDr xmlns:xdr="{SHAPES_XDR}" xmlns:a="{SHAPES_A}" xmlns:r="{SHAPES_R}">'
+        + "".join(anchors)
+        + "</xdr:wsDr>"
+    )
+    rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+        'relationships/hyperlink" Target="https://example.com/shapes" TargetMode="External"/>'
+        "</Relationships>"
+    )
+    return drawing.encode(), rels.encode()
+
+
+def shapes(wb: xlsxwriter.Workbook) -> None:
+    """Shapes and connectors in each fill, outline, arrowhead and effect."""
+    ws = wb.add_worksheet("Shapes")
+    ws.insert_textbox("B2", "replaced")
+    for k, (name, _, _) in enumerate(SHAPE_CASES):
+        ws.write(1 + 4 * k, 0, name)
+
+
+def _shapes_rewrite(data: bytes) -> bytes:
+    """XlsxWriter's workbook with its drawing replaced by the shapes' own."""
+    drawing, rels = _shapes_drawing()
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            body = drawing if info.filename == "xl/drawings/drawing1.xml" else src.read(info)
+            dst.writestr(info.filename, body, compress_type=zipfile.ZIP_DEFLATED)
+        dst.writestr("xl/drawings/_rels/drawing1.xml.rels", rels)
+    return out.getvalue()
+
+
 FIXTURES: dict[str, Callable[[xlsxwriter.Workbook], None]] = {
     "tables": tables,
     "conditional": conditional,
@@ -181,7 +355,10 @@ FIXTURES: dict[str, Callable[[xlsxwriter.Workbook], None]] = {
     "notes": notes,
     "preserve": preserve,
     "links": links,
+    "shapes": shapes,
 }
+REWRITES: dict[str, Callable[[bytes], bytes]] = {"shapes": _shapes_rewrite}
+"""Changes made to a fixture's package after XlsxWriter writes it, before Excel opens it."""
 
 
 def strip(data: bytes) -> bytes:
@@ -278,6 +455,8 @@ def main(names: list[str]) -> None:
             wb = xlsxwriter.Workbook(str(src))
             FIXTURES[name](wb)
             wb.close()
+            if name in REWRITES:
+                src.write_bytes(REWRITES[name](src.read_bytes()))
             copy.unlink(missing_ok=True)
             error = save_copy(src, copy)
             if error:
