@@ -72,6 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   depth, page fields wrapped, and the style's headers and last column shown or not; Excel for
   Windows draws the top element in every cell of the 22 tables captured (`pivot_regions`,
   `pivot_regions_more`).
+  Cells of the location past what the table's stored lines reach are left out, so the map is
+  bounded by what the file stores; header offsets past the location are refused (`ValueError`).
 - A pivot table's own formats (`PivotTable.formats`, each a `PivotFormat`): the differential
   format (`dxf_id`, and `dxf` from the workbook's styles) and the area it covers, its settings
   as stored (`type`, `data_only`, `label_only`, `outline`, `grand_row`, `grand_col`, `field`,

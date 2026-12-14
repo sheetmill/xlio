@@ -771,7 +771,12 @@ class PivotTable:
 
         Read from the table as stored, its location and its row and column lines, with no
         refresh; the elements are those of its style's options (``style``), whichever style it
-        names. A cell no element covers is left out.
+        names. Cells of the location past what its stored lines reach (Excel's placeholder of an
+        empty table) are left out.
+
+        Raises:
+            ValueError: Header offsets past the location (``firstDataRow``,
+                ``firstDataColumn``): a file that contradicts itself.
         """
         from xlio._pivot_regions import regions
 

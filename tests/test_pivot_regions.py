@@ -10,6 +10,7 @@ from capture.pivot_regions import CASES, _base
 
 import xlio
 from tests.test_pivot_refresh import CAPTURES
+from tests.watchdog import bounded
 
 WINDOWS = CAPTURES / "windows" / "pivot_regions.tsv"
 MORE = CAPTURES / "windows" / "pivot_regions_more.tsv"
@@ -75,3 +76,36 @@ def test_every_cell_of_the_location_has_a_region():
     assert table.location.ref == "A3:E17"
     assert {(r, c) for r in range(3, 18) for c in range(1, 6)} <= set(found)
     assert all(found[r, c].elements[0] == "wholeTable" for r in range(3, 18) for c in range(1, 6))
+
+
+def _located(ref: bytes, first_data_row: bytes = b"2") -> bytes:
+    """The compact case with its location's range and data row offset written as given."""
+    import re
+    import zipfile
+
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(_base("compact"))) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            body = src.read(info)
+            if info.filename.startswith("xl/pivotTables/pivotTable"):
+                body = re.sub(rb'(<location ref=")[^"]*(")', rb"\g<1>" + ref + rb"\2", body)
+                body = re.sub(rb'(firstDataRow=")\d+(")', rb"\g<1>" + first_data_row + rb"\2",
+                              body)  # fmt: skip
+            dst.writestr(info, body)
+    return out.getvalue()
+
+
+@bounded(limit=512 * 2**20, seconds=20)
+def test_a_location_past_its_lines_is_mapped_only_as_far_as_they_reach():
+    """A1:XFD1048576 declared for a table of 15 rows and 4 columns: the location's cells past
+    them are left out, so the map stays the size of the stored table."""
+    (table,) = xlio.open(io.BytesIO(_located(b"A3:XFD1048576")))["Pivot"].pivot_tables
+    found = table.regions()
+    assert max(r for r, _ in found) == 17
+    assert max(c for _, c in found) == 4
+
+
+def test_header_offsets_past_the_location_are_refused():
+    (table,) = xlio.open(io.BytesIO(_located(b"A3:D17", b"999999")))["Pivot"].pivot_tables
+    with pytest.raises(ValueError, match="header offsets lie past its location"):
+        table.regions()

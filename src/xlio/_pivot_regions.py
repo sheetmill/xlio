@@ -60,6 +60,26 @@ def _pages(table: PivotTable, top: int, left: int) -> list[tuple[int, int]]:
     return [(top - 1 - rows + row, left + 3 * pair) for row, pair in places]
 
 
+def _reach(table: PivotTable, height: int, width: int) -> tuple[int, int]:
+    """How many rows and columns of the location its own lines reach.
+
+    The header rows and the row lines, the label columns and the column lines (one value
+    column where none is stored): a location larger than that (Excel's placeholder of an empty
+    table, a file whose lines were not laid out again) is mapped no further, so that the cells
+    mapped are bounded by what the file stores.
+
+    Raises:
+        ValueError: Header offsets past the location: a file that contradicts itself.
+    """
+    loc = table.location
+    if loc.first_data_row > height or loc.first_data_column > width:
+        raise ValueError(f"pivot table {table.name!r}: its header offsets lie past its location "
+                         f"{loc.ref}")  # fmt: skip
+    tall = loc.first_data_row + len(table.row_items)
+    wide = loc.first_data_column + max(len(table.column_items), 1)
+    return min(height, max(tall, 1)), min(width, wide)
+
+
 def regions(table: PivotTable) -> dict[tuple[int, int], PivotCellRegion]:
     """Each cell (1-based row, column) of the table and its page fields: its region."""
     box = parse_box(table.location.ref)
@@ -69,6 +89,8 @@ def regions(table: PivotTable) -> dict[tuple[int, int], PivotCellRegion]:
     loc = table.location
     head_rows = loc.first_data_row  # the header rows: top .. top + first_data_row - 1
     labels = loc.first_data_column  # the row-label columns
+    tall, wide = _reach(table, bottom - top + 1, right - left + 1)
+    bottom, right = top + tall - 1, left + wide - 1
     style = table.style
     stripes = style is not None and style.show_row_stripes
     column_stripes = style is not None and style.show_column_stripes
