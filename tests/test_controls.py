@@ -193,3 +193,26 @@ def test_captions():
     assert [r.text for r in controls["Label 10"][1].text] == ["A label"]  # wrapped by Excel
     assert [r.text for r in controls["Group Box 9"][1].text] == ["Group"]
     assert controls["Drop Down 4"][1].text == ()
+
+
+def test_every_vml_shape_element_is_read_with_its_tag():
+    data = (
+        b'<xml><v:shapetype id="_x0000_t201" coordsize="21600,21600"/>'
+        b'<v:shape id="_x0000_s1025"><x:ClientData ObjectType="Button"/></v:shape>'
+        b'<v:rect id="_x0000_s1026"><x:ClientData ObjectType="Drop"><x:Sel>2</x:Sel>'
+        b"</x:ClientData></v:rect>"
+        b'<v:roundrect id="_x0000_s1027" arcsize="10923f"><x:ClientData ObjectType="GBox"/>'
+        b"</v:roundrect>"
+        b'<v:oval id="_x0000_s1028"><x:ClientData ObjectType="Radio"/></v:oval>'
+        b'<v:line id="_x0000_s1029" from="0,0" to="10,10"><x:ClientData ObjectType="Label"/>'
+        b"</v:line>"
+        b'<v:image id="_x0000_s1030"/></xml>'
+    )
+    vml = xlio.open(io.BytesIO(vml_package(data)))["Data"].legacy_drawing
+    assert [(s.tag, s.id, s.object_type) for s in vml.shapes] == [
+        ("shape", "_x0000_s1025", "Button"), ("rect", "_x0000_s1026", "Drop"),
+        ("roundrect", "_x0000_s1027", "GBox"), ("oval", "_x0000_s1028", "Radio"),
+        ("line", "_x0000_s1029", "Label"), ("image", "_x0000_s1030", None),
+    ]  # fmt: skip
+    assert vml.shapes[1].client_fields == (("Sel", "2"),)
+    assert vml.shapes[2].attributes["arcsize"] == "10923f"

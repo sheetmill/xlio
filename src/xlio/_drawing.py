@@ -16,8 +16,8 @@ fractions (the file's 100,000ths); sizes in points (the file's hundredths), so t
 integer is the value times its unit, rounded. An attribute the file leaves out is ``None``: its
 default is Excel's to apply, as theme references and color modifiers are.
 
-VML is often not well-formed XML; its shapes are read by bounded regular expressions, never by a
-lenient XML parser.
+VML is often not well-formed XML; its shapes (every VML shape element: ``v:shape``, ``v:rect``,
+``v:oval``, ...) are read by bounded regular expressions, never by a lenient XML parser.
 """
 
 from __future__ import annotations
@@ -1092,7 +1092,12 @@ def read_drawing(
 # VML -------------------------------------------------------------------------------------------
 
 # Every pattern stops at the next "<", so the scan is linear in the part's size.
-_SHAPE = re.compile(rb"<(?:[A-Za-z_][\w.-]{0,40}:)?shape\b([^<>]{0,65536})>")
+_SHAPE_ELEMENTS = (b"shape", b"rect", b"roundrect", b"oval", b"line", b"polyline", b"curve",
+                   b"arc", b"image")  # fmt: skip
+"""VML's shape elements: each may carry client data (a control or a note)."""
+_SHAPE = re.compile(
+    rb"<(?:[A-Za-z_][\w.-]{0,40}:)?(" + b"|".join(_SHAPE_ELEMENTS) + rb")\b([^<>]{0,65536})>"
+)
 _ATTR = re.compile(rb"""([\w:.-]{1,80})\s*=\s*(?:"([^"]{0,65536})"|'([^']{0,65536})')""")
 _CLIENT = re.compile(rb"<(?:[\w.-]{1,40}:)?ClientData\b([^<>]{0,4096})>")
 _FIELD = re.compile(
@@ -1103,7 +1108,7 @@ _CLIENT_END = re.compile(rb"</(?:[\w.-]{1,40}:)?ClientData\s*>")
 _CLIENT_FIELD = re.compile(
     rb"<(?:[\w.-]{1,40}:)?([A-Za-z_][\w.-]{0,80})\b[^<>]{0,1024}?(/>|>([^<]{0,4096})(?=<|\Z))"
 )
-_END = re.compile(rb"</(?:[\w.-]{1,40}:)?shape\s*>")
+_ENDS = {name: re.compile(rb"</(?:[\w.-]{1,40}:)?" + name + rb"\s*>") for name in _SHAPE_ELEMENTS}
 
 
 @dataclass(frozen=True, slots=True)
@@ -1133,6 +1138,8 @@ class VmlShape:
         text: The text box's runs (a control's caption, a note's text), in order.
         client_fields: Every child of ``x:ClientData`` by its name and text, in file order,
             repeated names kept (a multiple selection list box's ``Sel`` values).
+        tag: The shape's element, as stored without its prefix: ``shape``, or ``rect``,
+            ``roundrect``, ``oval``, ``line``, ``polyline``, ``curve``, ``arc`` or ``image``.
     """
 
     id: str | None
@@ -1151,6 +1158,7 @@ class VmlShape:
     client_data: Mapping[str, str] = field(default_factory=dict)
     text: tuple[VmlTextRun, ...] = ()
     client_fields: tuple[tuple[str, str], ...] = ()
+    tag: str = "shape"
 
 
 @dataclass(frozen=True, slots=True)
@@ -1180,9 +1188,10 @@ def read_vml(data: bytes, part: str, limit: int) -> Vml:
         raise LimitError(f"{part}: VML of {len(data)} bytes, more than the limit of {limit}")
     shapes = []
     for m in _SHAPE.finditer(data):
-        attrs = _attributes(m[1])
+        attrs = _attributes(m[2])
         start = m.end()
-        end_match = _END.search(data, start) if not m[1].rstrip().endswith(b"/") else None
+        closed = m[2].rstrip().endswith(b"/")
+        end_match = None if closed else _ENDS[m[1]].search(data, start)
         body = data[start : end_match.start()] if end_match is not None else b""
         client = _CLIENT.search(body)
         fields: dict[str, bytes | None] = {}
@@ -1219,6 +1228,7 @@ def read_vml(data: bytes, part: str, limit: int) -> Vml:
                 client_data,
                 _vml_text(body),
                 _client_fields(body),
+                m[1].decode(),
             )
         )
     return Vml(part, data, tuple(shapes))
