@@ -67,7 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Each cell of a pivot table and its page fields with its region (`PivotTable.regions()`, by
   row and column, 1-based, a `PivotCellRegion`): every element type of the table's style that
   covers it, spelled as stored, in the order Excel draws them, lowest first (capture
-  `pivot_layers`: each element's extent, and the order wherever two meet in a cell); the row and column lines it is on; and the row and
+  `pivot_layers`: each element's extent, and the order wherever two meet in a cell), the order
+  given as `PivotCellRegion.ORDER`; the row and column lines it is on; and the row and
   column stripes a value cell is in, where the style shows them. Read from the table as stored,
   with no refresh, in compact, outline and tabular form, with blank lines, subtotal lines at each
   depth, page fields wrapped, and the style's headers and last column shown or not; Excel for

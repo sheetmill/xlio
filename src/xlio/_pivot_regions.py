@@ -1,8 +1,8 @@
 """Which pivot style elements cover each cell of a pivot table, from its stored layout (internal).
 
 Read from the table as saved, its location and row and column lines (no refresh): each cell gets
-every element of the style that covers it, in the order Excel draws them (:data:`ORDER`, bottom
-first). Captures, Excel for Windows, a style whose every element has a fill of its own (and a
+every element of the style that covers it, in the order Excel draws them (``PivotCellRegion.ORDER``,
+bottom first). Captures, Excel for Windows, a style whose every element has a fill of its own (and a
 border): ``pivot_regions`` and ``pivot_regions_more`` read the element drawn on top in each cell
 of 22 tables; ``pivot_layers_compact`` and its twins the ones beneath on five, the style
 peeled from the top case by case, and each element's extent, a style listing it alone
@@ -52,42 +52,7 @@ def _level(name: str, depth: int) -> TableStyleElementType:
     return f"{_LEVELS[min(depth, 2)]}{name}"  # type: ignore[return-value]
 
 
-ORDER: tuple[TableStyleElementType, ...] = (
-    "wholeTable",
-    "firstColumnStripe",
-    "secondColumnStripe",
-    "firstRowStripe",
-    "secondRowStripe",
-    "firstColumn",
-    "headerRow",
-    "firstHeaderCell",
-    "lastHeaderCell",
-    "firstTotalCell",
-    "lastTotalCell",
-    "firstSubtotalColumn",
-    "secondSubtotalColumn",
-    "thirdSubtotalColumn",
-    "firstSubtotalRow",
-    "secondSubtotalRow",
-    "thirdSubtotalRow",
-    "blankRow",
-    "firstColumnSubheading",
-    "secondColumnSubheading",
-    "thirdColumnSubheading",
-    "firstRowSubheading",
-    "secondRowSubheading",
-    "thirdRowSubheading",
-    "pageFieldLabels",
-    "pageFieldValues",
-    "lastColumn",
-    "totalRow",
-)
-"""The order Excel draws a pivot style's elements in, bottom first, where two cover one cell
-(captures ``pivot_layers_compact`` and ``pivot_layers_alone_compact``, and their outline,
-tabular, columns and deep_tabular twins): ECMA-376's order of the element types, but the
-stripes, the first column and the header row beneath the rest, and the last column and the
-total row over everything."""
-_RANK = {name: k for k, name in enumerate(ORDER)}
+_RANK = {name: k for k, name in enumerate(PivotCellRegion.ORDER)}
 
 _Lines = tuple[int | None, int | None, Literal[1, 2] | None, Literal[1, 2] | None]
 

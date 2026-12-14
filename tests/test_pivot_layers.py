@@ -17,9 +17,9 @@ from capture.pivot_regions import BASES, FILES, _probe
 
 import xlio
 from tests.test_pivot_refresh import CAPTURES
-from xlio._pivot_regions import ORDER as DRAWN
 
 WINDOWS = CAPTURES / "windows"
+DRAWN = xlio.PivotCellRegion.ORDER
 KEPT = FILES / "pivot_regions" / "subtotals_tabular.xlsx"  # the same layout, saved by Excel
 
 

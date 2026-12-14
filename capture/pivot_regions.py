@@ -34,7 +34,7 @@ import json
 import re
 import subprocess
 import zipfile
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from pathlib import Path
 
 from capture import apply_job, cli
@@ -85,11 +85,16 @@ def _border(k: int) -> str:
     return f"<border>{outer}{inner}</border>"
 
 
-def _style(kept: Collection[str] | None = None, borders: bool = False) -> tuple[bytes, bytes, int]:
+def _style(
+    kept: Collection[str] | None = None,
+    borders: bool = False,
+    sizes: Mapping[str, int] | None = None,
+) -> tuple[bytes, bytes, int]:
     """The style's differential formats, its ``tableStyle`` elements and their count.
 
     ``kept``: the element types the style lists (all of them when ``None``); ``borders``: each
-    format sets the element's border (:func:`_border`) as well as its fill.
+    format sets the element's border (:func:`_border`) as well as its fill; ``sizes``: a band
+    size (``size``) for the elements named.
     """
     dxfs = "".join(
         f'<dxf><fill><patternFill patternType="solid"><bgColor rgb="FF{color(k)}"/>'
@@ -97,8 +102,13 @@ def _style(kept: Collection[str] | None = None, borders: bool = False) -> tuple[
         for k in range(len(_ELEMENT_TYPES))
     )
     listed = [(k, n) for k, n in enumerate(_ELEMENT_TYPES) if kept is None or n in kept]
-    elements = "".join(f'<tableStyleElement type="{name}" dxfId="{{base}}{k}"/>'
-                       for k, name in listed)  # fmt: skip
+    size = sizes or {}
+    elements = "".join(
+        f'<tableStyleElement type="{name}"'
+        + (f' size="{size[name]}"' if name in size else "")
+        + f' dxfId="{{base}}{k}"/>'
+        for k, name in listed
+    )
     return dxfs.encode(), elements.encode(), len(listed)
 
 
@@ -116,11 +126,12 @@ def _probe(
     attributes: bytes = b"",
     kept: Collection[str] | None = None,
     borders: bool = False,
+    sizes: Mapping[str, int] | None = None,
 ) -> bytes:
     """``data`` with the style ``Probe``, its stripes and other flags shown as given, and
     ``attributes`` added to the table's ``pivotTableDefinition``."""
     shown = b"1" if flags else b"0"
-    dxfs, elements, listed = _style(kept, borders)
+    dxfs, elements, listed = _style(kept, borders, sizes)
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
         for info in src.infolist():

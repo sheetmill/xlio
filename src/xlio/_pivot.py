@@ -11,7 +11,7 @@ import datetime
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
-from typing import Any, BinaryIO, Literal, TypeAlias, cast, overload
+from typing import Any, BinaryIO, ClassVar, Literal, TypeAlias, cast, overload
 
 from xlio._cells import unescape
 from xlio._errors import ErrorCode
@@ -608,8 +608,9 @@ class PivotCellRegion:
 
     Attributes:
         elements: The style's element types that cover the cell, spelled as stored, lowest first:
-            Excel draws the last over the others (capture ``pivot_regions``, Excel for Windows,
-            shows the top one; the order below it follows from the same rules).
+            Excel draws the last over the others, in the order of :attr:`ORDER` (captures
+            ``pivot_regions``, the top one in each cell, and ``pivot_layers_compact`` with its
+            twins, every one beneath).
         row_line: The row line it is on, an index into ``PivotTable.row_items``, or ``None``
             (a header row, a page field).
         column_line: The column line it is in, an index into ``PivotTable.column_items``, or
@@ -621,6 +622,43 @@ class PivotCellRegion:
         column_stripe: The column stripe a value cell of an item's line is in, the same way,
             columns counted from the first value column.
     """
+
+    ORDER: ClassVar[tuple[TableStyleElementType, ...]] = (
+        "wholeTable",
+        "firstColumnStripe",
+        "secondColumnStripe",
+        "firstRowStripe",
+        "secondRowStripe",
+        "firstColumn",
+        "headerRow",
+        "firstHeaderCell",
+        "lastHeaderCell",
+        "firstTotalCell",
+        "lastTotalCell",
+        "firstSubtotalColumn",
+        "secondSubtotalColumn",
+        "thirdSubtotalColumn",
+        "firstSubtotalRow",
+        "secondSubtotalRow",
+        "thirdSubtotalRow",
+        "blankRow",
+        "firstColumnSubheading",
+        "secondColumnSubheading",
+        "thirdColumnSubheading",
+        "firstRowSubheading",
+        "secondRowSubheading",
+        "thirdRowSubheading",
+        "pageFieldLabels",
+        "pageFieldValues",
+        "lastColumn",
+        "totalRow",
+    )
+    """The order Excel draws a pivot style's elements in where two cover one cell, bottom
+    first: the order of ``elements``. ECMA-376's order of the element types, but the stripes
+    (the columns' beneath the rows'), the first column and the header row beneath the rest,
+    and the last column and the total row over everything (captures ``pivot_layers_compact``
+    and ``pivot_layers_alone_compact``, with their outline, tabular, columns and deep_tabular
+    twins: each element's extent, and in every cell the element shown the highest listed)."""
 
     elements: tuple[TableStyleElementType, ...]
     row_line: int | None = None
