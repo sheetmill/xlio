@@ -6,7 +6,8 @@
 
 Each case's base is a table Excel laid out, committed by another capture (:data:`BASES`: compact,
 outline and tabular form, two row fields with subtotals, a column field, a page field), given the
-custom pivot style ``Probe``: one element of each type, each a solid fill of its own
+custom pivot style ``Probe`` (its cells' own formats and the table's ``formats`` dropped, so
+that only the style fills them): one element of each type, each a solid fill of its own
 (:func:`color`), and ``pivotTableStyleInfo`` naming it with the row and column headers and the
 last column shown, the stripes on (``*_stripes``) or off. Each case is opened and every cell of
 A1:H20 on sheet ``Pivot`` is read while open as the fill Excel displays (Windows: the job's
@@ -106,7 +107,11 @@ def _base(case: str) -> bytes:
                     body,
                     count=1,
                 )
+            elif info.filename.startswith("xl/worksheets/sheet"):
+                # the cells' own formats would cover the style's fills: dropped
+                body = re.sub(rb'(<c\b[^>]*?) s="\d+"', rb"\1", body)
             elif info.filename.startswith("xl/pivotTables/pivotTable"):
+                body = re.sub(rb"<formats\b[^>]*>.*?</formats>", b"", body, flags=re.S)
                 body = re.sub(
                     rb"<pivotTableStyleInfo\b[^>]*/>",
                     b'<pivotTableStyleInfo name="Probe" showRowHeaders="1" showColHeaders="1" '
@@ -155,8 +160,9 @@ def _windows_fill(cell: dict[str, object]) -> str | None:
     if cell.get("interior.pattern") in (-4142, "xlNone", None):
         return None
     value = cell.get("interior.color")
-    if not isinstance(value, int):
+    if not isinstance(value, (int, float)):
         return None
+    value = int(value)
     return f"{value & 0xFF:02X}{(value >> 8) & 0xFF:02X}{(value >> 16) & 0xFF:02X}"  # BGR
 
 
@@ -165,7 +171,7 @@ def windows_read(job: Path, result: Path) -> Path:
     outcome = json.loads((result / "result.json").read_text(encoding="utf-8"))
     lines = []
     for case, wb in zip(CASES, outcome["workbooks"], strict=True):
-        step = wb["steps"][-1]
+        step = next(st for st in wb["steps"] if st.get("op") == "read_format")
         if step["status"] != "ok":
             lines.append("\t".join([case, "", f"refused: {step['status']}"]))
             continue
