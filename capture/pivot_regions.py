@@ -238,7 +238,9 @@ def mac() -> Path:
             if run.returncode != 0:
                 lines.append("\t".join([case, "", "refused: " + run.stderr.strip()[:200]]))
                 continue
-            for line in run.stdout.split():
+            for line in run.stdout.splitlines():
+                if not line.strip():
+                    continue
                 r, c, pattern, red, green, blue = line.split(",")
                 rgb = None if pattern in ("pattern none", "-4142") else (
                     f"{int(red):02X}{int(green):02X}{int(blue):02X}")  # fmt: skip
