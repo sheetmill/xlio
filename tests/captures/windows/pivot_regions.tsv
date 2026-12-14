@@ -1,0 +1,1308 @@
+# suite: pivot_regions (capture/pivot_regions.py write, read); Excel for Windows
+# header (the job's result, copied whole):
+#   {
+#     "format": 1,
+#     "runner_version": "0.1.109",
+#     "job_id": "xlio-20261214-091651-pivot-regions",
+#     "manifest_sha256": "0a28b6881a2cf75210f2eab65731a3aa94bf91695493d99e0b1fdab74d622e41",
+#     "inputs": {
+#       "case00.xlsx": {
+#         "sha256": "e3416fce88a7e7d30089196b277883ee09f1034ee80d0490a2b1a5703b02989a",
+#         "bytes": 14230
+#       },
+#       "case01.xlsx": {
+#         "sha256": "1fa190130816fb759745822fb649d992f7ce97ffeaa5ff01f2680643810d06cb",
+#         "bytes": 14228
+#       },
+#       "case02.xlsx": {
+#         "sha256": "899daf16255fc3babc3872a0143f1cfc919fbfb944d4da6d13054c05d4aa7cea",
+#         "bytes": 12245
+#       },
+#       "case03.xlsx": {
+#         "sha256": "38bfe066baf7b2421769205a11e6578470405166a4d4c9f6fa580d9212135db1",
+#         "bytes": 12242
+#       },
+#       "case04.xlsx": {
+#         "sha256": "19edb3944b45ec208f44c1f1559f7ed66160e8d079e539c6e0dbfad3d75467f7",
+#         "bytes": 14324
+#       },
+#       "case05.xlsx": {
+#         "sha256": "1c78fdab1bc0d7d9a48ec31d6ee20cd83891d803e8dbd619b918b7ca287a499b",
+#         "bytes": 14321
+#       },
+#       "control.xlsx": {
+#         "sha256": "1174aa8535a53038e4e7ad396c5de32043663fa0593585b59c1c1f0202576196",
+#         "bytes": 4902
+#       }
+#     },
+#     "addins": [
+#       {
+#         "name": "Euro Currency Tools",
+#         "file": "EUROTOOL.XLAM",
+#         "installed_before": false,
+#         "installed": false
+#       }
+#     ],
+#     "environment": {
+#       "windows": {
+#         "edition": "Core",
+#         "display_version": "26H2",
+#         "build": "26300.9974",
+#         "architecture": "ARM64"
+#       },
+#       "office": {
+#         "version": "16.0.20527.20196",
+#         "platform": "x64",
+#         "products": "O365HomePremRetail",
+#         "channel": "Current Channel"
+#       },
+#       "excel": {
+#         "version": "16.0",
+#         "build": "16.0.20527.20196",
+#         "build_number": 20527.0,
+#         "operating_system": "Windows (64-bit ARM) NT 10.00",
+#         "calculation_version": 191029,
+#         "standard_font": "Aptos Narrow",
+#         "standard_font_size": 11.0,
+#         "decimal_separator": ".",
+#         "thousands_separator": ",",
+#         "use_system_separators": true,
+#         "international": {
+#           "decimal": ".",
+#           "list": ",",
+#           "country": 1.0
+#         },
+#         "process": {
+#           "native_machine": "0xaa64",
+#           "process_machine": "0x8664"
+#         }
+#       },
+#       "edition": {
+#         "found": "Microsoft 365",
+#         "source": "office products"
+#       },
+#       "display": {
+#         "screen_px": [
+#           2560,
+#           1440
+#         ],
+#         "system_dpi": 96
+#       },
+#       "geometry": {
+#         "expected": {
+#           "screen_px": [
+#             2560,
+#             1440
+#           ],
+#           "system_dpi": 96,
+#           "excel_window_px": [
+#             -8,
+#             -8,
+#             2568,
+#             1400
+#           ],
+#           "usable_pt": [
+#             1920,
+#             863.25
+#           ]
+#         },
+#         "found": {
+#           "screen_px": [
+#             2560,
+#             1440
+#           ],
+#           "system_dpi": 96,
+#           "excel_window_px": "not shown"
+#         },
+#         "ok": true
+#       },
+#       "font_smoothing": {
+#         "expected": {
+#           "enabled": true,
+#           "type": "cleartype",
+#           "contrast": 1200,
+#           "orientation": "rgb",
+#           "directwrite": {}
+#         },
+#         "found": {
+#           "enabled": true,
+#           "type": "cleartype",
+#           "contrast": 1200,
+#           "orientation": "rgb",
+#           "directwrite": {}
+#         },
+#         "ok": true
+#       },
+#       "locale": {
+#         "name": "en-US",
+#         "decimal": ".",
+#         "list": ",",
+#         "short_date": "M/d/yyyy",
+#         "long_date": "dddd, MMMM d, yyyy",
+#         "time": "h:mm:ss tt",
+#         "ansi_code_page": 1252,
+#         "oem_code_page": 437,
+#         "two_digit_year_max": 2049,
+#         "sort_locale": "en-US",
+#         "sort_version": {
+#           "nls": 394498,
+#           "defined": 394498,
+#           "custom": "01000000ee575c1e00b4d0000bb1e11e"
+#         },
+#         "two_digit_year_max_setting": null
+#       },
+#       "fonts": [
+#         {
+#           "family": "Aptos",
+#           "style": "Bold",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos",
+#           "style": "Bold Italic",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos",
+#           "style": "Italic",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos",
+#           "style": "Regular",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Display",
+#           "style": "Bold",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Display",
+#           "style": "Bold Italic",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Display",
+#           "style": "Italic",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Display",
+#           "style": "Regular",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Narrow",
+#           "style": "Bold",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Narrow",
+#           "style": "Bold Italic",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Narrow",
+#           "style": "Italic",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Narrow",
+#           "style": "Regular",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Calibri",
+#           "style": "Bold",
+#           "version": "Version 6.27",
+#           "head_revision": 6.27,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Calibri",
+#           "style": "Bold Italic",
+#           "version": "Version 6.27",
+#           "head_revision": 6.27,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Calibri",
+#           "style": "Italic",
+#           "version": "Version 6.27",
+#           "head_revision": 6.27,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Calibri",
+#           "style": "Regular",
+#           "version": "Version 6.27",
+#           "head_revision": 6.27,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Cambria",
+#           "style": "Bold",
+#           "version": "Version 6.98",
+#           "head_revision": 6.98,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Cambria",
+#           "style": "Bold Italic",
+#           "version": "Version 6.98",
+#           "head_revision": 6.98,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Cambria",
+#           "style": "Italic",
+#           "version": "Version 6.98",
+#           "head_revision": 6.98,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Cambria",
+#           "style": "Regular",
+#           "version": "Version 6.99",
+#           "head_revision": 6.99001,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Segoe UI",
+#           "style": "Bold",
+#           "version": "Version 5.72",
+#           "head_revision": 5.72,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Segoe UI",
+#           "style": "Bold Italic",
+#           "version": "Version 5.72",
+#           "head_revision": 5.72,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Segoe UI",
+#           "style": "Italic",
+#           "version": "Version 5.72",
+#           "head_revision": 5.72,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Segoe UI",
+#           "style": "Regular",
+#           "version": "Version 5.72",
+#           "head_revision": 5.72,
+#           "cloud": false
+#         }
+#       ],
+#       "fonts_missing": [],
+#       "theme": {
+#         "office_ui_theme": 6,
+#         "windows_apps_light": 1,
+#         "windows_system_light": 1
+#       },
+#       "printer": {
+#         "paper": "A4",
+#         "paper_mm": [
+#           210.0,
+#           297.0
+#         ],
+#         "orientation": "portrait"
+#       },
+#       "checks": {
+#         "vba_warnings": 4,
+#         "dde_server_launch_disabled": true,
+#         "dde_server_lookup_disabled": true
+#       },
+#       "audit": false
+#     }
+#   }
+# method: the job beside this file opens each case's base (written by
+#   capture/pivot_regions.py) and reads each cell's displayed fill (read_format, display)
+case	cell	element
+compact	A1	pageFieldLabels
+compact	B1	pageFieldValues
+compact	C1	none
+compact	D1	none
+compact	E1	none
+compact	F1	none
+compact	G1	none
+compact	H1	none
+compact	A2	none
+compact	B2	none
+compact	C2	none
+compact	D2	none
+compact	E2	none
+compact	F2	none
+compact	G2	none
+compact	H2	none
+compact	A3	firstHeaderCell
+compact	B3	headerRow
+compact	C3	headerRow
+compact	D3	headerRow
+compact	E3	none
+compact	F3	none
+compact	G3	none
+compact	H3	none
+compact	A4	headerRow
+compact	B4	firstColumnSubheading
+compact	C4	firstColumnSubheading
+compact	D4	lastColumn
+compact	E4	none
+compact	F4	none
+compact	G4	none
+compact	H4	none
+compact	A5	firstRowSubheading
+compact	B5	firstRowSubheading
+compact	C5	firstRowSubheading
+compact	D5	lastColumn
+compact	E5	none
+compact	F5	none
+compact	G5	none
+compact	H5	none
+compact	A6	firstColumn
+compact	B6	wholeTable
+compact	C6	wholeTable
+compact	D6	lastColumn
+compact	E6	none
+compact	F6	none
+compact	G6	none
+compact	H6	none
+compact	A7	firstColumn
+compact	B7	wholeTable
+compact	C7	wholeTable
+compact	D7	lastColumn
+compact	E7	none
+compact	F7	none
+compact	G7	none
+compact	H7	none
+compact	A8	firstColumn
+compact	B8	wholeTable
+compact	C8	wholeTable
+compact	D8	lastColumn
+compact	E8	none
+compact	F8	none
+compact	G8	none
+compact	H8	none
+compact	A9	firstRowSubheading
+compact	B9	firstRowSubheading
+compact	C9	firstRowSubheading
+compact	D9	lastColumn
+compact	E9	none
+compact	F9	none
+compact	G9	none
+compact	H9	none
+compact	A10	firstColumn
+compact	B10	wholeTable
+compact	C10	wholeTable
+compact	D10	lastColumn
+compact	E10	none
+compact	F10	none
+compact	G10	none
+compact	H10	none
+compact	A11	firstColumn
+compact	B11	wholeTable
+compact	C11	wholeTable
+compact	D11	lastColumn
+compact	E11	none
+compact	F11	none
+compact	G11	none
+compact	H11	none
+compact	A12	firstColumn
+compact	B12	wholeTable
+compact	C12	wholeTable
+compact	D12	lastColumn
+compact	E12	none
+compact	F12	none
+compact	G12	none
+compact	H12	none
+compact	A13	firstRowSubheading
+compact	B13	firstRowSubheading
+compact	C13	firstRowSubheading
+compact	D13	lastColumn
+compact	E13	none
+compact	F13	none
+compact	G13	none
+compact	H13	none
+compact	A14	firstColumn
+compact	B14	wholeTable
+compact	C14	wholeTable
+compact	D14	lastColumn
+compact	E14	none
+compact	F14	none
+compact	G14	none
+compact	H14	none
+compact	A15	firstColumn
+compact	B15	wholeTable
+compact	C15	wholeTable
+compact	D15	lastColumn
+compact	E15	none
+compact	F15	none
+compact	G15	none
+compact	H15	none
+compact	A16	firstColumn
+compact	B16	wholeTable
+compact	C16	wholeTable
+compact	D16	lastColumn
+compact	E16	none
+compact	F16	none
+compact	G16	none
+compact	H16	none
+compact	A17	totalRow
+compact	B17	totalRow
+compact	C17	totalRow
+compact	D17	totalRow
+compact	E17	none
+compact	F17	none
+compact	G17	none
+compact	H17	none
+compact	A18	none
+compact	B18	none
+compact	C18	none
+compact	D18	none
+compact	E18	none
+compact	F18	none
+compact	G18	none
+compact	H18	none
+compact	A19	none
+compact	B19	none
+compact	C19	none
+compact	D19	none
+compact	E19	none
+compact	F19	none
+compact	G19	none
+compact	H19	none
+compact	A20	none
+compact	B20	none
+compact	C20	none
+compact	D20	none
+compact	E20	none
+compact	F20	none
+compact	G20	none
+compact	H20	none
+compact_stripes	A1	pageFieldLabels
+compact_stripes	B1	pageFieldValues
+compact_stripes	C1	none
+compact_stripes	D1	none
+compact_stripes	E1	none
+compact_stripes	F1	none
+compact_stripes	G1	none
+compact_stripes	H1	none
+compact_stripes	A2	none
+compact_stripes	B2	none
+compact_stripes	C2	none
+compact_stripes	D2	none
+compact_stripes	E2	none
+compact_stripes	F2	none
+compact_stripes	G2	none
+compact_stripes	H2	none
+compact_stripes	A3	firstHeaderCell
+compact_stripes	B3	headerRow
+compact_stripes	C3	headerRow
+compact_stripes	D3	headerRow
+compact_stripes	E3	none
+compact_stripes	F3	none
+compact_stripes	G3	none
+compact_stripes	H3	none
+compact_stripes	A4	headerRow
+compact_stripes	B4	firstColumnSubheading
+compact_stripes	C4	firstColumnSubheading
+compact_stripes	D4	lastColumn
+compact_stripes	E4	none
+compact_stripes	F4	none
+compact_stripes	G4	none
+compact_stripes	H4	none
+compact_stripes	A5	firstRowSubheading
+compact_stripes	B5	firstRowSubheading
+compact_stripes	C5	firstRowSubheading
+compact_stripes	D5	lastColumn
+compact_stripes	E5	none
+compact_stripes	F5	none
+compact_stripes	G5	none
+compact_stripes	H5	none
+compact_stripes	A6	firstColumn
+compact_stripes	B6	secondRowStripe
+compact_stripes	C6	secondRowStripe
+compact_stripes	D6	lastColumn
+compact_stripes	E6	none
+compact_stripes	F6	none
+compact_stripes	G6	none
+compact_stripes	H6	none
+compact_stripes	A7	firstColumn
+compact_stripes	B7	firstRowStripe
+compact_stripes	C7	firstRowStripe
+compact_stripes	D7	lastColumn
+compact_stripes	E7	none
+compact_stripes	F7	none
+compact_stripes	G7	none
+compact_stripes	H7	none
+compact_stripes	A8	firstColumn
+compact_stripes	B8	secondRowStripe
+compact_stripes	C8	secondRowStripe
+compact_stripes	D8	lastColumn
+compact_stripes	E8	none
+compact_stripes	F8	none
+compact_stripes	G8	none
+compact_stripes	H8	none
+compact_stripes	A9	firstRowSubheading
+compact_stripes	B9	firstRowSubheading
+compact_stripes	C9	firstRowSubheading
+compact_stripes	D9	lastColumn
+compact_stripes	E9	none
+compact_stripes	F9	none
+compact_stripes	G9	none
+compact_stripes	H9	none
+compact_stripes	A10	firstColumn
+compact_stripes	B10	secondRowStripe
+compact_stripes	C10	secondRowStripe
+compact_stripes	D10	lastColumn
+compact_stripes	E10	none
+compact_stripes	F10	none
+compact_stripes	G10	none
+compact_stripes	H10	none
+compact_stripes	A11	firstColumn
+compact_stripes	B11	firstRowStripe
+compact_stripes	C11	firstRowStripe
+compact_stripes	D11	lastColumn
+compact_stripes	E11	none
+compact_stripes	F11	none
+compact_stripes	G11	none
+compact_stripes	H11	none
+compact_stripes	A12	firstColumn
+compact_stripes	B12	secondRowStripe
+compact_stripes	C12	secondRowStripe
+compact_stripes	D12	lastColumn
+compact_stripes	E12	none
+compact_stripes	F12	none
+compact_stripes	G12	none
+compact_stripes	H12	none
+compact_stripes	A13	firstRowSubheading
+compact_stripes	B13	firstRowSubheading
+compact_stripes	C13	firstRowSubheading
+compact_stripes	D13	lastColumn
+compact_stripes	E13	none
+compact_stripes	F13	none
+compact_stripes	G13	none
+compact_stripes	H13	none
+compact_stripes	A14	firstColumn
+compact_stripes	B14	secondRowStripe
+compact_stripes	C14	secondRowStripe
+compact_stripes	D14	lastColumn
+compact_stripes	E14	none
+compact_stripes	F14	none
+compact_stripes	G14	none
+compact_stripes	H14	none
+compact_stripes	A15	firstColumn
+compact_stripes	B15	firstRowStripe
+compact_stripes	C15	firstRowStripe
+compact_stripes	D15	lastColumn
+compact_stripes	E15	none
+compact_stripes	F15	none
+compact_stripes	G15	none
+compact_stripes	H15	none
+compact_stripes	A16	firstColumn
+compact_stripes	B16	secondRowStripe
+compact_stripes	C16	secondRowStripe
+compact_stripes	D16	lastColumn
+compact_stripes	E16	none
+compact_stripes	F16	none
+compact_stripes	G16	none
+compact_stripes	H16	none
+compact_stripes	A17	totalRow
+compact_stripes	B17	totalRow
+compact_stripes	C17	totalRow
+compact_stripes	D17	totalRow
+compact_stripes	E17	none
+compact_stripes	F17	none
+compact_stripes	G17	none
+compact_stripes	H17	none
+compact_stripes	A18	none
+compact_stripes	B18	none
+compact_stripes	C18	none
+compact_stripes	D18	none
+compact_stripes	E18	none
+compact_stripes	F18	none
+compact_stripes	G18	none
+compact_stripes	H18	none
+compact_stripes	A19	none
+compact_stripes	B19	none
+compact_stripes	C19	none
+compact_stripes	D19	none
+compact_stripes	E19	none
+compact_stripes	F19	none
+compact_stripes	G19	none
+compact_stripes	H19	none
+compact_stripes	A20	none
+compact_stripes	B20	none
+compact_stripes	C20	none
+compact_stripes	D20	none
+compact_stripes	E20	none
+compact_stripes	F20	none
+compact_stripes	G20	none
+compact_stripes	H20	none
+outline	A1	pageFieldLabels
+outline	B1	pageFieldValues
+outline	C1	none
+outline	D1	none
+outline	E1	none
+outline	F1	none
+outline	G1	none
+outline	H1	none
+outline	A2	none
+outline	B2	none
+outline	C2	none
+outline	D2	none
+outline	E2	none
+outline	F2	none
+outline	G2	none
+outline	H2	none
+outline	A3	firstHeaderCell
+outline	B3	firstHeaderCell
+outline	C3	headerRow
+outline	D3	headerRow
+outline	E3	headerRow
+outline	F3	none
+outline	G3	none
+outline	H3	none
+outline	A4	headerRow
+outline	B4	headerRow
+outline	C4	firstColumnSubheading
+outline	D4	firstColumnSubheading
+outline	E4	lastColumn
+outline	F4	none
+outline	G4	none
+outline	H4	none
+outline	A5	firstRowSubheading
+outline	B5	firstRowSubheading
+outline	C5	firstRowSubheading
+outline	D5	firstRowSubheading
+outline	E5	lastColumn
+outline	F5	none
+outline	G5	none
+outline	H5	none
+outline	A6	firstColumn
+outline	B6	firstColumn
+outline	C6	wholeTable
+outline	D6	wholeTable
+outline	E6	lastColumn
+outline	F6	none
+outline	G6	none
+outline	H6	none
+outline	A7	firstColumn
+outline	B7	firstColumn
+outline	C7	wholeTable
+outline	D7	wholeTable
+outline	E7	lastColumn
+outline	F7	none
+outline	G7	none
+outline	H7	none
+outline	A8	firstRowSubheading
+outline	B8	firstRowSubheading
+outline	C8	firstRowSubheading
+outline	D8	firstRowSubheading
+outline	E8	lastColumn
+outline	F8	none
+outline	G8	none
+outline	H8	none
+outline	A9	firstColumn
+outline	B9	firstColumn
+outline	C9	wholeTable
+outline	D9	wholeTable
+outline	E9	lastColumn
+outline	F9	none
+outline	G9	none
+outline	H9	none
+outline	A10	firstColumn
+outline	B10	firstColumn
+outline	C10	wholeTable
+outline	D10	wholeTable
+outline	E10	lastColumn
+outline	F10	none
+outline	G10	none
+outline	H10	none
+outline	A11	firstRowSubheading
+outline	B11	firstRowSubheading
+outline	C11	firstRowSubheading
+outline	D11	firstRowSubheading
+outline	E11	lastColumn
+outline	F11	none
+outline	G11	none
+outline	H11	none
+outline	A12	firstColumn
+outline	B12	firstColumn
+outline	C12	wholeTable
+outline	D12	wholeTable
+outline	E12	lastColumn
+outline	F12	none
+outline	G12	none
+outline	H12	none
+outline	A13	firstColumn
+outline	B13	firstColumn
+outline	C13	wholeTable
+outline	D13	wholeTable
+outline	E13	lastColumn
+outline	F13	none
+outline	G13	none
+outline	H13	none
+outline	A14	totalRow
+outline	B14	totalRow
+outline	C14	totalRow
+outline	D14	totalRow
+outline	E14	totalRow
+outline	F14	none
+outline	G14	none
+outline	H14	none
+outline	A15	none
+outline	B15	none
+outline	C15	none
+outline	D15	none
+outline	E15	none
+outline	F15	none
+outline	G15	none
+outline	H15	none
+outline	A16	none
+outline	B16	none
+outline	C16	none
+outline	D16	none
+outline	E16	none
+outline	F16	none
+outline	G16	none
+outline	H16	none
+outline	A17	none
+outline	B17	none
+outline	C17	none
+outline	D17	none
+outline	E17	none
+outline	F17	none
+outline	G17	none
+outline	H17	none
+outline	A18	none
+outline	B18	none
+outline	C18	none
+outline	D18	none
+outline	E18	none
+outline	F18	none
+outline	G18	none
+outline	H18	none
+outline	A19	none
+outline	B19	none
+outline	C19	none
+outline	D19	none
+outline	E19	none
+outline	F19	none
+outline	G19	none
+outline	H19	none
+outline	A20	none
+outline	B20	none
+outline	C20	none
+outline	D20	none
+outline	E20	none
+outline	F20	none
+outline	G20	none
+outline	H20	none
+outline_stripes	A1	pageFieldLabels
+outline_stripes	B1	pageFieldValues
+outline_stripes	C1	none
+outline_stripes	D1	none
+outline_stripes	E1	none
+outline_stripes	F1	none
+outline_stripes	G1	none
+outline_stripes	H1	none
+outline_stripes	A2	none
+outline_stripes	B2	none
+outline_stripes	C2	none
+outline_stripes	D2	none
+outline_stripes	E2	none
+outline_stripes	F2	none
+outline_stripes	G2	none
+outline_stripes	H2	none
+outline_stripes	A3	firstHeaderCell
+outline_stripes	B3	firstHeaderCell
+outline_stripes	C3	headerRow
+outline_stripes	D3	headerRow
+outline_stripes	E3	headerRow
+outline_stripes	F3	none
+outline_stripes	G3	none
+outline_stripes	H3	none
+outline_stripes	A4	headerRow
+outline_stripes	B4	headerRow
+outline_stripes	C4	firstColumnSubheading
+outline_stripes	D4	firstColumnSubheading
+outline_stripes	E4	lastColumn
+outline_stripes	F4	none
+outline_stripes	G4	none
+outline_stripes	H4	none
+outline_stripes	A5	firstRowSubheading
+outline_stripes	B5	firstRowSubheading
+outline_stripes	C5	firstRowSubheading
+outline_stripes	D5	firstRowSubheading
+outline_stripes	E5	lastColumn
+outline_stripes	F5	none
+outline_stripes	G5	none
+outline_stripes	H5	none
+outline_stripes	A6	firstColumn
+outline_stripes	B6	firstColumn
+outline_stripes	C6	secondRowStripe
+outline_stripes	D6	secondRowStripe
+outline_stripes	E6	lastColumn
+outline_stripes	F6	none
+outline_stripes	G6	none
+outline_stripes	H6	none
+outline_stripes	A7	firstColumn
+outline_stripes	B7	firstColumn
+outline_stripes	C7	firstRowStripe
+outline_stripes	D7	firstRowStripe
+outline_stripes	E7	lastColumn
+outline_stripes	F7	none
+outline_stripes	G7	none
+outline_stripes	H7	none
+outline_stripes	A8	firstRowSubheading
+outline_stripes	B8	firstRowSubheading
+outline_stripes	C8	firstRowSubheading
+outline_stripes	D8	firstRowSubheading
+outline_stripes	E8	lastColumn
+outline_stripes	F8	none
+outline_stripes	G8	none
+outline_stripes	H8	none
+outline_stripes	A9	firstColumn
+outline_stripes	B9	firstColumn
+outline_stripes	C9	firstRowStripe
+outline_stripes	D9	firstRowStripe
+outline_stripes	E9	lastColumn
+outline_stripes	F9	none
+outline_stripes	G9	none
+outline_stripes	H9	none
+outline_stripes	A10	firstColumn
+outline_stripes	B10	firstColumn
+outline_stripes	C10	secondRowStripe
+outline_stripes	D10	secondRowStripe
+outline_stripes	E10	lastColumn
+outline_stripes	F10	none
+outline_stripes	G10	none
+outline_stripes	H10	none
+outline_stripes	A11	firstRowSubheading
+outline_stripes	B11	firstRowSubheading
+outline_stripes	C11	firstRowSubheading
+outline_stripes	D11	firstRowSubheading
+outline_stripes	E11	lastColumn
+outline_stripes	F11	none
+outline_stripes	G11	none
+outline_stripes	H11	none
+outline_stripes	A12	firstColumn
+outline_stripes	B12	firstColumn
+outline_stripes	C12	secondRowStripe
+outline_stripes	D12	secondRowStripe
+outline_stripes	E12	lastColumn
+outline_stripes	F12	none
+outline_stripes	G12	none
+outline_stripes	H12	none
+outline_stripes	A13	firstColumn
+outline_stripes	B13	firstColumn
+outline_stripes	C13	firstRowStripe
+outline_stripes	D13	firstRowStripe
+outline_stripes	E13	lastColumn
+outline_stripes	F13	none
+outline_stripes	G13	none
+outline_stripes	H13	none
+outline_stripes	A14	totalRow
+outline_stripes	B14	totalRow
+outline_stripes	C14	totalRow
+outline_stripes	D14	totalRow
+outline_stripes	E14	totalRow
+outline_stripes	F14	none
+outline_stripes	G14	none
+outline_stripes	H14	none
+outline_stripes	A15	none
+outline_stripes	B15	none
+outline_stripes	C15	none
+outline_stripes	D15	none
+outline_stripes	E15	none
+outline_stripes	F15	none
+outline_stripes	G15	none
+outline_stripes	H15	none
+outline_stripes	A16	none
+outline_stripes	B16	none
+outline_stripes	C16	none
+outline_stripes	D16	none
+outline_stripes	E16	none
+outline_stripes	F16	none
+outline_stripes	G16	none
+outline_stripes	H16	none
+outline_stripes	A17	none
+outline_stripes	B17	none
+outline_stripes	C17	none
+outline_stripes	D17	none
+outline_stripes	E17	none
+outline_stripes	F17	none
+outline_stripes	G17	none
+outline_stripes	H17	none
+outline_stripes	A18	none
+outline_stripes	B18	none
+outline_stripes	C18	none
+outline_stripes	D18	none
+outline_stripes	E18	none
+outline_stripes	F18	none
+outline_stripes	G18	none
+outline_stripes	H18	none
+outline_stripes	A19	none
+outline_stripes	B19	none
+outline_stripes	C19	none
+outline_stripes	D19	none
+outline_stripes	E19	none
+outline_stripes	F19	none
+outline_stripes	G19	none
+outline_stripes	H19	none
+outline_stripes	A20	none
+outline_stripes	B20	none
+outline_stripes	C20	none
+outline_stripes	D20	none
+outline_stripes	E20	none
+outline_stripes	F20	none
+outline_stripes	G20	none
+outline_stripes	H20	none
+tabular	A1	pageFieldLabels
+tabular	B1	pageFieldValues
+tabular	C1	none
+tabular	D1	none
+tabular	E1	none
+tabular	F1	none
+tabular	G1	none
+tabular	H1	none
+tabular	A2	none
+tabular	B2	none
+tabular	C2	none
+tabular	D2	none
+tabular	E2	none
+tabular	F2	none
+tabular	G2	none
+tabular	H2	none
+tabular	A3	firstHeaderCell
+tabular	B3	firstHeaderCell
+tabular	C3	headerRow
+tabular	D3	headerRow
+tabular	E3	headerRow
+tabular	F3	none
+tabular	G3	none
+tabular	H3	none
+tabular	A4	headerRow
+tabular	B4	headerRow
+tabular	C4	firstColumnSubheading
+tabular	D4	firstColumnSubheading
+tabular	E4	lastColumn
+tabular	F4	none
+tabular	G4	none
+tabular	H4	none
+tabular	A5	firstRowSubheading
+tabular	B5	firstColumn
+tabular	C5	wholeTable
+tabular	D5	wholeTable
+tabular	E5	lastColumn
+tabular	F5	none
+tabular	G5	none
+tabular	H5	none
+tabular	A6	firstRowSubheading
+tabular	B6	firstColumn
+tabular	C6	wholeTable
+tabular	D6	wholeTable
+tabular	E6	lastColumn
+tabular	F6	none
+tabular	G6	none
+tabular	H6	none
+tabular	A7	firstRowSubheading
+tabular	B7	firstColumn
+tabular	C7	wholeTable
+tabular	D7	wholeTable
+tabular	E7	lastColumn
+tabular	F7	none
+tabular	G7	none
+tabular	H7	none
+tabular	A8	firstSubtotalRow
+tabular	B8	firstSubtotalRow
+tabular	C8	firstSubtotalRow
+tabular	D8	firstSubtotalRow
+tabular	E8	lastColumn
+tabular	F8	none
+tabular	G8	none
+tabular	H8	none
+tabular	A9	firstRowSubheading
+tabular	B9	firstColumn
+tabular	C9	wholeTable
+tabular	D9	wholeTable
+tabular	E9	lastColumn
+tabular	F9	none
+tabular	G9	none
+tabular	H9	none
+tabular	A10	firstRowSubheading
+tabular	B10	firstColumn
+tabular	C10	wholeTable
+tabular	D10	wholeTable
+tabular	E10	lastColumn
+tabular	F10	none
+tabular	G10	none
+tabular	H10	none
+tabular	A11	firstRowSubheading
+tabular	B11	firstColumn
+tabular	C11	wholeTable
+tabular	D11	wholeTable
+tabular	E11	lastColumn
+tabular	F11	none
+tabular	G11	none
+tabular	H11	none
+tabular	A12	firstSubtotalRow
+tabular	B12	firstSubtotalRow
+tabular	C12	firstSubtotalRow
+tabular	D12	firstSubtotalRow
+tabular	E12	lastColumn
+tabular	F12	none
+tabular	G12	none
+tabular	H12	none
+tabular	A13	firstRowSubheading
+tabular	B13	firstColumn
+tabular	C13	wholeTable
+tabular	D13	wholeTable
+tabular	E13	lastColumn
+tabular	F13	none
+tabular	G13	none
+tabular	H13	none
+tabular	A14	firstRowSubheading
+tabular	B14	firstColumn
+tabular	C14	wholeTable
+tabular	D14	wholeTable
+tabular	E14	lastColumn
+tabular	F14	none
+tabular	G14	none
+tabular	H14	none
+tabular	A15	firstRowSubheading
+tabular	B15	firstColumn
+tabular	C15	wholeTable
+tabular	D15	wholeTable
+tabular	E15	lastColumn
+tabular	F15	none
+tabular	G15	none
+tabular	H15	none
+tabular	A16	firstSubtotalRow
+tabular	B16	firstSubtotalRow
+tabular	C16	firstSubtotalRow
+tabular	D16	firstSubtotalRow
+tabular	E16	lastColumn
+tabular	F16	none
+tabular	G16	none
+tabular	H16	none
+tabular	A17	totalRow
+tabular	B17	totalRow
+tabular	C17	totalRow
+tabular	D17	totalRow
+tabular	E17	totalRow
+tabular	F17	none
+tabular	G17	none
+tabular	H17	none
+tabular	A18	none
+tabular	B18	none
+tabular	C18	none
+tabular	D18	none
+tabular	E18	none
+tabular	F18	none
+tabular	G18	none
+tabular	H18	none
+tabular	A19	none
+tabular	B19	none
+tabular	C19	none
+tabular	D19	none
+tabular	E19	none
+tabular	F19	none
+tabular	G19	none
+tabular	H19	none
+tabular	A20	none
+tabular	B20	none
+tabular	C20	none
+tabular	D20	none
+tabular	E20	none
+tabular	F20	none
+tabular	G20	none
+tabular	H20	none
+tabular_stripes	A1	pageFieldLabels
+tabular_stripes	B1	pageFieldValues
+tabular_stripes	C1	none
+tabular_stripes	D1	none
+tabular_stripes	E1	none
+tabular_stripes	F1	none
+tabular_stripes	G1	none
+tabular_stripes	H1	none
+tabular_stripes	A2	none
+tabular_stripes	B2	none
+tabular_stripes	C2	none
+tabular_stripes	D2	none
+tabular_stripes	E2	none
+tabular_stripes	F2	none
+tabular_stripes	G2	none
+tabular_stripes	H2	none
+tabular_stripes	A3	firstHeaderCell
+tabular_stripes	B3	firstHeaderCell
+tabular_stripes	C3	headerRow
+tabular_stripes	D3	headerRow
+tabular_stripes	E3	headerRow
+tabular_stripes	F3	none
+tabular_stripes	G3	none
+tabular_stripes	H3	none
+tabular_stripes	A4	headerRow
+tabular_stripes	B4	headerRow
+tabular_stripes	C4	firstColumnSubheading
+tabular_stripes	D4	firstColumnSubheading
+tabular_stripes	E4	lastColumn
+tabular_stripes	F4	none
+tabular_stripes	G4	none
+tabular_stripes	H4	none
+tabular_stripes	A5	firstRowSubheading
+tabular_stripes	B5	firstColumn
+tabular_stripes	C5	firstRowStripe
+tabular_stripes	D5	firstRowStripe
+tabular_stripes	E5	lastColumn
+tabular_stripes	F5	none
+tabular_stripes	G5	none
+tabular_stripes	H5	none
+tabular_stripes	A6	firstRowSubheading
+tabular_stripes	B6	firstColumn
+tabular_stripes	C6	secondRowStripe
+tabular_stripes	D6	secondRowStripe
+tabular_stripes	E6	lastColumn
+tabular_stripes	F6	none
+tabular_stripes	G6	none
+tabular_stripes	H6	none
+tabular_stripes	A7	firstRowSubheading
+tabular_stripes	B7	firstColumn
+tabular_stripes	C7	firstRowStripe
+tabular_stripes	D7	firstRowStripe
+tabular_stripes	E7	lastColumn
+tabular_stripes	F7	none
+tabular_stripes	G7	none
+tabular_stripes	H7	none
+tabular_stripes	A8	firstSubtotalRow
+tabular_stripes	B8	firstSubtotalRow
+tabular_stripes	C8	firstSubtotalRow
+tabular_stripes	D8	firstSubtotalRow
+tabular_stripes	E8	lastColumn
+tabular_stripes	F8	none
+tabular_stripes	G8	none
+tabular_stripes	H8	none
+tabular_stripes	A9	firstRowSubheading
+tabular_stripes	B9	firstColumn
+tabular_stripes	C9	firstRowStripe
+tabular_stripes	D9	firstRowStripe
+tabular_stripes	E9	lastColumn
+tabular_stripes	F9	none
+tabular_stripes	G9	none
+tabular_stripes	H9	none
+tabular_stripes	A10	firstRowSubheading
+tabular_stripes	B10	firstColumn
+tabular_stripes	C10	secondRowStripe
+tabular_stripes	D10	secondRowStripe
+tabular_stripes	E10	lastColumn
+tabular_stripes	F10	none
+tabular_stripes	G10	none
+tabular_stripes	H10	none
+tabular_stripes	A11	firstRowSubheading
+tabular_stripes	B11	firstColumn
+tabular_stripes	C11	firstRowStripe
+tabular_stripes	D11	firstRowStripe
+tabular_stripes	E11	lastColumn
+tabular_stripes	F11	none
+tabular_stripes	G11	none
+tabular_stripes	H11	none
+tabular_stripes	A12	firstSubtotalRow
+tabular_stripes	B12	firstSubtotalRow
+tabular_stripes	C12	firstSubtotalRow
+tabular_stripes	D12	firstSubtotalRow
+tabular_stripes	E12	lastColumn
+tabular_stripes	F12	none
+tabular_stripes	G12	none
+tabular_stripes	H12	none
+tabular_stripes	A13	firstRowSubheading
+tabular_stripes	B13	firstColumn
+tabular_stripes	C13	firstRowStripe
+tabular_stripes	D13	firstRowStripe
+tabular_stripes	E13	lastColumn
+tabular_stripes	F13	none
+tabular_stripes	G13	none
+tabular_stripes	H13	none
+tabular_stripes	A14	firstRowSubheading
+tabular_stripes	B14	firstColumn
+tabular_stripes	C14	secondRowStripe
+tabular_stripes	D14	secondRowStripe
+tabular_stripes	E14	lastColumn
+tabular_stripes	F14	none
+tabular_stripes	G14	none
+tabular_stripes	H14	none
+tabular_stripes	A15	firstRowSubheading
+tabular_stripes	B15	firstColumn
+tabular_stripes	C15	firstRowStripe
+tabular_stripes	D15	firstRowStripe
+tabular_stripes	E15	lastColumn
+tabular_stripes	F15	none
+tabular_stripes	G15	none
+tabular_stripes	H15	none
+tabular_stripes	A16	firstSubtotalRow
+tabular_stripes	B16	firstSubtotalRow
+tabular_stripes	C16	firstSubtotalRow
+tabular_stripes	D16	firstSubtotalRow
+tabular_stripes	E16	lastColumn
+tabular_stripes	F16	none
+tabular_stripes	G16	none
+tabular_stripes	H16	none
+tabular_stripes	A17	totalRow
+tabular_stripes	B17	totalRow
+tabular_stripes	C17	totalRow
+tabular_stripes	D17	totalRow
+tabular_stripes	E17	totalRow
+tabular_stripes	F17	none
+tabular_stripes	G17	none
+tabular_stripes	H17	none
+tabular_stripes	A18	none
+tabular_stripes	B18	none
+tabular_stripes	C18	none
+tabular_stripes	D18	none
+tabular_stripes	E18	none
+tabular_stripes	F18	none
+tabular_stripes	G18	none
+tabular_stripes	H18	none
+tabular_stripes	A19	none
+tabular_stripes	B19	none
+tabular_stripes	C19	none
+tabular_stripes	D19	none
+tabular_stripes	E19	none
+tabular_stripes	F19	none
+tabular_stripes	G19	none
+tabular_stripes	H19	none
+tabular_stripes	A20	none
+tabular_stripes	B20	none
+tabular_stripes	C20	none
+tabular_stripes	D20	none
+tabular_stripes	E20	none
+tabular_stripes	F20	none
+tabular_stripes	G20	none
+tabular_stripes	H20	none

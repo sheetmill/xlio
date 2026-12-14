@@ -248,9 +248,11 @@ def mac() -> Path:
                 if not line.strip():
                     continue
                 r, c, pattern, red, green, blue = line.split(",")
-                rgb = None if pattern in ("pattern none", "-4142") else (
-                    f"{int(red):02X}{int(green):02X}{int(blue):02X}")  # fmt: skip
-                lines.append("\t".join([case, _cell(int(r) - 1, int(c) - 1), _named(rgb)]))
+                rgb = f"{int(red):02X}{int(green):02X}{int(blue):02X}"
+                # an element's color names it whatever pattern the Mac reports with it
+                named = ELEMENTS.get(rgb) or ("none" if pattern == "pattern none" else rgb)
+                raw = f"{pattern} {rgb}"
+                lines.append("\t".join([case, _cell(int(r) - 1, int(c) - 1), named, raw]))
             print(case, flush=True)
     finally:
         script.unlink(missing_ok=True)
@@ -261,8 +263,8 @@ def mac() -> Path:
         edition_line(),
         f"# captured: {datetime.date.today()}; method: each case's base (written by "
         "capture/pivot_regions.py) opened and each cell's displayed fill read through "
-        "AppleScript (display format)",
-        "\t".join(COLUMNS),
+        "AppleScript (display format); raw: the pattern and color it reported",
+        "\t".join([*COLUMNS, "raw"]),
     ]
     path = CAPTURES / f"{SUITE}.tsv"
     write_capture(path, head + lines)
