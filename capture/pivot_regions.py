@@ -9,9 +9,11 @@ outline and tabular form, two row fields with subtotals, a column field, a page 
 custom pivot style ``Probe`` (its cells' own formats and the table's ``formats`` dropped, so
 that only the style fills them): one element of each type, each a solid fill of its own
 (:func:`color`), and ``pivotTableStyleInfo`` naming it with the row and column headers and the
-last column shown, the stripes on (``*_stripes``) or off. Each case is opened and every cell of
-A1:H20 on sheet ``Pivot`` is read while open as the fill Excel displays (Windows: the job's
-``read_format`` with ``display``, an operation listed at
+last column shown, the stripes on (``*_stripes``), the column stripes alone
+(``*_column_stripes``) or none; beside the three forms, a table of three row fields, of two
+column fields, with the values field on the rows, and with two data fields on the columns.
+Each case is opened and every cell of A1:J36 on sheet ``Pivot`` is read while open as the fill
+Excel displays (Windows: the job's ``read_format`` with ``display``, an operation listed at
 https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 the Mac: AppleScript's ``display format``). Recorded per cell: the element whose fill it shows,
 ``none`` for no fill, or the color itself when it is no element's.
@@ -41,8 +43,16 @@ BASES = {
     "outline": "pivot_header_labels/out_page.before.xlsx",
     "tabular": "pivot_field_moves/tabular.xlsx",
 }
-CASES = [f"{form}{s}" for form in BASES for s in ("", "_stripes")]
-RANGE = "A1:H20"
+MORE = {
+    "deep": "pivot_conditions/deep.xlsx",  # three row fields
+    "columns": "pivot_conditions/columns.xlsx",  # two column fields
+    "values_rows": "pivot_build_options/values_rows.before.xlsx",  # the values field on rows
+    "values_columns": "pivot_build_options/values_first.before.xlsx",  # two data fields
+}
+BASES.update(MORE)
+CASES = [f"{form}{s}" for form in ("compact", "outline", "tabular") for s in ("", "_stripes")]
+CASES += [*MORE, "compact_column_stripes", "columns_stripes"]
+RANGE = "A1:J36"
 COLUMNS = ["case", "cell", "element"]
 
 
@@ -69,9 +79,10 @@ def _style() -> tuple[bytes, bytes]:
 
 
 def _base(case: str) -> bytes:
-    form = case.split("_")[0]
+    form = next(k for k in sorted(BASES, key=len, reverse=True) if case.startswith(k))
     data = (FILES / BASES[form]).read_bytes()
-    stripes = b"1" if case.endswith("_stripes") else b"0"
+    rows = b"1" if case.endswith("_stripes") and not case.endswith("column_stripes") else b"0"
+    columns = b"1" if case.endswith("_stripes") else b"0"
     dxfs, elements = _style()
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
@@ -115,7 +126,7 @@ def _base(case: str) -> bytes:
                 body = re.sub(
                     rb"<pivotTableStyleInfo\b[^>]*/>",
                     b'<pivotTableStyleInfo name="Probe" showRowHeaders="1" showColHeaders="1" '
-                    b'showRowStripes="' + stripes + b'" showColStripes="' + stripes
+                    b'showRowStripes="' + rows + b'" showColStripes="' + columns
                     + b'" showLastColumn="1"/>',
                     body,
                 )  # fmt: skip
@@ -203,9 +214,9 @@ _READ = """on run argv
 		try
 			open workbook workbook file name xlPath
 			set ws to worksheet "Pivot" of workbook xlName
-			repeat with r from 1 to 20
-				repeat with c from 1 to 8
-					set f to display format of (cell c of row r of range "A1:H20" of ws)
+			repeat with r from 1 to 36
+				repeat with c from 1 to 10
+					set f to display format of (cell c of row r of range "A1:J36" of ws)
 					set i to interior object of f
 					set p to pattern of i
 					set k to color of i

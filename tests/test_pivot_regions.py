@@ -24,7 +24,11 @@ def _captured(case: str) -> dict[tuple[int, int], str]:
     return out
 
 
-@pytest.mark.parametrize("case", CASES)
+CAPTURED = sorted({line.split("\t")[0] for line in WINDOWS.read_text(encoding="utf-8").splitlines()
+                   if line and not line.startswith(("#", "case\t"))} & set(CASES))  # fmt: skip
+
+
+@pytest.mark.parametrize("case", CAPTURED)
 def test_the_top_element_of_each_cell_is_the_one_excel_draws(case):
     from xlio._pivot_regions import regions
 
