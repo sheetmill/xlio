@@ -15,7 +15,7 @@ from typing import Any, BinaryIO, Literal, TypeAlias, cast, overload
 
 from xlio._cells import unescape
 from xlio._errors import ErrorCode
-from xlio._tables import AutoFilter, read_autofilter
+from xlio._tables import AutoFilter, TableStyleElementType, read_autofilter
 from xlio._types import Unparsed, choice, double, finite, flag, integer, local, unsigned
 
 CacheValue: TypeAlias = "str | float | bool | datetime.datetime | ErrorCode | None"
@@ -538,6 +538,30 @@ class PivotCache:
 
 
 @dataclass(frozen=True, slots=True)
+class PivotCellRegion:
+    """Which parts of its style a pivot table's cell takes, and where it stands in the table.
+
+    Attributes:
+        elements: The style's element types that cover the cell, spelled as stored, lowest first:
+            Excel draws the last over the others (capture ``pivot_regions``, Excel for Windows,
+            shows the top one; the order below it follows from the same rules).
+        row_line: The row line it is on, an index into ``PivotTable.row_items``, or ``None``
+            (a header row, a page field).
+        column_line: The column line it is in, an index into ``PivotTable.column_items``, or
+            ``None`` (a row label's column, a page field).
+        row_stripe: The row stripe a value cell is in, ``1`` or ``2``, where the style shows row
+            stripes; otherwise ``None``. Lines are counted one by one from the first row line.
+        column_stripe: The same for column stripes, columns counted from the first value column.
+    """
+
+    elements: tuple[TableStyleElementType, ...]
+    row_line: int | None = None
+    column_line: int | None = None
+    row_stripe: Literal[1, 2] | None = None
+    column_stripe: Literal[1, 2] | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class PivotTable:
     """A pivot table (a pivot table part, through the sheet's relationships).
 
@@ -668,6 +692,17 @@ class PivotTable:
     _outline_data: bool = field(default=False, repr=False)  # field's own form on the rows
     _data_position: int | None = field(default=None, repr=False)  # dataPosition: the values
     # field's place on its axis, kept while it is on none; None: the last
+
+    def regions(self) -> dict[tuple[int, int], PivotCellRegion]:
+        """Each cell of the table and its page fields, by (row, column), 1-based: its region.
+
+        Read from the table as stored, its location and its row and column lines, with no
+        refresh; the elements are those of its style's options (``style``), whichever style it
+        names. A cell no element covers is left out.
+        """
+        from xlio._pivot_regions import regions
+
+        return regions(self)
 
 
 _NO_INDENT = 127

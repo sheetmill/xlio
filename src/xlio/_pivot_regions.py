@@ -5,6 +5,7 @@ the elements of the style that cover it, lowest first, Excel drawing the last ov
 (capture ``pivot_regions``, Excel for Windows: a style whose every element has a fill of its own, on
 compact, outline and tabular tables, each cell's displayed fill named by its element):
 
+- every cell of the table's location: ``wholeTable``, below the rest;
 - the page fields: ``pageFieldLabels`` on a field's name, ``pageFieldValues`` on its item;
 - the row-label cells of each header row but the last: ``firstHeaderCell``; the last's, and the
   top row's other cells: ``headerRow``; each column level's row: its subheading
@@ -24,19 +25,29 @@ compact, outline and tabular tables, each cell's displayed fill named by its ele
 
 from __future__ import annotations
 
+from typing import Literal
+
 from xlio._clear import parse_box
-from xlio._pivot import PivotTable
+from xlio._pivot import PivotCellRegion, PivotTable
+from xlio._tables import TableStyleElementType
 
 _LEVELS = ("first", "second", "third")
 _GRAND, _DATA = "grand", "data"
 
 
-def _level(name: str, depth: int) -> str:
-    return f"{_LEVELS[min(depth, 2)]}{name}"
+def _level(name: str, depth: int) -> TableStyleElementType:
+    return f"{_LEVELS[min(depth, 2)]}{name}"  # type: ignore[return-value]
 
 
-def regions(table: PivotTable) -> dict[tuple[int, int], tuple[str, ...]]:
-    """Each cell (1-based row, column) of the table and its page fields: its elements in order."""
+_Lines = tuple[int | None, int | None, Literal[1, 2] | None, Literal[1, 2] | None]
+
+
+def _stripe(k: int) -> Literal[1, 2]:
+    return 2 if k % 2 else 1
+
+
+def regions(table: PivotTable) -> dict[tuple[int, int], PivotCellRegion]:
+    """Each cell (1-based row, column) of the table and its page fields: its region."""
     box = parse_box(table.location.ref)
     if box is None:
         return {}
@@ -50,10 +61,15 @@ def regions(table: PivotTable) -> dict[tuple[int, int], tuple[str, ...]]:
     last = style is None or style.show_last_column
     rows = list(table.row_fields)  # the values field (-2) a level of its own
     tabular = not table.compact and not table.outline
-    out: dict[tuple[int, int], list[str]] = {}
+    out: dict[tuple[int, int], list[TableStyleElementType]] = {}
+    lines: dict[tuple[int, int], _Lines] = {}
 
-    def add(r: int, c: int, element: str) -> None:
+    def add(r: int, c: int, element: TableStyleElementType) -> None:
         out.setdefault((r, c), []).append(element)
+
+    for r in range(top, bottom + 1):
+        for c in range(left, right + 1):
+            out[r, c] = ["wholeTable"]
 
     for k, _ in enumerate(table.page_fields):  # one per row above, a blank row between
         r = top - 1 - len(table.page_fields) + k
@@ -66,6 +82,8 @@ def regions(table: PivotTable) -> dict[tuple[int, int], tuple[str, ...]]:
     for r in range(top, top + head_rows):
         for c in range(left, right + 1):
             j = c - left - labels
+            if 0 <= j < len(column_lines):
+                lines[r, c] = (None, j, None, None)
             if c < left + labels:  # the row labels' cells: the last header row's are headerRow
                 add(r, c, "firstHeaderCell" if r < top + head_rows - 1 else "headerRow")
             elif r == top or not 0 <= j < len(column_lines):
@@ -82,6 +100,8 @@ def regions(table: PivotTable) -> dict[tuple[int, int], tuple[str, ...]]:
         r = top + head_rows + i
         depth = line.repeat + len(line.members)
         for c in range(left, right + 1):
+            j = c - left - labels
+            lines[r, c] = (i, j if 0 <= j < len(column_lines) else None, None, None)
             if line.type == _GRAND:
                 add(r, c, "totalRow")
             elif line.type != _DATA:  # a subtotal line
@@ -95,9 +115,9 @@ def regions(table: PivotTable) -> dict[tuple[int, int], tuple[str, ...]]:
                 else:
                     add(r, c, "firstColumn")
             else:
-                j = c - left - labels
                 column = column_lines[j] if 0 <= j < len(column_lines) else None
-                add(r, c, "wholeTable")
+                lines[r, c] = (i, lines[r, c][1], _stripe(i) if stripes else None,
+                               _stripe(j) if column_stripes else None)  # fmt: skip
                 if column_stripes:
                     add(r, c, "secondColumnStripe" if j % 2 else "firstColumnStripe")
                 if stripes:
@@ -110,4 +130,7 @@ def regions(table: PivotTable) -> dict[tuple[int, int], tuple[str, ...]]:
             for r in range(top + 1 if head_rows > 1 else top, bottom + 1):
                 if out.get((r, c), [""])[-1] != "totalRow":
                     add(r, c, "lastColumn")
-    return {k: tuple(v) for k, v in out.items()}
+    return {
+        k: PivotCellRegion(tuple(v), *lines.get(k, (None, None, None, None)))
+        for k, v in out.items()
+    }

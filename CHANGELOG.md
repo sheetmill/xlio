@@ -64,6 +64,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   set or the Column Labels cell typed over, and shown in that cell (capture `pivot_captions`).
 - `DrawingLine` reads a line's ends (`head`, `tail`, each a `LineEnd`: `type`, `width`,
   `length`, such as `triangle`, `med`, `lg`), and its `compound`, `cap`, `join` and `alignment`.
+- Each cell of a pivot table and its page fields with its region (`PivotTable.regions()`, by
+  row and column, 1-based, a `PivotCellRegion`): the element types of the table's style that
+  cover it, spelled as stored, lowest first; the row and column lines it is on; and the row and
+  column stripes a value cell is in, where the style shows them. Read from the table as stored,
+  with no refresh, in compact, outline and tabular form; Excel for Windows draws the top element
+  in every cell of the tables captured (`pivot_regions`).
 
 ### Changed
 - `DrawingLine.fill` gives the fill's element name, as the file stores it: `solidFill`, `noFill`,

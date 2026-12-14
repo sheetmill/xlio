@@ -30,8 +30,30 @@ CAPTURED = sorted({line.split("\t")[0] for line in WINDOWS.read_text(encoding="u
 
 @pytest.mark.parametrize("case", CAPTURED)
 def test_the_top_element_of_each_cell_is_the_one_excel_draws(case):
-    from xlio._pivot_regions import regions
-
     table = xlio.open(io.BytesIO(_base(case)))["Pivot"].pivot_tables[0]
-    found = {cell: stack[-1] for cell, stack in regions(table).items()}
+    found = {cell: region.elements[-1] for cell, region in table.regions().items()}
     assert found == _captured(case)
+
+
+def test_a_region_names_its_lines_and_stripes():
+    table = xlio.open(io.BytesIO(_base("compact_stripes")))["Pivot"].pivot_tables[0]
+    found = table.regions()
+    top = int(table.location.ref.split(":")[0][1:])
+    first = top + table.location.first_data_row
+    assert found[1, 1] == xlio.PivotCellRegion(("pageFieldLabels",))
+    assert (found[top, 1].row_line, found[top, 1].column_line) == (None, None)
+    assert found[top, 2].column_line == 0
+    label = found[first, 1]
+    assert (label.row_line, label.column_line, label.row_stripe) == (0, None, None)
+    value = found[first + 1, 3]
+    assert (value.row_line, value.column_line) == (1, 1)
+    assert (value.row_stripe, value.column_stripe) == (2, 2)  # both shown
+    assert (value.elements[0], value.elements[-1]) == ("wholeTable", "secondRowStripe")
+
+
+def test_every_cell_of_the_location_has_a_region():
+    table = xlio.open(io.BytesIO(_base("tabular")))["Pivot"].pivot_tables[0]
+    found = table.regions()
+    assert table.location.ref == "A3:E17"
+    assert {(r, c) for r in range(3, 18) for c in range(1, 6)} <= set(found)
+    assert all(found[r, c].elements[0] == "wholeTable" for r in range(3, 18) for c in range(1, 6))

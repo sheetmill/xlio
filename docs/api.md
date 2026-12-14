@@ -237,6 +237,9 @@
 .. autoclass:: xlio.PivotStyleInfo
    :members:
 
+.. autoclass:: xlio.PivotCellRegion
+   :members:
+
 .. autoclass:: xlio.PivotCache
    :members:
 
