@@ -1155,15 +1155,16 @@ def _column_heads(
     data = table.data_fields
     source_names = [f.name for f in table.cache.fields]
     grand = table.grand_total_caption or "Grand Total"
+    column_caption = table.column_header_caption or "Column Labels"
     if named:
         for k, i in enumerate(fields):
             # the table's own compact flag on: each axis's first header is its caption
             # (tests/files/pivot_formats, base_tab); the Values button among them
             name = table.data_caption if i == -2 else _header(table.fields[i])
-            head = "Column Labels" if k == 0 and table._compact_data and i != -2 else name
+            head = column_caption if k == 0 and table._compact_data and i != -2 else name
             cells[top, first_column + k] = (head, "button", 0, 0)
     else:
-        cells[top, first_column] = ("Column Labels", "button", 0, 0)
+        cells[top, first_column] = (column_caption, "button", 0, 0)
 
     def name_of(f: int) -> str:
         return names[fields[f]]

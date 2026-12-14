@@ -554,7 +554,8 @@ class PivotTable:
         column_items: Its columns, as stored.
         data_caption: The values field's caption (``dataCaption``).
         grand_total_caption: The grand totals' caption, or ``None`` (Excel's own).
-        row_header_caption: The row labels' caption, or ``None`` (Excel's own).
+        row_header_caption: The row labels' caption (``rowHeaderCaption``), or ``None``
+            (Excel's own, ``Row Labels``; capture ``pivot_captions``).
         row_grand_totals: The grand total row at the bottom shown (``rowGrandTotals``; the
             line Excel's UI calls grand totals for columns).
         column_grand_totals: The grand total column at the right shown (``colGrandTotals``;
@@ -607,6 +608,10 @@ class PivotTable:
         repeat_labels_on_pages: "Repeat row labels on each printed page" (``itemPrintTitles``).
         alt_title: The alternative text's title (the ``x14`` extension's ``altText``), or ``None``.
         alt_text: Its description (``altTextSummary``), or ``None``.
+        column_header_caption: The column labels' caption (``colHeaderCaption``: in compact form,
+            the header over the column fields), or ``None`` (Excel's own, ``Column Labels``).
+            Excel writes it when the caption is set or the header cell typed over, and keeps it
+            typed back as ``Column Labels`` (capture ``pivot_captions``).
 
     The options are as a file that does not name them has them; a table Excel makes has
     ``autofit_columns`` and ``repeat_labels_on_pages`` on and a ``compact_indent`` of 1.
@@ -658,6 +663,7 @@ class PivotTable:
     repeat_labels_on_pages: bool = False
     alt_title: str | None = None
     alt_text: str | None = None
+    column_header_caption: str | None = None
     _compact_data: bool = field(default=True, repr=False)  # compactData, outlineData: the values
     _outline_data: bool = field(default=False, repr=False)  # field's own form on the rows
     _data_position: int | None = field(default=None, repr=False)  # dataPosition: the values
@@ -1322,5 +1328,6 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         compact_indent=0 if indent == _NO_INDENT else (1 if indent is None else indent) + 1,
         alt_title=more.get("altText"),
         alt_text=more.get("altTextSummary"),
+        column_header_caption=_x(get("colHeaderCaption")),
         **options,
     )

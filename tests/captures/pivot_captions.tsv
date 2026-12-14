@@ -1,0 +1,9 @@
+# suite: pivot_captions (capture/pivot_captions.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-13; method: tests/files/excel/pivot_read.xlsx opened, a caption set through AppleScript (the pivot table's compact layout column header, compact layout row header or grand total name) or a value typed over the Column Labels cell (set value), and an .xlsx copy saved (kept as tests/files/pivot_captions/<case>.xlsx)
+case	outcome	rowHeaderCaption	colHeaderCaption	grandTotalCaption	A3	B3	A4	B4	F4
+column_property	saved		Quarters		Sum of Amount	Quarters	Row Labels	1.0	Grand Total
+row_property	saved	Regions			Sum of Amount	Column Labels	Regions	1.0	Grand Total
+grand_property	saved			All quarters	Sum of Amount	Column Labels	Row Labels	1.0	All quarters
+column_typed	saved		Quarters		Sum of Amount	Quarters	Row Labels	1.0	Grand Total
+column_typed_default	saved		Column Labels		Sum of Amount	Column Labels	Row Labels	1.0	Grand Total

@@ -471,6 +471,8 @@ def changed(data: bytes, old: PivotTable, new: PivotTable) -> bytes:
         new.grand_total_caption)  # fmt: skip
     say("rowHeaderCaption", old.row_header_caption, new.row_header_caption,
         new.row_header_caption)  # fmt: skip
+    say("colHeaderCaption", old.column_header_caption, new.column_header_caption,
+        new.column_header_caption)  # fmt: skip
     say("missingCaption", old.empty_text, new.empty_text, new.empty_text)
     say("showMissing", old.show_empty, new.show_empty, None if new.show_empty else "0")
     if old.error_text != new.error_text:

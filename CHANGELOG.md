@@ -59,6 +59,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `presets.shape(name)` and `presets.shape_names()`: each of the 186 presets' adjust defaults,
   guides, connection sites, text rectangle and paths (`PresetShape`, `PresetPath`). A guide's
   formula and every operand that may name a guide stay as stored, for an evaluator.
+- A pivot table's column header caption (`PivotTable.column_header_caption`, the definition's
+  `colHeaderCaption`): read, written by `set_pivot_table` as Excel writes it when the caption is
+  set or the Column Labels cell typed over, and shown in that cell (capture `pivot_captions`).
 - `DrawingLine` reads a line's ends (`head`, `tail`, each a `LineEnd`: `type`, `width`,
   `length`, such as `triangle`, `med`, `lg`), and its `compound`, `cap`, `join` and `alignment`.
 
