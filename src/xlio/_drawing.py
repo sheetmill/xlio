@@ -1140,8 +1140,10 @@ class VmlShape:
         text: The text box's runs (a control's caption, a note's text), in order.
         client_fields: Every child of ``x:ClientData`` by its name and text, in file order,
             repeated names kept (a multiple selection list box's ``Sel`` values).
-        tag: The shape's element, as stored without its prefix: ``shape``, or ``rect``,
-            ``roundrect``, ``oval``, ``line``, ``polyline``, ``curve``, ``arc`` or ``image``.
+        tag: The shape's element: its local name as the file spells it (``"rect"``, not
+            ``v:rect`` nor the namespaced ``{urn:schemas-microsoft-com:vml}rect``): ``shape``,
+            ``rect``, ``roundrect``, ``oval``, ``line``, ``polyline``, ``curve``, ``arc`` or
+            ``image``.
             Excel for Mac writes a drop-down it makes as ``v:rect`` (capture ``vml_elements``).
     """
 
