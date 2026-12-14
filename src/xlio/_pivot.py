@@ -1,7 +1,7 @@
 """Pivot tables: a sheet's pivot table parts and the cache definitions they read from.
 
 Read as the file stores them, values spelled as the file spells them; elements not modeled
-(formats, conditional formats, extensions) are kept in ``unparsed``. The
+(conditional formats, extensions) are kept in ``unparsed``. The
 cache's records are streamed on demand (``PivotCache.records``).
 """
 
@@ -15,6 +15,7 @@ from typing import Any, BinaryIO, Literal, TypeAlias, cast, overload
 
 from xlio._cells import unescape
 from xlio._errors import ErrorCode
+from xlio._styles import DifferentialFormat
 from xlio._tables import AutoFilter, TableStyleElementType, read_autofilter
 from xlio._types import Unparsed, choice, double, finite, flag, integer, local, unsigned
 
@@ -538,6 +539,70 @@ class PivotCache:
 
 
 @dataclass(frozen=True, slots=True)
+class PivotAreaReference:
+    """One field's part in a pivot area (``reference``): which of its items the area takes.
+
+    Attributes:
+        field: The field, by index; ``-2`` is the values field.
+        selected: The field's items are part of the area (``selected``); off, the reference only
+            places it.
+        items: The items, each an index into the field's items (the values field's: into the
+            data fields), in file order; empty for every item.
+        subtotals: The subtotal lines the area takes, by function (the flags ``defaultSubtotal``,
+            ``sumSubtotal``, ...), in the order of ``SubtotalFunction``.
+    """
+
+    field: int
+    selected: bool = True
+    items: tuple[int, ...] = ()
+    subtotals: tuple[SubtotalFunction, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class PivotFormat:
+    """A pivot table's own format of part of it (``formats/format``).
+
+    A differential format and the area it covers (``pivotArea``), the area's settings as stored.
+
+    Attributes:
+        dxf_id: The differential format's index as written (``dxfId``), or ``None``.
+        dxf: The differential format, or ``None`` when ``dxf_id`` leads nowhere.
+        type: The kind of area (``type``): ``normal`` (by references), ``data``, ``all``,
+            ``origin``, ``button``, ``topEnd``, ``topRight`` or ``none``.
+        data_only: Only value cells (``dataOnly``).
+        label_only: Only label cells (``labelOnly``).
+        outline: The area in outline form (``outline``).
+        grand_row: The grand total row (``grandRow``).
+        grand_col: The grand total column (``grandCol``).
+        field: A field, by index (``-2`` the values field), or ``None``.
+        axis: The axis it is on, or ``None``.
+        offset: A cell or range within the area (``offset``), such as ``A1`` or ``IV1``, or
+            ``None``.
+        references: Its fields' parts, in file order.
+        field_position: The field's place on its axis (``fieldPosition``), or ``None``.
+        collapsed_levels_are_subtotals: Collapsed items' lines count as their totals
+            (``collapsedLevelsAreSubtotals``).
+    """
+
+    dxf_id: int | None
+    dxf: DifferentialFormat | None
+    type: Literal["none", "normal", "data", "all", "origin", "button", "topEnd", "topRight"] = (
+        "normal"
+    )
+    data_only: bool = True
+    label_only: bool = False
+    outline: bool = True
+    grand_row: bool = False
+    grand_col: bool = False
+    field: int | None = None
+    axis: Axis | None = None
+    offset: str | None = None
+    references: tuple[PivotAreaReference, ...] = ()
+    field_position: int | None = None
+    collapsed_levels_are_subtotals: bool = False
+
+
+@dataclass(frozen=True, slots=True)
 class PivotCellRegion:
     """Which parts of its style a pivot table's cell takes, and where it stands in the table.
 
@@ -639,6 +704,10 @@ class PivotTable:
             the header over the column fields), or ``None`` (Excel's own, ``Column Labels``).
             Excel writes it when the caption is set or the header cell typed over, and keeps it
             typed back as ``Column Labels`` (capture ``pivot_captions``).
+        formats: Its own formats of parts of it (``formats``), in file order, a later one
+            winning what both set. A record of a shape not modeled (an area by position or by
+            cache index, an action other than formatting, an extension) is kept in ``unparsed``
+            instead (``formats/format``).
 
     The options are as a file that does not name them has them; a table Excel makes has
     ``autofit_columns`` and ``repeat_labels_on_pages`` on and a ``compact_indent`` of 1.
@@ -691,6 +760,7 @@ class PivotTable:
     alt_title: str | None = None
     alt_text: str | None = None
     column_header_caption: str | None = None
+    formats: tuple[PivotFormat, ...] = ()
     _compact_data: bool = field(default=True, repr=False)  # compactData, outlineData: the values
     _outline_data: bool = field(default=False, repr=False)  # field's own form on the rows
     _data_position: int | None = field(default=None, repr=False)  # dataPosition: the values
@@ -706,6 +776,21 @@ class PivotTable:
         from xlio._pivot_regions import regions
 
         return regions(self)
+
+    def format_cells(self, format: PivotFormat) -> frozenset[tuple[int, int]]:  # noqa: A002
+        """The cells, by (row, column), 1-based, that one of the table's formats covers.
+
+        Read from the table as stored, its location and its row and column lines, with no
+        refresh, by the rules Excel's refresh lays the formats by (``xlio.edit``'s
+        ``refresh_pivot``).
+
+        Raises:
+            ValueError: An area or a table of a shape whose cells have not been captured
+                (named in the message).
+        """
+        from xlio._pivot_formats import format_cells
+
+        return format_cells(self, format)
 
 
 _NO_INDENT = 127
@@ -1224,7 +1309,7 @@ def _filter(element: ET.Element, unparsed: list[Unparsed]) -> PivotFilter:
 
 _TABLE_MODELED = frozenset({
     "location", "pivotFields", "rowFields", "colFields", "pageFields", "dataFields", "rowItems",
-    "colItems", "pivotTableStyleInfo", "filters",
+    "colItems", "pivotTableStyleInfo", "filters", "formats",
 })  # fmt: skip
 
 
@@ -1238,8 +1323,16 @@ def _extended(ext_list: ET.Element) -> dict[str, str]:
             for k, v in x.attrib.items()}  # fmt: skip
 
 
-def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTable:
-    """A pivot table part's root element, read with the cache it names."""
+def read_pivot_table(
+    root: ET.Element,
+    part: str,
+    cache: PivotCache,
+    dxfs: Sequence[DifferentialFormat] = (),
+) -> PivotTable:
+    """A pivot table part's root element, read with the cache it names.
+
+    ``dxfs``: the workbook's differential formats, which its formats' ``dxfId`` index.
+    """
     get = root.get
     location = PivotLocation("", 0, 0, 0)
     fields: list[PivotField] = []
@@ -1252,6 +1345,7 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
     style = None
     more: dict[str, str] = {}
     filters: tuple[PivotFilter, ...] = ()
+    formats: list[PivotFormat] = []
     unparsed: list[Unparsed] = []
     for child in root:
         name = local(child.tag)
@@ -1323,6 +1417,14 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
             )
         elif name == "extLst":
             more = _extended(child)
+        elif name == "formats":
+            from xlio._pivot_formats import read_record
+
+            for record in child:
+                try:
+                    formats.append(read_record(record, dxfs))
+                except ValueError:  # a shape not modeled: kept whole
+                    unparsed.append(Unparsed(f"formats/{local(record.tag)}", record))
         if name not in _TABLE_MODELED:
             unparsed.append(Unparsed(f"pivotTableDefinition/{name}", child))
     options: dict[str, Any] = {k: flag(get(name), absent) for k, (name, absent) in OPTIONS.items()}
@@ -1367,5 +1469,6 @@ def read_pivot_table(root: ET.Element, part: str, cache: PivotCache) -> PivotTab
         alt_title=more.get("altText"),
         alt_text=more.get("altTextSummary"),
         column_header_caption=_x(get("colHeaderCaption")),
+        formats=tuple(formats),
         **options,
     )

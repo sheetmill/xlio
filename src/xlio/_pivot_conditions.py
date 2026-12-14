@@ -112,12 +112,12 @@ def placed(
         seen: list[Rectangle] = []
         for area in areas:
             pages = [r for r in area.references if r.field in g.page_fields]
-            if any(r.items is None or not g.page_matches(r) for r in pages):
+            if any(not r.items or not g.page_matches(r) for r in pages):
                 continue
             rest = tuple(r for r in area.references if r not in pages)
             # the values alone, as a normal area's
-            kind = "normal" if area.kind == "data" else area.kind
-            area = dataclasses.replace(area, kind=kind, references=rest)
+            kind = "normal" if area.type == "data" else area.type
+            area = dataclasses.replace(area, type=kind, references=rest)
             seen += rectangles(_cells(g, area))
         out[condition.priority] = seen
     return out

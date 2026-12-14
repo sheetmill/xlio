@@ -743,7 +743,8 @@ class Sheet:
             if cache_part is None or cache_part not in parts:
                 continue
             cache = self._workbook._pivot_cache(cache_part)
-            out.append(read_pivot_table(parts.xml(part), part, cache))
+            dxfs = self._workbook.styles.differential_formats
+            out.append(read_pivot_table(parts.xml(part), part, cache, dxfs))
         return tuple(out)
 
     @functools.cached_property

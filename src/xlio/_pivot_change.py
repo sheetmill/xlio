@@ -370,6 +370,10 @@ def _unmodeled(old: PivotTable, new: PivotTable) -> None:
     ]:
         raise ValueError("a calculated field or item changed: set_calculated_fields and "
                          "set_calculated_items do")  # fmt: skip
+    if [dataclasses.replace(f, dxf=None) for f in new.formats] != [
+        dataclasses.replace(f, dxf=None) for f in old.formats
+    ]:  # as written: the differential formats they name are the styles'
+        raise ValueError("a pivot table's formats changed (not modeled)")
     held, given = ([(u.path, ET.tostring(u.element)) for u in t.unparsed] for t in (old, new))
     if given != held:  # by what they say: two readings of one file hold elements of their own
         raise ValueError("what the reader does not model (PivotTable.unparsed) changed")

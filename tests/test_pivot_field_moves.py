@@ -63,7 +63,8 @@ def _given(held: xlio.PivotTable, after: xlio.PivotTable) -> xlio.PivotTable:
         dataclasses.replace(f, axis=h.axis, data_field=h.data_field,
                             multiple_items=h.multiple_items, items=h.items)
         for h, f in zip(held.fields, after.fields, strict=True))  # fmt: skip
-    return dataclasses.replace(after, cache=held.cache, unparsed=held.unparsed, fields=fields,
+    return dataclasses.replace(after, cache=held.cache, unparsed=held.unparsed,
+                               formats=held.formats, fields=fields,
                                calculated_items=held.calculated_items)  # fmt: skip
 
 

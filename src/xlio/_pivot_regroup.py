@@ -235,6 +235,7 @@ def over_both(wanted: PivotTable, table: PivotTable, plan: Regrouping) -> PivotT
         fields[k] = table.fields[k]
     return dataclasses.replace(
         wanted, cache=table.cache, fields=tuple(fields), unparsed=table.unparsed,
+        formats=table.formats,
         calculated_items=table.calculated_items,
         row_fields=tuple(map(to, wanted.row_fields)),
         column_fields=tuple(map(to, wanted.column_fields)),

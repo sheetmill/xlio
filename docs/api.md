@@ -240,6 +240,12 @@
 .. autoclass:: xlio.PivotCellRegion
    :members:
 
+.. autoclass:: xlio.PivotFormat
+   :members:
+
+.. autoclass:: xlio.PivotAreaReference
+   :members:
+
 .. autoclass:: xlio.PivotCache
    :members:
 

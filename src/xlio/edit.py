@@ -4261,7 +4261,7 @@ class Package:
                                          )  # fmt: skip
                 options = _layout_options(reading.parts.xml(table.part), table)
                 formats: tuple[Any, ...] = ()
-                if any(u.path == "pivotTableDefinition/formats" for u in table.unparsed):
+                if table.formats or any(u.path.startswith("formats/") for u in table.unparsed):
                     from xlio._pivot_formats import read_formats
 
                     formats = read_formats(reading.parts.xml(table.part))

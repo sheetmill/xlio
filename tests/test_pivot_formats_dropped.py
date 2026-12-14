@@ -131,7 +131,9 @@ def test_what_a_grouping_takes_is_told_for_every_table_on_the_cache(case):
         (wanted,) = [t for t in tables if (t.name == "PT") == (target == "PT")]
         with xlio.open(io.BytesIO(data)) as book:
             own = next(t for t in book["Pivot"].pivot_tables if t.name == wanted.name)
-        wanted = dataclasses.replace(wanted, unparsed=own.unparsed, filters=own.filters)
+        wanted = dataclasses.replace(
+            wanted, unparsed=own.unparsed, formats=own.formats, filters=own.filters
+        )
         out = io.BytesIO()
         taken = _checked(data, wanted, refreshes, ("Pivot", wanted.name))
         if case == "numbers" and n == 1:  # grouped in place: one rule of each table

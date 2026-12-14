@@ -40,7 +40,9 @@ def _regrouped(
     with xlio.open(io.BytesIO(data)) as book:
         held_tables = {t.name: t for t in book["Pivot"].pivot_tables}
     own = held_tables[wanted.name]
-    wanted = dataclasses.replace(wanted, unparsed=own.unparsed, filters=own.filters)
+    wanted = dataclasses.replace(
+        wanted, unparsed=own.unparsed, formats=own.formats, filters=own.filters
+    )
     refreshes = {("Pivot", t.name): _texts(_refresh_of(t, held, cells, driven)) for t in tables}
     out = io.BytesIO()
     with xlio.edit.open(io.BytesIO(data)) as package:

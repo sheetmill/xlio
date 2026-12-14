@@ -56,12 +56,15 @@ def _changed(case: str, platform: str) -> tuple[list, list]:
     (held,) = [t for t in xlio.open(io.BytesIO(data))["Pivot"].pivot_tables if t.name == "PT"]
     # Excel's, read from its part alone: what the reader does not model is the table's
     definition = dataclasses.replace(
-        _table(rows), unparsed=held.unparsed, calculated_items=held.calculated_items
+        _table(rows),
+        unparsed=held.unparsed,
+        formats=held.formats,
+        calculated_items=held.calculated_items,
     )
     refreshes = _captured(rows, data)
     if case in _OWN:  # its new cache, the one without a number for slicers
         definition, refresh = _own(rows)
-        definition = dataclasses.replace(definition, unparsed=held.unparsed)
+        definition = dataclasses.replace(definition, unparsed=held.unparsed, formats=held.formats)
         refreshes = {("Pivot", "PT"): refresh}
     if case == "source_headers":  # the table as it was: the refresh rebuilds its fields
         cache = dataclasses.replace(held.cache, source=definition.cache.source)

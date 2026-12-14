@@ -72,8 +72,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   depth, page fields wrapped, and the style's headers and last column shown or not; Excel for
   Windows draws the top element in every cell of the 22 tables captured (`pivot_regions`,
   `pivot_regions_more`).
+- A pivot table's own formats (`PivotTable.formats`, each a `PivotFormat`): the differential
+  format (`dxf_id`, and `dxf` from the workbook's styles) and the area it covers, its settings
+  as stored (`type`, `data_only`, `label_only`, `outline`, `grand_row`, `grand_col`, `field`,
+  `axis`, `offset`, `field_position`, `collapsed_levels_are_subtotals`) with its fields' parts
+  (`references`, each a `PivotAreaReference`: `field`, `selected`, `items`, `subtotals`).
+  `PivotTable.format_cells(format)` gives the cells a format covers, read from the table as
+  stored with no refresh, by the rules `xlio.edit`'s `refresh_pivot` lays formats by; the cells
+  Excel formatted in each workbook tested (`tests/files/pivot_formats`), and refused where that
+  refresh refuses, and for a table with blank lines after items.
 
 ### Changed
+- `PivotTable.unparsed` no longer lists a table's `formats`, read now as `PivotTable.formats`;
+  a record of a shape not modeled (an area by position or by cache index, an action other than
+  formatting) is listed alone, as `formats/format`. `set_pivot_table` refuses a definition
+  whose `formats` differ from the table's, as it refused one whose `unparsed` did.
 - `DrawingLine.fill` gives the fill's element name, as the file stores it: `solidFill`, `noFill`,
   `gradFill` or `pattFill` in place of `solid`, `none`, `gradient` or `pattern`. Its type
   `DrawingLineFill` is now `DrawingFillKind`, shared with a shape's fill, which may also be

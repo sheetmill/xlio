@@ -50,10 +50,17 @@ import dataclasses
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
 from typing import Any, NamedTuple
 
-from xlio._pivot import ALL_ITEMS, PivotTable
+from xlio._clear import parse_box
+from xlio._pivot import (
+    _AXES,
+    ALL_ITEMS,
+    PivotAreaReference,
+    PivotFormat,
+    PivotLine,
+    PivotTable,
+)
 from xlio._pivot_write import (
     FUNCTIONS,
     Layout,
@@ -61,6 +68,7 @@ from xlio._pivot_write import (
     _column_fields,
     chosen_items,
     identity,
+    normal_lines,
     page_places,
     pairs,
     row_levels,
@@ -68,8 +76,9 @@ from xlio._pivot_write import (
     value_columns,
     value_rows,
 )
+from xlio._styles import DifferentialFormat
 
-__all__ = ["PivotFormat", "cell_formats", "read_formats", "restyle"]
+__all__ = ["PivotFormat", "cell_formats", "format_cells", "read_formats", "restyle"]
 
 _VALUES = 4294967294  # the values field (-2) as an unsigned field index
 
@@ -85,35 +94,9 @@ _SUBTOTALS = frozenset({
 _REFERENCE = frozenset({"field", "count", "selected", "byPosition", "relative"}) | _SUBTOTALS
 
 
-@dataclass(frozen=True)
-class Reference:
-    field: int  # -2: the values field
-    selected: bool
-    items: tuple[int, ...] | None  # None: every item
-    subtotals: frozenset[str] = frozenset()  # the kinds of subtotal line its flags name
-
-    @property
-    def subtotal(self) -> bool:
-        return bool(self.subtotals)
-
-
-@dataclass(frozen=True)
-class PivotFormat:
-    """A record of ``<formats>``: its differential format and its area's settings."""
-
-    dxf: int | None
-    kind: str  # pivotArea type
-    data_only: bool
-    label_only: bool
-    outline: bool
-    grand_row: bool
-    grand_col: bool
-    field: int | None
-    axis: str | None
-    offset: str | None
-    references: tuple[Reference, ...]
-    position: int | None = None  # fieldPosition
-    collapsed: bool = False  # collapsedLevelsAreSubtotals
+def _kinds(ref: PivotAreaReference) -> frozenset[str]:
+    """The kinds of subtotal line a reference's flags name, as the lines name them."""
+    return frozenset("subtotal" if k == "default" else k for k in ref.subtotals)
 
 
 def _local(tag: str) -> str:
@@ -131,27 +114,51 @@ def read_formats(root: ET.Element) -> tuple[PivotFormat, ...]:
     Raises:
         ValueError: A record of a shape not modeled (named in the message).
     """
-    out: list[PivotFormat] = []
-    for formats in (c for c in root if _local(c.tag) == "formats"):
-        for record in formats:
-            if _local(record.tag) != "format":
-                raise ValueError(f"a pivot format record <{_local(record.tag)}>")
-            if record.get("action", "formatting") != "formatting":
-                raise ValueError(f"a pivot format whose action is {record.get('action')}")
-            areas = [c for c in record if _local(c.tag) == "pivotArea"]
-            if len(areas) != 1 or len(record) != 1:
-                raise ValueError("a pivot format with children besides its area")
-            out.append(_area(record.get("dxfId"), areas[0]))
-    return tuple(out)
+    return tuple(
+        read_record(record) for formats in root if _local(formats.tag) == "formats"
+        for record in formats
+    )  # fmt: skip
 
 
-def _area(dxf: str | None, area: ET.Element) -> PivotFormat:
+_TYPES = ("none", "normal", "data", "all", "origin", "button", "topEnd", "topRight")
+_FLAGS = (
+    "default", "sum", "countA", "avg", "max", "min", "product", "count", "stdDev", "stdDevP",
+    "var", "varP",
+)  # fmt: skip
+
+
+def read_record(record: ET.Element, dxfs: Sequence[DifferentialFormat] = ()) -> PivotFormat:
+    """One record of ``<formats>``, its differential format looked up in ``dxfs``.
+
+    Raises:
+        ValueError: A record of a shape not modeled (named in the message).
+    """
+    if _local(record.tag) != "format":
+        raise ValueError(f"a pivot format record <{_local(record.tag)}>")
+    if record.get("action", "formatting") != "formatting":
+        raise ValueError(f"a pivot format whose action is {record.get('action')}")
+    areas = [c for c in record if _local(c.tag) == "pivotArea"]
+    if len(areas) != 1 or len(record) != 1:
+        raise ValueError("a pivot format with children besides its area")
+    dxf = record.get("dxfId")
+    number = None if dxf is None else int(dxf)
+    found = dxfs[number] if number is not None and 0 <= number < len(dxfs) else None
+    return _area(number, areas[0], found)
+
+
+def _area(
+    dxf_id: int | None, area: ET.Element, dxf: DifferentialFormat | None = None
+) -> PivotFormat:
     a = area.attrib
     if set(a) - _AREA:
         raise ValueError(f"a pivot area with {sorted(set(a) - _AREA)[0]}")
     if _flag(a, "cacheIndex", False):
         raise ValueError("a pivot area by cache index")
-    references: list[Reference] = []
+    kind = a.get("type", "normal")
+    axis = a.get("axis")
+    if kind not in _TYPES or (axis is not None and axis not in _AXES):
+        raise ValueError(f"a pivot area of type {kind} on {axis}")
+    references: list[PivotAreaReference] = []
     for child in area:
         if _local(child.tag) != "references":
             raise ValueError(f"a pivot area with <{_local(child.tag)}>")
@@ -168,33 +175,30 @@ def _area(dxf: str | None, area: ET.Element) -> PivotFormat:
                 xs.append(int(x.get("v", "0")))
             index = int(r.get("field", "0"))
             references.append(
-                Reference(
+                PivotAreaReference(
                     field=-2 if index == _VALUES else index,
                     selected=_flag(r, "selected", True),
-                    items=tuple(xs) if xs else None,
-                    subtotals=frozenset(
-                        "subtotal" if k == "defaultSubtotal" else k.removesuffix("Subtotal")
-                        for k in _SUBTOTALS
-                        if _flag(r, k, False)
-                    ),
+                    items=tuple(xs),
+                    subtotals=tuple(k for k in _FLAGS if _flag(r, f"{k}Subtotal", False)),  # type: ignore[misc]
                 )
             )
     field = a.get("field")
     number = None if field is None else int(field)
     return PivotFormat(
-        dxf=None if dxf is None else int(dxf),
-        kind=a.get("type", "normal"),
+        dxf_id=dxf_id,
+        dxf=dxf,
+        type=kind,  # type: ignore[arg-type]
         data_only=_flag(a, "dataOnly", True),
         label_only=_flag(a, "labelOnly", False),
         outline=_flag(a, "outline", True),
         grand_row=_flag(a, "grandRow", False),
         grand_col=_flag(a, "grandCol", False),
         field=-2 if number in (_VALUES, -2) else number,
-        axis=a.get("axis"),
+        axis=axis,
         offset=a.get("offset"),
         references=tuple(references),
-        position=int(a["fieldPosition"]) if "fieldPosition" in a else None,
-        collapsed=_flag(a, "collapsedLevelsAreSubtotals", False),
+        field_position=int(a["fieldPosition"]) if "fieldPosition" in a else None,
+        collapsed_levels_are_subtotals=_flag(a, "collapsedLevelsAreSubtotals", False),
     )
 
 
@@ -253,10 +257,10 @@ class _Grid:
     def page_row(self, field: int) -> int:
         return self.top - 1 - len(self.page_fields) + self.page_fields.index(field)
 
-    def page_matches(self, ref: Reference) -> bool:
+    def page_matches(self, ref: PivotAreaReference) -> bool:
         """A page reference matches: no x, or x naming the chosen item ((All) matches no x)."""
         chosen = self.chosen[self.page_fields.index(ref.field)]
-        return ref.items is None or (chosen is not None and chosen in ref.items)
+        return not ref.items or (chosen is not None and chosen in ref.items)
 
     def separate(self, field: int) -> bool:
         """Whether ``field``'s totals are on a subtotal line of their own."""
@@ -294,7 +298,7 @@ class _Grid:
         return members[level] if level < len(members) and members[level] != ALL_ITEMS else None
 
     def column_picks(
-        self, refs: Sequence[Reference], collapsed: bool, outline: bool = False
+        self, refs: Sequence[PivotAreaReference], collapsed: bool, outline: bool = False
     ) -> set[int]:
         """The sheet columns whose values an area's column references select.
 
@@ -311,7 +315,7 @@ class _Grid:
         every = range(len(self.sheet_cols))
 
         def matches(k: int) -> bool:
-            return all(r.items is None or self.member(k, level[r.field]) in r.items
+            return all(not r.items or self.member(k, level[r.field]) in r.items
                        for r in refs)  # fmt: skip
 
         if not refs:
@@ -330,9 +334,9 @@ class _Grid:
                         else kinds[k] != "grand" and self._depth(k) == deepest + 1)}  # fmt: skip
         if not real:
             return {k for k in every if matches(k)}
-        flagged = [r for r in refs if r.subtotal]
+        flagged = [r for r in refs if bool(r.subtotals)]
         last = max(level[r.field] for r in real)
-        if flagged and outline and not flagged[0].selected and flagged[0].items is None:
+        if flagged and outline and not flagged[0].selected and not flagged[0].items:
             if level[flagged[0].field] == last:
                 return {k for k in carries if matches(k)}
             flagged = []
@@ -376,8 +380,10 @@ class _Grid:
                 for c in range(self.left, self.right + 1)}  # fmt: skip
 
 
-def _matches(members: tuple[int, ...], refs: Sequence[Reference], level: dict[int, int]) -> bool:
-    return all(r.items is None or members[level[r.field]] in r.items for r in refs)
+def _matches(
+    members: tuple[int, ...], refs: Sequence[PivotAreaReference], level: dict[int, int]
+) -> bool:
+    return all(not r.items or members[level[r.field]] in r.items for r in refs)
 
 
 def _values(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
@@ -398,10 +404,10 @@ def _values(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
             cols = {k for k, (_, _, kind, _) in enumerate(g.sheet_cols) if kind == "grand"}
             cols &= g.column_picks([r for r in refs if r.field == -2], False)
         else:  # the grand row's under the columns its references pick
-            cols = g.column_picks(refs, f.collapsed, f.outline)
+            cols = g.column_picks(refs, f.collapsed_levels_are_subtotals, f.outline)
         if g.vlevel is None and not g.on_rows:
             for r in data_refs:
-                if r.items is not None:
+                if r.items:
                     picked &= set(r.items)
         return {g.at(i, k, d) for i, k, d in g.values() if i in rows and k in cols
                 and d in picked}  # fmt: skip
@@ -409,12 +415,14 @@ def _values(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         return {g.at(i, 0, 0) for i in rows}
     cols = {0}
     for r in data_refs:
-        if r.items is not None:
+        if r.items:
             picked &= set(r.items)
     return {g.at(i, j, d) for i, j, d in g.values() if i in rows and j in cols and d in picked}
 
 
-def _column_labels(g: _Grid, refs: Sequence[Reference], heads: range) -> set[tuple[int, int]]:
+def _column_labels(
+    g: _Grid, refs: Sequence[PivotAreaReference], heads: range
+) -> set[tuple[int, int]]:
     """The column labels an area selects.
 
     The deepest referenced level's header row over each matching item line (an outer item's
@@ -422,7 +430,7 @@ def _column_labels(g: _Grid, refs: Sequence[Reference], heads: range) -> set[tup
     subtotal line's column down to the last header row.
     """
     level = {f: k for k, f in enumerate(g.levels)}
-    marked = [r for r in refs if r.subtotal]
+    marked = [r for r in refs if bool(r.subtotals)]
     real = [r for r in refs if r.field != -2]
     if len(marked) > 1 or (marked and level[marked[0].field] != max(level[r.field] for r in real)):
         raise ValueError("a pivot area of labels with subtotal flags on a field not the deepest")
@@ -432,7 +440,7 @@ def _column_labels(g: _Grid, refs: Sequence[Reference], heads: range) -> set[tup
         return set()  # the deepest one not selected (an outer one selected or not)
 
     def matches(k: int) -> bool:
-        return all(r.items is None or g.member(k, level[r.field]) in r.items for r in refs)
+        return all(not r.items or g.member(k, level[r.field]) in r.items for r in refs)
 
     out: set[tuple[int, int]] = set()
     for k, (_, members, kind, _) in enumerate(g.sheet_cols):
@@ -526,7 +534,7 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         (ref,) = data_refs
         if not ref.selected:  # as any label's (capture pivot_field_moves, two_c_hid)
             return set()
-        picked = range(g.data) if ref.items is None else ref.items
+        picked = ref.items or range(g.data)
         return {(g.header, g.first_column + d) for d in picked if 0 <= d < g.data}
     if not row_refs:
         raise ValueError("a pivot area referring to a field on no axis")
@@ -539,7 +547,7 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
     field = g.rows[deepest]
     last = g.left + g.span - 1
     out: set[tuple[int, int]] = set()
-    flagged = [r for r in row_refs if r.subtotal]
+    flagged = [r for r in row_refs if bool(r.subtotals)]
     if flagged:
         if len(flagged) > 1 and deepest < len(g.rows) - 1:  # (capture pivot_format_shapes)
             return set()
@@ -549,7 +557,7 @@ def _labels(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
             )
         for k, (members, kind) in enumerate(g.row_lines):
             if (
-                kind in flagged[0].subtotals
+                kind in _kinds(flagged[0])
                 and (kind != "subtotal" or g.separate(field))
                 and len(members) == deepest + 1
                 and _matches(members, row_refs, level)
@@ -634,7 +642,7 @@ def _page_area(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         if f.label_only or not f.data_only:
             cells |= _labels(g, rest)
         return cells
-    if any(r.subtotal for r in pages):
+    if any(bool(r.subtotals) for r in pages):
         return set()
     cells = set()
     labels = f.label_only or not f.data_only
@@ -723,15 +731,15 @@ def _row_lines(g: _Grid) -> list[_RowLine]:
     return out
 
 
-def _row_matches(g: _Grid, line: _RowLine, refs: Mapping[int, Reference]) -> bool:
+def _row_matches(g: _Grid, line: _RowLine, refs: Mapping[int, PivotAreaReference]) -> bool:
     for level, ref in refs.items():
         member = line.member(level, g.place)
-        if member is None or (ref.items is not None and member not in ref.items):
+        if member is None or (ref.items and member not in ref.items):
             return False
     return True
 
 
-def _row_references(g: _Grid, f: PivotFormat) -> dict[int, Reference]:
+def _row_references(g: _Grid, f: PivotFormat) -> dict[int, PivotAreaReference]:
     """An area's references to the row levels, the values field one of them, by level."""
     fields = [level.field for level in g.row_levels]
     return {fields.index(r.field): r for r in f.references if r.field in fields}
@@ -763,10 +771,12 @@ def _rows_picked(g: _Grid, f: PivotFormat) -> set[int]:
               and not (f.outline and ln.members[0] == ALL_ITEMS)}  # fmt: skip
     grand = {i for i, ln in hits.items() if ln.kind == "grand" and not real}
     flagged = [level for level, r in real.items() if r.subtotals]
-    named = refs[last].subtotals if last in flagged else frozenset()
+    named = _kinds(refs[last]) if last in flagged else frozenset()
     if len(flagged) > 1:  # two outer fields': no line (capture pivot_format_shapes)
         return set()
-    if f.collapsed:  # the items' own lines, where totals stand at the top, and their totals
+    if (
+        f.collapsed_levels_are_subtotals
+    ):  # the items' own lines, where totals stand at the top, and their totals
         own = {i for i, ln in inside.items() if len(ln.members) == deepest + 1}
         at = g.row_levels[deepest]
         if not (at.field < 0 or deepest == len(g.row_levels) - 1
@@ -813,7 +823,7 @@ def _row_label_cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
             out |= across(i, -1)
         return out
     refs = _row_references(g, f)
-    flagged = [level for level, r in refs.items() if r.subtotal and level != g.place]
+    flagged = [level for level, r in refs.items() if bool(r.subtotals) and level != g.place]
     deepest = max(flagged or refs)
     if flagged:
         for i, ln in enumerate(lines):
@@ -847,7 +857,7 @@ def _cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
         f = dataclasses.replace(
             f, references=tuple(r for r in f.references if r.field not in g.rows)
         )
-    if f.kind == "all":
+    if f.type == "all":
         if f.references or f.grand_row or f.grand_col:
             raise ValueError("a pivot area of type all with references")
         values = {g.at(i, j, d) for i, j, d in g.values()}
@@ -857,29 +867,29 @@ def _cells(g: _Grid, f: PivotFormat) -> set[tuple[int, int]]:
             cells = values
         else:
             cells = g.whole() | set(g.pages)
-    elif f.kind == "origin":  # above the row fields' buttons, or above the values without
+    elif f.type == "origin":  # above the row fields' buttons, or above the values without
         # row fields (capture pivot_axis_formats)
         last = g.header - 1 if g.rows or g.on_rows else g.first_row - 1
         cells = {(r, c) for r in range(g.top, last + 1) for c in range(g.left, g.left + g.span)}
-    elif f.kind == "topRight":
+    elif f.type == "topRight":
         # without column fields from the values' header (capture pivot_axis_formats); right of a
         # cell per column field, the values field one, compact too (captures pivot_col_formats,
         # topright; pivot_old_headers)
         names = len(g.levels or g.cols) or int(g.data > 1 and not g.on_rows)
         start = g.first_column + names
         cells = {(g.top, c) for c in range(start, g.right + 1)}
-    elif f.kind == "button":
+    elif f.type == "button":
         cells = _button(g, f)
-    elif f.kind == "normal" and any(r.field in g.page_fields for r in f.references):
+    elif f.type == "normal" and any(r.field in g.page_fields for r in f.references):
         cells = _page_area(g, f)
-    elif f.kind == "normal":
+    elif f.type == "normal":
         cells = set()
         if not f.label_only:
             cells |= _values(g, f)
         if f.label_only or not f.data_only:
             cells |= _labels(g, f)
     else:
-        raise ValueError(f"a pivot area of type {f.kind}")
+        raise ValueError(f"a pivot area of type {f.type}")
     return cells if f.offset is None else _offset(cells, f.offset)
 
 
@@ -904,18 +914,18 @@ def _check(
                          "and collapsed items")  # fmt: skip
     for record in formats:
         if (
-            record.kind == "button"
+            record.type == "button"
             and record.axis is not None
             and ((record.field in pages) != (record.axis == "axisPage"))
         ):
             raise ValueError("a pivot format on a page field's button off the page axis")
-        if record.kind == "button" and record.axis == "axisPage" and record.field is not None:
+        if record.type == "button" and record.axis == "axisPage" and record.field is not None:
             index = [p.field for p in table.page_fields].index(record.field)
-            if record.position not in (None, index):  # Excel rewrites it on a refresh
+            if record.field_position not in (None, index):  # Excel rewrites it on a refresh
                 raise ValueError("a pivot format on a page field's button at another position")
         for ref in record.references:
             if ref.field == -2:
-                if ref.items is not None and max(ref.items) >= len(table.data_fields):
+                if ref.items and max(ref.items) >= len(table.data_fields):
                     raise ValueError("a pivot format naming a data field the table lacks")
                 continue
             if not 0 <= ref.field < len(table.fields):
@@ -927,7 +937,7 @@ def _check(
                 old = new
             if not old and _off_axes(table, ref.field):  # dropped by the refresh (remapped)
                 continue
-            if ref.items is not None and max(ref.items) >= len(old):
+            if ref.items and max(ref.items) >= len(old):
                 raise ValueError("a pivot format naming an item that is not a data item")
 
 
@@ -955,9 +965,9 @@ def remapped(
     """
     out: list[PivotFormat | None] = []
     for record in formats:
-        refs: list[Reference | None] = []
+        refs: list[PivotAreaReference | None] = []
         for ref in record.references:
-            if ref.items is None or not 0 <= ref.field < len(table.fields):
+            if not ref.items or not 0 <= ref.field < len(table.fields):
                 refs.append(ref)
                 continue
             olds = [i for i in table.fields[ref.field].items if i.type == "data"]
@@ -1099,12 +1109,12 @@ def cell_formats(
     out: dict[tuple[int, int], list[tuple[int, frozenset[str]]]] = {}
     for record in formats:
         cells = _cells(g, record)
-        if record.dxf is None:
+        if record.dxf_id is None:
             continue
         # the row labels' columns are outlined apart: from the column labels where every label is
         # covered (capture pivot_formats_rows), from the values beside them (pivot_old_formats)
-        both = record.kind == "normal" and not (record.data_only or record.label_only)
-        apart = g.first_column if both or (record.kind == "all" and record.label_only) else None
+        both = record.type == "normal" and not (record.data_only or record.label_only)
+        apart = g.first_column if both or (record.type == "all" and record.label_only) else None
         for r, c in sorted(cells):
             # the sides on the outline of the cells the record covers (its borders draw it:
             # capture pivot_formats_styles)
@@ -1120,7 +1130,121 @@ def cell_formats(
                 if near not in cells
                 or (apart is not None and r >= g.top and (c < apart) != (near[1] < apart))
             )
-            out.setdefault((r, c), []).append((record.dxf, outer))
+            out.setdefault((r, c), []).append((record.dxf_id, outer))
+    return out
+
+
+def format_cells(table: PivotTable, record: PivotFormat) -> frozenset[tuple[int, int]]:
+    """The cells ``record`` covers in ``table`` as stored: its own lines, no refresh.
+
+    The lines are read as a refresh gives them (:func:`stored_lines`), the layout is the
+    table's location, and the cells come by the rules a refresh lays the records by.
+
+    Raises:
+        ValueError: A table or record outside the shapes captured (named).
+    """
+    box = parse_box(table.location.ref)
+    if box is None:
+        return frozenset()
+    if any(line.type == "blank" for line in table.row_items):
+        raise ValueError("pivot formats on a table with blank lines after items (not modeled)")
+    rows, columns = stored_lines(table)
+    axis = [i for i in (*table.row_fields, *table.column_fields) if i >= 0]
+    axis += [p.field for p in table.page_fields]
+    refresh = PivotRefresh(
+        source={},
+        items={
+            table.fields[i].name: [x for x in table.fields[i].items if x.type == "data"]
+            for i in axis
+        },
+        shared_items={},
+        row_lines=rows,
+        column_lines=columns,
+        values={},
+        refreshed_by=None,
+    )
+    refresh = normal_lines(table, refresh)
+    _check(table, refresh, [record], False)
+    loc = table.location
+    at = Layout(*box, loc.first_header_row, loc.first_data_row, loc.first_data_column, {},
+                len(table.page_fields))  # fmt: skip
+    return frozenset(_cells(_Grid(table, refresh, at), record))
+
+
+def _collapsed(table: PivotTable, members: tuple[int, ...]) -> bool:
+    """Whether the innermost of a row line's ``members`` is a collapsed item."""
+    if not members:
+        return False
+    field = [i for i in table.row_fields if i >= 0][len(members) - 1]
+    return not table.fields[field].items[members[-1]].show_details
+
+
+def stored_lines(table: PivotTable) -> tuple[list[PivotLine], list[PivotLine]]:
+    """The table's row and column lines as a refresh gives them, from its stored lines.
+
+    Members whole, each line once: the values field's member taken out where it is among the
+    axis's fields, a line per data field kept once, the grand total line without members; one
+    grand line where an axis has no fields of its own (the columns), or the values field alone
+    (the rows).
+    """
+    rows = [i for i in table.row_fields if i >= 0]
+    cols = [i for i in table.column_fields if i >= 0]
+    if -2 in table.row_fields:
+        row_lines = _rows_with_values(table) if rows else [PivotLine("grand", 0, ())]
+    elif rows:
+        row_lines = _axis_lines(table.row_items, table.row_fields)
+    else:
+        row_lines = [PivotLine("grand", 0, ())]
+    column_lines = (_axis_lines(table.column_items, table.column_fields) if cols
+                    else [PivotLine("grand", 0, ())])  # fmt: skip
+    return row_lines, column_lines
+
+
+def _axis_lines(lines: Sequence[PivotLine], axis: Sequence[int]) -> list[PivotLine]:
+    inner = len(axis) > 1 and -2 in axis  # the values field among them: each line once per field
+    place = list(axis).index(-2) if inner else 0
+    out: list[PivotLine] = []
+    previous: tuple[int, ...] = ()
+    for line in lines:
+        members = previous[: line.repeat] + tuple(line.members)
+        previous = members
+        if inner and line.data_field:
+            continue
+        if inner and line.type != "grand" and len(members) > place:  # the data member out
+            members = members[:place] + members[place + 1 :]
+        out.append(PivotLine("grand", 0, ()) if line.type == "grand"
+                   else PivotLine(line.type, 0, members))  # fmt: skip
+    return out
+
+
+def _rows_with_values(table: PivotTable) -> list[PivotLine]:
+    """The row lines of a table with its values on the rows: each line once."""
+    place = list(table.row_fields).index(-2)
+    seen: set[tuple[tuple[int, ...], str]] = set()
+    out: list[PivotLine] = []
+    previous: tuple[int, ...] = ()
+    for line in table.row_items:
+        hidden = (ALL_ITEMS,) * (line.repeat - len(previous))  # past a collapsed item's line
+        members = (*previous[: line.repeat], *hidden, *line.members)
+        previous = members
+        outer = tuple(m for m in members[:place] if m != ALL_ITEMS)
+        logical: tuple[tuple[int, ...], str]
+        if line.type == "grand":
+            logical = ((), "grand")
+        elif line.type == "data" and len(members) > place and _collapsed(table, outer):
+            logical = (outer, "data")
+        elif line.type != "data":  # a subtotal's line, without the data member inside it
+            cut = members[:place] + members[place + 1 :] if len(members) > place else members
+            logical = (cut, line.type)
+        elif len(members) <= place:  # an item's own line (compact form)
+            logical = (members, "data")
+        elif len(members) == place + 1 < len(table.row_fields):  # a data field's own line
+            continue
+        else:  # the data field's member at the values field's place
+            logical = (members[:place] + members[place + 1 :], "data")
+        if logical not in seen:
+            seen.add(logical)
+            out.append(PivotLine(logical[1], 0, logical[0]))  # type: ignore[arg-type]
     return out
 
 
