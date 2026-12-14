@@ -743,8 +743,16 @@ class Sheet:
             if cache_part is None or cache_part not in parts:
                 continue
             cache = self._workbook._pivot_cache(cache_part)
-            dxfs = self._workbook.styles.differential_formats
-            out.append(read_pivot_table(parts.xml(part), part, cache, dxfs))
+            styles = self._workbook.styles
+            table = read_pivot_table(parts.xml(part), part, cache, styles.differential_formats)
+            info = table.style
+            named = styles.table_style(info.name) if info is not None and info.name else None
+            if named is not None:  # its stripes' sizes, which regions() bands by
+                size: dict[str, int] = {e.type: e.size for e in named.elements}
+                first, second = size.get("firstRowStripe", 1), size.get("secondRowStripe", 1)
+                left, right = size.get("firstColumnStripe", 1), size.get("secondColumnStripe", 1)
+                table = dataclasses.replace(table, _bands=(first, second, left, right))
+            out.append(table)
         return tuple(out)
 
     @functools.cached_property

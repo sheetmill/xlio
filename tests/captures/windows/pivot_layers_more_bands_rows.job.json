@@ -1,0 +1,333 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261214-132127-pivot-layers-more-bands-rows",
+  "package": "xlio",
+  "purpose": "pivot_layers: open each workbook (a pivot table whose style lists some elements, some of them with a band size), read each cell's displayed fill and borders",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "tabular"
+            },
+            {
+              "field": "Size",
+              "orientation": "rows",
+              "position": 4
+            }
+          ]
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "read_format",
+          "range": "Pivot!A1:J56",
+          "props": [
+            "interior.color",
+            "interior.pattern",
+            "borders.left.line_style",
+            "borders.left.weight",
+            "borders.left.color",
+            "borders.top.line_style",
+            "borders.top.weight",
+            "borders.top.color",
+            "borders.right.line_style",
+            "borders.right.weight",
+            "borders.right.color",
+            "borders.bottom.line_style",
+            "borders.bottom.weight",
+            "borders.bottom.color"
+          ],
+          "display": true
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "tabular"
+            },
+            {
+              "field": "Size",
+              "orientation": "rows",
+              "position": 4
+            }
+          ]
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "read_format",
+          "range": "Pivot!A1:J56",
+          "props": [
+            "interior.color",
+            "interior.pattern",
+            "borders.left.line_style",
+            "borders.left.weight",
+            "borders.left.color",
+            "borders.top.line_style",
+            "borders.top.weight",
+            "borders.top.color",
+            "borders.right.line_style",
+            "borders.right.weight",
+            "borders.right.color",
+            "borders.bottom.line_style",
+            "borders.bottom.weight",
+            "borders.bottom.color"
+          ],
+          "display": true
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "tabular"
+            },
+            {
+              "field": "Size",
+              "orientation": "rows",
+              "position": 4
+            }
+          ]
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "read_format",
+          "range": "Pivot!A1:J56",
+          "props": [
+            "interior.color",
+            "interior.pattern",
+            "borders.left.line_style",
+            "borders.left.weight",
+            "borders.left.color",
+            "borders.top.line_style",
+            "borders.top.weight",
+            "borders.top.color",
+            "borders.right.line_style",
+            "borders.right.weight",
+            "borders.right.color",
+            "borders.bottom.line_style",
+            "borders.bottom.weight",
+            "borders.bottom.color"
+          ],
+          "display": true
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "tabular"
+            },
+            {
+              "field": "Size",
+              "orientation": "rows",
+              "position": 4
+            }
+          ]
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "read_format",
+          "range": "Pivot!A1:J56",
+          "props": [
+            "interior.color",
+            "interior.pattern",
+            "borders.left.line_style",
+            "borders.left.weight",
+            "borders.left.color",
+            "borders.top.line_style",
+            "borders.top.weight",
+            "borders.top.color",
+            "borders.right.line_style",
+            "borders.right.weight",
+            "borders.right.color",
+            "borders.bottom.line_style",
+            "borders.bottom.weight",
+            "borders.bottom.color"
+          ],
+          "display": true
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "tabular"
+            },
+            {
+              "field": "Size",
+              "orientation": "rows",
+              "position": 4
+            }
+          ]
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "read_format",
+          "range": "Pivot!A1:J56",
+          "props": [
+            "interior.color",
+            "interior.pattern",
+            "borders.left.line_style",
+            "borders.left.weight",
+            "borders.left.color",
+            "borders.top.line_style",
+            "borders.top.weight",
+            "borders.top.color",
+            "borders.right.line_style",
+            "borders.right.weight",
+            "borders.right.color",
+            "borders.bottom.line_style",
+            "borders.bottom.weight",
+            "borders.bottom.color"
+          ],
+          "display": true
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "pivot_settings",
+          "pivot": "PT",
+          "settings": [
+            {
+              "row_axis_layout": "tabular"
+            },
+            {
+              "field": "Size",
+              "orientation": "rows",
+              "position": 4
+            }
+          ]
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "read_format",
+          "range": "Pivot!A1:J56",
+          "props": [
+            "interior.color",
+            "interior.pattern",
+            "borders.left.line_style",
+            "borders.left.weight",
+            "borders.left.color",
+            "borders.top.line_style",
+            "borders.top.weight",
+            "borders.top.color",
+            "borders.right.line_style",
+            "borders.right.weight",
+            "borders.right.color",
+            "borders.bottom.line_style",
+            "borders.bottom.weight",
+            "borders.bottom.color"
+          ],
+          "display": true
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

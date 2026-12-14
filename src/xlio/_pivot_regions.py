@@ -18,9 +18,9 @@ peeled from the top case by case, and each element's extent, a style listing it 
   a column subtotal's own level; not shown, none of them;
 - a column subtotal's column, from the first row of column items to the bottom:
   ``firstSubtotalColumn`` (by depth);
-- every row line: the row stripes across it (``firstRowStripe`` on even lines,
-  ``secondRowStripe`` on odd ones, counted over every row line), the column stripes on its value
-  cells (``firstColumnStripe`` on even value columns, ``secondColumnStripe`` on odd);
+- every row line: the row stripes across it, the column stripes on its value cells, in bands
+  of the first stripe's size, then the second's (1 each unless the style sets them), counted
+  over every row line from the first, and over the value columns from the first;
 - with the style's row headers shown, every cell of the label columns, from the location's top
   row to its bottom: ``firstColumn``;
 - with the row headers shown, a group's line above the deepest field (compact and outline form):
@@ -31,8 +31,8 @@ peeled from the top case by case, and each element's extent, a style listing it 
 - with the last column shown, the grand total column below the header's first row (from the top
   when it is the only one) to the bottom: ``lastColumn``.
 
-Not captured: stripes and the first column on blank lines (given them as on other lines),
-stripes wider than one line, and the subtotal elements with the style's headers off (kept).
+Blank lines, stripes wider than one line and the style's headers off: capture
+``pivot_layers_more_blank_compact`` and its twins.
 """
 
 from __future__ import annotations
@@ -57,8 +57,9 @@ _RANK = {name: k for k, name in enumerate(PivotCellRegion.ORDER)}
 _Lines = tuple[int | None, int | None, Literal[1, 2] | None, Literal[1, 2] | None]
 
 
-def _stripe(k: int) -> Literal[1, 2]:
-    return 2 if k % 2 else 1
+def _stripe(k: int, first: int, second: int) -> Literal[1, 2]:
+    """The stripe the ``k``-th line or column is in: bands of ``first``, then ``second``."""
+    return 1 if k % (first + second) < first else 2
 
 
 def _pages(table: PivotTable, top: int, left: int) -> list[tuple[int, int]]:
@@ -158,14 +159,14 @@ def regions(table: PivotTable) -> dict[tuple[int, int], PivotCellRegion]:
             j = c - left - labels
             k = c - left  # the label column, where k < labels
             value = j >= 0
-            row_band = _stripe(i) if stripes else None
-            column_band = _stripe(j) if value and column_stripes else None
+            row_band = _stripe(i, *table._bands[:2]) if stripes else None
+            column_band = _stripe(j, *table._bands[2:]) if value and column_stripes else None
             column = j if 0 <= j < len(column_lines) else None
             lines[r, c] = (i, column, row_band, column_band)
             if column_band is not None:
-                add(r, c, "secondColumnStripe" if j % 2 else "firstColumnStripe")
+                add(r, c, "secondColumnStripe" if column_band == 2 else "firstColumnStripe")
             if row_band is not None:
-                add(r, c, "secondRowStripe" if i % 2 else "firstRowStripe")
+                add(r, c, "secondRowStripe" if row_band == 2 else "firstRowStripe")
             if not value and row_heads:
                 add(r, c, "firstColumn")
             if line.type == _GRAND:

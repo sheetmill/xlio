@@ -615,12 +615,14 @@ class PivotCellRegion:
             (a header row, a page field).
         column_line: The column line it is in, an index into ``PivotTable.column_items``, or
             ``None`` (a row label's column, a page field).
-        row_stripe: The row stripe a cell of an item's line is in, ``1`` or ``2``, its label
-            cells included, where the style shows row stripes; otherwise ``None`` (a subtotal,
-            blank or grand total line too). Lines are counted one by one from the first row
-            line, whatever their kind.
-        column_stripe: The column stripe a value cell of an item's line is in, the same way,
-            columns counted from the first value column.
+        row_stripe: The row stripe a cell of a row line is in, ``1`` or ``2``, its label cells
+            included, where the style shows row stripes; otherwise ``None``. Lines of every
+            kind are counted from the first row line, in bands of the first stripe's size, then
+            the second's (each 1 unless the style sets it; capture
+            ``pivot_layers_more_bands_rows``).
+        column_stripe: The column stripe a value cell of a row line is in, the same way,
+            columns counted from the first value column (capture
+            ``pivot_layers_more_bands_columns``).
     """
 
     ORDER: ClassVar[tuple[TableStyleElementType, ...]] = (
@@ -801,6 +803,9 @@ class PivotTable:
     formats: tuple[PivotFormat, ...] = ()
     _compact_data: bool = field(default=True, repr=False)  # compactData, outlineData: the values
     _outline_data: bool = field(default=False, repr=False)  # field's own form on the rows
+    _bands: tuple[int, int, int, int] = field(default=(1, 1, 1, 1), repr=False, compare=False)
+    # its style's stripe sizes (first and second row, first and second column), as the sheet
+    # reads them from the style the table names; 1 where it names none
     _data_position: int | None = field(default=None, repr=False)  # dataPosition: the values
     # field's place on its axis, kept while it is on none; None: the last
 
