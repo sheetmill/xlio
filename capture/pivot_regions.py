@@ -119,10 +119,16 @@ def _base(case: str) -> bytes:
                     count=1,
                 )
             elif info.filename.startswith("xl/worksheets/sheet"):
-                # the cells' own formats would cover the style's fills: dropped
+                # the cells' own formats and conditional formats would cover the style's fills
                 body = re.sub(rb'(<c\b[^>]*?) s="\d+"', rb"\1", body)
+                body = re.sub(rb"<conditionalFormatting\b.*?</conditionalFormatting>", b"", body,
+                              flags=re.S)  # fmt: skip
+                body = re.sub(rb"<x14:conditionalFormattings>.*?</x14:conditionalFormattings>",
+                              b"", body, flags=re.S)  # fmt: skip
             elif info.filename.startswith("xl/pivotTables/pivotTable"):
                 body = re.sub(rb"<formats\b[^>]*>.*?</formats>", b"", body, flags=re.S)
+                body = re.sub(rb"<conditionalFormats\b[^>]*>.*?</conditionalFormats>", b"", body,
+                              flags=re.S)  # fmt: skip
                 body = re.sub(
                     rb"<pivotTableStyleInfo\b[^>]*/>",
                     b'<pivotTableStyleInfo name="Probe" showRowHeaders="1" showColHeaders="1" '

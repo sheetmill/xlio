@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261214-091651-pivot-regions",
+  "job_id": "xlio-20261214-095948-pivot-regions",
   "package": "xlio",
   "purpose": "pivot_regions: open each workbook and read the fill Excel displays in each cell",
   "requires": {
@@ -25,7 +25,7 @@
         },
         {
           "op": "read_format",
-          "range": "Pivot!A1:H20",
+          "range": "Pivot!A1:J36",
           "props": [
             "interior.color",
             "interior.pattern"
@@ -47,7 +47,7 @@
         },
         {
           "op": "read_format",
-          "range": "Pivot!A1:H20",
+          "range": "Pivot!A1:J36",
           "props": [
             "interior.color",
             "interior.pattern"
@@ -69,7 +69,7 @@
         },
         {
           "op": "read_format",
-          "range": "Pivot!A1:H20",
+          "range": "Pivot!A1:J36",
           "props": [
             "interior.color",
             "interior.pattern"
@@ -91,7 +91,7 @@
         },
         {
           "op": "read_format",
-          "range": "Pivot!A1:H20",
+          "range": "Pivot!A1:J36",
           "props": [
             "interior.color",
             "interior.pattern"
@@ -113,7 +113,7 @@
         },
         {
           "op": "read_format",
-          "range": "Pivot!A1:H20",
+          "range": "Pivot!A1:J36",
           "props": [
             "interior.color",
             "interior.pattern"
@@ -135,7 +135,7 @@
         },
         {
           "op": "read_format",
-          "range": "Pivot!A1:H20",
+          "range": "Pivot!A1:J36",
           "props": [
             "interior.color",
             "interior.pattern"
@@ -145,6 +145,138 @@
         {
           "op": "save_as",
           "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read_format",
+          "range": "Pivot!A1:J36",
+          "props": [
+            "interior.color",
+            "interior.pattern"
+          ],
+          "display": true
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read_format",
+          "range": "Pivot!A1:J36",
+          "props": [
+            "interior.color",
+            "interior.pattern"
+          ],
+          "display": true
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read_format",
+          "range": "Pivot!A1:J36",
+          "props": [
+            "interior.color",
+            "interior.pattern"
+          ],
+          "display": true
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read_format",
+          "range": "Pivot!A1:J36",
+          "props": [
+            "interior.color",
+            "interior.pattern"
+          ],
+          "display": true
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read_format",
+          "range": "Pivot!A1:J36",
+          "props": [
+            "interior.color",
+            "interior.pattern"
+          ],
+          "display": true
+        },
+        {
+          "op": "save_as",
+          "name": "case10.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "read_format",
+          "range": "Pivot!A1:J36",
+          "props": [
+            "interior.color",
+            "interior.pattern"
+          ],
+          "display": true
+        },
+        {
+          "op": "save_as",
+          "name": "case11.saved.xlsx",
           "format": "xlsx"
         }
       ]
