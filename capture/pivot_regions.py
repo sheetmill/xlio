@@ -3,6 +3,8 @@
     uv run python -m capture.pivot_regions write JOB_ID OUT_DIR     # the Windows job
     uv run python -m capture.pivot_regions read JOB_DIR RESULT_DIR  # windows/pivot_regions.tsv
     uv run python -m capture.pivot_regions mac                      # pivot_regions.tsv
+    uv run python -m capture.pivot_regions write-more JOB_ID OUT_DIR  # the second Windows job
+    uv run python -m capture.pivot_regions read-more JOB_DIR RESULT_DIR
 
 Each case's base is a table Excel laid out, committed by another capture (:data:`BASES`: compact,
 outline and tabular form, two row fields with subtotals, a column field, a page field), given the
@@ -17,6 +19,11 @@ Excel displays (Windows: the job's ``read_format`` with ``display``, an operatio
 https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 the Mac: AppleScript's ``display format``). Recorded per cell: the element whose fill it shows,
 ``none`` for no fill, or the color itself when it is no element's.
+
+The second suite, ``pivot_regions_more`` (Windows only), has Excel lay each case out again
+(:data:`LAID`: blank lines, the style's flags off, three page fields over two columns or rows,
+field headers off, three and four row fields with subtotal rows), reads A1:N60 the same way and
+keeps the copy Excel saved, whose stored layout the reader takes.
 """
 
 from __future__ import annotations
@@ -32,7 +39,9 @@ from pathlib import Path
 from capture import apply_job, cli
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
+from capture.fixtures import strip
 from capture.paths import write_capture
+from capture.pivot_load import anonymous
 from capture.probe import CAPTURES, CONTAINER, ROOT, TIME_LIMIT, excel_version
 from xlio._tables import _ELEMENT_TYPES
 
@@ -80,9 +89,20 @@ def _style() -> tuple[bytes, bytes]:
 
 def _base(case: str) -> bytes:
     form = next(k for k in sorted(BASES, key=len, reverse=True) if case.startswith(k))
-    data = (FILES / BASES[form]).read_bytes()
-    rows = b"1" if case.endswith("_stripes") and not case.endswith("column_stripes") else b"0"
-    columns = b"1" if case.endswith("_stripes") else b"0"
+    rows = case.endswith("_stripes") and not case.endswith("column_stripes")
+    return _probe((FILES / BASES[form]).read_bytes(), rows, case.endswith("_stripes"))
+
+
+def _probe(
+    data: bytes,
+    rows: bool,
+    columns: bool,
+    flags: bool = True,
+    attributes: bytes = b"",
+) -> bytes:
+    """``data`` with the style ``Probe``, its stripes and other flags shown as given, and
+    ``attributes`` added to the table's ``pivotTableDefinition``."""
+    shown = b"1" if flags else b"0"
     dxfs, elements = _style()
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
@@ -131,11 +151,15 @@ def _base(case: str) -> bytes:
                               flags=re.S)  # fmt: skip
                 body = re.sub(
                     rb"<pivotTableStyleInfo\b[^>]*/>",
-                    b'<pivotTableStyleInfo name="Probe" showRowHeaders="1" showColHeaders="1" '
-                    b'showRowStripes="' + rows + b'" showColStripes="' + columns
-                    + b'" showLastColumn="1"/>',
+                    b'<pivotTableStyleInfo name="Probe" showRowHeaders="' + shown
+                    + b'" showColHeaders="' + shown + b'" showRowStripes="' + b"01"[rows:rows + 1]
+                    + b'" showColStripes="' + b"01"[columns:columns + 1]
+                    + b'" showLastColumn="' + shown + b'"/>',
                     body,
                 )  # fmt: skip
+                if attributes:
+                    body = body.replace(b"<pivotTableDefinition ", b"<pivotTableDefinition "
+                                        + attributes + b" ", 1)  # fmt: skip
             dst.writestr(info, body, compress_type=zipfile.ZIP_DEFLATED)
     return out.getvalue()
 
@@ -209,6 +233,137 @@ def windows_read(job: Path, result: Path) -> Path:
         (job / "job.json").read_text(encoding="utf-8"), encoding="utf-8"
     )
     return folder / f"{SUITE}.tsv"
+
+
+MORE_SUITE = "pivot_regions_more"
+MORE_RANGE = "A1:N60"
+KEPT = FILES / "pivot_regions"
+_REGION = {"field": "Region"}
+LAID: dict[str, tuple[str, bool, bool, bytes, list[dict[str, object]]]] = {
+    # case: base, row stripes, column stripes, the table's added attributes, settings
+    "blank_compact": ("compact", True, False, b"", [{**_REGION, "blank_line": True}]),
+    "blank_tabular": ("tabular", True, False, b"", [{**_REGION, "blank_line": True}]),
+    "flags_off_compact": ("compact", True, True, b"", []),
+    "flags_off_tabular": ("tabular", True, True, b"", []),
+    "pages_down": (
+        "compact",
+        False,
+        False,
+        b'pageWrap="2"',
+        [
+            {"field": "Size", "orientation": "filters"},
+            {"field": "Units", "orientation": "filters"},
+        ],
+    ),
+    "pages_over": (
+        "compact",
+        False,
+        False,
+        b'pageWrap="2" pageOverThenDown="1"',
+        [
+            {"field": "Size", "orientation": "filters"},
+            {"field": "Units", "orientation": "filters"},
+        ],
+    ),
+    "no_headers_compact": ("compact", True, False, b'showHeaders="0"', []),
+    "no_headers_tabular": ("tabular", True, False, b'showHeaders="0"', []),
+    "subtotals_tabular": (
+        "deep",
+        True,
+        False,
+        b"",
+        [
+            {"row_axis_layout": "tabular"},
+            {"field": "Size", "orientation": "rows", "position": 4},
+        ],
+    ),
+    "subtotals_outline": (
+        "deep",
+        True,
+        False,
+        b"",
+        [
+            {"row_axis_layout": "outline"},
+            {**_REGION, "subtotal_location": "bottom"},
+            {"field": "Product", "subtotal_location": "bottom"},
+        ],
+    ),
+}
+"""The cases Excel lays out again before reading: each base given ``Probe`` (``flags_off_*``
+with the row and column headers and the last column not shown), the attributes written into its
+``pivotTableDefinition`` (``pageWrap``, ``pageOverThenDown``, ``showHeaders``), then on Windows
+the settings applied (``pivot_settings``) and the table refreshed (``refresh_pivot``), which lays
+it out from them."""
+
+
+def more_bases(folder: Path) -> dict[str, Path]:
+    """Each laid-out case's base written into ``folder``."""
+    folder.mkdir(parents=True, exist_ok=True)
+    out = {}
+    for case, (base, rows, columns, attributes, _) in LAID.items():
+        data = (FILES / BASES[base]).read_bytes()
+        flags = not case.startswith("flags_off")
+        out[case] = folder / f"{case}.xlsx"
+        out[case].write_bytes(_probe(data, rows, columns, flags, attributes))
+    return out
+
+
+def _more_steps() -> dict[str, list[dict[str, object]]]:
+    read = {"op": "read_format", "range": f"Pivot!{MORE_RANGE}", "props": ["interior.color",
+            "interior.pattern"], "display": True}  # fmt: skip
+    out: dict[str, list[dict[str, object]]] = {}
+    for case, (*_, settings) in LAID.items():
+        steps: list[dict[str, object]] = []
+        if settings:
+            steps.append({"op": "pivot_settings", "pivot": "PT", "settings": settings})
+        out[case] = [*steps, {"op": "refresh_pivot", "pivot": "PT"}, read]
+    return out
+
+
+def more_write(job_id: str, out: Path) -> Path:
+    """The second Windows job's folder."""
+    purpose = (
+        f"{MORE_SUITE}: open each workbook, apply the case's pivot settings, refresh the pivot "
+        "table, read the fill Excel displays in each cell and save an .xlsx copy"
+    )
+    return apply_job.write(job_id, out, purpose, _more_steps(), more_bases(out / f"{job_id}.bases"))
+
+
+def more_read(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/pivot_regions_more.tsv``, its job, and the copies Excel saved
+    (``tests/files/pivot_regions/<case>.xlsx``, stripped)."""
+    outcome = json.loads((result / "result.json").read_text(encoding="utf-8"))
+    if outcome.get("status") != "ok":
+        raise SystemExit(f"the job did not end ok: {outcome.get('status')!r}")
+    KEPT.mkdir(parents=True, exist_ok=True)
+    lines = []
+    for k, (case, wb) in enumerate(zip(LAID, outcome["workbooks"], strict=True)):
+        failed = next((st for st in wb["steps"] if st["status"] != "ok"), None)
+        if failed is not None:
+            error = str(failed.get("result") or failed["status"]).replace("\t", " ")[:200]
+            lines.append("\t".join([case, "", "refused: " + error.replace("\n", " ")]))
+            continue
+        saved = result / "artifacts" / f"case{k:02d}.saved.xlsx"
+        (KEPT / f"{case}.xlsx").write_bytes(strip(anonymous(saved.read_bytes())))
+        step = next(st for st in wb["steps"] if st.get("op") == "read_format")
+        for r, row in enumerate(step["result"]["cells"]):
+            for c, cell in enumerate(row):
+                lines.append("\t".join([case, _cell(r, c), _named(_windows_fill(cell))]))
+    head = [
+        f"# suite: {MORE_SUITE} (capture/pivot_regions.py write-more, read-more); "
+        "Excel for Windows",
+        "# header (the job's result, copied whole):",
+        *("#   " + line for line in json.dumps(outcome.get("header", {}), indent=2).splitlines()),
+        "# method: the job beside this file opens each case's base (written by",
+        "#   capture/pivot_regions.py), applies its pivot settings (pivot_settings), refreshes the",
+        "#   pivot table (refresh_pivot), reads each cell's displayed fill (read_format, display)",
+        "#   and saves a copy, kept stripped as tests/files/pivot_regions/<case>.xlsx",
+        "\t".join(COLUMNS),
+    ]
+    folder = CAPTURES / "windows"
+    write_capture(folder / f"{MORE_SUITE}.tsv", head + lines)
+    (folder / f"{MORE_SUITE}.job.json").write_bytes((job / "job.json").read_bytes())
+    return folder / f"{MORE_SUITE}.tsv"
 
 
 _READ = """on run argv
@@ -293,4 +448,6 @@ if __name__ == "__main__":
         "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
         "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
         "mac": (mac, [], "run the capture in Excel for Mac"),
+        "write-more": (more_write, ["job_id", "out:path"], "write the second Windows job's folder"),
+        "read-more": (more_read, ["job:path", "result:path"], "read the second job's result"),
     })  # fmt: skip
