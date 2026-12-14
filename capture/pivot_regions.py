@@ -34,6 +34,7 @@ import json
 import re
 import subprocess
 import zipfile
+from collections.abc import Collection
 from pathlib import Path
 
 from capture import apply_job, cli
@@ -73,18 +74,32 @@ def color(k: int) -> str:
 ELEMENTS = {color(k): name for k, name in enumerate(_ELEMENT_TYPES)}
 
 
-def _style() -> tuple[bytes, bytes]:
-    """The style's differential formats and its ``tableStyle``."""
+def _border(k: int) -> str:
+    """The element's border: medium outer edges and thin inner lines, all in its color."""
+
+    def side(edge: str, style: str) -> str:
+        return f'<{edge} style="{style}"><color rgb="FF{color(k)}"/></{edge}>'
+
+    outer = "".join(side(e, "medium") for e in ("left", "right", "top", "bottom"))
+    inner = "".join(side(e, "thin") for e in ("vertical", "horizontal"))
+    return f"<border>{outer}{inner}</border>"
+
+
+def _style(kept: Collection[str] | None = None, borders: bool = False) -> tuple[bytes, bytes, int]:
+    """The style's differential formats, its ``tableStyle`` elements and their count.
+
+    ``kept``: the element types the style lists (all of them when ``None``); ``borders``: each
+    format sets the element's border (:func:`_border`) as well as its fill.
+    """
     dxfs = "".join(
         f'<dxf><fill><patternFill patternType="solid"><bgColor rgb="FF{color(k)}"/>'
-        "</patternFill></fill></dxf>"
+        f"</patternFill></fill>{_border(k) if borders else ''}</dxf>"
         for k in range(len(_ELEMENT_TYPES))
     )
-    elements = "".join(
-        f'<tableStyleElement type="{name}" dxfId="{{base}}{k}"/>'
-        for k, name in enumerate(_ELEMENT_TYPES)
-    )
-    return dxfs.encode(), elements.encode()
+    listed = [(k, n) for k, n in enumerate(_ELEMENT_TYPES) if kept is None or n in kept]
+    elements = "".join(f'<tableStyleElement type="{name}" dxfId="{{base}}{k}"/>'
+                       for k, name in listed)  # fmt: skip
+    return dxfs.encode(), elements.encode(), len(listed)
 
 
 def _base(case: str) -> bytes:
@@ -99,11 +114,13 @@ def _probe(
     columns: bool,
     flags: bool = True,
     attributes: bytes = b"",
+    kept: Collection[str] | None = None,
+    borders: bool = False,
 ) -> bytes:
     """``data`` with the style ``Probe``, its stripes and other flags shown as given, and
     ``attributes`` added to the table's ``pivotTableDefinition``."""
     shown = b"1" if flags else b"0"
-    dxfs, elements = _style()
+    dxfs, elements, listed = _style(kept, borders)
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
         for info in src.infolist():
@@ -124,8 +141,7 @@ def _probe(
                     elements,
                 )
                 style = (
-                    b'<tableStyle name="Probe" pivot="1" table="0" count="%d">'
-                    % len(_ELEMENT_TYPES)
+                    b'<tableStyle name="Probe" pivot="1" table="0" count="%d">' % listed
                     + numbered
                     + b"</tableStyle>"
                 )
