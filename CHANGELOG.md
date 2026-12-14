@@ -68,8 +68,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   row and column, 1-based, a `PivotCellRegion`): the element types of the table's style that
   cover it, spelled as stored, lowest first; the row and column lines it is on; and the row and
   column stripes a value cell is in, where the style shows them. Read from the table as stored,
-  with no refresh, in compact, outline and tabular form; Excel for Windows draws the top element
-  in every cell of the tables captured (`pivot_regions`).
+  with no refresh, in compact, outline and tabular form, with blank lines, subtotal lines at each
+  depth, page fields wrapped, and the style's headers and last column shown or not; Excel for
+  Windows draws the top element in every cell of the 22 tables captured (`pivot_regions`,
+  `pivot_regions_more`).
 
 ### Changed
 - `DrawingLine.fill` gives the fill's element name, as the file stores it: `solidFill`, `noFill`,

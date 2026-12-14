@@ -549,9 +549,12 @@ class PivotCellRegion:
             (a header row, a page field).
         column_line: The column line it is in, an index into ``PivotTable.column_items``, or
             ``None`` (a row label's column, a page field).
-        row_stripe: The row stripe a value cell is in, ``1`` or ``2``, where the style shows row
-            stripes; otherwise ``None``. Lines are counted one by one from the first row line.
-        column_stripe: The same for column stripes, columns counted from the first value column.
+        row_stripe: The row stripe a cell of an item's line is in, ``1`` or ``2``, its label
+            cells included, where the style shows row stripes; otherwise ``None`` (a subtotal,
+            blank or grand total line too). Lines are counted one by one from the first row
+            line, whatever their kind.
+        column_stripe: The column stripe a value cell of an item's line is in, the same way,
+            columns counted from the first value column.
     """
 
     elements: tuple[TableStyleElementType, ...]
