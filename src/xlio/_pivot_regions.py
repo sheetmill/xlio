@@ -36,6 +36,7 @@ from typing import Literal
 
 from xlio._clear import parse_box
 from xlio._pivot import PivotCellRegion, PivotTable
+from xlio._pivot_write import page_places
 from xlio._tables import TableStyleElementType
 
 _LEVELS = ("first", "second", "third")
@@ -55,18 +56,8 @@ def _stripe(k: int) -> Literal[1, 2]:
 
 def _pages(table: PivotTable, top: int, left: int) -> list[tuple[int, int]]:
     """Each page field's name cell, in the order of ``page_fields``."""
-    n = len(table.page_fields)
-    if not n:
-        return []
-    wrap = table.pages_per_line or n
-    groups = -(-n // wrap)
-    if table.pages_over_then_down:  # rows of up to ``wrap`` fields
-        places = [(k // wrap, k % wrap) for k in range(n)]
-        rows = groups
-    else:  # columns of up to ``wrap`` fields
-        places = [(k % wrap, k // wrap) for k in range(n)]
-        rows = min(n, wrap)
-    return [(top - 1 - rows + row, left + 3 * group) for row, group in places]
+    places, rows, _ = page_places(table)
+    return [(top - 1 - rows + row, left + 3 * pair) for row, pair in places]
 
 
 def regions(table: PivotTable) -> dict[tuple[int, int], PivotCellRegion]:
