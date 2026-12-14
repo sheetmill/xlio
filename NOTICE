@@ -7,11 +7,18 @@ src/xlio/data/presetTableStyles.xml
   inside
   https://ecma-international.org/wp-content/uploads/ECMA-376-1_5th_edition_december_2016.zip
   SHA-256 74c6cf73d551bb2bd33a51690d4922095260b6647b2a38fcbc0d6da6c6275d7e
-  It is included under Ecma International's text copyright policy, version 3 (December 2025),
-  which permits copying it into a standard conformant product provided that the notice below
-  is included on all such copies:
-  https://www.ecma-international.org/policies/by-ipr/ecma-text-copyright-policy/
-  Its default copyright notice follows.
+
+src/xlio/data/presetShapeDefinitions.xml
+  The definitions of the preset shape geometries, from the same edition, byte for byte as Ecma
+  International publishes it: the file presetShapeDefinitions.xml inside
+  OfficeOpenXML-DrawingMLGeometries.zip, inside the same archive as above.
+  SHA-256 2f7c868d857c1e3c4b5a6068759fe0e07d77ad58377a6618d1b02ba3507b6939
+
+Both are included under Ecma International's text copyright policy, version 3 (December 2025),
+which permits copying them into a standard conformant product provided that the notice below is
+included on all such copies:
+https://www.ecma-international.org/policies/by-ipr/ecma-text-copyright-policy/
+Its default copyright notice follows.
 
 ----------------------------------------------------------------------------------------------
 

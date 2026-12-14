@@ -104,6 +104,7 @@ results captured from Excel; see
 
 The code is under the MIT license
 ([`LICENSE`](https://github.com/sheetmill/xlio/blob/main/LICENSE)).
-`src/xlio/data/presetTableStyles.xml`, the built-in table and pivot table styles from ECMA-376,
-is under Ecma International's text copyright policy, as published by Ecma; see
+`src/xlio/data/presetTableStyles.xml` and `src/xlio/data/presetShapeDefinitions.xml`, the
+built-in table and pivot table styles and the preset shape geometries from ECMA-376, are under
+Ecma International's text copyright policy, as published by Ecma; see
 [`NOTICE`](https://github.com/sheetmill/xlio/blob/main/NOTICE).

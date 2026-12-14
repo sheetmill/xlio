@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   saved drawing's shapes in z-order (`DiagramShape`: box and text box in EMU from the frame's top
   left, rotation, flips, and its properties read as a shape's are). A part named but absent is
   listed by its kind (`Diagram.missing`), never refused.
+- `xlio/data/presetShapeDefinitions.xml`: the preset shape geometries of ECMA-376 Part 1, 5th
+  edition, byte for byte as Ecma International publishes them, under the notice in `NOTICE`.
 - `DrawingLine` reads a line's ends (`head`, `tail`, each a `LineEnd`: `type`, `width`,
   `length`, such as `triangle`, `med`, `lg`), and its `compound`, `cap`, `join` and `alignment`.
 

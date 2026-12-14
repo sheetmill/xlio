@@ -73,8 +73,9 @@ xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
 [xlrecalc](https://github.com/sheetmill/xlrecalc), which recalculates workbooks, and
 [sheetmosaic](https://github.com/sheetmill/sheetmosaic), which shows workbooks as Excel does.
 
-xlio includes Excel's built-in table and pivot table styles from ECMA-376, under Ecma
-International's copyright notice, which is reproduced in the `NOTICE` file of the source.
+xlio includes Excel's built-in table and pivot table styles and the preset shape geometries
+from ECMA-376, under Ecma International's copyright notice, which is reproduced in the `NOTICE`
+file of the source.
 
 ```{toctree}
 :maxdepth: 2
