@@ -1,4 +1,4 @@
-"""Excel's built-in table and pivot table styles, as data.
+"""Excel's built-in table and pivot table styles, and the preset shape geometries, as data.
 
 The 144 presets of ECMA-376 Part 1, 5th edition (``presetTableStyles.xml``, shipped in
 ``xlio/data`` as Ecma International publishes it, its notice in ``NOTICE``): 60 table styles
@@ -7,6 +7,11 @@ draws all 60 table presets exactly as the file defines them. Each preset comes w
 differential formats, read into the same records as a workbook's own (:class:`xlio.TableStyle`,
 :class:`xlio.DifferentialFormat`); :meth:`xlio.Styles.table_style` looks a workbook's own styles
 up first, then these.
+
+The preset shape geometries (``presetShapeDefinitions.xml``, from the same edition and shipped
+the same way) give each of the 186 presets' guides, adjust defaults, connection sites, text
+rectangle and paths (:func:`shape`, :class:`PresetShape`), a guide's formulas and the operands
+that may name one as stored; evaluating them is the consumer's.
 """
 
 from __future__ import annotations
@@ -16,11 +21,12 @@ import functools
 import importlib.resources
 import xml.etree.ElementTree as ET
 
+from xlio._shape_presets import PresetPath, PresetShape, shape, shape_names
 from xlio._styles import read_differential_formats
 from xlio._tables import TableStyle, read_table_styles
 from xlio._types import local
 
-__all__ = ["names", "table_style"]
+__all__ = ["PresetPath", "PresetShape", "names", "shape", "shape_names", "table_style"]
 
 
 @functools.cache

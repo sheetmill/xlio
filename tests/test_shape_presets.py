@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import xlio
-from xlio._shape_presets import shape, shape_names
+from xlio.presets import PresetPath, PresetShape, shape, shape_names
 
 DEFINITIONS = Path(xlio.__file__).with_name("data") / "presetShapeDefinitions.xml"
 
@@ -32,6 +32,8 @@ def test_186_presets_from_187_entries():
     assert len(names) == len(set(names)) == 186
     assert {"rect", "roundRect", "ellipse", "line", "straightConnector1", "cloud"} <= set(names)
     assert shape("nothing") is None
+    assert isinstance(shape("rect"), PresetShape)
+    assert all(isinstance(p, PresetPath) for p in shape("rect").paths)
 
 
 def test_a_preset_as_stored():
