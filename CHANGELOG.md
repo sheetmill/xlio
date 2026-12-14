@@ -88,7 +88,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A form control or note whose VML shape is not a `v:shape` (`v:rect`, `v:roundrect`, `v:oval`,
   `v:line`, ...) is read as a `VmlShape` (`VmlShape.tag` gives the element): it was missing from
-  `Sheet.legacy_drawing.shapes`.
+  `Sheet.legacy_drawing.shapes`. Excel for Mac writes a drop-down it makes as `v:rect` (capture
+  `vml_elements`).
 - A VML shape whose `x:ClientData` fields, or its `x:Anchor`, `x:Row` or `x:Column`, are left
   unclosed (VML that is not well-formed) has each field read: every other one was lost.
 - An object an anchor holds inside `mc:AlternateContent`, as Excel writes a slicer's or a

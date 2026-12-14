@@ -1094,7 +1094,9 @@ def read_drawing(
 # Every pattern stops at the next "<", so the scan is linear in the part's size.
 _SHAPE_ELEMENTS = (b"shape", b"rect", b"roundrect", b"oval", b"line", b"polyline", b"curve",
                    b"arc", b"image")  # fmt: skip
-"""VML's shape elements: each may carry client data (a control or a note)."""
+"""VML's shape elements: each may carry client data (a control or a note). Excel for Mac writes
+a drop-down it makes as ``v:rect``, the other controls as ``v:shape`` (capture
+``vml_elements``)."""
 _SHAPE = re.compile(
     rb"<(?:[A-Za-z_][\w.-]{0,40}:)?(" + b"|".join(_SHAPE_ELEMENTS) + rb")\b([^<>]{0,65536})>"
 )
@@ -1140,6 +1142,7 @@ class VmlShape:
             repeated names kept (a multiple selection list box's ``Sel`` values).
         tag: The shape's element, as stored without its prefix: ``shape``, or ``rect``,
             ``roundrect``, ``oval``, ``line``, ``polyline``, ``curve``, ``arc`` or ``image``.
+            Excel for Mac writes a drop-down it makes as ``v:rect`` (capture ``vml_elements``).
     """
 
     id: str | None

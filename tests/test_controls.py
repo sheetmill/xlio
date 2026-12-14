@@ -216,3 +216,26 @@ def test_every_vml_shape_element_is_read_with_its_tag():
     ]  # fmt: skip
     assert vml.shapes[1].client_fields == (("Sel", "2"),)
     assert vml.shapes[2].attributes["arcsize"] == "10923f"
+
+
+def test_controls_excel_made_each_with_its_vml_element():
+    sheet = xlio.open(PRESERVE.parent.parent / "vml_elements" / "made.xlsx")["One"]
+    vml = sheet.legacy_drawing
+    assert vml is not None
+    tags = {s.object_type: s.tag for s in vml.shapes}
+    assert tags == {
+        "Button": "shape",
+        "Checkbox": "shape",
+        "Radio": "shape",
+        "Drop": "rect",
+        "List": "shape",
+        "Spin": "shape",
+        "Scroll": "shape",
+        "GBox": "shape",
+        "Label": "shape",
+    }  # fmt: skip (capture vml_elements)
+    ids = {s.id for s in vml.shapes}
+    assert len(sheet.controls) == 9
+    assert all(f"_x0000_s{c.shape_id}" in ids for c in sheet.controls)
+    (drop,) = [c for c in sheet.controls if c.properties and c.properties.object_type == "Drop"]
+    assert drop.properties is not None
