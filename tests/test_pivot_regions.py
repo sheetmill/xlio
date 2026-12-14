@@ -59,7 +59,7 @@ def test_a_region_names_its_lines_and_stripes():
     found = table.regions()
     top = int(table.location.ref.split(":")[0][1:])
     first = top + table.location.first_data_row
-    assert found[1, 1] == xlio.PivotCellRegion(("pageFieldLabels",))
+    assert found[1, 1] == xlio.PivotCellRegion(("wholeTable", "pageFieldLabels"))
     assert (found[top, 1].row_line, found[top, 1].column_line) == (None, None)
     assert found[top, 2].column_line == 0
     label = found[first, 1]

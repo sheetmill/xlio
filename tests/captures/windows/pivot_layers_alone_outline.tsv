@@ -1,0 +1,911 @@
+# suite: pivot_layers_alone_outline (capture/pivot_layers.py write-alone, read-alone); Excel for Windows
+# header (the job's result, copied whole):
+#   {
+#     "format": 1,
+#     "runner_version": "0.1.111",
+#     "job_id": "xlio-20261214-122847-pivot-layers-alone-outline",
+#     "manifest_sha256": "13749b08ab5e6209b17e2d01a072048c006a6696c3d3e0f42d7d81179ffd23fd",
+#     "inputs": {
+#       "case00.xlsx": {
+#         "sha256": "41cb3eb98363a7b8317193b7ba6f911e3653d480d572049519e76602f6496c46",
+#         "bytes": 12681
+#       },
+#       "case01.xlsx": {
+#         "sha256": "6e675a41745ff1368f7f673ffbb09d536456b5f47d5ebb47d5fe0ef9941ef510",
+#         "bytes": 12691
+#       },
+#       "case02.xlsx": {
+#         "sha256": "cf61ef0aee6ca03c609af062924691634be0740c25c0c8c4440e94c78092f850",
+#         "bytes": 12690
+#       },
+#       "case03.xlsx": {
+#         "sha256": "906bbc8b90be22d2cf871bd77ec223da227ea1211840d353abca6d1e04a05259",
+#         "bytes": 12689
+#       },
+#       "case04.xlsx": {
+#         "sha256": "b1990c71278168202814bd75f32148d5914192c75128c3102a49f808b643901a",
+#         "bytes": 12689
+#       },
+#       "case05.xlsx": {
+#         "sha256": "e57cb906501adce2c11d76f31daec85695fdacf9f705a8e677364530bb731d3a",
+#         "bytes": 12686
+#       },
+#       "case06.xlsx": {
+#         "sha256": "eeca165c8b1fb3208e37afd334a7f46e59b68a97fa46cfb7b060b4fb2b55d87a",
+#         "bytes": 12686
+#       },
+#       "case07.xlsx": {
+#         "sha256": "0307dd9bb6f850909c5bd5d9a003ab5113e1be48b9877e843dfc9b3eca8b15a1",
+#         "bytes": 12687
+#       },
+#       "case08.xlsx": {
+#         "sha256": "3a2e2fc66cdd5f78ded334c7af28734c255f267a19e83d41c891af85875c56f3",
+#         "bytes": 12689
+#       },
+#       "case09.xlsx": {
+#         "sha256": "05598768b4e7809cc95b2dcbe1f0f14ca2c5334adbc547f435319f2d7d6c2f6c",
+#         "bytes": 12688
+#       },
+#       "case10.xlsx": {
+#         "sha256": "3ad4ea10d13fb4604902e36dc2b469fb6e8d97d114eb20b9aa0181d874fa23b4",
+#         "bytes": 12687
+#       },
+#       "case11.xlsx": {
+#         "sha256": "9e6a6749e9a8f7c7f99cc2fe71cc31711be1c5a1084926151ac333b0617f8138",
+#         "bytes": 12693
+#       },
+#       "case12.xlsx": {
+#         "sha256": "bd8f493461d8e602fd57fe35048c79b16891e64eae4a7b64aad61c3119190347",
+#         "bytes": 12693
+#       },
+#       "case13.xlsx": {
+#         "sha256": "2d66455d7a2c5027948bc5dc5bdc70b05fb66f645c2549976a796a0869de6935",
+#         "bytes": 12693
+#       },
+#       "case14.xlsx": {
+#         "sha256": "f48e4ed3beb49c0800e3483b5e82dacaca119614348f0145c119ac702b47e922",
+#         "bytes": 12692
+#       },
+#       "case15.xlsx": {
+#         "sha256": "1d962354776677a8af3568b00eba3a1795855ae951cd3d4a1d559c114ff03117",
+#         "bytes": 12692
+#       },
+#       "case16.xlsx": {
+#         "sha256": "4c202bd646eb91e816ef8bc2de1115d93ba8321f21603f6835bfbc23969c03ee",
+#         "bytes": 12691
+#       },
+#       "case17.xlsx": {
+#         "sha256": "3b8f0876c35b406653837c14eafdfb624d80980fa266343f5a979f4bc71a8952",
+#         "bytes": 12685
+#       },
+#       "case18.xlsx": {
+#         "sha256": "e49cc740d6de7c555043b9cdc510cd5839adcd6bba433e882d7d09994de961d4",
+#         "bytes": 12695
+#       },
+#       "case19.xlsx": {
+#         "sha256": "04b0944bb1468c5aebb4d3f5fdf3c767163240efde9fdeb6bda7e7f27a34b0c6",
+#         "bytes": 12695
+#       },
+#       "case20.xlsx": {
+#         "sha256": "f5b71858eb1b7ddae2cd6c5330dc6f5c98d90f9690b939c526bf2a175259ddb4",
+#         "bytes": 12695
+#       },
+#       "case21.xlsx": {
+#         "sha256": "31f665839dc0ee1b23a1a898598cbc2eb310fc723d8a68a4ad4620ce7b639fb6",
+#         "bytes": 12693
+#       },
+#       "case22.xlsx": {
+#         "sha256": "9ad449878f52e5f863256b06fc1f8554911f386ac919b0f950de1a615358a5d0",
+#         "bytes": 12693
+#       },
+#       "case23.xlsx": {
+#         "sha256": "3ef265ebad2f4d7e6a26f31880aa25812448dda58c2ef8459cc2073dfaed25e1",
+#         "bytes": 12692
+#       },
+#       "case24.xlsx": {
+#         "sha256": "22b35953062934ae2acdc7475d39206ea32af8d088471c7880a5ec714cf015e7",
+#         "bytes": 12690
+#       },
+#       "case25.xlsx": {
+#         "sha256": "ce62cf8363d73b31c077ee42913debb569a9e96c451324379e1c35482fbb74fb",
+#         "bytes": 12690
+#       },
+#       "case26.xlsx": {
+#         "sha256": "831e5a586362e61f1a9a7a661dd2c1a9d3bd6be066750f4e17133e4b0aa84cca",
+#         "bytes": 12685
+#       },
+#       "case27.xlsx": {
+#         "sha256": "3533207d193f8c77302420fbccf8ba2a26597eea8b31e6fabbc7723863cd2c21",
+#         "bytes": 12685
+#       },
+#       "control.xlsx": {
+#         "sha256": "5f1cce8c58b9c70b99f5e6a85d5c27111b30509c50fc5eac549742ef4771881a",
+#         "bytes": 4903
+#       }
+#     },
+#     "addins": [
+#       {
+#         "name": "Euro Currency Tools",
+#         "file": "EUROTOOL.XLAM",
+#         "installed_before": false,
+#         "installed": false
+#       }
+#     ],
+#     "environment": {
+#       "windows": {
+#         "edition": "Core",
+#         "display_version": "26H2",
+#         "build": "26300.9974",
+#         "architecture": "ARM64"
+#       },
+#       "office": {
+#         "version": "16.0.20527.20196",
+#         "platform": "x64",
+#         "products": "O365HomePremRetail",
+#         "channel": "Current Channel"
+#       },
+#       "excel": {
+#         "version": "16.0",
+#         "build": "16.0.20527.20196",
+#         "build_number": 20527.0,
+#         "operating_system": "Windows (64-bit ARM) NT 10.00",
+#         "calculation_version": 191029,
+#         "standard_font": "Aptos Narrow",
+#         "standard_font_size": 11.0,
+#         "decimal_separator": ".",
+#         "thousands_separator": ",",
+#         "use_system_separators": true,
+#         "international": {
+#           "decimal": ".",
+#           "list": ",",
+#           "country": 1.0
+#         },
+#         "process": {
+#           "native_machine": "0xaa64",
+#           "process_machine": "0x8664"
+#         }
+#       },
+#       "edition": {
+#         "found": "Microsoft 365",
+#         "source": "office products"
+#       },
+#       "display": {
+#         "screen_px": [
+#           2560,
+#           1440
+#         ],
+#         "system_dpi": 96
+#       },
+#       "geometry": {
+#         "expected": {
+#           "screen_px": [
+#             2560,
+#             1440
+#           ],
+#           "system_dpi": 96,
+#           "excel_window_px": [
+#             -8,
+#             -8,
+#             2568,
+#             1400
+#           ],
+#           "usable_pt": [
+#             1920,
+#             863.25
+#           ]
+#         },
+#         "found": {
+#           "screen_px": [
+#             2560,
+#             1440
+#           ],
+#           "system_dpi": 96,
+#           "excel_window_px": "not shown"
+#         },
+#         "ok": true
+#       },
+#       "font_smoothing": {
+#         "expected": {
+#           "enabled": true,
+#           "type": "cleartype",
+#           "contrast": 1200,
+#           "orientation": "rgb",
+#           "directwrite": {}
+#         },
+#         "found": {
+#           "enabled": true,
+#           "type": "cleartype",
+#           "contrast": 1200,
+#           "orientation": "rgb",
+#           "directwrite": {}
+#         },
+#         "ok": true
+#       },
+#       "locale": {
+#         "name": "en-US",
+#         "decimal": ".",
+#         "list": ",",
+#         "short_date": "M/d/yyyy",
+#         "long_date": "dddd, MMMM d, yyyy",
+#         "time": "h:mm:ss tt",
+#         "ansi_code_page": 1252,
+#         "oem_code_page": 437,
+#         "two_digit_year_max": 2049,
+#         "sort_locale": "en-US",
+#         "sort_version": {
+#           "nls": 394498,
+#           "defined": 394498,
+#           "custom": "01000000ee575c1e00b4d0000bb1e11e"
+#         },
+#         "two_digit_year_max_setting": null
+#       },
+#       "fonts": [
+#         {
+#           "family": "Aptos",
+#           "style": "Bold",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos",
+#           "style": "Bold Italic",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos",
+#           "style": "Italic",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos",
+#           "style": "Regular",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Display",
+#           "style": "Bold",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Display",
+#           "style": "Bold Italic",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Display",
+#           "style": "Italic",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Display",
+#           "style": "Regular",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Narrow",
+#           "style": "Bold",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Narrow",
+#           "style": "Bold Italic",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Narrow",
+#           "style": "Italic",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Aptos Narrow",
+#           "style": "Regular",
+#           "version": "Version 2.01;O365",
+#           "head_revision": 2.00999,
+#           "cloud": true
+#         },
+#         {
+#           "family": "Calibri",
+#           "style": "Bold",
+#           "version": "Version 6.27",
+#           "head_revision": 6.27,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Calibri",
+#           "style": "Bold Italic",
+#           "version": "Version 6.27",
+#           "head_revision": 6.27,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Calibri",
+#           "style": "Italic",
+#           "version": "Version 6.27",
+#           "head_revision": 6.27,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Calibri",
+#           "style": "Regular",
+#           "version": "Version 6.27",
+#           "head_revision": 6.27,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Cambria",
+#           "style": "Bold",
+#           "version": "Version 6.98",
+#           "head_revision": 6.98,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Cambria",
+#           "style": "Bold Italic",
+#           "version": "Version 6.98",
+#           "head_revision": 6.98,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Cambria",
+#           "style": "Italic",
+#           "version": "Version 6.98",
+#           "head_revision": 6.98,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Cambria",
+#           "style": "Regular",
+#           "version": "Version 6.99",
+#           "head_revision": 6.99001,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Segoe UI",
+#           "style": "Bold",
+#           "version": "Version 5.72",
+#           "head_revision": 5.72,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Segoe UI",
+#           "style": "Bold Italic",
+#           "version": "Version 5.72",
+#           "head_revision": 5.72,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Segoe UI",
+#           "style": "Italic",
+#           "version": "Version 5.72",
+#           "head_revision": 5.72,
+#           "cloud": false
+#         },
+#         {
+#           "family": "Segoe UI",
+#           "style": "Regular",
+#           "version": "Version 5.72",
+#           "head_revision": 5.72,
+#           "cloud": false
+#         }
+#       ],
+#       "fonts_missing": [],
+#       "theme": {
+#         "office_ui_theme": 6,
+#         "windows_apps_light": 1,
+#         "windows_system_light": 1
+#       },
+#       "printer": {
+#         "paper": "A4",
+#         "paper_mm": [
+#           210.0,
+#           297.0
+#         ],
+#         "orientation": "portrait"
+#       },
+#       "checks": {
+#         "vba_warnings": 4,
+#         "dde_server_launch_disabled": true,
+#         "dde_server_lookup_disabled": true
+#       },
+#       "audit": false
+#     }
+#   }
+# method: the job beside this file opens each case's base (written by
+#   capture/pivot_layers.py) and reads each cell's displayed fill and edges
+#   (read_format, display); cells with neither are left out
+case	cell	fill	left	top	right	bottom
+outline_alone_wholeTable	A1	wholeTable	wholeTable:-4138	wholeTable:-4138	wholeTable:2	wholeTable:-4138
+outline_alone_wholeTable	B1	wholeTable	wholeTable:2	wholeTable:-4138	wholeTable:-4138	wholeTable:-4138
+outline_alone_wholeTable	C1	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A2	none	-	wholeTable:-4138	-	wholeTable:-4138
+outline_alone_wholeTable	B2	none	-	wholeTable:-4138	-	wholeTable:-4138
+outline_alone_wholeTable	C2	none	-	-	-	wholeTable:-4138
+outline_alone_wholeTable	D2	none	-	-	-	wholeTable:-4138
+outline_alone_wholeTable	E2	none	-	-	-	wholeTable:-4138
+outline_alone_wholeTable	A3	wholeTable	wholeTable:-4138	wholeTable:-4138	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	B3	wholeTable	wholeTable:2	wholeTable:-4138	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	C3	wholeTable	wholeTable:2	wholeTable:-4138	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	D3	wholeTable	wholeTable:2	wholeTable:-4138	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	E3	wholeTable	wholeTable:2	wholeTable:-4138	wholeTable:-4138	wholeTable:2
+outline_alone_wholeTable	F3	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A4	wholeTable	wholeTable:-4138	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	B4	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	C4	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	D4	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	E4	wholeTable	wholeTable:2	wholeTable:2	wholeTable:-4138	wholeTable:2
+outline_alone_wholeTable	F4	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A5	wholeTable	wholeTable:-4138	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	B5	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	C5	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	D5	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	E5	wholeTable	wholeTable:2	wholeTable:2	wholeTable:-4138	wholeTable:2
+outline_alone_wholeTable	F5	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A6	wholeTable	wholeTable:-4138	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	B6	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	C6	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	D6	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	E6	wholeTable	wholeTable:2	wholeTable:2	wholeTable:-4138	wholeTable:2
+outline_alone_wholeTable	F6	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A7	wholeTable	wholeTable:-4138	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	B7	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	C7	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	D7	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	E7	wholeTable	wholeTable:2	wholeTable:2	wholeTable:-4138	wholeTable:2
+outline_alone_wholeTable	F7	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A8	wholeTable	wholeTable:-4138	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	B8	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	C8	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	D8	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	E8	wholeTable	wholeTable:2	wholeTable:2	wholeTable:-4138	wholeTable:2
+outline_alone_wholeTable	F8	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A9	wholeTable	wholeTable:-4138	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	B9	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	C9	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	D9	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	E9	wholeTable	wholeTable:2	wholeTable:2	wholeTable:-4138	wholeTable:2
+outline_alone_wholeTable	F9	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A10	wholeTable	wholeTable:-4138	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	B10	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	C10	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	D10	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	E10	wholeTable	wholeTable:2	wholeTable:2	wholeTable:-4138	wholeTable:2
+outline_alone_wholeTable	F10	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A11	wholeTable	wholeTable:-4138	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	B11	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	C11	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	D11	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	E11	wholeTable	wholeTable:2	wholeTable:2	wholeTable:-4138	wholeTable:2
+outline_alone_wholeTable	F11	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A12	wholeTable	wholeTable:-4138	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	B12	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	C12	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	D12	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	E12	wholeTable	wholeTable:2	wholeTable:2	wholeTable:-4138	wholeTable:2
+outline_alone_wholeTable	F12	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A13	wholeTable	wholeTable:-4138	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	B13	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	C13	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	D13	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:2
+outline_alone_wholeTable	E13	wholeTable	wholeTable:2	wholeTable:2	wholeTable:-4138	wholeTable:2
+outline_alone_wholeTable	F13	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A14	wholeTable	wholeTable:-4138	wholeTable:2	wholeTable:2	wholeTable:-4138
+outline_alone_wholeTable	B14	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:-4138
+outline_alone_wholeTable	C14	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:-4138
+outline_alone_wholeTable	D14	wholeTable	wholeTable:2	wholeTable:2	wholeTable:2	wholeTable:-4138
+outline_alone_wholeTable	E14	wholeTable	wholeTable:2	wholeTable:2	wholeTable:-4138	wholeTable:-4138
+outline_alone_wholeTable	F14	none	wholeTable:-4138	-	-	-
+outline_alone_wholeTable	A15	none	-	wholeTable:-4138	-	-
+outline_alone_wholeTable	B15	none	-	wholeTable:-4138	-	-
+outline_alone_wholeTable	C15	none	-	wholeTable:-4138	-	-
+outline_alone_wholeTable	D15	none	-	wholeTable:-4138	-	-
+outline_alone_wholeTable	E15	none	-	wholeTable:-4138	-	-
+outline_alone_firstColumnStripe	C4	none	-	-	-	firstColumnStripe:-4138
+outline_alone_firstColumnStripe	E4	none	-	-	-	firstColumnStripe:-4138
+outline_alone_firstColumnStripe	B5	none	-	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	C5	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:-4138	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	D5	none	firstColumnStripe:-4138	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	E5	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:-4138	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	F5	none	firstColumnStripe:-4138	-	-	-
+outline_alone_firstColumnStripe	B6	none	-	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	C6	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	D6	none	firstColumnStripe:-4138	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	E6	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	F6	none	firstColumnStripe:-4138	-	-	-
+outline_alone_firstColumnStripe	B7	none	-	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	C7	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	D7	none	firstColumnStripe:-4138	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	E7	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	F7	none	firstColumnStripe:-4138	-	-	-
+outline_alone_firstColumnStripe	B8	none	-	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	C8	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	D8	none	firstColumnStripe:-4138	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	E8	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	F8	none	firstColumnStripe:-4138	-	-	-
+outline_alone_firstColumnStripe	B9	none	-	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	C9	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	D9	none	firstColumnStripe:-4138	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	E9	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	F9	none	firstColumnStripe:-4138	-	-	-
+outline_alone_firstColumnStripe	B10	none	-	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	C10	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	D10	none	firstColumnStripe:-4138	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	E10	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	F10	none	firstColumnStripe:-4138	-	-	-
+outline_alone_firstColumnStripe	B11	none	-	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	C11	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	D11	none	firstColumnStripe:-4138	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	E11	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	F11	none	firstColumnStripe:-4138	-	-	-
+outline_alone_firstColumnStripe	B12	none	-	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	C12	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	D12	none	firstColumnStripe:-4138	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	E12	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	F12	none	firstColumnStripe:-4138	-	-	-
+outline_alone_firstColumnStripe	B13	none	-	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	C13	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	D13	none	firstColumnStripe:-4138	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	E13	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:2
+outline_alone_firstColumnStripe	F13	none	firstColumnStripe:-4138	-	-	-
+outline_alone_firstColumnStripe	B14	none	-	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	C14	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:-4138
+outline_alone_firstColumnStripe	D14	none	firstColumnStripe:-4138	-	firstColumnStripe:-4138	-
+outline_alone_firstColumnStripe	E14	firstColumnStripe	firstColumnStripe:-4138	firstColumnStripe:2	firstColumnStripe:-4138	firstColumnStripe:-4138
+outline_alone_firstColumnStripe	F14	none	firstColumnStripe:-4138	-	-	-
+outline_alone_firstColumnStripe	C15	none	-	firstColumnStripe:-4138	-	-
+outline_alone_firstColumnStripe	E15	none	-	firstColumnStripe:-4138	-	-
+outline_alone_secondColumnStripe	D4	none	-	-	-	secondColumnStripe:-4138
+outline_alone_secondColumnStripe	C5	none	-	-	secondColumnStripe:-4138	-
+outline_alone_secondColumnStripe	D5	secondColumnStripe	secondColumnStripe:-4138	secondColumnStripe:-4138	secondColumnStripe:-4138	secondColumnStripe:2
+outline_alone_secondColumnStripe	E5	none	secondColumnStripe:-4138	-	-	-
+outline_alone_secondColumnStripe	C6	none	-	-	secondColumnStripe:-4138	-
+outline_alone_secondColumnStripe	D6	secondColumnStripe	secondColumnStripe:-4138	secondColumnStripe:2	secondColumnStripe:-4138	secondColumnStripe:2
+outline_alone_secondColumnStripe	E6	none	secondColumnStripe:-4138	-	-	-
+outline_alone_secondColumnStripe	C7	none	-	-	secondColumnStripe:-4138	-
+outline_alone_secondColumnStripe	D7	secondColumnStripe	secondColumnStripe:-4138	secondColumnStripe:2	secondColumnStripe:-4138	secondColumnStripe:2
+outline_alone_secondColumnStripe	E7	none	secondColumnStripe:-4138	-	-	-
+outline_alone_secondColumnStripe	C8	none	-	-	secondColumnStripe:-4138	-
+outline_alone_secondColumnStripe	D8	secondColumnStripe	secondColumnStripe:-4138	secondColumnStripe:2	secondColumnStripe:-4138	secondColumnStripe:2
+outline_alone_secondColumnStripe	E8	none	secondColumnStripe:-4138	-	-	-
+outline_alone_secondColumnStripe	C9	none	-	-	secondColumnStripe:-4138	-
+outline_alone_secondColumnStripe	D9	secondColumnStripe	secondColumnStripe:-4138	secondColumnStripe:2	secondColumnStripe:-4138	secondColumnStripe:2
+outline_alone_secondColumnStripe	E9	none	secondColumnStripe:-4138	-	-	-
+outline_alone_secondColumnStripe	C10	none	-	-	secondColumnStripe:-4138	-
+outline_alone_secondColumnStripe	D10	secondColumnStripe	secondColumnStripe:-4138	secondColumnStripe:2	secondColumnStripe:-4138	secondColumnStripe:2
+outline_alone_secondColumnStripe	E10	none	secondColumnStripe:-4138	-	-	-
+outline_alone_secondColumnStripe	C11	none	-	-	secondColumnStripe:-4138	-
+outline_alone_secondColumnStripe	D11	secondColumnStripe	secondColumnStripe:-4138	secondColumnStripe:2	secondColumnStripe:-4138	secondColumnStripe:2
+outline_alone_secondColumnStripe	E11	none	secondColumnStripe:-4138	-	-	-
+outline_alone_secondColumnStripe	C12	none	-	-	secondColumnStripe:-4138	-
+outline_alone_secondColumnStripe	D12	secondColumnStripe	secondColumnStripe:-4138	secondColumnStripe:2	secondColumnStripe:-4138	secondColumnStripe:2
+outline_alone_secondColumnStripe	E12	none	secondColumnStripe:-4138	-	-	-
+outline_alone_secondColumnStripe	C13	none	-	-	secondColumnStripe:-4138	-
+outline_alone_secondColumnStripe	D13	secondColumnStripe	secondColumnStripe:-4138	secondColumnStripe:2	secondColumnStripe:-4138	secondColumnStripe:2
+outline_alone_secondColumnStripe	E13	none	secondColumnStripe:-4138	-	-	-
+outline_alone_secondColumnStripe	C14	none	-	-	secondColumnStripe:-4138	-
+outline_alone_secondColumnStripe	D14	secondColumnStripe	secondColumnStripe:-4138	secondColumnStripe:2	secondColumnStripe:-4138	secondColumnStripe:-4138
+outline_alone_secondColumnStripe	E14	none	secondColumnStripe:-4138	-	-	-
+outline_alone_secondColumnStripe	D15	none	-	secondColumnStripe:-4138	-	-
+outline_alone_firstRowStripe	A4	none	-	-	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	B4	none	-	-	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	C4	none	-	-	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	D4	none	-	-	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	E4	none	-	-	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	A5	firstRowStripe	firstRowStripe:-4138	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	B5	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	C5	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	D5	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	E5	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:-4138	firstRowStripe:-4138
+outline_alone_firstRowStripe	F5	none	firstRowStripe:-4138	-	-	-
+outline_alone_firstRowStripe	A6	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	B6	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	C6	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	D6	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	E6	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	A7	firstRowStripe	firstRowStripe:-4138	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	B7	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	C7	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	D7	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	E7	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:-4138	firstRowStripe:-4138
+outline_alone_firstRowStripe	F7	none	firstRowStripe:-4138	-	-	-
+outline_alone_firstRowStripe	A8	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	B8	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	C8	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	D8	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	E8	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	A9	firstRowStripe	firstRowStripe:-4138	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	B9	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	C9	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	D9	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	E9	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:-4138	firstRowStripe:-4138
+outline_alone_firstRowStripe	F9	none	firstRowStripe:-4138	-	-	-
+outline_alone_firstRowStripe	A10	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	B10	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	C10	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	D10	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	E10	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	A11	firstRowStripe	firstRowStripe:-4138	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	B11	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	C11	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	D11	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	E11	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:-4138	firstRowStripe:-4138
+outline_alone_firstRowStripe	F11	none	firstRowStripe:-4138	-	-	-
+outline_alone_firstRowStripe	A12	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	B12	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	C12	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	D12	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	E12	none	-	firstRowStripe:-4138	-	firstRowStripe:-4138
+outline_alone_firstRowStripe	A13	firstRowStripe	firstRowStripe:-4138	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	B13	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	C13	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	D13	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:2	firstRowStripe:-4138
+outline_alone_firstRowStripe	E13	firstRowStripe	firstRowStripe:2	firstRowStripe:-4138	firstRowStripe:-4138	firstRowStripe:-4138
+outline_alone_firstRowStripe	F13	none	firstRowStripe:-4138	-	-	-
+outline_alone_firstRowStripe	A14	none	-	firstRowStripe:-4138	-	-
+outline_alone_firstRowStripe	B14	none	-	firstRowStripe:-4138	-	-
+outline_alone_firstRowStripe	C14	none	-	firstRowStripe:-4138	-	-
+outline_alone_firstRowStripe	D14	none	-	firstRowStripe:-4138	-	-
+outline_alone_firstRowStripe	E14	none	-	firstRowStripe:-4138	-	-
+outline_alone_secondRowStripe	A5	none	-	-	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	B5	none	-	-	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	C5	none	-	-	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	D5	none	-	-	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	E5	none	-	-	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	A6	secondRowStripe	secondRowStripe:-4138	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	B6	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	C6	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	D6	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	E6	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:-4138	secondRowStripe:-4138
+outline_alone_secondRowStripe	F6	none	secondRowStripe:-4138	-	-	-
+outline_alone_secondRowStripe	A7	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	B7	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	C7	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	D7	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	E7	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	A8	secondRowStripe	secondRowStripe:-4138	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	B8	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	C8	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	D8	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	E8	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:-4138	secondRowStripe:-4138
+outline_alone_secondRowStripe	F8	none	secondRowStripe:-4138	-	-	-
+outline_alone_secondRowStripe	A9	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	B9	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	C9	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	D9	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	E9	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	A10	secondRowStripe	secondRowStripe:-4138	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	B10	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	C10	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	D10	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	E10	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:-4138	secondRowStripe:-4138
+outline_alone_secondRowStripe	F10	none	secondRowStripe:-4138	-	-	-
+outline_alone_secondRowStripe	A11	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	B11	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	C11	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	D11	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	E11	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	A12	secondRowStripe	secondRowStripe:-4138	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	B12	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	C12	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	D12	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	E12	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:-4138	secondRowStripe:-4138
+outline_alone_secondRowStripe	F12	none	secondRowStripe:-4138	-	-	-
+outline_alone_secondRowStripe	A13	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	B13	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	C13	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	D13	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	E13	none	-	secondRowStripe:-4138	-	secondRowStripe:-4138
+outline_alone_secondRowStripe	A14	secondRowStripe	secondRowStripe:-4138	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	B14	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	C14	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	D14	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:2	secondRowStripe:-4138
+outline_alone_secondRowStripe	E14	secondRowStripe	secondRowStripe:2	secondRowStripe:-4138	secondRowStripe:-4138	secondRowStripe:-4138
+outline_alone_secondRowStripe	F14	none	secondRowStripe:-4138	-	-	-
+outline_alone_secondRowStripe	A15	none	-	secondRowStripe:-4138	-	-
+outline_alone_secondRowStripe	B15	none	-	secondRowStripe:-4138	-	-
+outline_alone_secondRowStripe	C15	none	-	secondRowStripe:-4138	-	-
+outline_alone_secondRowStripe	D15	none	-	secondRowStripe:-4138	-	-
+outline_alone_secondRowStripe	E15	none	-	secondRowStripe:-4138	-	-
+outline_alone_headerRow	A2	none	-	-	-	headerRow:-4138
+outline_alone_headerRow	B2	none	-	-	-	headerRow:-4138
+outline_alone_headerRow	C2	none	-	-	-	headerRow:-4138
+outline_alone_headerRow	D2	none	-	-	-	headerRow:-4138
+outline_alone_headerRow	E2	none	-	-	-	headerRow:-4138
+outline_alone_headerRow	A3	headerRow	headerRow:-4138	headerRow:-4138	headerRow:2	headerRow:2
+outline_alone_headerRow	B3	headerRow	headerRow:2	headerRow:-4138	headerRow:2	headerRow:2
+outline_alone_headerRow	C3	headerRow	headerRow:2	headerRow:-4138	headerRow:2	headerRow:2
+outline_alone_headerRow	D3	headerRow	headerRow:2	headerRow:-4138	headerRow:2	headerRow:2
+outline_alone_headerRow	E3	headerRow	headerRow:2	headerRow:-4138	headerRow:-4138	headerRow:2
+outline_alone_headerRow	F3	none	headerRow:-4138	-	-	-
+outline_alone_headerRow	A4	headerRow	headerRow:-4138	headerRow:2	headerRow:2	headerRow:-4138
+outline_alone_headerRow	B4	headerRow	headerRow:2	headerRow:2	headerRow:2	headerRow:-4138
+outline_alone_headerRow	C4	headerRow	headerRow:2	headerRow:2	headerRow:2	headerRow:-4138
+outline_alone_headerRow	D4	headerRow	headerRow:2	headerRow:2	headerRow:2	headerRow:-4138
+outline_alone_headerRow	E4	headerRow	headerRow:2	headerRow:2	headerRow:-4138	headerRow:-4138
+outline_alone_headerRow	F4	none	headerRow:-4138	-	-	-
+outline_alone_headerRow	A5	none	-	headerRow:-4138	-	-
+outline_alone_headerRow	B5	none	-	headerRow:-4138	-	-
+outline_alone_headerRow	C5	none	-	headerRow:-4138	-	-
+outline_alone_headerRow	D5	none	-	headerRow:-4138	-	-
+outline_alone_headerRow	E5	none	-	headerRow:-4138	-	-
+outline_alone_firstColumn	A2	none	-	-	-	firstColumn:-4138
+outline_alone_firstColumn	B2	none	-	-	-	firstColumn:-4138
+outline_alone_firstColumn	A3	firstColumn	firstColumn:-4138	firstColumn:-4138	firstColumn:2	firstColumn:2
+outline_alone_firstColumn	B3	firstColumn	firstColumn:2	firstColumn:-4138	firstColumn:-4138	firstColumn:2
+outline_alone_firstColumn	C3	none	firstColumn:-4138	-	-	-
+outline_alone_firstColumn	A4	firstColumn	firstColumn:-4138	firstColumn:2	firstColumn:2	firstColumn:2
+outline_alone_firstColumn	B4	firstColumn	firstColumn:2	firstColumn:2	firstColumn:-4138	firstColumn:2
+outline_alone_firstColumn	C4	none	firstColumn:-4138	-	-	-
+outline_alone_firstColumn	A5	firstColumn	firstColumn:-4138	firstColumn:2	firstColumn:2	firstColumn:2
+outline_alone_firstColumn	B5	firstColumn	firstColumn:2	firstColumn:2	firstColumn:-4138	firstColumn:2
+outline_alone_firstColumn	C5	none	firstColumn:-4138	-	-	-
+outline_alone_firstColumn	A6	firstColumn	firstColumn:-4138	firstColumn:2	firstColumn:2	firstColumn:2
+outline_alone_firstColumn	B6	firstColumn	firstColumn:2	firstColumn:2	firstColumn:-4138	firstColumn:2
+outline_alone_firstColumn	C6	none	firstColumn:-4138	-	-	-
+outline_alone_firstColumn	A7	firstColumn	firstColumn:-4138	firstColumn:2	firstColumn:2	firstColumn:2
+outline_alone_firstColumn	B7	firstColumn	firstColumn:2	firstColumn:2	firstColumn:-4138	firstColumn:2
+outline_alone_firstColumn	C7	none	firstColumn:-4138	-	-	-
+outline_alone_firstColumn	A8	firstColumn	firstColumn:-4138	firstColumn:2	firstColumn:2	firstColumn:2
+outline_alone_firstColumn	B8	firstColumn	firstColumn:2	firstColumn:2	firstColumn:-4138	firstColumn:2
+outline_alone_firstColumn	C8	none	firstColumn:-4138	-	-	-
+outline_alone_firstColumn	A9	firstColumn	firstColumn:-4138	firstColumn:2	firstColumn:2	firstColumn:2
+outline_alone_firstColumn	B9	firstColumn	firstColumn:2	firstColumn:2	firstColumn:-4138	firstColumn:2
+outline_alone_firstColumn	C9	none	firstColumn:-4138	-	-	-
+outline_alone_firstColumn	A10	firstColumn	firstColumn:-4138	firstColumn:2	firstColumn:2	firstColumn:2
+outline_alone_firstColumn	B10	firstColumn	firstColumn:2	firstColumn:2	firstColumn:-4138	firstColumn:2
+outline_alone_firstColumn	C10	none	firstColumn:-4138	-	-	-
+outline_alone_firstColumn	A11	firstColumn	firstColumn:-4138	firstColumn:2	firstColumn:2	firstColumn:2
+outline_alone_firstColumn	B11	firstColumn	firstColumn:2	firstColumn:2	firstColumn:-4138	firstColumn:2
+outline_alone_firstColumn	C11	none	firstColumn:-4138	-	-	-
+outline_alone_firstColumn	A12	firstColumn	firstColumn:-4138	firstColumn:2	firstColumn:2	firstColumn:2
+outline_alone_firstColumn	B12	firstColumn	firstColumn:2	firstColumn:2	firstColumn:-4138	firstColumn:2
+outline_alone_firstColumn	C12	none	firstColumn:-4138	-	-	-
+outline_alone_firstColumn	A13	firstColumn	firstColumn:-4138	firstColumn:2	firstColumn:2	firstColumn:2
+outline_alone_firstColumn	B13	firstColumn	firstColumn:2	firstColumn:2	firstColumn:-4138	firstColumn:2
+outline_alone_firstColumn	C13	none	firstColumn:-4138	-	-	-
+outline_alone_firstColumn	A14	firstColumn	firstColumn:-4138	firstColumn:2	firstColumn:2	firstColumn:-4138
+outline_alone_firstColumn	B14	firstColumn	firstColumn:2	firstColumn:2	firstColumn:-4138	firstColumn:-4138
+outline_alone_firstColumn	C14	none	firstColumn:-4138	-	-	-
+outline_alone_firstColumn	A15	none	-	firstColumn:-4138	-	-
+outline_alone_firstColumn	B15	none	-	firstColumn:-4138	-	-
+outline_alone_firstHeaderCell	A2	none	-	-	-	firstHeaderCell:-4138
+outline_alone_firstHeaderCell	B2	none	-	-	-	firstHeaderCell:-4138
+outline_alone_firstHeaderCell	A3	firstHeaderCell	firstHeaderCell:-4138	firstHeaderCell:-4138	firstHeaderCell:2	firstHeaderCell:-4138
+outline_alone_firstHeaderCell	B3	firstHeaderCell	firstHeaderCell:2	firstHeaderCell:-4138	firstHeaderCell:-4138	firstHeaderCell:-4138
+outline_alone_firstHeaderCell	C3	none	firstHeaderCell:-4138	-	-	-
+outline_alone_firstHeaderCell	A4	none	-	firstHeaderCell:-4138	-	-
+outline_alone_firstHeaderCell	B4	none	-	firstHeaderCell:-4138	-	-
+outline_alone_firstColumnSubheading	C3	none	-	-	-	firstColumnSubheading:-4138
+outline_alone_firstColumnSubheading	D3	none	-	-	-	firstColumnSubheading:-4138
+outline_alone_firstColumnSubheading	B4	none	-	-	firstColumnSubheading:-4138	-
+outline_alone_firstColumnSubheading	C4	firstColumnSubheading	firstColumnSubheading:-4138	firstColumnSubheading:-4138	firstColumnSubheading:-4138	firstColumnSubheading:-4138
+outline_alone_firstColumnSubheading	D4	firstColumnSubheading	firstColumnSubheading:-4138	firstColumnSubheading:-4138	firstColumnSubheading:-4138	firstColumnSubheading:-4138
+outline_alone_firstColumnSubheading	E4	none	firstColumnSubheading:-4138	-	-	-
+outline_alone_firstColumnSubheading	C5	none	-	firstColumnSubheading:-4138	-	-
+outline_alone_firstColumnSubheading	D5	none	-	firstColumnSubheading:-4138	-	-
+outline_alone_firstRowSubheading	A4	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	B4	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	C4	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	D4	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	E4	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	A5	firstRowSubheading	firstRowSubheading:-4138	firstRowSubheading:-4138	firstRowSubheading:2	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	B5	firstRowSubheading	firstRowSubheading:2	firstRowSubheading:-4138	firstRowSubheading:2	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	C5	firstRowSubheading	firstRowSubheading:2	firstRowSubheading:-4138	firstRowSubheading:2	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	D5	firstRowSubheading	firstRowSubheading:2	firstRowSubheading:-4138	firstRowSubheading:2	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	E5	firstRowSubheading	firstRowSubheading:2	firstRowSubheading:-4138	firstRowSubheading:-4138	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	F5	none	firstRowSubheading:-4138	-	-	-
+outline_alone_firstRowSubheading	A6	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	B6	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	C6	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	D6	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	E6	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	A7	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	B7	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	C7	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	D7	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	E7	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	A8	firstRowSubheading	firstRowSubheading:-4138	firstRowSubheading:-4138	firstRowSubheading:2	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	B8	firstRowSubheading	firstRowSubheading:2	firstRowSubheading:-4138	firstRowSubheading:2	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	C8	firstRowSubheading	firstRowSubheading:2	firstRowSubheading:-4138	firstRowSubheading:2	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	D8	firstRowSubheading	firstRowSubheading:2	firstRowSubheading:-4138	firstRowSubheading:2	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	E8	firstRowSubheading	firstRowSubheading:2	firstRowSubheading:-4138	firstRowSubheading:-4138	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	F8	none	firstRowSubheading:-4138	-	-	-
+outline_alone_firstRowSubheading	A9	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	B9	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	C9	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	D9	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	E9	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	A10	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	B10	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	C10	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	D10	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	E10	none	-	-	-	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	A11	firstRowSubheading	firstRowSubheading:-4138	firstRowSubheading:-4138	firstRowSubheading:2	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	B11	firstRowSubheading	firstRowSubheading:2	firstRowSubheading:-4138	firstRowSubheading:2	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	C11	firstRowSubheading	firstRowSubheading:2	firstRowSubheading:-4138	firstRowSubheading:2	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	D11	firstRowSubheading	firstRowSubheading:2	firstRowSubheading:-4138	firstRowSubheading:2	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	E11	firstRowSubheading	firstRowSubheading:2	firstRowSubheading:-4138	firstRowSubheading:-4138	firstRowSubheading:-4138
+outline_alone_firstRowSubheading	F11	none	firstRowSubheading:-4138	-	-	-
+outline_alone_firstRowSubheading	A12	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	B12	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	C12	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	D12	none	-	firstRowSubheading:-4138	-	-
+outline_alone_firstRowSubheading	E12	none	-	firstRowSubheading:-4138	-	-
+outline_alone_pageFieldLabels	A1	pageFieldLabels	pageFieldLabels:-4138	pageFieldLabels:-4138	pageFieldLabels:-4138	pageFieldLabels:-4138
+outline_alone_pageFieldLabels	B1	none	pageFieldLabels:-4138	-	-	-
+outline_alone_pageFieldLabels	A2	none	-	pageFieldLabels:-4138	-	-
+outline_alone_pageFieldValues	A1	none	-	-	pageFieldValues:-4138	-
+outline_alone_pageFieldValues	B1	pageFieldValues	pageFieldValues:-4138	pageFieldValues:-4138	pageFieldValues:-4138	pageFieldValues:-4138
+outline_alone_pageFieldValues	C1	none	pageFieldValues:-4138	-	-	-
+outline_alone_pageFieldValues	B2	none	-	pageFieldValues:-4138	-	-
+outline_alone_lastColumn	E3	none	-	-	-	lastColumn:-4138
+outline_alone_lastColumn	D4	none	-	-	lastColumn:-4138	-
+outline_alone_lastColumn	E4	lastColumn	lastColumn:-4138	lastColumn:-4138	lastColumn:-4138	lastColumn:2
+outline_alone_lastColumn	F4	none	lastColumn:-4138	-	-	-
+outline_alone_lastColumn	D5	none	-	-	lastColumn:-4138	-
+outline_alone_lastColumn	E5	lastColumn	lastColumn:-4138	lastColumn:2	lastColumn:-4138	lastColumn:2
+outline_alone_lastColumn	F5	none	lastColumn:-4138	-	-	-
+outline_alone_lastColumn	D6	none	-	-	lastColumn:-4138	-
+outline_alone_lastColumn	E6	lastColumn	lastColumn:-4138	lastColumn:2	lastColumn:-4138	lastColumn:2
+outline_alone_lastColumn	F6	none	lastColumn:-4138	-	-	-
+outline_alone_lastColumn	D7	none	-	-	lastColumn:-4138	-
+outline_alone_lastColumn	E7	lastColumn	lastColumn:-4138	lastColumn:2	lastColumn:-4138	lastColumn:2
+outline_alone_lastColumn	F7	none	lastColumn:-4138	-	-	-
+outline_alone_lastColumn	D8	none	-	-	lastColumn:-4138	-
+outline_alone_lastColumn	E8	lastColumn	lastColumn:-4138	lastColumn:2	lastColumn:-4138	lastColumn:2
+outline_alone_lastColumn	F8	none	lastColumn:-4138	-	-	-
+outline_alone_lastColumn	D9	none	-	-	lastColumn:-4138	-
+outline_alone_lastColumn	E9	lastColumn	lastColumn:-4138	lastColumn:2	lastColumn:-4138	lastColumn:2
+outline_alone_lastColumn	F9	none	lastColumn:-4138	-	-	-
+outline_alone_lastColumn	D10	none	-	-	lastColumn:-4138	-
+outline_alone_lastColumn	E10	lastColumn	lastColumn:-4138	lastColumn:2	lastColumn:-4138	lastColumn:2
+outline_alone_lastColumn	F10	none	lastColumn:-4138	-	-	-
+outline_alone_lastColumn	D11	none	-	-	lastColumn:-4138	-
+outline_alone_lastColumn	E11	lastColumn	lastColumn:-4138	lastColumn:2	lastColumn:-4138	lastColumn:2
+outline_alone_lastColumn	F11	none	lastColumn:-4138	-	-	-
+outline_alone_lastColumn	D12	none	-	-	lastColumn:-4138	-
+outline_alone_lastColumn	E12	lastColumn	lastColumn:-4138	lastColumn:2	lastColumn:-4138	lastColumn:2
+outline_alone_lastColumn	F12	none	lastColumn:-4138	-	-	-
+outline_alone_lastColumn	D13	none	-	-	lastColumn:-4138	-
+outline_alone_lastColumn	E13	lastColumn	lastColumn:-4138	lastColumn:2	lastColumn:-4138	lastColumn:2
+outline_alone_lastColumn	F13	none	lastColumn:-4138	-	-	-
+outline_alone_lastColumn	D14	none	-	-	lastColumn:-4138	-
+outline_alone_lastColumn	E14	lastColumn	lastColumn:-4138	lastColumn:2	lastColumn:-4138	lastColumn:-4138
+outline_alone_lastColumn	F14	none	lastColumn:-4138	-	-	-
+outline_alone_lastColumn	E15	none	-	lastColumn:-4138	-	-
+outline_alone_totalRow	A13	none	-	-	-	totalRow:-4138
+outline_alone_totalRow	B13	none	-	-	-	totalRow:-4138
+outline_alone_totalRow	C13	none	-	-	-	totalRow:-4138
+outline_alone_totalRow	D13	none	-	-	-	totalRow:-4138
+outline_alone_totalRow	E13	none	-	-	-	totalRow:-4138
+outline_alone_totalRow	A14	totalRow	totalRow:-4138	totalRow:-4138	totalRow:2	totalRow:-4138
+outline_alone_totalRow	B14	totalRow	totalRow:2	totalRow:-4138	totalRow:2	totalRow:-4138
+outline_alone_totalRow	C14	totalRow	totalRow:2	totalRow:-4138	totalRow:2	totalRow:-4138
+outline_alone_totalRow	D14	totalRow	totalRow:2	totalRow:-4138	totalRow:2	totalRow:-4138
+outline_alone_totalRow	E14	totalRow	totalRow:2	totalRow:-4138	totalRow:-4138	totalRow:-4138
+outline_alone_totalRow	F14	none	totalRow:-4138	-	-	-
+outline_alone_totalRow	A15	none	-	totalRow:-4138	-	-
+outline_alone_totalRow	B15	none	-	totalRow:-4138	-	-
+outline_alone_totalRow	C15	none	-	totalRow:-4138	-	-
+outline_alone_totalRow	D15	none	-	totalRow:-4138	-	-
+outline_alone_totalRow	E15	none	-	totalRow:-4138	-	-

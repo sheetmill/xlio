@@ -65,13 +65,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `DrawingLine` reads a line's ends (`head`, `tail`, each a `LineEnd`: `type`, `width`,
   `length`, such as `triangle`, `med`, `lg`), and its `compound`, `cap`, `join` and `alignment`.
 - Each cell of a pivot table and its page fields with its region (`PivotTable.regions()`, by
-  row and column, 1-based, a `PivotCellRegion`): the element types of the table's style that
-  cover it, spelled as stored, lowest first; the row and column lines it is on; and the row and
+  row and column, 1-based, a `PivotCellRegion`): every element type of the table's style that
+  covers it, spelled as stored, in the order Excel draws them, lowest first (capture
+  `pivot_layers`: each element's extent, and the order wherever two meet in a cell); the row and column lines it is on; and the row and
   column stripes a value cell is in, where the style shows them. Read from the table as stored,
   with no refresh, in compact, outline and tabular form, with blank lines, subtotal lines at each
   depth, page fields wrapped, and the style's headers and last column shown or not; Excel for
   Windows draws the top element in every cell of the 22 tables captured (`pivot_regions`,
-  `pivot_regions_more`).
+  `pivot_regions_more`), and every element beneath it in the five captured that way.
   Cells of the location past what the table's stored lines reach are left out, so the map is
   bounded by what the file stores; header offsets past the location are refused (`ValueError`).
 - A pivot table's own formats (`PivotTable.formats`, each a `PivotFormat`): the differential
