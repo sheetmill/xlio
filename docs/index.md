@@ -33,9 +33,9 @@ repair.
   records, slicers and timelines, conditional formats, views, print settings, protection,
   calculation settings, the drawing (pictures with their outline and effects, shapes and
   connectors with their geometry, fill, outline, arrowheads, shadow, text and theme style, charts'
-  frames, group shapes with their members, each with its box in its group's), form controls (both
-  copies: the VML shape and the control's properties), notes and threaded comments, and every
-  element it does not model, listed. `check` tells whether Excel would open a
+  frames, SmartArt with the drawing Excel saves beside it, group shapes with their members, each
+  with its box in its group's), form controls (both copies: the VML shape and the control's
+  properties), notes and threaded comments, and every element it does not model, listed. `check` tells whether Excel would open a
   file without a repair.
 - `patch` changes cells, cached results and array fills, as Excel's save writes them: text goes to
   the shared strings, each error is written as Excel writes it (the newer ones as `#VALUE!` with a

@@ -11,8 +11,10 @@ import io
 import xml.etree.ElementTree as ET
 
 import xlio
+from tests.test_controls import PRESERVE
 from tests.test_drawing import SHEET_RELS, XDR, A, drawing_xml, marker, rels, sheet_with, two_cell
-from xlio._diagram import diagram_ids, read_diagram
+from tests.watchdog import bounded
+from xlio._diagram import diagram_ids
 
 DGM = "http://schemas.openxmlformats.org/drawingml/2006/diagram"
 DSP = "http://schemas.microsoft.com/office/drawing/2008/diagram"
@@ -86,19 +88,13 @@ def book(**parts: str) -> xlio.Workbook:
     return xlio.open(io.BytesIO(data))
 
 
-def diagram_of(workbook: xlio.Workbook):
+def diagram_of(workbook: xlio.Workbook) -> xlio.Diagram:
     sheet = workbook["Data"]
     assert sheet.drawing is not None
     (frame,) = sheet.drawing.objects
     assert (frame.kind, frame.name) == ("graphicFrame", "Diagram 1")
-    assert frame.element is not None
-    ids = diagram_ids(frame.element)
-    assert ids is not None
-    parts = workbook.parts
-    rels = {
-        r.id: (r.target, r.target_part, r.external) for r in parts.relationships(sheet.drawing.part)
-    }
-    return read_diagram(ids, rels, lambda part: parts.xml(part) if part in parts else None)
+    assert frame.diagram is not None
+    return frame.diagram
 
 
 def test_a_diagram_and_its_saved_drawing():
@@ -126,23 +122,23 @@ def test_a_diagram_and_its_saved_drawing():
 def test_a_missing_saved_drawing_is_listed_not_refused():
     diagram = diagram_of(book(**{"xl/diagrams/drawing1.xml": ""}))
     assert (diagram.drawing_part, diagram.shapes) == (None, ())
-    assert diagram.missing == ("drawing (xl/diagrams/drawing1.xml)",)
+    assert diagram.missing == ("drawing",)
 
 
 def test_a_data_model_without_its_extension():
     data = f'<dgm:dataModel xmlns:dgm="{DGM}"><dgm:ptLst/></dgm:dataModel>'
     diagram = diagram_of(book(**{"xl/diagrams/data1.xml": data}))
-    assert (diagram.drawing_part, diagram.missing) == (None, ("drawing",))
+    assert (diagram.drawing_part, diagram.missing) == (None, ())  # none named
 
 
 def test_missing_parts_and_relationships():
     no_rels = rels(("rId1", f"{DOC}/diagramData", "../diagrams/data1.xml"))
     diagram = diagram_of(book(**{"xl/drawings/_rels/drawing1.xml.rels": no_rels}))
     assert diagram.layout_part is None
-    assert diagram.missing == ("layout (rId2)", "style (rId3)", "colors (rId4)", "drawing (rId5)")
+    assert diagram.missing == ("layout", "style", "colors", "drawing")
     gone = diagram_of(book(**{"xl/diagrams/data1.xml": ""}))
     assert (gone.data_part, gone.drawing_part) == (None, None)
-    assert gone.missing == ("data (xl/diagrams/data1.xml)",)
+    assert gone.missing == ("data",)
 
 
 def test_a_frame_that_is_not_a_diagram():
@@ -152,3 +148,38 @@ def test_a_frame_that_is_not_a_diagram():
         "</a:graphic></xdr:graphicFrame>"
     )
     assert diagram_ids(chart) is None
+
+
+def test_a_drawing_without_diagrams_has_none():
+    drawing = xlio.open(PRESERVE)["Data"].drawing
+    assert drawing is None or all(o.diagram is None for o in drawing.objects)
+
+
+def grouped(depth: int) -> str:
+    group = (
+        '<xdr:grpSp><xdr:nvGrpSpPr><xdr:cNvPr id="1" name="g"/><xdr:cNvGrpSpPr/>'
+        "</xdr:nvGrpSpPr><xdr:grpSpPr/>"
+    )
+    return group * depth + FRAME + "</xdr:grpSp>" * depth
+
+
+def test_a_diagram_inside_a_group():
+    anchor = two_cell(marker(1, 0, 1, 0), marker(6, 0, 12, 0), grouped(2))
+    sheet = book(**{"xl/drawings/drawing1.xml": drawing_xml(anchor)})["Data"]
+    (group,) = sheet.drawing.objects
+    (inner,) = group.children
+    (frame,) = inner.children
+    assert frame.diagram is not None
+    assert len(frame.diagram.shapes) == 2
+
+
+@bounded(seconds=60)
+def test_a_diagram_deep_in_nested_groups_costs_linear_time():
+    anchor = two_cell(marker(1, 0, 1, 0), marker(6, 0, 12, 0), grouped(1_500))
+    sheet = book(**{"xl/drawings/drawing1.xml": drawing_xml(anchor)})["Data"]
+    obj = sheet.drawing.objects[0]
+    depth = 0
+    while obj.children:
+        obj, depth = obj.children[0], depth + 1
+    assert depth == 1_500
+    assert obj.diagram is not None

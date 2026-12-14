@@ -28,7 +28,8 @@ from xlio._comments import (
 from xlio._conditional import ConditionalFormat, Extension, read_conditional_formats
 from xlio._controls import Control, FormControl, read_controls, read_form_control
 from xlio._datavalidation import DataValidation, read_data_validations
-from xlio._drawing import Drawing, Vml, read_drawing, read_vml
+from xlio._diagram import diagram_ids, read_diagram
+from xlio._drawing import Drawing, DrawingObject, Vml, read_drawing, read_vml
 from xlio._errors import STORED, ErrorCode
 from xlio._formulas import FormulaCell
 from xlio._package import LimitError, Package, PackageError, ReadLimits
@@ -110,6 +111,12 @@ _WORKBOOK_KINDS: dict[str, WorkbookKind] = {
 _REF = re.compile(r"\$?([A-Za-z]{1,3})\$?([0-9]{1,7})")
 _MAX_ROW = 1_048_576
 _MAX_COL = 16_384
+
+
+_DiagramLevel = tuple[
+    "Iterator[DrawingObject]", "list[DrawingObject]", "DrawingObject | None", "list[DrawingObject]"
+]
+"""A group being rebuilt with its diagrams: its members, those built, the group, its parent's."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -510,7 +517,9 @@ class Sheet:
     def drawing(self) -> Drawing | None:
         """The sheet's drawing (``drawing``): its anchored objects in z-order, or ``None``.
 
-        An anchor Excel would repair is read as repaired (``Anchor.repaired``).
+        An anchor Excel would repair is read as repaired (``Anchor.repaired``). A SmartArt
+        diagram's frame carries its parts and saved drawing (``DrawingObject.diagram``), read
+        here only for a drawing that holds one.
         """
         part = self._target(self._structure.drawing_id)
         if part is None:
@@ -518,7 +527,46 @@ class Sheet:
         parts = self._workbook.parts
         rels = {r.id: (r.target, r.target_part, r.external) for r in parts.relationships(part)}
         types = {t: parts.content_type(t) for _, t, external in rels.values() if t and not external}
-        return read_drawing(parts.read(part), part, rels, types)
+        drawing = read_drawing(parts.read(part), part, rels, types)
+
+        def exists(name: str) -> bool:
+            return name in parts
+
+        def read(name: str) -> ET.Element | None:
+            return parts.xml(name) if name in parts else None
+
+        def frame_ids(obj: DrawingObject) -> Mapping[str, str] | None:
+            if obj.kind != "graphicFrame" or obj.element is None:
+                return None
+            return diagram_ids(obj.element)
+
+        # Without recursion: groups may nest as deep as the part allows.
+        pending, found = list(drawing.objects), False
+        while pending and not found:
+            seen = pending.pop()
+            found = frame_ids(seen) is not None
+            pending.extend(seen.children)
+        if not found:
+            return drawing
+        top: list[DrawingObject] = []
+        stack: list[_DiagramLevel] = [(iter(drawing.objects), top, None, [])]
+        while stack:
+            members, built, group, parent_built = stack[-1]
+            item = next(members, None)
+            if item is None:
+                stack.pop()
+                if group is not None:
+                    parent_built.append(dataclasses.replace(group, children=tuple(built)))
+                continue
+            obj = item
+            ids = frame_ids(obj)
+            if ids is not None:
+                obj = dataclasses.replace(obj, diagram=read_diagram(ids, rels, read, exists))
+            if obj.children:
+                stack.append((iter(obj.children), [], obj, built))
+            else:
+                built.append(obj)
+        return dataclasses.replace(drawing, objects=tuple(top))
 
     @functools.cached_property
     def controls(self) -> tuple[Control, ...]:

@@ -1,4 +1,4 @@
-"""SmartArt: a diagram's graphic frame and the drawing Excel saves beside its data. Not yet public.
+"""SmartArt: a diagram's graphic frame and the drawing Excel saves beside its data.
 
 A diagram's frame (``a:graphicData`` holding ``dgm:relIds``) names four parts by the relationships
 of the sheet's drawing part: data (``r:dm``), layout (``r:lo``), quick style (``r:qs``) and colors
@@ -6,44 +6,19 @@ of the sheet's drawing part: data (``r:dm``), layout (``r:lo``), quick style (``
 part's ``dsp:dataModelExt relId`` names it, again by a relationship of the sheet's drawing part.
 Each saved shape's box is in EMU from the frame's top left, the frame being its anchor's box
 (its own ``xdr:xfrm`` is written empty); placing it on the grid is the consumer's. A part that is
-named but absent is listed in ``missing``; nothing is refused.
+named but absent is listed in ``Diagram.missing`` by its kind; nothing is refused.
 """
 
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
 
-from xlio._drawing import DrawingShape, _first, _rel_attr, _shape
+from xlio._drawing import Diagram, DiagramShape, _first, _rel_attr, _shape
 from xlio._types import finite, flag, integer, local
 
 DIAGRAM = "http://schemas.openxmlformats.org/drawingml/2006/diagram"
 _PARTS = (("dm", "data"), ("lo", "layout"), ("qs", "style"), ("cs", "colors"))
-
-
-@dataclass(frozen=True, slots=True)
-class _DiagramShape:
-    id: int | None
-    name: str | None
-    box: tuple[int, int, int, int] | None
-    text_box: tuple[int, int, int, int] | None = None
-    rotation: float = 0.0
-    flip_h: bool = False
-    flip_v: bool = False
-    shape: DrawingShape | None = None
-    source: ET.Element | None = field(default=None, compare=False, repr=False)
-
-
-@dataclass(frozen=True, slots=True)
-class _Diagram:
-    data_part: str | None = None
-    layout_part: str | None = None
-    style_part: str | None = None
-    colors_part: str | None = None
-    drawing_part: str | None = None
-    shapes: tuple[_DiagramShape, ...] = ()
-    missing: tuple[str, ...] = ()
 
 
 def diagram_ids(frame: ET.Element) -> Mapping[str, str] | None:
@@ -69,9 +44,9 @@ def _box(xfrm: ET.Element | None) -> tuple[int, int, int, int] | None:
     return None if any(v is None for v in values) else tuple(values)  # type: ignore[return-value]
 
 
-def _shapes(tree: ET.Element) -> list[_DiagramShape]:
+def _shapes(tree: ET.Element) -> list[DiagramShape]:
     """The saved shapes, in z-order; a group's members are taken in its place, flattened."""
-    out: list[_DiagramShape] = []
+    out: list[DiagramShape] = []
     stack = [iter(tree)]
     while stack:
         child = next(stack[-1], None)
@@ -88,7 +63,7 @@ def _shapes(tree: ET.Element) -> list[_DiagramShape]:
             xfrm = _first(sp_pr, "xfrm") if sp_pr is not None else None
             get = xfrm.get if xfrm is not None else ET.Element("x").get
             out.append(
-                _DiagramShape(
+                DiagramShape(
                     integer(props.get("id")) if props is not None else None,
                     props.get("name") if props is not None else None,
                     _box(xfrm),
@@ -107,45 +82,40 @@ def read_diagram(
     ids: Mapping[str, str],
     rels: Mapping[str, tuple[str, str | None, bool]],
     read: Callable[[str], ET.Element | None],
-) -> _Diagram:
+    exists: Callable[[str], bool],
+) -> Diagram:
     """A diagram from its frame's relationship ids.
 
     Args:
         ids: The frame's ``dgm:relIds`` (:func:`diagram_ids`).
         rels: The sheet drawing part's relationships: id → (target as written, part, external).
         read: A part's element tree, or ``None`` when the package does not hold it.
+        exists: Whether the package holds a part.
     """
     missing: list[str] = []
     parts: dict[str, str | None] = {}
     for key, label in _PARTS:
         rid = ids.get(key)
         part = rels[rid][1] if rid is not None and rid in rels else None
+        if rid is not None and (part is None or not exists(part)):
+            missing.append(label)
+            part = None
         parts[label] = part
-        if part is None and rid is not None:
-            missing.append(f"{label} ({rid})")
     data = read(parts["data"]) if parts["data"] is not None else None
-    if parts["data"] is not None and data is None:
-        missing.append(f"data ({parts['data']})")
-        parts["data"] = None
     drawing_part = None
-    shapes: list[_DiagramShape] = []
+    shapes: list[DiagramShape] = []
     if data is not None:
         ext = next((e for e in data.iter() if local(e.tag) == "dataModelExt"), None)
         rid = ext.get("relId") if ext is not None else None
-        if rid is None:
+        target = rels[rid][1] if rid is not None and rid in rels else None
+        root = read(target) if target is not None else None
+        if rid is not None and root is None:
             missing.append("drawing")
-        elif rid not in rels or rels[rid][1] is None:
-            missing.append(f"drawing ({rid})")
-        else:
-            drawing_part = rels[rid][1]
-            root = read(drawing_part) if drawing_part is not None else None
-            tree = _first(root, "spTree") if root is not None else None
-            if root is None:
-                missing.append(f"drawing ({drawing_part})")
-                drawing_part = None
-            elif tree is not None:
-                shapes = _shapes(tree)
-    return _Diagram(
+        elif root is not None:
+            drawing_part = target
+            tree = _first(root, "spTree")
+            shapes = _shapes(tree) if tree is not None else []
+    return Diagram(
         parts["data"], parts["layout"], parts["style"], parts["colors"],
         drawing_part, tuple(shapes), tuple(missing),
     )  # fmt: skip

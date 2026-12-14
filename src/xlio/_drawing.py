@@ -36,6 +36,8 @@ __all__ = [
     "Alternate",
     "Anchor",
     "AnchorKind",
+    "Diagram",
+    "DiagramShape",
     "Drawing",
     "DrawingColor",
     "DrawingColorKind",
@@ -378,6 +380,59 @@ class DrawingShape:
 
 
 @dataclass(frozen=True, slots=True)
+class DiagramShape:
+    """A shape of a diagram's saved drawing (``dsp:sp``), as Excel drew the diagram when it saved.
+
+    Attributes:
+        id: ``cNvPr id``, or ``None``.
+        name: ``cNvPr name``, or ``None``.
+        box: Its left, top, width and height in EMU from the diagram frame's top left (the
+            frame is its anchor's box), or ``None`` when its ``a:xfrm`` is absent or not whole.
+        text_box: Its text's box (``dsp:txXfrm``), the same way, or ``None``.
+        rotation: Clockwise rotation in degrees.
+        flip_h: Mirrored horizontally.
+        flip_v: Mirrored vertically.
+        shape: Its properties, read as a shape's are (geometry, fill, outline, text, style).
+        source: The ``dsp:sp`` element.
+    """
+
+    id: int | None
+    name: str | None
+    box: tuple[int, int, int, int] | None
+    text_box: tuple[int, int, int, int] | None = None
+    rotation: float = 0.0
+    flip_h: bool = False
+    flip_v: bool = False
+    shape: DrawingShape | None = None
+    source: ET.Element | None = field(default=None, compare=False, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class Diagram:
+    """A SmartArt diagram: its parts and the drawing Excel saves beside its data.
+
+    Attributes:
+        data_part: The data part (``r:dm``), or ``None``.
+        layout_part: The layout part (``r:lo``), or ``None``.
+        style_part: The quick style part (``r:qs``), or ``None``.
+        colors_part: The colors part (``r:cs``), or ``None``.
+        drawing_part: The saved drawing (``dsp:drawing``, named by the data part's
+            ``dsp:dataModelExt``), or ``None``.
+        shapes: The saved drawing's shapes in z-order, a group's members in its place.
+        missing: The kinds of part named but absent from the package, in order: ``data``,
+            ``layout``, ``style``, ``colors``, ``drawing``. Nothing is refused.
+    """
+
+    data_part: str | None = None
+    layout_part: str | None = None
+    style_part: str | None = None
+    colors_part: str | None = None
+    drawing_part: str | None = None
+    shapes: tuple[DiagramShape, ...] = ()
+    missing: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class Picture:
     """A picture's image and how it is shown.
 
@@ -466,6 +521,7 @@ class DrawingObject:
             requires ``tsle``, which xlio does not take (``UNDERSTOOD``): the object read is
             its fallback, a placeholder shape whose own name is empty, and this field tells
             it is a timeline.
+        diagram: For a SmartArt diagram's frame, its parts and saved drawing; else ``None``.
     """
 
     anchor: Anchor
@@ -488,6 +544,7 @@ class DrawingObject:
     shape: DrawingShape | None = None
     slicer: str | None = None
     timeline: str | None = None
+    diagram: Diagram | None = None
 
 
 @dataclass(frozen=True, slots=True)

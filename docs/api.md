@@ -438,6 +438,12 @@
 
 .. autoclass:: xlio.FontReference
    :members:
+
+.. autoclass:: xlio.Diagram
+   :members:
+
+.. autoclass:: xlio.DiagramShape
+   :members:
 ```
 
 Text in drawings (a shape's text box) is a `TextBody` of `TextParagraph`s and `TextRun`s; a

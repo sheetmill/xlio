@@ -48,6 +48,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `TimelineStyleElement`) with its type as stored and its format, from the styles part's
   extension list of formats: as Excel saves a custom slicer style; for a timeline style after
   [MS-XLSX], not yet confirmed on a workbook Excel saved.
+- A SmartArt diagram's frame gives its parts and the drawing Excel saves beside its data
+  (`DrawingObject.diagram`, a `Diagram`): the data, layout, quick style and colors parts, and the
+  saved drawing's shapes in z-order (`DiagramShape`: box and text box in EMU from the frame's top
+  left, rotation, flips, and its properties read as a shape's are). A part named but absent is
+  listed by its kind (`Diagram.missing`), never refused.
 - `DrawingLine` reads a line's ends (`head`, `tail`, each a `LineEnd`: `type`, `width`,
   `length`, such as `triangle`, `med`, `lg`), and its `compound`, `cap`, `join` and `alignment`.
 
