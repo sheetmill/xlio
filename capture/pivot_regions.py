@@ -1,0 +1,269 @@
+"""Which element of a pivot style Excel draws in each cell of a pivot table.
+
+    uv run python -m capture.pivot_regions write JOB_ID OUT_DIR     # the Windows job
+    uv run python -m capture.pivot_regions read JOB_DIR RESULT_DIR  # windows/pivot_regions.tsv
+    uv run python -m capture.pivot_regions mac                      # pivot_regions.tsv
+
+Each case's base is a table Excel laid out, committed by another capture (:data:`BASES`: compact,
+outline and tabular form, two row fields with subtotals, a column field, a page field), given the
+custom pivot style ``Probe``: one element of each type, each a solid fill of its own
+(:func:`color`), and ``pivotTableStyleInfo`` naming it with the row and column headers and the
+last column shown, the stripes on (``*_stripes``) or off. Each case is opened and every cell of
+A1:H20 on sheet ``Pivot`` is read while open as the fill Excel displays (Windows: the job's
+``read_format`` with ``display``, an operation listed at
+https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
+the Mac: AppleScript's ``display format``). Recorded per cell: the element whose fill it shows,
+``none`` for no fill, or the color itself when it is no element's.
+"""
+
+from __future__ import annotations
+
+import datetime
+import io
+import json
+import re
+import subprocess
+import zipfile
+from pathlib import Path
+
+from capture import apply_job, cli
+from capture.edition import edition_line
+from capture.excel import refuse_open_workbooks
+from capture.paths import write_capture
+from capture.probe import CAPTURES, CONTAINER, ROOT, TIME_LIMIT, excel_version
+from xlio._tables import _ELEMENT_TYPES
+
+SUITE = "pivot_regions"
+FILES = ROOT / "tests" / "files"
+BASES = {
+    "compact": "pivot_field_moves/one.xlsx",
+    "outline": "pivot_header_labels/out_page.before.xlsx",
+    "tabular": "pivot_field_moves/tabular.xlsx",
+}
+CASES = [f"{form}{s}" for form in BASES for s in ("", "_stripes")]
+RANGE = "A1:H20"
+COLUMNS = ["case", "cell", "element"]
+
+
+def color(k: int) -> str:
+    """The fill of the ``k``-th element type: RRGGBB, each distinct and none white or black."""
+    return f"{0x20 + 7 * k:02X}{(0x90 + 29 * k) % 0xE0 + 0x10:02X}{(0xD0 - 5 * k):02X}"
+
+
+ELEMENTS = {color(k): name for k, name in enumerate(_ELEMENT_TYPES)}
+
+
+def _style() -> tuple[bytes, bytes]:
+    """The style's differential formats and its ``tableStyle``."""
+    dxfs = "".join(
+        f'<dxf><fill><patternFill patternType="solid"><bgColor rgb="FF{color(k)}"/>'
+        "</patternFill></fill></dxf>"
+        for k in range(len(_ELEMENT_TYPES))
+    )
+    elements = "".join(
+        f'<tableStyleElement type="{name}" dxfId="{{base}}{k}"/>'
+        for k, name in enumerate(_ELEMENT_TYPES)
+    )
+    return dxfs.encode(), elements.encode()
+
+
+def _base(case: str) -> bytes:
+    form = case.split("_")[0]
+    data = (FILES / BASES[form]).read_bytes()
+    stripes = b"1" if case.endswith("_stripes") else b"0"
+    dxfs, elements = _style()
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            body = src.read(info)
+            if info.filename == "xl/styles.xml":
+                m = re.search(rb'<dxfs count="(\d+)"\s*/>|<dxfs count="(\d+)">', body)
+                base = int((m[1] or m[2]) if m else b"0")
+                if m is None or m[1] is not None:
+                    new = b'<dxfs count="%d">' % (base + len(_ELEMENT_TYPES)) + dxfs + b"</dxfs>"
+                    body = body.replace(m[0], new) if m else body.replace(
+                        b"<tableStyles", new + b"<tableStyles", 1)  # fmt: skip
+                else:
+                    body = body.replace(m[0], b'<dxfs count="%d">' % (base + len(_ELEMENT_TYPES)))
+                    body = body.replace(b"</dxfs>", dxfs + b"</dxfs>", 1)
+                numbered = re.sub(
+                    rb'dxfId="\{base\}(\d+)"',
+                    lambda n, base=base: b'dxfId="%d"' % (base + int(n[1])),
+                    elements,
+                )
+                style = (
+                    b'<tableStyle name="Probe" pivot="1" table="0" count="%d">'
+                    % len(_ELEMENT_TYPES)
+                    + numbered
+                    + b"</tableStyle>"
+                )
+                body = re.sub(
+                    rb'<tableStyles count="(\d+)"([^>]*?)(/?)>',
+                    lambda t, style=style: (
+                        b'<tableStyles count="%d"%s>%s%s'
+                        % (int(t[1]) + 1, t[2], style, b"</tableStyles>" if t[3] else b"")
+                    ),
+                    body,
+                    count=1,
+                )
+            elif info.filename.startswith("xl/pivotTables/pivotTable"):
+                body = re.sub(
+                    rb"<pivotTableStyleInfo\b[^>]*/>",
+                    b'<pivotTableStyleInfo name="Probe" showRowHeaders="1" showColHeaders="1" '
+                    b'showRowStripes="' + stripes + b'" showColStripes="' + stripes
+                    + b'" showLastColumn="1"/>',
+                    body,
+                )  # fmt: skip
+            dst.writestr(info, body, compress_type=zipfile.ZIP_DEFLATED)
+    return out.getvalue()
+
+
+def bases(folder: Path) -> dict[str, Path]:
+    """Each case's base written into ``folder``."""
+    folder.mkdir(parents=True, exist_ok=True)
+    out = {}
+    for case in CASES:
+        path = folder / f"{case}.xlsx"
+        path.write_bytes(_base(case))
+        out[case] = path
+    return out
+
+
+def _named(rgb: str | None) -> str:
+    if rgb is None:
+        return "none"
+    return ELEMENTS.get(rgb.upper(), rgb.upper())
+
+
+def _cell(row: int, column: int) -> str:
+    return f"{chr(ord('A') + column)}{row + 1}"
+
+
+def _steps() -> dict[str, list[dict[str, object]]]:
+    read = {"op": "read_format", "range": f"Pivot!{RANGE}", "props": ["interior.color",
+            "interior.pattern"], "display": True}  # fmt: skip
+    return {case: [read] for case in CASES}
+
+
+def windows_write(job_id: str, out: Path) -> Path:
+    """The Windows job's folder."""
+    purpose = f"{SUITE}: open each workbook and read the fill Excel displays in each cell"
+    return apply_job.write(job_id, out, purpose, _steps(), bases(out / f"{job_id}.bases"))
+
+
+def _windows_fill(cell: dict[str, object]) -> str | None:
+    if cell.get("interior.pattern") in (-4142, "xlNone", None):
+        return None
+    value = cell.get("interior.color")
+    if not isinstance(value, int):
+        return None
+    return f"{value & 0xFF:02X}{(value >> 8) & 0xFF:02X}{(value >> 16) & 0xFF:02X}"  # BGR
+
+
+def windows_read(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/pivot_regions.tsv`` from the job's result."""
+    outcome = json.loads((result / "result.json").read_text(encoding="utf-8"))
+    lines = []
+    for case, wb in zip(CASES, outcome["workbooks"], strict=True):
+        step = wb["steps"][-1]
+        if step["status"] != "ok":
+            lines.append("\t".join([case, "", f"refused: {step['status']}"]))
+            continue
+        for r, row in enumerate(step["result"]["cells"]):
+            for c, cell in enumerate(row):
+                lines.append("\t".join([case, _cell(r, c), _named(_windows_fill(cell))]))
+    head = [
+        f"# suite: {SUITE} (capture/pivot_regions.py write, read); Excel for Windows",
+        "# header (the job's result, copied whole):",
+        *("#   " + line for line in json.dumps(outcome.get("header", {}), indent=2).splitlines()),
+        "# method: the job beside this file opens each case's base (written by",
+        "#   capture/pivot_regions.py) and reads each cell's displayed fill (read_format, display)",
+        "\t".join(COLUMNS),
+    ]
+    folder = CAPTURES / "windows"
+    write_capture(folder / f"{SUITE}.tsv", head + lines)
+    (folder / f"{SUITE}.job.json").write_text(
+        (job / "job.json").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    return folder / f"{SUITE}.tsv"
+
+
+_READ = """on run argv
+	set xlPath to item 1 of argv
+	set xlName to do shell script "basename " & quoted form of xlPath
+	set out to ""
+	tell application "Microsoft Excel"
+		set display alerts to false
+		try
+			open workbook workbook file name xlPath
+			set ws to worksheet "Pivot" of workbook xlName
+			repeat with r from 1 to 20
+				repeat with c from 1 to 8
+					set f to display format of (cell c of row r of range "A1:H20" of ws)
+					set i to interior object of f
+					set p to pattern of i
+					set k to color of i
+					set out to out & r & "," & c & "," & p & ","
+					set out to out & (item 1 of k) & "," & (item 2 of k) & ","
+					set out to out & (item 3 of k) & linefeed
+				end repeat
+			end repeat
+			close workbook xlName saving no
+		on error errMsg number errNum
+			if exists workbook xlName then close workbook xlName saving no
+			set display alerts to true
+			error errMsg number errNum
+		end try
+		set display alerts to true
+	end tell
+	return out
+end run
+"""
+
+
+def mac() -> Path:
+    """The Mac capture: ``tests/captures/pivot_regions.tsv``."""
+    refuse_open_workbooks()
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    script = CONTAINER / "xlio_pivot_regions.applescript"
+    script.write_text(_READ, encoding="utf-8")
+    built = bases(CONTAINER / "pivot_regions_bases")
+    lines = []
+    try:
+        for case in CASES:
+            run = subprocess.run(
+                ["osascript", str(script), str(built[case])], capture_output=True, text=True,
+                timeout=int(TIME_LIMIT) * 4, check=False,
+            )  # fmt: skip
+            if run.returncode != 0:
+                lines.append("\t".join([case, "", "refused: " + run.stderr.strip()[:200]]))
+                continue
+            for line in run.stdout.split():
+                r, c, pattern, red, green, blue = line.split(",")
+                rgb = None if pattern in ("pattern none", "-4142") else (
+                    f"{int(red):02X}{int(green):02X}{int(blue):02X}")  # fmt: skip
+                lines.append("\t".join([case, _cell(int(r) - 1, int(c) - 1), _named(rgb)]))
+            print(case, flush=True)
+    finally:
+        script.unlink(missing_ok=True)
+        for path in built.values():
+            path.unlink(missing_ok=True)
+    head = [
+        f"# suite: {SUITE} (capture/pivot_regions.py mac); Excel {excel_version()} for Mac, en_US",
+        edition_line(),
+        f"# captured: {datetime.date.today()}; method: each case's base (written by "
+        "capture/pivot_regions.py) opened and each cell's displayed fill read through "
+        "AppleScript (display format)",
+        "\t".join(COLUMNS),
+    ]
+    path = CAPTURES / f"{SUITE}.tsv"
+    write_capture(path, head + lines)
+    return path
+
+
+if __name__ == "__main__":
+    cli.main(__doc__, {
+        "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
+        "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
+        "mac": (mac, [], "run the capture in Excel for Mac"),
+    })  # fmt: skip
