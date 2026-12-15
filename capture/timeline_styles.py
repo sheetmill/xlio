@@ -7,7 +7,7 @@
 
 Each case opens a copy of ``tests/files/excel/style_base.xlsx`` (Excel saved it), adds a custom
 style through the job's ``add_table_style`` (``Workbook.TableStyles.Add``, an operation listed at
-https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md)
+https://github.com/sheetmill/sheetmill/blob/dda138fddfd5e341e7f3853ac60876f0c3386413/docs/capture-jobs.md)
 and saves the workbook: ``timeline``, shown as a timeline style, with each of the seven timeline
 element kinds (:data:`TIMELINE`, in that order) given a fill, a font color and bold or not, and a
 top and bottom border, each element's colors its own (:func:`color`); ``timeline_slicer``, shown
