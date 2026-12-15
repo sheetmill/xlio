@@ -6,7 +6,7 @@ goes through ``xlio.edit`` (a row's height through ``xlio._layout``) on the same
 records must match Excel's: the worksheet's root tag, ``<dimension>``, ``<sheetFormatPr>``, each
 row's start tag and its cells; all but ``spans``, an optional hint dropped from a row whose cells
 change and not written on a row added (Excel writes it on every row, as the span of the row's
-block of 16; ``CAPTURING.md``, "Row hints are not recomputed").
+block of 16; ``QUIRKS.md``, "Row hints are not recomputed").
 """
 
 from __future__ import annotations

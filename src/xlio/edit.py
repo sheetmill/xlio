@@ -5215,7 +5215,7 @@ class Workbook:
 
     A sheet's ``position`` counts as :attr:`xlio.Sheet.index` does: 0-based, among the sheets
     :attr:`xlio.Workbook.sheets` lists (chart sheets included). Parts and relationships keep
-    their names, and an added sheet's part goes at the end of the package (``CAPTURING.md``,
+    their names, and an added sheet's part goes at the end of the package (``QUIRKS.md``,
     "Parts and relationships keep their names").
     """
 

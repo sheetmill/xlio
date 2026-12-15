@@ -5,7 +5,7 @@ Each case of the Windows capture assigns a text with a leading apostrophe to cel
 ``quotePrefix="1"``. Here ``xlio.edit.Change(quote_prefix=True)`` makes the same change on the
 same file, and the records must match Excel's: every record of ``styles.xml``, each list's
 ``count`` and the cells' ``s``. On a cell with a format of its own, Excel's save drops the old
-format no cell uses any more and renumbers; xlio keeps it (``CAPTURING.md``, "A cell format left
+format no cell uses any more and renumbers; xlio keeps it (``QUIRKS.md``, "A cell format left
 unused is kept"), which the expected records here account for.
 """
 

@@ -3,7 +3,7 @@
 Each case of the Windows capture ``tests/captures/windows/col_spans.tsv`` changes
 ``tests/files/excel/spans_base.xlsx`` (one ``<col>`` over B:F) and saves it; here the same
 change goes through ``xlio.edit``'s ``Sheet.set_columns`` and ``Sheet.set_rows`` on the same file,
-and the records it changes must be Excel's, ``spans`` aside (``CAPTURING.md``, "Row hints are not
+and the records it changes must be Excel's, ``spans`` aside (``QUIRKS.md``, "Row hints are not
 recomputed"). The Mac capture (``tests/captures/col_spans.tsv``) changes the same records, with
 its own width padding and descents: those are masked. A row added for a larger font takes the
 height and descent the caller gives, as Excel fits them (Calibri 24: 31.5 and 0.5 on Windows).
