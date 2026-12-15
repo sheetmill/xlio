@@ -93,13 +93,15 @@ def read(
     records: Callable[[bytes], list[list[str]]],
     *,
     case_records: Callable[[str, bytes], list[list[str]]] | None = None,
+    refusals: bool = False,
 ) -> Path:
     """``tests/captures/windows/<suite>.tsv`` and its job, from a job and its result.
 
     ``case_records``, if given, reads each saved copy instead of ``records``, told its case.
+    ``refusals``: a job whose steps Excel refused is read too, each such case ``refused``.
     """
     outcome = json.loads((result / "result.json").read_text(encoding="utf-8"))
-    if outcome.get("status") != "ok":
+    if outcome.get("status") != "ok" and not (refusals and outcome.get("status") == "error"):
         sys.exit(f"the job did not end ok: {outcome.get('status')!r}")
     header = outcome["header"]
     if header["manifest_sha256"] != _sha256(job / "job.json"):
@@ -111,7 +113,8 @@ def read(
     for k, (case, wb) in enumerate(zip(cases, outcome["workbooks"], strict=True)):
         failed = next((st for st in wb["steps"] if st["status"] != "ok"), None)
         if failed is not None:
-            error = str(failed.get("result") or failed["status"]).replace("\t", " ")[:200]
+            said = (failed.get("error") or {}).get("description")
+            error = str(failed.get("result") or said or failed["status"]).replace("\t", " ")[:200]
             lines.append("\t".join([case, "refused", "", error.replace("\n", " ")]))
             continue
         data = (result / "artifacts" / _saved(k)).read_bytes()

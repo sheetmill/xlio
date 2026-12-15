@@ -12,8 +12,9 @@ the one cell J2, and formulas reading the spill (N3 ``=SUM(L2:L4)``, N4 ``=L3``)
 the job's ``merge``, operations listed at
 https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
 the Mac: AppleScript's ``merge``, through ``style_apply.applescript``). Recorded per case: each
-cell of :data:`REFS` as written, the ``mergeCells`` element, and whether the package holds a
-metadata part (the dynamic arrays' ``cm``); a merge Excel refuses is recorded ``refused``.
+cell of :data:`REFS` as written, the ``mergeCells`` element, whether the package holds a
+metadata part (the dynamic arrays' ``cm``), and each rich value and rich value structure (the
+errors behind a cell's ``vm``); a merge Excel refuses is recorded ``refused``.
 """
 
 from __future__ import annotations
@@ -82,6 +83,14 @@ def records(data: bytes) -> list[list[str]]:
     m = re.search(r"<mergeCells\b.*?</mergeCells>", sheet, re.S)
     out.append(["mergeCells", "", m[0] if m else "absent"])
     out.append(["metadata", "", "present" if "xl/metadata.xml" in names else "absent"])
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for part, tag, kind in (
+            ("xl/richData/rdrichvalue.xml", "rv", "richValue"),
+            ("xl/richData/rdrichvaluestructure.xml", "s", "richStructure"),
+        ):
+            text = z.read(part).decode() if part in names else ""
+            items = re.findall(rf"<{tag}\b.*?</{tag}>", text, re.S)
+            out += [[kind, str(k), item] for k, item in enumerate(items)]
     return out
 
 
@@ -105,7 +114,8 @@ def windows_read(job: Path, result: Path) -> Path:
         "method: the job beside this file opens a copy of the base (written by",
         "  capture/spill_merge.py), merges the case's range (merge) and saves an .xlsx copy",
     ]
-    return apply_job.read(SUITE, "capture/spill_merge.py", method, job, result, _steps(), records)
+    return apply_job.read(SUITE, "capture/spill_merge.py", method, job, result, _steps(), records,
+                          refusals=True)  # fmt: skip
 
 
 def mac() -> Path:
