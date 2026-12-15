@@ -6,19 +6,21 @@ Run from the project's root (``src/<package>/``, ``tests/``, ``docs/``, ``CHANGE
 ``QUIRKS.md``). Standard library only; prints each missing entry and exits 1, or prints a
 summary and exits 0.
 
-- **Codes.** Found in the source, not in a list kept by hand: every public exception and
-  warning class (a class whose base's name ends in ``Error``, ``Exception`` or ``Warning``,
-  named in the ``__all__`` of a public module: one whose name has no leading underscore), and
-  every key of a module-level ``CODES`` dict (a registry of notice codes, where a package keeps
-  one). Each must appear in the docs (``docs/**/*.md``) and in ``CHANGELOG.md``. Every
-  ``warnings.warn`` call must pass one of the package's own warning classes as its category, so
-  that what it emits is one of them.
-- **Known deviations.** Each ``### `` heading under ``## Known deviations`` in ``QUIRKS.md`` is
-  one. Each must be in the docs (its title, or an ``{include}`` of ``../QUIRKS.md``) and, unless
-  it was already a heading at the last release tag (or, before any tag has ``QUIRKS.md``, in the
-  commit that added it), in ``CHANGELOG.md``. A test marks a deviation it allows with the comment
-  ``# known deviation: <title>``, the title exactly as its heading; a marker naming no heading
-  fails.
+- **Codes.** Found in the source, not in a list kept by hand: every public exception and warning
+  class (a class whose base's name ends in ``Error``, ``Exception`` or ``Warning``, named in the
+  ``__all__`` of a public module: one with no leading underscore in its name or in any folder's
+  between it and the package), and every key of a module-level ``CODES`` dict (a registry of notice
+  codes, where a package keeps one). Each must appear in the docs (``docs/**/*.md``) and in
+  ``CHANGELOG.md``. Every ``warnings.warn`` call must pass one of the package's own warning classes
+  as its category, so that what it emits is one of them, or Python's ``DeprecationWarning`` or
+  ``PendingDeprecationWarning`` for a deprecation, which the changelog states.
+- **Known deviations.** Each ``### `` heading under ``## Known deviations`` in ``QUIRKS.md`` is one.
+  Each must be in the docs (its title, or an ``{include}`` of ``../QUIRKS.md``) and, unless it was
+  already a heading at the last release tag (or, before any tag has ``QUIRKS.md``, in the commit
+  that added it; before any tag has a heading under the section, in the commit that added the first,
+  or the headings themselves where they are being added), in ``CHANGELOG.md``. A test marks a
+  deviation it allows with the comment ``# known deviation: <title>``, the title exactly as its
+  heading; a marker naming no heading fails.
 
 ``--git``: the repository to read the baseline from, when the root is a copy without one;
 ``--ref``: the commit checked (default ``HEAD``).
@@ -33,6 +35,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+PYTHON_DEPRECATIONS = {"DeprecationWarning", "PendingDeprecationWarning"}
+"""Python's own categories a deprecation may use instead of one of the package's warnings."""
 MARKER = re.compile(r"#\s*known deviation:\s*(.+?)\s*$")
 SECTION = "## Known deviations"
 
@@ -42,21 +46,31 @@ def _python(root: Path) -> list[Path]:
     return sorted(package.rglob("*.py"))
 
 
+def _public(path: Path) -> bool:
+    """A public module: no leading underscore in its name, nor in a folder's within the package."""
+    package = next(p for p in path.parents if p.parent.name == "src")
+    parts = path.relative_to(package).parts
+    return not any(p.startswith("_") for p in parts[:-1]) and (
+        parts[-1] == "__init__.py" or not parts[-1].startswith("_"))  # fmt: skip
+
+
 def codes(root: Path) -> tuple[set[str], list[str]]:
     """The public exception and warning classes and registry codes; and bad ``warn`` calls."""
     trees = {path: ast.parse(path.read_text(encoding="utf-8")) for path in _python(root)}
-    public = {p for p in trees if not p.name.startswith("_") or p.name == "__init__.py"}
+    public = {p for p in trees if _public(p)}
     exported: set[str] = set()
     classes: dict[str, bool] = {}  # name: a warning
     found: set[str] = set()
     for path, tree in trees.items():
         for node in ast.walk(tree):
-            if isinstance(node, ast.Assign) and any(
-                isinstance(t, ast.Name) and t.id in ("__all__", "CODES") for t in node.targets
-            ):
-                value = ast.literal_eval(node.value) if isinstance(
-                    node.value, (ast.List, ast.Tuple, ast.Dict, ast.Set)) else ()  # fmt: skip
-                if any(isinstance(t, ast.Name) and t.id == "CODES" for t in node.targets):
+            targets = (node.targets if isinstance(node, ast.Assign)
+                       else [node.target] if isinstance(node, ast.AnnAssign) else [])  # fmt: skip
+            names = {t.id for t in targets if isinstance(t, ast.Name)}
+            value_node = getattr(node, "value", None)
+            if names & {"__all__", "CODES"} and value_node is not None:
+                value = ast.literal_eval(value_node) if isinstance(
+                    value_node, (ast.List, ast.Tuple, ast.Dict, ast.Set)) else ()  # fmt: skip
+                if "CODES" in names:
                     found |= {str(k) for k in value}
                 elif path in public:  # a private module's __all__ is not the package's
                     exported |= set(value)
@@ -66,7 +80,7 @@ def codes(root: Path) -> tuple[set[str], list[str]]:
                 if any(b.endswith(("Error", "Exception", "Warning")) for b in bases):
                     classes[node.name] = any(b.endswith("Warning") for b in bases)
     found |= {name for name in classes if name in exported}
-    warnings = {name for name, warning in classes.items() if warning}
+    warnings = {name for name, warning in classes.items() if warning} | PYTHON_DEPRECATIONS
     bad = []
     for path, tree in trees.items():
         for node in ast.walk(tree):
@@ -107,10 +121,13 @@ def _git(repo: Path, *args: str) -> str | None:
     return run.stdout if run.returncode == 0 else None
 
 
-def released(repo: Path, ref: str) -> set[str]:
+def released(repo: Path, ref: str, current: list[str]) -> set[str]:
     """The deviations already released.
 
-    ``QUIRKS.md``'s at the last tag, or before any tag has it, at the commit that added it.
+    ``QUIRKS.md``'s at the last tag, or before any tag has it, at the commit that added it. Where
+    the tag's section holds no heading (an older form, before the headings), those of the first
+    commit with headings there, or ``current`` where no commit has them yet: the headings are
+    being added.
     """
     tag = (_git(repo, "describe", "--tags", "--abbrev=0", ref) or "").strip()
     text = _git(repo, "show", f"{tag}:QUIRKS.md") if tag else None
@@ -118,7 +135,16 @@ def released(repo: Path, ref: str) -> set[str]:
         first = (_git(repo, "log", "--diff-filter=A", "--format=%H", ref, "--", "QUIRKS.md")
                  or "").split()  # fmt: skip
         text = _git(repo, "show", f"{first[-1]}:QUIRKS.md") if first else None
-    return set(_titles(text or ""))
+    titles = set(_titles(text or ""))
+    if text is not None and SECTION in text and not titles:
+        since = f"{tag}..{ref}" if tag else ref
+        for commit in (_git(repo, "log", "--reverse", "--format=%H", since, "--", "QUIRKS.md")
+                       or "").split():  # fmt: skip
+            titles = set(_titles(_git(repo, "show", f"{commit}:QUIRKS.md") or ""))
+            if titles:
+                return titles
+        return set(current)
+    return titles
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -140,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
         missing += [f"{code}: not in {where}" for where, text in (("the docs", docs),
                     ("CHANGELOG.md", changelog)) if not word.search(text)]  # fmt: skip
     titles = deviations(root)
-    old = released(args.git or root, args.ref)
+    old = released(args.git or root, args.ref, titles)
     for title in titles:
         if not included and title not in docs:
             missing.append(f"known deviation {title!r}: not in the docs")
