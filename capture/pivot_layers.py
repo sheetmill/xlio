@@ -283,7 +283,7 @@ def windows_read(
     suite = f"{SUITE}_{kind}_{table}" if kind else f"{SUITE}_{table}"
     head = [
         f"# suite: {suite} (capture/pivot_layers.py "
-        + ("write-alone, read-alone" if alone else "write, read")
+        + (f"write-{kind}, read-{kind}" if kind else "write, read")
         + "); Excel for Windows",
         "# header (the job's result, copied whole):",
         *("#   " + line for line in json.dumps(outcome.get("header", {}), indent=2).splitlines()),

@@ -1,4 +1,4 @@
-# suite: pivot_layers_more_flags_off_columns (capture/pivot_layers.py write, read); Excel for Windows
+# suite: pivot_layers_more_flags_off_columns (capture/pivot_layers.py write-more, read-more); Excel for Windows
 # header (the job's result, copied whole):
 #   {
 #     "format": 1,
