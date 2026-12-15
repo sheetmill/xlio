@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-15
+
+A dependent pinned to `xlio==0.9.*` moves to `xlio==0.10.*` to use what is added below: shapes with
+their text and theme styles, form controls, slicer and timeline frames and styles, SmartArt, the
+preset shape geometries, and a pivot table's cell regions and own formats. These changes can touch
+its code or results: `DrawingLine.fill`, `DrawingColor.kind`, `DrawingLine.dash` and
+`DrawingObject.branch` give the names the file stores, and `DrawingLineFill` is `DrawingFillKind`;
+`unparsed` no longer lists a pivot table's `formats` or a sheet's controls, and `set_pivot_table`
+refuses a definition whose `formats` differ from the table's; an array formula marked for
+recalculation is written with `aca` before `ref`; `Sheet.merge` writes a merge over a dynamic
+array's spill where it refused one, and refuses one over any cell of an array formula entered as
+such unless that array is one cell at the merge's top left; and VML shapes other than `v:shape`,
+VML fields left unclosed and objects inside `mc:AlternateContent` are read where they were missed
+(Changed, Fixed).
+
 ### Added
 - A shape's or connector's own properties (`DrawingObject.shape`, a `DrawingShape`): its preset
   geometry (`rect`, `roundRect`, `straightConnector1`, ...) with its adjustment guides, a custom
@@ -886,7 +901,8 @@ change is needed.
 - Each rule read from Excel's behavior rests on a capture from Excel for Mac, with its probe
   (`CAPTURING.md`), and the tests read workbooks Excel saved.
 
-[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/sheetmill/xlio/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/sheetmill/xlio/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sheetmill/xlio/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sheetmill/xlio/compare/v0.6.0...v0.7.0
