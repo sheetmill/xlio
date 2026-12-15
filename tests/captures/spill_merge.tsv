@@ -1,0 +1,406 @@
+# suite: spill_merge (capture/spill_merge.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-14; method: the base (written by capture/spill_merge.py) opened, the case's range merged through AppleScript (style_apply.applescript) and the workbook saved; the cells, merges and metadata part
+case	kind	index	xml
+base	cell	G1	absent
+base	cell	J1	absent
+base	cell	K1	absent
+base	cell	L1	absent
+base	cell	M1	absent
+base	cell	N1	absent
+base	cell	P1	absent
+base	cell	Q1	absent
+base	cell	G2	<c r="G2"><f t="array" ref="G2:G4">D2:D4*2</f><v>2</v></c>
+base	cell	J2	<c r="J2"><f t="array" ref="J2">SUM(D2:D4*2)</f><v>12</v></c>
+base	cell	K2	absent
+base	cell	L2	<c r="L2" cm="1"><f t="array" ref="L2:L4">D2:D4*10</f><v>10</v></c>
+base	cell	M2	absent
+base	cell	N2	absent
+base	cell	P2	<c r="P2" cm="1"><f t="array" ref="P2:Q3">D2:E3*1</f><v>1</v></c>
+base	cell	Q2	<c r="Q2"><v>4</v></c>
+base	cell	G3	<c r="G3"><v>4</v></c>
+base	cell	J3	absent
+base	cell	K3	absent
+base	cell	L3	<c r="L3"><v>20</v></c>
+base	cell	M3	absent
+base	cell	N3	<c r="N3"><f>SUM(L2:L4)</f><v>60</v></c>
+base	cell	P3	<c r="P3"><v>2</v></c>
+base	cell	Q3	<c r="Q3"><v>5</v></c>
+base	cell	G4	<c r="G4"><v>6</v></c>
+base	cell	J4	absent
+base	cell	K4	absent
+base	cell	L4	<c r="L4"><v>30</v></c>
+base	cell	M4	absent
+base	cell	N4	<c r="N4"><f>L3</f><v>20</v></c>
+base	cell	P4	absent
+base	cell	Q4	absent
+base	cell	G5	absent
+base	cell	J5	absent
+base	cell	K5	absent
+base	cell	L5	absent
+base	cell	M5	absent
+base	cell	N5	absent
+base	cell	P5	absent
+base	cell	Q5	absent
+base	mergeCells		absent
+base	metadata		present
+spill_whole	cell	G1	absent
+spill_whole	cell	J1	absent
+spill_whole	cell	K1	absent
+spill_whole	cell	L1	absent
+spill_whole	cell	M1	absent
+spill_whole	cell	N1	absent
+spill_whole	cell	P1	absent
+spill_whole	cell	Q1	absent
+spill_whole	cell	G2	<c r="G2"><f t="array" ref="G2:G4">D2:D4*2</f><v>2</v></c>
+spill_whole	cell	J2	<c r="J2"><f t="array" ref="J2">SUM(D2:D4*2)</f><v>12</v></c>
+spill_whole	cell	K2	absent
+spill_whole	cell	L2	<c r="L2" s="1" t="e" cm="1" vm="1"><f t="array" aca="1" ref="L2" ca="1">D2:D4*10</f><v>#VALUE!</v></c>
+spill_whole	cell	M2	absent
+spill_whole	cell	N2	absent
+spill_whole	cell	P2	<c r="P2" cm="1"><f t="array" ref="P2:Q3">D2:E3*1</f><v>1</v></c>
+spill_whole	cell	Q2	<c r="Q2"><v>4</v></c>
+spill_whole	cell	G3	<c r="G3"><v>4</v></c>
+spill_whole	cell	J3	absent
+spill_whole	cell	K3	absent
+spill_whole	cell	L3	<c r="L3" s="1"/>
+spill_whole	cell	M3	absent
+spill_whole	cell	N3	<c r="N3" t="e" vm="2"><f ca="1">SUM(L2:L4)</f><v>#VALUE!</v></c>
+spill_whole	cell	P3	<c r="P3"><v>2</v></c>
+spill_whole	cell	Q3	<c r="Q3"><v>5</v></c>
+spill_whole	cell	G4	<c r="G4"><v>6</v></c>
+spill_whole	cell	J4	absent
+spill_whole	cell	K4	absent
+spill_whole	cell	L4	<c r="L4" s="1"/>
+spill_whole	cell	M4	absent
+spill_whole	cell	N4	<c r="N4"><f>L3</f><v>0</v></c>
+spill_whole	cell	P4	absent
+spill_whole	cell	Q4	absent
+spill_whole	cell	G5	absent
+spill_whole	cell	J5	absent
+spill_whole	cell	K5	absent
+spill_whole	cell	L5	absent
+spill_whole	cell	M5	absent
+spill_whole	cell	N5	absent
+spill_whole	cell	P5	absent
+spill_whole	cell	Q5	absent
+spill_whole	mergeCells		<mergeCells count="1"><mergeCell ref="L2:L4"/></mergeCells>
+spill_whole	metadata		present
+spill_whole	richValue	0	<rv s="0"><v>0</v><v>8</v><v>2</v><v>6</v></rv>
+spill_whole	richValue	1	<rv s="1"><v>8</v><v>1</v></rv>
+spill_whole	richStructure	0	<s t="_error"><k n="colOffset" t="i"/><k n="errorType" t="i"/><k n="rwOffset" t="i"/><k n="subType" t="i"/></s>
+spill_whole	richStructure	1	<s t="_error"><k n="errorType" t="i"/><k n="propagated" t="b"/></s>
+spill_inside	cell	G1	absent
+spill_inside	cell	J1	absent
+spill_inside	cell	K1	absent
+spill_inside	cell	L1	absent
+spill_inside	cell	M1	absent
+spill_inside	cell	N1	absent
+spill_inside	cell	P1	absent
+spill_inside	cell	Q1	absent
+spill_inside	cell	G2	<c r="G2"><f t="array" ref="G2:G4">D2:D4*2</f><v>2</v></c>
+spill_inside	cell	J2	<c r="J2"><f t="array" ref="J2">SUM(D2:D4*2)</f><v>12</v></c>
+spill_inside	cell	K2	absent
+spill_inside	cell	L2	<c r="L2" t="e" cm="1" vm="1"><f t="array" aca="1" ref="L2" ca="1">D2:D4*10</f><v>#VALUE!</v></c>
+spill_inside	cell	M2	absent
+spill_inside	cell	N2	absent
+spill_inside	cell	P2	<c r="P2" cm="1"><f t="array" ref="P2:Q3">D2:E3*1</f><v>1</v></c>
+spill_inside	cell	Q2	<c r="Q2"><v>4</v></c>
+spill_inside	cell	G3	<c r="G3"><v>4</v></c>
+spill_inside	cell	J3	absent
+spill_inside	cell	K3	absent
+spill_inside	cell	L3	<c r="L3" s="1"/>
+spill_inside	cell	M3	absent
+spill_inside	cell	N3	<c r="N3" t="e" vm="2"><f ca="1">SUM(L2:L4)</f><v>#VALUE!</v></c>
+spill_inside	cell	P3	<c r="P3"><v>2</v></c>
+spill_inside	cell	Q3	<c r="Q3"><v>5</v></c>
+spill_inside	cell	G4	<c r="G4"><v>6</v></c>
+spill_inside	cell	J4	absent
+spill_inside	cell	K4	absent
+spill_inside	cell	L4	<c r="L4" s="1"/>
+spill_inside	cell	M4	absent
+spill_inside	cell	N4	<c r="N4"><f>L3</f><v>0</v></c>
+spill_inside	cell	P4	absent
+spill_inside	cell	Q4	absent
+spill_inside	cell	G5	absent
+spill_inside	cell	J5	absent
+spill_inside	cell	K5	absent
+spill_inside	cell	L5	absent
+spill_inside	cell	M5	absent
+spill_inside	cell	N5	absent
+spill_inside	cell	P5	absent
+spill_inside	cell	Q5	absent
+spill_inside	mergeCells		<mergeCells count="1"><mergeCell ref="L3:L4"/></mergeCells>
+spill_inside	metadata		present
+spill_inside	richValue	0	<rv s="0"><v>0</v><v>8</v><v>2</v><v>6</v></rv>
+spill_inside	richValue	1	<rv s="1"><v>8</v><v>1</v></rv>
+spill_inside	richStructure	0	<s t="_error"><k n="colOffset" t="i"/><k n="errorType" t="i"/><k n="rwOffset" t="i"/><k n="subType" t="i"/></s>
+spill_inside	richStructure	1	<s t="_error"><k n="errorType" t="i"/><k n="propagated" t="b"/></s>
+spill_part	cell	G1	absent
+spill_part	cell	J1	absent
+spill_part	cell	K1	absent
+spill_part	cell	L1	absent
+spill_part	cell	M1	absent
+spill_part	cell	N1	absent
+spill_part	cell	P1	absent
+spill_part	cell	Q1	absent
+spill_part	cell	G2	<c r="G2"><f t="array" ref="G2:G4">D2:D4*2</f><v>2</v></c>
+spill_part	cell	J2	<c r="J2"><f t="array" ref="J2">SUM(D2:D4*2)</f><v>12</v></c>
+spill_part	cell	K2	absent
+spill_part	cell	L2	<c r="L2" s="1" t="e" cm="1" vm="1"><f t="array" aca="1" ref="L2" ca="1">D2:D4*10</f><v>#VALUE!</v></c>
+spill_part	cell	M2	absent
+spill_part	cell	N2	absent
+spill_part	cell	P2	<c r="P2" cm="1"><f t="array" ref="P2:Q3">D2:E3*1</f><v>1</v></c>
+spill_part	cell	Q2	<c r="Q2"><v>4</v></c>
+spill_part	cell	G3	<c r="G3"><v>4</v></c>
+spill_part	cell	J3	absent
+spill_part	cell	K3	absent
+spill_part	cell	L3	<c r="L3" s="1"/>
+spill_part	cell	M3	absent
+spill_part	cell	N3	<c r="N3" t="e" vm="2"><f ca="1">SUM(L2:L4)</f><v>#VALUE!</v></c>
+spill_part	cell	P3	<c r="P3"><v>2</v></c>
+spill_part	cell	Q3	<c r="Q3"><v>5</v></c>
+spill_part	cell	G4	<c r="G4"><v>6</v></c>
+spill_part	cell	J4	absent
+spill_part	cell	K4	absent
+spill_part	cell	L4	absent
+spill_part	cell	M4	absent
+spill_part	cell	N4	<c r="N4"><f>L3</f><v>0</v></c>
+spill_part	cell	P4	absent
+spill_part	cell	Q4	absent
+spill_part	cell	G5	absent
+spill_part	cell	J5	absent
+spill_part	cell	K5	absent
+spill_part	cell	L5	absent
+spill_part	cell	M5	absent
+spill_part	cell	N5	absent
+spill_part	cell	P5	absent
+spill_part	cell	Q5	absent
+spill_part	mergeCells		<mergeCells count="1"><mergeCell ref="L2:L3"/></mergeCells>
+spill_part	metadata		present
+spill_part	richValue	0	<rv s="0"><v>0</v><v>8</v><v>2</v><v>6</v></rv>
+spill_part	richValue	1	<rv s="1"><v>8</v><v>1</v></rv>
+spill_part	richStructure	0	<s t="_error"><k n="colOffset" t="i"/><k n="errorType" t="i"/><k n="rwOffset" t="i"/><k n="subType" t="i"/></s>
+spill_part	richStructure	1	<s t="_error"><k n="errorType" t="i"/><k n="propagated" t="b"/></s>
+spill_wide	cell	G1	absent
+spill_wide	cell	J1	absent
+spill_wide	cell	K1	absent
+spill_wide	cell	L1	absent
+spill_wide	cell	M1	absent
+spill_wide	cell	N1	absent
+spill_wide	cell	P1	absent
+spill_wide	cell	Q1	absent
+spill_wide	cell	G2	<c r="G2"><f t="array" ref="G2:G4">D2:D4*2</f><v>2</v></c>
+spill_wide	cell	J2	<c r="J2"><f t="array" ref="J2">SUM(D2:D4*2)</f><v>12</v></c>
+spill_wide	cell	K2	absent
+spill_wide	cell	L2	<c r="L2" s="1" t="e" cm="1" vm="1"><f t="array" aca="1" ref="L2" ca="1">D2:D4*10</f><v>#VALUE!</v></c>
+spill_wide	cell	M2	<c r="M2" s="1"/>
+spill_wide	cell	N2	absent
+spill_wide	cell	P2	<c r="P2" cm="1"><f t="array" ref="P2:Q3">D2:E3*1</f><v>1</v></c>
+spill_wide	cell	Q2	<c r="Q2"><v>4</v></c>
+spill_wide	cell	G3	<c r="G3"><v>4</v></c>
+spill_wide	cell	J3	absent
+spill_wide	cell	K3	absent
+spill_wide	cell	L3	<c r="L3" s="1"/>
+spill_wide	cell	M3	<c r="M3" s="1"/>
+spill_wide	cell	N3	<c r="N3" t="e" vm="2"><f ca="1">SUM(L2:L4)</f><v>#VALUE!</v></c>
+spill_wide	cell	P3	<c r="P3"><v>2</v></c>
+spill_wide	cell	Q3	<c r="Q3"><v>5</v></c>
+spill_wide	cell	G4	<c r="G4"><v>6</v></c>
+spill_wide	cell	J4	absent
+spill_wide	cell	K4	absent
+spill_wide	cell	L4	<c r="L4" s="1"/>
+spill_wide	cell	M4	<c r="M4" s="1"/>
+spill_wide	cell	N4	<c r="N4"><f>L3</f><v>0</v></c>
+spill_wide	cell	P4	absent
+spill_wide	cell	Q4	absent
+spill_wide	cell	G5	absent
+spill_wide	cell	J5	absent
+spill_wide	cell	K5	absent
+spill_wide	cell	L5	absent
+spill_wide	cell	M5	absent
+spill_wide	cell	N5	absent
+spill_wide	cell	P5	absent
+spill_wide	cell	Q5	absent
+spill_wide	mergeCells		<mergeCells count="1"><mergeCell ref="L2:M4"/></mergeCells>
+spill_wide	metadata		present
+spill_wide	richValue	0	<rv s="0"><v>0</v><v>8</v><v>2</v><v>6</v></rv>
+spill_wide	richValue	1	<rv s="1"><v>8</v><v>1</v></rv>
+spill_wide	richStructure	0	<s t="_error"><k n="colOffset" t="i"/><k n="errorType" t="i"/><k n="rwOffset" t="i"/><k n="subType" t="i"/></s>
+spill_wide	richStructure	1	<s t="_error"><k n="errorType" t="i"/><k n="propagated" t="b"/></s>
+spill_not_top	cell	G1	absent
+spill_not_top	cell	J1	absent
+spill_not_top	cell	K1	absent
+spill_not_top	cell	L1	absent
+spill_not_top	cell	M1	absent
+spill_not_top	cell	N1	absent
+spill_not_top	cell	P1	absent
+spill_not_top	cell	Q1	absent
+spill_not_top	cell	G2	<c r="G2"><f t="array" ref="G2:G4">D2:D4*2</f><v>2</v></c>
+spill_not_top	cell	J2	<c r="J2"><f t="array" ref="J2">SUM(D2:D4*2)</f><v>12</v></c>
+spill_not_top	cell	K2	<c r="K2" s="1" t="e" cm="1" vm="1"><f t="array" aca="1" ref="K2" ca="1">D2:D4*10</f><v>#VALUE!</v></c>
+spill_not_top	cell	L2	<c r="L2" s="1"/>
+spill_not_top	cell	M2	absent
+spill_not_top	cell	N2	absent
+spill_not_top	cell	P2	<c r="P2" cm="1"><f t="array" ref="P2:Q3">D2:E3*1</f><v>1</v></c>
+spill_not_top	cell	Q2	<c r="Q2"><v>4</v></c>
+spill_not_top	cell	G3	<c r="G3"><v>4</v></c>
+spill_not_top	cell	J3	absent
+spill_not_top	cell	K3	absent
+spill_not_top	cell	L3	absent
+spill_not_top	cell	M3	absent
+spill_not_top	cell	N3	<c r="N3"><f>SUM(L2:L4)</f><v>0</v></c>
+spill_not_top	cell	P3	<c r="P3"><v>2</v></c>
+spill_not_top	cell	Q3	<c r="Q3"><v>5</v></c>
+spill_not_top	cell	G4	<c r="G4"><v>6</v></c>
+spill_not_top	cell	J4	absent
+spill_not_top	cell	K4	absent
+spill_not_top	cell	L4	absent
+spill_not_top	cell	M4	absent
+spill_not_top	cell	N4	<c r="N4"><f>L3</f><v>0</v></c>
+spill_not_top	cell	P4	absent
+spill_not_top	cell	Q4	absent
+spill_not_top	cell	G5	absent
+spill_not_top	cell	J5	absent
+spill_not_top	cell	K5	absent
+spill_not_top	cell	L5	absent
+spill_not_top	cell	M5	absent
+spill_not_top	cell	N5	absent
+spill_not_top	cell	P5	absent
+spill_not_top	cell	Q5	absent
+spill_not_top	mergeCells		<mergeCells count="1"><mergeCell ref="K2:L2"/></mergeCells>
+spill_not_top	metadata		present
+spill_not_top	richValue	0	<rv s="0"><v>0</v><v>8</v><v>2</v><v>6</v></rv>
+spill_not_top	richStructure	0	<s t="_error"><k n="colOffset" t="i"/><k n="errorType" t="i"/><k n="rwOffset" t="i"/><k n="subType" t="i"/></s>
+spill_2d_whole	cell	G1	absent
+spill_2d_whole	cell	J1	absent
+spill_2d_whole	cell	K1	absent
+spill_2d_whole	cell	L1	absent
+spill_2d_whole	cell	M1	absent
+spill_2d_whole	cell	N1	absent
+spill_2d_whole	cell	P1	absent
+spill_2d_whole	cell	Q1	absent
+spill_2d_whole	cell	G2	<c r="G2"><f t="array" ref="G2:G4">D2:D4*2</f><v>2</v></c>
+spill_2d_whole	cell	J2	<c r="J2"><f t="array" ref="J2">SUM(D2:D4*2)</f><v>12</v></c>
+spill_2d_whole	cell	K2	absent
+spill_2d_whole	cell	L2	<c r="L2" cm="1"><f t="array" ref="L2:L4">D2:D4*10</f><v>10</v></c>
+spill_2d_whole	cell	M2	absent
+spill_2d_whole	cell	N2	absent
+spill_2d_whole	cell	P2	<c r="P2" s="1" t="e" cm="1" vm="1"><f t="array" aca="1" ref="P2" ca="1">D2:E3*1</f><v>#VALUE!</v></c>
+spill_2d_whole	cell	Q2	<c r="Q2" s="1"/>
+spill_2d_whole	cell	G3	<c r="G3"><v>4</v></c>
+spill_2d_whole	cell	J3	absent
+spill_2d_whole	cell	K3	absent
+spill_2d_whole	cell	L3	<c r="L3"><v>20</v></c>
+spill_2d_whole	cell	M3	absent
+spill_2d_whole	cell	N3	<c r="N3"><f>SUM(L2:L4)</f><v>60</v></c>
+spill_2d_whole	cell	P3	<c r="P3" s="1"/>
+spill_2d_whole	cell	Q3	<c r="Q3" s="1"/>
+spill_2d_whole	cell	G4	<c r="G4"><v>6</v></c>
+spill_2d_whole	cell	J4	absent
+spill_2d_whole	cell	K4	absent
+spill_2d_whole	cell	L4	<c r="L4"><v>30</v></c>
+spill_2d_whole	cell	M4	absent
+spill_2d_whole	cell	N4	<c r="N4"><f>L3</f><v>20</v></c>
+spill_2d_whole	cell	P4	absent
+spill_2d_whole	cell	Q4	absent
+spill_2d_whole	cell	G5	absent
+spill_2d_whole	cell	J5	absent
+spill_2d_whole	cell	K5	absent
+spill_2d_whole	cell	L5	absent
+spill_2d_whole	cell	M5	absent
+spill_2d_whole	cell	N5	absent
+spill_2d_whole	cell	P5	absent
+spill_2d_whole	cell	Q5	absent
+spill_2d_whole	mergeCells		<mergeCells count="1"><mergeCell ref="P2:Q3"/></mergeCells>
+spill_2d_whole	metadata		present
+spill_2d_whole	richValue	0	<rv s="0"><v>1</v><v>8</v><v>1</v><v>6</v></rv>
+spill_2d_whole	richStructure	0	<s t="_error"><k n="colOffset" t="i"/><k n="errorType" t="i"/><k n="rwOffset" t="i"/><k n="subType" t="i"/></s>
+spill_2d_row	cell	G1	absent
+spill_2d_row	cell	J1	absent
+spill_2d_row	cell	K1	absent
+spill_2d_row	cell	L1	absent
+spill_2d_row	cell	M1	absent
+spill_2d_row	cell	N1	absent
+spill_2d_row	cell	P1	absent
+spill_2d_row	cell	Q1	absent
+spill_2d_row	cell	G2	<c r="G2"><f t="array" ref="G2:G4">D2:D4*2</f><v>2</v></c>
+spill_2d_row	cell	J2	<c r="J2"><f t="array" ref="J2">SUM(D2:D4*2)</f><v>12</v></c>
+spill_2d_row	cell	K2	absent
+spill_2d_row	cell	L2	<c r="L2" cm="1"><f t="array" ref="L2:L4">D2:D4*10</f><v>10</v></c>
+spill_2d_row	cell	M2	absent
+spill_2d_row	cell	N2	absent
+spill_2d_row	cell	P2	<c r="P2" s="1" t="e" cm="1" vm="1"><f t="array" aca="1" ref="P2" ca="1">D2:E3*1</f><v>#VALUE!</v></c>
+spill_2d_row	cell	Q2	<c r="Q2" s="1"/>
+spill_2d_row	cell	G3	<c r="G3"><v>4</v></c>
+spill_2d_row	cell	J3	absent
+spill_2d_row	cell	K3	absent
+spill_2d_row	cell	L3	<c r="L3"><v>20</v></c>
+spill_2d_row	cell	M3	absent
+spill_2d_row	cell	N3	<c r="N3"><f>SUM(L2:L4)</f><v>60</v></c>
+spill_2d_row	cell	P3	absent
+spill_2d_row	cell	Q3	absent
+spill_2d_row	cell	G4	<c r="G4"><v>6</v></c>
+spill_2d_row	cell	J4	absent
+spill_2d_row	cell	K4	absent
+spill_2d_row	cell	L4	<c r="L4"><v>30</v></c>
+spill_2d_row	cell	M4	absent
+spill_2d_row	cell	N4	<c r="N4"><f>L3</f><v>20</v></c>
+spill_2d_row	cell	P4	absent
+spill_2d_row	cell	Q4	absent
+spill_2d_row	cell	G5	absent
+spill_2d_row	cell	J5	absent
+spill_2d_row	cell	K5	absent
+spill_2d_row	cell	L5	absent
+spill_2d_row	cell	M5	absent
+spill_2d_row	cell	N5	absent
+spill_2d_row	cell	P5	absent
+spill_2d_row	cell	Q5	absent
+spill_2d_row	mergeCells		<mergeCells count="1"><mergeCell ref="P2:Q2"/></mergeCells>
+spill_2d_row	metadata		present
+spill_2d_row	richValue	0	<rv s="0"><v>1</v><v>8</v><v>1</v><v>6</v></rv>
+spill_2d_row	richStructure	0	<s t="_error"><k n="colOffset" t="i"/><k n="errorType" t="i"/><k n="rwOffset" t="i"/><k n="subType" t="i"/></s>
+array_whole	refused		Microsoft Excel got an error: Parameter error. (-50)
+array_part	refused		Microsoft Excel got an error: Parameter error. (-50)
+array_single	cell	G1	absent
+array_single	cell	J1	absent
+array_single	cell	K1	absent
+array_single	cell	L1	absent
+array_single	cell	M1	absent
+array_single	cell	N1	absent
+array_single	cell	P1	absent
+array_single	cell	Q1	absent
+array_single	cell	G2	<c r="G2"><f t="array" ref="G2:G4">D2:D4*2</f><v>2</v></c>
+array_single	cell	J2	<c r="J2" s="1"><f t="array" ref="J2">SUM(D2:D4*2)</f><v>12</v></c>
+array_single	cell	K2	<c r="K2" s="1"/>
+array_single	cell	L2	<c r="L2" cm="1"><f t="array" ref="L2:L4">D2:D4*10</f><v>10</v></c>
+array_single	cell	M2	absent
+array_single	cell	N2	absent
+array_single	cell	P2	<c r="P2" cm="1"><f t="array" ref="P2:Q3">D2:E3*1</f><v>1</v></c>
+array_single	cell	Q2	<c r="Q2"><v>4</v></c>
+array_single	cell	G3	<c r="G3"><v>4</v></c>
+array_single	cell	J3	absent
+array_single	cell	K3	absent
+array_single	cell	L3	<c r="L3"><v>20</v></c>
+array_single	cell	M3	absent
+array_single	cell	N3	<c r="N3"><f>SUM(L2:L4)</f><v>60</v></c>
+array_single	cell	P3	<c r="P3"><v>2</v></c>
+array_single	cell	Q3	<c r="Q3"><v>5</v></c>
+array_single	cell	G4	<c r="G4"><v>6</v></c>
+array_single	cell	J4	absent
+array_single	cell	K4	absent
+array_single	cell	L4	<c r="L4"><v>30</v></c>
+array_single	cell	M4	absent
+array_single	cell	N4	<c r="N4"><f>L3</f><v>20</v></c>
+array_single	cell	P4	absent
+array_single	cell	Q4	absent
+array_single	cell	G5	absent
+array_single	cell	J5	absent
+array_single	cell	K5	absent
+array_single	cell	L5	absent
+array_single	cell	M5	absent
+array_single	cell	N5	absent
+array_single	cell	P5	absent
+array_single	cell	Q5	absent
+array_single	mergeCells		<mergeCells count="1"><mergeCell ref="J2:K2"/></mergeCells>
+array_single	metadata		present

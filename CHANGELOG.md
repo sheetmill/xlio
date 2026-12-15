@@ -87,6 +87,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   refresh refuses, and for a table with blank lines after items.
 
 ### Changed
+- `xlio.edit.Sheet.merge` writes a merge that meets a dynamic array's spill as Excel does (capture
+  `spill_merge`, both platforms), where it refused one over the array's anchor: the formula stays
+  at its anchor (or moves to the merge's empty top-left cell) as a one-cell array caching
+  `#SPILL!`, marked for Excel to recalculate, and the cells it spilled over are emptied. A merge
+  over an array formula entered as such stays refused, as Excel refuses it, now also where it
+  covers only the array's other cells; one at a one-cell array's own cell is written.
 - The known deviations from Excel are listed in `QUIRKS.md`, moved there from `CAPTURING.md`,
   and shown in the documentation as Quirks.
 - `PivotTable.unparsed` no longer lists a table's `formats`, read now as `PivotTable.formats`;

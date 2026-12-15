@@ -557,10 +557,21 @@ class Sheet:
         ``merge``). Merges, unmerges and cell changes apply in the order they are asked for,
         as one Excel edit after another: the copy is of the format the top-left cell has at
         this call (a format given it earlier in the same edit included), a change made earlier
-        to another cell of the range is emptied with it, and a change made later is kept. A
-        range of one cell, one that overlaps another merge, one over an array formula, or one that
-        empties the first cell of a shared formula another cell keeps is
-        refused (``ValueError``) when the package is read back or saved.
+        to another cell of the range is emptied with it, and a change made later is kept.
+
+        A merge that meets a dynamic array's spill leaves it as Excel does (capture
+        ``spill_merge``, both platforms): its formula stays at its anchor, or moves to the
+        merge's top-left cell where the merge covers the anchor elsewhere and that cell is empty,
+        as an array of that one cell caching ``#SPILL!`` (a rich value with the extent it
+        spilled over), marked for Excel to recalculate; the cells it spilled over are emptied.
+        Formulas that read them keep their cached results (xlio computes nothing).
+
+        Refused (``ValueError``) when the package is read back or saved: a range of one cell; one
+        that overlaps another merge; one over an array formula entered as such (Excel's "You
+        can't change part of an array"), but for an array of one cell at the merge's top left;
+        one over a dynamic array's anchor whose top-left cell holds content, or whose cells this
+        edit also sets; and one that empties the first cell of a shared formula another cell
+        keeps.
         """
         ref = _range_ref(first_row, first_column, last_row, last_column)
         top = (first_row, first_column)
@@ -4670,6 +4681,10 @@ class Package:
                 own = edits.setdefault(s.name, {})
                 for at, cell in cells.items():  # a cell this sheet also sets keeps its own
                     mine = own.get(at)
+                    if isinstance(cell, Edit) and isinstance(mine, Edit):  # spill_merge
+                        raise ValueError(f"{s.name}: a merge over a dynamic array whose cell "
+                                         f"{_range_ref(*at, *at).partition(':')[0]} this edit "
+                                         "also sets: save the package first")  # fmt: skip
                     if mine is None:
                         own[at] = cell
                     elif isinstance(mine, Edit) and mine.style is None:

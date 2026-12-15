@@ -41,16 +41,18 @@ RICH: dict[ErrorCode, tuple[int, int]] = {
 
 @dataclass(frozen=True)
 class SpillAt:
-    """``#SPILL!`` where a pivot table could not be drawn, with the extent it needed.
+    """``#SPILL!`` with the extent that could not be filled.
 
     Excel writes it as ``#VALUE!`` and a rich value of structure ``_error`` with ``colOffset``,
-    ``errorType`` 8, ``rwOffset`` and ``subType`` 7, the offsets the table's rows and columns
-    less one (capture ``pivot_spill``, both platforms).
+    ``errorType`` 8, ``rwOffset`` and ``subType``, the offsets the rows and columns less one:
+    ``subType`` 7 where a pivot table could not be drawn (capture ``pivot_spill``), 6 where a
+    dynamic array's spill meets a merge (capture ``spill_merge``), both platforms.
     """
 
     rows: int
     columns: int
     text: str = "#SPILL!"
+    sub_type: int = 7
 
 
 Spec = tuple[tuple[bytes, ...], tuple[int, ...]]
@@ -60,7 +62,7 @@ def _spec(error: ErrorCode | SpillAt) -> Spec | None:
     """The structure's keys and the record's values ``error`` is written as, or ``None``."""
     if isinstance(error, SpillAt):
         keys = (b"colOffset", b"errorType", b"rwOffset", b"subType")
-        return keys, (error.columns, 8, error.rows, 7)
+        return keys, (error.columns, 8, error.rows, error.sub_type)
     if error not in RICH:
         return None
     return (b"errorType", b"subType"), RICH[error]

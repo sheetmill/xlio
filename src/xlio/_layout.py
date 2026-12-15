@@ -45,7 +45,8 @@ import xlio
 from xlio._book import Book
 from xlio._package import ReadLimits
 from xlio._restyle import StyleChange, StylesEdit, _number
-from xlio._write import Blank, Cell, Layout, Restyle, write
+from xlio._richdata import SpillAt
+from xlio._write import Blank, Cell, Edit, Layout, Restyle, write
 
 __all__ = ["ColumnChange", "RowChange", "SheetChange", "SheetFormat", "plan", "relayout"]
 
@@ -577,6 +578,48 @@ def _apply_merges(
     return [_ref(g) for g in added], [_ref(g) for g in removed]
 
 
+def _blocked(
+    name: str,
+    anchor: tuple[int, int],
+    box: tuple[int, int, int, int],
+    text: str,
+    merging: Sequence[tuple[int, int, int, int]],
+    cells: dict[tuple[int, int], Cell],
+    current: Mapping[tuple[int, int], int],
+    filled: set[tuple[int, int]],
+) -> None:
+    """A dynamic array whose spill a merge meets, as Excel leaves it (capture ``spill_merge``).
+
+    Its formula stays at its anchor, or at the top-left cell of the merge that covers the anchor
+    elsewhere when that cell is empty, as a dynamic array of that one cell showing ``#SPILL!``
+    with the extent it spilled over, marked for Excel to recalculate; the cells it spilled over
+    are emptied.
+    """
+    target = anchor
+    for g in merging:
+        if _overlap((*anchor, *anchor), g) and g[:2] != anchor:
+            if g[:2] in filled:  # the merge keeps that cell's content, a case not read from Excel
+                raise ValueError(f"{name}: a merge over a dynamic array's anchor whose top-left "
+                                 f"cell, {_ref((*g[:2], *g[:2])).partition(':')[0]}, holds "
+                                 "content")  # fmt: skip
+            target = g[:2]
+    for r in range(box[0], box[2] + 1):
+        for c in range(box[1], box[3] + 1):
+            if (r, c) != target:  # emptied, a merge's top-left cell among them
+                old = cells.get((r, c))
+                cells[r, c] = Blank(old.style if isinstance(old, Restyle | Blank)
+                                    else current.get((r, c), 0))  # fmt: skip
+    old = cells.get(target)
+    cells[target] = Edit(
+        text,
+        ("e", SpillAt(box[2] - box[0], box[3] - box[1], sub_type=6)),
+        _ref((*target, *target)).partition(":")[0],
+        dynamic=True,
+        style=old.style if isinstance(old, Restyle | Blank) else None,
+        recalculate=True,
+    )
+
+
 def _ref(g: tuple[int, int, int, int]) -> str:
     def letters(col: int) -> str:
         out = ""
@@ -610,6 +653,8 @@ def plan(
     # shared formulas by index: the first cell of one a merge empties, and a cell that keeps one
     firsts: dict[int | None, tuple[int, int]] = {}
     using: dict[int | None, tuple[int, int]] = {}
+    dynamic = sheet._workbook.cell_metadata.dynamic_arrays
+    spills: list[tuple[tuple[int, int], tuple[int, int, int, int], str]] = []
     for cell in sheet.cells():
         at = (cell.row, cell.column)
         current[at] = cell.style
@@ -619,8 +664,15 @@ def plan(
             filled.add(at)
         if cell.formula is not None:
             over = [g for g in merging if _overlap((*at, *at), g)]
-            if over and cell.formula.kind == "array":
-                raise ValueError(f"{name}: a merge over an array formula")
+            if cell.formula.kind == "array":
+                ref = cell.formula.ref or _ref((*at, *at))
+                box = parse_range(ref if ":" in ref else f"{ref}:{ref}")
+                hit = [g for g in merging if _overlap(box, g)]
+                if hit and cell.cm is not None and cell.cm in dynamic:  # its spill meets them
+                    spills.append((at, box, cell.formula.text or ""))
+                elif hit and not (box == (*at, *at) and all(g[:2] == at for g in hit)):
+                    # Excel refuses: "You can't change part of an array" (capture ``spill_merge``)
+                    raise ValueError(f"{name}: a merge over an array formula")
             emptied = any(at != g[:2] for g in over)
             if cell.formula.kind == "shared":
                 if not emptied:
@@ -642,6 +694,8 @@ def plan(
         if at not in current:
             cells[at] = Restyle(styles.cell_format(0, style))
     added, removed = _apply_merges(name, sheet.merges, steps, cells, current, filled, styles)
+    for anchor, box, text in spills:
+        _blocked(name, anchor, box, text, merging, cells, current, filled)
     rows: dict[int, dict[str, str | None]] = {}
     for r, row in change.rows.items():
         attrs: dict[str, str | None] = {}
