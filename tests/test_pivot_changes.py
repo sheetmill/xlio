@@ -107,7 +107,8 @@ def _alike(rows: list, case: str) -> list[str]:
         if "Pivot (2)" in row:
             row = re.sub(r' (applyNumberFormat|pivotButton)="1"', "", row)
         row = re.sub(r' xr:uid="[^"]*"| cacheId="[^"]*"', "", row.replace("&gt;", ">"))
-        if case in _OWN:  # dates among numbers: a known deviation (CAPTURING.md)
+        if case in _OWN:
+            # known deviation: A pivot cache field of numbers and dates takes its dates' bounds
             row = re.sub(r' (?:min|max)Date="[^"]*"', "", row)
         row = re.sub(r"</reference>", "", re.sub(r"(<reference\b[^>]*)/>", r"\1>", row))
         row = re.sub(r' dxfId="\d+"', "", row)

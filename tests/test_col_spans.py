@@ -149,9 +149,9 @@ def _by_format(data: bytes) -> list[list[str]]:
     """The records with each ``s`` given as the cell format it names, and the formats sorted.
 
     The formats a layout change needs are made when the edit is written, so their numbers may
-    come in another order than one edit per step gives them (``CAPTURING.md``, "Known
-    deviations").
+    come in another order than one edit per step gives them (``QUIRKS.md``).
     """
+    # known deviation: Formats a merge needs are numbered when the edit is written
     rows = _sheet_records(data)
     xfs = {index: xml for kind, index, xml in rows if kind == "xf"}
 

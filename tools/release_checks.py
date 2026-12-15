@@ -13,6 +13,7 @@ under ``<work>/logs``:
 - ``suite``: the full suite with ``--tier slow``;
 - ``lint``: ruff (check and format) and mypy;
 - ``docs``: Sphinx with ``-n -W``;
+- ``doc-check``: ``tools/doc_check.py``, the docs and changelog against the source and tests;
 - ``no-openpyxl``: the suite in an environment without openpyxl, where its tests skip;
 - ``sdist``: the sdist installed alone with pytest, its own tests run from the unpacked sdist;
 - ``wheel``: the wheel installed alone and imported;
@@ -149,6 +150,8 @@ def checks(args: argparse.Namespace, work: Path, src: Path, dist: Path) -> list[
     out.append(Check("docs", "uv sync -q --locked --group docs && uv run --group docs "
                      "sphinx-build -q -n -W --keep-going docs docs/_build/html && echo docs built",
                      copy("docs")))  # fmt: skip
+    out.append(Check("doc-check", f"python3 tools/doc_check.py --git {HERE} --ref {args.ref}",
+                     copy("doc-check")))  # fmt: skip
     plain = copy("no-openpyxl")
     out.append(Check(
         "no-openpyxl",

@@ -148,7 +148,8 @@ def _refresh(state: bytes | Path, changed: Path) -> bytes:
 def _records(data: bytes, case: str) -> list[tuple[str, ...]]:
     from tests.test_pivot_refresh import _normal
 
-    return _normal(pivot_refresh.records(data), case == "order")  # the known deviation
+    # known deviation: A pivot cache field of numbers and dates takes its dates' bounds
+    return _normal(pivot_refresh.records(data), case == "order")
 
 
 @pytest.mark.parametrize("case", [c for c in pivot_refresh.CASES if c != "return"])

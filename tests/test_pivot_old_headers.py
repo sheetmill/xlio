@@ -31,8 +31,8 @@ def refreshed(case: str, platform: str) -> tuple[list[str], list[str]]:
 
 
 def _alike(rows: list[str]) -> list[str]:
-    """Without a differential format's number, and the bounds of dates among numbers (a known
-    deviation)."""
+    """Without a differential format's number, and the bounds of dates among numbers."""
+    # known deviation: A pivot cache field of numbers and dates takes its dates' bounds
     rows = [re.sub(r' dxfId="\d+"', "", r) for r in rows]
     return [re.sub(r' (?:min|max)Date="[^"]*"', "", r) for r in rows]
 

@@ -925,8 +925,8 @@ class Sheet:
         smaller PNG, where that is smaller than the file given, and as given otherwise: whether
         it is re-encoded depends on the image's content, not on a resolution alone.
         Excel for Mac's scripting marks every raster picture and re-encodes it in its own type.
-        xlio stores the image as given in every case, its mark only as ``cstate`` asks: a
-        known deviation from Excel where Excel would re-encode.
+        xlio stores the image as given in every case, its mark only as ``cstate`` asks, where
+        Excel would re-encode it (``QUIRKS.md``, "A picture's bytes are stored as given").
 
         ``lock_aspect`` locks the aspect ratio (``noChangeAspect``), as the dialog and Windows'
         ``Shapes.AddPicture2`` do; ``False`` writes the lock bare, as Excel for Mac's scripting

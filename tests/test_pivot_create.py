@@ -89,7 +89,8 @@ def bases(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
 def test_a_table_as_excel_builds_it(bases, case):
     name, data = _build(bases[case], case, name="PT")
     assert name == "PT"
-    mixed = case == "order"  # a known deviation: dates among numbers (CAPTURING.md)
+    # known deviation: A pivot cache field of numbers and dates takes its dates' bounds
+    mixed = case == "order"
     excel = _plain(_as_the_dialog(
         _normal(pivot_refresh.records((FILES / f"{case}.before.xlsx").read_bytes()), mixed)
     ))  # fmt: skip

@@ -87,6 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   refresh refuses, and for a table with blank lines after items.
 
 ### Changed
+- The known deviations from Excel are listed in `QUIRKS.md`, moved there from `CAPTURING.md`,
+  and shown in the documentation as Quirks.
 - `PivotTable.unparsed` no longer lists a table's `formats`, read now as `PivotTable.formats`;
   a record of a shape not modeled (an area by position or by cache index, an action other than
   formatting) is listed alone, as `formats/format`. `set_pivot_table` refuses a definition
@@ -794,7 +796,8 @@ change is needed.
   formulas are not parsed, so a file Excel repairs for a formula that does not parse passes.
 - `ReadLimits.max_total_bytes` counts each part once, however often it is read.
 - `ReadLimits.max_cells` bounds the grid area one read of a worksheet covers, and
-  `ReadLimits.UNTRUSTED` is a preset for files from people the caller does not trust.
+  `ReadLimits.UNTRUSTED` is a preset for files from people the caller does not trust. A file
+  past a limit raises `LimitError`, a `PackageError`.
 - The package checks refuse an OLE compound file (an `.xls` workbook or a password-protected
   xlsx) and a binary `.xlsb` workbook with a message saying so, and check every part's stated
   size against the limits before anything is read.

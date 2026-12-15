@@ -35,9 +35,10 @@ writes one before its first refresh (``tests/captures/windows/pivot_create.tsv``
 placed; the refresh writer then fills them as above, which gives the tables Excel builds (capture
 ``pivot_refresh``, ``<case>.before.xlsx``).
 
-Known deviation: in a field mixing numbers and dates Excel's ``minDate`` and ``maxDate`` follow
-no rule found (capture ``pivot_refresh``, case ``order``); xlio writes the earliest date and the
-latest (a whole day's, a day later) as for dates alone.
+In a field mixing numbers and dates Excel's ``minDate`` and ``maxDate`` follow no rule found
+(capture ``pivot_refresh``, case ``order``); xlio writes the earliest date and the latest (a whole
+day's, a day later) as for dates alone (``QUIRKS.md``, "A pivot cache field of numbers and dates
+takes its dates' bounds").
 """
 
 from __future__ import annotations

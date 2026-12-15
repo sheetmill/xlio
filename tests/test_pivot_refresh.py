@@ -353,7 +353,8 @@ def test_a_refresh_as_excel_writes_it(case):
     with xlio.edit.open(FILES / f"{case}.before.xlsx") as package:
         ref = package.sheet("Pivot").refresh_pivot("PT", refresh)
         package.save_to(out)
-    mixed = case == "order"  # a known deviation: dates among numbers (CAPTURING.md)
+    # known deviation: A pivot cache field of numbers and dates takes its dates' bounds
+    mixed = case == "order"
     excel = _normal(pivot_refresh.records((FILES / f"{case}.after.xlsx").read_bytes()), mixed)
     ours = _normal(pivot_refresh.records(out.getvalue()), mixed)
     assert [r for r in ours if r[0] == "part"] == [r for r in excel if r[0] == "part"]
@@ -363,7 +364,8 @@ def test_a_refresh_as_excel_writes_it(case):
 
 
 def test_a_field_of_dates_among_numbers_takes_its_dates_bounds():
-    """The known deviation: the earliest date, and the latest a day later (a whole day)."""
+    """The earliest date, and the latest a day later (a whole day), as ``QUIRKS.md`` says."""
+    # known deviation: A pivot cache field of numbers and dates takes its dates' bounds
     refresh = _refresh(FILES / "order.after.xlsx")
     out = io.BytesIO()
     with xlio.edit.open(FILES / "order.before.xlsx") as package:
