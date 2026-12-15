@@ -32,3 +32,19 @@ def test_the_readme_and_the_documentation_cover_the_same():
     assert _section(readme, "Which Excel it follows", "\n\n") == _section(
         index, "Which Excel it follows", "\n\n"
     )
+
+
+def test_every_file_the_documentation_includes_ships_in_the_sdist():
+    """A page including a project document (``{include} ../QUIRKS.md``) builds from the sdist."""
+    import tomllib
+
+    root = Path(__file__).parent.parent
+    shipped = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    listed = set(shipped["tool"]["hatch"]["build"]["targets"]["sdist"]["include"])
+    included = {
+        m[1]
+        for page in (root / "docs").glob("*.md")
+        for m in re.finditer(r"\{include\}\s+\.\./(\S+)", page.read_text(encoding="utf-8"))
+    }
+    assert included
+    assert included <= listed

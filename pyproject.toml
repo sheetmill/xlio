@@ -68,6 +68,8 @@ include = [
   "README.md",
   "CHANGELOG.md",
   "CAPTURING.md",
+  "QUIRKS.md",
+  "benchmarks",
   "CONTRIBUTING.md",
   "LICENSE",
   "NOTICE",
