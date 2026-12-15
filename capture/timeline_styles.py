@@ -26,6 +26,7 @@ import zipfile
 from pathlib import Path
 
 from capture import apply_job, cli
+from capture.fixtures import strip
 
 SUITE = "timeline_styles"
 BASE = Path(__file__).resolve().parent.parent / "tests" / "files" / "excel" / "style_base.xlsx"
@@ -108,11 +109,14 @@ def windows_write(job_id: str, out: Path) -> Path:
 
 
 def windows_read(job: Path, result: Path) -> Path:
-    """``tests/captures/windows/timeline_styles.tsv`` and its job."""
+    """``tests/captures/windows/timeline_styles.tsv``, its job, and the first case as Excel
+    saved it (``tests/files/excel/style_timeline_set.xlsx``, stripped)."""
     method = [
         "method: the job beside this file opens a copy of tests/files/excel/style_base.xlsx,",
         "  adds the case's custom style (add_table_style) and saves an .xlsx copy",
     ]
+    kept = BASE.parent / "style_timeline_set.xlsx"
+    kept.write_bytes(strip((result / "artifacts" / "case00.saved.xlsx").read_bytes()))
     return apply_job.read(SUITE, "capture/timeline_styles.py", method, job, result, CASES,
                           records, refusals=True)  # fmt: skip
 

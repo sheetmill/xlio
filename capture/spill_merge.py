@@ -29,6 +29,7 @@ from pathlib import Path
 from capture import apply_job, cli
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
+from capture.fixtures import strip
 from capture.paths import write_capture
 from capture.probe import CAPTURES, CONTAINER, TIME_LIMIT, excel_version
 
@@ -109,11 +110,15 @@ def windows_write(job_id: str, out: Path) -> Path:
 
 
 def windows_read(job: Path, result: Path) -> Path:
-    """``tests/captures/windows/spill_merge.tsv`` and its job."""
+    """``tests/captures/windows/spill_merge.tsv``, its job, and the base as Excel saved it
+    (``tests/files/spill_merge/base.xlsx``, stripped)."""
     method = [
         "method: the job beside this file opens a copy of the base (written by",
         "  capture/spill_merge.py), merges the case's range (merge) and saves an .xlsx copy",
     ]
+    kept = Path(__file__).resolve().parent.parent / "tests" / "files" / "spill_merge" / "base.xlsx"
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    kept.write_bytes(strip((result / "artifacts" / "case00.saved.xlsx").read_bytes()))
     return apply_job.read(SUITE, "capture/spill_merge.py", method, job, result, _steps(), records,
                           refusals=True)  # fmt: skip
 
