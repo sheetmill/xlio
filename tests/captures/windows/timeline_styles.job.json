@@ -1,0 +1,418 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261214-224403-timeline-styles",
+  "package": "xlio",
+  "purpose": "timeline_styles: open a workbook, add a custom timeline style, save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_table_style",
+          "name": "Probe",
+          "show_as": [
+            "timeline"
+          ],
+          "elements": [
+            {
+              "type": "timeline_selection_label",
+              "format": {
+                "font": {
+                  "color": 3178512,
+                  "bold": true
+                },
+                "interior": {
+                  "color": 3162128
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 3194896
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 3194896
+                  }
+                }
+              }
+            },
+            {
+              "type": "timeline_time_level",
+              "format": {
+                "font": {
+                  "color": 4227120,
+                  "bold": false
+                },
+                "interior": {
+                  "color": 4210736
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 4243504
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 4243504
+                  }
+                }
+              }
+            },
+            {
+              "type": "timeline_period_labels1",
+              "format": {
+                "font": {
+                  "color": 5275728,
+                  "bold": true
+                },
+                "interior": {
+                  "color": 5259344
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 5292112
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 5292112
+                  }
+                }
+              }
+            },
+            {
+              "type": "timeline_period_labels2",
+              "format": {
+                "font": {
+                  "color": 6324336,
+                  "bold": false
+                },
+                "interior": {
+                  "color": 6307952
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 6340720
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 6340720
+                  }
+                }
+              }
+            },
+            {
+              "type": "timeline_selected_time_block",
+              "format": {
+                "font": {
+                  "color": 7372944,
+                  "bold": true
+                },
+                "interior": {
+                  "color": 7356560
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 7389328
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 7389328
+                  }
+                }
+              }
+            },
+            {
+              "type": "timeline_unselected_time_block",
+              "format": {
+                "font": {
+                  "color": 8421552,
+                  "bold": false
+                },
+                "interior": {
+                  "color": 8405168
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 8437936
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 8437936
+                  }
+                }
+              }
+            },
+            {
+              "type": "timeline_selected_time_block_space",
+              "format": {
+                "font": {
+                  "color": 9470160,
+                  "bold": true
+                },
+                "interior": {
+                  "color": 9453776
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 9486544
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 9486544
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "add_table_style",
+          "name": "Probe",
+          "show_as": [
+            "timeline",
+            "slicer"
+          ],
+          "elements": [
+            {
+              "type": "timeline_selection_label",
+              "format": {
+                "font": {
+                  "color": 3178512,
+                  "bold": true
+                },
+                "interior": {
+                  "color": 3162128
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 3194896
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 3194896
+                  }
+                }
+              }
+            },
+            {
+              "type": "timeline_time_level",
+              "format": {
+                "font": {
+                  "color": 4227120,
+                  "bold": false
+                },
+                "interior": {
+                  "color": 4210736
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 4243504
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 4243504
+                  }
+                }
+              }
+            },
+            {
+              "type": "timeline_period_labels1",
+              "format": {
+                "font": {
+                  "color": 5275728,
+                  "bold": true
+                },
+                "interior": {
+                  "color": 5259344
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 5292112
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 5292112
+                  }
+                }
+              }
+            },
+            {
+              "type": "timeline_period_labels2",
+              "format": {
+                "font": {
+                  "color": 6324336,
+                  "bold": false
+                },
+                "interior": {
+                  "color": 6307952
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 6340720
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 6340720
+                  }
+                }
+              }
+            },
+            {
+              "type": "timeline_selected_time_block",
+              "format": {
+                "font": {
+                  "color": 7372944,
+                  "bold": true
+                },
+                "interior": {
+                  "color": 7356560
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 7389328
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 7389328
+                  }
+                }
+              }
+            },
+            {
+              "type": "timeline_unselected_time_block",
+              "format": {
+                "font": {
+                  "color": 8421552,
+                  "bold": false
+                },
+                "interior": {
+                  "color": 8405168
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 8437936
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 8437936
+                  }
+                }
+              }
+            },
+            {
+              "type": "timeline_selected_time_block_space",
+              "format": {
+                "font": {
+                  "color": 9470160,
+                  "bold": true
+                },
+                "interior": {
+                  "color": 9453776
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 9486544
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 9486544
+                  }
+                }
+              }
+            },
+            {
+              "type": "slicer_selected_item_with_data",
+              "format": {
+                "font": {
+                  "color": 10518768,
+                  "bold": false
+                },
+                "interior": {
+                  "color": 10502384
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 10535152
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 10535152
+                  }
+                }
+              }
+            },
+            {
+              "type": "slicer_unselected_item_with_data",
+              "format": {
+                "font": {
+                  "color": 11567376,
+                  "bold": true
+                },
+                "interior": {
+                  "color": 11550992
+                },
+                "borders": {
+                  "top": {
+                    "line_style": 1,
+                    "color": 11583760
+                  },
+                  "bottom": {
+                    "line_style": 1,
+                    "color": 11583760
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

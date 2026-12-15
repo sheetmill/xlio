@@ -2,6 +2,8 @@
 
     uv run python -m capture.timeline_styles write JOB_ID OUT_DIR     # the Windows job's folder
     uv run python -m capture.timeline_styles read JOB_DIR RESULT_DIR  # .../windows/<suite>.tsv
+    uv run python -m capture.timeline_styles write-fonts JOB_ID OUT_DIR   # the second job
+    uv run python -m capture.timeline_styles read-fonts JOB_DIR RESULT_DIR
 
 Each case opens a copy of ``tests/files/excel/style_base.xlsx`` (Excel saved it), adds a custom
 style through the job's ``add_table_style`` (``Workbook.TableStyles.Add``, an operation listed at
@@ -11,6 +13,9 @@ element kinds (:data:`TIMELINE`, in that order) given a fill, a font color and b
 top and bottom border, each element's colors its own (:func:`color`); ``timeline_slicer``, shown
 for both, with two slicer element kinds after them. Recorded per case: ``styles.xml``'s
 ``tableStyles`` and ``dxfs`` elements and each extension of its ``extLst`` (by ``uri``) as written.
+
+The second suite, ``timeline_styles_fonts`` (:data:`FONTS`), gives one element a font alone
+(bold, italic, a color): a timeline style's first element, and a slicer style's.
 """
 
 from __future__ import annotations
@@ -69,6 +74,19 @@ CASES: dict[str, list[dict[str, object]]] = {
 }  # fmt: skip
 
 
+_FONT = {"font": {"color": color(1, 1), "bold": True, "italic": True}}
+FONTS: dict[str, list[dict[str, object]]] = {
+    "timeline_font": [{
+        "op": "add_table_style", "name": "Probe", "show_as": ["timeline"],
+        "elements": [{"type": "timeline_selection_label", "format": _FONT}],
+    }],
+    "slicer_font": [{
+        "op": "add_table_style", "name": "Probe", "show_as": ["slicer"],
+        "elements": [{"type": "slicer_selected_item_with_data", "format": _FONT}],
+    }],
+}  # fmt: skip
+
+
 def records(data: bytes) -> list[list[str]]:
     """(kind, index, xml): ``tableStyles``, ``dxfs``, and each ``extLst`` extension by uri."""
     with zipfile.ZipFile(io.BytesIO(data)) as z:
@@ -99,8 +117,26 @@ def windows_read(job: Path, result: Path) -> Path:
                           records, refusals=True)  # fmt: skip
 
 
+def fonts_write(job_id: str, out: Path) -> Path:
+    """The second Windows job's folder."""
+    purpose = f"{SUITE}_fonts: open a workbook, add a custom style whose element sets a font alone"
+    return apply_job.write(job_id, out, purpose, FONTS, BASE)
+
+
+def fonts_read(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/timeline_styles_fonts.tsv`` and its job."""
+    method = [
+        "method: the job beside this file opens a copy of tests/files/excel/style_base.xlsx,",
+        "  adds the case's custom style (add_table_style) and saves an .xlsx copy",
+    ]
+    return apply_job.read(f"{SUITE}_fonts", "capture/timeline_styles.py", method, job, result,
+                          FONTS, records, refusals=True)  # fmt: skip
+
+
 if __name__ == "__main__":
     cli.main(__doc__, {
         "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
         "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
+        "write-fonts": (fonts_write, ["job_id", "out:path"], "write the second job's folder"),
+        "read-fonts": (fonts_read, ["job:path", "result:path"], "read the second job's result"),
     })  # fmt: skip
