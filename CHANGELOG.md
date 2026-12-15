@@ -113,6 +113,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an untrusted text file (0.6).
 
 ### Fixed
+- `LimitError`, public since 0.1.0, was never listed; it is now documented.
 - A form control or note whose VML shape is not a `v:shape` (`v:rect`, `v:roundrect`, `v:oval`,
   `v:line`, ...) is read as a `VmlShape` (`VmlShape.tag` gives the element): it was missing from
   `Sheet.legacy_drawing.shapes`. Excel for Mac writes a drop-down it makes as `v:rect` (capture
@@ -796,8 +797,7 @@ change is needed.
   formulas are not parsed, so a file Excel repairs for a formula that does not parse passes.
 - `ReadLimits.max_total_bytes` counts each part once, however often it is read.
 - `ReadLimits.max_cells` bounds the grid area one read of a worksheet covers, and
-  `ReadLimits.UNTRUSTED` is a preset for files from people the caller does not trust. A file
-  past a limit raises `LimitError`, a `PackageError`.
+  `ReadLimits.UNTRUSTED` is a preset for files from people the caller does not trust.
 - The package checks refuse an OLE compound file (an `.xls` workbook or a password-protected
   xlsx) and a binary `.xlsb` workbook with a message saying so, and check every part's stated
   size against the limits before anything is read.
