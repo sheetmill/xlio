@@ -9,6 +9,7 @@ computes nothing (``docs/writing.md``), so their cells (N3, N4) and their rich v
 from __future__ import annotations
 
 import io
+import re
 from pathlib import Path
 
 import pytest
@@ -25,8 +26,15 @@ _COMPUTED = {"N3", "N4"}  # Excel's recalculation of the formulas reading the sp
 
 
 def _kept(rows: list[list[str]]) -> list[list[str]]:
-    return [r for r in rows if not (r[0] == "cell" and r[1] in _COMPUTED)
+    """Without the recalculated cells and their rich values, ``<f>``'s attributes in one order
+    (xlio writes ``aca`` after ``ref``, Excel before it: the same element)."""
+    return [[*r[:2], _f_sorted(r[2])] if len(r) > 2 else r for r in rows
+            if not (r[0] == "cell" and r[1] in _COMPUTED)
             and not (r[0].startswith("rich") and r[1] != "0")]  # fmt: skip
+
+
+def _f_sorted(xml: str) -> str:
+    return re.sub(r"<f( [^>]*)>", lambda m: "<f " + " ".join(sorted(m[1].split())) + ">", xml)
 
 
 def _excel(platform: str) -> dict[str, list[list[str]]]:

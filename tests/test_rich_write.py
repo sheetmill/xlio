@@ -154,7 +154,7 @@ def test_listed_formula_cells_are_marked_and_others_keep_theirs(tmp_path):
                    recalculate={"Data": marks}, full_calc_on_load=False)  # fmt: skip
     with zipfile.ZipFile(out) as z:
         sheet = z.read("xl/worksheets/sheet1.xml").decode()
-    assert '<c r="A1" t="e" vm="1"><f t="array" aca="1" ref="A1:A1" ca="1">' in sheet
+    assert '<c r="A1" t="e" vm="1"><f t="array" ref="A1:A1" aca="1" ca="1">' in sheet
     assert '<c r="B1"><f ca="1">A1</f><v>0</v></c>' in sheet
     assert '<c r="C1"><f ca="1">A1</f>' in sheet  # not listed: its mark kept
     assert '<c r="D2"><f t="shared" si="0" ca="1"/>' in sheet
@@ -169,6 +169,6 @@ def test_an_edited_dynamic_anchor_is_marked(tmp_path):
              (1, 3): xlio.CellEdit("B1", E.SPILL)}  # fmt: skip
     parts = written(tmp_path, package(ROWS), cells, recalculate={"Data": {(1, 2), (1, 3)}})
     sheet = parts["xl/worksheets/sheet1.xml"].decode()
-    assert re.search(r'<c r="B1" t="e" cm="1" vm="1"><f t="array" aca="1" ref="B1:B1" ca="1">',
+    assert re.search(r'<c r="B1" t="e" cm="1" vm="1"><f t="array" ref="B1:B1" aca="1" ca="1">',
                      sheet)  # fmt: skip
     assert '<c r="C1" t="e" vm="1"><f ca="1">B1</f>' in sheet
