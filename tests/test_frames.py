@@ -42,7 +42,8 @@ def test_default_slicer_and_timeline_style_names():
 
 
 def test_custom_styles_read_through_the_extension_formats():
-    # Crafted after [MS-XLSX]; which list dxfId indexes is not yet confirmed on Excel's save.
+    """A slicer element's dxfId indexes x14:dxfs; a timeline element's, x15:dxfs, which this
+    file lacks (capture timeline_styles), so it leads nowhere."""
     from tests.test_styles import with_styles
 
     x14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
@@ -73,9 +74,28 @@ def test_custom_styles_read_through_the_extension_formats():
     assert first.dxf is not None
     assert first.dxf.fill is not None
     (line,) = book.styles.timeline_styles.styles
-    assert line.elements[0].dxf is not None
-    assert line.elements[0].dxf.font is not None
-    assert line.elements[0].dxf.font.italic
+    assert (line.elements[0].dxf_id, line.elements[0].dxf) == (0, None)
+
+
+def test_a_custom_timeline_style_as_excel_saved_it():
+    """Each element's format in x15:dxfs, numbered in the reverse of the order the elements
+    were given (capture timeline_styles; Excel for Windows saved the file)."""
+    from capture.timeline_styles import TIMELINE, color
+
+    book = xlio.open(FILES / "excel" / "style_timeline_set.xlsx")
+    (probe,) = book.styles.timeline_styles.styles
+    assert [e.type for e in probe.elements] == [
+        "selectionLabel", "timeLevel", "periodLabel1", "periodLabel2", "selectedTimeBlock",
+        "unselectedTimeBlock", "selectedTimeBlockSpace",
+    ]  # fmt: skip
+    assert [e.dxf_id for e in probe.elements] == list(range(len(TIMELINE) - 1, -1, -1))
+    for k, element in enumerate(probe.elements):
+        assert element.dxf is not None
+        assert element.dxf.fill is not None
+        assert element.dxf.fill.background is not None
+        v = color(k, 0)
+        rgb = f"FF{v & 0xFF:02X}{(v >> 8) & 0xFF:02X}{(v >> 16) & 0xFF:02X}"
+        assert element.dxf.fill.background.rgb == rgb
 
 
 def test_a_custom_slicer_style_as_excel_saved_it():

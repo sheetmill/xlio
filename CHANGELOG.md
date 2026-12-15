@@ -121,6 +121,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an untrusted text file (0.6).
 
 ### Fixed
+- A custom timeline style's elements read their formats from the styles part's `x15:dxfs`, where
+  Excel saves them (capture `timeline_styles`); they were looked up in the slicer styles'
+  `x14:dxfs`, after [MS-XLSX].
 - `LimitError`, public since 0.1.0, was never listed; it is now documented.
 - A form control or note whose VML shape is not a `v:shape` (`v:rect`, `v:roundrect`, `v:oval`,
   `v:line`, ...) is read as a `VmlShape` (`VmlShape.tag` gives the element): it was missing from

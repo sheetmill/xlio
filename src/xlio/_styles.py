@@ -587,6 +587,7 @@ class DifferentialFormat:
 _EXT_DXFS = "{46F421CA-312F-682f-3DD2-61675219B42D}"
 _EXT_SLICER_STYLES = "{EB79DEF2-80B8-43e5-95BD-54CBDDF9020C}"
 _EXT_TIMELINE_STYLES = "{9260A510-F301-46a8-8635-F512D64BE5F5}"
+_EXT_TIMELINE_DXFS = "{A0A4C193-F2C1-4fcb-8827-314CF55A85BB}"  # x15:dxfs
 
 
 @dataclass(frozen=True, slots=True)
@@ -639,9 +640,11 @@ class SlicerStyles:
 class TimelineStyleElement:
     """One element of a custom timeline style (``x15:timelineStyleElement``).
 
-    Which list ``dxf_id`` indexes is taken from [MS-XLSX] (the ``x14:dxfs`` of the styles part's
-    extensions), as for a slicer style; it is not yet confirmed on a workbook Excel saved with a
-    custom timeline style.
+    ``dxf_id`` indexes the ``x15:dxfs`` of the styles part's extensions (an extension of its own,
+    beside the slicer styles' ``x14:dxfs``), as Excel saves a custom timeline style, numbering
+    the formats in the reverse of the order its elements were given (capture
+    ``timeline_styles``, Excel for Windows). The style's ``tableStyle`` entry has only its
+    ``count``.
 
     Attributes:
         type: The part of the timeline, as stored (``selectionLabel``, ``timeLevel``,
@@ -695,12 +698,16 @@ def _extension_styles(
         ext = by_uri.get(uri)
         return next((c for c in ext if local(c.tag) == name), None) if ext is not None else None
 
-    found = first(_EXT_DXFS, "dxfs")
-    dxfs = read_differential_formats(found) if found is not None else ()
+    def formats(uri: str) -> tuple[DifferentialFormat, ...]:
+        found = first(uri, "dxfs")
+        return read_differential_formats(found) if found is not None else ()
+
+    slicer_dxfs, timeline_dxfs = formats(_EXT_DXFS), formats(_EXT_TIMELINE_DXFS)
 
     def elements(
         style: ET.Element, tag: str
     ) -> list[tuple[str, DifferentialFormat | None, int | None]]:
+        dxfs = timeline_dxfs if tag == "timelineStyleElement" else slicer_dxfs
         out = []
         for e in style.iter():
             if isinstance(e.tag, str) and local(e.tag) == tag:
