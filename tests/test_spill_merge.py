@@ -27,7 +27,7 @@ _COMPUTED = {"N3", "N4"}  # Excel's recalculation of the formulas reading the sp
 
 def _kept(rows: list[list[str]]) -> list[list[str]]:
     """Without the recalculated cells and their rich values, ``<f>``'s attributes in one order
-    (xlio writes ``aca`` after ``ref``, Excel before it: the same element)."""
+    (their order is no part of the element)."""
     return [[*r[:2], _f_sorted(r[2])] if len(r) > 2 else r for r in rows
             if not (r[0] == "cell" and r[1] in _COMPUTED)
             and not (r[0].startswith("rich") and r[1] != "0")]  # fmt: skip

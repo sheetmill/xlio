@@ -350,12 +350,15 @@ _MARKS = re.compile(rb"""\s+a?ca\s*=\s*(?:"[^"]*"|'[^']*')""")
 def _marked(f: bytes, array: bool) -> bytes:
     """A ``<f>`` element marked for Excel to recalculate its cell.
 
-    ``ca="1"``, and ``aca="1"`` too on an array formula's master; marks it had are replaced.
+    ``ca="1"``, and ``aca="1"`` after ``t`` on an array formula's master, as Excel orders them;
+    marks it had are replaced.
     """
     end = f.index(b">")
     closed = f[end - 1 : end] == b"/"
     tag = _MARKS.sub(b"", f[: end - 1 if closed else end]).rstrip()
-    tag += (b' aca="1"' if array else b"") + b' ca="1"'
+    if array:  # aca after t, as Excel writes it (capture ``spill_merge``)
+        tag = re.sub(rb"""(\bt\s*=\s*(?:"array"|'array'))""", rb'\1 aca="1"', tag, count=1)
+    tag += b' ca="1"'
     return tag + (b"/>" if closed else b">") + f[end + 1 :]
 
 
@@ -414,12 +417,11 @@ def _edit_xml(
         f_attrs = b""
         t = b"" if value is None or value[0] == "n" else b' t="' + value[0].encode() + b'"'
         meta = b""
-        if edit.array_ref is not None:
-            f_attrs = b' t="array" ref="' + edit.array_ref.encode() + b'"'
+        if edit.array_ref is not None:  # aca between t and ref, as Excel writes it (spill_merge)
+            f_attrs = b' t="array"' + (b' aca="1"' if mark else b"")
+            f_attrs += b' ref="' + edit.array_ref.encode() + b'"'
             if edit.dynamic and cm is not None:
                 meta = b' cm="' + cm.encode() + b'"'  # after t, as Excel writes it (spill_text)
-            if mark:
-                f_attrs += b' aca="1"'
         if mark:
             f_attrs += b' ca="1"'
         body = text_escape(edit.formula).encode("utf-8")

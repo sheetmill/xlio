@@ -87,6 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   refresh refuses, and for a table with blank lines after items.
 
 ### Changed
+- An array formula marked for recalculation is written `<f t="array" aca="1" ref="..." ca="1">`,
+  `aca` before `ref`, as Excel orders it (capture `spill_merge`); it came after `ref`.
 - `xlio.edit.Sheet.merge` writes a merge that meets a dynamic array's spill as Excel does (capture
   `spill_merge`, both platforms), where it refused one over the array's anchor: the formula stays
   at its anchor (or moves to the merge's empty top-left cell) as a one-cell array caching
