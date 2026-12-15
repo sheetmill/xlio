@@ -5,9 +5,9 @@ Captures and their method are in `CAPTURING.md`.
 ## Known deviations
 
 Where xlio knowingly writes or reads otherwise than Excel, with the capture that shows Excel's way.
-Each says whether it concerns `patch` or `xlio.edit`. `patch` writes no layouts, sheets or names,
-and of formats only a number format merged into an edited cell (`CellEdit.number_format`) and a
-calculated column's data format.
+Each says whether it concerns the reader, `patch` or `xlio.edit`. `patch` writes no layouts, sheets
+or names, and of formats only a number format merged into an edited cell (`CellEdit.number_format`)
+and a calculated column's data format.
 
 ### A cell format left unused is kept
 
@@ -46,15 +46,15 @@ shows; their text is Excel's.
 
 ### A string no cell refers to any more is kept
 
-Capture `string_apply`, cases `overwrite last use` and `overwrite with new`. When `patch`
-overwrites the last cell that refers to a shared string, the entry stays in `sharedStrings.xml`;
-Excel drops it when it saves and renumbers the later ones. Renumbering would rewrite every sheet; no
-cell refers to the entry.
+In `patch`; capture `string_apply`, cases `overwrite last use` and `overwrite with new`. When
+`patch` overwrites the last cell that refers to a shared string, the entry stays in
+`sharedStrings.xml`; Excel drops it when it saves and renumbers the later ones. Renumbering would
+rewrite every sheet; no cell refers to the entry.
 
 ### A line break gets no cell format
 
-Capture `string_apply`, case `line break`. Excel, given a text with a line break, also gives the
-cell a new cell format (`s="1"` there; the case does not record the format's contents), by `patch`.
+In `patch`; capture `string_apply`, case `line break`. Excel, given a text with a line break, also
+gives the cell a new cell format (`s="1"` there; the case does not record the format's contents).
 `patch` keeps such a cell's format, changing it only as `CellEdit.number_format` asks. The break is
 written as given (LF), where Excel writes CR LF; both read back as LF.
 
@@ -63,15 +63,15 @@ written as given (LF), where Excel writes CR LF; both read back as LF.
 In `patch` and `xlio.edit`; capture `windows/calc_chain.tsv`, case `formula again`. Excel's save
 moves the rewritten cell's entry to the front of the chain with `l="1"`, takes `l` from the entry
 that had it and `s` from a cell that depends on the rewritten one: an order that comes from its own
-calculation, which no file holds. xlio keeps every entry as written; the cells' values and formulas are
-the same either way.
+calculation, which no file holds. xlio keeps every entry as written; the cells' values and formulas
+are the same either way.
 
 ### Row hints are not recomputed
 
-Capture `layout_apply`. A row whose cells change loses its `spans` hint, as `patch` drops it, and
-a row added carries none; Excel writes it on every row, as the span of the row's block of 16
-(`windows/sheet_extent.tsv`). A row given a fitted height keeps its `x14ac:dyDescent`, which Excel
-sets from the row's largest font. Both attributes are optional.
+In `patch` and `xlio.edit`; capture `layout_apply`. A row whose cells change loses its `spans` hint,
+as `patch` drops it, and a row added carries none; Excel writes it on every row, as the span of the
+row's block of 16 (`windows/sheet_extent.tsv`). A row given a fitted height keeps its
+`x14ac:dyDescent`, which Excel sets from the row's largest font. Both attributes are optional.
 
 ### Parts and relationships keep their names
 
@@ -83,13 +83,13 @@ changes the active sheet only when asked.
 
 ### `Print_Area` for the workbook is refused
 
-Capture `book_apply`, case `name Print_Area`. Excel wrote it as the print area of sheet One, which
-was at once the first sheet, the active one and the one the reference named; until a capture tells
-those apart, xlio asks for the sheet.
+In `xlio.edit`; capture `book_apply`, case `name Print_Area`. Excel wrote it as the print area of
+sheet One, which was at once the first sheet, the active one and the one the reference named; until
+a capture tells those apart, xlio asks for the sheet.
 
 ### The font-list cut is not modeled
 
-Capture `font_cut`: see `CAPTURING.md`, "Platforms".
+In the reader; capture `font_cut`: see `CAPTURING.md`, "Platforms".
 
 ### A picture's bytes are stored as given
 

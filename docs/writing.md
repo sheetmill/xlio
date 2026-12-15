@@ -12,9 +12,9 @@ text into workbooks Excel saved that hold, between them: pictures (PNG and SVG, 
 them), a chart, a text box, notes, threaded comments and their persons, rich values and
 `metadata.xml`, tables, conditional formats in both forms (with Excel 2010's extension), data
 validation in both forms, sparklines, a dynamic array, an in-cell checkbox, a form-control button,
-the calculation chain and a VBA project (an `.xlsm` saved by Excel for Windows). Parts `patch`
-never writes, such as pivot tables, slicers, external links or custom XML, are copied the same way,
-as stored bytes; no Excel-saved sample of those is tested yet.
+the calculation chain, a VBA project (an `.xlsm` saved by Excel for Windows), pivot tables and a
+slicer. Parts `patch` never writes are copied the same way, as stored bytes, external links and
+custom XML among them; no Excel-saved sample of those two is tested yet.
 
 `patch` computes nothing. The cached results of formulas it is not given stay as Excel saved them,
 even where an edit makes them stale; `cached=` is how a caller that computes them (xlrecalc) writes

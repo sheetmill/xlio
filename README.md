@@ -30,20 +30,21 @@ repair.
 
 xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
 [xlformat](https://github.com/sheetmill/xlformat), which applies Excel number formats,
-[xlrecalc](https://github.com/sheetmill/xlrecalc), which recalculates workbooks, and
-[sheetmosaic](https://github.com/sheetmill/sheetmosaic), which shows workbooks as Excel does.
+[xlrecalc](https://github.com/sheetmill/xlrecalc), which recalculates workbooks,
+[sheetmosaic](https://github.com/sheetmill/sheetmosaic), which shows workbooks as Excel does, and
+[xlcraft](https://github.com/sheetmill/xlcraft), which edits workbooks as Excel makes the edits.
 
 ## What it covers
 
 - `open` reads a workbook lazily: its sheets' cells (values typed as Excel reads them, formulas,
   rich values behind the cells), styles and theme, tables, pivot tables with their caches and
   records, slicers and timelines, conditional formats, views, print settings, protection,
-  calculation settings, the drawing (pictures with their outline and effects, shapes and
-  connectors with their geometry, fill, outline, arrowheads, shadow, text and theme style, charts'
-  frames, SmartArt with the drawing Excel saves beside it, group shapes with their members, each
-  with its box in its group's), form controls (both copies: the VML shape and the control's
-  properties), notes and threaded comments, and every element it does not model, listed. `check` tells whether Excel would open a
-  file without a repair.
+  calculation settings, the drawing (pictures with their outline and effects, shapes and connectors
+  with their geometry, fill, outline, arrowheads, shadow, text and theme style, charts' frames,
+  SmartArt with the drawing Excel saves beside it, group shapes with their members, each with its
+  box in its group's), form controls (both copies: the VML shape and the control's properties),
+  notes and threaded comments, and every element it does not model, listed. `check` tells whether
+  Excel would open a file without a repair.
 - `patch` changes cells, cached results and array fills, as Excel's save writes them: text goes to
   the shared strings, each error is written as Excel writes it (the newer ones as `#VALUE!` with a
   rich value), an edited sheet's `<dimension>` is kept current and rows its edits empty are

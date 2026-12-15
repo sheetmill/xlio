@@ -332,9 +332,10 @@ The captures kept directly in `tests/captures/` are from Excel for Mac; its fold
 `tests/captures/windows/` holds the captures from Excel for Windows, each beside the job that
 made it (`<suite>.job.json`, in sheetmill's capture-job format, version 1:
 https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md,
-the version every script cites, which lists every operation they use; `timeline_styles`, whose
-`add_table_style` came later, cites https://github.com/sheetmill/sheetmill/blob/dda138fddfd5e341e7f3853ac60876f0c3386413/docs/capture-jobs.md), its header copied
-from the job's result:
+the version every other script cites, which lists every operation they use; `timeline_styles`,
+which uses `add_table_style`, cites the version that lists it,
+https://github.com/sheetmill/sheetmill/blob/dda138fddfd5e341e7f3853ac60876f0c3386413/docs/capture-jobs.md),
+its header copied from the job's result:
 
 - `csv_open` (`capture/csv_job.py write`, `read`), with its Mac twin `csv_open.tsv`
   (`capture/csv_job.py mac`), paired row by row in `tests/test_csv_open.py`;
