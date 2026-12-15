@@ -74,9 +74,10 @@ class ReadLimits:
             for, or, without one, to the range the cells themselves span (never the file's
             ``<dimension>``). The default is the whole sheet.
         max_vml_bytes: Decompressed bytes of a VML drawing part, which is read whole.
-        max_text_bytes: Bytes of a text file (:func:`xlio.read_csv`). Reading one takes about 10
-            to 14 times its size in memory for a file of short distinct fields (less as it grows),
-            and 4 to 8 times for an ordinary one (``benchmarks/text_memory.txt``).
+        max_text_bytes: Bytes of a text file (:func:`xlio.read_csv`). Reading one takes 9.6 to
+            12.1 times its size in memory for a file of short distinct fields of 8 to 64 MiB (less
+            as it grows), and 4.0 to 8.0 times for an ordinary one
+            (``benchmarks/text_memory.txt``).
     """
 
     max_parts: int = 100_000
