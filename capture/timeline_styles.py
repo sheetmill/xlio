@@ -46,7 +46,7 @@ def color(k: int, part: int) -> int:
 
 
 def _element(kind: str, k: int) -> dict[str, object]:
-    edge = {"line_style": 1, "weight": 2, "color": color(k, 2)}
+    edge = {"line_style": 1, "color": color(k, 2)}
     return {
         "type": kind,
         "format": {
