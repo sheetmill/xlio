@@ -46,8 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Styles.timeline_styles`, a `TimelineStyles`): the default style's name and the workbook's own
   styles (`SlicerStyle`, `TimelineStyle`), each element (`SlicerStyleElement`,
   `TimelineStyleElement`) with its type as stored and its format, from the styles part's
-  extension list of formats: as Excel saves a custom slicer style; for a timeline style after
-  [MS-XLSX], not yet confirmed on a workbook Excel saved.
+  extension list of formats where Excel saves it: a slicer style's in `x14:dxfs`, a timeline
+  style's in `x15:dxfs` (capture `timeline_styles`).
 - A SmartArt diagram's frame gives its parts and the drawing Excel saves beside its data
   (`DrawingObject.diagram`, a `Diagram`): the data, layout, quick style and colors parts, and the
   saved drawing's shapes in z-order (`DiagramShape`: box and text box in EMU from the frame's top
@@ -66,25 +66,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `length`, such as `triangle`, `med`, `lg`), and its `compound`, `cap`, `join` and `alignment`.
 - Each cell of a pivot table and its page fields with its region (`PivotTable.regions()`, by
   row and column, 1-based, a `PivotCellRegion`): every element type of the table's style that
-  covers it, spelled as stored, in the order Excel draws them, lowest first (capture
-  `pivot_layers`: each element's extent, and the order wherever two meet in a cell), the order
-  given as `PivotCellRegion.ORDER`; stripes in bands of the sizes the table's style sets; the row and column lines it is on; and the row and
-  column stripes a value cell is in, where the style shows them. Read from the table as stored,
-  with no refresh, in compact, outline and tabular form, with blank lines, subtotal lines at each
-  depth, page fields wrapped, and the style's headers and last column shown or not; Excel for
-  Windows draws the top element in every cell of the 22 tables captured (`pivot_regions`,
-  `pivot_regions_more`), and every element beneath it in the five captured that way.
-  Cells of the location past what the table's stored lines reach are left out, so the map is
-  bounded by what the file stores; header offsets past the location are refused (`ValueError`).
+  covers it, spelled as stored, lowest first, in the order Excel draws them
+  (`PivotCellRegion.ORDER`); the row and column lines it is on; and the row and column stripes
+  it is in where the style shows them, in bands of the sizes the table's style sets. Read from
+  the table as stored, with no refresh, in compact, outline and tabular form, with blank lines,
+  subtotal lines at each depth, page fields wrapped, and the style's headers and last column shown
+  or not. Excel for Windows draws the top element in every cell of the 22 tables captured
+  (`pivot_regions`, `pivot_regions_more`), and each element's extent, and the order where two
+  meet, were read on such tables too (the `pivot_layers_*` captures). Cells of the location
+  past what the table's stored lines reach are left out, so the map is bounded by what the file
+  stores; header offsets past the location are refused (`ValueError`).
 - A pivot table's own formats (`PivotTable.formats`, each a `PivotFormat`): the differential
   format (`dxf_id`, and `dxf` from the workbook's styles) and the area it covers, its settings
   as stored (`type`, `data_only`, `label_only`, `outline`, `grand_row`, `grand_col`, `field`,
   `axis`, `offset`, `field_position`, `collapsed_levels_are_subtotals`) with its fields' parts
   (`references`, each a `PivotAreaReference`: `field`, `selected`, `items`, `subtotals`).
   `PivotTable.format_cells(format)` gives the cells a format covers, read from the table as
-  stored with no refresh, by the rules `xlio.edit`'s `refresh_pivot` lays formats by; the cells
-  Excel formatted in each workbook tested (`tests/files/pivot_formats`), and refused where that
-  refresh refuses, and for a table with blank lines after items.
+  stored with no refresh, by the rules `xlio.edit`'s `refresh_pivot` lays formats by: in each
+  workbook tested, the cells Excel formatted (`tests/files/pivot_formats`). It refuses what that
+  refresh refuses, and a table with blank lines after items.
 
 ### Changed
 - An array formula marked for recalculation is written `<f t="array" aca="1" ref="..." ca="1">`,
@@ -121,9 +121,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an untrusted text file (0.6).
 
 ### Fixed
-- A custom timeline style's elements read their formats from the styles part's `x15:dxfs`, where
-  Excel saves them (capture `timeline_styles`); they were looked up in the slicer styles'
-  `x14:dxfs`, after [MS-XLSX].
 - `LimitError`, public since 0.1.0, was never listed; it is now documented.
 - A form control or note whose VML shape is not a `v:shape` (`v:rect`, `v:roundrect`, `v:oval`,
   `v:line`, ...) is read as a `VmlShape` (`VmlShape.tag` gives the element): it was missing from
