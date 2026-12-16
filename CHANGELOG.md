@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Reading a pivot cache's records (`PivotCache.records()`, and a pivot table's refresh) is
+  faster: the tags and item indexes a records part repeats are each read once.
+
 ## [0.10.0] - 2026-12-15
 
 A dependent pinned to `xlio==0.9.*` moves to `xlio==0.10.*` to use what is added below: shapes with

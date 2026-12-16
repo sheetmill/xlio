@@ -963,17 +963,25 @@ def _group(element: ET.Element, unparsed: list[Unparsed]) -> FieldGroup:
 
 
 _CHUNK = 1 << 16
+_KEPT = 65_536  # the readings read_records keeps, whatever a part holds
 
 
 def read_records(
     stream: BinaryIO, part: str, fields: tuple[CacheField, ...], limit: int
 ) -> Iterator[tuple[CacheValue, ...]]:
-    """The records of a ``pivotCacheRecords`` part, streamed one ``<r>`` at a time."""
+    """The records of a ``pivotCacheRecords`` part, streamed one ``<r>`` at a time.
+
+    A part repeats a few tags and item indexes many times: each is read once and kept (up to
+    ``_KEPT`` of each).
+    """
     from xlio._package import LimitError, PackageError
 
     parser: ET.XMLPullParser[ET.Element] = ET.XMLPullParser(events=("start", "end"))
     root: ET.Element | None = None
     seen = 0
+    names: dict[str, str] = {}  # tag -> its local name
+    indexes: dict[str | None, int] = {}  # an <x>'s v -> the item index read from it
+
     with stream:
         try:
             while True:
@@ -987,13 +995,30 @@ def read_records(
                     if root is None:
                         root = element
                         continue
-                    if event != "end" or local(element.tag) != "r":
+                    if event != "end":
+                        continue
+                    name = names.get(element.tag)
+                    if name is None:
+                        name = local(element.tag)
+                        if len(names) < _KEPT:
+                            names[element.tag] = name
+                    if name != "r":
                         continue
                     record: list[CacheValue] = []
                     for k, value in enumerate(element):
-                        if local(value.tag) == "x":
+                        name = names.get(value.tag)
+                        if name is None:
+                            name = local(value.tag)
+                            if len(names) < _KEPT:
+                                names[value.tag] = name
+                        if name == "x":
                             items = fields[k].items if k < len(fields) else ()
-                            index = unsigned(value.get("v"), 0)
+                            v = value.get("v")
+                            index = indexes.get(v)
+                            if index is None:
+                                index = unsigned(v, 0)
+                                if len(indexes) < _KEPT:
+                                    indexes[v] = index
                             record.append(items[index] if index < len(items) else None)
                         else:
                             record.append(_value(value))
