@@ -23,6 +23,7 @@ the pivot table part, and each cell of sheet ``Pivot`` with its cell format and 
 from __future__ import annotations
 
 import datetime
+import functools
 import io
 import re
 import zipfile
@@ -284,13 +285,21 @@ def records(data: bytes) -> list[list[str]]:
 
 
 def _xf(data: bytes, index: int) -> str:
+    xfs = _xfs(data)
+    if xfs is None:
+        return ""
+    return xfs[index] if index < len(xfs) else ""
+
+
+@functools.lru_cache(maxsize=4)
+def _xfs(data: bytes) -> tuple[str, ...] | None:
+    """The ``<xf>`` elements of a workbook's ``cellXfs``, as written: read once per workbook."""
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         styles = z.read("xl/styles.xml").decode()
     block = re.search(r"<cellXfs\b[^>]*>(.*?)</cellXfs>", styles, re.S)
     if block is None:
-        return ""
-    xfs = re.findall(r"<xf\b[^>]*/>|<xf\b[^>]*>.*?</xf>", block[1], re.S)
-    return xfs[index] if index < len(xfs) else ""
+        return None
+    return tuple(re.findall(r"<xf\b[^>]*/>|<xf\b[^>]*>.*?</xf>", block[1], re.S))
 
 
 def windows_write(job_id: str, out: Path) -> Path:

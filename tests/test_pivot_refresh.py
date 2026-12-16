@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime
+import functools
 import io
 import re
 import zipfile
@@ -480,11 +481,18 @@ def test_a_compact_table_flagged_outline_refreshes_as_one_without(case, base, pl
 
 
 def _rows(path: Path, case: str) -> list[list[str]]:
-    return [
-        line.split("\t")[1:]
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if line and not line.startswith(("#", "case\t")) and line.split("\t", 1)[0] == case
-    ]
+    return [list(row) for row in _cases(path).get(case, ())]
+
+
+@functools.lru_cache(maxsize=4)  # a module reads one capture, for each platform
+def _cases(path: Path) -> dict[str, tuple[tuple[str, ...], ...]]:
+    """A capture's rows by case, the case's name left out, read once for all its cases."""
+    found: dict[str, list[tuple[str, ...]]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith(("#", "case\t")):
+            case, *rest = line.split("\t")
+            found.setdefault(case, []).append(tuple(rest))
+    return {case: tuple(rows) for case, rows in found.items()}
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
