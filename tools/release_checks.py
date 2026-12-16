@@ -31,11 +31,11 @@ under ``<work>/logs``:
 Each check is a single process (the containers share Docker's own CPU
 and memory limits), so the machine's peak is the sum of a handful of test runs.
 
-The lock keeps one run's Linux containers at a time on a machine, so that two runs (of this
-package, or of another that takes the same lock) do not share Docker's CPU and memory and time
-out: with any ``--linux`` version, the run takes ``~/.linux-check.lock`` (a directory made with
-``mkdir``, an ``owner`` file in it naming the run) before its checks start, waiting while another
-run holds it, and removes it when they end, on an error or a termination signal too. The wait has
+The lock lets one run at a time on a machine start Linux containers, so that two runs do not
+share Docker's CPU and memory and time out: with any ``--linux`` version, the run takes
+``~/.linux-check.lock`` (a directory made with ``mkdir``, an ``owner`` file in it naming the run)
+before its checks start, waiting while another run holds it, and removes it when they end, on an
+error or a termination signal too. The wait has
 no time limit: a run killed outright (``kill -9``, a machine shut down) leaves the lock behind;
 once no run is going, read its ``owner`` file and remove the directory
 (``rm -r ~/.linux-check.lock``).
