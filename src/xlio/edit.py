@@ -2359,14 +2359,26 @@ class Sheet:
         records go too unless another pivot table, or a slicer or timeline, reads them. A slicer
         or timeline connected to it stays on its sheet, connected to the other tables it filters
         or to none, its choice kept (:meth:`remove_slicer` takes it away); what it does to the
-        other tables' rows is as before (capture ``pivot_remove``, both platforms).
+        other tables' rows is as before (capture ``pivot_remove``, both platforms). A slicer or
+        timeline removed later in the same edit (:meth:`remove_slicer`, :meth:`remove_timeline`)
+        needs no refresh of this table and no longer keeps the cache: with the last of them, the
+        cache goes too, its entry in the workbook part included.
+
+        A chart that shows the table (a PivotChart) stays, as a plain chart of the cells the table
+        held: its link to the table (``pivotSource``) goes, and every pivot format but the first;
+        each series' name becomes an empty text, its categories a multi-level reference
+        (``multiLvlStrRef``) of the range they held, its values the reference they held, none of
+        them with a cache. This is one of the two forms Excel writes; the other holds the
+        series' points as literals. Which one a chart gets depends on the sheet the workbook
+        opened on and on the platform, not on anything in the file; Excel for Windows writes
+        this one for every chart when the workbook opens on a sheet without one (capture
+        ``pivot_chart_unlink``).
 
         Args:
             name: The pivot table's name, case aside.
 
         Raises:
             KeyError: The sheet has no pivot table of that name.
-            ValueError: A chart of the workbook shows the pivot table (a PivotChart).
         """
         from xlio._clear import parse_box
 
@@ -2379,14 +2391,13 @@ class Sheet:
         table = step.table
         reading = package._reading
         assert reading is not None
-        chart = _pivot_chart(reading, step.sheet, table.name)
-        if chart is not None:
-            raise ValueError(f"pivot table {table.name!r} has a PivotChart ({chart})")
         box = parse_box(table.location.ref)
         if box is None:
             raise ValueError("the pivot table has no location")
         # its rules go with it, those this edit made too
         self._pivot_removes.append(step)
+        for chart in _pivot_charts(reading, step.sheet, table.name):
+            package._chart_changes.setdefault(chart, _ChartChanges()).unlink = True
         self._formats = [f for f in self._formats if f.table != step.part]
         self._early.pop(step.part, None)
         self._late.pop(step.part, None)
@@ -4043,6 +4054,12 @@ def _with_pivot_cache(book: bytes, cache_id: int, rid: str) -> bytes:
 
 def _pivot_chart(reading: xlio.Workbook, sheet: str, name: str) -> str | None:
     """The part of a chart that shows the pivot table ``name`` of ``sheet``, or ``None``."""
+    return next(iter(_pivot_charts(reading, sheet, name)), None)
+
+
+def _pivot_charts(reading: xlio.Workbook, sheet: str, name: str) -> list[str]:
+    """The parts of the charts that show the pivot table ``name`` of ``sheet``."""
+    out = []
     for part in reading.parts:
         if not re.search(r"/charts?/[^/]+\.xml$|/chartEx[^/]*\.xml$", part):
             continue
@@ -4053,8 +4070,33 @@ def _pivot_chart(reading: xlio.Workbook, sheet: str, name: str) -> str | None:
             at, _, table = named.rpartition("]")[2].rpartition("!")
             if (at.strip("'").replace("''", "'").casefold(), table.casefold()) == (
                     sheet.casefold(), name.casefold()):  # fmt: skip
-                return part
-    return None
+                out.append(part)
+                break
+    return out
+
+
+def _unlinked(data: bytes, part: str) -> bytes:
+    """A pivot chart's part made a plain chart's, as Excel writes it when its table goes.
+
+    Its ``pivotSource`` goes, and every ``pivotFmt`` but the first; each series' name becomes
+    an empty text, its categories a ``multiLvlStrRef`` of the reference they held, its values
+    the reference they held, all three without caches (capture ``pivot_chart_unlink``, both
+    platforms). Every other byte is kept as stored.
+    """
+    chart = _charts.read_chart(data, part, 1 << 62)
+    _, places = _charts.spans(data, part)
+    removals = [p for p in places if p == "pivotSource" or
+                re.fullmatch(r"chart/pivotFmts/pivotFmt\[\d+\]", p)]  # fmt: skip
+    contents: dict[str, _charts.DataChange] = {}
+    caches: dict[str, Any] = {}
+    for series in chart.series:
+        if series.tx is not None:
+            contents[series.tx.where] = _charts.DataChange("v", text="")
+        if series.cat is not None and series.cat.reference is not None:
+            contents[series.cat.where] = _charts.DataChange("multiLvlStrRef", series.cat.reference)
+        if series.val is not None and series.val.cache is not None:
+            caches[series.val.where] = None
+    return _charts.with_changes(data, part, caches=caches, contents=contents, removals=removals)
 
 
 def _remove_pivots(
@@ -4254,6 +4296,7 @@ class _ChartChanges:
     caches: dict[str, Any] = dataclasses.field(default_factory=dict)
     contents: dict[str, Any] = dataclasses.field(default_factory=dict)
     extensions: dict[tuple[str, str], Any] = dataclasses.field(default_factory=dict)
+    unlink: bool = False  # a pivot chart whose table goes: made a plain chart when written
 
 
 def _xml_text(where: str, text: str) -> None:
@@ -4888,6 +4931,8 @@ class Package:
                     _slicer_parts.remove_cache(edit, self.workbook_part, v.kind, v.cache)
         for part, c in self._chart_changes.items():
             data = edit.read(part)
+            if c.unlink:  # first, so that the edit's own changes of the chart apply to it
+                data = _unlinked(data, part)
             edit.set(part, _charts.with_changes(
                 data, part, c.references, c.caches, c.contents, c.extensions))  # fmt: skip
         for before, after in self._cache_edits:
@@ -6411,8 +6456,14 @@ class Workbook:
         def low(key: tuple[str, str]) -> tuple[str, str]:
             return key[0].casefold(), key[1].casefold()
 
-        had, wanted = {low(k) for k in found.tables}, {low(k) for k in tables}
-        steps = {low(k): package._pivot_step(*k, True) for k in (*tables, *found.tables)}
+        removed = {low((r.sheet, r.table.name)) for sheet in package._sheets.values()
+                   for r in sheet._pivot_removes}  # fmt: skip
+        if removed & {low(k) for k in tables}:
+            key = next(k for k in tables if low(k) in removed)
+            raise KeyError(f"no pivot table named {key[1]!r} on sheet {key[0]!r}")
+        connected = [k for k in found.tables if low(k) not in removed]  # what this edit left
+        had, wanted = {low(k) for k in connected}, {low(k) for k in tables}
+        steps = {low(k): package._pivot_step(*k, True) for k in (*tables, *connected)}
         named = []
         for key in wanted:
             step = steps[key]
@@ -6436,7 +6487,7 @@ class Workbook:
             field = next((f for f in table.fields if f.name == found.source_name), None)
             if key in given or field is None or field.axis is None:
                 changed.append(steps[key])
-        order = {low(k): n for n, k in enumerate((*found.tables, *tables))}
+        order = {low(k): n for n, k in enumerate((*connected, *tables))}
         new = dataclasses.replace(found, tables=tuple(sorted(named, key=lambda k: order[low(k)])))
         if not changed:
             if refreshes:

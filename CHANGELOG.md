@@ -29,6 +29,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   text and cache, a literal or a typed name; `Chart.set_extension` writes, replaces or removes an
   extension in an element's `extLst`. A cache given back as read is written as it was stored.
 
+### Changed
+- `Sheet.remove_pivot_table` removes a pivot table that a chart shows (a PivotChart) instead of
+  refusing it. The chart stays as a plain chart of the cells the table held, as Excel writes it
+  when the table is cleared or its rows deleted: its link to the table goes, each series' name
+  becomes an empty text, its categories a multi-level reference and its values the reference
+  they held, without caches; every other byte of the chart is kept.
+
+### Fixed
+- Removing a slicer or timeline after its pivot table in the same edit
+  (`Sheet.remove_slicer`, `Sheet.remove_timeline`) no longer asks for a refresh of the removed
+  table.
+
 ## [0.10.1] - 2026-12-16
 
 A patch release: xlio is faster where a process reads or edits the same workbooks again and

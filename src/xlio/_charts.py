@@ -25,7 +25,7 @@ import itertools
 import re
 import xml.etree.ElementTree as ET
 import xml.parsers.expat
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Literal
 from xml.sax.saxutils import escape
@@ -774,13 +774,15 @@ def with_changes(
     caches: Mapping[str, Cache | None] = {},
     contents: Mapping[str, DataChange] = {},
     extensions: Mapping[tuple[str, str], ExtensionChange | None] = {},
+    removals: Iterable[str] = (),
 ) -> bytes:
     """The part with the changes given, every other byte as stored.
 
     ``references``: an ``f`` element's place to its text. ``caches``: a data element's place
     (``.../ser/val``) to the cache its reference is to hold, ``None`` for none. ``contents``: a
     data element's place to what it is to hold. ``extensions``: (an element's place, an ``ext``
-    uri) to the extension to write there, ``None`` to remove it.
+    uri) to the extension to write there, ``None`` to remove it. ``removals``: the places of
+    elements to remove whole.
 
     Raises:
         KeyError: A place holds no element of the kind a change needs.
@@ -929,6 +931,8 @@ def with_changes(
                 changes.append((start, end, new))
             else:
                 changes.append((stop, stop, b"<%sextLst>%s</%sextLst>" % (p, written, p)))
+
+    changes.extend((*span(where, "element"), b"") for where in removals)
 
     changes.sort()
     for (_, a_end, _), (b_start, _, _) in itertools.pairwise(changes):
