@@ -92,9 +92,15 @@ WORKBOOKS = {
 }
 
 
-@pytest.mark.parametrize("name", sorted(WORKBOOKS))
-@bounded
-def test_huge_numbers_give_a_value_or_a_refusal(name):
+def share(k: int, n: int = 3) -> list[str]:
+    """The workbooks of module ``k`` of ``n`` (this one and ``test_numbers_1``, ``_2``): dealt
+    largest first, so that the modules, each run by one worker, take about as long."""
+    by_size = sorted(WORKBOOKS, key=lambda name: (-len(WORKBOOKS[name]), name))
+    return sorted(by_size[k::n])
+
+
+def check(name: str) -> None:
+    """Every numeric attribute of the workbook ``name`` made huge, one at a time, read."""
     data = WORKBOOKS[name]
     failures = []
     found = cases(data)
@@ -108,3 +114,9 @@ def test_huge_numbers_give_a_value_or_a_refusal(name):
             what = f"{part} {attribute}={value[:12]}…: {type(exc).__name__}: {exc}"
             failures.append(what[:200])
     assert failures == []
+
+
+@pytest.mark.parametrize("name", share(0))
+@bounded
+def test_huge_numbers_give_a_value_or_a_refusal(name):
+    check(name)
