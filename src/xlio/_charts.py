@@ -670,6 +670,7 @@ def with_references(data: bytes, part: str, references: Mapping[str, str]) -> by
 _REFS = ("numRef", "strRef", "multiLvlStrRef")
 _ROOT = re.compile(rb"<(?![?!])")
 _QUOTED = re.compile(rb">[^<]*&quot;")  # a text written with &quot; (attributes always are)
+_SPACED = re.compile(rb"\s/>")  # empty tags written with a space before their slash
 _TYPES = (*_REFS, "numLit", "strLit", "v")
 
 
@@ -695,11 +696,15 @@ def checked(cache: Cache) -> None:
             last = p.idx
 
 
-def cache_xml(cache: Cache, prefix: bytes, literal: bool = False, quote: bool = False) -> bytes:
+def cache_xml(
+    cache: Cache, prefix: bytes, literal: bool = False, quote: bool = False, spaced: bool = False
+) -> bytes:
     """A cache written: ``formatCode``, ``ptCount``, then the points (or each level's).
 
-    An empty cache is one empty tag. ``quote``: write ``"`` in text as ``&quot;``.
+    An empty cache is one empty tag. ``quote``: write ``"`` in text as ``&quot;``. ``spaced``:
+    end an empty tag with `` />``, a space before its slash.
     """
+    close = b" />" if spaced else b"/>"
     checked(cache)
     entities = {'"': "&quot;"} if quote else {}
 
@@ -712,13 +717,15 @@ def cache_xml(cache: Cache, prefix: bytes, literal: bool = False, quote: bool = 
                 prefix, p.idx, code, prefix, v, prefix, prefix))  # fmt: skip
         return b"".join(out)
 
-    count = b"" if cache.count is None else b'<%sptCount val="%d"/>' % (prefix, cache.count)
+    count = b"" if cache.count is None else b'<%sptCount val="%d"%s' % (prefix, cache.count, close)
     if isinstance(cache, MultiLevelStrCache):
         levels = b"".join(
-            b"<%slvl>%s</%slvl>" % (prefix, points(lvl), prefix) if lvl else b"<%slvl/>" % prefix
+            b"<%slvl>%s</%slvl>" % (prefix, points(lvl), prefix)
+            if lvl
+            else b"<%slvl%s" % (prefix, close)
             for lvl in cache.levels
         )
-        return _element(prefix, b"multiLvlStrCache", count + levels)
+        return _element(prefix, b"multiLvlStrCache", count + levels, close)
     if isinstance(cache, NumCache):
         name = b"numLit" if literal else b"numCache"
         code = b""
@@ -726,14 +733,14 @@ def cache_xml(cache: Cache, prefix: bytes, literal: bool = False, quote: bool = 
             text = escape(cache.format_code, entities).encode("utf-8")
             code = b"<%sformatCode>%s</%sformatCode>" % (prefix, text, prefix)
         held = code + count + points(cache.points)
-        return _element(prefix, name, held)
+        return _element(prefix, name, held, close)
     name = b"strLit" if literal else b"strCache"
-    return _element(prefix, name, count + points(cache.points))
+    return _element(prefix, name, count + points(cache.points), close)
 
 
-def _element(prefix: bytes, name: bytes, content: bytes) -> bytes:
+def _element(prefix: bytes, name: bytes, content: bytes, close: bytes = b"/>") -> bytes:
     if not content:
-        return b"<%s%s/>" % (prefix, name)
+        return b"<%s%s%s" % (prefix, name, close)
     return b"<%s%s>%s</%s%s>" % (prefix, name, content, prefix, name)
 
 
@@ -843,7 +850,8 @@ def with_changes(
         p = prefix_of(r_start)
         old = next((f"{ref}/{c}" for c in _CACHES if f"{ref}/{c}" in places), None)
         quote = old is not None and _QUOTED.search(data, *places[old]) is not None
-        written = b"" if cache is None else cache_xml(cache, p, quote=quote)
+        spaced = old is not None and _SPACED.search(data, *places[old]) is not None
+        written = b"" if cache is None else cache_xml(cache, p, quote=quote, spaced=spaced)
         if old is not None:
             o_start, o_end = places[old]
             kept = b"".join(  # what else the old cache held, its extensions
@@ -864,16 +872,17 @@ def with_changes(
         p = prefix_of(start)
         t = change.type.encode()
         quote = _QUOTED.search(data, start, end) is not None
+        spaced = _SPACED.search(data, start, end) is not None
         if change.type == "v":
             body = b"<%sv>%s</%sv>" % (p, escape(change.text or "").encode("utf-8"), p)
         elif change.type in ("numLit", "strLit"):
             if change.cache is None or isinstance(change.cache, MultiLevelStrCache) or (
                 isinstance(change.cache, NumCache) != (change.type == "numLit")):  # fmt: skip
                 raise ValueError(f"a {change.type} needs its points as a matching cache")
-            body = cache_xml(change.cache, p, literal=True, quote=quote)
+            body = cache_xml(change.cache, p, literal=True, quote=quote, spaced=spaced)
         else:
             formula = b"<%sf>%s</%sf>" % (p, escape(change.reference or "").encode("utf-8"), p)
-            held = b"" if change.cache is None else cache_xml(change.cache, p, quote=quote)
+            held = b"" if change.cache is None else cache_xml(change.cache, p, quote, spaced)
             old = held_ref(where)
             kept = b""
             if change.keep_extensions and old is not None and f"{old}/extLst" in places:

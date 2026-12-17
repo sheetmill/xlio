@@ -393,3 +393,10 @@ def test_an_empty_cache_is_one_tag_and_quotes_follow_the_stored_form():
     assert _charts.with_changes(stored, "p", caches={f"{SER}/val": cache}) == stored
     plain = _charts.with_changes(COMPACT, "p", caches={f"{SER}/val": cache})
     assert b'<c:formatCode>"$"#,##0</c:formatCode>' in plain
+
+
+def test_empty_tags_follow_the_stored_cache_s_form():
+    spaced = COMPACT.replace(b'<c:ptCount val="2000000000"/>', b'<c:ptCount val="2000000000" />')
+    cache = _chart(spaced).series[0].val.cache
+    assert _charts.with_changes(spaced, "p", caches={f"{SER}/val": cache}) == spaced
+    assert _charts.cache_xml(StrCache(None), b"c:", spaced=True) == b"<c:strCache />"
