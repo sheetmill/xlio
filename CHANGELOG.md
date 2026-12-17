@@ -7,18 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-16
+
+A patch release: xlio is faster where a process reads or edits the same workbooks again and
+again, as the sheetmill packages' editing and rendering do. The API and every result are
+unchanged.
+
 ### Changed
-- Reading a pivot cache's records (`PivotCache.records()`, and a pivot table's refresh) is
-  faster: the tags and item indexes a records part repeats are each read once.
-- An edited package written again with no change since (`Package.save_to` into a new
-  `BytesIO`, `Package.workbook()`) gives the bytes of its last write without writing them again,
-  where that write drew no random identifier or clock value.
-- A save that may change a pivot cache's source reads the edited package back only where it
-  must: where every change waiting is a cell's value outside each marked cache's source, the
-  source is known to hold what it held. The stored source's digest is taken once per cache.
-- A part read again in the same process, from the same package or another holding it byte for
-  byte (relationships, pivot cache definitions, pivot tables), is read once: what is kept is
-  bounded, and each workbook gets its own copy of every element in it.
+- Reading a pivot cache's records (`PivotCache.records()`, and with it a pivot table's refresh)
+  is faster.
+- An edited package written again with no edit made since (`Package.save_to` into a new
+  `BytesIO`, `Package.workbook()`) gives the bytes of its last write without writing them again.
+  A write that draws a new identifier or the time is still made afresh each time. The package
+  keeps one copy of its last write in memory.
+- A save no longer reads the edited package back to see whether a pivot cache's source changed
+  where the edit could not have changed it: where every change is a cell's value outside each
+  source.
+- A part read again in the same process, from the same file or another holding the part byte for
+  byte, is given from memory: a sheet's relationships, pivot cache definitions and pivot tables.
+  Each workbook gets its own copy of any element in what it is given, and what is kept is bounded
+  (4,096 readings, of parts 64 MB in size in all).
 
 ## [0.10.0] - 2026-12-15
 
@@ -914,7 +922,8 @@ change is needed.
 - Each rule read from Excel's behavior rests on a capture from Excel for Mac, with its probe
   (`CAPTURING.md`), and the tests read workbooks Excel saved.
 
-[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/sheetmill/xlio/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/sheetmill/xlio/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/sheetmill/xlio/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sheetmill/xlio/compare/v0.7.0...v0.8.0
