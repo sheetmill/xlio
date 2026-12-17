@@ -34,12 +34,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   refusing it. The chart stays as a plain chart of the cells the table held, as Excel writes it
   when the table is cleared or its rows deleted: its link to the table goes, each series' name
   becomes an empty text, its categories a multi-level reference and its values the reference
-  they held, without caches; every other byte of the chart is kept.
+  they held, without caches, on both platforms; every other byte of the chart is kept.
 
 ### Fixed
 - Removing a slicer or timeline after its pivot table in the same edit
   (`Sheet.remove_slicer`, `Sheet.remove_timeline`) no longer asks for a refresh of the removed
-  table.
+  table. Removed before the table without that refresh, it is refused with an error that says to
+  remove the table first.
 
 ## [0.10.1] - 2026-12-16
 

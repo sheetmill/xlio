@@ -146,3 +146,21 @@ def test_a_cache_stays_while_a_view_still_reads_it():
     parts = _parts(_removed(data, ("Pivot", "pivot_table", "PT"), ("Pivot", "slicer", "Region")))
     assert "xl/pivotCache/pivotCacheDefinition1.xml" in parts
     assert re.search(rb"<pivotCache\b", parts["xl/workbook.xml"])
+
+
+def test_a_timeline_removed_before_its_table_is_refused_without_the_refresh():
+    """Both orders give one result or a refusal: the table first, then its views, takes them all;
+    the timeline first asks for the refresh of a table about to go, and says which order works."""
+    data = (pivot_chart_unlink.FILES / "pivot_slicers/timeline.before.xlsx").read_bytes()
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        sheet = package.sheet("Pivot")
+        with pytest.raises(ValueError, match="remove it first, then the timeline"):
+            sheet.remove_timeline("Date")
+        sheet.remove_pivot_table("PT")  # nothing was changed by the refusal
+        sheet.remove_timeline("Date")
+        sheet.remove_slicer("Region")
+        out = io.BytesIO()
+        package.save_to(out)
+    table_first = _removed(data, ("Pivot", "pivot_table", "PT"), ("Pivot", "timeline", "Date"),
+                           ("Pivot", "slicer", "Region"))  # fmt: skip
+    assert _parts(out.getvalue()) == _parts(table_first)

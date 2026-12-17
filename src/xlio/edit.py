@@ -1965,7 +1965,7 @@ class Sheet:
         part = None
         if not others:
             cache = package.book._cache(what, view.cache)
-            out = package.book._retabled(cache, (), refreshes)
+            out = package.book._retabled(cache, (), refreshes, removing=what)
             part = cache.part
             if any(n.name.casefold() == cache.name.casefold() for n in reading.defined_names):
                 package._books().apply(DeleteName(cache.name))
@@ -2362,17 +2362,21 @@ class Sheet:
         other tables' rows is as before (capture ``pivot_remove``, both platforms). A slicer or
         timeline removed later in the same edit (:meth:`remove_slicer`, :meth:`remove_timeline`)
         needs no refresh of this table and no longer keeps the cache: with the last of them, the
-        cache goes too, its entry in the workbook part included.
+        cache goes too, its entry in the workbook part included. Remove the table first: a
+        timeline, or a slicer whose field is on none of the table's axes, removed before it asks
+        for the table's refresh, and without one it is refused.
 
         A chart that shows the table (a PivotChart) stays, as a plain chart of the cells the table
         held: its link to the table (``pivotSource``) goes, and every pivot format but the first;
         each series' name becomes an empty text, its categories a multi-level reference
         (``multiLvlStrRef``) of the range they held, its values the reference they held, none of
-        them with a cache. This is one of the two forms Excel writes; the other holds the
-        series' points as literals. Which one a chart gets depends on the sheet the workbook
-        opened on and on the platform, not on anything in the file; Excel for Windows writes
-        this one for every chart when the workbook opens on a sheet without one (capture
-        ``pivot_chart_unlink``).
+        them with a cache, on both platforms. This is one of the two forms Excel writes; the
+        other holds the series' points as literals (every series named ``Series1``, the
+        categories numbered from 1, the values frozen). Which one a chart gets depends on the
+        sheet the workbook opened on, which is no argument here: Excel for Windows writes this
+        form for every chart when the workbook opens on a sheet without one, and Excel for Mac
+        writes the literals for a chart on the table's own sheet (capture
+        ``pivot_chart_unlink``). This form loses nothing, so it is written for both.
 
         Args:
             name: The pivot table's name, case aside.
@@ -6449,6 +6453,7 @@ class Workbook:
         found: xlio.SlicerCache | xlio.TimelineCache,
         tables: Sequence[tuple[str, str]],
         refreshes: Mapping[tuple[str, str], PivotRefresh],
+        removing: str | None = None,
     ) -> dict[tuple[str, str], str]:
         """A cache's pivot tables replaced, the tables that change by it refreshed."""
         package = self._package
@@ -6487,6 +6492,12 @@ class Workbook:
             field = next((f for f in table.fields if f.name == found.source_name), None)
             if key in given or field is None or field.axis is None:
                 changed.append(steps[key])
+        for step in changed:
+            if removing is not None and low((step.sheet, step.table.name)) not in given:
+                raise ValueError(
+                    f"pivot table {step.table.name!r} on sheet {step.sheet!r} needs its refresh: "
+                    f"it shows every record again once the {removing} goes (to remove the table "
+                    f"in this edit too, remove it first, then the {removing})")  # fmt: skip
         order = {low(k): n for n, k in enumerate((*connected, *tables))}
         new = dataclasses.replace(found, tables=tuple(sorted(named, key=lambda k: order[low(k)])))
         if not changed:

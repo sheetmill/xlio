@@ -94,7 +94,7 @@ Only when asked:
 ## What `xlio.edit` keeps as given
 
 `xlio.edit`, the editing layer, writes through the same part layer as `patch`, and what this page
-says of `patch` holds for its cells. Two more of its writers keep what Excel would rewrite:
+says of `patch` holds for its cells. Three more of its writers keep what Excel would rewrite:
 
 A picture added by {meth}`xlio.edit.Sheet.add_picture` is stored exactly as given. Excel does not always do so: a picture its
 Insert Picture dialog marks for print (`cstate="print"`, which xlio writes only when asked) it
@@ -114,6 +114,15 @@ uses any more is kept, and a named style's records added to the workbook go at t
 lists, where Excel's save drops the unused records and lists a newly added style's format first
 after Normal's, renumbering the rest (captures `style_apply` and `cell_styles`). Every cell's
 format is Excel's; the records' indexes may differ until Excel next saves the file.
+
+A chart that shows a pivot table {meth}`xlio.edit.Sheet.remove_pivot_table` removes keeps the
+references its series held, on both platforms: its link to the table goes, each series' name
+becomes an empty text, its categories a multi-level reference and its values their reference,
+without caches. Excel writes this form, or the series' points as literals (every series named
+`Series1`, the categories numbered from 1, the values frozen), depending on the sheet the
+workbook opened on; Excel for Mac writes the literals for a chart on the table's own sheet
+(capture `pivot_chart_unlink`). The sheet a workbook opens on is no argument of the edit, and the
+literal form loses the labels, so xlio writes the references wherever the table goes.
 
 ## Results that go stale
 
