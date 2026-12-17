@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
@@ -217,3 +218,17 @@ def test_a_chart_the_package_lacks_or_a_character_xml_cannot_hold_is_refused():
             package.chart("xl/charts/chart9.xml")
         with pytest.raises(ValueError, match="XML cannot"):
             package.chart("xl/charts/chart1.xml").set_reference(VAL, "a\x01")
+
+
+def test_both_branches_of_an_alternate_frame_are_found():
+    anchor = ET.fromstring(
+        '<xdr:twoCellAnchor xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/'
+        'spreadsheetDrawing" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
+        ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+        ' xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"'
+        ' xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex">'
+        '<mc:AlternateContent><mc:Choice Requires="cx1"><cx:chart r:id="rId2"/></mc:Choice>'
+        '<mc:Fallback><c:chart r:id="rId1"/></mc:Fallback></mc:AlternateContent>'
+        "<c:chart r:id='rId3'/></xdr:twoCellAnchor>"
+    )
+    assert _charts.chart_ids(anchor) == [("rId2", "Choice"), ("rId1", "Fallback"), ("rId3", None)]

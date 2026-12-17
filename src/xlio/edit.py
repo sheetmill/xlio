@@ -4148,7 +4148,7 @@ _XML_ILLEGAL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]
 class Chart:
     """A chart part as an edit changes it (from :meth:`Package.chart`).
 
-    Each change names an element by its place (``where``, as :attr:`xlio.Chart.references`
+    Each change names an element by its place (``where``, as ``xlio.Chart.references``
     gives it); when the package is written, that element's bytes are replaced and every other
     byte of the part is kept as stored.
     """

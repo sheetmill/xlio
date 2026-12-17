@@ -17,7 +17,7 @@ from typing import BinaryIO, Literal, cast
 from xlio import _shared, ns
 from xlio._book import Book, CalcProperties, DefinedName, SheetInfo
 from xlio._cells import _PLAIN_ERRORS, Cell
-from xlio._charts import Chart, read_chart
+from xlio._charts import Chart, chart_ids, read_chart
 from xlio._comments import (
     Comment,
     Person,
@@ -587,8 +587,9 @@ class Sheet:
         """The charts the sheet's drawing shows, in z-order, groups' members included.
 
         A chart sheet's chart is here too, in its drawing. Each is read from its part
-        (``xl/charts/chartN.xml``) with the drawing object that shows it (``Chart.frame``); a
-        frame whose relationship leads to no part is left out.
+        (``xl/charts/chartN.xml``) with the drawing object that shows it (``Chart.frame``), a
+        frame's both branches of an ``mc:AlternateContent`` included (``Chart.branch``); a
+        relationship that leads to no part is left out.
         """
         drawing = self.drawing
         if drawing is None:
@@ -596,21 +597,21 @@ class Sheet:
         parts = self._workbook.parts
         targets = {r.id: r.target_part for r in parts.relationships(drawing.part)}
         limit = self._workbook._book.package.limits.max_cells
-        out = []
+        out, seen = [], set()
         pending = list(reversed(drawing.objects))
         while pending:
             obj = pending.pop()
             pending.extend(reversed(obj.children))
-            if obj.kind != "chart" or obj.element is None:
-                continue
-            frame = next((e for e in obj.element.iter() if local(e.tag) == "chart"), None)
-            rid = None if frame is None else next(
-                (v for k, v in frame.attrib.items() if local(k) == "id"), None)  # fmt: skip
-            part = targets.get(rid) if rid is not None else None
-            if part is None or part not in parts:
-                continue
-            chart = read_chart(parts.read(part), part, limit)
-            out.append(dataclasses.replace(chart, frame=obj))
+            written = obj.source if obj.source is not None else obj.element
+            if obj.children or written is None:
+                continue  # a group's charts are its members'
+            for rid, branch in chart_ids(written):
+                part = targets.get(rid)
+                if part is None or part not in parts or part in seen:
+                    continue
+                seen.add(part)
+                chart = read_chart(parts.read(part), part, limit)
+                out.append(dataclasses.replace(chart, frame=obj, branch=branch))
         return tuple(out)
 
     @functools.cached_property

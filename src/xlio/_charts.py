@@ -26,6 +26,7 @@ import xml.etree.ElementTree as ET
 import xml.parsers.expat
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from typing import Literal
 from xml.sax.saxutils import escape
 
 from xlio._drawing import DrawingObject
@@ -44,6 +45,7 @@ __all__ = [
     "MultiLevelStrCache",
     "NumCache",
     "StrCache",
+    "chart_ids",
     "read_chart",
     "spans",
     "with_references",
@@ -258,6 +260,9 @@ class Chart:
         chartex: Whether it is a chart of Excel 2016's newer kinds (``cx:chartSpace``, a
             ``chartEx`` part: a waterfall, a histogram, a map...). Of such a chart only its
             references are modelled; its other elements are in ``unparsed``.
+        branch: Where the frame is an ``mc:AlternateContent``, the branch that names this
+            chart (``Choice``, a newer kind's chart, or ``Fallback``, the chart older Excel
+            shows instead): both are listed, each with the same frame.
     """
 
     part: str
@@ -275,6 +280,7 @@ class Chart:
     unparsed: tuple[Unparsed, ...] = field(default=(), repr=False)
     frame: DrawingObject | None = field(default=None, compare=False, repr=False)
     chartex: bool = False
+    branch: Literal["Choice", "Fallback"] | None = None
 
     @property
     def series(self) -> tuple[ChartSeries, ...]:
@@ -606,6 +612,26 @@ def _axis(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartAxis:
         _val(_child(scaling, "orientation")) if scaling is not None else None,
         number("min"), number("max"), number("logBase"),
     )  # fmt: skip
+
+
+def chart_ids(anchor: ET.Element) -> list[tuple[str, Literal["Choice", "Fallback"] | None]]:
+    """The relationship ids of the charts an anchor names, in file order.
+
+    Each with its branch of an ``mc:AlternateContent`` (``None`` outside one).
+    """
+    out: list[tuple[str, Literal["Choice", "Fallback"] | None]] = []
+    stack: list[tuple[ET.Element, Literal["Choice", "Fallback"] | None]] = [(anchor, None)]
+    while stack:
+        element, branch = stack.pop()
+        name = local(element.tag)
+        if name in ("Choice", "Fallback"):
+            branch = name  # type: ignore[assignment]
+        if name == "chart" and element.tag in (f"{{{C}}}chart", f"{{{CX}}}chart"):
+            rid = next((v for k, v in element.attrib.items() if local(k) == "id"), None)
+            if rid is not None:
+                out.append((rid, branch))
+        stack.extend((c, branch) for c in reversed(element))
+    return out
 
 
 # Writing ----------------------------------------------------------------------------------------

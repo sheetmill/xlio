@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   literal or a typed name), the axes (`ChartAxis`), the title (`ChartTitle`), the legend and the
   display settings, every reference in the part with its place (`Chart.references`, extensions
   included), and what it does not model in `unparsed`. A chart of Excel 2016's newer kinds
-  (a `chartEx` part) gives its references and keeps the rest (`Chart.chartex`).
+  (a `chartEx` part) gives its references and keeps the rest (`Chart.chartex`); a frame that
+  names one chart for newer Excel and another for older (`mc:AlternateContent`) gives both
+  (`Chart.branch`).
 - `xlio.edit.Package.chart(part)` changes a chart's references (`Chart.set_reference`): when the
   package is written, the element named is given its new text and every other byte of the part
   is kept as stored.
