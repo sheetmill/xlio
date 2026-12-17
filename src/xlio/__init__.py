@@ -9,6 +9,19 @@ capture in ``tests/captures/windows/``; ``CAPTURING.md`` lists them.
 from xlio import ns, presets
 from xlio._book import CalcProperties, DefinedName
 from xlio._cells import Cell, CellType, Formula
+from xlio._charts import (
+    CachePoint,
+    Chart,
+    ChartAxis,
+    ChartData,
+    ChartGroup,
+    ChartReference,
+    ChartSeries,
+    ChartTitle,
+    MultiLevelStrCache,
+    NumCache,
+    StrCache,
+)
 from xlio._comments import Comment, Person, ThreadedComment
 from xlio._conditional import (
     CfType,
@@ -210,6 +223,7 @@ __all__ = [
     "BorderSide",
     "BorderStyle",
     "CacheField",
+    "CachePoint",
     "CacheValue",
     "CachedValues",
     "CalcProperties",
@@ -225,6 +239,13 @@ __all__ = [
     "CfType",
     "Cfvo",
     "CfvoType",
+    "Chart",
+    "ChartAxis",
+    "ChartData",
+    "ChartGroup",
+    "ChartReference",
+    "ChartSeries",
+    "ChartTitle",
     "Color",
     "ColorFilter",
     "ColorScale",
@@ -280,7 +301,9 @@ __all__ = [
     "LimitError",
     "LineEnd",
     "Marker",
+    "MultiLevelStrCache",
     "NamedStyle",
+    "NumCache",
     "ObjectKind",
     "PackageError",
     "PageBreak",
@@ -341,6 +364,7 @@ __all__ = [
     "SortCondition",
     "SortState",
     "SparklineGroup",
+    "StrCache",
     "StyleReference",
     "Styles",
     "SubtotalFunction",

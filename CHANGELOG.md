@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Charts are read: `Sheet.charts` gives the charts a sheet's drawing shows, a chart sheet's
+  included, each a `Chart` read from its part with the drawing object that shows it
+  (`Chart.frame`). A chart holds its chart groups (`ChartGroup`, one per chart type as the file
+  names it, `barChart` to `bubbleChart`), their series (`ChartSeries`) and the data each reads
+  (`ChartData`: a reference, its cache as `NumCache`, `StrCache` or `MultiLevelStrCache`, a
+  literal or a typed name), the axes (`ChartAxis`), the title (`ChartTitle`), the legend and the
+  display settings, every reference in the part with its place (`Chart.references`, extensions
+  included), and what it does not model in `unparsed`. A chart of Excel 2016's newer kinds
+  (a `chartEx` part) gives its references and keeps the rest (`Chart.chartex`).
+- `xlio.edit.Package.chart(part)` changes a chart's references (`Chart.set_reference`): when the
+  package is written, the element named is given its new text and every other byte of the part
+  is kept as stored.
+
 ## [0.10.1] - 2026-12-16
 
 A patch release: xlio is faster where a process reads or edits the same workbooks again and

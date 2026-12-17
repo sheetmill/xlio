@@ -1,0 +1,219 @@
+"""Charts read into a model, and written back with every byte kept but those an edit names."""
+
+from __future__ import annotations
+
+import io
+import zipfile
+from pathlib import Path
+
+import pytest
+
+import xlio
+import xlio.edit
+from xlio import _charts
+from xlio._charts import CachePoint, MultiLevelStrCache, NumCache, StrCache
+
+DRAWINGS = Path(__file__).parent / "files" / "excel" / "drawings.xlsx"
+C = 'xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"'
+A = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+C15 = 'xmlns:c15="http://schemas.microsoft.com/office/drawing/2012/chart"'
+
+PART = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<c:chartSpace {C} {A} {C15}><c:style val="2"/><c:chart>
+<c:title><c:tx><c:strRef><c:f>Data!$B$1</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0">
+<c:v>Sales</c:v></c:pt></c:strCache></c:strRef></c:tx><c:overlay val="0"/></c:title>
+<c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>
+<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>
+<c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>Typed</c:v></c:tx><c:spPr><a:noFill/>
+</c:spPr>
+<c:cat><c:multiLvlStrRef><c:f>Data!$A$2:$B$4</c:f><c:multiLvlStrCache><c:ptCount val="3"/>
+<c:lvl><c:pt idx="0"><c:v>a</c:v></c:pt><c:pt idx="2"><c:v>c</c:v></c:pt></c:lvl><c:lvl>
+<c:pt idx="0"><c:v>Q1</c:v></c:pt></c:lvl></c:multiLvlStrCache></c:multiLvlStrRef></c:cat>
+<c:val><c:numRef><c:f>Data!$C$2:$C$4</c:f><c:numCache><c:formatCode>General</c:formatCode>
+<c:ptCount val="2000000000"/><c:pt idx="0"><c:v>1.5</c:v></c:pt><c:pt idx="2" formatCode="0%">
+<c:v>#N/A</c:v></c:pt></c:numCache></c:numRef></c:val>
+<c:extLst><c:ext uri="{{02D57815-91ED-43cb-92C2-25804820EDAC}}"><c15:filteredSeriesTitle>
+<c15:tx><c:strRef><c15:f>Data!$D$1</c15:f></c:strRef></c15:tx></c15:filteredSeriesTitle>
+</c:ext></c:extLst>
+</c:ser><c:gapWidth val="219"/><c:overlap val="-27"/><c:axId val="10"/><c:axId val="20"/>
+</c:barChart>
+<c:catAx><c:axId val="10"/><c:scaling><c:orientation val="minMax"/></c:scaling>
+<c:delete val="0"/><c:axPos val="b"/><c:crossAx val="20"/></c:catAx>
+<c:valAx><c:axId val="20"/><c:scaling><c:orientation val="maxMin"/><c:max val="100"/>
+<c:min val="-5"/></c:scaling><c:delete/><c:axPos val="l"/>
+<c:numFmt formatCode="0.0" sourceLinked="0"/><c:crossAx val="10"/></c:valAx>
+</c:plotArea><c:legend><c:legendPos val="r"/><c:overlay val="0"/></c:legend><c:plotVisOnly/>
+<c:dispBlanksAs val="gap"/></c:chart>
+<c:txPr><a:bodyPr/></c:txPr></c:chartSpace>""".encode()
+
+
+def _chart(data: bytes = PART) -> xlio.Chart:
+    return _charts.read_chart(data, "xl/charts/chart1.xml", 10**6)
+
+
+def test_a_chart_reads_as_the_file_says():
+    chart = _chart()
+    (group,) = chart.groups
+    assert (group.type, group.bar_dir, group.grouping, group.vary_colors) == (
+        "barChart", "col", "clustered", False)  # fmt: skip
+    assert (group.gap_width, group.overlap, group.ax_ids) == (219, -27, (10, 20))
+    (series,) = group.series
+    assert (series.idx, series.order) == (0, 0)
+    assert (series.tx.type, series.tx.text) == ("v", "Typed")
+    assert series.val.reference == "Data!$C$2:$C$4"
+    assert series.val.cache == NumCache("General", 2000000000, (
+        CachePoint(0, "1.5", 1.5), CachePoint(2, "#N/A", None, "0%")))  # fmt: skip
+    assert series.cat.type == "multiLvlStrRef"
+    assert series.cat.cache == MultiLevelStrCache(3, (
+        (CachePoint(0, "a"), CachePoint(2, "c")), (CachePoint(0, "Q1"),)))  # fmt: skip
+    assert chart.title.tx.cache == StrCache(1, (CachePoint(0, "Sales"),))
+    assert (chart.title.rich, chart.title.overlay, chart.auto_title_deleted) == (
+        False,
+        False,
+        False,
+    )
+    cat, val = chart.axes
+    assert (cat.type, cat.ax_id, cat.cross_ax, cat.ax_pos, cat.orientation) == (
+        "catAx", 10, 20, "b", "minMax")  # fmt: skip
+    assert (val.delete, val.num_fmt, val.source_linked, val.min, val.max, val.orientation) == (
+        True, "0.0", False, -5.0, 100.0, "maxMin")  # fmt: skip
+    assert (chart.legend, chart.legend_pos, chart.plot_vis_only, chart.disp_blanks_as) == (
+        True,
+        "r",
+        True,
+        "gap",
+    )  # a flag written without val is true, the schema's default
+    assert chart.style == 2
+
+
+def test_every_reference_is_listed_with_its_place_extensions_included():
+    places = {r.where: r.text for r in _chart().references}
+    assert places == {
+        "chart/title/tx/strRef/f": "Data!$B$1",
+        "chart/plotArea/barChart/ser/cat/multiLvlStrRef/f": "Data!$A$2:$B$4",
+        "chart/plotArea/barChart/ser/val/numRef/f": "Data!$C$2:$C$4",
+        "chart/plotArea/barChart/ser/extLst/ext/c15:filteredSeriesTitle/c15:tx/strRef/c15:f": (
+            "Data!$D$1"
+        ),
+    }
+
+
+def test_what_is_not_modelled_is_listed_by_its_place():
+    paths = {u.path for u in _chart().unparsed}
+    assert {"chartSpace/chart/plotArea/layout", "chartSpace/chart/plotArea/barChart/ser/spPr",
+            "chartSpace/chart/plotArea/barChart/ser/extLst", "chartSpace/txPr",
+            "chartSpace/chart/legend/overlay"} <= paths  # fmt: skip
+
+
+def test_each_place_is_its_element_s_bytes():
+    data = PART.replace(b"<c:delete/>", b'<c:delete a="x>y"/>')
+    _, places = _charts.spans(data, "p")
+    assert data[slice(*places["chart/plotArea/valAx/delete"])] == b'<c:delete a="x>y"/>'
+    for start, end in places.values():
+        assert data[start : start + 1] == b"<"
+        assert data[end - 1 : end] == b">"
+
+
+def test_the_cached_points_count_toward_the_limit():
+    with pytest.raises(xlio.LimitError, match="cached points"):
+        _charts.read_chart(PART, "xl/charts/chart1.xml", 3)
+
+
+@pytest.mark.parametrize(
+    ("data", "message"),
+    [
+        (b'<?xml version="1.0"?><!DOCTYPE x []><c:chartSpace ' + C.encode() + b"/>", "DTD"),
+        (b"<c:chartSpace " + C.encode() + b"/>", "without its chart"),
+        (b"<worksheet/>", "not a chart"),
+        (b"<c:chartSpace", "no element found|unclosed"),
+    ],
+)
+def test_a_part_that_is_no_chart_is_refused(data, message):
+    with pytest.raises(xlio.PackageError, match=message):
+        _chart(data)
+
+
+def test_a_chartex_part_gives_its_references_and_keeps_the_rest():
+    cx = b'<cx:chartSpace xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex">'
+    data = cx + b"<cx:chartData><cx:data id='0'><cx:numDim type='val'><cx:f>S!$A$1:$A$3</cx:f>"
+    data += b"</cx:numDim></cx:data></cx:chartData><cx:chart/></cx:chartSpace>"
+    chart = _chart(data)
+    assert chart.chartex
+    assert [(r.where, r.text) for r in chart.references] == [
+        ("cx:chartData/cx:data/cx:numDim/cx:f", "S!$A$1:$A$3")
+    ]
+    assert [u.path for u in chart.unparsed] == ["chartSpace/cx:chartData", "chartSpace/cx:chart"]
+
+
+# Writing ----------------------------------------------------------------------------------------
+
+VAL = "chart/plotArea/barChart/ser/val/numRef/f"
+
+
+def test_a_reference_set_changes_its_text_alone():
+    out = _charts.with_references(PART, "p", {VAL: "'My Data'!$C$2:$C$9&x"})
+    assert out == PART.replace(b"Data!$C$2:$C$4", b"'My Data'!$C$2:$C$9&amp;x")
+
+
+def test_the_same_reference_keeps_its_element_as_stored():
+    stored = PART.replace(b"<c:f>Data!$B$1</c:f>", b"<c:f>&quot;A&quot;!$B$1</c:f>")
+    assert _charts.with_references(stored, "p", {"chart/title/tx/strRef/f": '"A"!$B$1'}) == stored
+    out = _charts.with_references(stored, "p", {"chart/title/tx/strRef/f": '"B"!$B$1'})
+    assert b"<c:f>&quot;B&quot;!$B$1</c:f>" in out  # escaped as the element was
+
+
+def test_an_empty_reference_element_gets_its_text():
+    stored = PART.replace(b"<c:f>Data!$C$2:$C$4</c:f>", b"<c:f />")
+    assert b"<c:f>Data!$X$1</c:f>" in _charts.with_references(stored, "p", {VAL: "Data!$X$1"})
+
+
+def test_a_place_without_a_reference_is_refused():
+    with pytest.raises(KeyError, match="no reference"):
+        _charts.with_references(PART, "p", {"chart/plotArea/barChart/ser/val": "x"})
+
+
+def test_a_part_in_another_encoding_is_refused():
+    data = PART.replace(b'encoding="UTF-8"', b'encoding="UTF-16"')
+    with pytest.raises(xlio.PackageError, match="UTF-8"):
+        _charts.with_references(data, "p", {VAL: "x"})
+
+
+# Through the workbook and the editing package ------------------------------------------------
+
+
+def test_a_sheet_lists_the_charts_its_drawing_shows():
+    with xlio.open(DRAWINGS) as book:
+        (chart,) = book["Drawings"].charts
+        assert chart.part == "xl/charts/chart1.xml"
+        assert chart.frame is not None
+        assert chart.frame.name == "Chart 4"
+        assert [r.text for r in chart.references] == ["Drawings!$A$1:$A$4"]
+
+
+def _saved(change=None) -> dict[str, bytes]:  # type: ignore[no-untyped-def]
+    out = io.BytesIO()
+    with xlio.edit.open(DRAWINGS) as package:
+        if change is not None:
+            change(package)
+        package.save_to(out)
+    with zipfile.ZipFile(out) as z:
+        return {n: z.read(n) for n in z.namelist()}
+
+
+def test_an_edit_writes_the_reference_it_names_and_nothing_else():
+    with zipfile.ZipFile(DRAWINGS) as z:
+        stored = {n: z.read(n) for n in z.namelist()}
+    part = "xl/charts/chart1.xml"
+    same = _saved(lambda p: p.chart(part).set_reference(VAL, "Drawings!$A$1:$A$4"))
+    assert same[part] == stored[part]
+    moved = _saved(lambda p: p.chart(part).set_reference(VAL, "Drawings!$A$2:$A$5"))
+    assert moved[part] == stored[part].replace(b"Drawings!$A$1:$A$4", b"Drawings!$A$2:$A$5")
+    assert {n for n in stored if moved[n] != stored[n]} == {part}
+
+
+def test_a_chart_the_package_lacks_or_a_character_xml_cannot_hold_is_refused():
+    with xlio.edit.open(DRAWINGS) as package:
+        with pytest.raises(KeyError):
+            package.chart("xl/charts/chart9.xml")
+        with pytest.raises(ValueError, match="XML cannot"):
+            package.chart("xl/charts/chart1.xml").set_reference(VAL, "a\x01")

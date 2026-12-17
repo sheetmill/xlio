@@ -516,6 +516,43 @@ cell's rich text is a `RichString` of `Run`s.
    :members:
 ```
 
+## Charts
+
+```{eval-rst}
+.. autoclass:: xlio.Chart
+   :members:
+
+.. autoclass:: xlio.ChartGroup
+   :members:
+
+.. autoclass:: xlio.ChartSeries
+   :members:
+
+.. autoclass:: xlio.ChartData
+   :members:
+
+.. autoclass:: xlio.ChartAxis
+   :members:
+
+.. autoclass:: xlio.ChartTitle
+   :members:
+
+.. autoclass:: xlio.ChartReference
+   :members:
+
+.. autoclass:: xlio.NumCache
+   :members:
+
+.. autoclass:: xlio.StrCache
+   :members:
+
+.. autoclass:: xlio.MultiLevelStrCache
+   :members:
+
+.. autoclass:: xlio.CachePoint
+   :members:
+```
+
 ## Rich text
 
 ```{eval-rst}
@@ -622,6 +659,9 @@ An editing layer over xlio's reading and writing; it may change in any minor rel
    :members:
 
 .. autoclass:: xlio.edit.Styles
+   :members:
+
+.. autoclass:: xlio.edit.Chart
    :members:
 
 .. autoclass:: xlio.edit.Change

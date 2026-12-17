@@ -17,6 +17,7 @@ from typing import BinaryIO, Literal, cast
 from xlio import _shared, ns
 from xlio._book import Book, CalcProperties, DefinedName, SheetInfo
 from xlio._cells import _PLAIN_ERRORS, Cell
+from xlio._charts import Chart, read_chart
 from xlio._comments import (
     Comment,
     Person,
@@ -580,6 +581,37 @@ class Sheet:
             else:
                 built.append(obj)
         return dataclasses.replace(drawing, objects=tuple(top))
+
+    @functools.cached_property
+    def charts(self) -> tuple[Chart, ...]:
+        """The charts the sheet's drawing shows, in z-order, groups' members included.
+
+        A chart sheet's chart is here too, in its drawing. Each is read from its part
+        (``xl/charts/chartN.xml``) with the drawing object that shows it (``Chart.frame``); a
+        frame whose relationship leads to no part is left out.
+        """
+        drawing = self.drawing
+        if drawing is None:
+            return ()
+        parts = self._workbook.parts
+        targets = {r.id: r.target_part for r in parts.relationships(drawing.part)}
+        limit = self._workbook._book.package.limits.max_cells
+        out = []
+        pending = list(reversed(drawing.objects))
+        while pending:
+            obj = pending.pop()
+            pending.extend(reversed(obj.children))
+            if obj.kind != "chart" or obj.element is None:
+                continue
+            frame = next((e for e in obj.element.iter() if local(e.tag) == "chart"), None)
+            rid = None if frame is None else next(
+                (v for k, v in frame.attrib.items() if local(k) == "id"), None)  # fmt: skip
+            part = targets.get(rid) if rid is not None else None
+            if part is None or part not in parts:
+                continue
+            chart = read_chart(parts.read(part), part, limit)
+            out.append(dataclasses.replace(chart, frame=obj))
+        return tuple(out)
 
     @functools.cached_property
     def controls(self) -> tuple[Control, ...]:

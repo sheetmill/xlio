@@ -1,0 +1,671 @@
+"""A chart part read into a model, each element found again by where it stands (private).
+
+A chart (``c:chartSpace``, ``xl/charts/chartN.xml``) is read whole: its chart groups (one element
+per chart type, ``barChart`` to ``bubbleChart``, as stored), their series and the data each
+reads, the axes, the title, the legend and the display settings. Strings are given as stored
+(``barChart``, ``col``, ``clustered``); numbers and flags typed, a flag absent read as the
+schema's default. What the model does not hold is listed in ``unparsed`` by its place, and the
+chart's formatting, manual layout, extensions and every other element stay in the part as
+stored: an edit changes the bytes of an element it names (``where``) and no other
+(``xlio.edit.Package.chart``).
+
+``where`` names an element by the local names from ``chartSpace`` down, each with its index
+among the siblings of that name when not the first (``chart/plotArea/barChart/ser[2]/val``),
+and the namespace's usual prefix for an element outside the chart namespace
+(``c15:filteredSeriesTitle``); an unknown namespace is written out in braces.
+
+Caches hold the points the file writes, by index: a point the file leaves out (a blank or hidden
+cell) is absent. ``ptCount`` is read, never used to make room; the points of a chart count
+toward ``ReadLimits.max_cells``.
+"""
+
+from __future__ import annotations
+
+import re
+import xml.etree.ElementTree as ET
+import xml.parsers.expat
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from xml.sax.saxutils import escape
+
+from xlio._drawing import DrawingObject
+from xlio._package import LimitError, PackageError
+from xlio._types import Unparsed, finite, flag, integer, local
+
+__all__ = [
+    "CachePoint",
+    "Chart",
+    "ChartAxis",
+    "ChartData",
+    "ChartGroup",
+    "ChartReference",
+    "ChartSeries",
+    "ChartTitle",
+    "MultiLevelStrCache",
+    "NumCache",
+    "StrCache",
+    "read_chart",
+    "spans",
+    "with_references",
+]
+
+C = "http://schemas.openxmlformats.org/drawingml/2006/chart"
+CX = "http://schemas.microsoft.com/office/drawing/2014/chartex"
+_PREFIXES = {
+    C: "",
+    CX: "cx:",
+    "http://schemas.openxmlformats.org/drawingml/2006/main": "a:",
+    "http://schemas.openxmlformats.org/officeDocument/2006/relationships": "r:",
+    "http://schemas.openxmlformats.org/markup-compatibility/2006": "mc:",
+    "http://schemas.microsoft.com/office/drawing/2007/8/2/chart": "c14:",
+    "http://schemas.microsoft.com/office/drawing/2012/chart": "c15:",
+    "http://schemas.microsoft.com/office/drawing/2014/chart": "c16:",
+    "http://schemas.microsoft.com/office/drawing/2015/06/chart": "c16r2:",
+    "http://schemas.microsoft.com/office/drawing/2017/03/chart": "c16r3:",
+    "http://schemas.openxmlformats.org/drawingml/2006/chartDrawing": "cdr:",
+}
+_GROUPS = frozenset({
+    "areaChart", "area3DChart", "lineChart", "line3DChart", "stockChart", "radarChart",
+    "scatterChart", "pieChart", "pie3DChart", "doughnutChart", "barChart", "bar3DChart",
+    "ofPieChart", "surfaceChart", "surface3DChart", "bubbleChart",
+})  # fmt: skip
+_AXES = frozenset({"catAx", "valAx", "dateAx", "serAx"})
+_DATA = ("tx", "cat", "val", "xVal", "yVal", "bubbleSize")
+_CACHES = frozenset({"numCache", "strCache", "multiLvlStrCache"})
+
+
+@dataclass(frozen=True, slots=True)
+class CachePoint:
+    """A cached point (``c:pt``).
+
+    Attributes:
+        idx: Its index (``idx``).
+        text: Its ``c:v`` as stored.
+        value: The number it holds, in a number cache; ``None`` where it is no number or the
+            cache holds text.
+        format_code: Its own ``formatCode``, or ``None``.
+    """
+
+    idx: int
+    text: str
+    value: float | None = None
+    format_code: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class NumCache:
+    """A number cache (``c:numCache``, or a literal's ``c:numLit``)."""
+
+    format_code: str | None
+    count: int | None
+    points: tuple[CachePoint, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class StrCache:
+    """A text cache (``c:strCache``, or a literal's ``c:strLit``)."""
+
+    count: int | None
+    points: tuple[CachePoint, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class MultiLevelStrCache:
+    """A multi-level category cache (``c:multiLvlStrCache``): its levels, innermost first."""
+
+    count: int | None
+    levels: tuple[tuple[CachePoint, ...], ...] = ()
+
+
+Cache = NumCache | StrCache | MultiLevelStrCache
+
+
+@dataclass(frozen=True, slots=True)
+class ChartData:
+    """What a series' ``tx``, ``cat``, ``val``, ``xVal``, ``yVal`` or ``bubbleSize`` holds.
+
+    Attributes:
+        where: The element's place (``chart/plotArea/barChart/ser/val``).
+        type: The child that holds it, as stored: ``numRef``, ``strRef``, ``multiLvlStrRef``,
+            ``numLit``, ``strLit`` or ``v`` (a name typed in); ``None`` where it holds none.
+        reference: The reference's text (``c:f``) as stored, for a ``...Ref``; else ``None``.
+        cache: The cache stored with a reference, or the literal's points; else ``None``.
+        text: A name typed in (``c:v``); else ``None``.
+    """
+
+    where: str
+    type: str | None
+    reference: str | None = None
+    cache: NumCache | StrCache | MultiLevelStrCache | None = None
+    text: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChartSeries:
+    """A series (``c:ser``) and the data it reads."""
+
+    where: str
+    idx: int | None
+    order: int | None
+    tx: ChartData | None = None
+    cat: ChartData | None = None
+    val: ChartData | None = None
+    x_val: ChartData | None = None
+    y_val: ChartData | None = None
+    bubble_size: ChartData | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChartGroup:
+    """A chart group: one chart type's element in the plot area, its series and settings.
+
+    Attributes:
+        type: The element's name as stored (``barChart``, ``lineChart``, ``ofPieChart``, ...).
+        bar_dir: ``barDir`` as stored (``col``, ``bar``), for a bar chart; else ``None``.
+        grouping: ``grouping`` as stored, where the type has one.
+        vary_colors: ``varyColors``, or ``None`` where absent.
+        gap_width: ``gapWidth`` (percent), or ``None``.
+        overlap: ``overlap`` (percent), or ``None``.
+        ax_ids: The ``axId`` values, in order: the axes it is plotted on.
+    """
+
+    where: str
+    type: str
+    series: tuple[ChartSeries, ...] = ()
+    bar_dir: str | None = None
+    grouping: str | None = None
+    vary_colors: bool | None = None
+    gap_width: int | None = None
+    overlap: int | None = None
+    ax_ids: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class ChartAxis:
+    """An axis (``catAx``, ``valAx``, ``dateAx`` or ``serAx``).
+
+    Attributes:
+        type: The element's name as stored.
+        ax_id: ``axId``.
+        cross_ax: ``crossAx``: the axis it crosses.
+        delete: ``delete``.
+        ax_pos: ``axPos`` as stored (``b``, ``l``, ``r``, ``t``).
+        num_fmt: ``numFmt formatCode``, or ``None``.
+        source_linked: ``numFmt sourceLinked``, or ``None``.
+        orientation: ``scaling/orientation`` as stored (``minMax``, ``maxMin``), or ``None``.
+        min: ``scaling/min``, or ``None``.
+        max: ``scaling/max``, or ``None``.
+        log_base: ``scaling/logBase``, or ``None``.
+    """
+
+    where: str
+    type: str
+    ax_id: int | None = None
+    cross_ax: int | None = None
+    delete: bool | None = None
+    ax_pos: str | None = None
+    num_fmt: str | None = None
+    source_linked: bool | None = None
+    orientation: str | None = None
+    min: float | None = None
+    max: float | None = None
+    log_base: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChartTitle:
+    """A title (``c:title``).
+
+    From a cell (``tx`` with a ``strRef``), typed in as rich text (``rich``), or Excel's
+    automatic one (neither).
+    """
+
+    where: str
+    tx: ChartData | None = None
+    rich: bool = False
+    overlay: bool | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChartReference:
+    """A reference anywhere in the chart (each ``f``, extensions included) and its cache."""
+
+    where: str
+    text: str
+    cache: NumCache | StrCache | MultiLevelStrCache | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Chart:
+    """A chart part read.
+
+    Attributes:
+        part: The chart part.
+        groups: The chart groups in the plot area, in file order.
+        axes: The axes, in file order.
+        title: The chart's title, or ``None``.
+        auto_title_deleted: ``autoTitleDeleted``, or ``None``.
+        legend: Whether it has a legend.
+        legend_pos: ``legend/legendPos`` as stored, or ``None``.
+        plot_vis_only: ``plotVisOnly``, or ``None``.
+        disp_blanks_as: ``dispBlanksAs`` as stored, or ``None``.
+        style: ``c:style``, or ``None``.
+        pivot_source: The pivot table a pivot chart shows (``pivotSource/name``), or ``None``.
+        references: Every reference in the part, in file order (series, titles, labels,
+            extensions).
+        unparsed: The elements under a modelled one that the model does not hold.
+        frame: The drawing object that shows it (its name, id and anchor), or ``None``.
+        chartex: Whether it is a chart of Excel 2016's newer kinds (``cx:chartSpace``, a
+            ``chartEx`` part: a waterfall, a histogram, a map...). Of such a chart only its
+            references are modelled; its other elements are in ``unparsed``.
+    """
+
+    part: str
+    groups: tuple[ChartGroup, ...] = ()
+    axes: tuple[ChartAxis, ...] = ()
+    title: ChartTitle | None = None
+    auto_title_deleted: bool | None = None
+    legend: bool = False
+    legend_pos: str | None = None
+    plot_vis_only: bool | None = None
+    disp_blanks_as: str | None = None
+    style: int | None = None
+    pivot_source: str | None = None
+    references: tuple[ChartReference, ...] = ()
+    unparsed: tuple[Unparsed, ...] = field(default=(), repr=False)
+    frame: DrawingObject | None = field(default=None, compare=False, repr=False)
+    chartex: bool = False
+
+    @property
+    def series(self) -> tuple[ChartSeries, ...]:
+        """Every series of every group, in file order."""
+        return tuple(s for g in self.groups for s in g.series)
+
+
+# Reading ----------------------------------------------------------------------------------------
+
+
+def _name(tag: str) -> str:
+    """An element's name in a place (``where``): its local name, prefixed outside ``c:``."""
+    uri, _, name = tag[1:].rpartition("}") if tag.startswith("{") else ("", "", tag)
+    prefix = _PREFIXES.get(uri)
+    return (prefix if prefix is not None else "{" + uri + "}") + name
+
+
+_TAG = re.compile(rb"""<(?:[^>"']|"[^"]*"|'[^']*')*>""")
+
+
+def _tag_end(data: bytes, start: int) -> int:
+    """The index just past the tag at ``start`` (quoted attribute values may hold ``>``)."""
+    found = _TAG.match(data, start)
+    if found is None:
+        raise PackageError("a tag that does not end")
+    return found.end()
+
+
+def spans(data: bytes, part: str) -> tuple[ET.Element, dict[str, tuple[int, int]]]:
+    """The part parsed, and each element's place mapped to its bytes' span ``(start, end)``.
+
+    A DTD is refused, as for every part xlio reads.
+    """
+    builder = ET.TreeBuilder()
+    # (place, start, the start tag's end if the element is empty, the children's names met)
+    stack: list[tuple[str, int, int | None, dict[str, int]]] = []
+    places: dict[str, tuple[int, int]] = {}
+    parser = xml.parsers.expat.ParserCreate(namespace_separator="}")
+    parser.buffer_text = True
+
+    def name(raw: str) -> str:
+        return "{" + raw if "}" in raw else raw
+
+    def start(tag: str, attrs: dict[str, str]) -> None:
+        tag = name(tag)
+        builder.start(tag, {name(k): v for k, v in attrs.items()})
+        here = _name(tag)
+        if stack:
+            parent, _, _, seen = stack[-1]
+            k = seen.get(here, 0)
+            seen[here] = k + 1
+            place = f"{parent}/{here}" if parent else here
+            place = place if k == 0 else f"{place}[{k}]"
+        else:
+            place = ""  # the root, chartSpace
+        at = parser.CurrentByteIndex
+        head = _tag_end(data, at)
+        stack.append((place, at, head if data[head - 2 : head] == b"/>" else None, {}))
+
+    def end(tag: str) -> None:
+        builder.end(name(tag))
+        place, at, empty_end, _ = stack.pop()
+        # an empty element is its one tag; else its end tag ends at the next ">"
+        stop = empty_end if empty_end is not None else data.index(b">", parser.CurrentByteIndex) + 1
+        places[place] = (at, stop)
+
+    def doctype(*_: object) -> None:
+        raise PackageError(f"{part}: a DTD, which xlio does not read")
+
+    parser.StartElementHandler = start
+    parser.EndElementHandler = end
+    parser.CharacterDataHandler = builder.data
+    parser.StartDoctypeDeclHandler = doctype
+    parser.EntityDeclHandler = doctype
+    try:
+        parser.Parse(data, True)
+    except xml.parsers.expat.ExpatError as exc:
+        raise PackageError(f"{part}: {exc}") from exc
+    return builder.close(), places
+
+
+class _Reader:
+    def __init__(self, part: str, limit: int) -> None:
+        self.part = part
+        self.limit = limit
+        self.points = 0
+        self.unparsed: list[Unparsed] = []
+        self.references: list[ChartReference] = []
+
+    # places: the element objects mapped to their places, filled by walk()
+    def walk(self, root: ET.Element) -> dict[int, str]:
+        places: dict[int, str] = {id(root): ""}
+        stack = [root]
+        while stack:
+            parent = stack.pop()
+            seen: dict[str, int] = {}
+            base = places[id(parent)]
+            for child in parent:
+                here = _name(child.tag)
+                k = seen.get(here, 0)
+                seen[here] = k + 1
+                place = f"{base}/{here}" if base else here
+                places[id(child)] = place if k == 0 else f"{place}[{k}]"
+                stack.append(child)
+        return places
+
+    def skip(self, element: ET.Element, place: str) -> None:
+        self.unparsed.append(Unparsed(f"chartSpace/{place}" if place else "chartSpace", element))
+
+    def point(self, element: ET.Element, number: bool) -> CachePoint | None:
+        self.points += 1
+        if self.points > self.limit:
+            raise LimitError(f"{self.part}: more than the limit of {self.limit} cached points")
+        idx = integer(element.get("idx"))
+        if idx is None or idx < 0:
+            return None
+        v = next((c for c in element if local(c.tag) == "v"), None)
+        text = (v.text or "") if v is not None else ""
+        value = finite(text, float("nan")) if number else float("nan")
+        return CachePoint(idx, text, value if value == value else None, element.get("formatCode"))
+
+    def cache(self, element: ET.Element) -> Cache:
+        kind = local(element.tag)
+        count_element = next((c for c in element if local(c.tag) == "ptCount"), None)
+        count = integer(count_element.get("val")) if count_element is not None else None
+        if kind == "multiLvlStrCache":
+            levels = [self._points(lvl, False) for lvl in element if local(lvl.tag) == "lvl"]
+            return MultiLevelStrCache(count, tuple(levels))
+        number = kind in ("numCache", "numLit")
+        points = self._points(element, number)
+        if number:
+            code = next((c for c in element if local(c.tag) == "formatCode"), None)
+            return NumCache(code.text if code is not None else None, count, points)
+        return StrCache(count, points)
+
+    def _points(self, element: ET.Element, number: bool) -> tuple[CachePoint, ...]:
+        found = (self.point(p, number) for p in element if local(p.tag) == "pt")
+        return tuple(p for p in found if p is not None)
+
+    def data(self, element: ET.Element, place: str) -> ChartData:
+        held = next(iter(element), None)
+        if held is None:
+            return ChartData(place, None)
+        kind = local(held.tag)
+        if kind == "v":
+            return ChartData(place, kind, text=held.text or "")
+        if kind in ("numLit", "strLit"):
+            return ChartData(place, kind, cache=self.cache(held))
+        f = next((c for c in held if local(c.tag) == "f"), None)
+        cached = next((c for c in held if local(c.tag) in _CACHES), None)
+        return ChartData(
+            place,
+            kind,
+            reference=(f.text or "") if f is not None else None,
+            cache=self.cache(cached) if cached is not None else None,
+        )
+
+
+_At = Callable[[ET.Element], str]
+
+
+def _linked(num_fmt: ET.Element | None) -> bool | None:
+    text = None if num_fmt is None else num_fmt.get("sourceLinked")
+    return None if text is None else flag(text, False)
+
+
+def _val(element: ET.Element | None) -> str | None:
+    return None if element is None else element.get("val")
+
+
+def _child(element: ET.Element, name: str) -> ET.Element | None:
+    return next((c for c in element if local(c.tag) == name and c.tag.startswith("{" + C)), None)
+
+
+def _flag(element: ET.Element, name: str) -> bool | None:
+    child = _child(element, name)
+    return None if child is None else flag(child.get("val"), True)  # CT_Boolean: true by default
+
+
+def _int(element: ET.Element, name: str) -> int | None:
+    return integer(_val(_child(element, name)))
+
+
+def read_chart(data: bytes, part: str, limit: int) -> Chart:
+    """A chart part's model (``limit``: the most cached points it may hold)."""
+    root, _ = spans(data, part)
+    if local(root.tag) != "chartSpace":
+        raise PackageError(f"{part}: not a chart ({local(root.tag)})")
+    r = _Reader(part, limit)
+    places = r.walk(root)
+
+    def at(e: ET.Element) -> str:
+        return places[id(e)]
+
+    if root.tag == f"{{{CX}}}chartSpace":  # a chartEx part: its references, the rest kept
+        for e in root.iter():
+            if e.tag == f"{{{CX}}}f":
+                r.references.append(ChartReference(at(e), e.text or ""))
+        for c in root:
+            r.skip(c, at(c))
+        return Chart(part, references=tuple(r.references), unparsed=tuple(r.unparsed),
+                     chartex=True)  # fmt: skip
+
+    # every reference, with the cache beside it
+    parents = {id(c): p for p in root.iter() for c in p}
+    for e in root.iter():
+        if local(e.tag) != "f":
+            continue
+        holder = parents.get(id(e))
+        cached = None
+        if holder is not None:
+            beside = next((c for c in holder if local(c.tag) in _CACHES), None)
+            cached = r.cache(beside) if beside is not None else None
+        r.references.append(ChartReference(at(e), e.text or "", cached))
+    r.points = 0  # the series below read the same caches: count them once
+
+    style = _child(root, "style")
+    pivot = _child(root, "pivotSource")
+    pivot_name = _child(pivot, "name") if pivot is not None else None
+    for c in root:
+        if local(c.tag) not in ("chart", "style", "pivotSource") or not c.tag.startswith("{" + C):
+            r.skip(c, at(c))
+    chart = _child(root, "chart")
+    if chart is None:
+        raise PackageError(f"{part}: a chart part without its chart")
+    title = None
+    groups: list[ChartGroup] = []
+    axes: list[ChartAxis] = []
+    legend = _child(chart, "legend")
+    for c in chart:
+        name = local(c.tag) if c.tag.startswith("{" + C) else None
+        if name == "title":
+            tx = _child(c, "tx")
+            rich = tx is not None and _child(tx, "rich") is not None
+            title = ChartTitle(at(c), None if tx is None or rich else r.data(tx, at(tx)), rich,
+                               _flag(c, "overlay"))  # fmt: skip
+            for t in c:
+                if local(t.tag) not in ("tx", "overlay"):
+                    r.skip(t, at(t))
+        elif name == "plotArea":
+            for p in c:
+                kind = local(p.tag) if p.tag.startswith("{" + C) else None
+                if kind in _GROUPS:
+                    groups.append(_group(r, p, kind, at))
+                elif kind in _AXES:
+                    axes.append(_axis(r, p, kind, at))
+                else:
+                    r.skip(p, at(p))
+        elif name == "legend":
+            for t in c:
+                if local(t.tag) != "legendPos":
+                    r.skip(t, at(t))
+        elif name not in ("autoTitleDeleted", "plotVisOnly", "dispBlanksAs"):
+            r.skip(c, at(c))
+    return Chart(
+        part,
+        tuple(groups),
+        tuple(axes),
+        title,
+        _flag(chart, "autoTitleDeleted"),
+        legend is not None,
+        _val(_child(legend, "legendPos")) if legend is not None else None,
+        _flag(chart, "plotVisOnly"),
+        _val(_child(chart, "dispBlanksAs")),
+        integer(_val(style)) if style is not None else None,
+        pivot_name.text if pivot_name is not None else None,
+        tuple(r.references),
+        tuple(r.unparsed),
+    )
+
+
+def _group(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartGroup:
+    series = []
+    for c in e:
+        name = local(c.tag) if c.tag.startswith("{" + C) else None
+        if name == "ser":
+            series.append(_series(r, c, at))
+        elif name not in ("barDir", "grouping", "varyColors", "gapWidth", "overlap", "axId"):
+            r.skip(c, at(c))
+    return ChartGroup(
+        at(e),
+        kind,
+        tuple(series),
+        _val(_child(e, "barDir")),
+        _val(_child(e, "grouping")),
+        _flag(e, "varyColors"),
+        _int(e, "gapWidth"),
+        _int(e, "overlap"),
+        tuple(v for c in e if local(c.tag) == "axId" and (v := integer(c.get("val"))) is not None),
+    )
+
+
+def _series(r: _Reader, e: ET.Element, at: _At) -> ChartSeries:
+    held: dict[str, ChartData] = {}
+    for c in e:
+        name = local(c.tag) if c.tag.startswith("{" + C) else None
+        if name in _DATA:
+            held[name] = r.data(c, at(c))
+        elif name not in ("idx", "order"):
+            r.skip(c, at(c))
+    return ChartSeries(
+        at(e), _int(e, "idx"), _int(e, "order"), held.get("tx"), held.get("cat"), held.get("val"),
+        held.get("xVal"), held.get("yVal"), held.get("bubbleSize"),
+    )  # fmt: skip
+
+
+def _axis(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartAxis:
+    scaling = _child(e, "scaling")
+    num_fmt = _child(e, "numFmt")
+    for c in e:
+        if local(c.tag) not in ("axId", "scaling", "delete", "axPos", "numFmt", "crossAx"):
+            r.skip(c, at(c))
+    if scaling is not None:
+        for c in scaling:
+            if local(c.tag) not in ("orientation", "min", "max", "logBase"):
+                r.skip(c, at(c))
+
+    def number(name: str) -> float | None:
+        if scaling is None:
+            return None
+        value = finite(_val(_child(scaling, name)), float("nan"))
+        return value if value == value else None
+
+    return ChartAxis(
+        at(e), kind, _int(e, "axId"), _int(e, "crossAx"), _flag(e, "delete"),
+        _val(_child(e, "axPos")),
+        num_fmt.get("formatCode") if num_fmt is not None else None,
+        _linked(num_fmt),
+        _val(_child(scaling, "orientation")) if scaling is not None else None,
+        number("min"), number("max"), number("logBase"),
+    )  # fmt: skip
+
+
+# Writing ----------------------------------------------------------------------------------------
+
+_DECLARED = re.compile(rb"""^\s*<\?xml[^>]*?encoding\s*=\s*["']([A-Za-z0-9._-]+)["']""")
+_NAME = re.compile(rb"<([^\s/>]+)")
+
+
+def _utf8(data: bytes) -> bool:
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return False
+    declared = _DECLARED.match(data[:200].removeprefix(b"\xef\xbb\xbf"))
+    return declared is None or declared[1].lower() in (b"utf-8", b"utf8")
+
+
+def _text_of(inner: bytes) -> str | None:
+    """An element's text from its stored content, or ``None`` where it is not plain text."""
+    try:
+        root = ET.fromstring(b"<x>" + inner + b"</x>")
+    except ET.ParseError:
+        return None
+    return None if len(root) else (root.text or "")
+
+
+def with_references(data: bytes, part: str, references: Mapping[str, str]) -> bytes:
+    """The part with each reference at a place given its text; every other byte as stored.
+
+    Raises:
+        KeyError: A place holds no ``f`` element.
+        PackageError: The part is not written in UTF-8.
+    """
+    if not _utf8(data):
+        raise PackageError(f"{part}: written in an encoding other than UTF-8")
+    _, places = spans(data, part)
+    changes = []
+    for where, text in references.items():
+        span = places.get(where)
+        last = where.rpartition("/")[2].partition("[")[0]
+        if span is None or last.rpartition(":")[2].rpartition("}")[2] != "f":
+            raise KeyError(f"{part}: no reference at {where!r}")
+        start, end = span
+        head = _tag_end(data, start)
+        empty = data[head - 2 : head] == b"/>"
+        stored = b"" if empty else data[head : data.rindex(b"</", start, end)]
+        if not empty and _text_of(stored) == text:
+            continue  # the same reference: its element stays as stored
+        quotes = {}
+        if b"&quot;" in stored:
+            quotes['"'] = "&quot;"
+        if b"&apos;" in stored:
+            quotes["'"] = "&apos;"
+        written = escape(text, quotes).encode("utf-8")
+        if empty:  # <c:f/>: written with its text inside
+            found = _NAME.match(data, start)
+            assert found is not None
+            new = data[start : head - 2].rstrip() + b">" + written + b"</" + found[1] + b">"
+        else:
+            new = data[start:head] + written + data[data.rindex(b"</", start, end) : end]
+        changes.append((start, end, new))
+    out = bytearray(data)
+    for start, end, new in sorted(changes, reverse=True):
+        out[start:end] = new
+    return bytes(out)

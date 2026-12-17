@@ -42,6 +42,7 @@ from typing import Any, BinaryIO, Literal, NamedTuple, cast, get_args
 
 import xlio
 from xlio import (
+    _charts,
     _fresh,
     _pivot_calc_write,
     _pivot_conditions,
@@ -180,6 +181,7 @@ _REVISION2 = b'xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015
 __all__ = [
     "Areas",
     "Change",
+    "Chart",
     "ColumnChange",
     "DrawingBox",
     "NoteBox",
@@ -4140,6 +4142,35 @@ def _range_ref(r1: int, c1: int, r2: int, c2: int) -> str:
     return f"{letters(c1)}{r1}:{letters(c2)}{r2}"
 
 
+_XML_ILLEGAL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+
+
+class Chart:
+    """A chart part as an edit changes it (from :meth:`Package.chart`).
+
+    Each change names an element by its place (``where``, as :attr:`xlio.Chart.references`
+    gives it); when the package is written, that element's bytes are replaced and every other
+    byte of the part is kept as stored.
+    """
+
+    def __init__(self, package: Package, part: str) -> None:
+        self._package = package
+        self.part = part
+
+    def set_reference(self, where: str, text: str) -> None:
+        """Give the reference at ``where`` (an ``f`` element) the text ``text``.
+
+        The text is written as given, with ``&``, ``<`` and ``>`` escaped. Checked when the
+        package is written: ``KeyError`` where the part has no ``f`` element at ``where``.
+
+        Raises:
+            ValueError: The text holds a character XML cannot.
+        """
+        if _XML_ILLEGAL.search(text):
+            raise ValueError(f"{where}: a character XML cannot hold")
+        self._package._chart_references.setdefault(self.part, {})[where] = text
+
+
 class Package:
     """A workbook's package as an edit changes it (from :func:`open`).
 
@@ -4177,6 +4208,7 @@ class Package:
         self._stored_digests: dict[str, str | None] = {}  # a cache part -> its stored source's
         # (sheet, range) -> the stored cells there holding a value or a formula
         self._stored_held: dict[tuple[str, str], tuple[tuple[int, int], ...]] = {}
+        self._chart_references: dict[str, dict[str, str]] = {}  # part -> where -> text
         self.platform: Platform = platform
         """The platform whose rules the edit follows (``"windows"`` or ``"mac"``)."""
 
@@ -4665,6 +4697,16 @@ class Package:
         """``source``'s relationships as edited: (id, type, target part or URL, external)."""
         return self._edit.relationships(source)
 
+    def chart(self, part: str) -> Chart:
+        """The chart part ``part`` (``xl/charts/chart1.xml``), to change its references.
+
+        Raises:
+            KeyError: The package has no such part.
+        """
+        if not self._edit.exists(part):
+            raise KeyError(f"no part {part!r}")
+        return Chart(self, part)
+
     def free_name(self, pattern: str) -> str:
         """The first name ``pattern.format(n)``, n = 1, 2, ..., that no part has."""
         return self._edit.free_name(pattern)
@@ -4744,6 +4786,8 @@ class Package:
             for v in views:
                 if isinstance(v, _slicer_parts.RemoveView) and v.cache is not None:
                     _slicer_parts.remove_cache(edit, self.workbook_part, v.kind, v.cache)
+        for part, references in self._chart_references.items():
+            edit.set(part, _charts.with_references(edit.read(part), part, references))
         for before, after in self._cache_edits:
             if edit.exists(before.part):
                 data = edit.read(before.part)
@@ -6501,7 +6545,7 @@ kept) is also worked out afresh and compared."""
 _READ_ONLY: dict[type, frozenset[str]] = {
     Styles: frozenset({"first_identical", "data", "differential"}),
     Workbook: frozenset({"stale_pivot_caches", "pivot_formats_dropped"}),
-    Package: frozenset({"sheet", "exists", "read", "relationships", "free_name", "save_to",
+    Package: frozenset({"sheet", "chart", "exists", "read", "relationships", "free_name", "save_to",
                         "save", "workbook", "close"}),
 }  # fmt: skip
 """The public methods that change no edit; every other public method counts as a change."""
@@ -6536,7 +6580,7 @@ def _counted(method: Callable[..., Any]) -> Callable[..., Any]:
     return call
 
 
-for _class in (Styles, Sheet, Workbook, Package):
+for _class in (Styles, Sheet, Workbook, Package, Chart):
     for _name, _method in list(vars(_class).items()):
         if (
             not _name.startswith("_")
