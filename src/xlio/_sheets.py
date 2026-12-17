@@ -47,12 +47,12 @@ import os
 import re
 import tempfile
 import unicodedata
-import uuid
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import ExitStack
 from dataclasses import dataclass
 from typing import BinaryIO, Literal
 
+from xlio import _fresh
 from xlio._book import Book
 from xlio._edit import PackageEdit
 from xlio._layout import SheetFormat, new_format
@@ -665,7 +665,7 @@ def _new_sheet(format_attrs: str, selected: bool) -> bytes:
         'xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" '
         'xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2" '
         'xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" '
-        f'xr:uid="{{{str(uuid.uuid4()).upper()}}}">'
+        f'xr:uid="{_fresh.guid()}">'
         f'<dimension ref="A1"/><sheetViews>{view}</sheetViews>'
         f"<sheetFormatPr{format_attrs}/><sheetData/>"
         '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>'

@@ -13,9 +13,9 @@ new group goes before the groups the sheet has. Formulas are file text, never pa
 from __future__ import annotations
 
 import re
-import uuid
 from collections.abc import Callable, Sequence
 
+from xlio import _fresh
 from xlio._extlist import add_entry, entry_span
 from xlio._restyle import color_element
 from xlio._sparklines import EXT_SPARKLINES, SparklineGroup
@@ -58,7 +58,7 @@ def _attrs(g: SparklineGroup, uid: bool) -> str:
            ("maxAxisType", None if g.max_axis_type == "individual" else g.max_axis_type),
            ("rightToLeft", _flag(g.right_to_left))]  # fmt: skip
     text = "".join(f' {k}="{v}"' for k, v in out if v is not None)
-    return text + (f' xr2:uid="{{{str(uuid.uuid4()).upper()}}}"' if uid else "")
+    return text + (f' xr2:uid="{_fresh.guid()}"' if uid else "")
 
 
 def group_element(g: SparklineGroup, uid: bool) -> str:

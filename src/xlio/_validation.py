@@ -13,9 +13,9 @@ extension keep their place, the new ones after them.
 from __future__ import annotations
 
 import re
-import uuid
 from collections.abc import Callable, Sequence
 
+from xlio import _fresh
 from xlio._clear import Box, ref_of
 from xlio._datavalidation import EXT_DATA_VALIDATIONS, DataValidation
 from xlio._extlist import add_entry, entry_span
@@ -57,7 +57,7 @@ def _attrs(v: DataValidation, sqref: str | None, uid: bool) -> str:
            ("promptTitle", v.prompt_title), ("prompt", v.prompt),
            ("sqref", sqref)]  # fmt: skip
     text = "".join(f' {k}="{_esc(x)}"' for k, x in out if x is not None)
-    return text + (f' xr:uid="{{{str(uuid.uuid4()).upper()}}}"' if uid else "")
+    return text + (f' xr:uid="{_fresh.guid()}"' if uid else "")
 
 
 def _sqref(areas: Sequence[Box]) -> str:

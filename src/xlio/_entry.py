@@ -13,7 +13,7 @@ import datetime
 import re
 from typing import Literal, NamedTuple
 
-from xlio import _text
+from xlio import _fresh, _text
 from xlio._errors import ErrorCode
 from xlio._text import Value, ValueOptions
 
@@ -268,7 +268,7 @@ def convert_text(
     if entry == "opened" and cell_format not in (0, "General"):
         raise ValueError("a field Excel opens has no number format beforehand")
     options = options or ValueOptions()
-    today = options.today or datetime.date.today()
+    today = options.today or _fresh.today()
     value, prefix = entered(text, options, today, entry, _text._which(platform), cell_format)
     if value is None:
         return TextValue(None, None, None if entry != "opened" else 0, prefix)

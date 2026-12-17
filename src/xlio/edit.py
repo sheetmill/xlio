@@ -30,10 +30,8 @@ import io
 import os
 import posixpath
 import re
-import secrets
 import shutil
 import tempfile
-import uuid
 import xml.etree.ElementTree
 import xml.sax.saxutils
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
@@ -42,6 +40,7 @@ from typing import Any, BinaryIO, Literal, NamedTuple, cast, get_args
 
 import xlio
 from xlio import (
+    _fresh,
     _pivot_calc_write,
     _pivot_conditions,
     _pivot_filters,
@@ -1529,7 +1528,7 @@ class Sheet:
             self._cells[new[0], new[1]] = Edit(None, ("e", spill), style=style)
             at = dataclasses.replace(at, bottom=at.top, right=at.left, header_row=0, data_row=0,
                                      data_column=0, cells={})  # fmt: skip
-            when = refresh.refreshed or datetime.datetime.now()
+            when = refresh.refreshed or _fresh.now()
             self._pivot_steps.append(step._replace(refresh=refresh, layout=at, when=when))
             self._uncover(self._pivot_steps[-1])
             return ref_of((new[0], new[1], new[0], new[1]))
@@ -1584,7 +1583,7 @@ class Sheet:
         # above)
         self._steps += [MergeStep("unmark", m) for m in step.merges]
         self._steps += [MergeStep("mark", m) for m in merges]
-        when = refresh.refreshed or datetime.datetime.now()
+        when = refresh.refreshed or _fresh.now()
         self._pivot_steps.append(step._replace(refresh=refresh, layout=at, when=when))
         self._uncover(self._pivot_steps[-1])
         self._title(table, at)
@@ -1776,7 +1775,7 @@ class Sheet:
             number = next((v.cache.pivot_cache_id for v in adding if v.pivot_cache == first.cache),
                           None)  # fmt: skip
         while number is None or (number == 0):
-            number = secrets.randbelow(2**31)
+            number = _fresh.random_below(2**31)
         part = package._edit.free_name(kind.cache_pattern)
         while part in {v.cache.part for v in adding}:
             digits = re.search(r"(\d+)\.xml$", part)
@@ -2258,7 +2257,7 @@ class Sheet:
         refresh = normal_lines(table, refresh)
         _check_pivot(table, refresh)
         if filters:
-            when = refresh.refreshed or datetime.datetime.now()
+            when = refresh.refreshed or _fresh.now()
             table_data = _pivot_filters.given(
                 table_data, _pivot_filters.checked(filters, table, refresh), table, frozenset(),
                 when.date(), room.date1904,
@@ -2316,7 +2315,7 @@ class Sheet:
                 self.set(r, c, value, style=styles._index("cellXfs", xf))
         self._steps += [MergeStep("mark", m) for m in merges]
         self._title(table, at)
-        when = refresh.refreshed or datetime.datetime.now()
+        when = refresh.refreshed or _fresh.now()
         self._pivot_adds.append(_PivotAdd(
             name, new, cache_data, table_data, table, refresh, at, when,
             None if joined is None else joined.part, None if joined is None else joined.added,
@@ -2868,7 +2867,7 @@ _MAX_ROWS = 1_048_576
 
 
 def _new_uid() -> str:
-    return "{" + str(uuid.uuid4()).upper() + "}"
+    return _fresh.guid()
 
 
 def _overlaps(a: Box, b: Box) -> bool:
@@ -5577,7 +5576,7 @@ class Workbook:
         if wanted.filters == own:
             return step
         given = _pivot_filters.checked(wanted.filters, step.table, refresh)
-        today = (refresh.refreshed or datetime.datetime.now()).date()
+        today = (refresh.refreshed or _fresh.now()).date()
         data = _pivot_filters.given(data, given, step.table, timed, today, step.date1904)
         return _with_table(step, data)
 

@@ -14,11 +14,11 @@ as the column names must be; formulas in file form, never parsed.
 from __future__ import annotations
 
 import re
-import uuid
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 import xlio
+from xlio import _fresh
 from xlio._clear import Box, ref_of
 from xlio._edit import PackageEdit
 from xlio._sheets import check_name
@@ -45,7 +45,7 @@ class TableStep:
 
 
 def _uid() -> str:
-    return "{" + str(uuid.uuid4()).upper() + "}"
+    return _fresh.guid()
 
 
 _CONTROL = re.compile(r"_x[0-9A-Fa-f]{4}_|[\x00-\x1f]")

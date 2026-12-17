@@ -12,11 +12,11 @@ declares its namespace; an external target is a relationship of the sheet with
 from __future__ import annotations
 
 import re
-import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import xlio
+from xlio import _fresh
 from xlio._clear import Box, _links_hook, _touched, _unrelate, ref_of
 from xlio._edit import PackageEdit
 from xlio._write import attribute_escape
@@ -56,7 +56,7 @@ def _element(prefix: bytes, step: LinkStep, rid: str | None, uid: bool) -> bytes
         if value is not None:
             attrs.append((name, _escape(value)))
     if uid:
-        attrs.append(("xr:uid", "{" + str(uuid.uuid4()).upper() + "}"))
+        attrs.append(("xr:uid", _fresh.guid()))
     body = "".join(f' {k}="{v}"' for k, v in attrs)
     return b"<" + prefix + b"hyperlink" + body.encode() + b"/>"
 

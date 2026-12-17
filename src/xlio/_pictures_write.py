@@ -29,10 +29,10 @@ from __future__ import annotations
 import math
 import re
 import struct
-import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from xlio import _fresh
 from xlio._drawing import Anchor, Marker
 from xlio._edit import PackageEdit
 
@@ -291,7 +291,7 @@ def image_size(image: bytes) -> Size:
 
 
 def _uid() -> str:
-    return "{" + str(uuid.uuid4()).upper() + "}"
+    return _fresh.guid()
 
 
 def _attr_esc(text: str) -> str:

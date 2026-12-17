@@ -30,11 +30,10 @@ formulas in ``xm:f`` and its format inline. Formulas in file form, never parsed.
 from __future__ import annotations
 
 import re
-import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
-from xlio import ns
+from xlio import _fresh, ns
 from xlio._clear import _PIVOT, Box, ref_of
 from xlio._conditional import Cfvo, ColorScale, DataBar, IconSet, Rule
 from xlio._extlist import add_entry, entry_span
@@ -95,7 +94,7 @@ def _number(value: float) -> str:
 
 
 def _uid() -> str:
-    return "{" + str(uuid.uuid4()).upper() + "}"
+    return _fresh.guid()
 
 
 # Differential formats --------------------------------------------------------------------------

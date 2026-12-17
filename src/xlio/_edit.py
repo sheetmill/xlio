@@ -21,12 +21,12 @@ import posixpath
 import re
 import shutil
 import tempfile
-import time
 import zipfile
 from contextlib import AbstractContextManager, ExitStack, nullcontext
 from pathlib import Path
 from typing import BinaryIO
 
+from xlio import _fresh
 from xlio._package import Package
 from xlio._zip import ZipWriter
 
@@ -359,7 +359,7 @@ class PackageEdit:
                 else:
                     zw.copy(raw, info)
             for name, data in self._added.items():
-                zw.start(zipfile.ZipInfo(name, time.localtime()[:6]))
+                zw.start(zipfile.ZipInfo(name, _fresh.local_time()[:6]))
                 zw.write(data)
                 zw.finish()
             zw.close()

@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO, Literal, cast
 from xml.sax.saxutils import escape
 
+from xlio import _fresh
 from xlio._errors import USUAL
 from xlio._package import LimitError, ReadLimits
 
@@ -634,7 +635,7 @@ def read_csv(
     name, data = _source(source, options, limits)
     text = _decode(data, options, which)
     del data
-    today = options.today or datetime.date.today()
+    today = options.today or _fresh.today()
     from xlio._entry import entered  # every field as convert_text converts it, opened
 
     rows = ([cast("Value | None", entered(f, options, today, "opened", which, 0)[0])
@@ -908,5 +909,5 @@ def read_fixed_width(
     name, data = _source(source, options, limits)
     text = _decode_fixed(data, options)
     del data
-    today = options.today or datetime.date.today()
+    today = options.today or _fresh.today()
     return _built(_package(_fixed_rows(text, options, today), name, which), limits)

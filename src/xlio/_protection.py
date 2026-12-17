@@ -15,10 +15,10 @@ import base64
 import binascii
 import hashlib
 import hmac
-import os
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, fields
 
+from xlio import _fresh
 from xlio._hooks import ORDER, Hook, Insert, Stage
 from xlio._types import flag, unsigned
 
@@ -98,7 +98,7 @@ def password_hash(
     """
     if spin_count < 0:
         raise ValueError("spin_count is 0 or more")
-    salt = os.urandom(16) if salt is None else salt
+    salt = _fresh.random_bytes(16) if salt is None else salt
     digest = _iterated(password, salt, spin_count, "SHA-512")
     return PasswordHash("SHA-512", base64.b64encode(digest).decode(),
                         base64.b64encode(salt).decode(), spin_count)  # fmt: skip

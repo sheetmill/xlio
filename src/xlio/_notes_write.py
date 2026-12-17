@@ -32,10 +32,10 @@ from __future__ import annotations
 
 import datetime
 import re
-import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from xlio import _fresh
 from xlio._cells import unescape
 from xlio._clear import ref_of
 from xlio._edit import PackageEdit
@@ -146,7 +146,7 @@ def _unesc(text: bytes) -> str:
 
 
 def _uid() -> str:
-    return "{" + str(uuid.uuid4()).upper() + "}"
+    return _fresh.guid()
 
 
 def _number(value: float) -> str:
@@ -175,7 +175,7 @@ def _t(text: str) -> str:
 
 def _when(moment: datetime.datetime | None) -> str:
     """``dT`` as Excel writes it: UTC, to hundredths of a second."""
-    at = moment or datetime.datetime.now(datetime.UTC)
+    at = moment or _fresh.now(datetime.UTC)
     if at.tzinfo is not None:
         at = at.astimezone(datetime.UTC).replace(tzinfo=None)
     return at.strftime("%Y-%m-%dT%H:%M:%S.") + f"{at.microsecond // 10000:02d}"

@@ -27,10 +27,10 @@ Ctrl+V, and ``Range.Copy`` with a destination; captures ``copies`` and
 from __future__ import annotations
 
 import re
-import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from xlio import _fresh
 from xlio._clear import Box, parse_box, ref_of
 from xlio._edit import PackageEdit
 from xlio._hooks import Stage
@@ -82,7 +82,7 @@ Size = Callable[[str, int], float]
 
 
 def _uid() -> str:
-    return "{" + str(uuid.uuid4()).upper() + "}"
+    return _fresh.guid()
 
 
 def moved(box: Box, rows: int, columns: int) -> Box:
