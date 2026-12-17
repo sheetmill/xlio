@@ -11,10 +11,12 @@ the workbook's own file name, as Excel names it); their series name the table's 
 pivot charts do and hold no caches, which Excel fills from the table when it opens the file.
 ``basic``: rows ``Region``, columns ``Fruit``, three series with a blank point; ``nest``: two
 row fields in compact form, one series whose categories have two levels. Each case
-(``CASES``) opens a base and saves it unchanged, clears all over the table's whole range (on
-Windows the job's ``clear``, on the Mac ``clear range``), or deletes the rows the table stands on
-(``delete``; ``delete range ... shift shift up``), and saves an ``.xlsx`` copy. Recorded per case
-as for ``pivot_remove``, with each chart part whole. Nothing here drives Excel unless told to.
+(``CASES``) makes one sheet the active one when the workbook opens (``Data``, the bases' own, or
+``Pivot`` or ``Next``), opens a base, and saves it unchanged, clears all over the table's whole
+range (on Windows the job's ``clear``, on the Mac ``clear range``), or deletes the rows the table
+stands on (``delete``; ``delete range ... shift shift up``), and saves an ``.xlsx`` copy.
+Recorded per case as for ``pivot_remove``, with each chart part whole. Nothing here drives Excel
+unless told to.
 """
 
 from __future__ import annotations
@@ -30,14 +32,18 @@ from capture.pivot_load import _one_line, anonymous
 SUITE = "pivot_chart_unlink"
 FILES = Path(__file__).resolve().parent.parent / "tests" / "files"
 BASES = {"basic": "pivot_refresh/basic.before", "nest": "pivot_refresh/nest.before"}
-# case: its base and what is done to the table's range (nothing, Clear All, its rows deleted)
-CASES: dict[str, tuple[str, str]] = {
-    "basic_none": ("basic", "none"),
-    "basic_clear": ("basic", "clear"),
-    "basic_rows": ("basic", "rows"),
-    "nest_none": ("nest", "none"),
-    "nest_clear": ("nest", "clear"),
+# case: its base, what is done to the table's range (nothing, Clear All, its rows deleted) and
+# the sheet active when the workbook opens
+CASES: dict[str, tuple[str, str, str]] = {
+    "basic_none": ("basic", "none", "Data"),
+    "basic_clear": ("basic", "clear", "Data"),
+    "basic_rows": ("basic", "rows", "Data"),
+    "nest_none": ("nest", "none", "Data"),
+    "nest_clear": ("nest", "clear", "Data"),
+    "basic_clear_pivot": ("basic", "clear", "Pivot"),
+    "basic_clear_next": ("basic", "clear", "Next"),
 }
+_SHEETS = ("Data", "Next", "Pivot")  # the bases' sheets, in order
 _NS = (
     'xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
     'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
@@ -115,10 +121,21 @@ def _sheet_part(parts: dict[str, bytes], name: str) -> str:
     return "xl/" + found[1]
 
 
-def base(name: str, book: str) -> bytes:
-    """Base ``name`` with its two pivot charts, linked through the workbook file name ``book``."""
+def base(name: str, book: str, active: str = "Data") -> bytes:
+    """Base ``name`` with its two pivot charts, linked through the workbook file name ``book``,
+    and ``active`` the active sheet."""
     with zipfile.ZipFile(FILES / f"{BASES[name]}.xlsx") as z:
         parts = {i.filename: z.read(i) for i in z.infolist()}
+    if active != "Data":
+        tab = _SHEETS.index(active)
+        parts["xl/workbook.xml"] = parts["xl/workbook.xml"].replace(
+            b"<workbookView ", b'<workbookView activeTab="%d" ' % tab, 1)  # fmt: skip
+        for sheet in _SHEETS:
+            part = _sheet_part(parts, sheet)
+            xml = parts[part].replace(b' tabSelected="1"', b"")
+            if sheet == active:
+                xml = xml.replace(b"<sheetView ", b'<sheetView tabSelected="1" ', 1)
+            parts[part] = xml
     types = parts["[Content_Types].xml"].decode()
     for n, (sheet, col) in enumerate([("Pivot", 7), ("Next", 9)], start=1):
         chart, drawing = f"xl/charts/chart{n}.xml", f"xl/drawings/drawing{n}.xml"
@@ -179,7 +196,7 @@ def records(data: bytes) -> list[list[str]]:
 
 def _steps() -> dict[str, list[dict[str, object]]]:
     out: dict[str, list[dict[str, object]]] = {}
-    for case, (_, what) in CASES.items():
+    for case, (_, what, _) in CASES.items():
         if what == "clear":
             out[case] = [{"op": "clear", "range": f"Pivot!{_whole(case)}", "what": "all"}]
         elif what == "rows":
@@ -198,9 +215,9 @@ def windows_write(job_id: str, out: Path) -> Path:
     folder = out / f"{job_id}.bases"
     folder.mkdir(parents=True, exist_ok=True)
     paths = {}
-    for k, (case, (name, _)) in enumerate(CASES.items()):
+    for k, (case, (name, _, active)) in enumerate(CASES.items()):
         paths[case] = folder / f"{case}.xlsx"
-        paths[case].write_bytes(base(name, apply_job._name(k)))
+        paths[case].write_bytes(base(name, apply_job._name(k), active))
     return apply_job.write(job_id, out, purpose, _steps(), paths)
 
 
@@ -238,7 +255,9 @@ def mac() -> Path:
         SUITE,
         "capture/pivot_chart_unlink.py",
         cases,
-        lambda case: base(CASES[case][0], f"xlio_{SUITE}_in{cases.index(case)}.xlsx"),
+        lambda case: base(
+            CASES[case][0], f"xlio_{SUITE}_in{cases.index(case)}.xlsx", CASES[case][2]
+        ),
         lambda _: None,
         method,
         records,
