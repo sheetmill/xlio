@@ -2,9 +2,12 @@ import pytest
 
 import xlio.edit
 from tests.watchdog import watch_session
+from xlio import _shared
 
-# What the editing package takes from memory is also worked out afresh and compared.
+# What the editing package takes from memory, and each reading kept across workbooks, is also
+# worked out afresh and compared.
 xlio.edit._CHECK = True
+_shared.CHECK = True
 
 
 def pytest_sessionstart(session: pytest.Session) -> None:

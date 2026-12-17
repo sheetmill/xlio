@@ -10,6 +10,7 @@ applies to every part, whatever its name.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import posixpath
@@ -363,6 +364,39 @@ class Package:
     def read(self, name: str) -> bytes:
         with self.part(name) as f:
             return f.read()
+
+    def entry(self, name: str) -> tuple[object, ...] | None:
+        """A part as stored, for a reading kept across packages (``_shared``).
+
+        Its name, method, CRC and sizes, a digest of its compressed bytes and the limits;
+        ``None`` where its entry cannot be read.
+        """
+        if name not in self.names:
+            return None
+        info = self._zip.getinfo(name)
+        fp = self._zip.fp
+        if fp is None:
+            return None
+        fp.seek(info.header_offset)
+        header = fp.read(_LOCAL_HEADER.size)
+        if len(header) != _LOCAL_HEADER.size or header[:4] != b"PK\x03\x04":
+            return None
+        _, name_length, extra_length = _LOCAL_HEADER.unpack(header)
+        fp.seek(info.header_offset + _LOCAL_HEADER.size + name_length + extra_length)
+        digest = hashlib.blake2b(digest_size=20)
+        left = info.compress_size
+        while left:
+            chunk = fp.read(min(left, _CHUNK))
+            if not chunk:
+                return None
+            digest.update(chunk)
+            left -= len(chunk)
+        return (name, info.compress_type, info.CRC, info.compress_size, info.file_size,
+                digest.digest(), self.limits)  # fmt: skip
+
+    def size(self, name: str) -> int:
+        """A part's size, as the archive states it."""
+        return self._zip.getinfo(name).file_size
 
     def xml(self, name: str) -> ET.Element:
         """A small part parsed whole (workbook, relationships, tables)."""

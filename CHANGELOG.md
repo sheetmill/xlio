@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A save that may change a pivot cache's source reads the edited package back only where it
   must: where every change waiting is a cell's value outside each marked cache's source, the
   source is known to hold what it held. The stored source's digest is taken once per cache.
+- A part read again in the same process, from the same package or another holding it byte for
+  byte (relationships, pivot cache definitions, pivot tables), is read once: what is kept is
+  bounded, and each workbook gets its own copy of every element in it.
 
 ## [0.10.0] - 2026-12-15
 

@@ -12,9 +12,9 @@ import xml.etree.ElementTree as ET
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from types import TracebackType
-from typing import BinaryIO, Literal
+from typing import BinaryIO, Literal, cast
 
-from xlio import ns
+from xlio import _shared, ns
 from xlio._book import Book, CalcProperties, DefinedName, SheetInfo
 from xlio._cells import _PLAIN_ERRORS, Cell
 from xlio._comments import (
@@ -342,6 +342,19 @@ class Parts:
         rels = posixpath.join(folder, "_rels", f"{base}.rels")
         if rels not in self._package.names:
             return ()
+        entry = self._package.entry(rels)
+        key = None if entry is None else ("relationships", source, entry)
+        kept = _shared.get(key)
+        if kept is not None:
+            self._package.add_bytes(rels, self._package.size(rels))  # as reading it counts
+            if _shared.CHECK:
+                _shared.same(kept, self._parse_relationships(folder, rels))
+            return cast(tuple[Relationship, ...], kept)
+        found = self._parse_relationships(folder, rels)
+        _shared.offer(key, found, self._package.size(rels))
+        return found
+
+    def _parse_relationships(self, folder: str, rels: str) -> tuple[Relationship, ...]:
         out = []
         for rel in self._package.xml(rels).iter(f"{{{ns.PACKAGE_RELATIONSHIPS}}}Relationship"):
             target = rel.get("Target", "")
@@ -743,17 +756,52 @@ class Sheet:
             if cache_part is None or cache_part not in parts:
                 continue
             cache = self._workbook._pivot_cache(cache_part)
-            styles = self._workbook.styles
-            table = read_pivot_table(parts.xml(part), part, cache, styles.differential_formats)
-            info = table.style
-            named = styles.table_style(info.name) if info is not None and info.name else None
-            if named is not None:  # its stripes' sizes, which regions() bands by
-                size: dict[str, int] = {e.type: e.size for e in named.elements}
-                first, second = size.get("firstRowStripe", 1), size.get("secondRowStripe", 1)
-                left, right = size.get("firstColumnStripe", 1), size.get("secondColumnStripe", 1)
-                table = dataclasses.replace(table, _bands=(first, second, left, right))
+            self._workbook.styles  # noqa: B018 - read (and counted, or refused) as before
+            key = self._pivot_key(part, cache_part)
+            kept = _shared.get(key)
+            if kept is not None:
+                package = self._workbook._book.package
+                package.add_bytes(part, package.size(part))  # as reading it counts
+                given = dataclasses.replace(cast(PivotTable, kept), cache=cache)
+                if _shared.CHECK:
+                    fresh = self._read_pivot_table(part, cache)
+                    _shared.same((given, given._bands), (fresh, fresh._bands))
+                out.append(given)
+                continue
+            table = self._read_pivot_table(part, cache)
+            _shared.offer(key, table, self._workbook._book.package.size(part),
+                          skip=frozenset({"cache"}))  # fmt: skip
             out.append(table)
         return tuple(out)
+
+    def _read_pivot_table(self, part: str, cache: PivotCache) -> PivotTable:
+        """A pivot table part read, with its style's stripe sizes."""
+        styles = self._workbook.styles
+        table = read_pivot_table(self._workbook.parts.xml(part), part, cache,
+                                 styles.differential_formats)  # fmt: skip
+        info = table.style
+        named = styles.table_style(info.name) if info is not None and info.name else None
+        if named is not None:  # its stripes' sizes, which regions() bands by
+            size: dict[str, int] = {e.type: e.size for e in named.elements}
+            first, second = size.get("firstRowStripe", 1), size.get("secondRowStripe", 1)
+            left, right = size.get("firstColumnStripe", 1), size.get("secondColumnStripe", 1)
+            table = dataclasses.replace(table, _bands=(first, second, left, right))
+        return table
+
+    def _pivot_key(self, part: str, cache_part: str) -> object:
+        """A pivot table part's key among the readings kept (``_shared``), or ``None``.
+
+        Its reading depends on the part, its cache's and the styles part (its formats, its
+        style's stripes).
+        """
+        book = self._workbook
+        cache_key = book._pivot_cache_keys.get(cache_part)
+        styles = book._related("/styles")  # the part Workbook.styles reads
+        entry = book._book.package.entry(part)
+        styles_entry = None if styles is None else book._book.package.entry(styles)
+        if cache_key is None or entry is None or (styles is not None and styles_entry is None):
+            return None
+        return ("pivotTable", entry, cache_key, styles_entry)
 
     @functools.cached_property
     def slicers(self) -> tuple[Slicer, ...]:
@@ -933,6 +981,8 @@ class Workbook:
         """Dynamic-array and rich-value metadata."""
         self.workbook_part: str = book.workbook_part
         self._pivot_caches: dict[str, PivotCache] = {}
+        # each cache part's key among the readings kept across workbooks (_shared)
+        self._pivot_cache_keys: dict[str, object] = {}
         """The name of the workbook part."""
         content_type = self.parts.content_type(book.workbook_part) or ""
         self.kind: WorkbookKind = _WORKBOOK_KINDS.get(content_type, "workbook")
@@ -1043,7 +1093,19 @@ class Workbook:
                     rid = next((v for k, v in c.attrib.items() if local(k) == "id"), None)
                     if rid is not None and rid == ids.get(part):
                         cache_id = integer(c.get("cacheId"))
-            found = read_cache(self.parts.xml(part), part, cache_id)
+            package = self._book.package
+            entry = package.entry(part)
+            key = None if entry is None else ("pivotCache", cache_id, entry)
+            self._pivot_cache_keys[part] = key
+            kept = _shared.get(key)
+            if kept is not None:
+                package.add_bytes(part, package.size(part))  # as reading it counts
+                found = cast(PivotCache, kept)
+                if _shared.CHECK:
+                    _shared.same(found, read_cache(self.parts.xml(part), part, cache_id))
+            else:
+                found = read_cache(self.parts.xml(part), part, cache_id)
+                _shared.offer(key, found, package.size(part))
             records = next(
                 (r.target_part for r in self.parts.relationships(part)
                  if r.type.endswith("/pivotCacheRecords") and r.target_part in self.parts),
