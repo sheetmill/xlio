@@ -21,6 +21,7 @@ toward ``ReadLimits.max_cells``.
 
 from __future__ import annotations
 
+import itertools
 import re
 import xml.etree.ElementTree as ET
 import xml.parsers.expat
@@ -42,12 +43,17 @@ __all__ = [
     "ChartReference",
     "ChartSeries",
     "ChartTitle",
+    "DataChange",
+    "ExtensionChange",
     "MultiLevelStrCache",
     "NumCache",
     "StrCache",
+    "cache_xml",
     "chart_ids",
+    "checked",
     "read_chart",
     "spans",
+    "with_changes",
     "with_references",
 ]
 
@@ -657,26 +663,164 @@ def _text_of(inner: bytes) -> str | None:
 
 
 def with_references(data: bytes, part: str, references: Mapping[str, str]) -> bytes:
-    """The part with each reference at a place given its text; every other byte as stored.
+    """The part with each reference at a place given its text (:func:`with_changes`)."""
+    return with_changes(data, part, references=references)
+
+
+_REFS = ("numRef", "strRef", "multiLvlStrRef")
+_ROOT = re.compile(rb"<(?![?!])")
+_QUOTED = re.compile(rb">[^<]*&quot;")  # a text written with &quot; (attributes always are)
+_TYPES = (*_REFS, "numLit", "strLit", "v")
+
+
+def _attr(text: str) -> bytes:
+    return escape(text, {'"': "&quot;"}).encode("utf-8")
+
+
+def checked(cache: Cache) -> None:
+    """Refuse a cache whose points cannot be written.
+
+    That is an index below 0, out of order, used twice, or past ``count``.
+    """
+    levels = cache.levels if isinstance(cache, MultiLevelStrCache) else (cache.points,)
+    if cache.count is not None and cache.count < 0:
+        raise ValueError(f"a cache's count below 0: {cache.count}")
+    for points in levels:
+        last = -1
+        for p in points:
+            if p.idx <= last:
+                raise ValueError(f"a cache's indexes in order, each once: {p.idx} after {last}")
+            if cache.count is not None and p.idx >= cache.count:
+                raise ValueError(f"a cache's point {p.idx} past its count of {cache.count}")
+            last = p.idx
+
+
+def cache_xml(cache: Cache, prefix: bytes, literal: bool = False, quote: bool = False) -> bytes:
+    """A cache written: ``formatCode``, ``ptCount``, then the points (or each level's).
+
+    An empty cache is one empty tag. ``quote``: write ``"`` in text as ``&quot;``.
+    """
+    checked(cache)
+    entities = {'"': "&quot;"} if quote else {}
+
+    def points(found: tuple[CachePoint, ...]) -> bytes:
+        out = []
+        for p in found:
+            code = b"" if p.format_code is None else b' formatCode="' + _attr(p.format_code) + b'"'
+            v = escape(p.text, entities).encode("utf-8")
+            out.append(b"<%spt idx=\"%d\"%s><%sv>%s</%sv></%spt>" % (
+                prefix, p.idx, code, prefix, v, prefix, prefix))  # fmt: skip
+        return b"".join(out)
+
+    count = b"" if cache.count is None else b'<%sptCount val="%d"/>' % (prefix, cache.count)
+    if isinstance(cache, MultiLevelStrCache):
+        levels = b"".join(
+            b"<%slvl>%s</%slvl>" % (prefix, points(lvl), prefix) if lvl else b"<%slvl/>" % prefix
+            for lvl in cache.levels
+        )
+        return _element(prefix, b"multiLvlStrCache", count + levels)
+    if isinstance(cache, NumCache):
+        name = b"numLit" if literal else b"numCache"
+        code = b""
+        if cache.format_code is not None:
+            text = escape(cache.format_code, entities).encode("utf-8")
+            code = b"<%sformatCode>%s</%sformatCode>" % (prefix, text, prefix)
+        held = code + count + points(cache.points)
+        return _element(prefix, name, held)
+    name = b"strLit" if literal else b"strCache"
+    return _element(prefix, name, count + points(cache.points))
+
+
+def _element(prefix: bytes, name: bytes, content: bytes) -> bytes:
+    if not content:
+        return b"<%s%s/>" % (prefix, name)
+    return b"<%s%s>%s</%s%s>" % (prefix, name, content, prefix, name)
+
+
+@dataclass(frozen=True, slots=True)
+class DataChange:
+    """What a series' data element is to hold (``Chart.set_data``)."""
+
+    type: str
+    reference: str | None = None
+    cache: Cache | None = None
+    text: str | None = None
+    keep_extensions: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class ExtensionChange:
+    """An extension written into an element's ``extLst`` (``Chart.set_extension``)."""
+
+    uri: str
+    content: bytes
+    namespaces: tuple[tuple[str, str], ...] = ()
+
+
+_UNSET = object()
+
+
+def with_changes(
+    data: bytes,
+    part: str,
+    references: Mapping[str, str] = {},
+    caches: Mapping[str, Cache | None] = {},
+    contents: Mapping[str, DataChange] = {},
+    extensions: Mapping[tuple[str, str], ExtensionChange | None] = {},
+) -> bytes:
+    """The part with the changes given, every other byte as stored.
+
+    ``references``: an ``f`` element's place to its text. ``caches``: a data element's place
+    (``.../ser/val``) to the cache its reference is to hold, ``None`` for none. ``contents``: a
+    data element's place to what it is to hold. ``extensions``: (an element's place, an ``ext``
+    uri) to the extension to write there, ``None`` to remove it.
 
     Raises:
-        KeyError: A place holds no ``f`` element.
+        KeyError: A place holds no element of the kind a change needs.
+        ValueError: Two changes meet in one element, or a cache cannot be written.
         PackageError: The part is not written in UTF-8.
     """
     if not _utf8(data):
         raise PackageError(f"{part}: written in an encoding other than UTF-8")
-    _, places = spans(data, part)
-    changes = []
-    for where, text in references.items():
-        span = places.get(where)
-        last = where.rpartition("/")[2].partition("[")[0]
-        if span is None or last.rpartition(":")[2].rpartition("}")[2] != "f":
-            raise KeyError(f"{part}: no reference at {where!r}")
-        start, end = span
+    root, places = spans(data, part)
+    reader = _Reader(part, 1 << 62)
+    ids = reader.walk(root) if extensions else {}
+    by_place = {ids[id(e)]: e for e in root.iter()} if extensions else {}
+    changes: list[tuple[int, int, bytes]] = []
+
+    def span(where: str, what: str) -> tuple[int, int]:
+        found = places.get(where)
+        if found is None:
+            raise KeyError(f"{part}: no {what} at {where!r}")
+        return found
+
+    def qname(start: int) -> bytes:
+        found = _NAME.match(data, start)
+        assert found is not None
+        return found[1]
+
+    def prefix_of(start: int) -> bytes:
+        name = qname(start)
+        return name.rpartition(b":")[0] + b":" if b":" in name else b""
+
+    def inner(start: int, end: int) -> tuple[int, int]:
+        """Where an element's content starts and ends (both at its tag's end if it is empty)."""
         head = _tag_end(data, start)
-        empty = data[head - 2 : head] == b"/>"
-        stored = b"" if empty else data[head : data.rindex(b"</", start, end)]
-        if not empty and _text_of(stored) == text:
+        if data[head - 2 : head] == b"/>":
+            return head, head
+        return head, data.rindex(b"</", start, end)
+
+    def held_ref(where: str) -> str | None:
+        return next((f"{where}/{r}" for r in _REFS if f"{where}/{r}" in places), None)
+
+    for where, text in references.items():
+        start, end = span(where, "reference")
+        last = where.rpartition("/")[2].partition("[")[0]
+        if last.rpartition(":")[2].rpartition("}")[2] != "f":
+            raise KeyError(f"{part}: no reference at {where!r}")
+        head, stop = inner(start, end)
+        stored = data[head:stop]
+        if head != stop and _text_of(stored) == text:
             continue  # the same reference: its element stays as stored
         quotes = {}
         if b"&quot;" in stored:
@@ -684,14 +828,117 @@ def with_references(data: bytes, part: str, references: Mapping[str, str]) -> by
         if b"&apos;" in stored:
             quotes["'"] = "&apos;"
         written = escape(text, quotes).encode("utf-8")
-        if empty:  # <c:f/>: written with its text inside
-            found = _NAME.match(data, start)
-            assert found is not None
-            new = data[start : head - 2].rstrip() + b">" + written + b"</" + found[1] + b">"
+        if head == stop and data[head - 2 : head] == b"/>":  # <c:f/>: given its text inside
+            new = data[start : head - 2].rstrip() + b">" + written + b"</" + qname(start) + b">"
         else:
-            new = data[start:head] + written + data[data.rindex(b"</", start, end) : end]
+            new = data[start:head] + written + data[stop:end]
         changes.append((start, end, new))
+
+    for where, cache in caches.items():
+        span(where, "data element")
+        ref = held_ref(where)
+        if ref is None:
+            raise KeyError(f"{part}: no reference at {where!r} to hold a cache")
+        r_start, r_end = places[ref]
+        p = prefix_of(r_start)
+        old = next((f"{ref}/{c}" for c in _CACHES if f"{ref}/{c}" in places), None)
+        quote = old is not None and _QUOTED.search(data, *places[old]) is not None
+        written = b"" if cache is None else cache_xml(cache, p, quote=quote)
+        if old is not None:
+            o_start, o_end = places[old]
+            kept = b"".join(  # what else the old cache held, its extensions
+                data[slice(*places[f"{old}/{k}"])] for k in ("extLst",) if f"{old}/{k}" in places
+            )
+            if cache is not None and kept:
+                written = written[: written.rindex(b"</")] + kept + written[written.rindex(b"</") :]
+            changes.append((o_start, o_end, written))
+        elif cache is not None:  # none stored: after the f
+            f = f"{ref}/f"
+            at = places[f][1] if f in places else inner(r_start, r_end)[0]
+            changes.append((at, at, written))
+
+    for where, change in contents.items():
+        start, end = span(where, "data element")
+        if change.type not in _TYPES:
+            raise ValueError(f"a data element holds one of {', '.join(_TYPES)}: {change.type!r}")
+        p = prefix_of(start)
+        t = change.type.encode()
+        quote = _QUOTED.search(data, start, end) is not None
+        if change.type == "v":
+            body = b"<%sv>%s</%sv>" % (p, escape(change.text or "").encode("utf-8"), p)
+        elif change.type in ("numLit", "strLit"):
+            if change.cache is None or isinstance(change.cache, MultiLevelStrCache) or (
+                isinstance(change.cache, NumCache) != (change.type == "numLit")):  # fmt: skip
+                raise ValueError(f"a {change.type} needs its points as a matching cache")
+            body = cache_xml(change.cache, p, literal=True, quote=quote)
+        else:
+            formula = b"<%sf>%s</%sf>" % (p, escape(change.reference or "").encode("utf-8"), p)
+            held = b"" if change.cache is None else cache_xml(change.cache, p, quote=quote)
+            old = held_ref(where)
+            kept = b""
+            if change.keep_extensions and old is not None and f"{old}/extLst" in places:
+                kept = data[slice(*places[f"{old}/extLst"])]
+            body = b"<%s%s>%s%s%s</%s%s>" % (p, t, formula, held, kept, p, t)
+        head, stop = inner(start, end)
+        if head == stop and data[head - 2 : head] == b"/>":
+            new = data[start : head - 2].rstrip() + b">" + body + b"</" + qname(start) + b">"
+        else:
+            new = data[start:head] + body + data[stop:end]
+        changes.append((start, end, new))
+
+    for (where, uri), ext in extensions.items():
+        start, end = span(where, "element")
+        p = prefix_of(start)
+        lst = f"{where}/extLst"
+        stored_ext = None
+        if lst in places:
+            k = 0
+            while (place := f"{lst}/ext" + (f"[{k}]" if k else "")) in places:
+                element = by_place.get(place)
+                if element is not None and element.get("uri") == uri:
+                    stored_ext = place
+                    break
+                k += 1
+        written = b""
+        if ext is not None:
+            declared = b"".join(
+                b' xmlns:%s="%s"' % (n.encode(), _attr(u)) for n, u in ext.namespaces
+            )
+            written = b'<%sext uri="%s"%s>%s</%sext>' % (p, _attr(uri), declared, ext.content, p)
+            _well_formed(written, data, part)
+        if stored_ext is not None:
+            changes.append((*places[stored_ext], written))
+        elif ext is not None and lst in places:
+            l_start, l_end = places[lst]
+            at = inner(l_start, l_end)[1]
+            changes.append((at, at, written))
+        elif ext is not None:
+            head, stop = inner(start, end)
+            if head == stop and data[head - 2 : head] == b"/>":
+                new = data[start : head - 2].rstrip() + b"><%sextLst>%s</%sextLst></%s>" % (
+                    p, written, p, qname(start))  # fmt: skip
+                changes.append((start, end, new))
+            else:
+                changes.append((stop, stop, b"<%sextLst>%s</%sextLst>" % (p, written, p)))
+
+    changes.sort()
+    for (_, a_end, _), (b_start, _, _) in itertools.pairwise(changes):
+        if b_start < a_end:
+            raise ValueError(f"{part}: two changes meet in one element")
     out = bytearray(data)
-    for start, end, new in sorted(changes, reverse=True):
+    for start, end, new in reversed(changes):
         out[start:end] = new
     return bytes(out)
+
+
+def _well_formed(element: bytes, data: bytes, part: str) -> None:
+    """Refuse an extension that is not XML, under the root's own namespace declarations."""
+    found = _ROOT.search(data)
+    assert found is not None  # the part was parsed
+    root = data[found.start() : _tag_end(data, found.start())]
+    name = _NAME.match(root)
+    assert name is not None
+    try:
+        ET.fromstring(root[:-1].rstrip(b"/") + b">" + element + b"</" + name[1] + b">")
+    except ET.ParseError as exc:
+        raise ValueError(f"{part}: an extension that is not XML: {exc}") from exc

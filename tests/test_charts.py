@@ -232,3 +232,164 @@ def test_both_branches_of_an_alternate_frame_are_found():
         "<c:chart r:id='rId3'/></xdr:twoCellAnchor>"
     )
     assert _charts.chart_ids(anchor) == [("rId2", "Choice"), ("rId1", "Fallback"), ("rId3", None)]
+
+
+# Caches, data and extensions written --------------------------------------------------------
+
+SER = "chart/plotArea/barChart/ser"
+DataChange = _charts.DataChange
+
+
+COMPACT = PART.replace(b"\n", b"")  # whitespace between elements is not written again
+
+
+def _changed(**changes) -> bytes:  # type: ignore[no-untyped-def]
+    return _charts.with_changes(COMPACT, "p", **changes)
+
+
+def test_a_cache_is_written_as_given_its_reference_kept():
+    cache = NumCache("0.0", 3, (CachePoint(0, "2", 2.0), CachePoint(2, "0.5", 0.5, "0%")))
+    out = _changed(caches={f"{SER}/val": cache})
+    written = (b'<c:numCache><c:formatCode>0.0</c:formatCode><c:ptCount val="3"/>'
+               b'<c:pt idx="0"><c:v>2</c:v></c:pt><c:pt idx="2" formatCode="0%"><c:v>0.5</c:v>'
+               b"</c:pt></c:numCache>")  # fmt: skip
+    start = COMPACT.index(b"<c:numCache>")
+    end = COMPACT.index(b"</c:numCache>") + len(b"</c:numCache>")
+    assert out == COMPACT[:start] + written + COMPACT[end:]
+    assert _chart(out).series[0].val.cache == cache
+
+
+def test_a_cache_given_back_as_read_reproduces_its_bytes():
+    chart = _chart()
+    caches = {d.where: d.cache for s in chart.series for d in (s.cat, s.val) if d is not None}
+    assert _changed(caches=caches) == COMPACT
+
+
+def test_a_cache_removed_or_added_after_its_reference():
+    gone = _changed(caches={f"{SER}/val": None})
+    assert b"<c:numCache>" not in gone
+    assert b"<c:f>Data!$C$2:$C$4</c:f></c:numRef>" in gone
+    back = _charts.with_changes(gone, "p", caches={f"{SER}/val": NumCache(None, 0)})
+    assert b'<c:f>Data!$C$2:$C$4</c:f><c:numCache><c:ptCount val="0"/></c:numCache>' in back
+
+
+def test_a_multi_level_cache_writes_its_levels_in_order():
+    cache = MultiLevelStrCache(2, ((CachePoint(0, "a"), CachePoint(1, "b")), ()))
+    out = _changed(caches={f"{SER}/cat": cache})
+    written = (
+        b'<c:multiLvlStrCache><c:ptCount val="2"/><c:lvl><c:pt idx="0"><c:v>a</c:v>'
+        b'</c:pt><c:pt idx="1"><c:v>b</c:v></c:pt></c:lvl><c:lvl/></c:multiLvlStrCache>'
+    )
+    assert written in out
+
+
+@pytest.mark.parametrize(
+    ("cache", "message"),
+    [
+        (NumCache(None, 3, (CachePoint(1, "1"), CachePoint(1, "2"))), "in order"),
+        (NumCache(None, 3, (CachePoint(2, "1"), CachePoint(0, "2"))), "in order"),
+        (StrCache(2, (CachePoint(2, "x"),)), "past its count"),
+        (StrCache(-1), "below 0"),
+    ],
+)
+def test_a_cache_that_cannot_be_written_is_refused(cache, message):
+    with pytest.raises(ValueError, match=message):
+        _changed(caches={f"{SER}/val": cache})
+
+
+def test_a_data_element_is_given_a_new_reference_its_extensions_kept():
+    ext = b'</c:numCache><c:extLst><c:ext uri="u"/></c:extLst></c:numRef>'
+    stored = COMPACT.replace(b"</c:numCache></c:numRef>", ext)
+    lost = DataChange("numRef", "S!#REF!", NumCache("General", 1, (CachePoint(0, "1", 1.0),)))
+    out = _charts.with_changes(stored, "p", contents={f"{SER}/val": lost})
+    assert (b'<c:val><c:numRef><c:f>S!#REF!</c:f><c:numCache><c:formatCode>General</c:formatCode>'
+            b'<c:ptCount val="1"/><c:pt idx="0"><c:v>1</c:v></c:pt></c:numCache>'
+            b'<c:extLst><c:ext uri="u"/></c:extLst></c:numRef></c:val>') in out  # fmt: skip
+    bare = DataChange("numRef", "#REF!", keep_extensions=False)
+    out = _charts.with_changes(stored, "p", contents={f"{SER}/val": bare})
+    assert b"<c:val><c:numRef><c:f>#REF!</c:f></c:numRef></c:val>" in out
+
+
+def test_a_data_element_may_hold_another_kind():
+    out = _changed(contents={
+        f"{SER}/cat": DataChange("multiLvlStrRef", "(S!#REF!,S!#REF!)"),
+        f"{SER}/tx": DataChange("strRef", "S!$A$1", StrCache(1, (CachePoint(0, "#REF!"),))),
+    })  # fmt: skip
+    series = _chart(out).series[0]
+    assert (series.cat.type, series.cat.reference, series.cat.cache) == (
+        "multiLvlStrRef", "(S!#REF!,S!#REF!)", None)  # fmt: skip
+    assert series.tx.cache == StrCache(1, (CachePoint(0, "#REF!"),))
+    lit = _changed(contents={f"{SER}/val": DataChange("numLit", cache=NumCache(None, 1, (
+        CachePoint(0, "3", 3.0),)))})  # fmt: skip
+    assert _chart(lit).series[0].val.type == "numLit"
+    named = _changed(contents={f"{SER}/tx": DataChange("v", text="A & B")})
+    assert b"<c:tx><c:v>A &amp; B</c:v></c:tx>" in named
+
+
+@pytest.mark.parametrize(
+    "change",
+    [DataChange("pivotRef"), DataChange("numLit", cache=StrCache(1)), DataChange("strLit")],
+)
+def test_a_data_element_s_content_must_be_one_it_can_hold(change):
+    with pytest.raises(ValueError, match=r"holds one of|matching cache"):
+        _changed(contents={f"{SER}/val": change})
+
+
+C15_URI = "{02D57815-91ED-43cb-92C2-25804820EDAC}"
+C15_NS = {"c15": "http://schemas.microsoft.com/office/drawing/2012/chart"}
+
+
+def test_an_extension_is_replaced_added_or_removed():
+    title = b"<c15:filteredSeriesTitle><c15:tx><c:strRef><c15:f>S!#REF!</c15:f></c:strRef></c15:tx>"
+    title += b"</c15:filteredSeriesTitle>"
+    ext = _charts.ExtensionChange(C15_URI, title, tuple(C15_NS.items()))
+    out = _changed(extensions={(SER, C15_URI): ext})
+    assert out.count(b"<c:ext ") == 1
+    assert b'<c:ext uri="' + C15_URI.encode() + b'" xmlns:c15=' in out
+    assert [r.text for r in _chart(out).references][-1] == "S!#REF!"
+    added = _changed(extensions={(SER, "{X}"): _charts.ExtensionChange("{X}", b"<c:x/>")})
+    assert added.count(b"<c:ext ") == 2
+    gone = _changed(extensions={(SER, C15_URI): None})
+    assert b"filteredSeriesTitle" not in gone
+    made = _changed(extensions={(f"{SER}/val/numRef", "{X}"): _charts.ExtensionChange(
+        "{X}", b"<c:x/>")})  # fmt: skip
+    assert b'</c:numCache><c:extLst><c:ext uri="{X}"><c:x/></c:ext></c:extLst></c:numRef>' in made
+
+
+def test_an_extension_that_is_not_xml_is_refused():
+    with pytest.raises(ValueError, match="not XML"):
+        _changed(extensions={(SER, "{X}"): _charts.ExtensionChange("{X}", b"<c15:x>")})
+
+
+def test_two_changes_in_one_element_are_refused():
+    with pytest.raises(ValueError, match="meet in one element"):
+        _changed(references={VAL: "S!$A$1"}, contents={f"{SER}/val": DataChange("numRef", "x")})
+
+
+def test_the_editing_package_writes_a_cache_and_nothing_else():
+    with zipfile.ZipFile(DRAWINGS) as z:
+        stored = {n: z.read(n) for n in z.namelist()}
+    part = "xl/charts/chart1.xml"
+    with xlio.open(DRAWINGS) as book:
+        (chart,) = book["Drawings"].charts
+        where = chart.series[0].val.where
+        cache = chart.series[0].val.cache
+    same = _saved(lambda p: p.chart(part).set_cache(where, cache))
+    assert same[part] == stored[part]
+    changed = _saved(lambda p: p.chart(part).set_cache(where, NumCache("General", 1, (
+        CachePoint(0, "7"),))))  # fmt: skip
+    assert {n for n in stored if changed[n] != stored[n]} == {part}
+    with pytest.raises(ValueError, match="in order"), xlio.edit.open(DRAWINGS) as package:
+        package.chart(part).set_cache(where, NumCache(None, 2, (CachePoint(1, "1"),
+                                                                CachePoint(0, "2"))))  # fmt: skip
+
+
+def test_an_empty_cache_is_one_tag_and_quotes_follow_the_stored_form():
+    assert _charts.cache_xml(NumCache(None, None), b"c:") == b"<c:numCache/>"
+    stored = COMPACT.replace(b"<c:formatCode>General</c:formatCode>",
+                             b"<c:formatCode>&quot;$&quot;#,##0</c:formatCode>")  # fmt: skip
+    cache = _chart(stored).series[0].val.cache
+    assert cache.format_code == '"$"#,##0'
+    assert _charts.with_changes(stored, "p", caches={f"{SER}/val": cache}) == stored
+    plain = _charts.with_changes(COMPACT, "p", caches={f"{SER}/val": cache})
+    assert b'<c:formatCode>"$"#,##0</c:formatCode>' in plain

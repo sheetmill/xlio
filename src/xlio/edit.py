@@ -4166,9 +4166,109 @@ class Chart:
         Raises:
             ValueError: The text holds a character XML cannot.
         """
-        if _XML_ILLEGAL.search(text):
-            raise ValueError(f"{where}: a character XML cannot hold")
-        self._package._chart_references.setdefault(self.part, {})[where] = text
+        _xml_text(where, text)
+        self._changes().references[where] = text
+
+    def set_cache(
+        self, where: str, cache: xlio.NumCache | xlio.StrCache | xlio.MultiLevelStrCache | None
+    ) -> None:
+        """Give the reference that the data element at ``where`` holds the cache ``cache``.
+
+        ``where`` is a series' data element (``ChartData.where``: ``.../ser/val``). The cache is
+        written as given: ``formatCode``, ``ptCount`` and the points in order, each with its own
+        ``formatCode`` if it has one (a multi-level cache's levels in the order given); its
+        reference and extensions stay as stored, and so does anything else the old cache held
+        (its ``extLst``). ``None`` removes the cache. Checked when the package is written:
+        ``KeyError`` where the element holds no reference.
+
+        Raises:
+            ValueError: A point's index is below 0, out of order, used twice or past the
+                cache's count, or a text holds a character XML cannot.
+        """
+        if cache is not None:
+            _charts.checked(cache)
+            _cache_text(where, cache)
+        self._changes().caches[where] = cache
+
+    def set_data(
+        self,
+        where: str,
+        type: str,  # noqa: A002 - the element's name, as ChartData.type
+        *,
+        reference: str | None = None,
+        cache: xlio.NumCache | xlio.StrCache | xlio.MultiLevelStrCache | None = None,
+        text: str | None = None,
+        keep_extensions: bool = True,
+    ) -> None:
+        """Make the data element at ``where`` hold a new reference, literal or typed name.
+
+        ``type`` names what it holds, as ``ChartData.type``: ``numRef``, ``strRef`` or
+        ``multiLvlStrRef`` (the reference's text ``reference``, written as given, ``#REF!``
+        included, and its ``cache`` or none), ``numLit`` or ``strLit`` (the points of
+        ``cache``, a ``NumCache`` or a ``StrCache``), or ``v`` (the name ``text``). With
+        ``keep_extensions``, the extensions of the reference it held go into the new one.
+
+        Raises:
+            ValueError: ``type`` is none of these, its cache does not match it, or a cache or
+                text cannot be written.
+        """
+        if type not in _charts._TYPES:
+            raise ValueError(f"a data element holds one of {', '.join(_charts._TYPES)}: {type!r}")
+        for given in (reference, text):
+            if given is not None:
+                _xml_text(where, given)
+        if cache is not None:
+            _charts.checked(cache)
+            _cache_text(where, cache)
+        change = _charts.DataChange(type, reference, cache, text, keep_extensions)
+        self._changes().contents[where] = change
+
+    def set_extension(
+        self,
+        where: str,
+        uri: str,
+        content: bytes | None,
+        namespaces: Mapping[str, str] | None = None,
+    ) -> None:
+        """Write the extension ``uri`` into the ``extLst`` of the element at ``where``.
+
+        ``content`` is the extension's children as XML (``b"<c15:filteredSeriesTitle>..."``),
+        written as given inside an ``ext`` element whose ``uri`` is ``uri`` and which declares
+        ``namespaces`` (prefix to URI); an ``ext`` of that ``uri`` the element holds is replaced,
+        and the element is given an ``extLst`` where it has none. ``None`` removes the extension.
+        Checked when the package is written: ``ValueError`` where the extension is not XML.
+        """
+        given = None if content is None else _charts.ExtensionChange(
+            uri, content, tuple((namespaces or {}).items()))  # fmt: skip
+        self._changes().extensions[where, uri] = given
+
+    def _changes(self) -> _ChartChanges:
+        return self._package._chart_changes.setdefault(self.part, _ChartChanges())
+
+
+@dataclasses.dataclass
+class _ChartChanges:
+    """A chart part's changes waiting to be written."""
+
+    references: dict[str, str] = dataclasses.field(default_factory=dict)
+    caches: dict[str, Any] = dataclasses.field(default_factory=dict)
+    contents: dict[str, Any] = dataclasses.field(default_factory=dict)
+    extensions: dict[tuple[str, str], Any] = dataclasses.field(default_factory=dict)
+
+
+def _xml_text(where: str, text: str) -> None:
+    if _XML_ILLEGAL.search(text):
+        raise ValueError(f"{where}: a character XML cannot hold")
+
+
+def _cache_text(where: str, cache: Any) -> None:
+    levels = cache.levels if isinstance(cache, xlio.MultiLevelStrCache) else (cache.points,)
+    for point in (p for level in levels for p in level):
+        _xml_text(where, point.text)
+        if point.format_code is not None:
+            _xml_text(where, point.format_code)
+    if getattr(cache, "format_code", None) is not None:
+        _xml_text(where, cache.format_code)
 
 
 class Package:
@@ -4208,7 +4308,7 @@ class Package:
         self._stored_digests: dict[str, str | None] = {}  # a cache part -> its stored source's
         # (sheet, range) -> the stored cells there holding a value or a formula
         self._stored_held: dict[tuple[str, str], tuple[tuple[int, int], ...]] = {}
-        self._chart_references: dict[str, dict[str, str]] = {}  # part -> where -> text
+        self._chart_changes: dict[str, _ChartChanges] = {}  # a chart part's changes waiting
         self.platform: Platform = platform
         """The platform whose rules the edit follows (``"windows"`` or ``"mac"``)."""
 
@@ -4786,8 +4886,10 @@ class Package:
             for v in views:
                 if isinstance(v, _slicer_parts.RemoveView) and v.cache is not None:
                     _slicer_parts.remove_cache(edit, self.workbook_part, v.kind, v.cache)
-        for part, references in self._chart_references.items():
-            edit.set(part, _charts.with_references(edit.read(part), part, references))
+        for part, c in self._chart_changes.items():
+            data = edit.read(part)
+            edit.set(part, _charts.with_changes(
+                data, part, c.references, c.caches, c.contents, c.extensions))  # fmt: skip
         for before, after in self._cache_edits:
             if edit.exists(before.part):
                 data = edit.read(before.part)

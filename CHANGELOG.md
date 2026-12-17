@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Package.chart(part)` changes a chart's references (`Chart.set_reference`): when the
   package is written, the element named is given its new text and every other byte of the part
   is kept as stored.
+- The editing chart writes a series' data and caches as given: `Chart.set_cache` gives a
+  reference its cache (`formatCode`, `ptCount`, the points with their own `formatCode`, a
+  multi-level cache's levels in order) or removes it, keeping the reference and its extensions;
+  `Chart.set_data` makes a data element hold a `numRef`, `strRef` or `multiLvlStrRef` with its
+  text and cache, a literal or a typed name; `Chart.set_extension` writes, replaces or removes an
+  extension in an element's `extLst`. A cache given back as read is written as it was stored.
 
 ## [0.10.1] - 2026-12-16
 
