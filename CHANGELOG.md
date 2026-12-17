@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Reading a pivot cache's records (`PivotCache.records()`, and a pivot table's refresh) is
   faster: the tags and item indexes a records part repeats are each read once.
+- An edited package written again with no change since (`Package.save_to` into a new
+  `BytesIO`, `Package.workbook()`) gives the bytes of its last write without writing them again,
+  where that write drew no random identifier or clock value.
+- A save that may change a pivot cache's source reads the edited package back only where it
+  must: where every change waiting is a cell's value outside each marked cache's source, the
+  source is known to hold what it held. The stored source's digest is taken once per cache.
 
 ## [0.10.0] - 2026-12-15
 

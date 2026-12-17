@@ -1,6 +1,10 @@
 import pytest
 
+import xlio.edit
 from tests.watchdog import watch_session
+
+# What the editing package takes from memory is also worked out afresh and compared.
+xlio.edit._CHECK = True
 
 
 def pytest_sessionstart(session: pytest.Session) -> None:

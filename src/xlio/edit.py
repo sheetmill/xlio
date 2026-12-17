@@ -26,6 +26,8 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import datetime
+import functools
+import inspect
 import io
 import os
 import posixpath
@@ -4169,6 +4171,12 @@ class Package:
         self._reading: xlio.Workbook | None = None
         self._shapes: dict[str, tuple[object, _pivot_select.Shape | None]] = {}
         self._rules_made = 0
+        # The last write into an empty BytesIO, while no edit has been made since and if it drew
+        # no random or clock value: (its key, its bytes), given again for the same key.
+        self._last_write: tuple[tuple[object, ...], bytes] | None = None
+        self._stored_digests: dict[str, str | None] = {}  # a cache part -> its stored source's
+        # (sheet, range) -> the stored cells there holding a value or a formula
+        self._stored_held: dict[tuple[str, str], tuple[tuple[int, int], ...]] = {}
         self.platform: Platform = platform
         """The platform whose rules the edit follows (``"windows"`` or ``"mac"``)."""
 
@@ -4432,13 +4440,28 @@ class Package:
 
     def _stored_cells(self, sheet: str, ref: str) -> list[tuple[int, int]]:
         """The stored cells of ``ref`` on ``sheet`` holding a value or a formula."""
+        found = self._stored_held.get((sheet, ref))
+        if found is None:
+            if self._reading is None:
+                self._reading = xlio.Workbook(self._book)
+            found = self._stored_held[sheet, ref] = tuple(
+                (c.row, c.column)
+                for c in self._reading[sheet].cells(ref)
+                if c.value is not None or c.formula is not None
+            )
+        return list(found)
+
+    def _stored_reading(self, stored: Book) -> xlio.Workbook:
+        """The package as stored, read.
+
+        The one reading kept for it (``stored`` never changes), or a new one for another package
+        written along the way.
+        """
+        if stored is not self._book:
+            return xlio.Workbook(stored)
         if self._reading is None:
             self._reading = xlio.Workbook(self._book)
-        return [
-            (c.row, c.column)
-            for c in self._reading[sheet].cells(ref)
-            if c.value is not None or c.formula is not None
-        ]
+        return self._reading
 
     def _cells_part(self, name: str) -> str:
         """The part of the sheet holding cells named ``name``."""
@@ -4558,6 +4581,7 @@ class Package:
                 raise KeyError("the workbook has no styles part")
             self._styles_part = part
             self._styles = Styles(self._edit.read(part), self.platform, self._theme_fonts)
+            _changed()  # from now on the styles part is written from it (deflated)
         return self._styles
 
     def _theme_fonts(self) -> tuple[str, str] | None:
@@ -4674,7 +4698,7 @@ class Package:
         planned = [(s, change) for s in sheets if (change := s._layout()) is not None]
         if planned:
             styles = self.styles._edit
-            book = xlio.Workbook(stored)  # the sheets as stored; closed with the package
+            book = self._stored_reading(stored)  # the sheets as stored; closed with the package
             for s, change in planned:
                 cells, layouts[s.name], _ = plan(book[s.name], change, styles)
                 own = edits.setdefault(s.name, {})
@@ -4691,7 +4715,7 @@ class Package:
         left = {p.moved[0] for s in sheets for p in s._pivot_steps if p.moved is not None}
         parted = [s for s in sheets if s._parts_changed or s.part in left]
         if parted:
-            reading = xlio.Workbook(stored)
+            reading = self._stored_reading(stored)
             taken, ids = self._taken(reading, edit)
             views = [v for s in parted for v in s._views]
             for v in views:  # before the pivot tables' steps, which write its items
@@ -4763,7 +4787,10 @@ class Package:
             self._reading = xlio.Workbook(self._book)
         if cache.part not in self._reading.parts:
             return False
-        was = _pivot_stale.source_digest(self._reading, self._reading._pivot_cache(cache.part))
+        if cache.part not in self._stored_digests:  # the stored package's never changes
+            stored = self._reading._pivot_cache(cache.part)
+            self._stored_digests[cache.part] = _pivot_stale.source_digest(self._reading, stored)
+        was = self._stored_digests[cache.part]
         return was is not None and was == _pivot_stale.source_digest(book, cache)
 
     def _mark_stale(self, stack: ExitStack, edit: PackageEdit, source: _Source) -> None:
@@ -4791,26 +4818,88 @@ class Package:
         marked = clean()
         if not marked or not self._may_be_stale(marked, changed):
             return
+        kept = [part for part in marked if self._source_kept(part, changed)]
+        if len(kept) == len(marked) and not _CHECK:
+            return  # no source can differ: the edited package need not be read back
         temp = stack.enter_context(tempfile.TemporaryFile())  # noqa: SIM115
         edit.save_to(temp, source)
         temp.seek(0)
         with xlio.open(temp, limits=self._limits) as book:
             for part in marked:
-                cache = book._pivot_cache(part)
-                at = _pivot_stale.source_range(book, cache)
-                if isinstance(at, str):
+                if part in kept and not _CHECK:
                     continue
-                by_name = cache.source is not None and cache.source.name is not None
-                if not changed(book[at[0]].part) and not (
-                    by_name and (changed(self.workbook_part)
-                                 or any(changed(t.part) for t in book[at[0]].tables))
-                ):  # fmt: skip
+                if self._stays_clean(book, part, changed):
                     continue
-                if not changed(part) and self._same_source(book, cache):
-                    continue
-                found = _pivot_stale.compared(book, cache)
+                if part in kept:
+                    raise AssertionError(f"{part}: its source was taken as kept, and differs")
+                found = _pivot_stale.compared(book, _pivot_cache(book, part))
                 if not isinstance(found, str) and found[0]:
                     edit.set(part, with_clean_mark(edit.read(part), False))
+
+    def _stays_clean(self, book: xlio.Workbook, part: str, changed: Callable[[str], bool]) -> bool:
+        """Whether a marked cache keeps its mark without its source being compared."""
+        cache = _pivot_cache(book, part)
+        at = _pivot_stale.source_range(book, cache)
+        if isinstance(at, str):
+            return True
+        by_name = cache.source is not None and cache.source.name is not None
+        if not changed(book[at[0]].part) and not (
+            by_name and (changed(self.workbook_part)
+                         or any(changed(t.part) for t in book[at[0]].tables))
+        ):  # fmt: skip
+            return True
+        return not changed(part) and self._same_source(book, cache)
+
+    def _source_kept(self, part: str, changed: Callable[[str], bool]) -> bool:
+        """Whether the stored package alone shows a marked cache's source left as it is.
+
+        So where every change waiting is a cell's value, cached value or mark, none inside the
+        source's range, and no part a source is read from was replaced (the workbook part, the
+        cache's, the sheet's, the shared strings, the tables): only edited cells change in a
+        written sheet, and shared strings are only added. Then the source holds what it held.
+        """
+        if changed(part) or changed(self.workbook_part) or not self._only_cells():
+            return False
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        reading = self._reading
+        if part not in reading.parts:
+            return False
+        at = _pivot_stale.source_range(reading, reading._pivot_cache(part))
+        if isinstance(at, str):
+            return False
+        name, (r1, c1, r2, c2), _ = at
+        sheet = reading[name]
+        strings = [r.target_part for r in reading.parts.relationships(self.workbook_part)
+                   if r.type.endswith("/sharedStrings") and r.target_part is not None]  # fmt: skip
+        tables = [t.part for s in reading.sheets if s.kind == "worksheet" for t in s.tables]
+        if any(self._edit.changed(p) for p in (sheet.part, *strings, *tables)):
+            return False
+        if part not in self._stored_digests:
+            stored = reading._pivot_cache(part)
+            self._stored_digests[part] = _pivot_stale.source_digest(reading, stored)
+        if self._stored_digests[part] is None:
+            return False
+        edited = self._sheets.get(name)
+        if edited is None:
+            return True
+        at_cells = (*edited._cells, *edited._cached, *edited._marks)
+        return not any(r1 <= r <= r2 and c1 <= c <= c2 for r, c in at_cells)
+
+    def _only_cells(self) -> bool:
+        """Whether every change waiting is a sheet cell's value, cached value or mark."""
+        if self._book_edit is not None and self._book_edit.changed:
+            return False
+        if self._workbook_set or self._cache_edits:
+            return False
+        fresh = vars(Sheet("", ""))
+        for s in self._sheets.values():
+            for k, v in vars(s).items():
+                if k in _CELL_STATE or callable(v) or k not in fresh:
+                    continue
+                if v != fresh[k]:
+                    return False
+        return True
 
     def _may_be_stale(self, marked: Sequence[str], changed: Callable[[str], bool]) -> bool:
         """Whether the edit may have changed the source of a cache of ``marked``.
@@ -5144,6 +5233,38 @@ class Package:
             drop_calc_chain: Remove the calculation chain; without it, the chain loses the
                 entries of formulas the edits remove, as Excel's save prunes it.
         """
+        key = (_generation, self.platform, full_calc_on_load, drop_calc_chain)
+        empty = isinstance(out, io.BytesIO) and out.tell() == 0 and _length(out) == 0
+        if empty and self._last_write is not None and self._last_write[0] == key:
+            if _CHECK:
+                again = io.BytesIO()
+                self._write_fresh(again, full_calc_on_load, drop_calc_chain)
+                if again.getvalue() != self._last_write[1]:
+                    raise AssertionError("a remembered write differs from the package written now")
+            out.write(self._last_write[1])
+            return
+        before = self._write_state()
+        self._write_fresh(out, full_calc_on_load, drop_calc_chain)
+        if empty:
+            kept = self._write_state() == before
+            self._last_write = (key, cast(io.BytesIO, out).getvalue()) if kept else None
+
+    def _write_state(self) -> tuple[object, ...]:
+        """What a write may change and the next write reads.
+
+        The changes counted, the values drawn, the formats added to the styles (a merge's own)
+        and the package's counters. A write that leaves it as it was gives the same bytes
+        again; one that changes it (a merge's cells given new formats) is not given again.
+        """
+        styles = None if self._styles is None else self._styles._edit
+        grown = None if styles is None else (
+            sum(len(v) for v in styles._added.values()), len(styles._sorted))  # fmt: skip
+        return (_generation, _fresh.draws, grown, len(self._calculated_dxfs), self._rules_made,
+                len(self._shapes))  # fmt: skip
+
+    def _write_fresh(
+        self, out: BinaryIO, full_calc_on_load: bool | None, drop_calc_chain: bool
+    ) -> None:
         with ExitStack() as stack:
             edit, source = self._applied(stack, full_calc_on_load, drop_calc_chain)
             edit.save_to(out, source)
@@ -6365,3 +6486,61 @@ def open(  # noqa: A001 (as xlio.open)
         yield package
     finally:
         package.close()
+
+
+# A remembered write -----------------------------------------------------------------------------
+
+_generation = 0
+"""Counts the calls that may change an edit, any package's: a write is given again only while
+no such call has been made since it was written (``Package.save_to``)."""
+
+_CHECK = False
+"""Set by the tests: what an edit takes from memory (a write given again, a pivot source taken as
+kept) is also worked out afresh and compared."""
+
+_READ_ONLY: dict[type, frozenset[str]] = {
+    Styles: frozenset({"first_identical", "data", "differential"}),
+    Workbook: frozenset({"stale_pivot_caches", "pivot_formats_dropped"}),
+    Package: frozenset({"sheet", "exists", "read", "relationships", "free_name", "save_to",
+                        "save", "workbook", "close"}),
+}  # fmt: skip
+"""The public methods that change no edit; every other public method counts as a change."""
+
+
+def _length(out: io.BytesIO) -> int:
+    with out.getbuffer() as view:
+        return view.nbytes
+
+
+_CELL_STATE = frozenset({"name", "part", "_cells", "_cached", "_marks", "_book", "_package",
+                         "_edit_platform"})  # fmt: skip
+"""A sheet's fields that are no change but its cells' (and the package's links to it)."""
+
+
+def _pivot_cache(book: xlio.Workbook, part: str) -> xlio.PivotCache:
+    return book._pivot_cache(part)
+
+
+def _changed() -> None:
+    """Count a change (``_generation``)."""
+    global _generation
+    _generation += 1
+
+
+def _counted(method: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(method)
+    def call(*args: Any, **kwargs: Any) -> Any:
+        _changed()
+        return method(*args, **kwargs)
+
+    return call
+
+
+for _class in (Styles, Sheet, Workbook, Package):
+    for _name, _method in list(vars(_class).items()):
+        if (
+            not _name.startswith("_")
+            and inspect.isfunction(_method)
+            and _name not in _READ_ONLY.get(_class, frozenset())
+        ):
+            setattr(_class, _name, _counted(_method))
