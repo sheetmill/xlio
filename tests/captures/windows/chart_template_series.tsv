@@ -1,0 +1,476 @@
+# suite: chart_template_series
+# generator: capture/chart_template.py
+# method: the job beside this file opens a copy of the base (capture/chart_template.py),
+#   selects a range and inserts a chart by the Insert tab's key tips (press_keys), and
+#   saves an .xlsx copy
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96,
+#       "usable_pt": [
+#        1920,
+#        863.25
+#       ]
+#      },
+#      "found": {
+#       "excel_window_points": [
+#        -5.0,
+#        -6.0,
+#        1932.0,
+#        1056.0
+#       ],
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96,
+#       "usable_pt": [
+#        1920.0,
+#        863.25
+#       ]
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       210.0,
+#       297.0
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 6023,
+#      "sha256": "8fb3887f9f6541b25dd42d4872ad2fb4974a9620813e07955eff5ea65b2ee6ba"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 6023,
+#      "sha256": "8fb3887f9f6541b25dd42d4872ad2fb4974a9620813e07955eff5ea65b2ee6ba"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 6023,
+#      "sha256": "8fb3887f9f6541b25dd42d4872ad2fb4974a9620813e07955eff5ea65b2ee6ba"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4903,
+#      "sha256": "7059886ab2540c353d8c628c1597c5c7f7714d15e38cc00f82c7c61b7e209208"
+#     }
+#    },
+#    "job_id": "xlio-20261217-200427-chart-series",
+#    "manifest_sha256": "6cd41ca884c05ac6a29236083c6016ef17a133299a4c93721fd1385d3d39d89d",
+#    "runner_version": "0.1.114"
+#   }
+case	kind	index	xml
+barChart_col_7	name	[Content_Types].xml	
+barChart_col_7	part	[Content_Types].xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/><Override PartName="/xl/charts/style1.xml" ContentType="application/vnd.ms-office.chartstyle+xml"/><Override PartName="/xl/charts/colors1.xml" ContentType="application/vnd.ms-office.chartcolorstyle+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+barChart_col_7	name	_rels/.rels	
+barChart_col_7	name	docProps/app.xml	
+barChart_col_7	name	docProps/core.xml	
+barChart_col_7	name	xl/_rels/workbook.xml.rels	
+barChart_col_7	name	xl/charts/_rels/chart1.xml.rels	
+barChart_col_7	part	xl/charts/_rels/chart1.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.microsoft.com/office/2011/relationships/chartColorStyle" Target="colors1.xml"/><Relationship Id="rId1" Type="http://schemas.microsoft.com/office/2011/relationships/chartStyle" Target="style1.xml"/></Relationships>
+barChart_col_7	name	xl/charts/chart1.xml	
+barChart_col_7	part	xl/charts/chart1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:c16r2="http://schemas.microsoft.com/office/drawing/2015/06/chart"><c:date1904 val="0"/><c:lang val="en-US"/><c:roundedCorners val="0"/><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="c14" xmlns:c14="http://schemas.microsoft.com/office/drawing/2007/8/2/chart"><c14:style val="102"/></mc:Choice><mc:Fallback><c:style val="2"/></mc:Fallback></mc:AlternateContent><c:chart><c:title><c:overlay val="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr rot="0" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1400" b="0" i="0" u="none" strike="noStrike" kern="1200" spc="0" baseline="0"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/><c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:strRef><c:f>Data!$B$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S1</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:solidFill><a:schemeClr val="accent1"/></a:solidFill><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:invertIfNegative val="0"/><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$B$7:$B$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>16</c:v></c:pt><c:pt idx="1"><c:v>17</c:v></c:pt><c:pt idx="2"><c:v>18</c:v></c:pt><c:pt idx="3"><c:v>19</c:v></c:pt><c:pt idx="4"><c:v>20</c:v></c:pt><c:pt idx="5"><c:v>21</c:v></c:pt><c:pt idx="6"><c:v>22</c:v></c:pt><c:pt idx="7"><c:v>23</c:v></c:pt></c:numCache></c:numRef></c:val><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000000-2EDC-4FFF-976C-ECAC4134D567}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:strRef><c:f>Data!$C$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S2</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:solidFill><a:schemeClr val="accent2"/></a:solidFill><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:invertIfNegative val="0"/><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$C$7:$C$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>26</c:v></c:pt><c:pt idx="1"><c:v>27</c:v></c:pt><c:pt idx="2"><c:v>28</c:v></c:pt><c:pt idx="3"><c:v>29</c:v></c:pt><c:pt idx="4"><c:v>30</c:v></c:pt><c:pt idx="5"><c:v>31</c:v></c:pt><c:pt idx="6"><c:v>32</c:v></c:pt><c:pt idx="7"><c:v>33</c:v></c:pt></c:numCache></c:numRef></c:val><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000001-2EDC-4FFF-976C-ECAC4134D567}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="2"/><c:order val="2"/><c:tx><c:strRef><c:f>Data!$D$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S3</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:solidFill><a:schemeClr val="accent3"/></a:solidFill><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:invertIfNegative val="0"/><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$D$7:$D$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>36</c:v></c:pt><c:pt idx="1"><c:v>37</c:v></c:pt><c:pt idx="2"><c:v>38</c:v></c:pt><c:pt idx="3"><c:v>39</c:v></c:pt><c:pt idx="4"><c:v>40</c:v></c:pt><c:pt idx="5"><c:v>41</c:v></c:pt><c:pt idx="6"><c:v>42</c:v></c:pt><c:pt idx="7"><c:v>43</c:v></c:pt></c:numCache></c:numRef></c:val><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000002-2EDC-4FFF-976C-ECAC4134D567}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="3"/><c:order val="3"/><c:tx><c:strRef><c:f>Data!$E$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S4</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:solidFill><a:schemeClr val="accent4"/></a:solidFill><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:invertIfNegative val="0"/><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$E$7:$E$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>46</c:v></c:pt><c:pt idx="1"><c:v>47</c:v></c:pt><c:pt idx="2"><c:v>48</c:v></c:pt><c:pt idx="3"><c:v>49</c:v></c:pt><c:pt idx="4"><c:v>50</c:v></c:pt><c:pt idx="5"><c:v>51</c:v></c:pt><c:pt idx="6"><c:v>52</c:v></c:pt><c:pt idx="7"><c:v>53</c:v></c:pt></c:numCache></c:numRef></c:val><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000003-2EDC-4FFF-976C-ECAC4134D567}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="4"/><c:order val="4"/><c:tx><c:strRef><c:f>Data!$F$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S5</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:solidFill><a:schemeClr val="accent5"/></a:solidFill><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:invertIfNegative val="0"/><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$F$7:$F$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>56</c:v></c:pt><c:pt idx="1"><c:v>57</c:v></c:pt><c:pt idx="2"><c:v>58</c:v></c:pt><c:pt idx="3"><c:v>59</c:v></c:pt><c:pt idx="4"><c:v>60</c:v></c:pt><c:pt idx="5"><c:v>61</c:v></c:pt><c:pt idx="6"><c:v>62</c:v></c:pt><c:pt idx="7"><c:v>63</c:v></c:pt></c:numCache></c:numRef></c:val><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000004-2EDC-4FFF-976C-ECAC4134D567}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="5"/><c:order val="5"/><c:tx><c:strRef><c:f>Data!$G$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S6</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:solidFill><a:schemeClr val="accent6"/></a:solidFill><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:invertIfNegative val="0"/><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$G$7:$G$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>66</c:v></c:pt><c:pt idx="1"><c:v>67</c:v></c:pt><c:pt idx="2"><c:v>68</c:v></c:pt><c:pt idx="3"><c:v>69</c:v></c:pt><c:pt idx="4"><c:v>70</c:v></c:pt><c:pt idx="5"><c:v>71</c:v></c:pt><c:pt idx="6"><c:v>72</c:v></c:pt><c:pt idx="7"><c:v>73</c:v></c:pt></c:numCache></c:numRef></c:val><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000005-2EDC-4FFF-976C-ECAC4134D567}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="6"/><c:order val="6"/><c:tx><c:strRef><c:f>Data!$H$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S7</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:solidFill><a:schemeClr val="accent1"><a:lumMod val="60000"/></a:schemeClr></a:solidFill><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:invertIfNegative val="0"/><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$H$7:$H$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>76</c:v></c:pt><c:pt idx="1"><c:v>77</c:v></c:pt><c:pt idx="2"><c:v>78</c:v></c:pt><c:pt idx="3"><c:v>79</c:v></c:pt><c:pt idx="4"><c:v>80</c:v></c:pt><c:pt idx="5"><c:v>81</c:v></c:pt><c:pt idx="6"><c:v>82</c:v></c:pt><c:pt idx="7"><c:v>83</c:v></c:pt></c:numCache></c:numRef></c:val><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000006-2EDC-4FFF-976C-ECAC4134D567}"/></c:ext></c:extLst></c:ser><c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls><c:gapWidth val="219"/><c:overlap val="-27"/><c:axId val="188524272"/><c:axId val="188527152"/></c:barChart><c:catAx><c:axId val="188524272"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:noFill/><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr rot="-60000000" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900" b="0" i="0" u="none" strike="noStrike" kern="1200" baseline="0"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr><c:crossAx val="188527152"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx><c:valAx><c:axId val="188527152"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr></c:majorGridlines><c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr rot="-60000000" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900" b="0" i="0" u="none" strike="noStrike" kern="1200" baseline="0"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr><c:crossAx val="188524272"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr rot="0" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900" b="0" i="0" u="none" strike="noStrike" kern="1200" baseline="0"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/><c:showDLblsOverMax val="0"/><c:extLst><c:ext uri="{56B9EC1D-385E-4148-901F-78D8002777C0}" xmlns:c16r3="http://schemas.microsoft.com/office/drawing/2017/03/chart"><c16r3:dataDisplayOptions16><c16r3:dispNaAsBlank val="1"/></c16r3:dataDisplayOptions16></c:ext></c:extLst></c:chart><c:spPr><a:solidFill><a:schemeClr val="bg1"/></a:solidFill><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr/></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr><c:printSettings><c:headerFooter/><c:pageMargins b="0.75" l="0.7" r="0.7" t="0.75" header="0.3" footer="0.3"/><c:pageSetup/></c:printSettings></c:chartSpace>
+barChart_col_7	name	xl/charts/colors1.xml	
+barChart_col_7	sha256	xl/charts/colors1.xml	04fefba7d31853fa0aa636e5c8b8e308fc3126a9b48a1f4490947fff91d5a92f
+barChart_col_7	size	xl/charts/colors1.xml	878
+barChart_col_7	colors	meth	cycle
+barChart_col_7	colors	id	10
+barChart_col_7	colors	color	schemeClr:accent1 schemeClr:accent2 schemeClr:accent3 schemeClr:accent4 schemeClr:accent5 schemeClr:accent6
+barChart_col_7	colors	variation	none
+barChart_col_7	colors	variation	lumMod:60000
+barChart_col_7	colors	variation	lumMod:80000/lumOff:20000
+barChart_col_7	colors	variation	lumMod:80000
+barChart_col_7	colors	variation	lumMod:60000/lumOff:40000
+barChart_col_7	colors	variation	lumMod:50000
+barChart_col_7	colors	variation	lumMod:70000/lumOff:30000
+barChart_col_7	colors	variation	lumMod:70000
+barChart_col_7	colors	variation	lumMod:50000/lumOff:50000
+barChart_col_7	name	xl/charts/style1.xml	
+barChart_col_7	sha256	xl/charts/style1.xml	0e0d24920cb1a4b3d5d0faf9a3232f79ce9db0f4f3fd8d59d302c5bd04305e60
+barChart_col_7	size	xl/charts/style1.xml	9666
+barChart_col_7	style	id	201
+barChart_col_7	style	legend	lnRef=0 fillRef=0 effectRef=0 fontRef=minor color=schemeClr:tx1/lumMod:65000/lumOff:35000 defRPr=sz:900,kern:1200
+barChart_col_7	style	title	lnRef=0 fillRef=0 effectRef=0 fontRef=minor color=schemeClr:tx1/lumMod:65000/lumOff:35000 defRPr=sz:1400,b:0,kern:1200,spc:0,baseline:0
+barChart_col_7	name	xl/drawings/_rels/drawing1.xml.rels	
+barChart_col_7	part	xl/drawings/_rels/drawing1.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart1.xml"/></Relationships>
+barChart_col_7	name	xl/drawings/drawing1.xml	
+barChart_col_7	part	xl/drawings/drawing1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><xdr:twoCellAnchor><xdr:from><xdr:col>15</xdr:col><xdr:colOff>533400</xdr:colOff><xdr:row>20</xdr:row><xdr:rowOff>52387</xdr:rowOff></xdr:from><xdr:to><xdr:col>23</xdr:col><xdr:colOff>228600</xdr:colOff><xdr:row>34</xdr:row><xdr:rowOff>128587</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart 1"><a:extLst><a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}"><a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" id="{AD6E5690-E320-0CC5-CD32-65666F27F22D}"/></a:ext></a:extLst></xdr:cNvPr><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>
+barChart_col_7	name	xl/sharedStrings.xml	
+barChart_col_7	name	xl/styles.xml	
+barChart_col_7	name	xl/theme/theme1.xml	
+barChart_col_7	name	xl/workbook.xml	
+barChart_col_7	name	xl/worksheets/_rels/sheet1.xml.rels	
+barChart_col_7	name	xl/worksheets/sheet1.xml	
+lineChart_7	name	[Content_Types].xml	
+lineChart_7	part	[Content_Types].xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/><Override PartName="/xl/charts/style1.xml" ContentType="application/vnd.ms-office.chartstyle+xml"/><Override PartName="/xl/charts/colors1.xml" ContentType="application/vnd.ms-office.chartcolorstyle+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+lineChart_7	name	_rels/.rels	
+lineChart_7	name	docProps/app.xml	
+lineChart_7	name	docProps/core.xml	
+lineChart_7	name	xl/_rels/workbook.xml.rels	
+lineChart_7	name	xl/charts/_rels/chart1.xml.rels	
+lineChart_7	part	xl/charts/_rels/chart1.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.microsoft.com/office/2011/relationships/chartColorStyle" Target="colors1.xml"/><Relationship Id="rId1" Type="http://schemas.microsoft.com/office/2011/relationships/chartStyle" Target="style1.xml"/></Relationships>
+lineChart_7	name	xl/charts/chart1.xml	
+lineChart_7	part	xl/charts/chart1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:c16r2="http://schemas.microsoft.com/office/drawing/2015/06/chart"><c:date1904 val="0"/><c:lang val="en-US"/><c:roundedCorners val="0"/><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="c14" xmlns:c14="http://schemas.microsoft.com/office/drawing/2007/8/2/chart"><c14:style val="102"/></mc:Choice><mc:Fallback><c:style val="2"/></mc:Fallback></mc:AlternateContent><c:chart><c:title><c:overlay val="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr rot="0" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1400" b="0" i="0" u="none" strike="noStrike" kern="1200" spc="0" baseline="0"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/><c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:strRef><c:f>Data!$B$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S1</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:schemeClr val="accent1"/></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="none"/></c:marker><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$B$7:$B$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>16</c:v></c:pt><c:pt idx="1"><c:v>17</c:v></c:pt><c:pt idx="2"><c:v>18</c:v></c:pt><c:pt idx="3"><c:v>19</c:v></c:pt><c:pt idx="4"><c:v>20</c:v></c:pt><c:pt idx="5"><c:v>21</c:v></c:pt><c:pt idx="6"><c:v>22</c:v></c:pt><c:pt idx="7"><c:v>23</c:v></c:pt></c:numCache></c:numRef></c:val><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000000-848A-40E4-8F7C-64BC2F26A145}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:strRef><c:f>Data!$C$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S2</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:schemeClr val="accent2"/></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="none"/></c:marker><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$C$7:$C$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>26</c:v></c:pt><c:pt idx="1"><c:v>27</c:v></c:pt><c:pt idx="2"><c:v>28</c:v></c:pt><c:pt idx="3"><c:v>29</c:v></c:pt><c:pt idx="4"><c:v>30</c:v></c:pt><c:pt idx="5"><c:v>31</c:v></c:pt><c:pt idx="6"><c:v>32</c:v></c:pt><c:pt idx="7"><c:v>33</c:v></c:pt></c:numCache></c:numRef></c:val><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000001-848A-40E4-8F7C-64BC2F26A145}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="2"/><c:order val="2"/><c:tx><c:strRef><c:f>Data!$D$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S3</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:schemeClr val="accent3"/></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="none"/></c:marker><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$D$7:$D$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>36</c:v></c:pt><c:pt idx="1"><c:v>37</c:v></c:pt><c:pt idx="2"><c:v>38</c:v></c:pt><c:pt idx="3"><c:v>39</c:v></c:pt><c:pt idx="4"><c:v>40</c:v></c:pt><c:pt idx="5"><c:v>41</c:v></c:pt><c:pt idx="6"><c:v>42</c:v></c:pt><c:pt idx="7"><c:v>43</c:v></c:pt></c:numCache></c:numRef></c:val><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000002-848A-40E4-8F7C-64BC2F26A145}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="3"/><c:order val="3"/><c:tx><c:strRef><c:f>Data!$E$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S4</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:schemeClr val="accent4"/></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="none"/></c:marker><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$E$7:$E$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>46</c:v></c:pt><c:pt idx="1"><c:v>47</c:v></c:pt><c:pt idx="2"><c:v>48</c:v></c:pt><c:pt idx="3"><c:v>49</c:v></c:pt><c:pt idx="4"><c:v>50</c:v></c:pt><c:pt idx="5"><c:v>51</c:v></c:pt><c:pt idx="6"><c:v>52</c:v></c:pt><c:pt idx="7"><c:v>53</c:v></c:pt></c:numCache></c:numRef></c:val><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000003-848A-40E4-8F7C-64BC2F26A145}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="4"/><c:order val="4"/><c:tx><c:strRef><c:f>Data!$F$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S5</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:schemeClr val="accent5"/></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="none"/></c:marker><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$F$7:$F$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>56</c:v></c:pt><c:pt idx="1"><c:v>57</c:v></c:pt><c:pt idx="2"><c:v>58</c:v></c:pt><c:pt idx="3"><c:v>59</c:v></c:pt><c:pt idx="4"><c:v>60</c:v></c:pt><c:pt idx="5"><c:v>61</c:v></c:pt><c:pt idx="6"><c:v>62</c:v></c:pt><c:pt idx="7"><c:v>63</c:v></c:pt></c:numCache></c:numRef></c:val><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000004-848A-40E4-8F7C-64BC2F26A145}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="5"/><c:order val="5"/><c:tx><c:strRef><c:f>Data!$G$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S6</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:schemeClr val="accent6"/></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="none"/></c:marker><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$G$7:$G$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>66</c:v></c:pt><c:pt idx="1"><c:v>67</c:v></c:pt><c:pt idx="2"><c:v>68</c:v></c:pt><c:pt idx="3"><c:v>69</c:v></c:pt><c:pt idx="4"><c:v>70</c:v></c:pt><c:pt idx="5"><c:v>71</c:v></c:pt><c:pt idx="6"><c:v>72</c:v></c:pt><c:pt idx="7"><c:v>73</c:v></c:pt></c:numCache></c:numRef></c:val><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000005-848A-40E4-8F7C-64BC2F26A145}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="6"/><c:order val="6"/><c:tx><c:strRef><c:f>Data!$H$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S7</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:schemeClr val="accent1"><a:lumMod val="60000"/></a:schemeClr></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="none"/></c:marker><c:cat><c:strRef><c:f>Data!$A$7:$A$14</c:f><c:strCache><c:ptCount val="8"/><c:pt idx="0"><c:v>R1</c:v></c:pt><c:pt idx="1"><c:v>R2</c:v></c:pt><c:pt idx="2"><c:v>R3</c:v></c:pt><c:pt idx="3"><c:v>R4</c:v></c:pt><c:pt idx="4"><c:v>R5</c:v></c:pt><c:pt idx="5"><c:v>R6</c:v></c:pt><c:pt idx="6"><c:v>R7</c:v></c:pt><c:pt idx="7"><c:v>R8</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$H$7:$H$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>76</c:v></c:pt><c:pt idx="1"><c:v>77</c:v></c:pt><c:pt idx="2"><c:v>78</c:v></c:pt><c:pt idx="3"><c:v>79</c:v></c:pt><c:pt idx="4"><c:v>80</c:v></c:pt><c:pt idx="5"><c:v>81</c:v></c:pt><c:pt idx="6"><c:v>82</c:v></c:pt><c:pt idx="7"><c:v>83</c:v></c:pt></c:numCache></c:numRef></c:val><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000006-848A-40E4-8F7C-64BC2F26A145}"/></c:ext></c:extLst></c:ser><c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls><c:smooth val="0"/><c:axId val="321094864"/><c:axId val="321091504"/></c:lineChart><c:catAx><c:axId val="321094864"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:noFill/><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr rot="-60000000" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900" b="0" i="0" u="none" strike="noStrike" kern="1200" baseline="0"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr><c:crossAx val="321091504"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx><c:valAx><c:axId val="321091504"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr></c:majorGridlines><c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr rot="-60000000" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900" b="0" i="0" u="none" strike="noStrike" kern="1200" baseline="0"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr><c:crossAx val="321094864"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr rot="0" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900" b="0" i="0" u="none" strike="noStrike" kern="1200" baseline="0"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/><c:showDLblsOverMax val="0"/><c:extLst><c:ext uri="{56B9EC1D-385E-4148-901F-78D8002777C0}" xmlns:c16r3="http://schemas.microsoft.com/office/drawing/2017/03/chart"><c16r3:dataDisplayOptions16><c16r3:dispNaAsBlank val="1"/></c16r3:dataDisplayOptions16></c:ext></c:extLst></c:chart><c:spPr><a:solidFill><a:schemeClr val="bg1"/></a:solidFill><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr/></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr><c:printSettings><c:headerFooter/><c:pageMargins b="0.75" l="0.7" r="0.7" t="0.75" header="0.3" footer="0.3"/><c:pageSetup/></c:printSettings></c:chartSpace>
+lineChart_7	name	xl/charts/colors1.xml	
+lineChart_7	sha256	xl/charts/colors1.xml	04fefba7d31853fa0aa636e5c8b8e308fc3126a9b48a1f4490947fff91d5a92f
+lineChart_7	size	xl/charts/colors1.xml	878
+lineChart_7	colors	meth	cycle
+lineChart_7	colors	id	10
+lineChart_7	colors	color	schemeClr:accent1 schemeClr:accent2 schemeClr:accent3 schemeClr:accent4 schemeClr:accent5 schemeClr:accent6
+lineChart_7	colors	variation	none
+lineChart_7	colors	variation	lumMod:60000
+lineChart_7	colors	variation	lumMod:80000/lumOff:20000
+lineChart_7	colors	variation	lumMod:80000
+lineChart_7	colors	variation	lumMod:60000/lumOff:40000
+lineChart_7	colors	variation	lumMod:50000
+lineChart_7	colors	variation	lumMod:70000/lumOff:30000
+lineChart_7	colors	variation	lumMod:70000
+lineChart_7	colors	variation	lumMod:50000/lumOff:50000
+lineChart_7	name	xl/charts/style1.xml	
+lineChart_7	sha256	xl/charts/style1.xml	77cdb029b8649d777a06ba38f8fa0ba9ca94393a15b79b4fd1160faf5941c722
+lineChart_7	size	xl/charts/style1.xml	9863
+lineChart_7	style	id	227
+lineChart_7	style	legend	lnRef=0 fillRef=0 effectRef=0 fontRef=minor color=schemeClr:tx1/lumMod:65000/lumOff:35000 defRPr=sz:900,kern:1200
+lineChart_7	style	title	lnRef=0 fillRef=0 effectRef=0 fontRef=minor color=schemeClr:tx1/lumMod:65000/lumOff:35000 defRPr=sz:1400,b:0,kern:1200,spc:0,baseline:0
+lineChart_7	name	xl/drawings/_rels/drawing1.xml.rels	
+lineChart_7	part	xl/drawings/_rels/drawing1.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart1.xml"/></Relationships>
+lineChart_7	name	xl/drawings/drawing1.xml	
+lineChart_7	part	xl/drawings/drawing1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><xdr:twoCellAnchor><xdr:from><xdr:col>15</xdr:col><xdr:colOff>533400</xdr:colOff><xdr:row>20</xdr:row><xdr:rowOff>52387</xdr:rowOff></xdr:from><xdr:to><xdr:col>23</xdr:col><xdr:colOff>228600</xdr:colOff><xdr:row>34</xdr:row><xdr:rowOff>128587</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart 1"><a:extLst><a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}"><a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" id="{F1651AAF-EB04-981E-896F-668FED95ED35}"/></a:ext></a:extLst></xdr:cNvPr><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>
+lineChart_7	name	xl/sharedStrings.xml	
+lineChart_7	name	xl/styles.xml	
+lineChart_7	name	xl/theme/theme1.xml	
+lineChart_7	name	xl/workbook.xml	
+lineChart_7	name	xl/worksheets/_rels/sheet1.xml.rels	
+lineChart_7	name	xl/worksheets/sheet1.xml	
+scatterChart_7	name	[Content_Types].xml	
+scatterChart_7	part	[Content_Types].xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/><Override PartName="/xl/charts/style1.xml" ContentType="application/vnd.ms-office.chartstyle+xml"/><Override PartName="/xl/charts/colors1.xml" ContentType="application/vnd.ms-office.chartcolorstyle+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>
+scatterChart_7	name	_rels/.rels	
+scatterChart_7	name	docProps/app.xml	
+scatterChart_7	name	docProps/core.xml	
+scatterChart_7	name	xl/_rels/workbook.xml.rels	
+scatterChart_7	name	xl/charts/_rels/chart1.xml.rels	
+scatterChart_7	part	xl/charts/_rels/chart1.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.microsoft.com/office/2011/relationships/chartColorStyle" Target="colors1.xml"/><Relationship Id="rId1" Type="http://schemas.microsoft.com/office/2011/relationships/chartStyle" Target="style1.xml"/></Relationships>
+scatterChart_7	name	xl/charts/chart1.xml	
+scatterChart_7	part	xl/charts/chart1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:c16r2="http://schemas.microsoft.com/office/drawing/2015/06/chart"><c:date1904 val="0"/><c:lang val="en-US"/><c:roundedCorners val="0"/><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="c14" xmlns:c14="http://schemas.microsoft.com/office/drawing/2007/8/2/chart"><c14:style val="102"/></mc:Choice><mc:Fallback><c:style val="2"/></mc:Fallback></mc:AlternateContent><c:chart><c:title><c:overlay val="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr rot="0" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1400" b="0" i="0" u="none" strike="noStrike" kern="1200" spc="0" baseline="0"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/><c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:strRef><c:f>Data!$K$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S1</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:noFill/><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill><a:schemeClr val="accent1"/></a:solidFill><a:ln w="9525"><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:ln><a:effectLst/></c:spPr></c:marker><c:xVal><c:numRef><c:f>Data!$J$7:$J$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>1</c:v></c:pt><c:pt idx="1"><c:v>2</c:v></c:pt><c:pt idx="2"><c:v>3</c:v></c:pt><c:pt idx="3"><c:v>4</c:v></c:pt><c:pt idx="4"><c:v>5</c:v></c:pt><c:pt idx="5"><c:v>6</c:v></c:pt><c:pt idx="6"><c:v>7</c:v></c:pt><c:pt idx="7"><c:v>8</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Data!$K$7:$K$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>16</c:v></c:pt><c:pt idx="1"><c:v>17</c:v></c:pt><c:pt idx="2"><c:v>18</c:v></c:pt><c:pt idx="3"><c:v>19</c:v></c:pt><c:pt idx="4"><c:v>20</c:v></c:pt><c:pt idx="5"><c:v>21</c:v></c:pt><c:pt idx="6"><c:v>22</c:v></c:pt><c:pt idx="7"><c:v>23</c:v></c:pt></c:numCache></c:numRef></c:yVal><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000000-9BCA-427B-A13C-D9A12F513922}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:strRef><c:f>Data!$L$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S2</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:noFill/><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill><a:schemeClr val="accent2"/></a:solidFill><a:ln w="9525"><a:solidFill><a:schemeClr val="accent2"/></a:solidFill></a:ln><a:effectLst/></c:spPr></c:marker><c:xVal><c:numRef><c:f>Data!$J$7:$J$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>1</c:v></c:pt><c:pt idx="1"><c:v>2</c:v></c:pt><c:pt idx="2"><c:v>3</c:v></c:pt><c:pt idx="3"><c:v>4</c:v></c:pt><c:pt idx="4"><c:v>5</c:v></c:pt><c:pt idx="5"><c:v>6</c:v></c:pt><c:pt idx="6"><c:v>7</c:v></c:pt><c:pt idx="7"><c:v>8</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Data!$L$7:$L$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>26</c:v></c:pt><c:pt idx="1"><c:v>27</c:v></c:pt><c:pt idx="2"><c:v>28</c:v></c:pt><c:pt idx="3"><c:v>29</c:v></c:pt><c:pt idx="4"><c:v>30</c:v></c:pt><c:pt idx="5"><c:v>31</c:v></c:pt><c:pt idx="6"><c:v>32</c:v></c:pt><c:pt idx="7"><c:v>33</c:v></c:pt></c:numCache></c:numRef></c:yVal><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000001-9BCA-427B-A13C-D9A12F513922}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="2"/><c:order val="2"/><c:tx><c:strRef><c:f>Data!$M$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S3</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:noFill/><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill><a:schemeClr val="accent3"/></a:solidFill><a:ln w="9525"><a:solidFill><a:schemeClr val="accent3"/></a:solidFill></a:ln><a:effectLst/></c:spPr></c:marker><c:xVal><c:numRef><c:f>Data!$J$7:$J$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>1</c:v></c:pt><c:pt idx="1"><c:v>2</c:v></c:pt><c:pt idx="2"><c:v>3</c:v></c:pt><c:pt idx="3"><c:v>4</c:v></c:pt><c:pt idx="4"><c:v>5</c:v></c:pt><c:pt idx="5"><c:v>6</c:v></c:pt><c:pt idx="6"><c:v>7</c:v></c:pt><c:pt idx="7"><c:v>8</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Data!$M$7:$M$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>36</c:v></c:pt><c:pt idx="1"><c:v>37</c:v></c:pt><c:pt idx="2"><c:v>38</c:v></c:pt><c:pt idx="3"><c:v>39</c:v></c:pt><c:pt idx="4"><c:v>40</c:v></c:pt><c:pt idx="5"><c:v>41</c:v></c:pt><c:pt idx="6"><c:v>42</c:v></c:pt><c:pt idx="7"><c:v>43</c:v></c:pt></c:numCache></c:numRef></c:yVal><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000002-9BCA-427B-A13C-D9A12F513922}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="3"/><c:order val="3"/><c:tx><c:strRef><c:f>Data!$N$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S4</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:noFill/><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill><a:schemeClr val="accent4"/></a:solidFill><a:ln w="9525"><a:solidFill><a:schemeClr val="accent4"/></a:solidFill></a:ln><a:effectLst/></c:spPr></c:marker><c:xVal><c:numRef><c:f>Data!$J$7:$J$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>1</c:v></c:pt><c:pt idx="1"><c:v>2</c:v></c:pt><c:pt idx="2"><c:v>3</c:v></c:pt><c:pt idx="3"><c:v>4</c:v></c:pt><c:pt idx="4"><c:v>5</c:v></c:pt><c:pt idx="5"><c:v>6</c:v></c:pt><c:pt idx="6"><c:v>7</c:v></c:pt><c:pt idx="7"><c:v>8</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Data!$N$7:$N$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>46</c:v></c:pt><c:pt idx="1"><c:v>47</c:v></c:pt><c:pt idx="2"><c:v>48</c:v></c:pt><c:pt idx="3"><c:v>49</c:v></c:pt><c:pt idx="4"><c:v>50</c:v></c:pt><c:pt idx="5"><c:v>51</c:v></c:pt><c:pt idx="6"><c:v>52</c:v></c:pt><c:pt idx="7"><c:v>53</c:v></c:pt></c:numCache></c:numRef></c:yVal><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000003-9BCA-427B-A13C-D9A12F513922}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="4"/><c:order val="4"/><c:tx><c:strRef><c:f>Data!$O$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S5</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:noFill/><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill><a:schemeClr val="accent5"/></a:solidFill><a:ln w="9525"><a:solidFill><a:schemeClr val="accent5"/></a:solidFill></a:ln><a:effectLst/></c:spPr></c:marker><c:xVal><c:numRef><c:f>Data!$J$7:$J$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>1</c:v></c:pt><c:pt idx="1"><c:v>2</c:v></c:pt><c:pt idx="2"><c:v>3</c:v></c:pt><c:pt idx="3"><c:v>4</c:v></c:pt><c:pt idx="4"><c:v>5</c:v></c:pt><c:pt idx="5"><c:v>6</c:v></c:pt><c:pt idx="6"><c:v>7</c:v></c:pt><c:pt idx="7"><c:v>8</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Data!$O$7:$O$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>56</c:v></c:pt><c:pt idx="1"><c:v>57</c:v></c:pt><c:pt idx="2"><c:v>58</c:v></c:pt><c:pt idx="3"><c:v>59</c:v></c:pt><c:pt idx="4"><c:v>60</c:v></c:pt><c:pt idx="5"><c:v>61</c:v></c:pt><c:pt idx="6"><c:v>62</c:v></c:pt><c:pt idx="7"><c:v>63</c:v></c:pt></c:numCache></c:numRef></c:yVal><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000004-9BCA-427B-A13C-D9A12F513922}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="5"/><c:order val="5"/><c:tx><c:strRef><c:f>Data!$P$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S6</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:noFill/><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill><a:schemeClr val="accent6"/></a:solidFill><a:ln w="9525"><a:solidFill><a:schemeClr val="accent6"/></a:solidFill></a:ln><a:effectLst/></c:spPr></c:marker><c:xVal><c:numRef><c:f>Data!$J$7:$J$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>1</c:v></c:pt><c:pt idx="1"><c:v>2</c:v></c:pt><c:pt idx="2"><c:v>3</c:v></c:pt><c:pt idx="3"><c:v>4</c:v></c:pt><c:pt idx="4"><c:v>5</c:v></c:pt><c:pt idx="5"><c:v>6</c:v></c:pt><c:pt idx="6"><c:v>7</c:v></c:pt><c:pt idx="7"><c:v>8</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Data!$P$7:$P$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>66</c:v></c:pt><c:pt idx="1"><c:v>67</c:v></c:pt><c:pt idx="2"><c:v>68</c:v></c:pt><c:pt idx="3"><c:v>69</c:v></c:pt><c:pt idx="4"><c:v>70</c:v></c:pt><c:pt idx="5"><c:v>71</c:v></c:pt><c:pt idx="6"><c:v>72</c:v></c:pt><c:pt idx="7"><c:v>73</c:v></c:pt></c:numCache></c:numRef></c:yVal><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000005-9BCA-427B-A13C-D9A12F513922}"/></c:ext></c:extLst></c:ser><c:ser><c:idx val="6"/><c:order val="6"/><c:tx><c:strRef><c:f>Data!$Q$6</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>S7</c:v></c:pt></c:strCache></c:strRef></c:tx><c:spPr><a:ln w="28575" cap="rnd"><a:noFill/><a:round/></a:ln><a:effectLst/></c:spPr><c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill><a:schemeClr val="accent1"><a:lumMod val="60000"/></a:schemeClr></a:solidFill><a:ln w="9525"><a:solidFill><a:schemeClr val="accent1"><a:lumMod val="60000"/></a:schemeClr></a:solidFill></a:ln><a:effectLst/></c:spPr></c:marker><c:xVal><c:numRef><c:f>Data!$J$7:$J$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>1</c:v></c:pt><c:pt idx="1"><c:v>2</c:v></c:pt><c:pt idx="2"><c:v>3</c:v></c:pt><c:pt idx="3"><c:v>4</c:v></c:pt><c:pt idx="4"><c:v>5</c:v></c:pt><c:pt idx="5"><c:v>6</c:v></c:pt><c:pt idx="6"><c:v>7</c:v></c:pt><c:pt idx="7"><c:v>8</c:v></c:pt></c:numCache></c:numRef></c:xVal><c:yVal><c:numRef><c:f>Data!$Q$7:$Q$14</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="8"/><c:pt idx="0"><c:v>76</c:v></c:pt><c:pt idx="1"><c:v>77</c:v></c:pt><c:pt idx="2"><c:v>78</c:v></c:pt><c:pt idx="3"><c:v>79</c:v></c:pt><c:pt idx="4"><c:v>80</c:v></c:pt><c:pt idx="5"><c:v>81</c:v></c:pt><c:pt idx="6"><c:v>82</c:v></c:pt><c:pt idx="7"><c:v>83</c:v></c:pt></c:numCache></c:numRef></c:yVal><c:smooth val="0"/><c:extLst><c:ext uri="{C3380CC4-5D6E-409C-BE32-E72D297353CC}" xmlns:c16="http://schemas.microsoft.com/office/drawing/2014/chart"><c16:uniqueId val="{00000006-9BCA-427B-A13C-D9A12F513922}"/></c:ext></c:extLst></c:ser><c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls><c:axId val="321107824"/><c:axId val="321103504"/></c:scatterChart><c:valAx><c:axId val="321107824"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:majorGridlines><c:spPr><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr></c:majorGridlines><c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:noFill/><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="25000"/><a:lumOff val="75000"/></a:schemeClr></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr rot="-60000000" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900" b="0" i="0" u="none" strike="noStrike" kern="1200" baseline="0"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr><c:crossAx val="321103504"/><c:crosses val="autoZero"/><c:crossBetween val="midCat"/></c:valAx><c:valAx><c:axId val="321103504"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr></c:majorGridlines><c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:noFill/><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="25000"/><a:lumOff val="75000"/></a:schemeClr></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr rot="-60000000" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900" b="0" i="0" u="none" strike="noStrike" kern="1200" baseline="0"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr><c:crossAx val="321107824"/><c:crosses val="autoZero"/><c:crossBetween val="midCat"/></c:valAx><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr rot="0" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900" b="0" i="0" u="none" strike="noStrike" kern="1200" baseline="0"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/><c:showDLblsOverMax val="0"/><c:extLst><c:ext uri="{56B9EC1D-385E-4148-901F-78D8002777C0}" xmlns:c16r3="http://schemas.microsoft.com/office/drawing/2017/03/chart"><c16r3:dataDisplayOptions16><c16r3:dispNaAsBlank val="1"/></c16r3:dataDisplayOptions16></c:ext></c:extLst></c:chart><c:spPr><a:solidFill><a:schemeClr val="bg1"/></a:solidFill><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr></a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr/></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr><c:printSettings><c:headerFooter/><c:pageMargins b="0.75" l="0.7" r="0.7" t="0.75" header="0.3" footer="0.3"/><c:pageSetup/></c:printSettings></c:chartSpace>
+scatterChart_7	name	xl/charts/colors1.xml	
+scatterChart_7	sha256	xl/charts/colors1.xml	04fefba7d31853fa0aa636e5c8b8e308fc3126a9b48a1f4490947fff91d5a92f
+scatterChart_7	size	xl/charts/colors1.xml	878
+scatterChart_7	colors	meth	cycle
+scatterChart_7	colors	id	10
+scatterChart_7	colors	color	schemeClr:accent1 schemeClr:accent2 schemeClr:accent3 schemeClr:accent4 schemeClr:accent5 schemeClr:accent6
+scatterChart_7	colors	variation	none
+scatterChart_7	colors	variation	lumMod:60000
+scatterChart_7	colors	variation	lumMod:80000/lumOff:20000
+scatterChart_7	colors	variation	lumMod:80000
+scatterChart_7	colors	variation	lumMod:60000/lumOff:40000
+scatterChart_7	colors	variation	lumMod:50000
+scatterChart_7	colors	variation	lumMod:70000/lumOff:30000
+scatterChart_7	colors	variation	lumMod:70000
+scatterChart_7	colors	variation	lumMod:50000/lumOff:50000
+scatterChart_7	name	xl/charts/style1.xml	
+scatterChart_7	sha256	xl/charts/style1.xml	169d5b0a42af04817be1af036ed78bdcc4490d10be7c6c55148f52617e906d36
+scatterChart_7	size	xl/charts/style1.xml	9946
+scatterChart_7	style	id	240
+scatterChart_7	style	legend	lnRef=0 fillRef=0 effectRef=0 fontRef=minor color=schemeClr:tx1/lumMod:65000/lumOff:35000 defRPr=sz:900,kern:1200
+scatterChart_7	style	title	lnRef=0 fillRef=0 effectRef=0 fontRef=minor color=schemeClr:tx1/lumMod:65000/lumOff:35000 defRPr=sz:1400,b:0,kern:1200,spc:0,baseline:0
+scatterChart_7	name	xl/drawings/_rels/drawing1.xml.rels	
+scatterChart_7	part	xl/drawings/_rels/drawing1.xml.rels	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart1.xml"/></Relationships>
+scatterChart_7	name	xl/drawings/drawing1.xml	
+scatterChart_7	part	xl/drawings/drawing1.xml	<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><xdr:twoCellAnchor><xdr:from><xdr:col>15</xdr:col><xdr:colOff>533400</xdr:colOff><xdr:row>20</xdr:row><xdr:rowOff>52387</xdr:rowOff></xdr:from><xdr:to><xdr:col>23</xdr:col><xdr:colOff>228600</xdr:colOff><xdr:row>34</xdr:row><xdr:rowOff>128587</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart 1"><a:extLst><a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}"><a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" id="{9E3D650D-1954-CA95-5CBA-DFA533AF72CC}"/></a:ext></a:extLst></xdr:cNvPr><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>
+scatterChart_7	name	xl/sharedStrings.xml	
+scatterChart_7	name	xl/styles.xml	
+scatterChart_7	name	xl/theme/theme1.xml	
+scatterChart_7	name	xl/workbook.xml	
+scatterChart_7	name	xl/worksheets/_rels/sheet1.xml.rels	
+scatterChart_7	name	xl/worksheets/sheet1.xml	

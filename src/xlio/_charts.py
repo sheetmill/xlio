@@ -25,7 +25,7 @@ import itertools
 import re
 import xml.etree.ElementTree as ET
 import xml.parsers.expat
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 from xml.sax.saxutils import escape
@@ -962,3 +962,75 @@ def _well_formed(element: bytes, data: bytes, part: str) -> None:
         ET.fromstring(root[:-1].rstrip(b"/") + b">" + element + b"</" + name[1] + b">")
     except ET.ParseError as exc:
         raise ValueError(f"{part}: an extension that is not XML: {exc}") from exc
+
+
+_A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+_CS = "http://schemas.microsoft.com/office/drawing/2012/chartStyle"
+
+
+# Excel's default colors for the series of a chart it inserts, by position (capture
+# chart_template_series): the theme's six accents in turn, then each again with the next
+# variation. Only the variations Excel was recorded writing are here.
+_DEFAULT_PALETTE = (
+    [("schemeClr", f"accent{k}") for k in range(1, 7)],
+    ["", '<a:lumMod val="60000"/>'],
+)
+
+
+def _palette(colors: bytes | None) -> tuple[list[tuple[str, str]], list[str]]:
+    """A colors part's colors (each element's name and ``val``) and variations (as XML).
+
+    Excel's defaults where there is no colors part.
+    """
+    if colors is None:
+        return _DEFAULT_PALETTE
+    root = ET.fromstring(colors)
+    if root.get("meth", "cycle") != "cycle":
+        raise ValueError(f"a colors part of method {root.get('meth')!r}: not modelled")
+    found = [(local(e.tag), e.get("val", "")) for e in root if e.tag.startswith(f"{{{_A}}}")]
+    variations = ["".join(f'<a:{local(c.tag)} val="{c.get("val", "")}"/>' for c in v)
+                  for v in root if v.tag == f"{{{_CS}}}variation"]  # fmt: skip
+    if not found:
+        raise ValueError("a colors part without colors")
+    return found, variations or [""]
+
+
+def _color(palette: tuple[list[tuple[str, str]], list[str]], index: int) -> bytes:
+    found, variations = palette
+    name, val = found[index % len(found)]
+    if palette is _DEFAULT_PALETTE and index // len(found) >= len(variations):
+        raise ValueError(f"series {index + 1} of a chart without a colors part: its color is not "
+                         "recorded")  # fmt: skip
+    variation = variations[(index // len(found)) % len(variations)]
+    if not variation:
+        return f'<a:{name} val="{val}"/>'.encode()
+    return f'<a:{name} val="{val}">{variation}</a:{name}>'.encode()
+
+
+def with_series(data: bytes, part: str, groups: Sequence[str], colors: bytes | None) -> bytes:
+    """The part with a series added to each chart group of ``groups``, in turn.
+
+    Each a copy of its group's first series, numbered one past the chart's highest ``idx`` and
+    ``order``, its ``c16:uniqueId`` the first series' with the new number, and the first
+    series' color replaced by the one ``colors`` (a colors part, or Excel's defaults without
+    one) gives the new number.
+    """
+    palette = _palette(colors)
+    for group in groups:
+        _, places = spans(data, part)
+        first = places[f"{group}/ser"]
+        last = max(e for p, (_, e) in places.items()
+                   if re.fullmatch(re.escape(group) + r"/ser(?:\[\d+\])?", p))  # fmt: skip
+        number = max((int(v) for v in re.findall(rb'<(?:[\w.-]+:)?idx val="(\d+)"/>', data)),
+                     default=-1) + 1  # fmt: skip
+        order = max((int(v) for v in re.findall(rb'<(?:[\w.-]+:)?order val="(\d+)"/>', data)),
+                    default=-1) + 1  # fmt: skip
+        copy = data[slice(*first)]
+        held = re.search(rb'<(?:[\w.-]+:)?idx val="(\d+)"/>', copy)
+        own = int(held[1]) if held else 0
+        copy = re.sub(rb'(<(?:[\w.-]+:)?idx val=")\d+("/>)', rb"\g<1>%d\2" % number, copy, count=1)
+        copy = re.sub(rb'(<(?:[\w.-]+:)?order val=")\d+("/>)', rb"\g<1>%d\2" % order, copy, count=1)
+        copy = re.sub(rb'(uniqueId val="\{)[0-9A-Fa-f]{8}(-)', rb"\g<1>%08X\2" % number, copy)
+        copy = copy.replace(_color(palette, own), _color(palette, number))
+        data = data[:last] + copy + data[last:]
+    return data

@@ -39,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   column or bar chart (`barChart`), a line chart, a pie chart and a scatter chart, as Excel for
   Windows saves them (the Mac writes the same parts but for their random ids), for
   `Sheet.add_chart`. The parts ship in `xlio/data/chartTemplates` (NOTICE).
+- `xlio.edit.Chart.add_series(group)` adds a series to a chart group, formatted as Excel formats
+  the series of a chart it inserts by its position (the colors part's colors in turn, then their
+  variations), and returns its place for `Chart.set_data`.
 - `Workbook.chart(part)` reads any chart part by its name into the same model, a `chartEx`
   part's included, without the drawing object that shows it (`frame` and `branch` are `None`):
   for a chart part no sheet's drawing shows, such as one in a drawing no sheet relates.

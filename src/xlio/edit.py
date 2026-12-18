@@ -4406,6 +4406,30 @@ class Chart:
             uri, content, tuple((namespaces or {}).items()))  # fmt: skip
         self._changes().extensions[where, uri] = given
 
+    def add_series(self, group: str) -> str:
+        """Add a series to the chart group at ``group``; returns its place.
+
+        As Excel formats the series of a chart it inserts (capture ``chart_template_series``,
+        both platforms): a copy of the group's first series, its ``idx`` and ``order`` one past
+        the chart's highest, its ``c16:uniqueId`` the chart's own with the series' number, and
+        its color the one the chart's colors part gives its position: the part's colors in
+        turn, then each again with the part's next variation (Excel's default colors part where
+        the chart has none). Its name, categories and values are the first series' until
+        :meth:`set_data` changes them, at the place returned (``.../barChart/ser[1]``).
+
+        Raises:
+            KeyError: ``group`` is no chart group of the part, or it holds no series to copy.
+        """
+        data = self._package._edit.read(self.part)
+        _, places = _charts.spans(data, self.part)
+        if f"{group}/ser" not in places:
+            raise KeyError(f"{self.part}: no chart group with a series at {group!r}")
+        held = sum(1 for p in places if re.fullmatch(re.escape(group) + r"/ser(?:\[\d+\])?", p))
+        changes = self._changes()
+        count = held + changes.series.count(group)
+        changes.series.append(group)
+        return f"{group}/ser[{count}]"
+
     def _changes(self) -> _ChartChanges:
         return self._package._chart_changes.setdefault(self.part, _ChartChanges())
 
@@ -4419,6 +4443,7 @@ class _ChartChanges:
     contents: dict[str, Any] = dataclasses.field(default_factory=dict)
     extensions: dict[tuple[str, str], Any] = dataclasses.field(default_factory=dict)
     unlink: bool = False  # a pivot chart whose table goes: made a plain chart when written
+    series: list[str] = dataclasses.field(default_factory=list)  # groups given a series, in turn
 
 
 def _xml_text(where: str, text: str) -> None:
@@ -4962,6 +4987,13 @@ class Package:
         """``source``'s relationships as edited: (id, type, target part or URL, external)."""
         return self._edit.relationships(source)
 
+    def _chart_colors(self, part: str) -> bytes | None:
+        """The colors part of chart ``part``, or ``None``."""
+        found = next((t for _, kind, t, ext in self._edit.relationships(part)
+                      if kind == _CHART_COLORS and not ext and self._edit.exists(t)),
+                     None)  # fmt: skip
+        return self._edit.read(found) if found is not None else None
+
     def chart(self, part: str) -> Chart:
         """The chart part ``part`` (``xl/charts/chart1.xml``), to change its references.
 
@@ -5055,6 +5087,8 @@ class Package:
             data = edit.read(part)
             if c.unlink:  # first, so that the edit's own changes of the chart apply to it
                 data = _unlinked(data, part)
+            if c.series:  # before the changes, which may name the series added
+                data = _charts.with_series(data, part, c.series, self._chart_colors(part))
             edit.set(part, _charts.with_changes(
                 data, part, c.references, c.caches, c.contents, c.extensions))  # fmt: skip
         for before, after in self._cache_edits:

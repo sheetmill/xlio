@@ -176,3 +176,67 @@ def test_excel_opens_each_template_added_without_style_or_colors_and_writes_none
     names = {r[1] for r in rows if r[0] == "name"}
     assert "xl/charts/chart1.xml" in names
     assert not {n for n in names if re.fullmatch(r"xl/charts/(style|colors)\d+\.xml", n)}
+
+
+_DATA = re.compile(r"<c:(tx|cat|val|xVal|yVal)>.*?</c:\1>")
+_SUFFIX = re.compile(r'(uniqueId val="\{[0-9A-F]{8})-[^"]*"')
+
+
+def _series_shapes(xml: str) -> list[str]:
+    """Each series' XML, its data and the chart's random id suffix left out."""
+    return [_SUFFIX.sub(r'\1-"', _DATA.sub("", s)) for s in re.findall(r"<c:ser>.*?</c:ser>", xml)]
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize(
+    ("kind", "group"),
+    [("barChart", "chart/plotArea/barChart"), ("lineChart", "chart/plotArea/lineChart"),
+     ("scatterChart", "chart/plotArea/scatterChart")],
+)  # fmt: skip
+@pytest.mark.parametrize("parts", ["excel's", "none"])
+def test_series_added_are_formatted_by_their_position_as_excel_formats_them(
+    folder, kind, group, parts
+):
+    """With a colors part of the values measured of Excel's (capture ``chart_template``), and
+    with none: xlio's statement of Excel's default colors."""
+    from capture import chart_template
+
+    name = {"barChart": "barChart_col"}.get(kind, kind)
+    colors = (chart_template.measured_part(name, "xl/charts/colors1.xml") if parts != "none"
+              else None)  # fmt: skip
+    template = xlio.chart_template(kind)  # type: ignore[arg-type]
+    out = io.BytesIO()
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(template.chart, box=BOX, colors=colors)
+        places = [package.chart(added.part).add_series(group) for _ in range(6)]
+        package.save_to(out)
+    assert places == [f"{group}/ser[{k}]" for k in range(1, 7)]
+    ours = _series_shapes(_parts(out.getvalue())[added.part].decode())
+    case = {"barChart": "barChart_col_7"}.get(kind, f"{kind}_7")
+    (excel,) = [r[2] for r in _rows(CAPTURES / folder / "chart_template_series.tsv", case)
+                if r[0] == "part" and r[1] == "xl/charts/chart1.xml"]  # fmt: skip
+    assert ours == _series_shapes(excel)
+
+
+def test_a_series_added_takes_its_data_in_the_same_edit():
+    template = xlio.chart_template("lineChart")
+    out = io.BytesIO()
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(template.chart, box=BOX)
+        chart = package.chart(added.part)
+        place = chart.add_series("chart/plotArea/lineChart")
+        chart.set_data(f"{place}/val", "numRef", reference="One!$C$2:$C$4")
+        package.save_to(out)
+    with xlio.open(out) as book:
+        (read,) = book["One"].charts
+        assert [s.val.reference for s in read.series if s.val] == [
+            "Data!$B$2:$B$4",
+            "One!$C$2:$C$4",
+        ]
+
+
+def test_a_place_without_a_series_to_copy_is_refused():
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(CHART, box=BOX)
+        with pytest.raises(KeyError, match="no chart group"):
+            package.chart(added.part).add_series("chart/plotArea/lineChart")
