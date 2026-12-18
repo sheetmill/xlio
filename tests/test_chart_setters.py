@@ -337,7 +337,8 @@ def test_gridlines_on_insert_s_other_charts_are_toggled_as_excel_toggles_them(fo
 
 @pytest.mark.parametrize(
     ("kind", "group", "case", "position"),
-    [("barChart_bar", _BAR, "center", "ctr"), ("barChart_bar", _BAR, "outside_end", "outEnd"),
+    # the bar chart's center case: refused in the capture (its Insert keys missed the gallery)
+    [("barChart_bar", _BAR, "outside_end", "outEnd"),
      ("lineChart", "chart/plotArea/lineChart", "center", "ctr"),
      ("lineChart", "chart/plotArea/lineChart", "right", "r"),
      ("scatterChart", "chart/plotArea/scatterChart", "center", "ctr"),
@@ -351,3 +352,24 @@ def test_labels_on_insert_s_other_charts_are_added_as_excel_adds_them(kind, grou
     base = _excel("chart_template", "windows", kind).replace("\\r\\n", "\r\n").encode()
     ours = _changed(base, lambda c: c.set_data_labels(group, position=position))
     assert _same(ours, _excel("chart_features", "windows", f"{kind}_labels_{case}"))
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize(
+    ("case", "grouping"),
+    [("grouping_bar_stacked", "stacked"), ("grouping_bar_percent", "percentStacked")],
+)
+def test_a_stacked_bar_chart_takes_the_overlap_excel_writes(folder, case, grouping):
+    """Excel's stacked bar chart (Windows: the gallery's; the Mac: a bar chart's type changed)
+    made clustered without its overlap, then set back: the overlap goes after the gap width."""
+    excel = _excel("chart_features", folder, case)
+    gap = re.search(r'<c:gapWidth val="(\d+)"/>', excel)
+    assert gap is not None
+    assert '<c:overlap val="100"/>' in excel
+    base = (excel.replace('<c:overlap val="100"/>', "")
+            .replace(f'<c:grouping val="{grouping}"/>', '<c:grouping val="clustered"/>')
+            .replace('formatCode="0%"', 'formatCode="General"')
+            .replace("\\r\\n", "\r\n").encode())  # fmt: skip
+    settings = {"grouping": grouping, "gap_width": int(gap[1]), "overlap": 100}
+    ours = _changed(base, lambda c: c.set_group(_BAR, **settings))
+    assert _same(ours, excel)

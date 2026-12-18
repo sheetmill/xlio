@@ -53,7 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   does.
 - `xlio.edit.Chart.set_group(where, grouping=..., gap_width=..., overlap=..., vary_colors=...)`
   sets a chart group's grouping and settings; a 100% stacked group shows its value axis in
-  percent, as Excel does.
+  percent, as Excel does; an overlap the group lacks is added after its gap width, as Excel writes
+  its stacked bar charts.
 - `xlio.edit.Chart.set_axis(where, deleted=..., major_gridlines=..., minor_gridlines=...,
   kind=...)` removes an axis, adds or removes its gridlines and makes a category axis a text
   axis, as Excel's Add Chart Element and Format Axis do; `set_data_labels(where, position=...,

@@ -4487,8 +4487,10 @@ class Chart:
         Excel's Insert > Chart writes a stacked column chart with a gap width of 150 and an
         overlap of 100, and its Change Chart Type keeps the gap width a chart has (capture
         ``chart_features``): both are given here, not inferred. A group made ``percentStacked``
-        also shows the value axis in percent (its number format ``0%``), as Excel does. Checked
-        when the package is written: ``KeyError`` for an element the group does not hold.
+        also shows the value axis in percent (its number format ``0%``), as Excel does. An
+        ``overlap`` the group lacks (Insert > Chart's clustered bar has none) goes after its gap
+        width, as Excel writes its stacked bar charts. Checked when the package is written:
+        ``KeyError`` for another element the group does not hold.
         """
         values = {"grouping": grouping, "gap_width": gap_width, "overlap": overlap,
                   "vary_colors": vary_colors}  # fmt: skip

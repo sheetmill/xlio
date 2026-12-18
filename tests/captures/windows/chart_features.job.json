@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261218-000100-chart-features",
+  "job_id": "xlio-20261218-003736-chart-features",
   "package": "xlio",
   "purpose": "chart_features: insert a column chart, change one feature by the ribbon, save a copy",
   "requires": {
@@ -2727,7 +2727,7 @@
             "N",
             "C1",
             {
-              "wait": 2
+              "wait": 3
             },
             {
               "key": "down"
@@ -2792,7 +2792,7 @@
             "N",
             "C1",
             {
-              "wait": 2
+              "wait": 3
             },
             {
               "key": "down"
@@ -2860,7 +2860,7 @@
             "N",
             "C1",
             {
-              "wait": 2
+              "wait": 3
             },
             {
               "key": "down"
@@ -3561,6 +3561,116 @@
         {
           "op": "save_as",
           "name": "case56.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case57.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A6:H14",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 3
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "right"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case57.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case58.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A6:H14",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 3
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "right"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "right"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case58.saved.xlsx",
           "format": "xlsx"
         }
       ]

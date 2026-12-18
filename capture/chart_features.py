@@ -327,7 +327,7 @@ def windows_read(job: Path, result: Path) -> Path:
         "  Chart Design tab's key tips (press_keys), and saves an .xlsx copy",
     ]
     return apply_job.read(SUITE, "capture/chart_features.py", method, job, result, _steps(),
-                          chart_template.records)  # fmt: skip
+                          chart_template.records, refusals=True)  # fmt: skip
 
 
 def mac() -> Path:

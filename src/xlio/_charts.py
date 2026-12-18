@@ -1541,7 +1541,8 @@ def with_group(data: bytes, part: str, where: str, values: Mapping[str, str]) ->
     """The part with the chart group at ``where`` given ``values``, each element as stored.
 
     ``values`` are its child elements' ``val``, by the setter's names (capture
-    ``chart_features``).
+    ``chart_features``); an ``overlap`` the group lacks goes after its gap width, as Excel
+    writes a stacked bar chart's.
 
     Raises:
         KeyError: The group holds no such element.
@@ -1551,9 +1552,14 @@ def with_group(data: bytes, part: str, where: str, values: Mapping[str, str]) ->
     for name, value in values.items():
         element = _GROUP[name]
         at = places.get(f"{where}/{element}")
+        new = b'<c:%s val="%s"/>' % (element.encode(), value.encode())
+        gap = places.get(f"{where}/gapWidth")
+        if at is None and element == "overlap" and gap is not None:  # after the gap width
+            changes.append((gap[1], gap[1], new))
+            continue
         if at is None:
             raise KeyError(f"{part}: no {element} in the chart group at {where!r}")
-        changes.append((*at, b'<c:%s val="%s"/>' % (element.encode(), value.encode())))
+        changes.append((*at, new))
     if values.get("grouping") == "percentStacked":  # Excel shows the value axis in percent
         axes = [p for p in places if re.fullmatch(r"chart/plotArea/valAx(?:\[\d+\])?", p)]
         fmt = places.get("chart/plotArea/valAx/numFmt")
