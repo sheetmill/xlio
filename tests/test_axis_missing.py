@@ -66,8 +66,10 @@ def test_what_the_workbook_says_wrote_it_decides(name):
             says["application"] = _SAID[application]
             says["version"] = f"{version}.0000" if version else " "
         with xlio.open(io.BytesIO(suite.written("xlsxwriter", "column", says))) as book:
-            read = [int(a.delete) for a in book.chart(CHART).axes]
+            chart = book.chart(CHART)
+        read = [int(a.delete) for a in chart.axes]
         assert rest[2] == f"catAx={read[0]} valAx={read[1]}", case
+        assert f"varyColors={int(chart.groups[0].vary_colors or 0)} " in rest[4], case
         seen += 1
     assert seen == 32
 

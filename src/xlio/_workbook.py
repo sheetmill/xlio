@@ -601,7 +601,7 @@ class Sheet:
         parts = self._workbook.parts
         targets = {r.id: r.target_part for r in parts.relationships(drawing.part)}
         limit = self._workbook._book.package.limits.max_cells
-        bare = self._workbook._by_excel_2007
+        old = self._workbook._by_excel_2007
         out, seen = [], set()
         pending = list(reversed(drawing.objects))
         while pending:
@@ -615,7 +615,7 @@ class Sheet:
                 if part is None or part not in parts or part in seen:
                     continue
                 seen.add(part)
-                chart = read_chart(parts.read(part), part, limit, bare_axes=bare)
+                chart = read_chart(parts.read(part), part, limit, excel_2007=old)
                 out.append(dataclasses.replace(chart, frame=obj, branch=branch))
         return tuple(out)
 
@@ -1337,7 +1337,7 @@ class Workbook:
         if part not in self.parts:
             raise KeyError(f"no part {part!r}")
         return read_chart(self.parts.read(part), part, self._book.package.limits.max_cells,
-                          bare_axes=self._by_excel_2007)  # fmt: skip
+                          excel_2007=self._by_excel_2007)  # fmt: skip
 
     @functools.cached_property
     def _by_excel_2007(self) -> bool:
@@ -1345,7 +1345,8 @@ class Workbook:
 
         It then reads the settings a chart leaves out as off: ``fileVersion`` names ``xl`` and a
         ``lastEdited`` of 4, or ``docProps/app.xml`` one of Office's programs and a version up to
-        12 (captures ``axis_missing`` and, of xlcraft's, ``chart_defaults``, both platforms).
+        12 (captures ``axis_missing``, ``chart_left_out`` and, of xlcraft's, ``chart_defaults``,
+        both platforms).
         """
         for e in self._children("fileVersion"):
             if e.get("lastEdited") == "4" and (e.get("appName") or "").lower() == "xl":

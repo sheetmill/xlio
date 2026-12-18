@@ -15,7 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`ChartData`: a reference, its cache as `NumCache`, `StrCache` or `MultiLevelStrCache`, a
   literal or a typed name), the axes (`ChartAxis`), the title (`ChartTitle`), the legend and the
   display settings, every reference in the part with its place (`Chart.references`, extensions
-  included), and what it does not model in `unparsed`. A chart of Excel 2016's newer kinds
+  included), and what it does not model in `unparsed`. A setting the file leaves out is given as
+  Excel shows it, which for most goes by the program the workbook says saved it: openpyxl's charts
+  hide the axes without `delete` and vary the colors without `varyColors`, XlsxWriter's do
+  neither. A chart of Excel 2016's newer kinds
   (a `chartEx` part) gives its references and keeps the rest (`Chart.chartex`); a frame that
   names one chart for newer Excel and another for older (`mc:AlternateContent`) gives both
   (`Chart.branch`).

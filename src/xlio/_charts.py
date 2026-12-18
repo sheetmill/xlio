@@ -82,6 +82,9 @@ _GROUPS = frozenset({
 })  # fmt: skip
 _AXES = frozenset({"catAx", "valAx", "dateAx", "serAx"})
 _DATA = ("tx", "cat", "val", "xVal", "yVal", "bubbleSize")
+# what Excel shows where a group has no grouping, and the types without varyColors
+_GROUPINGS = {"barChart": "clustered", "lineChart": "standard", "areaChart": "standard"}
+_UNVARIED = frozenset({"stockChart", "surfaceChart", "surface3DChart"})
 _CACHES = frozenset({"numCache", "strCache", "multiLvlStrCache"})
 
 
@@ -155,6 +158,9 @@ class ChartData:
 class ChartTrendline:
     """A trendline of a series (``c:trendline``), each value as stored or ``None`` where absent.
 
+    The flags are what Excel shows: one the file leaves out is off in a workbook that says Excel
+    2007 saved it and on in any other (see :class:`Chart`).
+
     Attributes:
         type: ``trendlineType``: ``linear``, ``exp``, ``log``, ``poly``, ``power`` or
             ``movingAvg``.
@@ -164,8 +170,8 @@ class ChartTrendline:
         forward: How far it goes on past the data, in the x axis's units (periods).
         backward: How far it starts before the data.
         intercept: Where it crosses the value axis, if set.
-        disp_r_sqr: R-squared is shown beside it (``dispRSqr``).
-        disp_eq: Its equation is shown beside it (``dispEq``).
+        disp_r_sqr: Excel shows R-squared beside it (``dispRSqr``).
+        disp_eq: Excel shows its equation beside it (``dispEq``).
     """
 
     where: str
@@ -176,8 +182,8 @@ class ChartTrendline:
     forward: float | None = None
     backward: float | None = None
     intercept: float | None = None
-    disp_r_sqr: bool | None = None
-    disp_eq: bool | None = None
+    disp_r_sqr: bool = False
+    disp_eq: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -189,7 +195,8 @@ class ChartErrorBars:
         err_bar_type: ``errBarType``: ``both``, ``plus`` or ``minus``.
         err_val_type: ``errValType``, what the amount is: ``fixedVal``, ``percentage``,
             ``stdDev``, ``stdErr`` or ``cust``.
-        no_end_cap: ``noEndCap``.
+        no_end_cap: Excel draws them without end caps: ``noEndCap``, or where the file has none
+            on, but in a workbook that says Excel 2007 saved it (see :class:`Chart`).
         val: The amount, of a fixed value, a percentage or a number of standard deviations.
         plus: A custom amount upward (or to the right).
         minus: A custom amount downward (or to the left).
@@ -199,7 +206,7 @@ class ChartErrorBars:
     err_dir: str | None
     err_bar_type: str | None
     err_val_type: str | None
-    no_end_cap: bool | None = None
+    no_end_cap: bool = False
     val: float | None = None
     plus: ChartData | None = None
     minus: ChartData | None = None
@@ -237,10 +244,17 @@ class ChartGroup:
     Attributes:
         type: The element's name as stored (``barChart``, ``lineChart``, ``ofPieChart``, ...).
         bar_dir: ``barDir`` as stored (``col``, ``bar``), for a bar chart; else ``None``.
-        grouping: ``grouping`` as stored, where the type has one.
-        vary_colors: ``varyColors``, or ``None`` where absent.
-        gap_width: ``gapWidth`` (percent), or ``None``.
-        overlap: ``overlap`` (percent), or ``None``.
+        grouping: ``grouping``. Where the file has none, what Excel shows: ``clustered`` for a
+            ``barChart``, ``standard`` for a ``lineChart`` or ``areaChart``; ``None`` for others.
+        vary_colors: Excel colors each point of a single series by itself: ``varyColors``, or
+            where the file has none off in a workbook that says Excel 2007 saved it, as
+            XlsxWriter's do, and on in any other, as openpyxl's (see :class:`Chart`); a pie
+            without it is all one color in the first. ``None`` without it in a stock or surface
+            chart, whose types have no such setting.
+        gap_width: ``gapWidth`` (percent); 150, which Excel shows, where a ``barChart`` has none;
+            else ``None``.
+        overlap: ``overlap`` (percent); 0, which Excel shows, where a ``barChart`` has none, a
+            stacked one included (its series then stand beside each other); else ``None``.
         ax_ids: The ``axId`` values, in order: the axes it is plotted on.
     """
 
@@ -263,16 +277,15 @@ class ChartAxis:
         type: The element's name as stored.
         ax_id: ``axId``.
         cross_ax: ``crossAx``: the axis it crosses.
-        delete: Excel does not show it: ``delete``, or where the file has no such element what Excel
-            takes it for, by the workbook it is in (captures ``axis_missing`` and, of xlcraft's,
-            ``chart_defaults``, both platforms): not deleted in one that says Excel 2007 saved it,
-            as XlsxWriter's do (a ``fileVersion`` of ``xl`` with ``lastEdited`` 4, or
-            ``docProps/app.xml`` naming ``Microsoft Excel`` and a version up to 12), and deleted
-            in any other, as openpyxl's.
+        delete: Excel does not show it: ``delete``, or where the file has no such element, not
+            deleted in a workbook that says Excel 2007 saved it, as XlsxWriter's do, and deleted
+            in any other, as openpyxl's (see :class:`Chart`; capture ``axis_missing``).
         ax_pos: ``axPos`` as stored (``b``, ``l``, ``r``, ``t``).
         num_fmt: ``numFmt formatCode``, or ``None``.
-        source_linked: ``numFmt sourceLinked``, or ``None``.
-        orientation: ``scaling/orientation`` as stored (``minMax``, ``maxMin``), or ``None``.
+        source_linked: ``numFmt sourceLinked``, or where the ``numFmt`` has none off in a workbook
+            that says Excel 2007 saved it and on in any other; ``None`` without a ``numFmt``.
+        orientation: ``scaling/orientation``: ``minMax``, which Excel shows where the file has
+            none, or ``maxMin``.
         min: ``scaling/min``, or ``None``.
         max: ``scaling/max``, or ``None``.
         log_base: ``scaling/logBase``, or ``None``.
@@ -286,7 +299,7 @@ class ChartAxis:
     ax_pos: str | None = None
     num_fmt: str | None = None
     source_linked: bool | None = None
-    orientation: str | None = None
+    orientation: str = "minMax"
     min: float | None = None
     max: float | None = None
     log_base: float | None = None
@@ -297,13 +310,15 @@ class ChartTitle:
     """A title (``c:title``).
 
     From a cell (``tx`` with a ``strRef``), typed in as rich text (``rich``), or Excel's
-    automatic one (neither).
+    automatic one (neither). ``overlay``: Excel shows it over the plot area: ``overlay``, or where
+    the file has none off in a workbook that says Excel 2007 saved it and on in any other (see
+    :class:`Chart`).
     """
 
     where: str
     tx: ChartData | None = None
     rich: bool = False
-    overlay: bool | None = None
+    overlay: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -323,16 +338,29 @@ class ChartReference:
 class Chart:
     """A chart part read.
 
+    Where the file leaves a setting out, the model gives what Excel shows (captures
+    ``chart_left_out``, ``axis_missing`` and, of xlcraft's, ``chart_defaults``, both platforms
+    alike). For most flags that goes by the program the workbook says saved it: off where that is
+    Excel 2007, as XlsxWriter's files say, and on in any other, as openpyxl's. A workbook says
+    Excel 2007 where its ``fileVersion`` has the ``appName`` ``xl`` and ``lastEdited`` 4, or where
+    ``docProps/app.xml`` names ``Microsoft Excel`` and an ``AppVersion`` up to 12. Each such
+    setting says so below. The elements in ``unparsed`` are as stored.
+
     Attributes:
         part: The chart part.
         groups: The chart groups in the plot area, in file order.
         axes: The axes, in file order.
         title: The chart's title, or ``None``.
-        auto_title_deleted: ``autoTitleDeleted``, or ``None``.
+        auto_title_deleted: Excel gives the chart no title by itself: ``autoTitleDeleted``, or
+            where the file has none, on in a chart without a title, unless the workbook says
+            Excel 2007 saved it: Excel may then title a chart of one series by its name.
         legend: Whether it has a legend.
-        legend_pos: ``legend/legendPos`` as stored, or ``None``.
-        plot_vis_only: ``plotVisOnly``, or ``None``.
-        disp_blanks_as: ``dispBlanksAs`` as stored, or ``None``.
+        legend_pos: ``legend/legendPos``; ``r``, which Excel shows, where the legend has none;
+            ``None`` without a legend.
+        plot_vis_only: Excel plots no hidden cells: ``plotVisOnly``, or where the file has none
+            off in a workbook that says Excel 2007 saved it and on in any other.
+        disp_blanks_as: ``dispBlanksAs``, or where the file has none ``gap`` in a workbook that
+            says Excel 2007 saved it and ``zero`` in any other.
         style: ``c:style``, or ``None``.
         pivot_source: The pivot table a pivot chart shows (``pivotSource/name``), or ``None``.
         references: Every reference in the part, in file order (series, titles, labels,
@@ -445,12 +473,18 @@ def spans(data: bytes, part: str) -> tuple[ET.Element, dict[str, tuple[int, int]
 
 
 class _Reader:
-    def __init__(self, part: str, limit: int) -> None:
+    def __init__(self, part: str, limit: int, on: bool) -> None:
         self.part = part
         self.limit = limit
+        self.on = on  # what Excel takes most flags for that the part leaves out
         self.points = 0
         self.unparsed: list[Unparsed] = []
         self.references: list[ChartReference] = []
+
+    def flag(self, element: ET.Element, name: str, where: bool = True) -> bool:
+        """A flag as Excel shows it; left out, it is on only where ``where`` holds too."""
+        found = _flag(element, name)
+        return self.on and where if found is None else found
 
     # places: the element objects mapped to their places, filled by walk()
     def walk(self, root: ET.Element) -> dict[int, str]:
@@ -524,11 +558,6 @@ class _Reader:
 _At = Callable[[ET.Element], str]
 
 
-def _linked(num_fmt: ET.Element | None) -> bool | None:
-    text = None if num_fmt is None else num_fmt.get("sourceLinked")
-    return None if text is None else flag(text, False)
-
-
 def _val(element: ET.Element | None) -> str | None:
     return None if element is None else element.get("val")
 
@@ -546,15 +575,15 @@ def _int(element: ET.Element, name: str) -> int | None:
     return integer(_val(_child(element, name)))
 
 
-def read_chart(data: bytes, part: str, limit: int, *, bare_axes: bool = False) -> Chart:
+def read_chart(data: bytes, part: str, limit: int, *, excel_2007: bool = False) -> Chart:
     """A chart part's model (``limit``: the most cached points it may hold).
 
-    ``bare_axes``: Excel shows the axes without ``delete``, by the workbook the part is in.
+    ``excel_2007``: the workbook says Excel 2007 saved it, and the flags left out are off.
     """
     root, _ = spans(data, part)
     if local(root.tag) != "chartSpace":
         raise PackageError(f"{part}: not a chart ({local(root.tag)})")
-    r = _Reader(part, limit)
+    r = _Reader(part, limit, not excel_2007)
     places = r.walk(root)
 
     def at(e: ET.Element) -> str:
@@ -604,7 +633,7 @@ def read_chart(data: bytes, part: str, limit: int, *, bare_axes: bool = False) -
             tx = _child(c, "tx")
             rich = tx is not None and _child(tx, "rich") is not None
             title = ChartTitle(at(c), None if tx is None or rich else r.data(tx, at(tx)), rich,
-                               _flag(c, "overlay"))  # fmt: skip
+                               r.flag(c, "overlay"))  # fmt: skip
             for t in c:
                 if local(t.tag) not in ("tx", "overlay"):
                     r.skip(t, at(t))
@@ -614,7 +643,7 @@ def read_chart(data: bytes, part: str, limit: int, *, bare_axes: bool = False) -
                 if kind in _GROUPS:
                     groups.append(_group(r, p, kind, at))
                 elif kind in _AXES:
-                    axes.append(_axis(r, p, kind, at, bare_axes))
+                    axes.append(_axis(r, p, kind, at))
                 else:
                     r.skip(p, at(p))
         elif name == "legend":
@@ -628,11 +657,11 @@ def read_chart(data: bytes, part: str, limit: int, *, bare_axes: bool = False) -
         tuple(groups),
         tuple(axes),
         title,
-        _flag(chart, "autoTitleDeleted"),
+        r.flag(chart, "autoTitleDeleted", title is None),
         legend is not None,
-        _val(_child(legend, "legendPos")) if legend is not None else None,
-        _flag(chart, "plotVisOnly"),
-        _val(_child(chart, "dispBlanksAs")),
+        _val(_child(legend, "legendPos")) or "r" if legend is not None else None,
+        r.flag(chart, "plotVisOnly"),
+        _val(_child(chart, "dispBlanksAs")) or ("zero" if r.on else "gap"),
         integer(_val(style)) if style is not None else None,
         pivot_name.text if pivot_name is not None else None,
         tuple(r.references),
@@ -648,15 +677,20 @@ def _group(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartGroup:
             series.append(_series(r, c, at))
         elif name not in ("barDir", "grouping", "varyColors", "gapWidth", "overlap", "axId"):
             r.skip(c, at(c))
+
+    def bar(name: str, shown: int) -> int | None:
+        found = _int(e, name)
+        return shown if found is None and kind == "barChart" else found
+
     return ChartGroup(
         at(e),
         kind,
         tuple(series),
         _val(_child(e, "barDir")),
-        _val(_child(e, "grouping")),
-        _flag(e, "varyColors"),
-        _int(e, "gapWidth"),
-        _int(e, "overlap"),
+        _val(_child(e, "grouping")) or _GROUPINGS.get(kind),
+        _flag(e, "varyColors") if kind in _UNVARIED else r.flag(e, "varyColors"),
+        bar("gapWidth", 150),
+        bar("overlap", 0),
         tuple(v for c in e if local(c.tag) == "axId" and (v := integer(c.get("val"))) is not None),
     )
 
@@ -695,7 +729,7 @@ def _trendline(r: _Reader, e: ET.Element, at: _At) -> ChartTrendline:
     return ChartTrendline(
         at(e), _val(_child(e, "trendlineType")), (name.text or "") if name is not None else None,
         _int(e, "order"), _int(e, "period"), _real(e, "forward"), _real(e, "backward"),
-        _real(e, "intercept"), _flag(e, "dispRSqr"), _flag(e, "dispEq"),
+        _real(e, "intercept"), r.flag(e, "dispRSqr"), r.flag(e, "dispEq"),
     )  # fmt: skip
 
 
@@ -709,12 +743,12 @@ def _error_bars(r: _Reader, e: ET.Element, at: _At) -> ChartErrorBars:
             r.skip(c, at(c))
     return ChartErrorBars(
         at(e), _val(_child(e, "errDir")), _val(_child(e, "errBarType")),
-        _val(_child(e, "errValType")), _flag(e, "noEndCap"), _real(e, "val"), custom.get("plus"),
+        _val(_child(e, "errValType")), r.flag(e, "noEndCap"), _real(e, "val"), custom.get("plus"),
         custom.get("minus"),
     )  # fmt: skip
 
 
-def _axis(r: _Reader, e: ET.Element, kind: str, at: _At, shown: bool) -> ChartAxis:
+def _axis(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartAxis:
     scaling = _child(e, "scaling")
     num_fmt = _child(e, "numFmt")
     for c in e:
@@ -731,13 +765,12 @@ def _axis(r: _Reader, e: ET.Element, kind: str, at: _At, shown: bool) -> ChartAx
         value = finite(_val(_child(scaling, name)), float("nan"))
         return value if value == value else None
 
-    deleted = _flag(e, "delete")
     return ChartAxis(
-        at(e), kind, _int(e, "axId"), _int(e, "crossAx"), not shown if deleted is None else deleted,
+        at(e), kind, _int(e, "axId"), _int(e, "crossAx"), r.flag(e, "delete"),
         _val(_child(e, "axPos")),
         num_fmt.get("formatCode") if num_fmt is not None else None,
-        _linked(num_fmt),
-        _val(_child(scaling, "orientation")) if scaling is not None else None,
+        flag(num_fmt.get("sourceLinked"), r.on) if num_fmt is not None else None,
+        _val(_child(scaling, "orientation")) or "minMax" if scaling is not None else "minMax",
         number("min"), number("max"), number("logBase"),
     )  # fmt: skip
 
@@ -914,7 +947,7 @@ def with_changes(
     if not _utf8(data):
         raise PackageError(f"{part}: written in an encoding other than UTF-8")
     root, places = spans(data, part)
-    reader = _Reader(part, 1 << 62)
+    reader = _Reader(part, 1 << 62, True)
     ids = reader.walk(root) if extensions else {}
     by_place = {ids[id(e)]: e for e in root.iter()} if extensions else {}
     changes: list[tuple[int, int, bytes]] = []
