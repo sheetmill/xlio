@@ -4,14 +4,17 @@
     uv run python -m capture.chart_features read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
     uv run python -m capture.chart_features mac                      # <suite>.tsv
 
-Each case (``CASES``) opens the base of ``chart_template``'s seven-series suite, inserts a
-clustered column chart over a range (``A1:B4``, one series and no legend; ``A6:H14``, seven
-series and a legend on the right) as ``chart_template`` does, makes one change, and saves an
-``.xlsx`` copy. On Windows by the Chart Design tab's key tips (``press_keys``: Alt, JC, then Add
-Chart Element, A, and its menus); on the Mac, whose menu bar has no Add Chart Element, through
-AppleScript's object model of the chart (``has legend``, ``position of legend object``; its ``set
-chart element``, Add Chart Element's command, is not understood there). Recorded per
-case as for ``chart_template``. Nothing here drives Excel unless told to.
+Each case (``CASES``) opens the base of ``chart_template``'s seven-series suite, inserts a clustered
+column chart over a range (``A1:B4``, one series and no legend; ``A6:H14``, seven series and a
+legend on the right) as ``chart_template`` does, or a stacked or 100% stacked one (the column
+gallery's next items), makes one change, and saves an ``.xlsx`` copy: a legend at each position (Top
+Right in the Format Legend pane, by Tab and Down) or none, the chart title none, a typed text or a
+typed cell reference. On Windows by the Chart Design tab's key tips (``press_keys``: Alt, JC, then
+Add Chart Element, A, and its menus); on the Mac, whose menu bar has no Add Chart Element, through
+AppleScript's object model of the chart (``has legend``, ``position of legend object``, ``has
+title``, ``chart title text``, ``formula`` of the title, ``chart type``; its ``set chart element``,
+Add Chart Element's command, is not understood there). Recorded per case as for ``chart_template``.
+Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -30,16 +33,39 @@ SUITE = "chart_features"
 _INSERT = chart_template.CASES["barChart_col"][1]
 _LEGEND = {"r": "R", "b": "B", "t": "T", "l": "L", "none": "N"}
 _MAC_LEGEND = {"r": "right", "b": "bottom", "t": "top", "l": "left"}
-# case: the range the chart is inserted over, the Windows keys after it, the Mac's statements
-CASES: dict[str, tuple[str, list[object], str]] = {
-    **{f"legend_{pos}": ("A1:B4", [{"key": "alt"}, "JC", {"wait": 1}, "A", {"wait": 1}, "L",
-                                    {"wait": 1}, letter, {"wait": 1}],
+_ADD = [{"key": "alt"}, "JC", {"wait": 1}, "A", {"wait": 1}]  # Chart Design > Add Chart Element
+_PANE = [*_ADD, "L", {"wait": 1}, "M", {"wait": 2}]  # Legend > More Legend Options: the pane
+_GALLERY = ["C1", {"wait": 1}]
+# case: the range the chart is inserted over, the Windows insert keys (after Alt, N) and keys
+# after it, and the Mac's statements on its chart ``c``
+CASES: dict[str, tuple[str, list[object], list[object], str]] = {
+    **{f"legend_{pos}": ("A1:B4", _INSERT, [*_ADD, "L", {"wait": 1}, letter, {"wait": 1}],
                          "set has legend of c to true\nset position of legend object of c to "
                          f"legend position {_MAC_LEGEND[pos]}\n")
        for pos, letter in _LEGEND.items() if pos != "none"},
-    "legend_none": ("A6:H14", [{"key": "alt"}, "JC", {"wait": 1}, "A", {"wait": 1}, "L",
-                               {"wait": 1}, "N", {"wait": 1}],
+    "legend_none": ("A6:H14", _INSERT, [*_ADD, "L", {"wait": 1}, "N", {"wait": 1}],
                     "set has legend of c to false\n"),
+    # Top Right: in the Format Legend pane, its position's buttons four Tabs on, then Down
+    "legend_tr": ("A1:B4", _INSERT, [*_PANE, *[{"key": "tab"}] * 4, {"key": "down"}, {"wait": 1},
+                                     {"key": "escape"}],
+                  "set has legend of c to true\nset position of legend object of c to "
+                  "legend position corner\n"),
+    "title_none": ("A1:B4", _INSERT, [*_ADD, "C", {"wait": 1}, "N", {"wait": 1}],
+                   "set has title of c to false\n"),
+    "title_text": ("A6:H14", _INSERT, [*_ADD, "C", {"wait": 1}, "A", {"wait": 1}, "Sales",
+                                       {"key": "enter"}, {"wait": 1}],
+                   "set has title of c to true\n"
+                   'set chart title text of chart title of c to "Sales"\n'),
+    "title_reference": ("A6:H14", _INSERT, [*_ADD, "C", {"wait": 1}, "A", {"wait": 1},
+                                            "=Data!$A$1", {"key": "enter"}, {"wait": 1}],
+                        "set has title of c to true\n"
+                        'set formula of chart title of c to "=Data!$A$1"\n'),
+    # the column gallery's next items: Stacked Column, 100% Stacked Column
+    "grouping_stacked": ("A6:H14", [*_GALLERY, {"key": "right"}, {"key": "enter"}], [],
+                         "set chart type of c to column stacked\n"),
+    "grouping_percent": ("A6:H14", [*_GALLERY, {"key": "right"}, {"key": "right"},
+                                    {"key": "enter"}], [],
+                         "set chart type of c to column stacked 100\n"),
 }  # fmt: skip
 _BASE = f"{chart_template.SUITE}_series"
 
@@ -47,8 +73,8 @@ _BASE = f"{chart_template.SUITE}_series"
 def _steps() -> dict[str, list[dict[str, object]]]:
     return {
         case: [{"op": "press_keys", "sheet": "Data", "select": cells,
-                "keys": [{"key": "alt"}, "N", *_INSERT, {"wait": 1}, *keys]}]
-        for case, (cells, keys, _) in CASES.items()
+                "keys": [{"key": "alt"}, "N", *insert, {"wait": 1}, *keys]}]
+        for case, (cells, insert, keys, _) in CASES.items()
     }  # fmt: skip
 
 
@@ -78,7 +104,7 @@ def mac() -> Path:
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
-    for k, (case, (cells, _, statements)) in enumerate(CASES.items()):
+    for k, (case, (cells, _, _, statements)) in enumerate(CASES.items()):
         src = CONTAINER / f"xlio_{SUITE}_in{k}.xlsx"
         out = CONTAINER / f"xlio_{SUITE}_out{k}.xlsx"
         src.write_bytes(chart_template.base(_BASE))
