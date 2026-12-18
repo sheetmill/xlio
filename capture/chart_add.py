@@ -9,9 +9,10 @@ Each case (``CASES``) is a workbook Excel saved with Excel's own chart part
 pictures, chart and text box of ``drawings.xlsx``'s sheet; ``no_drawing``, on sheet ``One`` of
 ``book_base.xlsx``, which has no drawing, its reference set to that sheet's cells; and each chart
 template (``xlio.chart_template``) with the style and colors parts Excel saved with it on that
-sheet, its references moved from ``Data`` to ``One`` (``template_<kind>``); ``TEMPLATES`` is the
-result folder of capture ``chart_template``'s Windows job, whose saved workbooks hold those parts
-(not in this repository). Each is opened
+sheet, its references moved from ``Data`` to ``One`` (``template_<kind>``), and the same without
+its style and colors parts (``bare_<kind>``), each of these pictured on Windows; ``TEMPLATES`` is
+the result folder of capture ``chart_template``'s Windows job, whose saved workbooks hold those
+parts (not in this repository). Each is opened
 with Excel's alerts off, so that a file Excel would repair is refused, and saved as an ``.xlsx``
 copy. Recorded per case as for ``pivot_chart_unlink``: the parts, the drawings and the chart parts
 whole. Nothing here drives Excel unless told to.
@@ -31,6 +32,8 @@ CASES = {"drawing": ("drawings.xlsx", "Drawings"), "no_drawing": ("book_base.xls
 # each chart template, with its style and colors, on a sheet without a drawing
 TEMPLATES = ["barChart_col", "barChart_bar", "lineChart", "pieChart", "scatterChart"]
 CASES.update({f"template_{t}": ("book_base.xlsx", "One") for t in TEMPLATES})
+# each chart template without its style and colors parts
+CASES.update({f"bare_{t}": ("book_base.xlsx", "One") for t in TEMPLATES})
 # capture chart_template's Windows result folder, which holds Excel's style and colors parts
 RESULT: list[Path] = []
 
@@ -51,12 +54,14 @@ def base(case: str) -> bytes:
     )
     out = io.BytesIO()
     with xlio.edit.open(EXCEL / file) as package:
-        if case.startswith("template_"):
-            name = case.removeprefix("template_")
+        if case.startswith(("template_", "bare_")):
+            name = case.partition("_")[2]
             kind, _, bar_dir = name.partition("_")
             t = xlio.chart_template(kind, bar_dir=bar_dir or "col")  # type: ignore[arg-type]
-            style = chart_template.excel_part(name, "xl/charts/style1.xml", RESULT[0])
-            colors = chart_template.excel_part(name, "xl/charts/colors1.xml", RESULT[0])
+            style = colors = None
+            if case.startswith("template_"):  # with the parts Excel saved
+                style = chart_template.excel_part(name, "xl/charts/style1.xml", RESULT[0])
+                colors = chart_template.excel_part(name, "xl/charts/colors1.xml", RESULT[0])
             added = package.sheet(sheet).add_chart(t.chart, box=box, style=style, colors=colors)
             for ref in xlio._charts.read_chart(t.chart, added.part, 10**6).references:
                 package.chart(added.part).set_reference(
@@ -71,7 +76,10 @@ def base(case: str) -> bytes:
 
 
 def _steps() -> dict[str, list[dict[str, object]]]:
-    return {case: [] for case in CASES}
+    """Nothing but a picture of the sheet, on Windows, for a template with and without its
+    style and colors parts."""
+    picture = [{"op": "press_keys", "sheet": "One", "select": "A1", "keys": [{"picture": "sheet"}]}]
+    return {case: picture if case.startswith(("template_", "bare_")) else [] for case in CASES}
 
 
 def windows_write(job_id: str, out: Path, templates: Path) -> Path:
