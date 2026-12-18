@@ -274,6 +274,8 @@ def _other(kind: str) -> dict[str, tuple[str, list[object], list[object], str]]:
     Insert > Chart's ``kind`` (``chart_template``'s case): horizontal gridlines are the vertical
     axis's, the category axis's in a bar chart. Labels on Windows only, their menu pictured."""
     cells, insert, item = chart_template.CASES[kind]
+    if kind == "barChart_bar":  # the gallery's 2-D Bar row, a key at a time: it opens slowly
+        insert = ["C1", {"wait": 2}, {"key": "down"}, _W, {"key": "down"}, _W, {"key": "enter"}]
     vertical, horizontal = ("cat", "val") if kind == "barChart_bar" else ("val", "cat")
     shown = {"barChart_bar": False, "lineChart": True, "scatterChart": True}
     cases: dict[str, tuple[str, list[object], list[object], str]] = {}
