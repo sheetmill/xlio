@@ -15,7 +15,9 @@ axis a text or a date axis, or in reverse order (its Format Axis pane, by Tab); 
 bounds and units (its pane, reached by the Format tab's Chart Elements list and Format Selection);
 the Combo gallery's column and line chart, the line on a secondary axis or not (``A6:C14``, two
 series; the Mac's series made a line, on the secondary axis); and a line chart with markers and the
-scatter charts with smooth or straight lines (their galleries' items; the Mac's insert its Line or X
+scatter charts with smooth or straight lines; and on Insert > Chart's bar, line, scatter and pie
+charts, each of Add Chart Element's three gridline toggles (not on the pie) and data labels at two
+positions (Windows only, the menu pictured) (their galleries' items; the Mac's insert its Line or X
 Y (Scatter) item, then the chart type). On Windows by the Chart Design tab's key tips
 (``press_keys``: Alt, JC, then Add Chart Element, A, and its menus); and Change Chart Type's Combo
 page on an existing chart (Chart Design, C); on the Mac, whose menu bar has no Add Chart Element,
@@ -265,6 +267,52 @@ CASES.update({
                                         ("lines_markers", "lines"),
                                         ("lines", "lines no markers")], start=1)},
 })  # fmt: skip
+
+
+def _other(kind: str) -> dict[str, tuple[str, list[object], list[object], str]]:
+    """Gridlines (Add Chart Element > Gridlines: H, V, Z, each a toggle) and data labels on
+    Insert > Chart's ``kind`` (``chart_template``'s case): horizontal gridlines are the vertical
+    axis's, the category axis's in a bar chart. Labels on Windows only, their menu pictured."""
+    cells, insert, item = chart_template.CASES[kind]
+    vertical, horizontal = ("cat", "val") if kind == "barChart_bar" else ("val", "cat")
+    shown = {"barChart_bar": False, "lineChart": True, "scatterChart": True}
+    cases: dict[str, tuple[str, list[object], list[object], str]] = {}
+    if kind != "pieChart":
+        cases[f"{kind}_grid_h"] = (
+            cells,
+            insert,
+            [*_ADD, "G", _W, "H", _W],
+            f"set has major gridlines of {_axis(vertical)} to {str(not shown[kind]).lower()}\n",
+        )
+        cases[f"{kind}_grid_v"] = (
+            cells,
+            insert,
+            [*_ADD, "G", _W, "V", _W],
+            f"set has major gridlines of {_axis(horizontal)} to {str(shown[kind]).lower()}\n",
+        )
+        cases[f"{kind}_grid_z"] = (
+            cells,
+            insert,
+            [*_ADD, "G", _W, "Z", _W],
+            f"set has minor gridlines of {_axis(vertical)} to true\n",
+        )
+    second = {
+        "barChart_bar": ("outside_end", "O"),
+        "lineChart": ("right", "R"),
+        "scatterChart": ("right", "R"),
+        "pieChart": ("outside_end", "O"),
+    }[kind]
+    for name, letter in (("center", "C"), second):
+        cases[f"{kind}_labels_{name}"] = (
+            cells,
+            insert,
+            [*_ADD, "D", _W, {"picture": f"{kind}d"}, letter, _W],
+            "",
+        )
+    _MAC_ITEM.update(dict.fromkeys(cases, item))
+    return cases
+
+
 # the Mac's Insert > Chart item for a case not on a column chart
 _MAC_ITEM = {"line_markers": "Line", **{c: "X Y (Scatter)" for c in CASES if "scatter_" in c}}
 _BASE = f"{chart_template.SUITE}_series"
@@ -276,6 +324,10 @@ def _steps() -> dict[str, list[dict[str, object]]]:
                 "keys": [{"key": "alt"}, "N", *insert, {"wait": 1}, *keys]}]
         for case, (cells, insert, keys, _) in CASES.items()
     }  # fmt: skip
+
+
+for _kind in ("barChart_bar", "lineChart", "scatterChart", "pieChart"):
+    CASES.update(_other(_kind))
 
 
 def windows_write(job_id: str, out: Path) -> Path:
