@@ -165,7 +165,7 @@ unchanged.
   where the edit could not have changed it: where every change is a cell's value outside each
   source.
 - A part read again in the same process, from the same file or another holding the part byte for
-  byte, is given from memory: a sheet's relationships, pivot cache definitions and pivot tables.
+  byte, is given from memory: any part's relationships, pivot cache definitions and pivot tables.
   Each workbook gets its own copy of any element in what it is given, and what is kept is bounded
   (4,096 readings, of parts 64 MB in size in all).
 

@@ -5,10 +5,11 @@
         [--timeout SECONDS] [--linux-timeout SECONDS]
 
 The tree of ``--ref`` (``HEAD`` by default) is exported with ``git archive`` into ``--work`` (a
-new directory; by default a temporary one, kept for its logs). The wheel and the sdist are built
-there first, in an environment holding nothing but ``uv`` on its ``PATH``, as CI's build job
-builds them. Then every other check starts at once, each in its own copy, writing its own log
-under ``<work>/logs``:
+new directory; by default a temporary one, kept for its logs; not one under the home directory,
+whose path the candidate wheel's would put into the consumers' copies, where their tests refuse
+one). The wheel and the sdist are built there first, in an environment holding nothing but ``uv``
+on its ``PATH``, as CI's build job builds them. Then every other check starts at once, each in its
+own copy, writing its own log under ``<work>/logs``:
 
 - ``suite``: the full suite with ``--tier slow``;
 - ``lint``: ruff (check and format) and mypy;
@@ -329,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     start = time.monotonic()
-    work = args.work or Path(tempfile.mkdtemp(prefix="xlio-release-"))
+    work = args.work.resolve() if args.work else Path(tempfile.mkdtemp(prefix="xlio-release-"))
     work.mkdir(parents=True, exist_ok=True)
     logs = work / "logs"
     logs.mkdir()

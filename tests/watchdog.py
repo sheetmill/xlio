@@ -2,15 +2,16 @@
 
 A test that feeds crafted input to the package must not be able to exhaust the machine if a guard
 regresses. ``bounded`` runs a test in a child process and fails it when the child's memory passes a
-limit. ``watch_session`` covers every other test, by stopping the whole run. Both sample the size
-of the process group with ``ps``: a thread could not do this, since one huge allocation holds the
-interpreter's lock, and ``ulimit -v`` is not a limit on macOS. A size is the resident size ``ps``
-reports (``ps -o rss=``), summed over the group, read directly where the system allows: through
-libproc on macOS (the group's processes, then each one's task info, the figure ``ps`` reads) and
-``/proc`` on Linux (each process's group in its ``stat``, its resident pages in its ``statm``,
-the figure procps's ``ps`` reads), in this process,
-with no child. Where the direct read fails, or ``WATCHDOG_SAMPLER=ps`` is set, ``ps`` is run
-instead, as before; ``Result.sampler`` and the command line's report say which read each run used.
+limit. ``watch_session`` covers every other test, by stopping the whole run. Both sample from a
+process outside the one they watch: a thread in it could not do this, since one huge allocation
+holds the interpreter's lock, and ``ulimit -v`` is not a limit on macOS.
+
+A size is a resident size as ``ps -o rss=`` reports it: for ``bounded`` and the command line, every
+process of the group summed; for ``watch_session``, the test run's own process. It is read from the
+system without starting a process: on macOS through libproc (the group's processes, then each one's
+task info), on Linux from ``/proc`` (each process's group in its ``stat``, its resident pages in
+its ``statm``). Where that read fails, or ``WATCHDOG_SAMPLER=ps`` is set, ``ps``
+is run instead. ``Result.sampler`` and the command line's report say which read each run used.
 
 What the watchdog runs dies with it. The command runs in a session of its own, so that the whole
 group can be killed; if the watchdog were killed in turn (a time limit around it, say), the command
@@ -63,7 +64,7 @@ def _sample(group: int) -> tuple[int, str]:
     if direct is not None:
         try:
             return direct.group(group), direct.name
-        except Exception:  # any failure of the direct read: ps, as before
+        except Exception:  # the direct read failed: ps
             pass
     return _ps_group(group), "ps"
 
@@ -86,7 +87,7 @@ def _process(pid: int) -> int | None:
     if direct is not None:
         try:
             return direct.process(pid)
-        except Exception:  # any failure of the direct read: ps, as before
+        except Exception:  # the direct read failed: ps
             pass
     fields = subprocess.run(
         ["ps", "-o", "stat=,rss=", "-p", str(pid)], capture_output=True, text=True, check=False

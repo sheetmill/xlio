@@ -794,7 +794,7 @@ class Sheet:
             if cache_part is None or cache_part not in parts:
                 continue
             cache = self._workbook._pivot_cache(cache_part)
-            self._workbook.styles  # noqa: B018 - read (and counted, or refused) as before
+            self._workbook.styles  # noqa: B018 - counted, or refused, first
             key = self._pivot_key(part, cache_part)
             kept = _shared.get(key)
             if kept is not None:
@@ -1018,10 +1018,10 @@ class Workbook:
         )
         """Dynamic-array and rich-value metadata."""
         self.workbook_part: str = book.workbook_part
+        """The name of the workbook part."""
         self._pivot_caches: dict[str, PivotCache] = {}
         # each cache part's key among the readings kept across workbooks (_shared)
         self._pivot_cache_keys: dict[str, object] = {}
-        """The name of the workbook part."""
         content_type = self.parts.content_type(book.workbook_part) or ""
         self.kind: WorkbookKind = _WORKBOOK_KINDS.get(content_type, "workbook")
         """``workbook``, ``macro-enabled``, ``template`` or ``macro-enabled template``, from the
