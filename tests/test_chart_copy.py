@@ -1,6 +1,6 @@
-"""Charts copied with a block of cells and moved with one to another sheet.
+"""Drawings copied with a block of cells and moved with one to another sheet.
 
-Captures ``chart_copy_edges`` and, of xlcraft (https://github.com/sheetmill/xlcraft),
+Captures ``chart_copy_edges``, ``drawing_move`` and, of xlcraft (https://github.com/sheetmill/xlcraft),
 ``chart_copy``, copied unchanged by ``capture/sibling_captures.py``; both platforms.
 """
 
@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 import pytest
-from capture import chart_copy_edges
+from capture import chart_copy_edges, drawing_move
 
 import xlio
 import xlio.edit
@@ -156,12 +156,69 @@ def test_a_copy_s_references_move_on_their_own():
 
 def test_a_size_needed_and_not_given_or_a_move_not_recorded_changes_nothing():
     one_cell = xlio.Anchor("oneCell", from_=BOX.anchor.from_, ext=(3_000_000, 2_000_000))
-    drawings = Path(__file__).parent / "files" / "excel" / "drawings.xlsx"
     with xlio.edit.open(io.BytesIO(_chart_on("One", one_cell))) as package:
         with pytest.raises(ValueError, match="row_height"):
             package.sheet("Two").copy_drawings("One", "A1:Z40", rows=0, columns=0)
         with pytest.raises(ValueError, match="move their anchors"):
             package.sheet("One").move_drawings("One", "A1:Z40", rows=1, columns=0)
-    with (xlio.edit.open(drawings) as package,
-          pytest.raises(ValueError, match="picture or shape")):  # fmt: skip
-        package.book.create_sheet("Other").move_drawings("Drawings", "A1:Z90", rows=0, columns=0)
+
+
+NINE = 1_828_800 / 12_700 / 3  # a column of the base of ``drawing_move``, in points
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+@pytest.mark.parametrize("case", list(drawing_move.CASES))
+def test_drawings_go_with_a_block_as_excel_pastes_them(platform, case):
+    """Every kind of drawing: which goes, where, its id and name, and what is left behind."""
+    folder = "windows" if platform == "windows" else ""
+    rows = _rows(CAPTURES / folder / "drawing_move.tsv", case)
+    excel = {r[1]: r[2].replace("\\r\\n", "\r\n") for r in rows if r[0] == "part"}
+    act = drawing_move.CASES[case][0]
+    width = NINE if platform == "windows" else 53.0
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(drawing_move.base()), platform=platform) as package:
+        for block, to in drawing_move.blocks(case):
+            source, row, column, area = _box(block)
+            sheet, to_row, to_column, _ = _box(to)
+            method = {"copy": "copy_drawings", "cut": "move_drawings"}[act]
+            getattr(package.sheet(sheet), method)(
+                source, area, rows=to_row - row, columns=to_column - column,
+                column_width=lambda *_: width, row_height=lambda *_: 15.0)  # fmt: skip
+        package.save_to(out)
+    parts = _parts(out.getvalue())
+
+    def shown(frame: str) -> tuple[object, ...]:
+        return (re.match(r"<xdr:\w+[^>]*>", frame)[0],  # type: ignore[index]
+                re.findall(r'cNvPr id="(\d+)" name="([^"]*)"', frame),
+                re.findall(r"<xdr:(col|colOff|row|rowOff)>(\d+)", frame),
+                re.findall(r"<xdr:ext [^>]*>", frame), "graphicFrameLocks/" in frame)  # fmt: skip
+
+    # the base's group holds ids (50, 51) past the rest's, which Excel does not count: the copies
+    # beside it are numbered alike, from another first
+    beside = act == "copy" and not case.endswith("_across")
+
+    def numbered(frames: list[str]) -> list[tuple[object, ...]]:
+        if not beside or len(frames) <= drawing_move.BANDS:
+            return [shown(f) for f in frames]
+        text = "\n".join(frames[drawing_move.BANDS :])
+        first = min(int(i) for i in re.findall(r'cNvPr id="(\d+)"', text))
+        text = re.sub(r'(cNvPr id=")(\d+)', lambda m: f"{m[1]}{int(m[2]) - first}", text)
+        return [shown(f) for f in [*frames[: drawing_move.BANDS], *text.split("\n")]]
+
+    for number in (1, 2):
+        assert numbered(_frames(_text(parts), number)) == numbered(_frames(excel, number))
+    kept = re.compile(r"xl/(charts/chart|drawings/drawing|media/image)\d+\.\w+")  # numbers aside
+    assert sorted(m[1] for n in parts if (m := kept.fullmatch(n))) == sorted(
+        m[1] for r in rows if r[0] == "name" and (m := kept.fullmatch(r[1]))
+    )
+    with xlio.open(io.BytesIO(out.getvalue())) as book:  # every relationship holds
+        assert all(s.drawing is None or s.drawing.objects for s in book.sheets)
+
+
+def test_a_block_s_corner_takes_no_picture_along():
+    data = drawing_move.base()
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        assert package.sheet("Other").copy_drawings("Data", "D3", rows=0, columns=0) == {}
+        package.save_to(out)
+    assert _parts(out.getvalue()) == _parts(data)

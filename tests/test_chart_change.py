@@ -373,17 +373,36 @@ _FORMAT_CASES = {
 }
 
 
-def _recorded(case: str) -> tuple[str, str]:
+def _recorded(case: str, folder: str = "") -> tuple[str, str]:
     """The chart a case of capture ``chart_format`` changes, and its part as Excel saved it."""
-    (row,) = [r for r in _rows(CAPTURES / "chart_format.tsv", case) if r[0] == "part"]
+    (row,) = [r for r in _rows(CAPTURES / folder / "chart_format.tsv", case) if r[0] == "part"]
     return row[1], row[2].replace("\\r\\n", "\r\n")
 
 
-@pytest.mark.parametrize("case", list(_FORMAT_CASES))
-def test_a_series_formatting_goes_as_excel_takes_it_away(case):
+_WINDOWS_CASES = {
+    **_FORMAT_CASES,
+    "series_cells": (None, lambda c: c.remove_format(f"{_BAR}/ser")),
+}
+
+
+@pytest.mark.parametrize(
+    ("folder", "case"),
+    [("", case) for case in _FORMAT_CASES]
+    + [("windows", case) for case in _WINDOWS_CASES if case not in ("auto_bars", "cells_color")],
+)
+def test_a_series_formatting_goes_as_excel_takes_it_away(folder, case):
     """Each series compared without its data, which the cells cases change."""
-    before, change = _FORMAT_CASES[case]
-    chart, excel = _recorded(case)
+    before, change = _WINDOWS_CASES[case]
+    chart, excel = _recorded(case, folder)
+    data = re.compile(r"<c:(tx|cat|val|xVal|yVal)>.*?</c:\1>")
+    ours = _one_line(_formatted(before, chart, change))
+    if folder:  # Excel for Windows writes the rest of the Mac's chart its own way
+        ours, excel = (re.findall(r"<c:ser>.*?</c:ser>", x)[0] for x in (ours, _one_line(excel)))
+    assert data.sub("", ours) == data.sub("", _one_line(excel))
+
+
+def _formatted(before: str | None, chart: str, change) -> str:  # type: ignore[no-untyped-def]
+    """The part of ``chart`` as written, from the workbook's or the Mac's recorded one."""
     with xlio.open(BOOK) as book:
         (part,) = [c.part for c in book["Data"].charts if c.frame.name == chart]
     out = io.BytesIO()
@@ -392,9 +411,20 @@ def test_a_series_formatting_goes_as_excel_takes_it_away(case):
             package.set(part, _recorded(before)[1].encode())
         change(package.chart(part))
         package.save_to(out)
-    data = re.compile(r"<c:(tx|cat|val|xVal|yVal)>.*?</c:\1>")
-    ours = _one_line(_parts(out.getvalue())[part].decode())
-    assert data.sub("", ours) == data.sub("", _one_line(excel))
+    return _parts(out.getvalue())[part].decode()
+
+
+def test_the_shape_fill_menu_s_colors_replace_the_fill_alone():
+    """On Windows a color of Format > Shape Fill; its own Automatic is the window color, which
+    ``color="auto"`` does not write."""
+    theme = '<a:schemeClr val="bg1"><a:lumMod val="85000"/></a:schemeClr>'
+    for case, before in (("menu_color", None), ("cells_color", "outlined_cells")):
+        chart, excel = _recorded(case, "windows")
+        ours = _formatted(before, chart, lambda c: c.set_series(f"{_BAR}/ser", color="FF0000"))
+        (mine, theirs) = (re.findall(r"<c:tx>.*?</c:tx>(<c:spPr>.*?</c:spPr>)", x)[0]
+                          for x in (ours, excel))  # fmt: skip
+        assert mine.replace('<a:srgbClr val="FF0000"/>', theme) == theirs
+    assert '<a:sysClr val="window" lastClr="FFFFFF"/>' in _recorded("menu_auto", "windows")[1]
 
 
 def test_a_fill_color_goes_first_in_a_look_without_a_fill():

@@ -68,13 +68,14 @@ from xlio._copy_write import (
     CommentCopy,
     DrawingCopy,
     TableCopy,
-    charts_going,
+    chart_parts,
     copy_chart,
     moved,
-    moving,
+    remove_moved,
 )
 from xlio._copy_write import copy_comments as prepare_comment_copies
 from xlio._copy_write import copy_drawings as prepare_drawing_copies
+from xlio._copy_write import going as drawings_going
 from xlio._copy_write import prepare_tables as prepare_table_copies
 from xlio._datavalidation import DataValidation
 from xlio._drawing import Anchor
@@ -447,6 +448,7 @@ class Sheet:
         self._table_copies: list[TableCopy] = []
         self._comment_copies: list[CommentCopy] = []
         self._drawing_copies: list[DrawingCopy] = []
+        self._drawing_cuts: list[DrawingCopy] = []  # blocks cut from it to another sheet
         self._chart_removes: list[list[str]] = []  # each chart removed, by its parts
         self._find_table: Callable[[str, str], tuple[str, str, Box]] | None = None
         self._sheet_part: Callable[[str], str] | None = None
@@ -2684,22 +2686,20 @@ class Sheet:
     ) -> dict[str, str]:
         """Copy the pictures, shapes and charts over a range, as Excel pastes them.
 
-        Each picture or shape whose top-left cell is in ``area`` (on ``source_sheet``, as stored),
-        wholly inside it or not, goes ``rows`` and ``columns`` away on this sheet, as Excel
-        copies it, alike on both platforms and by both routes (captures ``copies`` and
+        Each picture, shape, group or chart goes with a block that reaches to within one cell of
+        each of its edges, unless it is fixed to the sheet (captures ``drawing_move`` and
+        ``chart_copy_edges``, both platforms). It goes ``rows`` and ``columns`` away on this sheet,
+        as Excel copies it, by both routes (captures ``copies`` and
         ``tests/captures/windows/copies.tsv``): after the drawing's objects (a drawing part made
-        where the sheet has none), with the next ids, a name of its kind and that id less one
-        (``Picture 3``), a new ``a16:creationId``, its anchor moved and its ``a:xfrm`` kept as
-        stored; an image is shared, not stored again. On the same sheet a picture anchored to
-        two cells that moves as one (``editAs="oneCell"``) becomes a one-cell anchor of its
-        size, as Excel pastes it; on another sheet it stays anchored to two cells.
+        where the sheet has none), with the next ids, an Excel name (``Picture 3``) numbered as
+        its id less one and another name kept, a new ``a16:creationId``, its anchor moved and its
+        ``a:xfrm`` kept as stored; an image is shared, not stored again. On the same sheet a
+        drawing anchored to two cells that moves as one (``editAs="oneCell"``) becomes a one-cell
+        anchor of its size, as Excel pastes it; on another sheet it stays anchored to two cells.
 
-        A chart goes with a block that reaches to within one cell of each of its edges, unless
-        it is fixed to the sheet (capture ``chart_copy_edges`` and ``tests/captures/xlcraft/``,
-        both platforms): its part copied as stored, with its style and colors parts, but for new
-        ids of its series; its frame numbered as a picture's, a name that is not Excel's kept.
-        Its references stay as they are, the cells they read copied or not;
-        :meth:`Package.chart` with the copy's part changes them.
+        A chart's part is copied as stored, with its style and colors parts, but for new ids of
+        its series (``tests/captures/xlcraft/``). Its references stay as they are, the cells they
+        read copied or not; :meth:`Package.chart` with the copy's part changes them.
 
         Args:
             source_sheet: The sheet holding the drawings, as stored.
@@ -2708,8 +2708,8 @@ class Sheet:
             columns: How many columns right (negative: left) the copies go.
             column_width: A column's width in points, by the sheet's name and the column's
                 number (1-based), as the caller measures it on the edit's platform: needed for a
-                chart anchored to one cell, or copied on its own sheet where it moves but does
-                not size with its cells (``editAs="oneCell"``).
+                drawing anchored to one cell, and for a chart copied on its own sheet that moves
+                but does not size with its cells (``editAs="oneCell"``).
             row_height: A row's height in points, by the sheet's name and the row's number.
 
         Returns:
@@ -2717,20 +2717,14 @@ class Sheet:
 
         Raises:
             KeyError: No such sheet.
-            ValueError: An area that is not a range, or one moved off the grid; a chart whose
-                size is needed and not given, in a group of shapes, showing a pivot table, or
-                related to parts other than its style and colors. At the save: an object related
-                to a part other than an image or a chart among the objects copied.
+            ValueError: An area that is not a range, or one moved off the grid; among the drawings
+                that go, one whose size is needed and not given, a slicer or timeline, an object
+                related to a part other than an image, or a chart in a group of shapes, showing a
+                pivot table, or related to parts other than its style and colors.
         """
         source, box = self._copy_source(source_sheet, area, rows, columns)
         copy = DrawingCopy(source, box, rows, columns, source_sheet, column_width, row_height)
-        package = self._package
-        if package is None:
-            raise ValueError("a sheet not from a package")
-        going = charts_going(package._edit, copy, self.part)
-        made = {part: copy_chart(package._edit, part) for part in going}
-        self._drawing_copies.append(dataclasses.replace(copy, charts=made))
-        return made
+        return dict(self._paste(copy).charts)
 
     def move_drawings(
         self,
@@ -2742,41 +2736,47 @@ class Sheet:
         column_width: Callable[[str, int], float] | None = None,
         row_height: Callable[[str, int], float] | None = None,
     ) -> dict[str, str]:
-        """Move the charts over a range of another sheet to this one, as Excel pastes a cut block.
+        """Move the drawings over a range of another sheet to this one, as Excel pastes a cut block.
 
-        The charts :meth:`copy_drawings` would copy, written as it writes them, and the originals
-        gone with their parts, the source's drawing part too once nothing is left in it (capture
-        ``chart_copy_edges`` and ``tests/captures/xlcraft/``, both platforms). Their references
-        stay as they are: :meth:`Package.chart` with the part returned changes those that follow
-        the cells. The arguments are :meth:`copy_drawings`'.
+        The pictures, shapes, groups and charts :meth:`copy_drawings` would copy, written as it
+        writes them, and the originals gone, the charts with their parts and the source's drawing
+        part once nothing is left in it; one that moves without sizing with its cells becomes a
+        one-cell anchor here too (captures ``drawing_move`` and ``chart_copy_edges``, both
+        platforms). A chart's references stay as they are: :meth:`Package.chart` with the part
+        returned changes those that follow the cells. The arguments are :meth:`copy_drawings`'.
 
         Returns:
             Each chart part moved, and its new part, in the drawing's order.
 
         Raises:
             KeyError: No such sheet.
-            ValueError: As :meth:`copy_drawings`; this sheet itself as the source; a picture or
-                shape with its top-left cell in the block (how Excel moves one is not recorded).
+            ValueError: As :meth:`copy_drawings`; this sheet itself as the source.
         """
         source, box = self._copy_source(source_sheet, area, rows, columns)
         if source == self.part:
             raise ValueError("drawings moved within their sheet keep their parts: move their "
                              "anchors")  # fmt: skip
+        copy = self._paste(DrawingCopy(source, box, rows, columns, source_sheet, column_width,
+                                       row_height, cut=True))  # fmt: skip
+        package = self._package
+        assert package is not None
+        if copy.anchors:
+            package.sheet(source_sheet)._drawing_cuts.append(copy)
+        for part in copy.charts:
+            package._chart_changes.pop(part, None)
+        return dict(copy.charts)
+
+    def _paste(self, copy: DrawingCopy) -> DrawingCopy:
+        """``copy`` with its drawings, its charts' parts copied, waiting to be written here."""
         package = self._package
         if package is None:
             raise ValueError("a sheet not from a package")
-        copy = DrawingCopy(source, box, rows, columns, source_sheet, column_width, row_height)
-        going = charts_going(package._edit, copy, self.part)
-        text, related = moving(package._edit, copy)
-        made = {part: copy_chart(package._edit, part) for part in going}
-        if made:
-            self._drawing_copies.append(
-                dataclasses.replace(copy, charts=made, held=text, held_rels=related))  # fmt: skip
-        left = package.sheet(source_sheet)
-        for part in going:
-            left._chart_removes.append([part])
-            package._chart_changes.pop(part, None)
-        return made
+        copy = drawings_going(package._edit, copy, self.part)
+        charts = {part: copy_chart(package._edit, part) for part in chart_parts(copy)}
+        copy = dataclasses.replace(copy, charts=charts)
+        if copy.anchors:
+            self._drawing_copies.append(copy)
+        return copy
 
     def _copy_source(
         self, sheet: str, area: str, rows: int, columns: int
@@ -2839,7 +2839,8 @@ class Sheet:
                     or self._page is not None or self._autofilter is not None
                     or self._sort_state is not None or self._outline_props is not None
                     or self._table_copies or self._comment_copies
-                    or self._drawing_copies or self._chart_removes or self._pivot_steps
+                    or self._drawing_copies or self._drawing_cuts
+                    or self._chart_removes or self._pivot_steps
                     or self._pivot_adds or self._pivot_removes or self._table_sorts)  # fmt: skip
 
 
@@ -4812,7 +4813,7 @@ class Chart:
         without a style part a marker added has no color, as Excel writes it
         (``tests/captures/xlcraft/``). ``color`` fills the series of a
         bar, pie or area chart, its outline and effects kept, and ``"auto"`` gives it back Excel's
-        automatic fill (capture ``chart_format``, Excel for Mac). Checked when the
+        automatic fill (capture ``chart_format``, both platforms). Checked when the
         package is written: ``KeyError`` for a place without a series, ``ValueError`` for a
         value not recorded for its chart type.
 
@@ -4869,7 +4870,7 @@ class Chart:
     def remove_format(self, where: str) -> None:
         """Remove the own formatting of the series at ``where``: its fill, outline and effects.
 
-        As Excel leaves a series given other cells (capture ``chart_format``, Excel for Mac): its
+        As Excel leaves a series given other cells (capture ``chart_format``, both platforms): its
         points' own formatting goes too, and its marker, data labels and trendlines stay. A
         scatter series shown without a line stays so. Written after the edit's other changes of
         the chart but the removals. Checked when the package is written: ``KeyError`` for a place
@@ -6177,6 +6178,7 @@ class Package:
                 _slicer_parts.set_view(edit, s.part, v)
             else:
                 stages += _slicer_parts.remove_view(edit, s.part, v.kind, v.name)
+        stages += [remove_moved(edit, s.part, d) for d in s._drawing_cuts]
         for parts in s._chart_removes:
             stages.append(remove_charts(edit, s.part, parts))
         if s._pictures:

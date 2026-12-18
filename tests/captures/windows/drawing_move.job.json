@@ -1,0 +1,717 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261218-105218-drawing-move",
+  "package": "xlio",
+  "purpose": "drawing_move: copy or cut blocks of cells under drawings, and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C2:G9",
+          "destination": "Data!L2"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C22:G29",
+          "destination": "Data!L22"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C42:G49",
+          "destination": "Data!L42"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C62:G69",
+          "destination": "Data!L62"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C82:G89",
+          "destination": "Data!L82"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C102:G109",
+          "destination": "Data!L102"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C122:G129",
+          "destination": "Data!L122"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C142:G149",
+          "destination": "Data!L142"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C162:G169",
+          "destination": "Data!L162"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E4:E7",
+          "destination": "Data!L4"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E24:E27",
+          "destination": "Data!L24"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E44:E47",
+          "destination": "Data!L44"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E64:E67",
+          "destination": "Data!L64"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E84:E87",
+          "destination": "Data!L84"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E104:E107",
+          "destination": "Data!L104"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E124:E127",
+          "destination": "Data!L124"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E144:E147",
+          "destination": "Data!L144"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E164:E167",
+          "destination": "Data!L164"
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D3:F6",
+          "destination": "Data!L3"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D23:F26",
+          "destination": "Data!L23"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D43:F46",
+          "destination": "Data!L43"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D63:F66",
+          "destination": "Data!L63"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D83:F86",
+          "destination": "Data!L83"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D103:F106",
+          "destination": "Data!L103"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D123:F126",
+          "destination": "Data!L123"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D143:F146",
+          "destination": "Data!L143"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D163:F166",
+          "destination": "Data!L163"
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D3:D3",
+          "destination": "Data!L3"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D23:D23",
+          "destination": "Data!L23"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D43:D43",
+          "destination": "Data!L43"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D63:D63",
+          "destination": "Data!L63"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D83:D83",
+          "destination": "Data!L83"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D103:D103",
+          "destination": "Data!L103"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D123:D123",
+          "destination": "Data!L123"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D143:D143",
+          "destination": "Data!L143"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D163:D163",
+          "destination": "Data!L163"
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E5:E6",
+          "destination": "Data!L5"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E25:E26",
+          "destination": "Data!L25"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E45:E46",
+          "destination": "Data!L45"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E65:E66",
+          "destination": "Data!L65"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E85:E86",
+          "destination": "Data!L85"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E105:E106",
+          "destination": "Data!L105"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E125:E126",
+          "destination": "Data!L125"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E145:E146",
+          "destination": "Data!L145"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!E165:E166",
+          "destination": "Data!L165"
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C2:G9",
+          "destination": "Other!C2"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C22:G29",
+          "destination": "Other!C22"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C42:G49",
+          "destination": "Other!C42"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C62:G69",
+          "destination": "Other!C62"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C82:G89",
+          "destination": "Other!C82"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C102:G109",
+          "destination": "Other!C102"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C122:G129",
+          "destination": "Other!C122"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C142:G149",
+          "destination": "Other!C142"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!C162:G169",
+          "destination": "Other!C162"
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D3:D3",
+          "destination": "Other!D3"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D23:D23",
+          "destination": "Other!D23"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D43:D43",
+          "destination": "Other!D43"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D63:D63",
+          "destination": "Other!D63"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D83:D83",
+          "destination": "Other!D83"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D103:D103",
+          "destination": "Other!D103"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D123:D123",
+          "destination": "Other!D123"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D143:D143",
+          "destination": "Other!D143"
+        },
+        {
+          "op": "copy_range",
+          "range": "Data!D163:D163",
+          "destination": "Other!D163"
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!C2:G9",
+          "destination": "Other!C2"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!C22:G29",
+          "destination": "Other!C22"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!C42:G49",
+          "destination": "Other!C42"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!C62:G69",
+          "destination": "Other!C62"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!C82:G89",
+          "destination": "Other!C82"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!C102:G109",
+          "destination": "Other!C102"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!C122:G129",
+          "destination": "Other!C122"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!C142:G149",
+          "destination": "Other!C142"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!C162:G169",
+          "destination": "Other!C162"
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E4:E7",
+          "destination": "Other!E4"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E24:E27",
+          "destination": "Other!E24"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E44:E47",
+          "destination": "Other!E44"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E64:E67",
+          "destination": "Other!E64"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E84:E87",
+          "destination": "Other!E84"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E104:E107",
+          "destination": "Other!E104"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E124:E127",
+          "destination": "Other!E124"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E144:E147",
+          "destination": "Other!E144"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E164:E167",
+          "destination": "Other!E164"
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D3:F6",
+          "destination": "Other!D3"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D23:F26",
+          "destination": "Other!D23"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D43:F46",
+          "destination": "Other!D43"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D63:F66",
+          "destination": "Other!D63"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D83:F86",
+          "destination": "Other!D83"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D103:F106",
+          "destination": "Other!D103"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D123:F126",
+          "destination": "Other!D123"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D143:F146",
+          "destination": "Other!D143"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D163:F166",
+          "destination": "Other!D163"
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D3:D3",
+          "destination": "Other!D3"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D23:D23",
+          "destination": "Other!D23"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D43:D43",
+          "destination": "Other!D43"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D63:D63",
+          "destination": "Other!D63"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D83:D83",
+          "destination": "Other!D83"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D103:D103",
+          "destination": "Other!D103"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D123:D123",
+          "destination": "Other!D123"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D143:D143",
+          "destination": "Other!D143"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!D163:D163",
+          "destination": "Other!D163"
+        },
+        {
+          "op": "save_as",
+          "name": "case10.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E5:E6",
+          "destination": "Other!E5"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E25:E26",
+          "destination": "Other!E25"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E45:E46",
+          "destination": "Other!E45"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E65:E66",
+          "destination": "Other!E65"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E85:E86",
+          "destination": "Other!E85"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E105:E106",
+          "destination": "Other!E105"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E125:E126",
+          "destination": "Other!E125"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E145:E146",
+          "destination": "Other!E145"
+        },
+        {
+          "op": "cut_range",
+          "range": "Data!E165:E166",
+          "destination": "Other!E165"
+        },
+        {
+          "op": "save_as",
+          "name": "case11.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}
