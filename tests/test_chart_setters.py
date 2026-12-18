@@ -20,8 +20,10 @@ _RANDOM = re.compile(r'((?:axId|crossAx) val=")\d+"|((?:uniqueId val|id)=")\{[^"
 
 
 def _excel(suite: str, folder: str, case: str) -> str:
-    (xml,) = [r[2] for r in _rows(CAPTURES / folder / f"{suite}.tsv", case)
-              if r[0] == "part" and r[1] == "xl/charts/chart1.xml"]  # fmt: skip
+    rows = _rows(CAPTURES / folder / f"{suite}.tsv", case)
+    if any(r[0] == "refused" for r in rows):  # its keys failed in the capture: no evidence
+        pytest.skip(f"{case}: refused in the capture")
+    (xml,) = [r[2] for r in rows if r[0] == "part" and r[1] == "xl/charts/chart1.xml"]
     return xml
 
 

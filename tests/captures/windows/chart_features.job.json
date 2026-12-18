@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261218-003736-chart-features",
+  "job_id": "xlio-20261218-011817-chart-features",
   "package": "xlio",
   "purpose": "chart_features: insert a column chart, change one feature by the ribbon, save a copy",
   "requires": {
@@ -3671,6 +3671,69 @@
         {
           "op": "save_as",
           "name": "case58.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case59.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "move"
+            },
+            {
+              "chord": [
+                "alt",
+                "s"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case59.saved.xlsx",
           "format": "xlsx"
         }
       ]
