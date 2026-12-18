@@ -149,3 +149,17 @@ def test_excel_opens_a_workbook_a_chart_was_added_to_and_keeps_its_frame(folder,
     assert not [r for r in rows if r[0] == "refused"]
     (drawing,) = [r[2] for r in rows if r[0] == "part" and r[1] == "xl/drawings/drawing1.xml"]
     assert re.findall(r'<xdr:cNvPr id="\d+" name="([^"]*)"', drawing) == frames
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize(
+    "kind", ["barChart_col", "barChart_bar", "lineChart", "pieChart", "scatterChart"]
+)
+def test_excel_opens_each_template_added_with_its_style_and_colors(folder, kind):
+    rows = _rows(CAPTURES / folder / "chart_add.tsv", f"template_{kind}")
+    assert rows
+    assert not [r for r in rows if r[0] == "refused"]
+    names = {r[1] for r in rows if r[0] == "name"}
+    assert {"xl/charts/chart1.xml", "xl/charts/style1.xml", "xl/charts/colors1.xml"} <= names
+    (drawing,) = [r[2] for r in rows if r[0] == "part" and r[1] == "xl/drawings/drawing1.xml"]
+    assert re.findall(r'<xdr:cNvPr id="\d+" name="([^"]*)"', drawing) == ["Chart 1"]
