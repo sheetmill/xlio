@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261217-215409-chart-features",
+  "job_id": "xlio-20261217-221139-chart-features",
   "package": "xlio",
   "purpose": "chart_features: insert a column chart, change one feature by the ribbon, save a copy",
   "requires": {
@@ -1527,13 +1527,25 @@
               "key": "tab"
             },
             {
-              "key": "tab"
+              "wait": 1
             },
             {
               "key": "tab"
             },
             {
+              "wait": 1
+            },
+            {
               "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
             },
             {
               "key": "down"
@@ -1601,16 +1613,31 @@
               "key": "tab"
             },
             {
-              "key": "tab"
+              "wait": 1
             },
             {
               "key": "tab"
             },
             {
+              "wait": 1
+            },
+            {
               "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
             },
             {
               "key": "down"
+            },
+            {
+              "wait": 1
             },
             {
               "key": "down"
@@ -1678,22 +1705,43 @@
               "key": "tab"
             },
             {
-              "key": "tab"
+              "wait": 1
             },
             {
               "key": "tab"
             },
             {
-              "key": "tab"
+              "wait": 1
             },
             {
               "key": "tab"
             },
             {
-              "key": "tab"
+              "wait": 1
             },
             {
               "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
             },
             {
               "key": "space"
@@ -1715,6 +1763,593 @@
     },
     {
       "file": "case29.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "J",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "E",
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "alt",
+                "down"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "J",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "M",
+            {
+              "wait": 2
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "picture": "min"
+            },
+            "5",
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "escape"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case29.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case30.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "J",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "E",
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "alt",
+                "down"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "J",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "M",
+            {
+              "wait": 2
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "picture": "max"
+            },
+            "30",
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "escape"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case30.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case31.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "J",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "E",
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "alt",
+                "down"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "J",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "M",
+            {
+              "wait": 2
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "picture": "major"
+            },
+            "4",
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "escape"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case31.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case32.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "J",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "E",
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "alt",
+                "down"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "J",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "M",
+            {
+              "wait": 2
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "picture": "minor"
+            },
+            "1",
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "escape"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case32.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case33.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A6:C14",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "SD",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case33.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case34.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A6:C14",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "SD",
+            {
+              "wait": 1
+            },
+            {
+              "key": "right"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case34.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case35.xlsx",
       "steps": [
         {
           "op": "open"
@@ -1751,13 +2386,13 @@
         },
         {
           "op": "save_as",
-          "name": "case29.saved.xlsx",
+          "name": "case35.saved.xlsx",
           "format": "xlsx"
         }
       ]
     },
     {
-      "file": "case30.xlsx",
+      "file": "case36.xlsx",
       "steps": [
         {
           "op": "open"
@@ -1788,13 +2423,13 @@
         },
         {
           "op": "save_as",
-          "name": "case30.saved.xlsx",
+          "name": "case36.saved.xlsx",
           "format": "xlsx"
         }
       ]
     },
     {
-      "file": "case31.xlsx",
+      "file": "case37.xlsx",
       "steps": [
         {
           "op": "open"
@@ -1828,13 +2463,13 @@
         },
         {
           "op": "save_as",
-          "name": "case31.saved.xlsx",
+          "name": "case37.saved.xlsx",
           "format": "xlsx"
         }
       ]
     },
     {
-      "file": "case32.xlsx",
+      "file": "case38.xlsx",
       "steps": [
         {
           "op": "open"
@@ -1871,13 +2506,13 @@
         },
         {
           "op": "save_as",
-          "name": "case32.saved.xlsx",
+          "name": "case38.saved.xlsx",
           "format": "xlsx"
         }
       ]
     },
     {
-      "file": "case33.xlsx",
+      "file": "case39.xlsx",
       "steps": [
         {
           "op": "open"
@@ -1917,7 +2552,7 @@
         },
         {
           "op": "save_as",
-          "name": "case33.saved.xlsx",
+          "name": "case39.saved.xlsx",
           "format": "xlsx"
         }
       ]
