@@ -1134,3 +1134,80 @@ def with_legend(data: bytes, part: str, position: str | None, style: bytes | Non
     if after is None:
         raise KeyError(f"{part}: no plot area to put a legend after")
     return data[: after[1]] + legend + data[after[1] :]
+
+
+def with_title(data: bytes, part: str, title: tuple[str, str] | None) -> bytes:
+    """The part with its chart title set, as Excel's Add Chart Element > Chart Title does.
+
+    ``None`` removes the title and marks it deleted (``autoTitleDeleted``); ``("text", t)``
+    gives the title rich text ``t``, its body and paragraph properties those of the title's own
+    ``txPr``, its run in the chart's language; ``("reference", f)`` a reference to a cell,
+    without a cache. Either goes first in the title the chart has; its other elements are
+    kept (capture ``chart_features``, both platforms).
+
+    Raises:
+        ValueError: The chart has no title to set, or one without text properties.
+    """
+    root, places = spans(data, part)
+    held = places.get("chart/title")
+    deleted = places.get("chart/autoTitleDeleted")
+    if title is None:
+        out = data
+        if deleted is not None:
+            out = out[: deleted[0]] + b'<c:autoTitleDeleted val="1"/>' + out[deleted[1] :]
+        return out if held is None else out[: held[0]] + out[held[1] :]
+    if held is None:
+        raise ValueError(f"{part}: a chart without a title: adding one is not recorded")
+    kind, text = title
+    if kind == "text":
+        body, para = (
+            places.get("chart/title/txPr/a:bodyPr"),
+            places.get("chart/title/txPr/a:p/a:pPr"),
+        )
+        if body is None or para is None:
+            raise ValueError(f"{part}: a title without text properties")
+        lang_element = root.find(f"{{{C}}}lang")
+        lang = lang_element.get("val", "en-US") if lang_element is not None else "en-US"
+        run = f'<a:r><a:rPr lang="{lang}"/><a:t>{escape(text)}</a:t></a:r>'.encode()
+        tx = (b"<c:tx><c:rich>" + data[slice(*body)] + b"<a:lstStyle/><a:p>" + data[slice(*para)]
+              + run + b"</a:p></c:rich></c:tx>")  # fmt: skip
+    else:
+        tx = b"<c:tx><c:strRef><c:f>" + escape(text).encode() + b"</c:f></c:strRef></c:tx>"
+    old = places.get("chart/title/tx")
+    if old is not None:
+        return data[: old[0]] + tx + data[old[1] :]
+    head = _tag_end(data, held[0])
+    return data[:head] + tx + data[head:]
+
+
+_GROUP = {"grouping": "grouping", "gap_width": "gapWidth", "overlap": "overlap",
+          "vary_colors": "varyColors"}  # fmt: skip
+
+
+def with_group(data: bytes, part: str, where: str, values: Mapping[str, str]) -> bytes:
+    """The part with the chart group at ``where`` given ``values``, each element as stored.
+
+    ``values`` are its child elements' ``val``, by the setter's names (capture
+    ``chart_features``).
+
+    Raises:
+        KeyError: The group holds no such element.
+    """
+    _, places = spans(data, part)
+    changes = []
+    for name, value in values.items():
+        element = _GROUP[name]
+        at = places.get(f"{where}/{element}")
+        if at is None:
+            raise KeyError(f"{part}: no {element} in the chart group at {where!r}")
+        changes.append((*at, b'<c:%s val="%s"/>' % (element.encode(), value.encode())))
+    if values.get("grouping") == "percentStacked":  # Excel shows the value axis in percent
+        axes = [p for p in places if re.fullmatch(r"chart/plotArea/valAx(?:\[\d+\])?", p)]
+        fmt = places.get("chart/plotArea/valAx/numFmt")
+        if len(axes) != 1 or fmt is None:
+            raise ValueError(f"{part}: a 100% stacked group beside other value axes: not recorded")
+        old = data[slice(*fmt)]
+        changes.append((*fmt, re.sub(rb'formatCode="[^"]*"', b'formatCode="0%"', old, count=1)))
+    for start, end, new in sorted(changes, reverse=True):
+        data = data[:start] + new + data[end:]
+    return data

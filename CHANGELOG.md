@@ -45,8 +45,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   variations; Excel's default colors for a chart without a colors part), and returns its place
   for `Chart.set_data`.
 - `xlio.edit.Chart.set_legend(position)` shows a chart's legend at a position (`r`, `l`, `t`,
-  `b`) or removes it, as Excel's Add Chart Element > Legend does: a new legend's look comes from
-  the chart's style part, or is Excel's look for its default style without one.
+  `b`, and `tr` as Excel's Format Legend pane sets it) or removes it, as Excel's Add Chart
+  Element > Legend does: a new legend's look comes from the chart's style part, or is Excel's
+  look for its default style without one.
+- `xlio.edit.Chart.set_title(text=..., reference=...)` gives a chart's title a text or a cell's
+  reference, its look the title's own, or removes it, as Excel's Add Chart Element > Chart Title
+  does.
+- `xlio.edit.Chart.set_group(where, grouping=..., gap_width=..., overlap=..., vary_colors=...)`
+  sets a chart group's grouping and settings; a 100% stacked group shows its value axis in
+  percent, as Excel does.
 - `Workbook.chart(part)` reads any chart part by its name into the same model, a `chartEx`
   part's included, without the drawing object that shows it (`frame` and `branch` are `None`):
   for a chart part no sheet's drawing shows, such as one in a drawing no sheet relates.

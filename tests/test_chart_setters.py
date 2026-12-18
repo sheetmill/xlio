@@ -63,9 +63,69 @@ def test_a_legend_the_chart_has_changes_its_position_alone():
     )
 
 
-@pytest.mark.parametrize(("position", "message"), [("tr", "not recorded"), ("x", "r, l, t, b")])
+@pytest.mark.parametrize(("position", "message"), [("x", "r, l, t, b")])
 def test_a_position_not_written_is_refused(position, message):
     with xlio.edit.open(BOOK) as package:
         added = package.sheet("One").add_chart(xlio.chart_template("barChart"), box=BOX)
         with pytest.raises(ValueError, match=message):
             package.chart(added.part).set_legend(position)  # type: ignore[arg-type]
+
+
+def _seven(folder: str = "windows") -> bytes:
+    """Excel's clustered column chart of seven series, as saved (capture chart_template_series)."""
+    xml = _excel("chart_template_series", folder, "barChart_col_7")
+    return xml.replace("\\r\\n", "\r\n").encode()
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_a_legend_at_the_top_right_is_written_as_excel_writes_it(folder):
+    ours = _changed(xlio.chart_template("barChart"), lambda c: c.set_legend("tr"))
+    assert _same(ours, _excel("chart_features", folder, "legend_tr"))
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_a_title_is_removed_as_excel_removes_it(folder):
+    ours = _changed(xlio.chart_template("barChart"), lambda c: c.set_title())
+    assert _same(ours, _excel("chart_features", folder, "title_none"))
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_a_title_typed_is_written_as_excel_writes_it(folder):
+    ours = _changed(_seven(folder), lambda c: c.set_title(text="Sales"))
+    assert _same(ours, _excel("chart_features", folder, "title_text"))
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_a_title_of_a_cell_is_written_as_excel_writes_it_its_cache_given(folder):
+    def change(chart):  # type: ignore[no-untyped-def]
+        chart.set_title(reference="Data!$A$1")
+        chart.set_cache("chart/title/tx", xlio.StrCache(1, (xlio.CachePoint(0, "Region"),)))
+
+    assert _same(
+        _changed(_seven(folder), change), _excel("chart_features", folder, "title_reference")
+    )
+
+
+@pytest.mark.parametrize(
+    ("folder", "case", "settings"),
+    [("windows", "grouping_stacked", {"grouping": "stacked", "gap_width": 150, "overlap": 100}),
+     ("windows", "grouping_percent", {"grouping": "percentStacked", "gap_width": 150,
+                                      "overlap": 100}),
+     ("", "grouping_stacked", {"grouping": "stacked", "overlap": 100}),
+     ("", "grouping_percent", {"grouping": "percentStacked", "overlap": 100})],
+)  # fmt: skip
+def test_a_grouping_is_written_as_excel_writes_it(folder, case, settings):
+    """Windows inserts the stacked chart from the gallery (gap width 150); the Mac changes the
+    clustered chart's type, keeping its gap width."""
+    ours = _changed(_seven(folder), lambda c: c.set_group("chart/plotArea/barChart", **settings))
+    assert _same(ours, _excel("chart_features", folder, case))
+
+
+def test_a_title_place_or_value_not_written_is_refused():
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(xlio.chart_template("barChart"), box=BOX)
+        chart = package.chart(added.part)
+        with pytest.raises(ValueError, match="not recorded"):
+            chart.set_title("chart/plotArea/valAx", text="Units")
+        with pytest.raises(ValueError, match="not both"):
+            chart.set_title(text="a", reference="Data!$A$1")

@@ -4433,20 +4433,68 @@ class Chart:
     def set_legend(self, position: Literal["r", "l", "t", "b", "tr"] | None) -> None:
         """Show the chart's legend at ``position`` (``legendPos``), or none (``None``).
 
-        As Excel's Add Chart Element > Legend does (capture ``chart_features``, both
-        platforms): a legend the chart has changes its position alone; a new one goes after the
+        As Excel's Add Chart Element > Legend does, and for the top right (``tr``) its Format
+        Legend pane (capture ``chart_features``, both platforms): a legend the chart has changes
+        its position alone; a new one goes after the
         plot area, without overlay, its look from the chart's style part's legend entry (Excel's
         look for its default style where the chart has none). ``None`` removes the legend.
 
         Raises:
-            ValueError: Another position, or ``tr`` (top right: Add Chart Element offers none,
-                and how Excel writes it is not recorded).
+            ValueError: Another position.
         """
         if position not in ("r", "l", "t", "b", "tr", None):
             raise ValueError(f"a legend's position is r, l, t, b or tr: {position!r}")
-        if position == "tr":
-            raise ValueError("a legend at the top right (tr): how Excel writes it is not recorded")
         self._changes().legend = position
+
+    def set_title(
+        self, where: str = "chart", *, text: str | None = None, reference: str | None = None
+    ) -> None:
+        """Give the chart's title a text or a cell's reference, or remove it (neither).
+
+        As Excel's Add Chart Element > Chart Title, typed text or a typed reference, does
+        (capture ``chart_features``, both platforms): the text, or the reference (its cache
+        none: :meth:`set_cache` at ``chart/title/tx`` gives it one), goes first in the title,
+        its look the title's own; with neither, the title goes and is marked deleted. Checked
+        when the package is written: ``ValueError`` for a chart without a title to set.
+
+        Raises:
+            ValueError: Both ``text`` and ``reference``; a place other than ``chart`` (an
+                axis's title: how Excel writes one is not recorded); a character XML cannot hold.
+        """
+        if where != "chart":
+            raise ValueError(f"an axis's title ({where!r}): how Excel writes one is not recorded")
+        if text is not None and reference is not None:
+            raise ValueError("a title holds a text or a reference, not both")
+        given = text if text is not None else reference
+        if given is not None:
+            _xml_text(where, given)
+        kind = "text" if text is not None else "reference"
+        self._changes().title = None if given is None else (kind, given)
+
+    def set_group(
+        self,
+        where: str,
+        *,
+        grouping: str | None = None,
+        gap_width: int | None = None,
+        overlap: int | None = None,
+        vary_colors: bool | None = None,
+    ) -> None:
+        """Set the chart group at ``where``'s grouping, gap width, overlap and varied colors.
+
+        Each element the group holds is given the value, as stored otherwise (``grouping`` as
+        the file spells it: ``clustered``, ``stacked``, ``percentStacked``, ``standard``).
+        Excel's Insert > Chart writes a stacked column chart with a gap width of 150 and an
+        overlap of 100, and its Change Chart Type keeps the gap width a chart has (capture
+        ``chart_features``): both are given here, not inferred. A group made ``percentStacked``
+        also shows the value axis in percent (its number format ``0%``), as Excel does. Checked
+        when the package is written: ``KeyError`` for an element the group does not hold.
+        """
+        values = {"grouping": grouping, "gap_width": gap_width, "overlap": overlap,
+                  "vary_colors": vary_colors}  # fmt: skip
+        given = {k: (str(int(v)) if isinstance(v, bool) else str(v))
+                 for k, v in values.items() if v is not None}  # fmt: skip
+        self._changes().groups.setdefault(where, {}).update(given)
 
     def _changes(self) -> _ChartChanges:
         return self._package._chart_changes.setdefault(self.part, _ChartChanges())
@@ -4466,6 +4514,8 @@ class _ChartChanges:
     unlink: bool = False  # a pivot chart whose table goes: made a plain chart when written
     series: list[str] = dataclasses.field(default_factory=list)  # groups given a series, in turn
     legend: Any = _UNCHANGED  # a legend position, None for none, or left as it is
+    title: Any = _UNCHANGED  # ("text" or "reference", its text), None for none, or as it is
+    groups: dict[str, dict[str, str]] = dataclasses.field(default_factory=dict)
 
 
 def _xml_text(where: str, text: str) -> None:
@@ -5120,6 +5170,10 @@ class Package:
                 data = _charts.with_series(data, part, c.series, self._chart_colors(part))
             if c.legend is not _UNCHANGED:
                 data = _charts.with_legend(data, part, c.legend, self._chart_style(part))
+            if c.title is not _UNCHANGED:
+                data = _charts.with_title(data, part, c.title)
+            for group, settings in c.groups.items():
+                data = _charts.with_group(data, part, group, settings)
             edit.set(part, _charts.with_changes(
                 data, part, c.references, c.caches, c.contents, c.extensions))  # fmt: skip
         for before, after in self._cache_edits:
