@@ -26,12 +26,18 @@ through System Events for data labels, and otherwise AppleScript's object model 
 legend``, ``position of legend object``, ``has title``, ``chart title text``, ``formula`` of the
 title, ``chart type``, ``set has axis``, an axis's gridlines, title, category type, reverse order,
 bounds and units, ``apply data labels`` and each label's position, a series' chart type and axis
-group; its ``set chart element``, Add Chart Element's command, is not understood there). Recorded
-per case as for ``chart_template``. Nothing here drives Excel unless told to.
+group; its ``set chart element``, Add Chart Element's command, is not understood there). And
+``chart_sheet``: the column chart moved to a new chart sheet, ``Chart1`` (Chart Design > Move Chart
+on Windows, ``chart location`` on the Mac). Recorded per case as for ``chart_template``, and where
+the workbook has a chart sheet, its workbook part, relationships and chart sheet parts whole.
+Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
 
+import io
+import re
+import zipfile
 from pathlib import Path
 
 from capture import apply_job, chart_template, cli
@@ -307,6 +313,25 @@ CASES.update({
                              "set chart type of c to bar stacked 100\n"),
 })  # fmt: skip
 _MAC_ITEM.update(dict.fromkeys(("grouping_bar_stacked", "grouping_bar_percent"), "Bar"))
+# Move Chart > New sheet (Chart Design, V; the dialog's New sheet, Alt+S), a chart sheet "Chart1"
+CASES["chart_sheet"] = (
+    "A1:B4", _INSERT, [{"key": "alt"}, "JC", _W, "V", {"wait": 2}, {"picture": "move"},
+                       {"chord": ["alt", "s"]}, _W, {"key": "enter"}, {"wait": 2}],
+    'chart location c where location as new sheet name "Chart1"\n',
+)  # fmt: skip
+_SHEET_PARTS = re.compile(r"xl/chartsheets/.*|xl/workbook\.xml|xl/_rels/workbook\.xml\.rels")
+
+
+def _records(data: bytes) -> list[list[str]]:
+    """As ``chart_template`` records, and for a workbook with a chart sheet its workbook part,
+    relationships and chart sheet parts whole."""
+    out = chart_template.records(data)
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        names = z.namelist()
+        if any(n.startswith("xl/chartsheets/") for n in names):
+            out += [["part", n, _one_line(z.read(n).decode("utf-8"))]
+                    for n in sorted(names) if _SHEET_PARTS.fullmatch(n)]  # fmt: skip
+    return out
 
 
 def windows_write(job_id: str, out: Path) -> Path:
@@ -327,7 +352,7 @@ def windows_read(job: Path, result: Path) -> Path:
         "  Chart Design tab's key tips (press_keys), and saves an .xlsx copy",
     ]
     return apply_job.read(SUITE, "capture/chart_features.py", method, job, result, _steps(),
-                          chart_template.records, refusals=True)  # fmt: skip
+                          _records, refusals=True)  # fmt: skip
 
 
 def mac() -> Path:
@@ -358,7 +383,7 @@ def mac() -> Path:
                 'tell application "Microsoft Excel" to save workbook as active workbook '
                 f"filename {_quoted(str(out))} file format workbook normal file format"
             )
-            lines += ["\t".join([case, *r]) for r in chart_template.records(out.read_bytes())]
+            lines += ["\t".join([case, *r]) for r in _records(out.read_bytes())]
         except RuntimeError as e:
             lines.append("\t".join([case, "refused", "", _one_line(str(e))[:1500]]))
         finally:
