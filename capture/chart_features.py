@@ -17,13 +17,15 @@ the Combo gallery's column and line chart, the line on a secondary axis or not (
 series; the Mac's series made a line, on the secondary axis); and a line chart with markers and the
 scatter charts with smooth or straight lines (their galleries' items; the Mac's insert its Line or X
 Y (Scatter) item, then the chart type). On Windows by the Chart Design tab's key tips
-(``press_keys``: Alt, JC, then Add Chart Element, A, and its menus); on the Mac, whose menu bar has
-no Add Chart Element, through AppleScript's object model of the chart (``has legend``, ``position of
-legend object``, ``has title``, ``chart title text``, ``formula`` of the title, ``chart type``,
-``set has axis``, an axis's gridlines, title, category type, reverse order, bounds and units,
-``apply data labels`` and each label's position, a series' chart type and axis group; its ``set
-chart element``, Add Chart Element's command, is not understood there). Recorded per case as for
-``chart_template``. Nothing here drives Excel unless told to.
+(``press_keys``: Alt, JC, then Add Chart Element, A, and its menus); and Change Chart Type's Combo
+page on an existing chart (Chart Design, C); on the Mac, whose menu bar has no Add Chart Element,
+the ribbon's Add Chart Element through System Events for data labels, and otherwise AppleScript's
+object model of the chart (``has legend``, ``position of legend object``, ``has title``, ``chart
+title text``, ``formula`` of the title, ``chart type``, ``set has axis``, an axis's gridlines,
+title, category type, reverse order, bounds and units, ``apply data labels`` and each label's
+position, a series' chart type and axis group; its ``set chart element``, Add Chart Element's
+command, is not understood there). Recorded per case as for ``chart_template``. Nothing here drives
+Excel unless told to.
 """
 
 from __future__ import annotations
@@ -94,26 +96,45 @@ def _labels(*items: str) -> str:
 
 
 def _ribbon(items: list[str]) -> str:
-    """System Events' script: the ribbon's Add Chart Element button (Chart Design), then Data
-    Labels and ``item`` in its menu; the window's menu buttons named when the button is not
-    found, the menu's items when an item is not."""
+    """System Events' script: the ribbon's Chart Design tab, its Add Chart Element (any role, by
+    title or description), then Data Labels and ``item`` in its menu, in turn; when the button
+    is not found, the elements named for charts are listed in the error, and when an item is
+    not, the menu's items."""
+    find = (
+        "on findNamed(target)\n"
+        'tell application "System Events" to tell process "Microsoft Excel"\n'
+        "repeat with w in windows\nrepeat with e in (entire contents of w)\ntry\n"
+        'set d to ""\ntry\nset d to (description of e) as text\nend try\n'
+        'set t to ""\ntry\nset t to (title of e) as text\nend try\n'
+        "if d is target or t is target then return e\n"
+        "end try\nend repeat\nend repeat\nend tell\nreturn missing value\nend findNamed\n"
+        "on chartNames()\nset names to {}\n"
+        'tell application "System Events" to tell process "Microsoft Excel"\n'
+        "repeat with w in windows\nrepeat with e in (entire contents of w)\ntry\n"
+        'set d to ""\ntry\nset d to (description of e) as text\nend try\n'
+        'set t to ""\ntry\nset t to (title of e) as text\nend try\n'
+        'if (d & t) contains "Chart" or (d & t) contains "Element" then '
+        'set end of names to (role of e) & ":" & d & "/" & t\n'
+        "end try\nend repeat\nend repeat\nend tell\nreturn names\nend chartNames\n"
+    )
     clicks = "".join(
-        f"set found to false\nrepeat with e in (entire contents of front window)\ntry\n"
-        f'if role of e is "AXMenuButton" and (description of e is "Add Chart Element" or '
-        f'title of e is "Add Chart Element") then\nset b to e\nset found to true\nexit repeat\n'
-        f"end if\nend try\nend repeat\n"
-        f"if not found then\nset names to {{}}\nrepeat with e in (entire contents of front window)"
-        f'\ntry\nif role of e is "AXMenuButton" then set end of names to (description of e)\n'
-        f'end try\nend repeat\nerror "no Add Chart Element: " & (names as text)\nend if\n'
-        f"click b\ndelay 1\n"
-        f'try\nclick menu item "Data Labels" of menu 1 of b\ndelay 1\n'
+        'set designTab to my findNamed("Chart Design")\n'
+        "if designTab is not missing value then\n"
+        'tell application "System Events" to click designTab\ndelay 1\nend if\n'
+        'set b to my findNamed("Add Chart Element")\n'
+        'if b is missing value then\nset AppleScript\'s text item delimiters to "; "\n'
+        'error "no Add Chart Element: " & ((my chartNames()) as text)\nend if\n'
+        'tell application "System Events" to tell process "Microsoft Excel"\n'
+        "click b\ndelay 1\n"
+        'try\nclick menu item "Data Labels" of menu 1 of b\ndelay 1\n'
         f'click menu item "{item}" of menu 1 of menu item "Data Labels" of menu 1 of b\n'
-        f"on error m\nset names to name of every menu item of menu 1 of b\n"
-        f'key code 53\nerror m & " in: " & (names as text)\nend try\ndelay 1\n'
+        "on error m\nset names to {}\ntry\nset names to name of every menu item of menu 1 of b\n"
+        'end try\nkey code 53\nset AppleScript\'s text item delimiters to ", "\n'
+        'error m & " (" & (role of b) & ") in: " & (names as text)\nend try\ndelay 1\nend tell\n'
         for item in items
     )
-    return ('tell application "System Events" to tell process "Microsoft Excel"\n'
-            f"set frontmost to true\n{clicks}end tell")  # fmt: skip
+    return (find + 'tell application "System Events" to tell process "Microsoft Excel" to '
+            f"set frontmost to true\n{clicks}")  # fmt: skip
 
 
 # Add Chart Element's other menus (Axes X, Axis Titles A, Data Labels D, Gridlines G); the
@@ -311,7 +332,7 @@ def mac() -> Path:
             )
             lines += ["\t".join([case, *r]) for r in chart_template.records(out.read_bytes())]
         except RuntimeError as e:
-            lines.append("\t".join([case, "refused", "", _one_line(str(e))[:300]]))
+            lines.append("\t".join([case, "refused", "", _one_line(str(e))[:1500]]))
         finally:
             chart_template._close(src, out)
             src.unlink(missing_ok=True)
