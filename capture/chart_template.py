@@ -7,9 +7,10 @@
     uv run python -m capture.chart_template menus OUT                # Mac: the Insert > Chart menus
 
 The base (``base``, written by XlsxWriter): sheet ``Data`` holds a header row and three rows of a
-text column with a number column (``A1:B4``), and two number columns (``D1:E4``) for a scatter
-chart. Each case (``CASES``) selects its range and inserts a chart as a person does, and the
-workbook is saved as an ``.xlsx`` copy. On Windows by the ribbon's key tips (the job format's
+text column with a number column (``A1:B4``), and two number columns (``D1:E4``, ``D1`` blank, so
+that Excel takes ``D`` as the x values and ``E1`` as the series' name) for a scatter chart. Each
+case (``CASES``) selects its range and inserts a chart as a person does, and the workbook is saved
+as an ``.xlsx`` copy. On Windows by the ribbon's key tips (the job format's
 ``press_keys``): Alt, N (Insert), the chart type's gallery (``C1`` column or bar, ``N1`` line,
 ``Q`` pie, ``D`` scatter), its first item by Enter, the 2-D bar row by Down twice. On the Mac by
 the menu bar's Insert > Chart > Column, Bar, Line, Pie or X Y (Scatter), through System Events
@@ -43,7 +44,12 @@ from capture.probe import CAPTURES, CONTAINER, excel_version
 from capture.text_entry import _quoted
 
 SUITE = "chart_template"
-ROWS = [("Region", "Sales", "X", "Y"), ("East", 10, 1, 5), ("North", 20, 2, 7), ("West", 15, 3, 4)]
+ROWS: list[tuple[object, ...]] = [
+    ("Region", "Sales", None, "Y"),
+    ("East", 10, 1, 5),
+    ("North", 20, 2, 7),
+    ("West", 15, 3, 4),
+]
 DATA = Path(__file__).resolve().parent.parent / "src" / "xlio" / "data" / "chartTemplates"
 # case: the range selected, the Windows key tips after Alt, N, and the Mac's Insert > Chart item
 CASES: dict[str, tuple[str, list[object], str]] = {
@@ -184,7 +190,9 @@ def base() -> bytes:
     wb = xlsxwriter.Workbook(out, {"in_memory": True})
     sheet = wb.add_worksheet("Data")
     for r, row in enumerate(ROWS):
-        sheet.write_row(r, 0, row)
+        for c, value in enumerate(row):
+            if value is not None:
+                sheet.write(r, c, value)
     wb.close()
     return out.getvalue()
 
