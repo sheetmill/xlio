@@ -57,10 +57,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Chart.set_axis(where, deleted=..., major_gridlines=..., minor_gridlines=...,
   kind=...)` removes an axis, adds or removes its gridlines and makes a category axis a text
   axis, as Excel's Add Chart Element and Format Axis do; `set_data_labels(where, position=...,
-  show_val=...)` shows a bar or column chart's values in data labels at a position, or none, as
+  show_val=...)` shows a bar, column, line, scatter or pie chart's values in data labels at a position, or none, as
   Add Chart Element > Data Labels does; `set_series(where, marker=..., smooth=..., line=...)`
   gives a line series circle markers and a scatter series smooth or straight lines, as Excel's
-  galleries write them. Settings whose form Excel was not yet recorded writing (an axis's bounds,
+  galleries write them. New gridlines and labels take Excel's look on charts without a style part
+  and on Insert > Chart's own styles (201, 216, 227, 240, 251); other styles are refused. Settings whose form Excel was not yet recorded writing (an axis's bounds,
   units, number format, reverse order and date axes; labels' other contents) are refused.
 - `xlio.edit.Chart.add_group("lineChart", secondary=...)` and `move_series(where, group)` make a
   column chart's series a line, on the primary or a secondary axis, as Excel's Change Chart Type >

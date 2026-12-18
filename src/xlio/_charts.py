@@ -1185,9 +1185,10 @@ _GROUP = {"grouping": "grouping", "gap_width": "gapWidth", "overlap": "overlap",
 
 
 # The style parts whose look for a new element Excel was recorded writing (capture
-# chart_features: every case's chart has Excel's style 201, a clustered column chart's): the
-# look stated below, Excel's for its default style, as for a chart without a style part.
-_RECORDED_STYLES = frozenset({"201"})
+# chart_features): Insert > Chart's own styles for its clustered column (201), bar (216), line
+# (227), scatter (240) and pie (251) charts, on each of which Excel writes the look stated
+# below, as for a chart without a style part.
+_RECORDED_STYLES = frozenset({"201", "216", "227", "240", "251"})
 
 
 def default_look(style: bytes | None, what: str) -> None:
@@ -1289,6 +1290,16 @@ _DEFAULT_LABELS = (
     + _line("35000", "65000")
     + b"</c15:leaderLines></c:ext></c:extLst></c:dLbls>"
 )
+# A pie chart's labels (capture chart_features): leader lines shown, in the labels themselves
+_PIE_LABELS = _DEFAULT_LABELS.replace(
+    _DEFAULT_LABELS[
+        _DEFAULT_LABELS.index(b"<c:showLeaderLines") : _DEFAULT_LABELS.index(b"</c:dLbls>")
+    ],
+    b'<c:showLeaderLines val="1"/><c:leaderLines>'
+    + _line("35000", "65000")
+    + b'</c:leaderLines><c:extLst><c:ext uri="{CE6537A1-D6FC-4f65-9D91-7224C49458BB}" '
+    b'xmlns:c15="http://schemas.microsoft.com/office/drawing/2012/chart"/></c:extLst>',
+)
 # the elements a series' data labels go before, the first of them it holds
 _AFTER_LABELS = ("trendline", "errBars", "cat", "val", "xVal", "yVal", "shape", "smooth",
                  "bubbleSize", "bubble3D", "extLst")  # fmt: skip
@@ -1324,7 +1335,8 @@ def with_data_labels(data: bytes, part: str, group: str, position: str | None) -
         if held is not None:
             raise ValueError(f"{part}: a series' own data labels moved: not recorded")
         spot = next(places[f"{ser}/{e}"][0] for e in _AFTER_LABELS if f"{ser}/{e}" in places)
-        changes.append((spot, spot, _DEFAULT_LABELS % {b"lang": lang, b"pos": position.encode()}))
+        form = _PIE_LABELS if "/pieChart" in group else _DEFAULT_LABELS
+        changes.append((spot, spot, form % {b"lang": lang, b"pos": position.encode()}))
     pos = places.get(f"{group}/dLbls/dLblPos")
     show = places.get(f"{group}/dLbls/showVal")
     if show is None:

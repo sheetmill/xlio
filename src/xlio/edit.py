@@ -4555,10 +4555,12 @@ class Chart:
         """Show each series' values in data labels in the group at ``where``, or no labels.
 
         ``show_val=False`` removes them. As Excel's Add Chart Element > Data Labels does for a
-        bar or column chart (capture ``chart_features``, Excel for Windows; the Mac's is not
+        bar or column, line, scatter or pie chart (capture ``chart_features``, Excel for
+        Windows; the Mac's is not
         captured: its menu bar has no Add Chart Element and its ribbon's was not reached by
-        System Events), ``position`` as
-        ``dLblPos`` spells it: ``ctr``, ``inEnd``, ``inBase`` or ``outEnd``. Each series gains
+        System Events), ``position`` as ``dLblPos`` spells it: ``ctr``, ``inEnd``, ``inBase`` or
+        ``outEnd`` for a bar or column chart, ``ctr`` or ``r`` for a line or scatter chart,
+        ``ctr`` or ``outEnd`` for a pie chart (its labels with leader lines). Each series gains
         labels in Excel's look for its default style (a chart's own style part: only one Excel
         was recorded writing it for); the group's own labels take the position. Checked when
         the package is written: ``KeyError`` for a place without a chart group, ``ValueError``
@@ -4575,11 +4577,14 @@ class Chart:
         if given:
             raise ValueError(f"data labels' {', '.join(given)}: how Excel writes it is not "
                              "recorded")  # fmt: skip
-        if not re.fullmatch(r"chart/plotArea/barChart(?:\[\d+\])?", where):
-            raise ValueError(f"data labels for {where!r}: recorded for a bar chart group only")
+        found = re.fullmatch(r"chart/plotArea/(\w+Chart)(?:\[\d+\])?", where)
+        positions = _LABEL_POSITIONS.get(found[1] if found else "")
+        if positions is None:
+            raise ValueError(f"data labels for {where!r}: recorded for a bar, line, scatter or "
+                             "pie chart group only")  # fmt: skip
         shown = show_val if show_val is not None else position is not None
-        if shown and position not in ("ctr", "inEnd", "inBase", "outEnd"):
-            raise ValueError(f"a data label position is ctr, inEnd, inBase or outEnd: {position!r}")
+        if shown and position not in positions:
+            raise ValueError(f"a data label position here is {', '.join(positions)}: {position!r}")
         if not shown and position is not None:
             raise ValueError("data labels removed (show_val=False) take no position")
         self._changes().labels[where] = position if shown else None
@@ -4653,6 +4658,13 @@ class Chart:
 
 
 _UNCHANGED = object()
+# each chart group's data label positions Excel was recorded writing (capture chart_features)
+_LABEL_POSITIONS = {
+    "barChart": ("ctr", "inEnd", "inBase", "outEnd"),
+    "lineChart": ("ctr", "r"),
+    "scatterChart": ("ctr", "r"),
+    "pieChart": ("ctr", "outEnd"),
+}
 
 
 @dataclasses.dataclass

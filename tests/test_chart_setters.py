@@ -219,7 +219,7 @@ def test_a_series_is_formatted_as_excel_s_gallery_formats_it(folder, case, kind,
      (lambda c: c.set_data_labels(_BAR, position="t"), "ctr, inEnd"),
      (lambda c: c.set_data_labels(_BAR, show_val=False, position="ctr"), "take no position"),
      (lambda c: c.set_data_labels(_BAR, position="ctr", show_percent=True), "show_percent"),
-     (lambda c: c.set_data_labels("chart/plotArea/lineChart", position="ctr"), "bar chart"),
+     (lambda c: c.set_data_labels("chart/plotArea/areaChart", position="ctr"), "bar, line"),
      (lambda c: c.set_series(_LINE, marker="square"), "square")],
 )  # fmt: skip
 def test_a_value_not_recorded_is_refused(call, message):
@@ -243,7 +243,7 @@ def test_a_change_its_chart_cannot_take_is_refused_when_written(kind, call, erro
             package.save_to(io.BytesIO())
 
 
-@pytest.mark.parametrize(("style", "ok"), [("201", True), ("227", False)])
+@pytest.mark.parametrize(("style", "ok"), [("201", True), ("227", True), ("297", False)])
 def test_a_new_element_s_look_is_refused_for_a_style_not_recorded(style, ok):
     """Excel's look for gridlines is recorded on its style 201 (capture chart_features)."""
     part = (
@@ -257,7 +257,7 @@ def test_a_new_element_s_look_is_refused_for_a_style_not_recorded(style, ok):
         if ok:
             package.save_to(io.BytesIO())
         else:
-            with pytest.raises(ValueError, match="style 227: its look is not modelled"):
+            with pytest.raises(ValueError, match="style 297: its look is not modelled"):
                 package.save_to(io.BytesIO())
 
 
@@ -303,3 +303,51 @@ def test_a_group_or_move_not_recorded_is_refused(call, error, message):
         added = package.sheet("One").add_chart(xlio.chart_template("barChart"), box=BOX)
         with pytest.raises(error, match=message):
             call(package.chart(added.part))
+
+
+def _axis_at(chart: bytes, side: str) -> str:
+    """The place of the chart's axis whose ``axPos`` is ``side``."""
+    from xlio import _charts
+
+    _, places = _charts.spans(chart, "c")
+    (place,) = [p for p in places if re.fullmatch(r"chart/plotArea/\w+Ax(?:\[\d+\])?", p)
+                and re.search(rb'axPos val="(\w)"', chart[slice(*places[p])])[1] == side.encode()]  # type: ignore[index]  # fmt: skip
+    return place
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize(
+    ("kind", "key"),
+    [("barChart_bar", "z"), *[(k, g) for k in ("lineChart", "scatterChart") for g in "hvz"]],
+)
+def test_gridlines_on_insert_s_other_charts_are_toggled_as_excel_toggles_them(folder, kind, key):
+    """Add Chart Element > Gridlines' toggles on Excel's own bar, line and scatter charts (their
+    styles 216, 227 and 240): horizontal gridlines are the vertical axis's."""
+    base = _excel("chart_template", folder, kind).replace("\\r\\n", "\r\n").encode()
+    vertical, horizontal = _axis_at(base, "l"), _axis_at(base, "b")
+    # the major gridlines Excel's chart shows, horizontal and vertical (toggled by H and V)
+    shown = {"barChart_bar": (False, True), "lineChart": (True, False),
+             "scatterChart": (True, True)}[kind]  # fmt: skip
+    settings = {"h": (vertical, {"major_gridlines": not shown[0]}),
+                "v": (horizontal, {"major_gridlines": not shown[1]}),
+                "z": (vertical, {"minor_gridlines": True})}[key]  # fmt: skip
+    ours = _changed(base, lambda c: c.set_axis(settings[0], **settings[1]))
+    assert _same(ours, _excel("chart_features", folder, f"{kind}_grid_{key}"))
+
+
+@pytest.mark.parametrize(
+    ("kind", "group", "case", "position"),
+    [("barChart_bar", _BAR, "center", "ctr"), ("barChart_bar", _BAR, "outside_end", "outEnd"),
+     ("lineChart", "chart/plotArea/lineChart", "center", "ctr"),
+     ("lineChart", "chart/plotArea/lineChart", "right", "r"),
+     ("scatterChart", "chart/plotArea/scatterChart", "center", "ctr"),
+     ("scatterChart", "chart/plotArea/scatterChart", "right", "r"),
+     ("pieChart", "chart/plotArea/pieChart", "center", "ctr"),
+     ("pieChart", "chart/plotArea/pieChart", "outside_end", "outEnd")],
+)  # fmt: skip
+def test_labels_on_insert_s_other_charts_are_added_as_excel_adds_them(kind, group, case, position):
+    """Add Chart Element > Data Labels on Excel's own bar, line, scatter and pie charts (Windows;
+    their styles 216, 227, 240 and 251)."""
+    base = _excel("chart_template", "windows", kind).replace("\\r\\n", "\r\n").encode()
+    ours = _changed(base, lambda c: c.set_data_labels(group, position=position))
+    assert _same(ours, _excel("chart_features", "windows", f"{kind}_labels_{case}"))
