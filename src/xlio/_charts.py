@@ -1373,31 +1373,27 @@ def with_axis(
         element = _AXIS[name]
         at = places.get(f"{where}/{element}")
         if name == "deleted":
-            if at is None:
-                raise KeyError(f"{part}: no delete element in the axis at {where!r}")
-            changes.append((*at, b'<c:delete val="%d"/>' % bool(value)))
+            new = b'<c:delete val="%d"/>' % bool(value)
+            changes.append(_put(data, places, where, "delete", new, _AXIS_ORDER))
             looks = [places.get(f"{where}/{e}") for e in ("spPr", "txPr")]
             if value:
                 changes += [(*look, b"") for look in looks if look is not None]
             elif None in looks:
                 raise ValueError(f"{part}: an axis shown again without its look: not recorded")
         elif name == "kind":
-            if at is None:
+            if at is None and not re.match(r"chart/plotArea/(?:cat|date)Ax", where):
                 raise KeyError(
                     f"{part}: the axis at {where!r} has no auto element (a category axis)"
                 )
-            changes.append((*at, b'<c:auto val="%d"/>' % (value == "auto")))
+            new = b'<c:auto val="%d"/>' % (value == "auto")
+            changes.append(_put(data, places, where, "auto", new, _AXIS_ORDER))
         elif not value:
             if at is not None:
                 changes.append((*at, b""))
         elif at is None:
-            after = ["axPos"] if element == "majorGridlines" else ["majorGridlines", "axPos"]
-            spot = next(places[f"{where}/{e}"][1] for e in after if f"{where}/{e}" in places)
             new = b"<c:%s/>" % element.encode() if bare else _GRIDLINES[element]
-            changes.append((spot, spot, new))
-    for start, end, new in sorted(changes, reverse=True):
-        data = data[:start] + new + data[end:]
-    return _axis_scale(data, part, where, values)
+            changes.append(_put(data, places, where, element, new, _AXIS_ORDER))
+    return _axis_scale(_spliced(data, changes, _AXIS_ORDER), part, where, values)
 
 
 _ACROSS = {b"l": b"r", b"r": b"l", b"b": b"t", b"t": b"b"}
@@ -1407,6 +1403,13 @@ def _number(value: object) -> bytes:
     """A bound or unit as Excel writes it: an integer without a decimal point."""
     number = float(value)  # type: ignore[arg-type]
     return (b"%d" % number) if number.is_integer() else repr(number).encode()
+
+
+def _scaled(
+    data: bytes, places: Mapping[str, tuple[int, int]], where: str, element: str, new: bytes
+) -> bytes:
+    """The part with an element of the axis' ``scaling`` set."""
+    return _applied(data, [_put(data, places, f"{where}/scaling", element, new, _SCALING_ORDER)])
 
 
 def _axis_scale(data: bytes, part: str, where: str, values: Mapping[str, object]) -> bytes:
@@ -1426,62 +1429,35 @@ def _axis_scale(data: bytes, part: str, where: str, values: Mapping[str, object]
                              "axis has one")  # fmt: skip
         _, places = spans(data, part)
         new = b'<c:logBase val="%s"/>' % _number(values["log_base"])
-        held = places.get(f"{where}/scaling/logBase")
-        orient = places.get(f"{where}/scaling/orientation")
-        if held is None and orient is None:
-            raise KeyError(f"{part}: no orientation in the axis at {where!r}")
-        at = held if held is not None else orient
-        assert at is not None
-        if held is None:
-            at = (at[0], at[0])
-        data = _applied(data, [(*at, new)])
+        data = _scaled(data, places, where, "logBase", new)
     for name in ("max", "min"):  # scaling: orientation, max, min
         if name in values:
             _, places = spans(data, part)
             new = b'<c:%s val="%s"/>' % (name.encode(), _number(values[name]))
-            held = places.get(f"{where}/scaling/{name}")
-            if held is None:
-                after = places.get(f"{where}/scaling/max") if name == "min" else None
-                spot = (after or places[f"{where}/scaling/orientation"])[1]
-                data = data[:spot] + new + data[spot:]
-            else:
-                data = data[: held[0]] + new + data[held[1] :]
-    for name, element in (("major_unit", "majorUnit"), ("minor_unit", "minorUnit")):
+            data = _scaled(data, places, where, name, new)
+    elements = {"major_unit": "majorUnit", "minor_unit": "minorUnit",
+                "major_tick_mark": "majorTickMark", "number_format": "numFmt"}  # fmt: skip
+    for name, element in elements.items():
         if name not in values:
             continue
+        if element.endswith("Unit") and not re.match(r"chart/plotArea/(?:val|date)Ax", where):
+            raise KeyError(f"{part}: units on the axis at {where!r}, a category axis")
+        if name == "number_format":
+            code = escape(str(values[name]), {'"': "&quot;"}).encode()
+            new = b'<c:numFmt formatCode="' + code + b'" sourceLinked="0"/>'
+        else:
+            mark = name == "major_tick_mark"
+            said = str(values[name]).encode() if mark else _number(values[name])
+            new = b'<c:%s val="%s"/>' % (element.encode(), said)
         _, places = spans(data, part)
-        new = b'<c:%s val="%s"/>' % (element.encode(), _number(values[name]))
-        held = places.get(f"{where}/{element}")
-        if held is not None:
-            data = data[: held[0]] + new + data[held[1] :]
-            continue
-        before = ("majorUnit", "crossBetween") if element == "minorUnit" else ("crossBetween",)
-        at = next((places[f"{where}/{e}"] for e in before if f"{where}/{e}" in places), None)
-        if at is None:
-            raise KeyError(f"{part}: units on the axis at {where!r}, which has no crossBetween")
-        data = data[: at[1]] + new + data[at[1] :]
-    if "major_tick_mark" in values:
-        _, places = spans(data, part)
-        held = places.get(f"{where}/majorTickMark")
-        if held is None:
-            raise KeyError(f"{part}: no majorTickMark in the axis at {where!r}")
-        new = b'<c:majorTickMark val="%s"/>' % str(values["major_tick_mark"]).encode()
-        data = data[: held[0]] + new + data[held[1] :]
-    if "number_format" in values:
-        _, places = spans(data, part)
-        held = places.get(f"{where}/numFmt")
-        if held is None:
-            raise KeyError(f"{part}: no numFmt in the axis at {where!r}")
-        code = escape(str(values["number_format"]), {'"': "&quot;"}).encode()
-        new = b'<c:numFmt formatCode="' + code + b'" sourceLinked="0"/>'
-        data = data[: held[0]] + new + data[held[1] :]
+        data = _applied(data, [_put(data, places, where, element, new, _AXIS_ORDER)])
     order = b"maxMin" if values.get("reversed") else b"minMax"
     _, places = spans(data, part)
     orient = places.get(f"{where}/scaling/orientation")
-    if "reversed" in values and orient is None:
-        raise KeyError(f"{part}: no orientation in the axis at {where!r}")
-    if "reversed" in values and orient is not None and order not in data[slice(*orient)]:
-        data = data[: orient[0]] + b'<c:orientation val="%s"/>' % order + data[orient[1] :]
+    stands = b"minMax" if orient is None else data[slice(*orient)]  # the schema's default
+    if "reversed" in values and order not in stands:
+        new = b'<c:orientation val="%s"/>' % order
+        data = _scaled(data, places, where, "orientation", new)
         _, places = spans(data, part)
         crossing = re.search(rb'<c:crossAx val="(\d+)"/>', data[slice(*places[where])])
         for p in places:  # the axis crossing it moves to the other side, as Excel moves it
@@ -1561,14 +1537,21 @@ def with_data_labels(
     properties and no leader lines' look (``tests/captures/xlcraft/``, Windows).
 
     Raises:
-        KeyError: No chart group at ``group``, or one without its own ``dLbls``.
+        KeyError: No chart group at ``group``.
         ValueError: Labels without a position to change, or bare ones of a pie chart (neither
             recorded).
     """
     root, places = spans(data, part)
-    own = places.get(f"{group}/dLbls")
-    if own is None:
-        raise KeyError(f"{part}: no chart group with data labels at {group!r}")
+    if not _GROUP_PLACE.fullmatch(group) or group not in places:
+        raise KeyError(f"{part}: no chart group at {group!r}")
+    if f"{group}/dLbls" not in places:  # openpyxl's and XlsxWriter's: as Excel writes one
+        none = b"<c:dLbls>" + b"".join(
+            b'<c:%s val="0"/>' % n for n in (b"showLegendKey", b"showVal", b"showCatName",
+                                             b"showSerName", b"showPercent", b"showBubbleSize")
+        ) + b"</c:dLbls>"  # fmt: skip
+        data = _applied(data, [_put(data, places, group, "dLbls", none, _GROUP_ORDER)])
+        root, places = spans(data, part)
+    own = places[f"{group}/dLbls"]
     series = [p for p in places if re.fullmatch(re.escape(group) + r"/ser(?:\[\d+\])?", p)]
     lang_element = root.find(f"{{{C}}}lang")
     lang = (lang_element.get("val", "en-US") if lang_element is not None else "en-US").encode()
@@ -1791,6 +1774,61 @@ def without_series(data: bytes, part: str, where: str) -> bytes:
 _GROUP_PLACE = re.compile(r"chart/plotArea/(\w+Chart)(?:\[\d+\])?")
 
 
+# the elements of an axis, its scaling and a chart group, in the schema's order
+_AXIS_ORDER = (
+    "axId", "scaling", "delete", "axPos", "majorGridlines", "minorGridlines", "title", "numFmt",
+    "majorTickMark", "minorTickMark", "tickLblPos", "spPr", "txPr", "crossAx", "crosses",
+    "crossesAt", "crossBetween", "auto", "lblAlgn", "lblOffset", "baseTimeUnit", "majorUnit",
+    "majorTimeUnit", "minorUnit", "minorTimeUnit", "dispUnits", "tickLblSkip", "tickMarkSkip",
+    "noMultiLvlLbl", "extLst",
+)  # fmt: skip
+_SCALING_ORDER = ("logBase", "orientation", "max", "min", "extLst")
+_GROUP_ORDER = (
+    "barDir", "scatterStyle", "radarStyle", "wireframe", "grouping", "varyColors", "ser", "dLbls",
+    "gapWidth", "gapDepth", "overlap", "shape", "serLines", "dropLines", "hiLowLines",
+    "upDownBars", "marker", "smooth", "firstSliceAng", "holeSize", "axId", "extLst",
+)  # fmt: skip
+
+
+def _put(
+    data: bytes,
+    places: Mapping[str, tuple[int, int]],
+    parent: str,
+    element: str,
+    new: bytes,
+    order: Sequence[str],
+) -> tuple[int, int, bytes]:
+    """The change that gives ``parent`` its ``element``: the one it holds replaced, or a new one.
+
+    A new one, as openpyxl and XlsxWriter leave many out, goes in its place in the schema's order.
+    """
+    held = places.get(f"{parent}/{element}")
+    if held is not None:
+        return (*held, new)
+    before = {f"{parent}/{e}" for e in order[: order.index(element)]}
+    ends = [end for p, (_, end) in places.items() if re.sub(r"\[\d+\]$", "", p) in before]
+    start, end = places[parent]
+    head = _tag_end(data, start)
+    if head == end:  # <c:scaling/>
+        name = data[start + 1 : end - 2].split()[0]
+        return end - 2, end, b">" + new + b"</" + name + b">"
+    spot = max(ends, default=head)
+    return spot, spot, new
+
+
+def _spliced(data: bytes, changes: Iterable[tuple[int, int, bytes]], order: Sequence[str]) -> bytes:
+    """The changes applied, elements put at one place in the schema's order."""
+
+    def rank(change: tuple[int, int, bytes]) -> tuple[int, int, int]:
+        named = re.match(rb"<c:(\w+)", change[2])
+        name = named[1].decode() if named is not None else ""
+        return change[0], change[1], order.index(name) if name in order else len(order)
+
+    for start, end, new in sorted(changes, key=rank, reverse=True):
+        data = data[:start] + new + data[end:]
+    return data
+
+
 def _groups(places: Mapping[str, tuple[int, int]]) -> list[str]:
     return sorted((p for p in places if _GROUP_PLACE.fullmatch(p)), key=lambda p: places[p][0])
 
@@ -1986,7 +2024,7 @@ def with_group(data: bytes, part: str, where: str, values: Mapping[str, str]) ->
     writes a stacked bar chart's.
 
     Raises:
-        KeyError: The group holds no such element.
+        KeyError: No group at ``where``, or a setting its chart type does not have.
     """
     _, places = spans(data, part)
     changes = []
@@ -1994,20 +2032,18 @@ def with_group(data: bytes, part: str, where: str, values: Mapping[str, str]) ->
         element = _GROUP[name]
         at = places.get(f"{where}/{element}")
         new = b'<c:%s val="%s"/>' % (element.encode(), value.encode())
-        gap = places.get(f"{where}/gapWidth")
-        if at is None and element == "overlap" and gap is not None:  # after the gap width
-            changes.append((gap[1], gap[1], new))
-            continue
-        if at is None:
+        if where not in places or (at is None and (
+            (element in ("gapWidth", "overlap") and "/bar" not in where) or element == "grouping"
+        )):  # fmt: skip
             raise KeyError(f"{part}: no {element} in the chart group at {where!r}")
-        changes.append((*at, new))
+        changes.append(_put(data, places, where, element, new, _GROUP_ORDER))
     if values.get("grouping") == "percentStacked":  # Excel shows the value axis in percent
         axes = [p for p in places if re.fullmatch(r"chart/plotArea/valAx(?:\[\d+\])?", p)]
         fmt = places.get("chart/plotArea/valAx/numFmt")
-        if len(axes) != 1 or fmt is None:
+        if len(axes) != 1:
             raise ValueError(f"{part}: a 100% stacked group beside other value axes: not recorded")
-        old = data[slice(*fmt)]
-        changes.append((*fmt, re.sub(rb'formatCode="[^"]*"', b'formatCode="0%"', old, count=1)))
-    for start, end, new in sorted(changes, reverse=True):
-        data = data[:start] + new + data[end:]
-    return data
+        old = b'<c:numFmt formatCode="General" sourceLinked="1"/>'
+        old = data[slice(*fmt)] if fmt is not None else old
+        new = re.sub(rb'formatCode="[^"]*"', b'formatCode="0%"', old, count=1)
+        changes.append(_put(data, places, axes[0], "numFmt", new, _AXIS_ORDER))
+    return _spliced(data, changes, _GROUP_ORDER)

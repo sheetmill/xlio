@@ -29,11 +29,13 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from typing import NamedTuple
 
 from xlio import _fresh
 from xlio._clear import Box, parse_box, ref_of
 from xlio._edit import PackageEdit
 from xlio._hooks import Stage
+from xlio._markup import Element, applied, fitted, parse
 from xlio._notes_write import (
     _COMMENT,
     _THREAD,
@@ -57,11 +59,13 @@ from xlio._pictures_write import (
     DRAWING,
     DRAWING_TYPE,
     IMAGE,
+    REL,
     XDR,
     A,
     _new_drawing,
     _remove_with_own,
     drawing_of,
+    inserted,
 )
 from xlio._table_write import TABLE, TABLE_TYPE
 
@@ -545,22 +549,89 @@ class DrawingCopy:
     column_width: Size | None = None
     row_height: Size | None = None
     cut: bool = False
-    anchors: tuple[bytes, ...] = ()
+    anchors: tuple[Anchor, ...] = ()
     related: Mapping[str, str] = field(default_factory=dict)
     charts: Mapping[str, str] = field(default_factory=dict)
 
 
-_ANCHOR = re.compile(rb"<xdr:(twoCellAnchor|oneCellAnchor|absoluteAnchor)\b[^>]*>.*?</xdr:\1>",
-                     re.S)  # fmt: skip
-_MARKER = re.compile(rb"(<xdr:(from|to)>\s*<xdr:col>)(\d+)(</xdr:col>\s*<xdr:colOff>-?\d+"
-                     rb"</xdr:colOff>\s*<xdr:row>)(\d+)(</xdr:row>)", re.S)  # fmt: skip
+_ANCHORS = ("twoCellAnchor", "oneCellAnchor", "absoluteAnchor")
 
 
-def _from_cell(anchor: bytes) -> tuple[int, int] | None:
-    m = _MARKER.search(anchor)
-    if m is None or m[2] != b"from":
+class Anchor(NamedTuple):
+    """A drawing's anchor as its part holds it, and the namespaces it stood in."""
+
+    data: bytes
+    scope: Mapping[str, str]
+
+    def read(self) -> Element:
+        return parse(self.data, "a drawing", self.scope)
+
+
+def _anchors(root: Element) -> list[Element]:
+    """The drawing's anchors, one in another aside."""
+    out, waiting = [], [root]
+    while waiting:
+        element = waiting.pop()
+        if element.uri == XDR and element.name in _ANCHORS:
+            out.append(element)
+        else:
+            waiting.extend(reversed(element.children))
+    return out
+
+
+def _marker(anchor: Element, name: str) -> dict[str, Element] | None:
+    """The marker ``from`` or ``to`` of an anchor: its ``col``, ``colOff``, ``row``, ``rowOff``."""
+    marker = anchor.child(name)
+    if marker is None:
         return None
-    return int(m[5]) + 1, int(m[3]) + 1
+    out = {}
+    for child in ("col", "colOff", "row", "rowOff"):
+        held = marker.child(child)
+        try:
+            if held is None:
+                raise ValueError
+            held.number()
+        except ValueError:
+            raise ValueError(f"a drawing whose {name} has no {child}") from None
+        out[child] = held
+    return out
+
+
+def _places(anchor: Element, name: str) -> tuple[int, int, int, int]:
+    """A marker's column, its offset, its row and its offset."""
+    marker = _marker(anchor, name)
+    if marker is None:
+        raise ValueError(f"a drawing without its {name}")
+    return tuple(marker[k].number() for k in ("col", "colOff", "row", "rowOff"))  # type: ignore[return-value]
+
+
+def _from_cell(anchor: Element) -> tuple[int, int] | None:
+    if anchor.name == "absoluteAnchor":
+        return None
+    col, _, row, _ = _places(anchor, "from")
+    return row + 1, col + 1
+
+
+def _extent(element: Element | None) -> tuple[int, int] | None:
+    """An ``ext``'s size in EMU."""
+    if element is None:
+        return None
+    cx, cy = element.value("cx"), element.value("cy")
+    return (int(cx), int(cy)) if cx is not None and cy is not None else None
+
+
+def _moves_only(anchor: Element) -> bool:
+    """A two-cell anchor that moves with its cells and keeps its size."""
+    return anchor.name == "twoCellAnchor" and anchor.value("editAs") == b"oneCell"
+
+
+def _frame_chart(anchor: Element) -> tuple[Element, str] | None:
+    """The element naming the anchor's chart (``c:chart``), and its relationship's id."""
+    for e in anchor.find(_CHART_NS, "chart"):
+        rid = e.value("id", REL)
+        if rid is not None:
+            return e, rid.decode()
+    return None
 
 
 _EMU = 12_700  # in a point
@@ -569,10 +640,8 @@ _STYLE = "http://schemas.microsoft.com/office/2011/relationships/chartStyle"
 _COLORS = "http://schemas.microsoft.com/office/2011/relationships/chartColorStyle"
 _OWN = {_STYLE: ("style", "application/vnd.ms-office.chartstyle+xml"),
         _COLORS: ("colors", "application/vnd.ms-office.chartcolorstyle+xml")}  # fmt: skip
-_ONE_CELL = re.compile(rb'<xdr:twoCellAnchor\b[^>]*\beditAs="oneCell"')
-_LOCKS = b"<xdr:cNvGraphicFramePr><a:graphicFrameLocks/></xdr:cNvGraphicFramePr>"
-_RIDS = re.compile(rb'\br:(?:embed|link|id)="([^"]*)"')
-_FRAME_ID = re.compile(rb'<c:chart\b[^>]*?\br:id="([^"]*)"')
+_CHART_NS = "http://schemas.openxmlformats.org/drawingml/2006/chart"
+_CREATION = "http://schemas.microsoft.com/office/drawing/2014/main"
 
 
 def _need(size: Size | None, what: str) -> Size:
@@ -593,28 +662,20 @@ def _end(copy: DrawingCopy, start: tuple[int, int], ext: tuple[int, int]) -> tup
     return out[0], out[1]
 
 
-def _covered(anchor: bytes, copy: DrawingCopy) -> Box | None:
+def _covered(anchor: Element, copy: DrawingCopy) -> Box | None:
     """The cells a drawing's anchor covers, or ``None`` for one fixed to the sheet."""
-    if anchor.startswith(b"<xdr:absoluteAnchor") or re.match(
-            rb'<xdr:twoCellAnchor\b[^>]*\beditAs="absolute"', anchor):  # fmt: skip
+    if anchor.name == "absoluteAnchor" or (
+        anchor.name == "twoCellAnchor" and anchor.value("editAs") == b"absolute"
+    ):
         return None
-    start = _from_cell(anchor)
-    if start is None:
-        raise ValueError("a drawing not as Excel writes it")
-    if anchor.startswith(b"<xdr:oneCellAnchor"):
-        ext = re.search(rb'<xdr:ext cx="(\d+)" cy="(\d+)"/>', anchor)
-        offsets = re.search(
-            rb"<xdr:colOff>(-?\d+)</xdr:colOff>.*?<xdr:rowOff>(-?\d+)", anchor, re.S
-        )
-        if ext is None or offsets is None:
-            raise ValueError("a drawing not as Excel writes it")
-        size = (int(ext[1]) + int(offsets[1]), int(ext[2]) + int(offsets[2]))
-        return (*start, *_end(copy, start, size))
-    to = re.search(rb"<xdr:to>\s*<xdr:col>(\d+)</xdr:col>\s*<xdr:colOff>(-?\d+)</xdr:colOff>\s*"
-                   rb"<xdr:row>(\d+)</xdr:row>\s*<xdr:rowOff>(-?\d+)", anchor)  # fmt: skip
-    if to is None:
-        raise ValueError("a drawing not as Excel writes it")
-    col, col_off, row, row_off = (int(to[k]) for k in range(1, 5))
+    col, col_off, row, row_off = _places(anchor, "from")
+    start = row + 1, col + 1
+    if anchor.name == "oneCellAnchor":
+        ext = _extent(anchor.child("ext"))
+        if ext is None:
+            raise ValueError("a drawing on one cell without its size")
+        return (*start, *_end(copy, start, (ext[0] + col_off, ext[1] + row_off)))
+    col, col_off, row, row_off = _places(anchor, "to")
     return (*start, row + (row_off > 0), col + (col_off > 0))
 
 
@@ -631,43 +692,52 @@ def going(edit: PackageEdit, copy: DrawingCopy, part: str) -> DrawingCopy:
     drawing = drawing_of(edit, copy.source)
     if drawing is None:
         return copy
-    text = edit.read(drawing)
-    _check_root(text)
     related = {r: t for r, typ, t, ext in edit.relationships(drawing)
                if not ext and typ in (IMAGE, CHART)}  # fmt: skip
     out, box = [], copy.area
-    for m in _ANCHOR.finditer(text):
-        start = _from_cell(m[0])
+    for anchor in _anchors(parse(edit.read(drawing), drawing)):
+        start = _from_cell(anchor)
         if start is not None and not _inside(
             (box[0] - 1, box[1] - 1, box[2] + 1, box[3] + 1), start
         ):
             continue  # its size aside, which may not be given
-        held = _covered(m[0], copy)
+        held = _covered(anchor, copy)
         if held is None or held[2] > box[2] + 1 or held[3] > box[3] + 1:
             continue
-        rid = _FRAME_ID.search(m[0])
-        chart = related.get(rid[1].decode()) if rid is not None else None
+        frame = _frame_chart(anchor)
+        chart = related.get(frame[1]) if frame is not None else None
         if chart is None:
-            if b"<xdr:graphicFrame" in m[0] or b"/chart" in m[0]:
+            if any((e.uri == XDR and e.name == "graphicFrame") or "/chart" in e.uri
+                   for e in anchor.walk()):  # fmt: skip
                 raise ValueError("a slicer, a timeline or a newer chart: how Excel copies it is "
                                  "not recorded")  # fmt: skip
-            if any(i.decode() not in related for i in _RIDS.findall(m[0])):
+            if any(rid.decode() not in related for _, _, rid in _ids(anchor)):
                 raise ValueError("a drawing related to a part other than an image")
-        elif b"<xdr:grpSp" in m[0]:
+        elif next(anchor.find(XDR, "grpSp"), None) is not None:
             raise ValueError("a chart in a group of shapes: how Excel copies it is not recorded")
         elif re.search(rb"<(?:[\w.-]+:)?pivotSource\b", edit.read(chart)):
             raise ValueError("a pivot chart: how Excel copies it is not recorded")
         moved((held[0], held[1], held[2], held[3]), copy.rows, copy.columns)
-        if (copy.cut or part == copy.source) and _ONE_CELL.match(m[0]):
-            _size(m[0], copy, chart is not None)  # what it needs at the save is given
-        out.append(m[0])
+        if (copy.cut or part == copy.source) and _moves_only(anchor):
+            _size(anchor, copy, chart is not None)  # what it needs at the save is given
+        out.append(Anchor(anchor.data[anchor.start : anchor.end], anchor.scope))
     return replace(copy, anchors=tuple(out), related=related)
+
+
+def _ids(anchor: Element) -> list[tuple[int, int, bytes]]:
+    """Each relationship an anchor names (``r:embed``, ``r:link``, ``r:id``): its place and id."""
+    return [
+        (start, end, e.data[start:end])
+        for e in anchor.walk()
+        for prefix, name, start, end in e.attributes()
+        if name in ("embed", "link", "id") and prefix and e.scope.get(prefix) == REL
+    ]
 
 
 def chart_parts(copy: DrawingCopy) -> list[str]:
     """The chart parts among the drawings that go, in their order."""
-    found = (_FRAME_ID.search(a) for a in copy.anchors)
-    return [copy.related[f[1].decode()] for f in found if f is not None]
+    found = (_frame_chart(a.read()) for a in copy.anchors)
+    return [copy.related[f[1]] for f in found if f is not None]
 
 
 def remove_moved(edit: PackageEdit, part: str, copy: DrawingCopy) -> Stage:
@@ -680,12 +750,12 @@ def remove_moved(edit: PackageEdit, part: str, copy: DrawingCopy) -> Stage:
         return {}, {}
     text = edit.read(drawing)
     for anchor in copy.anchors:
-        if anchor not in text:
+        if anchor.data not in text:
             raise ValueError("a drawing of the block cut was changed in the same edit")
-        text = text.replace(anchor, b"", 1)
+        text = text.replace(anchor.data, b"", 1)
     for chart in chart_parts(copy):
         _remove_with_own(edit, chart)
-    if _ANCHOR.search(text):
+    if _anchors(parse(text, drawing)):
         edit.set(drawing, text)
         return {}, {}
     edit.remove(drawing)
@@ -727,8 +797,7 @@ def copy_drawings(edit: PackageEdit, part: str, copy: DrawingCopy) -> Stage:
     Raises:
         ValueError: A drawing not as Excel writes it, or one leaving the sheet.
     """
-    chosen = [m for a in copy.anchors if (m := _ANCHOR.fullmatch(a)) is not None]
-    if not chosen:
+    if not copy.anchors:
         return {}, {}
     source_rels = copy.related
     # on its own sheet, and wherever a block is cut to, what moves without sizing with its cells
@@ -741,68 +810,72 @@ def copy_drawings(edit: PackageEdit, part: str, copy: DrawingCopy) -> Stage:
         edit.add(drawing, _new_drawing(), DRAWING_TYPE)
         rid = edit.relate(part, drawing, DRAWING)
     text = edit.read(drawing)
-    root = _check_root(text)
+    root = parse(text, drawing)
     related = {t: r for r, typ, t, ext in edit.relationships(drawing) if typ == IMAGE and not ext}
-    next_id = max([int(x) for x in re.findall(rb'<xdr:cNvPr\b[^>]*?\bid="(\d+)"', text)],
-                  default=0)  # fmt: skip
+    ids = [int(i) for e in root.find(XDR, "cNvPr")
+           if (i := e.value("id")) is not None and i.isdigit()]  # fmt: skip
+    next_id = max(ids, default=0)
     added = b""
-    for m in chosen:
-        anchor = m[0]
-        frame = _FRAME_ID.search(anchor)
-        chart = copy.charts.get(source_rels[frame[1].decode()]) if frame is not None else None
-
-        def marker(mm: re.Match[bytes]) -> bytes:
-            col, row = int(mm[3]) + copy.columns, int(mm[5]) + copy.rows
-            if not (0 <= col < _MAX_COL and 0 <= row < _MAX_ROW):
+    for held in copy.anchors:
+        anchor = held.read()
+        frame = _frame_chart(anchor)
+        chart = copy.charts.get(source_rels[frame[1]]) if frame is not None else None
+        changes: list[tuple[int, int, bytes]] = []
+        size = (_size(anchor, copy, chart is not None)
+                if single and _moves_only(anchor) else None)  # fmt: skip
+        for name in ("from",) if size is not None else ("from", "to"):
+            marker = _marker(anchor, name)
+            if marker is None:
+                continue
+            col, row = marker["col"], marker["row"]
+            to_col, to_row = col.number() + copy.columns, row.number() + copy.rows
+            if not (0 <= to_col < _MAX_COL and 0 <= to_row < _MAX_ROW):
                 raise ValueError("a drawing moved off the sheet")
-            return mm[1] + b"%d" % col + mm[4] + b"%d" % row + mm[6]
-
-        anchor = _MARKER.sub(marker, anchor)
-        if single and _ONE_CELL.match(anchor):
-            size = _size(m[0], copy, chart is not None)
-            if size is not None:
-                anchor = re.sub(rb"^<xdr:twoCellAnchor\b[^>]*>", b"<xdr:oneCellAnchor>", anchor)
-                anchor = re.sub(rb"<xdr:to>.*?</xdr:to>",
-                                b'<xdr:ext cx="' + size[0] + b'" cy="' + size[1] + b'"/>', anchor,
-                                count=1, flags=re.S)  # fmt: skip
-                anchor = anchor[: -len(b"</xdr:twoCellAnchor>")] + b"</xdr:oneCellAnchor>"
-
-        def renumber(mm: re.Match[bytes]) -> bytes:
-            nonlocal next_id
+            changes += [
+                (col.head, col.close, b"%d" % to_col),
+                (row.head, row.close, b"%d" % to_row),
+            ]
+        if size is not None:  # its edit as one cell goes, what its tag declares stays
+            one, to = anchor.tag("oneCellAnchor"), anchor.child("to")
+            assert to is not None
+            said = b"".join(
+                b' %s="%s"' % (f"{p}:{n}".encode() if p else n.encode(), anchor.data[i:j])
+                for p, n, i, j in anchor.attributes() if "xmlns" in (p, n)
+            )  # fmt: skip
+            changes += [
+                (anchor.start, anchor.head, b"<" + one + said + b">"),
+                (to.start, to.end, b'<%s cx="%d" cy="%d"/>' % (to.tag("ext"), *size)),
+                (anchor.close, anchor.end, b"</" + one + b">"),
+            ]
+        for e in anchor.find(XDR, "cNvPr"):
             next_id = max(next_id, 1) + 1
-            element = re.sub(rb'\bid="\d+"', b'id="%d"' % next_id, mm[0], count=1)
-            name = re.search(rb'\bname="([^"]*)"', element)
-            if name is not None:
-                numbered = re.fullmatch(rb"(.*) \d+", name[1])
+            at = e.attribute("id")
+            if at is not None:
+                changes.append((*at, b"%d" % next_id))
+            at = e.attribute("name")
+            if at is not None:
+                numbered = re.fullmatch(rb"(.*) \d+", e.data[at[0] : at[1]])
                 if numbered is not None:
-                    new = numbered[1] + b" %d" % (next_id - 1)
-                    element = element[: name.start(1)] + new + element[name.end(1) :]
-            return element
-
-        anchor = re.sub(rb"<xdr:cNvPr\b[^>]*>", renumber, anchor)
-        anchor = re.sub(rb'(<a16:creationId\b[^>]*?\bid=")[^"]*(")',
-                        lambda mm: mm[1] + _uid().encode() + mm[2], anchor)  # fmt: skip
-
-        if chart is not None:
-            own = edit.relate(drawing, chart, CHART).encode()
-            anchor = re.sub(rb'(<c:chart\b[^>]*?\br:id=")[^"]*', rb"\g<1>" + own, anchor)
-            added += anchor.replace(b"<xdr:cNvGraphicFramePr/>", _LOCKS)
-            continue
-
-        def image(mm: re.Match[bytes]) -> bytes:
-            target = source_rels[mm[2].decode()]
-            if target not in related:
-                related[target] = edit.relate(drawing, target, IMAGE)
-            return mm[1] + related[target].encode() + mm[3]
-
-        anchor = re.sub(rb'(\br:(?:embed|link|id)=")([^"]*)(")', image, anchor)
-        added += anchor
-    if root[2]:
-        text = text[: root.end() - 2] + b">" + added + b"</" + root[1] + b"wsDr>" + (
-            text[root.end() :])  # fmt: skip
-    else:
-        close = text.rindex(b"</" + root[1] + b"wsDr>")
-        text = text[:close] + added + text[close:]
+                    changes.append((*at, numbered[1] + b" %d" % (next_id - 1)))
+        for e in anchor.find(_CREATION, "creationId"):
+            at = e.attribute("id")
+            if at is not None:
+                changes.append((*at, _uid().encode()))
+        if chart is not None and frame is not None:
+            at = frame[0].attribute("id", REL)
+            assert at is not None
+            changes.append((*at, edit.relate(drawing, chart, CHART).encode()))
+            for e in anchor.find(XDR, "cNvGraphicFramePr"):
+                if not e.children:  # as Excel writes a copy's
+                    changes.append((e.start, e.end, _locks(e)))
+        else:
+            for start, end, rid_held in _ids(anchor):
+                target = source_rels[rid_held.decode()]
+                if target not in related:
+                    related[target] = edit.relate(drawing, target, IMAGE)
+                changes.append((start, end, related[target].encode()))
+        added += fitted(applied(anchor.data, changes), drawing, held.scope, root.scope)
+    text = inserted(text, root, added)
     edit.set(drawing, text)
     if rid is None:
         return {}, {}
@@ -814,33 +887,27 @@ def copy_drawings(edit: PackageEdit, part: str, copy: DrawingCopy) -> Stage:
     return {}, {"drawing": (AFTER, insert)}
 
 
-def _size(anchor: bytes, copy: DrawingCopy, chart: bool) -> tuple[bytes, bytes] | None:
+def _locks(frame: Element) -> bytes:
+    """An empty ``cNvGraphicFramePr`` with the ``a:graphicFrameLocks`` Excel writes in a copy."""
+    tag = frame.tag(frame.name)
+    prefix = next((p for p, uri in frame.scope.items() if uri == A and p), None)
+    locks = f"<{prefix}:graphicFrameLocks/>" if prefix else f'<graphicFrameLocks xmlns="{A}"/>'
+    return b"<%s>%s</%s>" % (tag, locks.encode(), tag)
+
+
+def _size(anchor: Element, copy: DrawingCopy, chart: bool) -> tuple[int, int] | None:
     """A two-cell anchor's size: its cells', or without their sizes a shape's own (``a:ext``)."""
     if chart or (copy.column_width is not None and copy.row_height is not None):
         return _measured(anchor, copy)  # a chart's frame has no size of its own
-    ext = re.search(rb"<a:ext\s+cx=\"(\d+)\"\s+cy=\"(\d+)\"\s*/>", anchor)
-    return (ext[1], ext[2]) if ext is not None else None
+    return next((size for e in anchor.find(A, "ext") if (size := _extent(e)) is not None), None)
 
 
-def _measured(anchor: bytes, copy: DrawingCopy) -> tuple[bytes, bytes]:
+def _measured(anchor: Element, copy: DrawingCopy) -> tuple[int, int]:
     """The size of a two-cell anchor, in EMU, by the sizes of the cells it covers."""
-    markers = re.findall(
-        rb"<xdr:col>(\d+)</xdr:col>\s*<xdr:colOff>(-?\d+)</xdr:colOff>\s*<xdr:row>(\d+)</xdr:row>"
-        rb"\s*<xdr:rowOff>(-?\d+)", anchor)  # fmt: skip
-    (col, col_off, row, row_off), (to_col, to_off, to_row, to_row_off) = (
-        tuple(int(x) for x in m) for m in markers)  # fmt: skip
+    col, col_off, row, row_off = _places(anchor, "from")
+    to_col, to_off, to_row, to_row_off = _places(anchor, "to")
     width = sum(_need(copy.column_width, "column_width")(copy.source_sheet, k)
                 for k in range(col + 1, to_col + 1))  # fmt: skip
     height = sum(_need(copy.row_height, "row_height")(copy.source_sheet, k)
                  for k in range(row + 1, to_row + 1))  # fmt: skip
-    return (b"%d" % round(width * _EMU + to_off - col_off),
-            b"%d" % round(height * _EMU + to_row_off - row_off))  # fmt: skip
-
-
-def _check_root(text: bytes) -> re.Match[bytes]:
-    root = re.search(rb"<((?:[\w.-]+:)?)wsDr\b[^>]*?(/?)>", text)
-    if root is None or root[1] != b"xdr:":
-        raise ValueError("a drawing not as Excel writes it")
-    if f'xmlns:xdr="{XDR}"'.encode() not in root[0] or f'xmlns:a="{A}"'.encode() not in root[0]:
-        raise ValueError("a drawing naming its namespaces otherwise than Excel")
-    return root
+    return round(width * _EMU + to_off - col_off), round(height * _EMU + to_row_off - row_off)

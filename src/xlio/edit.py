@@ -55,6 +55,7 @@ from xlio import (
     _pivot_stale,
     _slicer_parts,
     _slicer_write,
+    ns,
 )
 from xlio._book import Book
 from xlio._calculated import CalculatedColumn
@@ -96,6 +97,7 @@ from xlio._layout import (
 )
 from xlio._links import LinkStep
 from xlio._links import prepare as prepare_links
+from xlio._markup import Respelled, as_excel_spells
 from xlio._named_styles import style_format
 from xlio._notes_write import NoteBox, NoteStep, ReplyStep, add_replies
 from xlio._notes_write import prepare as prepare_notes
@@ -4901,8 +4903,9 @@ class Chart:
             raise ValueError(f"a {type} group added: recorded for a lineChart only")
         self._settle()
         edit = self._package._edit
-        data, place = _charts.with_line_group(edit.read(self.part), self.part, secondary)
-        edit.set(self.part, data)
+        data, back = _excel_s(edit.read(self.part), self.part)
+        data, place = _charts.with_line_group(data, self.part, secondary)
+        edit.set(self.part, back(data))
         return place
 
     def move_series(self, where: str, group: str) -> str:
@@ -4918,8 +4921,9 @@ class Chart:
         """
         self._settle()
         edit = self._package._edit
-        data, place = _charts.with_series_moved(edit.read(self.part), self.part, where, group)
-        edit.set(self.part, data)
+        data, back = _excel_s(edit.read(self.part), self.part)
+        data, place = _charts.with_series_moved(data, self.part, where, group)
+        edit.set(self.part, back(data))
         return place
 
     def remove_format(self, where: str) -> None:
@@ -4952,7 +4956,8 @@ class Chart:
         """
         self._settle()
         edit = self._package._edit
-        edit.set(self.part, _charts.without_series(edit.read(self.part), self.part, where))
+        data, back = _excel_s(edit.read(self.part), self.part)
+        edit.set(self.part, back(_charts.without_series(data, self.part, where)))
 
     def remove_data(self, where: str) -> None:
         """Remove a series' name, categories or x values: its ``tx``, ``cat`` or ``xVal``.
@@ -5022,6 +5027,18 @@ _LABEL_POSITIONS = {
     "scatterChart": ("ctr", "r"),
     "pieChart": ("ctr", "outEnd"),
 }
+
+
+def _excel_s(data: bytes, part: str) -> tuple[bytes, Callable[[bytes], bytes]]:
+    """A chart part spelled as Excel spells it, and what spells it back as its program did.
+
+    The chart writers search and write Excel's spelling; openpyxl's, say, has no ``c:``.
+    """
+    prefixes = {"c": _charts.C, "a": ns.DRAWING_MAIN}
+    if _charts.C.encode() not in data[:4096] or as_excel_spells(data, prefixes):
+        return data, lambda changed: changed
+    spelled = Respelled(data, part, prefixes)
+    return spelled.data, spelled.back
 
 
 class _Followed(NamedTuple):
@@ -5834,7 +5851,7 @@ class Package:
 
     def _write_chart(self, edit: PackageEdit, part: str, c: _ChartChanges) -> None:
         """A chart part's waiting changes, written into ``edit``."""
-        data = edit.read(part)
+        data, back = _excel_s(edit.read(part), part)
         # a stored chart without a style part: what Excel adds to it has no look
         fresh, style = part in self._added_charts, self._chart_style(part)
         bare = style is None and not fresh
@@ -5874,7 +5891,7 @@ class Package:
             data = _charts.without(data, part, where)
         if c.pivot_source is not None:
             data = _charts.with_pivot_source(data, part, c.pivot_source)
-        edit.set(part, data)
+        edit.set(part, back(data))
 
     def _same_source(self, book: xlio.Workbook, cache: xlio.PivotCache) -> bool:
         """Whether a stored pivot cache's source holds in ``book`` what it holds as stored."""

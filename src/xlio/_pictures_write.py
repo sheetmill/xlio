@@ -27,7 +27,6 @@ cannot make); SVG is not built.
 from __future__ import annotations
 
 import math
-import re
 import struct
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -35,6 +34,7 @@ from dataclasses import dataclass
 from xlio import _fresh
 from xlio._drawing import Anchor, Marker
 from xlio._edit import PackageEdit
+from xlio._markup import Element, fitted, parse
 
 __all__ = ["DrawingBox", "PictureStep", "image_size", "image_type", "prepare"]
 
@@ -402,20 +402,19 @@ def remove_charts(
     drawing = drawing_of(edit, sheet)
     if drawing is None:
         raise ValueError("the sheet has no drawing")
-    ids = {r for r, _, t, ext in edit.relationships(drawing) if t in parts and not ext}
+    ids = {r.encode() for r, _, t, ext in edit.relationships(drawing) if t in parts and not ext}
     text = edit.read(drawing)
-    anchors = list(re.finditer(rb"<((?:[\w.-]+:)?)(twoCellAnchor|oneCellAnchor|absoluteAnchor)\b.*?"
-                               rb"</\1\2>", text, re.S))  # fmt: skip
-    named = re.compile(rb'\b[\w.-]+:id="([^"]*)"')
-    mine = [m for m in anchors if ids & {i.decode() for i in named.findall(m[0])}]
+    kinds = ("twoCellAnchor", "oneCellAnchor", "absoluteAnchor")
+    anchors = list(parse(text, drawing).find(XDR, *kinds))
+    mine = [a for a in anchors if any(e.value("id", REL) in ids for e in a.walk())]
     if len(mine) != 1:
-        raise ValueError("the sheet's drawing is not as Excel writes it")
-    if re.search(rb"<(?:[\w.-]+:)?grpSp\b", mine[0][0]):
+        raise ValueError("the chart is not in one place of the sheet's drawing")
+    if next(mine[0].find(XDR, "grpSp"), None) is not None:
         raise ValueError("a chart in a group of shapes")
     for part in parts:
         _remove_with_own(edit, part)
     if len(anchors) > 1:
-        edit.set(drawing, text[: mine[0].start()] + text[mine[0].end() :])
+        edit.set(drawing, text[: mine[0].start] + text[mine[0].end :])
         return {}, {}
     edit.remove(drawing)
     return {"drawing": lambda _, __: b""}, {}
@@ -461,6 +460,20 @@ def drawing_of(edit: PackageEdit, part: str) -> str | None:
                  and edit.exists(t)), None)  # fmt: skip
 
 
+def inserted(text: bytes, root: Element, added: bytes) -> bytes:
+    """A drawing part with ``added`` last in its root.
+
+    Raises:
+        ValueError: The part's root is not a sheet's drawing.
+    """
+    if root.uri != XDR or root.name != "wsDr":
+        raise ValueError("the sheet's drawing part holds no drawing")
+    if root.empty:  # <xdr:wsDr .../>
+        tag = root.tag(root.name)
+        return text[: root.head - 2] + b">" + added + b"</" + tag + b">" + text[root.head :]
+    return text[: root.close] + added + text[root.close :]
+
+
 def prepare(
     edit: PackageEdit, part: str, steps: Sequence[PictureStep | ShapeStep | ChartStep]
 ) -> tuple[
@@ -479,20 +492,16 @@ def prepare(
         edit.add(drawing, _new_drawing(), DRAWING_TYPE)
         rid = edit.relate(part, drawing, DRAWING)
     text = edit.read(drawing)
-    root = re.search(rb"<((?:[\w.-]+:)?)wsDr\b[^>]*?(/?)>", text)
-    if root is None:
-        raise ValueError("the sheet's drawing has no root as Excel writes it")
-    if f'xmlns:xdr="{XDR}"'.encode() not in root[0] or f'xmlns:a="{A}"'.encode() not in root[0]:
-        raise ValueError("the sheet's drawing names its namespaces otherwise than Excel")
+    root = parse(text, drawing)
     related = {t: r for r, typ, t, ext in edit.relationships(drawing) if typ == IMAGE and not ext}
     media = {n: edit.read(n) for n in edit._names() if n.startswith("xl/media/") and edit.exists(n)}
-    added = ""
+    added = []
     for step in steps:
         if isinstance(step, ShapeStep):
-            added += anchored(step.box, step.xml(_uid()))
+            added.append(anchored(step.box, step.xml(_uid())))
             continue
         if isinstance(step, ChartStep):
-            added += chart_anchor_xml(step, edit.relate(drawing, step.part, CHART))
+            added.append(chart_anchor_xml(step, edit.relate(drawing, step.part, CHART)))
             continue
         extension, content_type = TYPES[step.kind]
         target = next((n for n, data in media.items() if data == step.image), None)
@@ -503,14 +512,10 @@ def prepare(
             media[target] = step.image
         if target not in related:
             related[target] = edit.relate(drawing, target, IMAGE)
-        added += anchor_xml(step, related[target])
-    if root[2]:  # <xdr:wsDr .../>
-        text = text[: root.end() - 2] + b">" + added.encode() + b"</" + root[1] + b"wsDr>" + (
-            text[root.end() :])  # fmt: skip
-    else:
-        close = text.rindex(b"</" + root[1] + b"wsDr>")
-        text = text[:close] + added.encode() + text[close:]
-    edit.set(drawing, text)
+        added.append(anchor_xml(step, related[target]))
+    scope = {"xdr": XDR, "a": A}
+    ours = (fitted(a.encode(), drawing, scope, root.scope) for a in added)
+    edit.set(drawing, inserted(text, root, b"".join(ours)))
     if rid is None:
         return {}, {}
     made = rid

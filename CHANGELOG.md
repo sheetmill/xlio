@@ -103,6 +103,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Chart.references` lists the ranges a chart's extensions hold as `sqref` (`c15:formulaRef`,
   `c15:fullRef`) as well as each `f`, each with its place and no cache, and `Chart.set_reference`
   writes them as it writes an `f`.
+- `xlio.edit.Chart` changes charts that openpyxl and XlsxWriter write, in the spelling they have,
+  and adds what those leave out (`varyColors`, `gapWidth`, an axis's `delete` or `numFmt`, a
+  chart group's data labels) in its place.
 - `Workbook.set_pivot_table` renames a pivot table that a chart shows (a PivotChart), and moves it
   to another sheet, instead of refusing to. The chart follows, as Excel writes it on both
   platforms: the table's new name and sheet in its `pivotSource`, its references moved with the
@@ -115,6 +118,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   chart is kept.
 
 ### Fixed
+- Drawings and charts that openpyxl writes are edited: `xlio.edit.Sheet.copy_drawings`,
+  `add_picture` and the other drawing edits read a drawing by its namespaces, where they refused
+  one not spelled as Excel spells it. What is copied keeps its own spelling.
 - `Workbook.set_pivot_table` moving a pivot table on its own sheet left the references of a chart
   that shows it (a PivotChart) on the cells the table stood on; they move with it.
 - `xlio.edit.Sheet.copy_drawings` copies the pictures and shapes Excel copies: those a block
