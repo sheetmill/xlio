@@ -320,10 +320,7 @@ CASES["chart_sheet"] = (
     'chart location c where location as new sheet name "Chart1"\n',
 )  # fmt: skip
 # the folder Excel saved the workbook in (x15ac:absPath), left out of what is recorded
-_ABS_PATH = re.compile(
-    r'<mc:AlternateContent [^>]*><mc:Choice Requires="x15ac">'
-    r"<x15ac:absPath [^>]*/></mc:Choice></mc:AlternateContent>"
-)
+_ABS_PATH = re.compile(r'(?<=<x15ac:absPath url=")[^"]*')
 _SHEET_PARTS = re.compile(r"xl/chartsheets/.*|xl/workbook\.xml|xl/_rels/workbook\.xml\.rels")
 
 
