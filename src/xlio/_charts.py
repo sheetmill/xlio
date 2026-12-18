@@ -1805,9 +1805,9 @@ def with_series_look(
     group, kind = found[1], found[2]
     changes: list[tuple[int, int, bytes]] = []
     for name, value in values.items():
-        if name == "color":
-            changes.append(_fill_change(data, part, places, where, kind, value))
-        elif name == "marker":
+        if name == "color":  # after the others, whose marker or line it colors
+            continue
+        if name == "marker":
             at = places.get(f"{where}/marker")
             if at is None or kind not in ("lineChart", "scatterChart"):
                 raise ValueError(f"{part}: a marker for a series of a {kind}: not recorded")
@@ -1848,12 +1848,79 @@ def with_series_look(
                 else b'<a:ln w="28575" cap="rnd"><a:noFill/>'
             ) + b"<a:round/></a:ln>"
             changes.append((*at, line))
-    for start, end, new in sorted(changes, reverse=True):
-        data = data[:start] + new + data[end:]
-    return data
+    data = _applied(data, changes)
+    if "color" not in values:
+        return data
+    if kind in ("lineChart", "scatterChart"):
+        return _with_line_color(data, part, where, values["color"])
+    _, places = spans(data, part)
+    return _applied(data, [_fill_change(data, part, places, where, kind, values["color"])])
 
 
 _FILLS = ("noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill")
+# a marker's, a line's and shape properties' elements in the schema's order
+_MARKER_ORDER = ("symbol", "size", "spPr", "extLst")
+_LINE_ORDER = (*(f"a:{f}" for f in _FILLS), "a:prstDash", "a:custDash", "a:round", "a:bevel",
+               "a:miter", "a:headEnd", "a:tailEnd")  # fmt: skip
+_LOOK_ORDER = ("a:xfrm", "a:custGeom", "a:prstGeom", *(f"a:{f}" for f in _FILLS), "a:ln")
+
+
+def _with_line_color(data: bytes, part: str, where: str, color: object) -> bytes:
+    """The part with the line or scatter series at ``where`` in one color, ``None`` automatic.
+
+    What Excel's automatic color covers (capture ``chart_series_color``): the line, where the
+    series draws one, and its markers' fill and border, where it has them. Shape Outline colors
+    the line and the markers' border, Shape Fill the markers' fill: both together are written. On
+    a scatter chart of markers alone Shape Outline would draw a line too, so there it is the
+    Format pane's marker Border and Shape Fill: a line of none (``noFill``) stays so, as markers
+    of ``none`` do. A color keeps the element's width, dashes and the rest; the pane's Automatic
+    takes a line or a border out whole (``a:ln``), and the fill alone.
+    """
+    if isinstance(color, bytes) and color.startswith(b"<a:gradFill"):
+        raise ValueError(f"{part}: a gradient for a line or its markers: not recorded")
+    _, places = spans(data, part)
+    symbol = places.get(f"{where}/marker/symbol")
+    line = f"{where}/spPr/a:ln"
+    parts = [] if f"{line}/a:noFill" in places else [line]
+    if symbol is None or b'"none"' not in data[slice(*symbol)]:  # without one, Excel's own markers
+        parts += [f"{where}/marker/spPr", f"{where}/marker/spPr/a:ln"]
+    if not parts:
+        raise ValueError(f"{part}: the series at {where!r} shows neither a line nor markers")
+    fill = b"<a:solidFill>" + color + b"</a:solidFill>" if isinstance(color, bytes) else b""
+    if not fill:
+        held = [places[p] for p in parts if p.endswith("a:ln") and p in places]
+        data = _applied(data, [(*span, b"") for span in held])
+        parts = [p for p in parts if not p.endswith("a:ln")]
+    for at in parts:
+        data = _with_fill(data, part, where, at, fill)
+    return data
+
+
+def _with_fill(data: bytes, part: str, where: str, at: str, fill: bytes) -> bytes:
+    """The part with the fill of the shape properties or line at ``at`` made ``fill``.
+
+    Elements missing on the way to it are added, but for an empty ``fill``, which takes out the
+    one there.
+    """
+    steps = at[len(where) + 1 :].split("/")
+    for k, name in enumerate(steps):
+        _, places = spans(data, part)
+        parent = "/".join([where, *steps[:k]])
+        if f"{parent}/{name}" in places:
+            continue
+        if not fill:
+            return data
+        order: Sequence[str] = _LOOK_ORDER
+        if not name.startswith("a:"):
+            order = _MARKER_ORDER if k else _SERIES_ORDER
+        tag = (name if name.startswith("a:") else f"c:{name}").encode()
+        data = _applied(data, [_put(data, places, parent, name, b"<%s></%s>" % (tag, tag), order)])
+    _, places = spans(data, part)
+    held = next((places[p] for f in _FILLS if (p := f"{at}/a:{f}") in places), None)
+    if held is not None:
+        return _applied(data, [(*held, fill)])
+    order = _LINE_ORDER if steps[-1] == "a:ln" else _LOOK_ORDER
+    return _applied(data, [_put(data, places, at, "a:solidFill", fill, order)]) if fill else data
 
 
 def _fill_change(
@@ -1872,8 +1939,8 @@ def _fill_change(
     As Excel writes one (``tests/captures/xlcraft/``, case ``series_color``); ``None`` takes
     the fill out, for Excel's automatic one (capture ``chart_format``).
     """
-    if kind in ("lineChart", "scatterChart", "radarChart", "stockChart"):
-        raise ValueError(f"{part}: a fill color for a series of a {kind}, which has a line")
+    if kind in ("radarChart", "stockChart"):
+        raise ValueError(f"{part}: a color for a series of a {kind}: not recorded")
     new = color if isinstance(color, bytes) else b""
     if new and not new.startswith(b"<a:gradFill"):
         new = b"<a:solidFill>" + new + b"</a:solidFill>"

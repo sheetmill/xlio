@@ -243,8 +243,7 @@ def test_changes_made_before_a_removal_reach_the_series_they_named():
      ("Columns", lambda c: c.set_axis(_VAL, log_base=1), ValueError, "2 to 1000"),
      ("Columns", lambda c: c.set_axis(_VAL, crosses="max"), ValueError, "is auto"),
      ("Columns", lambda c: c.set_axis(_VAL, major_tick_mark="both"), ValueError, "none, out"),
-     ("Columns", lambda c: c.set_series(f"{_BAR}/ser", color="red"), ValueError, "RRGGBB"),
-     ("Lines", lambda c: c.set_series(f"{_LINE}/ser", color="FF0000"), ValueError, "has a line")],
+     ("Columns", lambda c: c.set_series(f"{_BAR}/ser", color="red"), ValueError, "RRGGBB")],
 )  # fmt: skip
 def test_a_change_excel_was_not_recorded_making_is_refused(chart, change, error, message):
     with pytest.raises(error, match=message):

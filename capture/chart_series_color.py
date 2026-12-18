@@ -197,12 +197,15 @@ _PANE: list[object] = [*_TAB, "M", {"wait": 2}, *_times("tab", 2), *_times("left
 _CLOSE: list[object] = [{"picture": "pane"}, {"chord": ["ctrl", "space"]}, _W, "c", _W]
 # its Line half: the Line section's buttons (No, Solid, Gradient line, Automatic), then Color
 _LINE = [*_PANE, *_times("tab", 3)]
-# its Marker half: the Border section's buttons; the Fill section above it is closed, and a case
-# that opens it closes it again
+# its Marker half: the Border section's buttons; the Fill section above it is closed when Excel
+# starts and stays as left, so a case that opens it closes it again
 _BORDER = [*_PANE, *_times("tab", 1), *_times("right", 1), _ENTER, _W, *_times("tab", 1)]
 _MARKER_FILL = [*_BORDER, _BACK, _W, _BACK, _W, _ENTER, _W, *_times("tab", 1)]
 _COLOR = [*_times("tab", 1), _ENTER, _W, *_PICK]
-_SHUT = [{"picture": "fill"}, _BACK, _W, _BACK, _W, _ENTER, _W]
+_AUTO = [*_times("down", 2), *_CLOSE]  # from Solid line
+_AUTO_FILL = [*_times("down", 4), {"picture": "fill"}, _BACK, _W, _ENTER, _W, *_CLOSE]
+# after its color the focus is on the fill's transparency, four controls past the section's title
+_SHUT = [{"picture": "fill"}, *[_BACK, _W] * 4, _ENTER, _W]
 # the Windows commands on the series, chosen in Format > Chart Elements
 WINDOWS_COLORS: dict[str, list[object]] = {
     "outline": [*_OUTLINE, *_PICK],
@@ -216,16 +219,19 @@ WINDOWS_AUTO: dict[str, list[object]] = {
     "outline_auto": [*_OUTLINE, "A", _W],
     "fill_auto": [*_FILLS, "A", _W],
     "reset": [*_TAB, "V", _W],
-    "pane_line_auto": [*_LINE, *_times("down", 2), *_CLOSE],
-    "pane_border_auto": [*_BORDER, *_times("down", 2), *_CLOSE],
-    "pane_fill_auto": [*_MARKER_FILL, *_times("down", 4), {"picture": "fill"}, _BACK, _W, _ENTER,
-                       _W, *_CLOSE],
+    "pane_line_auto": [*_LINE, *_AUTO],
+    "pane_border_auto": [*_BORDER, *_AUTO],
+    "pane_fill_auto": [*_MARKER_FILL, *_AUTO_FILL],
+    # the two menus' color, then each of the pane's three back to Automatic
+    "colored_auto": [k for k in [*WINDOWS_COLORS["both"], *_LINE, *_AUTO, *_BORDER, *_AUTO,
+                                 *_MARKER_FILL, *_AUTO_FILL]
+                     if not (isinstance(k, dict) and "picture" in k)],
 }  # fmt: skip
 _WINDOWS: dict[str, str] = {
     "line_styled": "saved outline fill",
     "line_bare": "saved outline",
     "line_red": "pane_line_auto reset",
-    "line_markers_styled": "saved outline fill both pane_line pane_border pane_fill",
+    "line_markers_styled": "saved outline fill both pane_line pane_border colored_auto",
     "line_markers_plain": "outline fill",
     "line_markers_bare": "saved outline fill both",
     "line_markers_red": "outline_auto fill_auto reset pane_line_auto pane_border_auto "
@@ -234,7 +240,7 @@ _WINDOWS: dict[str, str] = {
     "scatter_plain": "outline fill",
     "scatter_bare": "saved outline fill both",
     "scatter_red": "reset pane_border_auto pane_fill_auto",
-    "scatter_lines_markers_styled": "outline fill",
+    "scatter_lines_markers_styled": "outline fill pane_fill",
 }  # fmt: skip
 WINDOWS = {
     f"{name}_{command}": (name.rpartition("_")[0], name.rpartition("_")[2], command)
@@ -248,7 +254,7 @@ def _steps() -> dict[str, list[dict[str, object]]]:
     out: dict[str, list[dict[str, object]]] = {}
     inserts = chart_template.CASES | {c: v[:2] for c, v in chart_features.CASES.items()}
     for case, (chart, form, command) in WINDOWS.items():
-        first = ([{"key": "alt"}, "N", *inserts[CHARTS[chart]][1], _W] if form == "styled"
+        first = ([{"key": "alt"}, "N", *inserts[CHARTS[chart]][1], {"wait": 3}] if form == "styled"
                  else [{"chord": ["ctrl", "alt", "5"]}, _W])  # fmt: skip
         keys = (WINDOWS_COLORS | WINDOWS_AUTO).get(command, [])
         if keys:  # after the chart's other elements: a scatter chart has gridlines both ways

@@ -4907,19 +4907,29 @@ class Chart:
         line: bool | None = None,
         color: ColorSpec | ChartGradient | Literal["auto"] | None = None,
     ) -> None:
-        """Give the series at ``where`` a marker, smoothing, a line or a fill color.
+        """Give the series at ``where`` a marker, smoothing, a line or a color.
 
         As Excel writes the line and scatter charts of its galleries (capture
         ``chart_features``, both platforms): ``marker`` ``circle`` (size 5, in the series'
         color; a line chart's group then shows markers) or ``none``; ``smooth`` and ``line``
         (a 1.5 pt line in the series' color, or none) for a scatter series. In a stored chart
         without a style part a marker added has no color, as Excel writes it
-        (``tests/captures/xlcraft/``). ``color`` fills the series of a
-        bar, pie or area chart, its outline and effects kept, and ``"auto"`` gives it back Excel's
-        automatic fill (capture ``chart_format``, both platforms); a :class:`ChartGradient`
-        fills it with a gradient (capture ``chart_additions``). Checked when the
-        package is written: ``KeyError`` for a place without a series, ``ValueError`` for a
-        value not recorded for its chart type.
+        (``tests/captures/xlcraft/``).
+
+        ``color`` covers what Excel's automatic color covers for the series, and ``"auto"`` gives
+        that back on the same elements. The series of a bar, pie or area chart is filled, its
+        outline and effects kept (capture ``chart_format``, both platforms); a
+        :class:`ChartGradient` fills it with a gradient (capture ``chart_additions``). Of a line
+        or scatter series, its line, where it draws one, and its markers' fill and border, where
+        it has them, take the color and keep their width and dashes: a line alone, the markers of a
+        scatter chart without lines, or both. Excel takes two commands for these: Shape Outline
+        colors the line and the markers' border, Shape Fill the markers' fill; for markers without
+        a line, the Format pane's marker Border instead of Shape Outline, which would draw one
+        (capture ``chart_series_color``, both platforms). ``"auto"`` takes the line's and the
+        border's own width and dashes along, as the pane's Automatic does.
+
+        Checked when the package is written: ``KeyError`` for a place without a series,
+        ``ValueError`` for a value not recorded for its chart type.
 
         Raises:
             ValueError: Another marker, or a color that is not ``RRGGBB`` or a theme color.

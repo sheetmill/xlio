@@ -63,9 +63,11 @@ form Excel was not recorded writing is refused:
   as Excel does for a series given other cells.
 - `add_group("lineChart", secondary=...)` and `move_series(where, group)` make a column chart's
   series a line, on the primary or a secondary axis, as Change Chart Type > Combo writes it.
-- `set_series(where, ...)` sets a bar, pie or area series' color (`color`, a color, a `ChartGradient` or `"auto"` for
-  Excel's automatic one), a line or scatter series' circle markers (`marker`), and a scatter series'
-  line and whether it is smooth (`line`, `smooth`).
+- `set_series(where, ...)` sets a series' color (`color`, or `"auto"` for Excel's automatic one): the
+  fill of a bar, pie or area series, which may be a `ChartGradient`, and the line and the markers'
+  fill and border of a line or scatter series, whichever it has. It also sets a line or scatter
+  series' circle markers (`marker`), and a scatter series' line and whether it is smooth (`line`,
+  `smooth`).
 - `set_title(where, text=..., reference=...)` gives the chart's title, or an axis's, a text or a
   cell's reference, its look kept, adds one, or removes it.
 - `set_legend(position)` shows the legend at a position (`r`, `l`, `t`, `b`, `tr`) or removes it.

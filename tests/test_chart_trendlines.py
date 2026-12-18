@@ -233,7 +233,7 @@ def _refused(case: str, change, match: str, error=ValueError) -> None:  # type: 
         ("trend_removed", _bars("stdErr"), "give err_dir"),
         ("trend_removed", lambda c, s: c.set_series(s, color=ChartGradient([(0, "FF0000"),
                                                                             (1, "00FF00")])),
-         "which has a line"),
+         "a gradient for a line"),
     ],
 )  # fmt: skip
 def test_what_excel_does_not_offer_is_refused(case, change, match):
