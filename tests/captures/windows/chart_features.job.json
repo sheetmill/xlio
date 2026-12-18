@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261217-223908-chart-features",
+  "job_id": "xlio-20261218-000100-chart-features",
   "package": "xlio",
   "purpose": "chart_features: insert a column chart, change one feature by the ribbon, save a copy",
   "requires": {
@@ -2706,6 +2706,861 @@
         {
           "op": "save_as",
           "name": "case41.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case42.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 2
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "G",
+            {
+              "wait": 1
+            },
+            "Z",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case42.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case43.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 2
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "barchart_bar_d"
+            },
+            "C",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case43.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case44.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 2
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "barchart_bar_d"
+            },
+            "O",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case44.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case45.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "N1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "G",
+            {
+              "wait": 1
+            },
+            "H",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case45.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case46.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "N1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "G",
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case46.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case47.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "N1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "G",
+            {
+              "wait": 1
+            },
+            "Z",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case47.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case48.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "N1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "linechart_d"
+            },
+            "C",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case48.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case49.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "N1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "linechart_d"
+            },
+            "R",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case49.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case50.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "C1:D4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "G",
+            {
+              "wait": 1
+            },
+            "H",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case50.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case51.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "C1:D4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "G",
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case51.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case52.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "C1:D4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "G",
+            {
+              "wait": 1
+            },
+            "Z",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case52.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case53.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "C1:D4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "scatterchart_d"
+            },
+            "C",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case53.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case54.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "C1:D4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "scatterchart_d"
+            },
+            "R",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case54.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case55.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "Q",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "piechart_d"
+            },
+            "C",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case55.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case56.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "Q",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "piechart_d"
+            },
+            "O",
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case56.saved.xlsx",
           "format": "xlsx"
         }
       ]

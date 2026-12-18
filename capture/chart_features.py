@@ -89,54 +89,11 @@ def _axis(kind: str) -> str:
     return f"(get axis c axis type {_AXIS[kind]} which axis primary axis)"
 
 
-_RIBBON = "ribbon:"  # a Mac case's route through the ribbon's Add Chart Element, not the model
-
-
 def _labels(*items: str) -> str:
-    """The Mac's Add Chart Element > Data Labels > ``item``, in turn: the ribbon's own menu."""
-    return _RIBBON + "|".join(items)
-
-
-def _ribbon(items: list[str]) -> str:
-    """System Events' script: the ribbon's Chart Design tab, its Add Chart Element (any role, by
-    title or description), then Data Labels and ``item`` in its menu, in turn; when the button
-    is not found, the elements named for charts are listed in the error, and when an item is
-    not, the menu's items."""
-    find = (
-        "on findNamed(target)\n"
-        'tell application "System Events" to tell process "Microsoft Excel"\n'
-        "repeat with w in windows\nrepeat with e in (entire contents of w)\ntry\n"
-        'set d to ""\ntry\nset d to (description of e) as text\nend try\n'
-        'set t to ""\ntry\nset t to (title of e) as text\nend try\n'
-        "if d is target or t is target then return e\n"
-        "end try\nend repeat\nend repeat\nend tell\nreturn missing value\nend findNamed\n"
-        "on chartNames()\nset names to {}\n"
-        'tell application "System Events" to tell process "Microsoft Excel"\n'
-        "repeat with w in windows\nrepeat with e in (entire contents of w)\ntry\n"
-        'set d to ""\ntry\nset d to (description of e) as text\nend try\n'
-        'set t to ""\ntry\nset t to (title of e) as text\nend try\n'
-        'if (d & t) contains "Chart" or (d & t) contains "Element" then '
-        'set end of names to (role of e) & ":" & d & "/" & t\n'
-        "end try\nend repeat\nend repeat\nend tell\nreturn names\nend chartNames\n"
-    )
-    clicks = "".join(
-        'set designTab to my findNamed("Chart Design")\n'
-        "if designTab is not missing value then\n"
-        'tell application "System Events" to click designTab\ndelay 1\nend if\n'
-        'set b to my findNamed("Add Chart Element")\n'
-        'if b is missing value then\nset AppleScript\'s text item delimiters to "; "\n'
-        'error "no Add Chart Element: " & ((my chartNames()) as text)\nend if\n'
-        'tell application "System Events" to tell process "Microsoft Excel"\n'
-        "click b\ndelay 1\n"
-        'try\nclick menu item "Data Labels" of menu 1 of b\ndelay 1\n'
-        f'click menu item "{item}" of menu 1 of menu item "Data Labels" of menu 1 of b\n'
-        "on error m\nset names to {}\ntry\nset names to name of every menu item of menu 1 of b\n"
-        'end try\nkey code 53\nset AppleScript\'s text item delimiters to ", "\n'
-        'error m & " (" & (role of b) & ") in: " & (names as text)\nend try\ndelay 1\nend tell\n'
-        for item in items
-    )
-    return (find + 'tell application "System Events" to tell process "Microsoft Excel" to '
-            f"set frontmost to true\n{clicks}")  # fmt: skip
+    """No Mac route for data labels: its menu bar has no Add Chart Element, and System Events
+    found none in its ribbon (two runs, recorded): the cases run on Windows alone."""
+    del items
+    return ""
 
 
 # Add Chart Element's other menus (Axes X, Axis Titles A, Data Labels D, Gridlines G); the
@@ -277,7 +234,9 @@ def _other(kind: str) -> dict[str, tuple[str, list[object], list[object], str]]:
     if kind == "barChart_bar":  # the gallery's 2-D Bar row, a key at a time: it opens slowly
         insert = ["C1", {"wait": 2}, {"key": "down"}, _W, {"key": "down"}, _W, {"key": "enter"}]
     vertical, horizontal = ("cat", "val") if kind == "barChart_bar" else ("val", "cat")
-    shown = {"barChart_bar": False, "lineChart": True, "scatterChart": True}
+    # the major gridlines Insert > Chart's chart shows: horizontal, vertical
+    shown = {"barChart_bar": (False, True), "lineChart": (True, False),
+             "scatterChart": (True, True)}  # fmt: skip
     cases: dict[str, tuple[str, list[object], list[object], str]] = {}
     if kind == "barChart_bar":  # its Gridlines menu's H and V are other letters: not yet known
         cases[f"{kind}_grid_z"] = (
@@ -291,13 +250,14 @@ def _other(kind: str) -> dict[str, tuple[str, list[object], list[object], str]]:
             cells,
             insert,
             [*_ADD, "G", _W, "H", _W],
-            f"set has major gridlines of {_axis(vertical)} to {str(not shown[kind]).lower()}\n",
+            f"set has major gridlines of {_axis(vertical)} to {str(not shown[kind][0]).lower()}\n",
         )
         cases[f"{kind}_grid_v"] = (
             cells,
             insert,
             [*_ADD, "G", _W, "V", _W],
-            f"set has major gridlines of {_axis(horizontal)} to {str(shown[kind]).lower()}\n",
+            f"set has major gridlines of {_axis(horizontal)} to "
+            f"{str(not shown[kind][1]).lower()}\n",
         )
         cases[f"{kind}_grid_z"] = (
             cells,
@@ -381,12 +341,9 @@ def mac() -> Path:
             )
             if not chart_template._charts():  # a gallery: its first item
                 chart_template._run('tell application "System Events" to key code 36\ndelay 2')
-            if statements.startswith(_RIBBON):
-                chart_template._run(_ribbon(statements[len(_RIBBON) :].split("|")), limit=300)
-            else:
-                chart_template._run('tell application "Microsoft Excel"\n'
-                                    "set c to chart of chart object 1 of active sheet\n"
-                                    f"{statements}end tell\ndelay 1")  # fmt: skip
+            chart_template._run('tell application "Microsoft Excel"\n'
+                                "set c to chart of chart object 1 of active sheet\n"
+                                f"{statements}end tell\ndelay 1")  # fmt: skip
             chart_template._run(
                 'tell application "Microsoft Excel" to save workbook as active workbook '
                 f"filename {_quoted(str(out))} file format workbook normal file format"
