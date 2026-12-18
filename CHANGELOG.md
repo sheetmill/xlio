@@ -129,6 +129,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   chart is kept.
 
 ### Fixed
+- `xlio.edit.Chart.set_title()` marks a chart's title deleted (`autoTitleDeleted`) where the file
+  holds no mark, as XlsxWriter's and openpyxl's do not: Excel could title the chart by itself.
 - Drawings and charts that openpyxl writes are edited: `xlio.edit.Sheet.copy_drawings`,
   `add_picture` and the other drawing edits read a drawing by its namespaces, where they refused
   one not spelled as Excel spells it. What is copied keeps its own spelling.

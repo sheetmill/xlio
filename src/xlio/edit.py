@@ -5332,8 +5332,8 @@ class _ChartChanges:
     removals: list[str] = dataclasses.field(default_factory=list)  # series' tx, cat, xVal
     formats: list[str] = dataclasses.field(default_factory=list)  # series whose look goes
     pivot_source: str | None = None  # c:pivotSource's name
-    # formats a copy of a chart of its pivot table adds: by number, and whether whole
-    pivot_formats: list[tuple[dict[int, int], bool]] = dataclasses.field(default_factory=list)
+    # the formats a copy of a chart of its pivot table adds, by number
+    pivot_formats: list[dict[int, int]] = dataclasses.field(default_factory=list)
     followed: _Followed | None = None  # its pivot table renamed or moved
 
 
@@ -5575,8 +5575,8 @@ class Package:
         """Make ``made``, a copy of the pivot chart ``part``, a chart of its table ``table``.
 
         As Excel copies one (capture ``pivot_chart_moved``): the table's next number, its formats
-        in the table under new numbers for both, and in each chart of the table. As on Windows,
-        the chart copied gains the new formats' markers alone, the others the whole.
+        in the table under new numbers for both, and in each chart of the table; there their
+        markers alone, though Excel sometimes adds a label marked deleted (``QUIRKS.md``).
         """
         from xlio import _pivot_change
 
@@ -5606,7 +5606,7 @@ class Package:
         for chart in charts:
             if added and not (cut and chart == part):
                 change = self._chart_changes.setdefault(chart, _ChartChanges())
-                change.pivot_formats.append((added, chart != part))
+                change.pivot_formats.append(added)
         self._chart_copies[made] = source
         waiting = self._chart_changes.get(part)
         if waiting is not None and waiting.followed is not None:
@@ -6197,8 +6197,8 @@ class Package:
         bare = style is None and not fresh
         if c.followed is not None:  # the references as stored; one the edit sets is as given
             data = _following(data, part, c.followed)
-        for added, whole in c.pivot_formats:
-            data = _charts.with_pivot_formats(data, part, added, whole=whole)
+        for added in c.pivot_formats:
+            data = _charts.with_pivot_formats(data, part, added, whole=False)
         if c.unlink:  # first, so that the edit's own changes of the chart apply to it
             data = _unlinked(data, part)
         if c.series:  # before the changes, which may name the series added

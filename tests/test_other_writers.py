@@ -239,3 +239,31 @@ def test_an_element_is_fitted_where_prefixes_differ():
 def test_a_part_that_cannot_be_read_is_refused(data):
     with pytest.raises(xlio.PackageError):
         _markup.parse(data, "x")
+
+
+@pytest.mark.parametrize("writer", WRITERS)
+def test_a_title_removed_is_marked_deleted_where_the_file_holds_no_mark(writer):
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(_book(writer))) as package:
+        assert b"autoTitleDeleted" not in package.read(suite.CHART)
+        package.chart(suite.CHART).set_title()
+        package.save_to(out)
+    root = ET.fromstring(_parts(out.getvalue())[suite.CHART])
+    chart = root.find(f"{{{C}}}chart")
+    assert [e.tag.rpartition("}")[2] for e in chart][:2] == ["autoTitleDeleted", "plotArea"]
+    assert chart[0].attrib == {"val": "1"}
+
+
+def test_a_shape_s_and_a_slicer_s_anchor_go_into_openpyxl_s_drawing():
+    """What xlio writes there declares the prefixes the drawing does not."""
+    from xlio._pictures_write import XDR
+    from xlio._pictures_write import A as DRAWN
+    from xlio._slicer_parts import _MC
+
+    root = _markup.parse(_parts(_book("openpyxl"))["xl/drawings/drawing1.xml"], "x")
+    held = (f'<xdr:oneCellAnchor><mc:AlternateContent xmlns:mc="{_MC}"><mc:Choice Requires="a14" '
+            'xmlns:a14="urn:x"><a:x/></mc:Choice></mc:AlternateContent></xdr:oneCellAnchor>'
+            ).encode()  # fmt: skip
+    made = _markup.fitted(held, "x", {"xdr": XDR, "a": DRAWN}, root.scope)
+    assert made.startswith(f'<xdr:oneCellAnchor xmlns:xdr="{XDR}"><mc:'.encode())
+    assert root.uri == XDR

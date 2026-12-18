@@ -120,6 +120,14 @@ In `xlio.edit` (`Sheet.freeze`). Excel's Freeze Panes on such a sheet keeps the 
 (capture `freeze_ui`: on Windows it unfreezes, on the Mac a split stays as split); `freeze(rows,
 columns)` freezes the rows and columns its arguments name, from a sheet scrolled to A1.
 
+### A pivot table's other charts never gain a label marked deleted
+
+In `xlio.edit` (`Sheet.copy_drawings`, `Sheet.move_drawings`). Copying a chart of a pivot table gives
+the table's other charts the copy's pivot formats (`pivotFmts`). Excel writes a data label marked
+deleted (`dLbl` with `delete`) in those new formats in some charts and not in others, by no rule
+found; xlio never writes it. Of the other charts in capture `pivot_chart_moved`, xlio's form matches
+9 of 20 on Windows and 18 of 20 on the Mac.
+
 ### A pivot cache field of numbers and dates takes its dates' bounds
 
 In `xlio.edit` (`Sheet.refresh_pivot`). Excel writes `minDate` and `maxDate` for such a field that

@@ -9,7 +9,7 @@ import re
 
 import pytest
 from capture import pivot_chart_moved as suite
-from capture import pivot_chart_unlink
+from capture import pivot_chart_unlink, pivot_copies
 from capture.pivot_load import _one_line
 
 import xlio
@@ -142,30 +142,6 @@ def test_both_platforms_name_the_same_table_and_cells(case):
     assert said("windows") == said("")
 
 
-# the blocks that take a chart along, the table itself, which is not copied here, aside; a sheet
-# holding a chart of another sheet's table, copied, is its whole block
-_COPIES = {
-    "copy_chart": ("Pivot", "G13:P30", "Pivot", 27, 0),
-    "copy_chart_across": ("Pivot", "G13:P30", "Data", -10, 6),
-    "copy_other_across": ("Next", "I13:R30", "Data", -10, 4),
-    "copy_both_across": ("Pivot", "A1:P30", "Data", 2, 12),
-    "copy_both_nested": ("Pivot", "A1:P30", "Data", 2, 12),
-    "cut_chart_across": ("Pivot", "G13:P30", "Data", -10, 6),
-}
-
-
-def _copied(case: str, data: bytes) -> tuple[bytes, dict[str, str]]:
-    source, area, target, rows, columns = _COPIES[case]
-    out = io.BytesIO()
-    with xlio.edit.open(io.BytesIO(data)) as package:
-        act = "move_drawings" if case.startswith("cut") else "copy_drawings"
-        made = getattr(package.sheet(target), act)(
-            source, area, rows=rows, columns=columns, column_width=lambda *_: 48.0,
-            row_height=lambda *_: 15.0)  # fmt: skip
-        package.save_to(out)
-    return out.getvalue(), made
-
-
 def _plain(xml: str) -> str:
     """A chart as Excel saves it, its random ids and what any save of its adds aside."""
     ((_, xml),) = _charts({"xl/charts/chart1.xml": xml}).items()
@@ -173,11 +149,11 @@ def _plain(xml: str) -> str:
 
 
 @pytest.mark.parametrize("folder", ["windows", ""])
-@pytest.mark.parametrize("case", _COPIES)
+@pytest.mark.parametrize("case", pivot_copies.COPIES)
 def test_a_pivot_chart_is_copied_as_excel_copies_it(folder, case):
     rows = _rows(CAPTURES / folder / f"{suite.SUITE}.tsv", case)
     excel = [_plain(r[2]) for r in rows if r[0] == "chart"]
-    data, made = _copied(case, _base(case))
+    data, made = pivot_copies.copied(case, _base(case))
     parts = _parts(data)
     ours = {n: _plain(_one_line(d.decode())) for n, d in parts.items()
             if re.fullmatch(r"xl/charts/chart\d+\.xml", n)}  # fmt: skip
@@ -251,3 +227,25 @@ def test_a_chart_of_a_table_the_workbook_does_not_hold_is_refused():
         package.set(part, package.read(part).replace(b"Pivot!PT<", b"Pivot!Other<"))
         with pytest.raises(ValueError, match="does not hold: 'Other'"):
             package.sheet("Data").copy_drawings("Pivot", "G13:P30", rows=0, columns=20)
+
+
+def test_the_share_of_excel_s_charts_without_the_deleted_label_is_the_one_stated():
+    """A copied chart's new formats in the table's other charts (``QUIRKS.md``)."""
+    shares = {}
+    for folder in ("windows", ""):
+        bare = total = 0
+        for case, (name, _, steps) in suite.CASES.items():
+            if not steps or steps[0][0] not in ("copy", "cut", "copy_sheet") or case in (
+                "copy_table", *(c for c in suite.CASES if c.startswith("move"))):  # fmt: skip
+                continue
+            old = 1 if name == "nested" else 3
+            for row in _rows(CAPTURES / folder / f"{suite.SUITE}.tsv", case):
+                if row[0] == "chart" and '<c:fmtId val="0"/>' in row[2]:
+                    formats = re.findall(
+                        r'<c:pivotFmt><c:idx val="(\d+)"/>(.*?)</c:pivotFmt>', row[2])  # fmt: skip
+                    total += 1
+                    bare += not any("<c:dLbl>" in x for n, x in formats if int(n) > old)
+        shares[folder or "mac"] = (bare, total)
+    assert shares == {"windows": (9, 20), "mac": (18, 20)}
+    quirks = (CAPTURES.parent.parent / "QUIRKS.md").read_text("utf-8")
+    assert "9 of 20 on Windows and 18 of 20 on the Mac" in " ".join(quirks.split())

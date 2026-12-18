@@ -1322,12 +1322,16 @@ def with_title(
     held = places.get(at)
     deleted = places.get("chart/autoTitleDeleted") if where == "chart" else None
     changes: list[tuple[int, int, bytes]] = []
-    if deleted is not None and (title is None or held is None):
-        changes.append((*deleted, b'<c:autoTitleDeleted val="%d"/>' % (title is None)))
     if title is None:
         if held is not None:
-            changes.append((*held, b""))
-        return _applied(data, changes)
+            data = _applied(data, [(*held, b"")])
+        if where != "chart":
+            return data
+        _, places = spans(data, part)  # without it, Excel may title the chart by itself
+        mark = b'<c:autoTitleDeleted val="1"/>'
+        return _applied(data, [_put(data, places, "chart", "autoTitleDeleted", mark, _CHART_ORDER)])
+    if deleted is not None and held is None:
+        changes.append((*deleted, b'<c:autoTitleDeleted val="0"/>'))
     kind, text = title
 
     def rich(body: bytes, para: bytes) -> bytes:
@@ -2149,6 +2153,8 @@ _AXIS_ORDER = (
     "majorTimeUnit", "minorUnit", "minorTimeUnit", "dispUnits", "tickLblSkip", "tickMarkSkip",
     "noMultiLvlLbl", "extLst",
 )  # fmt: skip
+_CHART_ORDER = ("title", "autoTitleDeleted", "pivotFmts", "view3D", "floor", "sideWall", "backWall",
+                "plotArea", "legend", "plotVisOnly", "dispBlanksAs", "extLst")  # fmt: skip
 _SCALING_ORDER = ("logBase", "orientation", "max", "min", "extLst")
 _GROUP_ORDER = (
     "barDir", "scatterStyle", "radarStyle", "wireframe", "grouping", "varyColors", "ser", "dLbls",
