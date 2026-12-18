@@ -8,10 +8,12 @@ Each case is one chart of sheet ``Data``: one Excel inserts (``INSERTED``) as ``
 does, with its style part, or one of ``chart_format``'s workbook (``STORED``), without one. On the
 Mac (``MAC``) its first series changes through AppleScript's object model: ``make new trendline``
 and the trendline's properties, ``error bar``, ``two color gradient`` and ``one color gradient``.
-On Windows (``WINDOWS``) by keys: Chart Design > Add Chart Element > Trendline or Error Bars, their
-items or the Format pane their More Options opens (its fields by Tab), and Format > Shape Fill >
-Gradient for the series chosen in Chart Elements. The names the two share are the same change.
-Recorded: the chart's part, whole. Nothing here drives Excel unless told to.
+On Windows (``WINDOWS``) by keys: Chart Design > Add Chart Element > Trendline or Error Bars,
+their items or the Format pane their More Options opens (its fields by Tab), and Format > Shape
+Fill > Gradient for the series chosen in Chart Elements. The names the two share are the same
+change, but where ``tests/test_chart_additions.py`` says otherwise: in the Windows recording
+``bars_fixed`` kept Excel's own amount, the typed one not taken. Recorded: the chart's part,
+whole. Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -136,13 +138,19 @@ def _menu(menu: str, item: str) -> list[object]:
     return [*chart_features._ADD, menu, _W, item, _W]
 
 
-def _pane(menu: str, tabs: int, *keys: object) -> list[object]:
+def _pane(menu: str, tabs: int, *keys: object, several: bool = False) -> list[object]:
     """The menu's More Options, then ``tabs`` Tabs into its Format pane, and ``keys``.
 
-    Four Tabs on are the trendline's type or the bars' direction; then the trendline's name,
+    The pane opens on the icon it last showed: two Tabs on, End shows its last, the options; and
+    where it stayed open, where its focus last was, so that a case closes it at its end. Four
+    Tabs on are the trendline's type or the bars' direction; then the trendline's name,
     forecasts, intercept, equation and R-squared, or the bars' end style, amount and its value.
+    ``several``: the chart has more series than one, and a box asks for which, its first chosen;
+    the focus is then the chart's, and Format > Format Selection moves it to the pane.
     """
-    return [*_menu(menu, "M"), _W, *_times("tab", tabs), *keys, _W]
+    asked = [_ENTER, {"wait": 2}, *chart_format._TAB, "M", {"wait": 2}] if several else []
+    options = [*_times("tab", 2), {"key": "end"}, _W, *_times("tab", tabs - 2)]
+    return [*_menu(menu, "M"), _W, *asked, *options, *keys, _W]
 
 
 def _gradient(series: int, *keys: object) -> list[object]:
@@ -153,6 +161,7 @@ def _gradient(series: int, *keys: object) -> list[object]:
 
 _KIND = 4  # the Tabs to the first group of buttons in either pane
 _DARK = [*_times("down", 4), *_times("right", 1), _ENTER, _W]  # Dark Variations, Linear Down
+_PANE_FILL = ["M", {"wait": 2}, *_times("tab", 4), *_times("up", 3)]
 # case: its chart, and the Windows keys once the chart is inserted or selected
 WINDOWS: dict[str, tuple[str, list[object]]] = {
     "trend_linear": ("scatter", _menu("T", "L")),
@@ -176,9 +185,9 @@ WINDOWS: dict[str, tuple[str, list[object]]] = {
     "trend_removed": ("scatter", [*_menu("T", "L"), *_menu("T", "N")]),
     "trend_line": ("line", _pane("T", 9, _SPACE, _W, {"key": "tab"}, _W, _SPACE)),
     "trend_column": ("column", _menu("T", "L")),
-    "trend_plain_scatter": ("plain_scatter", _pane("T", 9, _SPACE, _W, {"key": "tab"}, _W,
-                                                   _SPACE)),
-    "trend_plain_column": ("plain_column", _menu("T", "L")),
+    "trend_plain_scatter": ("plain_scatter", _pane("T", 9, _SPACE, _W, {"key": "tab"}, _W, _SPACE,
+                                                   several=True)),
+    "trend_plain_column": ("plain_column", [*_menu("T", "L"), _ENTER, _W]),
     "bars_error": ("column", _menu("E", "S")),
     "bars_percent": ("column", _menu("E", "P")),
     "bars_deviation": ("column", _menu("E", "D")),
@@ -206,10 +215,10 @@ WINDOWS: dict[str, tuple[str, list[object]]] = {
     "gradient_light_center": ("column", _gradient(7, *_times("down", 2), *_times("right", 1),
                                                   _ENTER, _W)),
     "gradient_dark_down": ("column", _gradient(7, *_DARK)),
-    "gradient_none": ("column", [*_gradient(7, *_DARK), *chart_format._FILL, "G", {"wait": 2},
-                                 _ENTER, _W]),
-    "gradient_more": ("column", _gradient(7, "M", {"wait": 2}, {"picture": "more"},
-                                          *_times("tab", 4), {"picture": "more_tabs"})),
+    # More Gradients: the Format pane's Gradient fill, three Ups from Automatic; and its angle
+    "gradient_pane": ("column", _gradient(7, *_PANE_FILL)),
+    "gradient_angle": ("column", _gradient(7, *_PANE_FILL, *_times("tab", 6), _ALL, "45",
+                                           {"key": "tab"}, _W)),
     "gradient_plain_dark": ("plain_column", _gradient(8, *_DARK)),
 }  # fmt: skip
 
@@ -294,7 +303,10 @@ def _steps() -> dict[str, list[dict[str, object]]]:
         else:
             cells, insert, _ = chart_template.CASES[INSERTED[chart]]
             first = [{"key": "alt"}, "N", *insert, _W]
-        after = [{"picture": case.replace("_", "")}, _ESCAPE]
+        # a Format pane closed by its own menu: Ctrl+Space, Close
+        pane = {"key": "end"} in keys or keys[-len(_PANE_FILL) :] == _PANE_FILL or "45" in keys
+        close = [{"chord": ["ctrl", "space"]}, _W, "c", _W] if pane else []
+        after = [{"picture": case.replace("_", "")}, *close, _ESCAPE]
         out[case] = [{"op": "press_keys", "sheet": "Data", "select": cells,
                       "keys": [*first, *keys, *after]}]  # fmt: skip
     return out

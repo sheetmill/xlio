@@ -127,3 +127,16 @@ def test_a_refused_move_leaves_the_charts():
                                          cell=("Data", 1, 1))  # fmt: skip
         package.save_to(out)
     assert _parts(out.getvalue()) == _parts(data)
+
+
+@pytest.mark.parametrize("case", suite.CASES)
+def test_both_platforms_name_the_same_table_and_cells(case):
+    """Copies too: each chart's table, references, caches and ``fmtId``."""
+
+    def said(folder: str) -> dict[str, list[str]]:
+        rows = _rows(CAPTURES / folder / f"{suite.SUITE}.tsv", case)
+        found = r"<c:name>(?:\[[^]]*\])?([^<]*)|<c:f>([^<]*)|(<c:fmtId[^>]*>)|<c:v>([^<]*)"
+        return {r[1]: ["".join(m) for m in re.findall(found, r[2])]
+                for r in rows if r[0] == "chart"}  # fmt: skip
+
+    assert said("windows") == said("")
