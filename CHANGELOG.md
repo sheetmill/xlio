@@ -42,6 +42,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Chart.add_series(group)` adds a series to a chart group, formatted as Excel formats
   the series of a chart it inserts by its position (the colors part's colors in turn, then their
   variations), and returns its place for `Chart.set_data`.
+- `xlio.edit.Chart.set_legend(position)` shows a chart's legend at a position (`r`, `l`, `t`,
+  `b`) or removes it, as Excel's Add Chart Element > Legend does: a new legend's look comes from
+  the chart's style part.
 - `Workbook.chart(part)` reads any chart part by its name into the same model, a `chartEx`
   part's included, without the drawing object that shows it (`frame` and `branch` are `None`):
   for a chart part no sheet's drawing shows, such as one in a drawing no sheet relates.

@@ -1034,3 +1034,103 @@ def with_series(data: bytes, part: str, groups: Sequence[str], colors: bytes | N
         copy = copy.replace(_color(palette, own), _color(palette, number))
         data = data[:last] + copy + data[last:]
     return data
+
+
+_NO_LOOK = {
+    "lnRef": b"<a:ln><a:noFill/></a:ln>",
+    "fillRef": b"<a:noFill/>",
+    "effectRef": b"<a:effectLst/>",
+}
+_DEFAULTS = {"b": "0", "i": "0", "u": "none", "strike": "noStrike", "baseline": "0"}
+_ORDER = ("sz", "b", "i", "u", "strike", "kern", "spc", "baseline")
+
+
+def _xml_of(element: ET.Element) -> bytes:
+    """An element of the DrawingML main namespace, written with the prefix ``a``."""
+    attrs = "".join(f' {k}="{v}"' for k, v in element.attrib.items())
+    inner = b"".join(_xml_of(c) for c in element)
+    name = local(element.tag)
+    return (f"<a:{name}{attrs}/>".encode() if not len(element)
+            else f"<a:{name}{attrs}>".encode() + inner + f"</a:{name}>".encode())  # fmt: skip
+
+
+def styled(style: bytes, entry: str, body: str, lang: str) -> tuple[bytes, bytes]:
+    """The ``spPr`` and ``txPr`` Excel writes for an element from a style part's ``entry``.
+
+    Its line, fill and effect references at index 0 give no line, no fill and no effects; its
+    font reference gives the text's color and the theme's fonts (``minor``: ``+mn-lt``...), its
+    ``defRPr`` the text's size and settings, Excel's defaults for the rest (capture
+    ``chart_features``). ``body`` is the ``bodyPr``'s attributes, ``lang`` the paragraph's.
+    """
+    root = ET.fromstring(style)
+    found = root.find(f"{{{_CS}}}{entry}")
+    if found is None:
+        raise ValueError(f"the chart's style part has no {entry} entry")
+    for ref in ("fillRef", "lnRef", "effectRef"):
+        held = found.find(f"{{{_CS}}}{ref}")
+        if held is None or held.get("idx") != "0":
+            raise ValueError(f"a style entry whose {ref} is not 0: not modelled")
+    fill = _NO_LOOK["fillRef"] + _NO_LOOK["lnRef"] + _NO_LOOK["effectRef"]
+    font = found.find(f"{{{_CS}}}fontRef")
+    if font is None or font.get("idx") not in ("minor", "major"):
+        raise ValueError(f"a style entry {entry} without a minor or major font: not modelled")
+    face = "mn" if font.get("idx") == "minor" else "mj"
+    color = b"".join(_xml_of(c) for c in font)
+    given = found.find(f"{{{_CS}}}defRPr")
+    attrs = {**_DEFAULTS, **(dict(given.attrib) if given is not None else {})}
+    run = "".join(f' {k}="{attrs[k]}"' for k in _ORDER if k in attrs)
+    sp = b"<c:spPr>" + fill + b"</c:spPr>"
+    tx = (f"<c:txPr><a:bodyPr {body}/><a:lstStyle/><a:p><a:pPr><a:defRPr{run}>".encode()
+          + (b"<a:solidFill>" + color + b"</a:solidFill>" if color else b"")
+          + f'<a:latin typeface="+{face}-lt"/><a:ea typeface="+{face}-ea"/>'
+            f'<a:cs typeface="+{face}-cs"/></a:defRPr></a:pPr>'
+            f'<a:endParaRPr lang="{lang}"/></a:p></c:txPr>'.encode())  # fmt: skip
+    return sp, tx
+
+
+_LEGEND_BODY = ('rot="0" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" '
+                'anchor="ctr" anchorCtr="1"')  # fmt: skip
+
+
+# Excel's look for a legend it adds to a chart of its default style (capture chart_features):
+# no fill, line or effects; 9 pt text, tx1 at 65% with a 35% lighter offset, the minor fonts.
+_DEFAULT_LEGEND = (
+    b"<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr>",
+    b"<c:txPr><a:bodyPr " + _LEGEND_BODY.encode() + b'/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900"'
+    b' b="0" i="0" u="none" strike="noStrike" kern="1200" baseline="0"><a:solidFill><a:schemeClr '
+    b'val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill><a:latin '
+    b'typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr>'
+    b'<a:endParaRPr lang="%s"/></a:p></c:txPr>',
+)
+
+
+def with_legend(data: bytes, part: str, position: str | None, style: bytes | None) -> bytes:
+    """The part with its legend at ``position`` (``legendPos``), or without one (``None``).
+
+    A legend the chart has keeps every element but its position; a new one is written as Excel
+    adds it (capture ``chart_features``): after the plot area, its position, no overlay, and
+    its look from the style part's ``legend`` entry, or Excel's look for its default style
+    without one.
+    """
+    root, places = spans(data, part)
+    held = places.get("chart/legend")
+    if position is None:
+        return data if held is None else data[: held[0]] + data[held[1] :]
+    if held is not None:
+        pos = places.get("chart/legend/legendPos")
+        if pos is not None:
+            return data[: pos[0]] + b'<c:legendPos val="%s"/>' % position.encode() + data[pos[1] :]
+        head = _tag_end(data, held[0])
+        return data[:head] + b'<c:legendPos val="%s"/>' % position.encode() + data[head:]
+    lang_element = root.find(f"{{{C}}}lang")
+    lang = lang_element.get("val", "en-US") if lang_element is not None else "en-US"
+    if style is None:
+        sp, tx = _DEFAULT_LEGEND[0], _DEFAULT_LEGEND[1] % lang.encode()
+    else:
+        sp, tx = styled(style, "legend", _LEGEND_BODY, lang)
+    legend = b'<c:legend><c:legendPos val="%s"/><c:overlay val="0"/>' % position.encode()
+    legend += sp + tx + b"</c:legend>"
+    after = places.get("chart/plotArea")
+    if after is None:
+        raise KeyError(f"{part}: no plot area to put a legend after")
+    return data[: after[1]] + legend + data[after[1] :]

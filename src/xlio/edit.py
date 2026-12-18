@@ -4430,8 +4430,29 @@ class Chart:
         changes.series.append(group)
         return f"{group}/ser[{count}]"
 
+    def set_legend(self, position: Literal["r", "l", "t", "b", "tr"] | None) -> None:
+        """Show the chart's legend at ``position`` (``legendPos``), or none (``None``).
+
+        As Excel's Add Chart Element > Legend does (capture ``chart_features``, both
+        platforms): a legend the chart has changes its position alone; a new one goes after the
+        plot area, without overlay, its look from the chart's style part's legend entry (Excel's
+        look for its default style where the chart has none). ``None`` removes the legend.
+
+        Raises:
+            ValueError: Another position, or ``tr`` (top right: Add Chart Element offers none,
+                and how Excel writes it is not recorded).
+        """
+        if position not in ("r", "l", "t", "b", "tr", None):
+            raise ValueError(f"a legend's position is r, l, t, b or tr: {position!r}")
+        if position == "tr":
+            raise ValueError("a legend at the top right (tr): how Excel writes it is not recorded")
+        self._changes().legend = position
+
     def _changes(self) -> _ChartChanges:
         return self._package._chart_changes.setdefault(self.part, _ChartChanges())
+
+
+_UNCHANGED = object()
 
 
 @dataclasses.dataclass
@@ -4444,6 +4465,7 @@ class _ChartChanges:
     extensions: dict[tuple[str, str], Any] = dataclasses.field(default_factory=dict)
     unlink: bool = False  # a pivot chart whose table goes: made a plain chart when written
     series: list[str] = dataclasses.field(default_factory=list)  # groups given a series, in turn
+    legend: Any = _UNCHANGED  # a legend position, None for none, or left as it is
 
 
 def _xml_text(where: str, text: str) -> None:
@@ -4987,6 +5009,13 @@ class Package:
         """``source``'s relationships as edited: (id, type, target part or URL, external)."""
         return self._edit.relationships(source)
 
+    def _chart_style(self, part: str) -> bytes | None:
+        """The style part of chart ``part``, or ``None``."""
+        found = next((t for _, kind, t, ext in self._edit.relationships(part)
+                      if kind == _CHART_STYLE and not ext and self._edit.exists(t)),
+                     None)  # fmt: skip
+        return self._edit.read(found) if found is not None else None
+
     def _chart_colors(self, part: str) -> bytes | None:
         """The colors part of chart ``part``, or ``None``."""
         found = next((t for _, kind, t, ext in self._edit.relationships(part)
@@ -5089,6 +5118,8 @@ class Package:
                 data = _unlinked(data, part)
             if c.series:  # before the changes, which may name the series added
                 data = _charts.with_series(data, part, c.series, self._chart_colors(part))
+            if c.legend is not _UNCHANGED:
+                data = _charts.with_legend(data, part, c.legend, self._chart_style(part))
             edit.set(part, _charts.with_changes(
                 data, part, c.references, c.caches, c.contents, c.extensions))  # fmt: skip
         for before, after in self._cache_edits:
