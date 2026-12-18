@@ -36,8 +36,11 @@ def _saved(k: int) -> str:
     return f"case{k:02d}.saved.xlsx"
 
 
-def manifest(job_id: str, purpose: str, cases: Steps) -> dict[str, object]:
-    """The job: each case's workbook opened, its steps run, and saved as ``.xlsx``."""
+def manifest(job_id: str, purpose: str, cases: Steps, seconds: int = 1800) -> dict[str, object]:
+    """The job: each case's workbook opened, its steps run, and saved as ``.xlsx``.
+
+    ``seconds``: the job's time limit, where no person has a part in it.
+    """
     workbooks = []
     for k, steps in enumerate(cases.values()):
         run = [{"op": "open"}, *steps, {"op": "save_as", "name": _saved(k), "format": "xlsx"}]
@@ -53,7 +56,7 @@ def manifest(job_id: str, purpose: str, cases: Steps) -> dict[str, object]:
         "limits": (
             {"job_seconds": 3600, "step_seconds": 1800}
             if person  # a person's pace
-            else {"job_seconds": 1800, "step_seconds": 300}
+            else {"job_seconds": seconds, "step_seconds": 300}
         ),
         "on_refused_open": "record",
         "control": CONTROL,
@@ -63,15 +66,22 @@ def manifest(job_id: str, purpose: str, cases: Steps) -> dict[str, object]:
 
 
 def write(
-    job_id: str, out: Path, purpose: str, cases: Steps, base: Path | Mapping[str, Path]
+    job_id: str,
+    out: Path,
+    purpose: str,
+    cases: Steps,
+    base: Path | Mapping[str, Path],
+    seconds: int = 1800,
 ) -> Path:
     """The job's folder: ``job.json`` and ``files/``, a copy of ``base`` per case.
 
-    ``base`` may instead map each case to its own base workbook.
+    ``base`` may instead map each case to its own base workbook; ``seconds`` as in ``manifest``.
     """
     folder = out / job_id
     (folder / "files").mkdir(parents=True)
-    (folder / "job.json").write_text(json.dumps(manifest(job_id, purpose, cases), indent=2) + "\n")
+    (folder / "job.json").write_text(
+        json.dumps(manifest(job_id, purpose, cases, seconds), indent=2) + "\n"
+    )
     (folder / "files" / CONTROL).write_bytes(control_workbook(edges_probe.fill))
     for k, case in enumerate(cases):
         path = base if isinstance(base, Path) else base[case]
