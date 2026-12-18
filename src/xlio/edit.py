@@ -69,6 +69,7 @@ from xlio._copy_write import copy_comments as prepare_comment_copies
 from xlio._copy_write import copy_drawings as prepare_drawing_copies
 from xlio._copy_write import prepare_tables as prepare_table_copies
 from xlio._datavalidation import DataValidation
+from xlio._drawing import Anchor
 from xlio._edit import PackageEdit, rels_part, unprefixed, without_empty
 from xlio._errors import ErrorCode
 from xlio._filter_write import autofilter_stage, sort_state_stage, table_sort_xml
@@ -96,10 +97,13 @@ from xlio._panes import stage as freeze_stage
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
 from xlio._pictures_write import (
+    CHART,
+    DRAWING_TYPE,
     ChartStep,
     DrawingBox,
     PictureStep,
     ShapeStep,
+    chart_sheet_drawing,
     image_size,
     image_type,
 )
@@ -147,6 +151,7 @@ from xlio._restyle import Change, ColorSpec, StylesEdit, differential
 from xlio._richdata import SpillAt
 from xlio._sheets import (
     Activate,
+    AddChartSheet,
     AddSheet,
     BookEdit,
     DeleteName,
@@ -157,6 +162,7 @@ from xlio._sheets import (
     SetName,
     SheetState,
     TabColor,
+    _check_sheet_name,
     check_name,
 )
 from xlio._sheets import _quoted as _quoted_sheet
@@ -231,6 +237,9 @@ _CHART_STYLE = "http://schemas.microsoft.com/office/2011/relationships/chartStyl
 _CHART_COLORS = "http://schemas.microsoft.com/office/2011/relationships/chartColorStyle"
 _CHART_NS = "http://schemas.openxmlformats.org/drawingml/2006/chart"
 _STYLE_NS = "http://schemas.microsoft.com/office/drawing/2012/chartStyle"
+# a chart sheet's frame, in EMU, as each platform's Excel wrote it (capture chart_features)
+_CHART_SHEET: dict[Platform, tuple[int, int]] = {
+    "windows": (9299263, 6078382), "mac": (8661400, 6273800)}  # fmt: skip
 # a chart's own parts: (file name, content type, relationship, root element)
 _CHART_PARTS = {
     "style": ("style", "application/vnd.ms-office.chartstyle+xml", _CHART_STYLE, "chartStyle"),
@@ -1000,28 +1009,7 @@ class Sheet:
         package = self._package
         if package is None or self._drawing_ids is None:
             raise ValueError("a sheet not from a package")
-        if _root_of(chart, "chart") != f"{{{_CHART_NS}}}chartSpace":
-            raise ValueError("chart: not a chart part (c:chartSpace)")
-        given = {"style": style, "colors": colors}
-        for what, data in given.items():
-            root = _CHART_PARTS[what][3]
-            if data is not None and _root_of(data, what) != f"{{{_STYLE_NS}}}{root}":
-                raise ValueError(f"{what}: not a chart's {what} part (cs:{root})")
-        edit = package._edit
-        part = edit.free_name("xl/charts/chart{}.xml")
-        number = part.removeprefix("xl/charts/chart").removesuffix(".xml")
-        edit.add(part, bytes(chart), _CHART_TYPE)
-        made: dict[str, str | None] = {}
-        for what, data in given.items():
-            if data is None:
-                made[what] = None
-                continue
-            stem, content_type, relationship, _ = _CHART_PARTS[what]
-            own = f"xl/charts/{stem}{number}.xml"
-            target = own if not edit.exists(own) else edit.free_name(f"xl/charts/{stem}{{}}.xml")
-            edit.add(target, bytes(data), content_type)
-            edit.relate(part, target, relationship)
-            made[what] = target
+        part, made = package._add_chart_parts(chart, style, colors)
         frame = max([self._drawing_ids(), *(p.id for p in self._pictures), 1]) + 1
         chosen = name if name is not None else f"Chart {frame - 1}"
         self._pictures.append(ChartStep(box, frame, chosen, description, part))
@@ -2483,17 +2471,16 @@ class Sheet:
         timeline, or a slicer whose field is on none of the table's axes, removed before it asks
         for the table's refresh, and without one it is refused.
 
-        A chart that shows the table (a PivotChart) stays, as a plain chart of the cells the table
-        held: its link to the table (``pivotSource``) goes, and every pivot format but the first;
-        each series' name becomes an empty text, its categories a multi-level reference
-        (``multiLvlStrRef``) of the range they held, its values the reference they held, none of
-        them with a cache, on both platforms. This is one of the two forms Excel writes; the
-        other holds the series' points as literals (every series named ``Series1``, the
-        categories numbered from 1, the values frozen). Which one a chart gets depends on the
-        sheet the workbook opened on, which is no argument here: Excel for Windows writes this
-        form for every chart when the workbook opens on a sheet without one, and Excel for Mac
-        writes the literals for a chart on the table's own sheet (capture
-        ``pivot_chart_unlink``). This form loses nothing, so it is written for both.
+        A chart that shows the table (a PivotChart) stays, as a plain chart: its link to the
+        table (``pivotSource``) goes. Where its series' values hold caches, as in every file Excel
+        saved, the series hold them as literals, as Excel writes them: the name as text, the
+        category labels (two levels joined by a space), the values, a blank one as 0. Excel for
+        Mac numbers the series and categories instead of naming them in a chart on the table's
+        own sheet, unless the workbook opened on another sheet that holds a chart of the table:
+        the sheet a workbook opens on is no argument here, so xlio writes the named form on both
+        platforms. A chart without caches keeps its references, the names emptied, the
+        categories a multi-level reference, the caches still none: one of the two forms Excel
+        writes for it, again by the sheet opened (capture ``pivot_chart_unlink``).
 
         Args:
             name: The pivot table's name, case aside.
@@ -4199,25 +4186,73 @@ def _pivot_charts(reading: xlio.Workbook, sheet: str, name: str) -> list[str]:
 def _unlinked(data: bytes, part: str) -> bytes:
     """A pivot chart's part made a plain chart's, as Excel writes it when its table goes.
 
-    Its ``pivotSource`` goes, and every ``pivotFmt`` but the first; each series' name becomes
-    an empty text, its categories a ``multiLvlStrRef`` of the reference they held, its values
-    the reference they held, all three without caches (capture ``pivot_chart_unlink``, both
-    platforms). Every other byte is kept as stored.
+    Its ``pivotSource`` goes. Where every series' values hold a cache (as in each file Excel
+    saved), the series hold literals of their caches: the name as text, the category labels,
+    the values, a blank one as 0. Where one does not, each series' name becomes an empty text,
+    its categories a ``multiLvlStrRef`` of the reference they held, its values the reference
+    they held (capture ``pivot_chart_unlink``, both platforms). Every other byte is kept as
+    stored, the pivot formats (``pivotFmts``) included.
     """
     chart = _charts.read_chart(data, part, 1 << 62)
-    _, places = _charts.spans(data, part)
-    removals = [p for p in places if p == "pivotSource" or
-                re.fullmatch(r"chart/pivotFmts/pivotFmt\[\d+\]", p)]  # fmt: skip
     contents: dict[str, _charts.DataChange] = {}
     caches: dict[str, Any] = {}
+    cached = all(s.val is None or s.val.reference is None or s.val.cache is not None
+                 for s in chart.series)  # fmt: skip
     for series in chart.series:
-        if series.tx is not None:
-            contents[series.tx.where] = _charts.DataChange("v", text="")
-        if series.cat is not None and series.cat.reference is not None:
-            contents[series.cat.where] = _charts.DataChange("multiLvlStrRef", series.cat.reference)
-        if series.val is not None and series.val.cache is not None:
-            caches[series.val.where] = None
-    return _charts.with_changes(data, part, caches=caches, contents=contents, removals=removals)
+        for held in (series.tx, series.cat, series.val):
+            if held is None or (held.reference is None and held is not series.tx):
+                continue
+            if held is series.tx:
+                name = _label_points(held.cache) if cached else ()
+                if held.reference is not None or not cached:
+                    text = name[0].text if name else ""
+                    contents[held.where] = _charts.DataChange("v", text=text)
+            elif cached and held.cache is not None:
+                contents[held.where] = _literal(held.cache, blanks=held is series.val)
+            elif held is series.cat:
+                contents[held.where] = _charts.DataChange("multiLvlStrRef", held.reference)
+            elif held.cache is not None:
+                caches[held.where] = None
+    return _charts.with_changes(data, part, caches=caches, contents=contents,
+                                removals=["pivotSource"])  # fmt: skip
+
+
+def _literal(cache: Any, *, blanks: bool) -> _charts.DataChange:
+    """A cache as the literal Excel writes of it; with ``blanks``, a point it lacks is 0."""
+    if not isinstance(cache, xlio.NumCache):
+        points = _label_points(cache)
+        return _charts.DataChange("strLit", cache=xlio.StrCache(cache.count, points))
+    held = {p.idx: p.text for p in cache.points}
+    count = cache.count or 0
+    # a count past a sheet's rows is no cache of cells: its points alone
+    given = range(count) if blanks and count <= 1_048_576 else sorted(held)
+    numbers = tuple(xlio.CachePoint(i, held.get(i, "0")) for i in given)
+    return _charts.DataChange("numLit", cache=xlio.NumCache("General", cache.count, numbers))
+
+
+def _label_points(cache: Any) -> tuple[xlio.CachePoint, ...]:
+    """A cache's points as one level of labels.
+
+    A multi-level cache's labels are joined by a space, the outer level first, each outer label
+    standing for the points after it until the next (capture ``pivot_chart_unlink``).
+    """
+    if cache is None:
+        return ()
+    if not isinstance(cache, xlio.MultiLevelStrCache):
+        return tuple(xlio.CachePoint(p.idx, p.text) for p in cache.points)
+    if not cache.levels:
+        return ()
+    inner, *rest = cache.levels
+    outer = [{p.idx: p.text for p in level} for level in reversed(rest)]
+    starts = sorted({p.idx for p in inner}.union(*outer))
+    over = [""] * len(outer)
+    texts = {p.idx: p.text for p in inner}
+    labels = []
+    for idx in starts:
+        over = [level.get(idx, held) for level, held in zip(outer, over, strict=True)]
+        if idx in texts:
+            labels.append(xlio.CachePoint(idx, " ".join(t for t in (*over, texts[idx]) if t)))
+    return tuple(labels)
 
 
 def _remove_pivots(
@@ -4777,6 +4812,7 @@ class Package:
         # (sheet, range) -> the stored cells there holding a value or a formula
         self._stored_held: dict[tuple[str, str], tuple[tuple[int, int], ...]] = {}
         self._chart_changes: dict[str, _ChartChanges] = {}  # a chart part's changes waiting
+        self._added_charts: set[str] = set()  # the charts this edit added
         self.platform: Platform = platform
         """The platform whose rules the edit follows (``"windows"`` or ``"mac"``)."""
 
@@ -4839,6 +4875,92 @@ class Package:
             sheet._stored_cells = self._stored_cells
             self._sheets[name] = sheet
         return self._sheets[name]
+
+    def _add_chart_parts(
+        self, chart: bytes, style: bytes | None, colors: bytes | None
+    ) -> tuple[str, dict[str, str | None]]:
+        """A chart part added, its style and colors parts related from it; their names."""
+        if _root_of(chart, "chart") != f"{{{_CHART_NS}}}chartSpace":
+            raise ValueError("chart: not a chart part (c:chartSpace)")
+        given = {"style": style, "colors": colors}
+        for what, data in given.items():
+            root = _CHART_PARTS[what][3]
+            if data is not None and _root_of(data, what) != f"{{{_STYLE_NS}}}{root}":
+                raise ValueError(f"{what}: not a chart's {what} part (cs:{root})")
+        edit = self._edit
+        part = edit.free_name("xl/charts/chart{}.xml")
+        number = part.removeprefix("xl/charts/chart").removesuffix(".xml")
+        edit.add(part, bytes(chart), _CHART_TYPE)
+        made: dict[str, str | None] = {}
+        for what, data in given.items():
+            if data is None:
+                made[what] = None
+                continue
+            stem, content_type, relationship, _ = _CHART_PARTS[what]
+            own = f"xl/charts/{stem}{number}.xml"
+            target = own if not edit.exists(own) else edit.free_name(f"xl/charts/{stem}{{}}.xml")
+            edit.add(target, bytes(data), content_type)
+            edit.relate(part, target, relationship)
+            made[what] = target
+        self._added_charts.add(part)
+        return part, made
+
+    def add_chart_sheet(
+        self,
+        chart: bytes,
+        *,
+        name: str,
+        before: str | None = None,
+        after: str | None = None,
+        style: bytes | None = None,
+        colors: bytes | None = None,
+    ) -> AddedChart:
+        """Add a chart sheet showing a chart, from its part's bytes; returns its parts and frame.
+
+        Written as Excel writes a chart its Move Chart dialog moves to a new sheet (capture
+        ``chart_features``, case ``chart_sheet``, both platforms): the chart sheet's part, its
+        chart fitted to the window (``zoomToFit``), Excel's page margins, and a drawing of one
+        frame, locked from grouping, related to the chart, whose own parts are added as
+        :meth:`Sheet.add_chart` adds them. The sheet goes before the active one unless ``before``
+        or ``after`` names another, and is neither active nor selected, as a sheet
+        :meth:`Workbook.create_sheet` adds (Excel makes it active:
+        :meth:`Workbook.set_active_sheet` does). The frame's size is the one recorded on the
+        edit's platform, which Excel works out from its own window and printer, as it does the
+        zoom, which is left out.
+
+        Args:
+            chart: The chart part's XML (``c:chartSpace``), written as given.
+            name: The sheet's name.
+            before: The sheet it goes before, or
+            after: the sheet it goes after.
+            style: The chart's style part's XML (``cs:chartStyle``), or ``None`` for none.
+            colors: The chart's colors part's XML (``cs:colorStyle``), or ``None`` for none.
+
+        Raises:
+            KeyError: No sheet is named ``before`` or ``after``.
+            ValueError: A name Excel refuses (:meth:`Workbook.create_sheet`), both ``before``
+                and ``after``, or a part that is not XML or not of its kind.
+        """
+        if before is not None and after is not None:
+            raise ValueError("a chart sheet goes before a sheet or after one, not both")
+        books = self._books()
+        model = books.model
+        _check_sheet_name(name, [s.name for s in model.sheets])
+        beside = before if before is not None else after
+        if beside is not None:
+            at = model.sheets.index(model.find(beside)) + (after is not None)
+        else:
+            at = model.sheets.index(model.active) if model.active is not None else 0
+        part, made = self._add_chart_parts(chart, style, colors)
+        edit = self._edit
+        drawing = edit.free_name("xl/drawings/drawing{}.xml")
+        box = DrawingBox(Anchor("absolute", pos=(0, 0), ext=_CHART_SHEET[self.platform]),
+                         0, 0, 0, 0)  # fmt: skip
+        frame = ChartStep(box, 2, "Chart 1", None, part)
+        edit.add(drawing, chart_sheet_drawing(frame, "rId1"), DRAWING_TYPE)
+        edit.relate(drawing, part, CHART)
+        books.apply(AddChartSheet(name, at, drawing))
+        return AddedChart(part, frame.id, frame.name, made["style"], made["colors"])
 
     def _pivot_step(self, sheet: str, name: str, shared: bool = False) -> _PivotStep:
         """The stored pivot table ``name`` on ``sheet`` and its parts.

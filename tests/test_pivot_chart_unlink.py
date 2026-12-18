@@ -44,16 +44,70 @@ def _ours(data: bytes) -> dict[str, str]:
             if re.fullmatch(r"xl/charts/chart\d+\.xml", n)}  # fmt: skip
 
 
-# where Excel kept the references: every chart on Windows when the workbook opens on a sheet
-# without one; on the Mac, the chart on the other sheet
+def _bare(data: bytes) -> bytes:
+    """A workbook with its charts' caches taken out: what a file Excel never saved may hold."""
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        with xlio.open(io.BytesIO(data)) as book:
+            charts = [c for s in book.sheets for c in s.charts]
+        for chart in charts:
+            for series in chart.series:
+                for held in (series.tx, series.cat, series.val):
+                    package.chart(chart.part).set_cache(held.where, None)
+        package.save_to(out)
+    return out.getvalue()
+
+
+def _data(xml: str) -> list[str]:
+    return re.findall(r"<c:(?:tx|cat|val)>.*?</c:(?:tx|cat|val)>", xml)
+
+
+# the charts whose file holds caches: named literals wherever the workbook opened but for the
+# Mac's chart on the table's own sheet, which it numbers (not followed)
+@pytest.mark.parametrize(
+    ("folder", "case", "part"),
+    [(folder, case, f"xl/charts/chart{n}.xml") for folder, n in (("windows", 1), ("windows", 2),
+     ("", 2)) for case in ("saved_clear", "saved_clear_pivot", "nested_clear", "formats_clear")],
+)  # fmt: skip
+def test_a_pivot_chart_with_caches_is_written_as_excel_writes_it(folder, case, part):
+    base, _, opened = case.partition("_clear")
+    data = pivot_chart_unlink.base(base, "b.xlsx", "Pivot" if opened else "Data")
+    ours = _ours(_removed(data, ("Pivot", "pivot_table", "PT")))
+    excel = _charts(folder, case)[part]
+    if base != "saved":  # Excel fills an axis's numFmt in at a save that changes nothing too
+        assert _data(ours[part]) == _data(excel)
+        return
+    assert ours[part] == excel
+
+
+def test_the_mac_numbers_a_chart_on_the_tables_own_sheet_as_not_written_here():
+    for case, opened in (("cached_clear", "Data"), ("cached_clear_pivot", "Pivot")):
+        assert "<c:v>Series3</c:v>" in _charts("", case)["xl/charts/chart1.xml"], opened
+    assert "<c:v>Cherry</c:v>" in _charts("", "cached_clear_next")["xl/charts/chart1.xml"]
+
+
+# where Excel kept the references of a chart without caches: every chart on Windows when the
+# workbook opens on a sheet without one; on the Mac, the chart on the other sheet
 @pytest.mark.parametrize(
     ("folder", "part"), [("windows", "xl/charts/chart1.xml"), ("windows", "xl/charts/chart2.xml"),
                          ("", "xl/charts/chart2.xml")],
 )  # fmt: skip
 @pytest.mark.parametrize("base", ["basic", "nest"])
-def test_a_pivot_chart_is_written_as_excel_writes_it_when_its_table_is_cleared(folder, part, base):
-    ours = _ours(_removed((FILES / f"{base}.xlsx").read_bytes(), ("Pivot", "pivot_table", "PT")))
-    assert ours[part] == _charts(folder, f"{base}_clear")[part]
+def test_a_pivot_chart_without_caches_keeps_its_references_as_excel_does(folder, part, base):
+    data = _bare((FILES / f"{base}.xlsx").read_bytes())
+    ours = _ours(_removed(data, ("Pivot", "pivot_table", "PT")))
+    assert _data(ours[part]) == _data(_charts(folder, f"{base}_clear")[part])
+
+
+def test_labels_join_the_levels_and_a_huge_count_costs_nothing():
+    from xlio.edit import _label_points, _literal
+
+    point = xlio.CachePoint
+    levels = ((point(0, "a"), point(1, "b"), point(3, "c")), (point(0, "X"), point(2, "Y")))
+    labels = _label_points(xlio.MultiLevelStrCache(4, levels))
+    assert [(p.idx, p.text) for p in labels] == [(0, "X a"), (1, "X b"), (3, "Y c")]
+    crafted = _literal(xlio.NumCache("General", 2_000_000_000, (point(5, "1"),)), blanks=True)
+    assert [p.idx for p in crafted.cache.points] == [5]
 
 
 def test_the_charts_excel_saved_unchanged_are_this_tests_inputs():
@@ -103,19 +157,15 @@ def test_the_charts_read_back_as_plain_charts_and_the_table_and_its_cache_go(bas
             assert chart.pivot_source is None
             for series in chart.series:
                 tx, cat, val = series.tx, series.cat, series.val
-                assert (tx and tx.type, tx and tx.text) == ("v", "")
-                assert (cat and cat.type, cat and cat.cache) == ("multiLvlStrRef", None)
-                assert (val and val.type, val and val.cache) == ("numRef", None)
+                assert (tx and tx.type, bool(tx and tx.text)) == ("v", True)
+                assert (cat and cat.type, val and val.type) == ("strLit", "numLit")
 
 
 def test_every_other_byte_of_the_chart_is_kept():
     data = (FILES / "basic.xlsx").read_bytes()
     before = _parts(data)["xl/charts/chart1.xml"]
     after = _parts(_removed(data, ("Pivot", "pivot_table", "PT")))["xl/charts/chart1.xml"]
-    strip = re.compile(
-        rb"<c:pivotSource>.*?</c:pivotSource>|<c:pivotFmt><c:idx val=\"[1-9]\d*\"/>.*?</c:pivotFmt>"
-        rb"|<c:(tx|cat|val)>.*?</c:\1>"
-    )
+    strip = re.compile(rb"<c:pivotSource>.*?</c:pivotSource>|<c:(tx|cat|val)>.*?</c:\1>")
     assert strip.sub(b"", before) == strip.sub(b"", after)
 
 

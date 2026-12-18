@@ -40,6 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Excel also writes a style and a colors part with such a chart; xlio ships neither, since no
   published license covers them: Excel opens a chart without them, draws it alike and writes
   neither at its save.
+- `xlio.edit.Package.add_chart_sheet(chart, name=..., before=..., after=...)` adds a chart sheet
+  showing a chart, from its part's bytes, with its style and colors parts where given, as Excel
+  writes a chart moved to a new sheet; before the active sheet unless told otherwise. It returns
+  an `AddedChart`.
 - `xlio.edit.Chart.add_series(group)` adds a series to a chart group, formatted as Excel formats
   the series of a chart it inserts by its position (the colors part's colors in turn, then their
   variations; Excel's default colors for a chart without a colors part), and returns its place
@@ -81,12 +85,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `c15:fullRef`) as well as each `f`, each with its place and no cache, and `Chart.set_reference`
   writes them as it writes an `f`.
 - `Sheet.remove_pivot_table` removes a pivot table that a chart shows (a PivotChart) instead of
-  refusing it. The chart stays as a plain chart of the cells the table held, as Excel writes it
-  when the table is cleared or its rows deleted: its link to the table goes, each series' name
-  becomes an empty text, its categories a multi-level reference and its values the reference
-  they held, without caches, on both platforms; every other byte of the chart is kept.
+  refusing it. The chart stays as a plain chart, as Excel writes it when the table is cleared or
+  its rows deleted: its link to the table goes, and its series hold their names, category labels
+  and values as literals, from the caches every file Excel saved holds. A chart without caches
+  keeps its references instead. Both are written alike on both platforms; every other byte of the
+  chart is kept.
 
 ### Fixed
+- An edit that adds, moves or renames sheets or names lists a workbook's chart sheets in
+  `docProps/app.xml` once, under `Charts` as Excel does, and no longer under `Worksheets` too.
 - Removing a slicer or timeline after its pivot table in the same edit
   (`Sheet.remove_slicer`, `Sheet.remove_timeline`) no longer asks for a refresh of the removed
   table. Removed before the table without that refresh, it is refused with an error that says to

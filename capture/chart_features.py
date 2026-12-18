@@ -312,7 +312,9 @@ CASES["chart_sheet"] = (
 )  # fmt: skip
 # the folder Excel saved the workbook in (x15ac:absPath), left out of what is recorded
 _ABS_PATH = re.compile(r'(?<=<x15ac:absPath url=")[^"]*')
-_SHEET_PARTS = re.compile(r"xl/chartsheets/.*|xl/workbook\.xml|xl/_rels/workbook\.xml\.rels")
+_SHEET_PARTS = re.compile(
+    r"xl/chartsheets/.*|xl/workbook\.xml|xl/_rels/workbook\.xml\.rels|docProps/app\.xml"
+)
 
 
 def _records(data: bytes) -> list[list[str]]:

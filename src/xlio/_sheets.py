@@ -59,9 +59,11 @@ from xlio._layout import SheetFormat, new_format
 from xlio._package import ReadLimits
 from xlio._restyle import ColorSpec, color_element
 from xlio._write import attribute_escape, formula_escape, with_attrs
+from xlio.ns import DRAWING
 
 __all__ = [
     "Activate",
+    "AddChartSheet",
     "AddSheet",
     "BookEdit",
     "DeleteName",
@@ -76,6 +78,8 @@ __all__ = [
 
 Platform = Literal["mac", "windows"]
 WORKSHEET = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"
+CHARTSHEET = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chartsheet"
+CHARTSHEET_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.chartsheet+xml"
 WORKSHEET_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"
 _ATTR = re.compile(r"""\s+([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
 _SHEET_ORDER = ("name", "sheetId", "state", "r:id")
@@ -155,6 +159,15 @@ class AddSheet:
 
 
 @dataclass(frozen=True)
+class AddChartSheet:
+    """A new chart sheet ``name`` at ``position`` (0-based), showing the drawing part given."""
+
+    name: str
+    position: int
+    drawing: str
+
+
+@dataclass(frozen=True)
 class MoveSheet:
     """Sheet ``name`` moved to ``position`` (0-based, among the sheets as they end up)."""
 
@@ -231,6 +244,7 @@ class Protect:
 
 Change = (
     AddSheet
+    | AddChartSheet
     | MoveSheet
     | SheetState
     | TabColor
@@ -439,7 +453,7 @@ class _Workbook:
                 return sheet
         raise KeyError(f"no sheet named {name!r}")
 
-    def add(self, change: AddSheet, part: str, rid: str) -> _Sheet:
+    def add(self, change: AddSheet | AddChartSheet, part: str, rid: str) -> _Sheet:
         taken = [s.name for s in self.sheets]
         name = change.name
         if name is None:
@@ -673,6 +687,27 @@ def _new_sheet(format_attrs: str, selected: bool) -> bytes:
     ).encode()
 
 
+def _new_chart_sheet() -> bytes:
+    """A new chart sheet's part, unselected, its drawing related first (``rId1``).
+
+    As Excel writes one (capture ``chart_features``, case ``chart_sheet``). Excel also writes the
+    zoom its window gave the sheet (``zoomScale``), which ``zoomToFit`` has it work out again.
+    """
+    return (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
+        '<chartsheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+        'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
+        'mc:Ignorable="xr xr3" '
+        'xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision" '
+        'xmlns:xr3="http://schemas.microsoft.com/office/spreadsheetml/2016/revision3" '
+        f'xr:uid="{_fresh.guid()}">'
+        '<sheetPr/><sheetViews><sheetView workbookViewId="0" zoomToFit="1"/></sheetViews>'
+        '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>'
+        '<drawing r:id="rId1"/></chartsheet>'
+    ).encode()
+
+
 def _format_attrs(head: bytes) -> str:
     """A sheet's ``sheetFormatPr``: its ``baseColWidth``, ``defaultRowHeight``, ``dyDescent``."""
     m = re.search(rb"<(?:[\w.-]+:)?sheetFormatPr\b[^>]*>", head)
@@ -690,7 +725,7 @@ def _head_edit(
     """An edit of a sheet part's head (what comes before ``sheetData``)."""
 
     def edit(head: bytes) -> bytes:
-        root = re.search(rb"<([\w.-]+:)?worksheet\b[^>]*>", head)
+        root = re.search(rb"<([\w.-]+:)?(?:work|chart)sheet\b[^>]*>", head)
         if root is None:
             return head
         p = root[1] or b""
@@ -778,8 +813,13 @@ def _spool_with_head(stream: BinaryIO, edit: Callable[[bytes], bytes]) -> Binary
 # docProps/app.xml -------------------------------------------------------------------------------
 
 
-def _app(data: bytes, sheets: Sequence[str], names: Sequence[str]) -> bytes:
-    """``HeadingPairs`` and ``TitlesOfParts`` with the worksheets and named ranges given."""
+def _app(
+    data: bytes, sheets: Sequence[str], names: Sequence[str], charts: Sequence[str] = ()
+) -> bytes:
+    """``HeadingPairs`` and ``TitlesOfParts`` with the sheets and named ranges given.
+
+    The chart sheets go under ``Charts``, after the worksheets (capture ``chart_features``).
+    """
     text = data.decode("utf-8")
     pairs = re.search(
         r"<HeadingPairs>\s*<vt:vector\b[^>]*>(.*?)</vt:vector>\s*</HeadingPairs>", text, re.S
@@ -801,7 +841,8 @@ def _app(data: bytes, sheets: Sequence[str], names: Sequence[str]) -> bytes:
     for heading, count in groups:
         lists.append((heading, items[at : at + int(count)]))
         at += int(count)
-    new = {"Worksheets": [_escape(s) for s in sheets], "Named Ranges": [_escape(n) for n in names]}
+    new = {"Worksheets": [_escape(s) for s in sheets], "Charts": [_escape(c) for c in charts],
+           "Named Ranges": [_escape(n) for n in names]}  # fmt: skip
     out: list[tuple[str, list[str]]] = []
     seen = set()
     for heading, entries in lists:
@@ -811,9 +852,11 @@ def _app(data: bytes, sheets: Sequence[str], names: Sequence[str]) -> bytes:
                 out.append((heading, new[heading]))
         else:
             out.append((heading, entries))
-        if heading == "Worksheets" and "Named Ranges" not in [h for h, _ in lists] and names:
-            out.append(("Named Ranges", new["Named Ranges"]))
-            seen.add("Named Ranges")
+        if heading == "Worksheets":
+            for later in ("Charts", "Named Ranges"):
+                if later not in [h for h, _ in lists] and new[later]:
+                    out.append((later, new[later]))
+                    seen.add(later)
     if "Worksheets" not in seen and sheets:
         out.insert(0, ("Worksheets", new["Worksheets"]))
     variants = "".join(
@@ -866,7 +909,7 @@ class BookEdit:
     def sheets(self) -> list[tuple[str, str, str]]:
         """(name, part, kind) of every sheet with a part, in the workbook's order."""
         return [
-            (s.name, s.part, "worksheet" if s.new else self._kinds.get(s.part, "other"))
+            (s.name, s.part, self._kinds.get(s.part, "other"))
             for s in self.model.sheets
             if s.part is not None
         ]
@@ -914,7 +957,16 @@ class BookEdit:
             self._edit.add(part, _new_sheet(formats, False), WORKSHEET_TYPE)
             rid = self._edit.relate(self.workbook_part, part, WORKSHEET)
             model.add(change, part, rid)
+            self._kinds[part] = "worksheet"
             self.added = self._app = True
+        elif isinstance(change, AddChartSheet):
+            part = self._edit.free_name("xl/chartsheets/sheet{}.xml")
+            self._edit.add(part, _new_chart_sheet(), CHARTSHEET_TYPE)
+            self._edit.relate(part, change.drawing, DRAWING)
+            rid = self._edit.relate(self.workbook_part, part, CHARTSHEET)
+            model.add(change, part, rid)
+            self._kinds[part] = "chartsheet"
+            self._app = True
         elif isinstance(change, MoveSheet):
             model.move(change)
             self._app = True
@@ -978,7 +1030,9 @@ class BookEdit:
     def _write_app(self, edit: PackageEdit) -> None:
         model = self.model
         if self._app and edit.exists("docProps/app.xml"):
-            shown = [s.name for s in model.sheets if s.attrs.get("state") != "veryHidden"]
+            listed = [s for s in model.sheets if s.attrs.get("state") != "veryHidden"]
+            charts = [s.name for s in listed if self._kinds.get(s.part or "") == "chartsheet"]
+            shown = [s.name for s in listed if s.name not in charts]
             ranges = []
             for item in model.names:
                 if item.attrs.get("hidden") in ("1", "true") or not _RANGES.fullmatch(
@@ -990,7 +1044,7 @@ class BookEdit:
                 ranges.append(
                     label if item.sheet is None else f"{_quoted(item.sheet.name)}!{label}"
                 )
-            app = _app(edit.read("docProps/app.xml"), shown, ranges)
+            app = _app(edit.read("docProps/app.xml"), shown, ranges, charts)
             if app != edit.read("docProps/app.xml"):
                 edit.set("docProps/app.xml", app)
 

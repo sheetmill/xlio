@@ -352,6 +352,17 @@ def anchor_xml(step: PictureStep, rid: str) -> str:
     return anchored(b, pic)
 
 
+def chart_sheet_drawing(step: ChartStep, rid: str) -> bytes:
+    """A chart sheet's drawing part: the one frame, which Excel locks from being grouped.
+
+    As Excel writes a chart moved to a new sheet (capture ``chart_features``, case
+    ``chart_sheet``, both platforms).
+    """
+    locked = '<xdr:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></xdr:cNvGraphicFramePr>'
+    frame = chart_anchor_xml(step, rid).replace("<xdr:cNvGraphicFramePr/>", locked, 1)
+    return f'{DECLARATION}<xdr:wsDr xmlns:xdr="{XDR}" xmlns:a="{A}">{frame}</xdr:wsDr>'.encode()
+
+
 def chart_anchor_xml(step: ChartStep, rid: str) -> str:
     """The anchor Excel writes for a chart's frame, its chart part related as ``rid``.
 

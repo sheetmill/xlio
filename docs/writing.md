@@ -115,14 +115,15 @@ lists, where Excel's save drops the unused records and lists a newly added style
 after Normal's, renumbering the rest (captures `style_apply` and `cell_styles`). Every cell's
 format is Excel's; the records' indexes may differ until Excel next saves the file.
 
-A chart that shows a pivot table {meth}`xlio.edit.Sheet.remove_pivot_table` removes keeps the
-references its series held, on both platforms: its link to the table goes, each series' name
-becomes an empty text, its categories a multi-level reference and its values their reference,
-without caches. Excel writes this form, or the series' points as literals (every series named
-`Series1`, the categories numbered from 1, the values frozen), depending on the sheet the
-workbook opened on; Excel for Mac writes the literals for a chart on the table's own sheet
-(capture `pivot_chart_unlink`). The sheet a workbook opens on is no argument of the edit, and the
-literal form loses the labels, so xlio writes the references wherever the table goes.
+A chart that shows a pivot table {meth}`xlio.edit.Sheet.remove_pivot_table` removes becomes a
+plain chart. Excel decides its form by the caches the chart's file holds (capture
+`pivot_chart_unlink`). With caches, as in every file Excel saved, the series hold their names,
+category labels and values as literals, and xlio writes them so. Excel for Mac writes `Series1`,
+`Series2` and categories numbered from 1 instead for a chart on the table's own sheet, unless
+the workbook opened on another sheet that holds a chart of the table; the sheet a workbook opens
+on is no argument of the edit, so xlio writes the names and labels on both platforms. Without
+caches, Excel writes the references the series held or numbered literals, again by the sheet the
+workbook opened on; xlio keeps the references, which lose nothing.
 
 ## Results that go stale
 
