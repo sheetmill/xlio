@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261217-200427-chart-series",
+  "job_id": "xlio-20261217-205315-chart-series",
   "package": "xlio",
   "purpose": "chart_template_series: insert a chart of each kind by the ribbon's key tips and save a copy",
   "requires": {
@@ -115,6 +115,40 @@
         {
           "op": "save_as",
           "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A20:BI81",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
           "format": "xlsx"
         }
       ]

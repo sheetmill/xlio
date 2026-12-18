@@ -242,3 +242,17 @@ def test_a_place_without_a_series_to_copy_is_refused():
         added = package.sheet("One").add_chart(CHART, box=BOX)
         with pytest.raises(KeyError, match="no chart group"):
             package.chart(added.part).add_series("chart/plotArea/lineChart")
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_sixty_series_take_every_variation_and_then_the_first_again(folder):
+    out = io.BytesIO()
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(xlio.chart_template("barChart"), box=BOX)
+        for _ in range(59):
+            package.chart(added.part).add_series("chart/plotArea/barChart")
+        package.save_to(out)
+    ours = _series_shapes(_parts(out.getvalue())[added.part].decode())
+    rows = _rows(CAPTURES / folder / "chart_template_series.tsv", "barChart_col_60")
+    (excel,) = [r[2] for r in rows if r[0] == "part" and r[1] == "xl/charts/chart1.xml"]
+    assert ours == _series_shapes(excel)

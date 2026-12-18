@@ -969,12 +969,15 @@ _CS = "http://schemas.microsoft.com/office/drawing/2012/chartStyle"
 
 
 # Excel's default colors for the series of a chart it inserts, by position (capture
-# chart_template_series): the theme's six accents in turn, then each again with the next
-# variation. Only the variations Excel was recorded writing are here.
+# chart_template_series, sixty series): the theme's six accents in turn, then each again with
+# the next of nine variations, and from the fifty-fifth series the same again.
 _DEFAULT_PALETTE = (
     [("schemeClr", f"accent{k}") for k in range(1, 7)],
-    ["", '<a:lumMod val="60000"/>'],
-)
+    ["", '<a:lumMod val="60000"/>', '<a:lumMod val="80000"/><a:lumOff val="20000"/>',
+     '<a:lumMod val="80000"/>', '<a:lumMod val="60000"/><a:lumOff val="40000"/>',
+     '<a:lumMod val="50000"/>', '<a:lumMod val="70000"/><a:lumOff val="30000"/>',
+     '<a:lumMod val="70000"/>', '<a:lumMod val="50000"/><a:lumOff val="50000"/>'],
+)  # fmt: skip
 
 
 def _palette(colors: bytes | None) -> tuple[list[tuple[str, str]], list[str]]:
@@ -998,9 +1001,6 @@ def _palette(colors: bytes | None) -> tuple[list[tuple[str, str]], list[str]]:
 def _color(palette: tuple[list[tuple[str, str]], list[str]], index: int) -> bytes:
     found, variations = palette
     name, val = found[index % len(found)]
-    if palette is _DEFAULT_PALETTE and index // len(found) >= len(variations):
-        raise ValueError(f"series {index + 1} of a chart without a colors part: its color is not "
-                         "recorded")  # fmt: skip
     variation = variations[(index // len(found)) % len(variations)]
     if not variation:
         return f'<a:{name} val="{val}"/>'.encode()
