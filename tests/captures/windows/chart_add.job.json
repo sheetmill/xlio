@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261217-191957-chart-add",
+  "job_id": "xlio-20261217-195620-chart-add",
   "package": "xlio",
   "purpose": "chart_add: open a workbook a chart was added to, alerts off, and save an .xlsx copy",
   "requires": {
@@ -50,6 +50,16 @@
           "op": "open"
         },
         {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A1",
+          "keys": [
+            {
+              "picture": "sheet"
+            }
+          ]
+        },
+        {
           "op": "save_as",
           "name": "case02.saved.xlsx",
           "format": "xlsx"
@@ -61,6 +71,16 @@
       "steps": [
         {
           "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A1",
+          "keys": [
+            {
+              "picture": "sheet"
+            }
+          ]
         },
         {
           "op": "save_as",
@@ -76,6 +96,16 @@
           "op": "open"
         },
         {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A1",
+          "keys": [
+            {
+              "picture": "sheet"
+            }
+          ]
+        },
+        {
           "op": "save_as",
           "name": "case04.saved.xlsx",
           "format": "xlsx"
@@ -87,6 +117,16 @@
       "steps": [
         {
           "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A1",
+          "keys": [
+            {
+              "picture": "sheet"
+            }
+          ]
         },
         {
           "op": "save_as",
@@ -102,8 +142,133 @@
           "op": "open"
         },
         {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A1",
+          "keys": [
+            {
+              "picture": "sheet"
+            }
+          ]
+        },
+        {
           "op": "save_as",
           "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A1",
+          "keys": [
+            {
+              "picture": "sheet"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A1",
+          "keys": [
+            {
+              "picture": "sheet"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A1",
+          "keys": [
+            {
+              "picture": "sheet"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A1",
+          "keys": [
+            {
+              "picture": "sheet"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case10.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A1",
+          "keys": [
+            {
+              "picture": "sheet"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case11.saved.xlsx",
           "format": "xlsx"
         }
       ]

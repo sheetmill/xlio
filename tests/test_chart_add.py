@@ -163,3 +163,16 @@ def test_excel_opens_each_template_added_with_its_style_and_colors(folder, kind)
     assert {"xl/charts/chart1.xml", "xl/charts/style1.xml", "xl/charts/colors1.xml"} <= names
     (drawing,) = [r[2] for r in rows if r[0] == "part" and r[1] == "xl/drawings/drawing1.xml"]
     assert re.findall(r'<xdr:cNvPr id="\d+" name="([^"]*)"', drawing) == ["Chart 1"]
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize(
+    "kind", ["barChart_col", "barChart_bar", "lineChart", "pieChart", "scatterChart"]
+)
+def test_excel_opens_each_template_added_without_style_or_colors_and_writes_none(folder, kind):
+    rows = _rows(CAPTURES / folder / "chart_add.tsv", f"bare_{kind}")
+    assert rows
+    assert not [r for r in rows if r[0] == "refused"]
+    names = {r[1] for r in rows if r[0] == "name"}
+    assert "xl/charts/chart1.xml" in names
+    assert not {n for n in names if re.fullmatch(r"xl/charts/(style|colors)\d+\.xml", n)}
