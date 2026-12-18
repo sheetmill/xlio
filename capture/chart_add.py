@@ -3,6 +3,7 @@
     uv run python -m capture.chart_add write JOB_ID OUT_DIR TEMPLATES  # the Windows job
     uv run python -m capture.chart_add read JOB_DIR RESULT_DIR         # windows/<suite>.tsv
     uv run python -m capture.chart_add mac TEMPLATES                   # <suite>.tsv
+    uv run python -m capture.chart_add pictures OUT                    # the Mac: pictures only
 
 Each case (``CASES``) is a workbook Excel saved with Excel's own chart part
 (``tests/files/excel/drawings.xlsx``'s) added to a sheet by xlio: ``drawing``, beside the
@@ -16,7 +17,10 @@ of capture ``chart_template``'s Windows job, whose saved workbooks hold those pa
 repository). Each is opened
 with Excel's alerts off, so that a file Excel would repair is refused, and saved as an ``.xlsx``
 copy. Recorded per case as for ``pivot_chart_unlink``: the parts, the drawings and the chart parts
-whole. Nothing here drives Excel unless told to.
+whole. ``pictures`` sets, on the Mac, each chart Excel inserts beside xlio's template of the kind
+without style and colors parts, both over capture ``chart_template``'s data, and pictures the
+screen for each, Excel's window maximized; it saves nothing. Nothing here drives Excel unless told
+to.
 """
 
 from __future__ import annotations
@@ -26,6 +30,9 @@ import zipfile
 from pathlib import Path
 
 from capture import apply_job, chart_template, cli, pivot_chart_unlink, pivot_totals
+from capture.excel import refuse_open_workbooks
+from capture.probe import CONTAINER
+from capture.text_entry import _quoted
 
 SUITE = "chart_add"
 EXCEL = Path(__file__).resolve().parent.parent / "tests" / "files" / "excel"
@@ -134,10 +141,76 @@ def mac(templates: Path) -> Path:
                                       body=body)  # fmt: skip
 
 
+# where xlio's template goes in ``pictures``: K3 to R18, beside the data
+_BOX_FROM, _BOX_TO = (10, 2), (17, 17)
+_SHOW = (
+    'tell application "Microsoft Excel"\nactivate\n'
+    "set window state of active window to window state maximized\n"
+    'select range "A1" of active sheet\nset scroll row of active window to 1\n'
+    "set scroll column of active window to 1\nend tell\ndelay 3"
+)
+
+
+def pictures(out: Path) -> Path:
+    """The Mac's drawing of each chart template against the chart Excel inserts: pictures only.
+
+    For each template, capture ``chart_template``'s base twice: once with the chart Excel for Mac
+    inserts by the menu bar's Insert > Chart (its own style and colors parts with it), once with
+    ``xlio.chart_template``'s part added at ``K3:R18`` without style or colors parts. Each is
+    opened, Excel's window maximized, ``A1`` selected and scrolled into view (both charts lie
+    inside the window), and the screen pictured into ``OUT`` (``excel_<kind>.png``,
+    ``xlio_<kind>.png``), taken outside Excel, whose sandbox writes only in its container. Saves
+    nothing.
+    """
+    import xlio
+    import xlio.edit
+    from xlio._drawing import Anchor, Marker
+
+    refuse_open_workbooks()
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    out = out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    box = xlio.edit.DrawingBox(
+        Anchor("twoCell", from_=Marker(_BOX_FROM[0], 0, _BOX_FROM[1], 0),
+               to=Marker(_BOX_TO[0], 0, _BOX_TO[1], 0)), 0, 0, 0, 0
+    )  # fmt: skip
+    for name in TEMPLATES:
+        cells, _, item = chart_template.CASES[name]
+        kind, _, bar_dir = name.partition("_")
+        ours = io.BytesIO()
+        with xlio.edit.open(io.BytesIO(chart_template.base())) as package:
+            chart = xlio.chart_template(kind, bar_dir=bar_dir or "col")  # type: ignore[arg-type]
+            package.sheet("Data").add_chart(chart, box=box)
+            package.save_to(ours)
+        for who, data in (("excel", chart_template.base()), ("xlio", ours.getvalue())):
+            src = CONTAINER / f"xlio_{SUITE}_{who}_{name}.xlsx"
+            src.write_bytes(data)
+            try:
+                chart_template._open(src, cells)
+                if who == "excel":
+                    chart_template._run(
+                        'tell application "System Events" to tell process "Microsoft Excel"\n'
+                        f"click menu item {_quoted(item)} of "
+                        f"{chart_template._CHART}\nend tell\ndelay 2"
+                    )
+                    if not chart_template._charts():  # a gallery: its first item
+                        chart_template._run(
+                            'tell application "System Events" to key code 36\ndelay 2'
+                        )
+                chart_template._run(_SHOW)
+                shot = str(out / f"{who}_{name}.png").replace('"', '\\"')
+                chart_template._run(f'do shell script "screencapture -x \\"{shot}\\""')
+            finally:
+                chart_template._close(src)
+                src.unlink(missing_ok=True)
+    return out
+
+
 if __name__ == "__main__":
     cli.main(__doc__, {
         "write": (windows_write, ["job_id", "out:path", "templates:path"],
                   "write the Windows job's folder"),
         "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
         "mac": (mac, ["templates:path"], "run the capture in Excel for Mac"),
+        "pictures": (pictures, ["out:path"], "picture Excel's charts beside xlio's, on the Mac"),
     })  # fmt: skip
