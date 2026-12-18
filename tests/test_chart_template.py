@@ -15,9 +15,8 @@ from tests.test_pivot_refresh import CAPTURES, _rows
 from xlio import _charts
 
 DATA = Path(xlio.__file__).with_name("data") / "chartTemplates"
-PARTS = {"chart": "xl/charts/chart1.xml", "style": "xl/charts/style1.xml",
-         "colors": "xl/charts/colors1.xml"}  # fmt: skip
-# each chart part as captured: shipped byte for byte (NOTICE)
+CHART = "xl/charts/chart1.xml"
+# each file as captured: shipped byte for byte (NOTICE)
 SHA256 = {
     "barChart_bar/chart.xml": "537f211afc9a5bb57e3049dbec44737737c5f4bc7bbbd870acc31273a1821bb8",
     "barChart_col/chart.xml": "23a4c456082778322c54fd258a504f44fe4aa5e6ef0d54aa49d7b9b8db1249aa",
@@ -29,17 +28,17 @@ SHA256 = {
 _RANDOM = re.compile(r'((?:axId|crossAx) val=")\d+"|((?:uniqueId val|id)=")\{[^"]*\}"')
 
 
-def _template(case: str) -> xlio.ChartTemplate:
+def _template(case: str) -> bytes:
     kind, _, bar_dir = case.partition("_")
     return xlio.chart_template(kind, bar_dir=bar_dir or "col")  # type: ignore[arg-type]
 
 
 def _excel(folder: str, case: str) -> dict[str, str]:
     path = CAPTURES / folder / "chart_template.tsv"
-    return {r[1]: r[2] for r in _rows(path, case) if r[0] in ("part", "sha256")}
+    return {r[1]: r[2] for r in _rows(path, case) if r[0] == "part"}
 
 
-def test_the_data_is_as_captured_byte_for_byte():
+def test_the_data_is_the_chart_parts_as_captured_byte_for_byte():
     found = {str(p.relative_to(DATA)): p for p in DATA.rglob("*.xml")}
     assert sorted(found) == sorted(SHA256)
     for name, digest in SHA256.items():
@@ -48,18 +47,13 @@ def test_the_data_is_as_captured_byte_for_byte():
 
 @pytest.mark.parametrize("case", suite.TEMPLATES)
 def test_each_template_is_the_parts_excel_for_windows_saved(case):
-    template, excel = _template(case), _excel("windows", case)
-    assert _one_line(template.chart.decode()) == excel[PARTS["chart"]]
-    assert (template.style, template.colors) == (None, None)  # Excel's: not shipped
+    assert _one_line(_template(case).decode()) == _excel("windows", case)[CHART]
 
 
 @pytest.mark.parametrize("case", suite.TEMPLATES)
 def test_excel_for_mac_writes_the_same_parts_but_for_its_random_ids(case):
-    template, excel, windows = _template(case), _excel("", case), _excel("windows", case)
-    assert excel[PARTS["style"]] == windows[PARTS["style"]]  # their SHA-256
-    assert excel[PARTS["colors"]] == windows[PARTS["colors"]]
-    ours = _RANDOM.sub(r"\1\2", _one_line(template.chart.decode()))
-    assert ours == _RANDOM.sub(r"\1\2", excel[PARTS["chart"]])
+    ours = _RANDOM.sub(r"\1\2", _one_line(_template(case).decode()))
+    assert ours == _RANDOM.sub(r"\1\2", _excel("", case)[CHART])
 
 
 @pytest.mark.parametrize(
@@ -70,7 +64,7 @@ def test_excel_for_mac_writes_the_same_parts_but_for_its_random_ids(case):
      ("scatterChart", "scatterChart", None, None)],
 )  # fmt: skip
 def test_each_template_reads_as_its_kind(case, kind, bar_dir, grouping):
-    chart = _charts.read_chart(_template(case).chart, PARTS["chart"], 10**6)
+    chart = _charts.read_chart(_template(case), CHART, 10**6)
     (group,) = chart.groups
     assert (group.type, group.bar_dir, group.grouping) == (kind, bar_dir, grouping)
     assert len(group.series) == 1

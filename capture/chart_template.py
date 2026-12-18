@@ -16,15 +16,16 @@ as an ``.xlsx`` copy. On Windows by the ribbon's key tips (the job format's
 the menu bar's Insert > Chart > Column, Bar, Line, Pie or X Y (Scatter), through System Events
 (which needs Accessibility), its gallery's first item by Return where the menu item opens one.
 The ``_7`` cases (the suite ``chart_template_series``: ``series_write``, ``series_read``,
-``series_mac``; its base has rows 6 to 14 as well) insert a column, line and scatter chart over
+``series_mac``; its base has rows 6 to 81 as well) insert a column, line and scatter chart over
 seven series (``A6:H14``; ``J6:Q14``, ``J6`` blank; more rows than columns, so that the columns are
-the series), to show how Excel formats a series by its position. Recorded per case: the package's
-part names, the drawing and chart parts and their relationships whole, and of the style and colors
-parts their SHA-256, size and the values xlio's rules read (``measure``; ``measured_part`` makes a
-small part of them for the tests). ``extract`` writes each template case's chart part, byte for
-byte as Excel for Windows saved it, into ``src/xlio/data/chartTemplates/<case>/``. ``menus`` lists
-the Insert > Chart menu's items on the Mac into ``OUT`` and saves nothing. Nothing here drives
-Excel unless told to.
+the series), and ``barChart_col_60`` a column chart over sixty (``A20:BI81``), to show how Excel
+formats a series by its position. Recorded per case: the package's part names, the drawing and
+chart parts and their relationships whole, and of the style and colors parts their SHA-256, size
+and the values xlio's rules read (``measure``; ``measured_part`` makes a small part of them for the
+tests). ``extract`` writes each template case's chart part, byte for byte as Excel for Windows
+saved it, into ``src/xlio/data/chartTemplates/<case>/`` (the style and colors parts are not
+shipped). ``menus`` lists the Insert > Chart menu's items on the Mac into ``OUT`` and saves
+nothing. Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -73,7 +74,9 @@ CASES.update({
     "barChart_col_7": ("A6:H14", CASES["barChart_col"][1], "Column"),
     "lineChart_7": ("A6:H14", CASES["lineChart"][1], "Line"),
     "scatterChart_7": ("J6:Q14", CASES["scatterChart"][1], "X Y (Scatter)"),
+    "barChart_col_60": ("A20:BI81", CASES["barChart_col"][1], "Column"),
 })  # fmt: skip
+MANY = 60  # series of the last case: every variation of the colors part, and past them
 TEMPLATES = ["barChart_col", "barChart_bar", "lineChart", "pieChart", "scatterChart"]
 SUITES = {SUITE: TEMPLATES, f"{SUITE}_series": [c for c in CASES if c not in TEMPLATES]}
 _RECORDED = re.compile(r"xl/(charts|drawings)/.*|\[Content_Types\]\.xml")
@@ -196,7 +199,7 @@ def _entry_xml(words: str) -> str:
 
 
 def base(suite: str = SUITE) -> bytes:
-    """The data the charts are inserted over: for the series suite, rows 6 to 14 as well."""
+    """The data the charts are inserted over: for the series suite, rows 6 to 81 as well."""
     import xlsxwriter  # type: ignore[import-untyped]
 
     out = io.BytesIO()
@@ -216,6 +219,9 @@ def base(suite: str = SUITE) -> bytes:
         values = [10 * k + r for k in range(1, SERIES + 1)]
         sheet.write_row(r, 0, [f"R{r - 5}", *values])
         sheet.write_row(r, 9, [r - 5, *values])
+    sheet.write_row(19, 0, ["Region", *[f"M{k}" for k in range(1, MANY + 1)]])
+    for r in range(20, 20 + MANY + 1):  # more rows than series
+        sheet.write_row(r, 0, [f"R{r - 19}", *[k + r for k in range(MANY)]])
     wb.close()
     return out.getvalue()
 

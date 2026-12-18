@@ -204,10 +204,13 @@ def test_series_added_are_formatted_by_their_position_as_excel_formats_them(
     name = {"barChart": "barChart_col"}.get(kind, kind)
     colors = (chart_template.measured_part(name, "xl/charts/colors1.xml") if parts != "none"
               else None)  # fmt: skip
-    template = xlio.chart_template(kind)  # type: ignore[arg-type]
     out = io.BytesIO()
     with xlio.edit.open(BOOK) as package:
-        added = package.sheet("One").add_chart(template.chart, box=BOX, colors=colors)
+        added = package.sheet("One").add_chart(
+            xlio.chart_template(kind),  # type: ignore[arg-type]
+            box=BOX,
+            colors=colors,
+        )
         places = [package.chart(added.part).add_series(group) for _ in range(6)]
         package.save_to(out)
     assert places == [f"{group}/ser[{k}]" for k in range(1, 7)]
@@ -219,10 +222,9 @@ def test_series_added_are_formatted_by_their_position_as_excel_formats_them(
 
 
 def test_a_series_added_takes_its_data_in_the_same_edit():
-    template = xlio.chart_template("lineChart")
     out = io.BytesIO()
     with xlio.edit.open(BOOK) as package:
-        added = package.sheet("One").add_chart(template.chart, box=BOX)
+        added = package.sheet("One").add_chart(xlio.chart_template("lineChart"), box=BOX)
         chart = package.chart(added.part)
         place = chart.add_series("chart/plotArea/lineChart")
         chart.set_data(f"{place}/val", "numRef", reference="One!$C$2:$C$4")

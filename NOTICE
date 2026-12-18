@@ -15,11 +15,12 @@ src/xlio/data/presetShapeDefinitions.xml
   SHA-256 2f7c868d857c1e3c4b5a6068759fe0e07d77ad58377a6618d1b02ba3507b6939
 
 src/xlio/data/chartTemplates/
-  The chart parts Microsoft Excel writes for a chart it inserts by Insert >
-  Chart (a clustered column and bar chart, a line chart, a pie chart and a scatter chart with
-  markers), byte for byte as Excel 16 for Windows (Microsoft 365) saved them over the data of
+  The chart parts Microsoft Excel writes for a chart it inserts by Insert > Chart (a clustered
+  column and bar chart, a line chart, a pie chart and a scatter chart with markers), byte for
+  byte as Excel 16 for Windows (Microsoft 365) saved them over the data of
   capture/chart_template.py; the capture, its job and the parts' SHA-256 are in the repository
-  (tests/captures/windows/chart_template.tsv, tests/test_chart_template.py).
+  (tests/captures/windows/chart_template.tsv, tests/test_chart_template.py). The style and
+  colors parts Excel writes with them are not included.
 
 The two Ecma files are included under Ecma International's text copyright policy, version 3 (December 2025),
 which permits copying them into a standard conformant product provided that the notice below is

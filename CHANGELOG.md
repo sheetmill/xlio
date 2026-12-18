@@ -33,18 +33,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   saves a chart it inserts, the frame in the sheet's drawing (made where it has none), its id
   and `Chart N` name numbered as Excel numbers a drawing's objects. It returns an `AddedChart`
   (the parts, the frame's id and name); `Package.chart` changes the chart in the same edit.
-- `xlio.chart_template(kind, bar_dir="col")` gives Excel's own parts for a chart it inserts by
-  Insert > Chart (`ChartTemplate`: the chart part; Excel's style and colors parts are not
-  shipped, `None`), for a clustered
-  column or bar chart (`barChart`), a line chart, a pie chart and a scatter chart, as Excel for
-  Windows saves them (the Mac writes the same parts but for their random ids), for
-  `Sheet.add_chart`. The parts ship in `xlio/data/chartTemplates` (NOTICE).
+- `xlio.chart_template(kind, bar_dir="col")` gives Excel's own chart part for a chart it inserts
+  by Insert > Chart, for a clustered column or bar chart (`barChart`), a line chart, a pie chart
+  and a scatter chart, as Excel for Windows saves it (the Mac writes the same part but for its
+  random ids), for `Sheet.add_chart`. The parts ship in `xlio/data/chartTemplates` (NOTICE).
+  Excel also writes a style and a colors part with such a chart; xlio ships neither, since no
+  published license covers them: Excel opens a chart without them, draws it alike and writes
+  neither at its save.
 - `xlio.edit.Chart.add_series(group)` adds a series to a chart group, formatted as Excel formats
   the series of a chart it inserts by its position (the colors part's colors in turn, then their
-  variations), and returns its place for `Chart.set_data`.
+  variations; Excel's default colors for a chart without a colors part), and returns its place
+  for `Chart.set_data`.
 - `xlio.edit.Chart.set_legend(position)` shows a chart's legend at a position (`r`, `l`, `t`,
   `b`) or removes it, as Excel's Add Chart Element > Legend does: a new legend's look comes from
-  the chart's style part.
+  the chart's style part, or is Excel's look for its default style without one.
 - `Workbook.chart(part)` reads any chart part by its name into the same model, a `chartEx`
   part's included, without the drawing object that shows it (`frame` and `branch` are `None`):
   for a chart part no sheet's drawing shows, such as one in a drawing no sheet relates.

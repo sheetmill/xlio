@@ -43,7 +43,7 @@ def _same(ours: str, excel: str) -> bool:
 @pytest.mark.parametrize("folder", ["windows", ""])
 @pytest.mark.parametrize("position", ["r", "b", "t", "l"])
 def test_a_legend_is_added_as_excel_adds_it(folder, position):
-    ours = _changed(xlio.chart_template("barChart").chart, lambda c: c.set_legend(position))
+    ours = _changed(xlio.chart_template("barChart"), lambda c: c.set_legend(position))
     assert _same(ours, _excel("chart_features", folder, f"legend_{position}"))
 
 
@@ -66,6 +66,6 @@ def test_a_legend_the_chart_has_changes_its_position_alone():
 @pytest.mark.parametrize(("position", "message"), [("tr", "not recorded"), ("x", "r, l, t, b")])
 def test_a_position_not_written_is_refused(position, message):
     with xlio.edit.open(BOOK) as package:
-        added = package.sheet("One").add_chart(xlio.chart_template("barChart").chart, box=BOX)
+        added = package.sheet("One").add_chart(xlio.chart_template("barChart"), box=BOX)
         with pytest.raises(ValueError, match=message):
             package.chart(added.part).set_legend(position)  # type: ignore[arg-type]

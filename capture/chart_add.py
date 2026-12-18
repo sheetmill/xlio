@@ -10,9 +10,10 @@ pictures, chart and text box of ``drawings.xlsx``'s sheet; ``no_drawing``, on sh
 ``book_base.xlsx``, which has no drawing, its reference set to that sheet's cells; and each chart
 template (``xlio.chart_template``) with the style and colors parts Excel saved with it on that
 sheet, its references moved from ``Data`` to ``One`` (``template_<kind>``), and the same without
-its style and colors parts (``bare_<kind>``), each of these pictured on Windows; ``TEMPLATES`` is
-the result folder of capture ``chart_template``'s Windows job, whose saved workbooks hold those
-parts (not in this repository). Each is opened
+its style and colors parts (``bare_<kind>``), each of these pictured (on Windows by the job, on the
+Mac by ``screencapture`` into ``capture/build/chart_add_mac``); ``TEMPLATES`` is the result folder
+of capture ``chart_template``'s Windows job, whose saved workbooks hold those parts (not in this
+repository). Each is opened
 with Excel's alerts off, so that a file Excel would repair is refused, and saved as an ``.xlsx``
 copy. Recorded per case as for ``pivot_chart_unlink``: the parts, the drawings and the chart parts
 whole. Nothing here drives Excel unless told to.
@@ -28,6 +29,7 @@ from capture import apply_job, chart_template, cli, pivot_chart_unlink, pivot_to
 
 SUITE = "chart_add"
 EXCEL = Path(__file__).resolve().parent.parent / "tests" / "files" / "excel"
+PICTURES = Path(__file__).resolve().parent / "build" / "chart_add_mac"  # the Mac's pictures
 CASES = {"drawing": ("drawings.xlsx", "Drawings"), "no_drawing": ("book_base.xlsx", "One")}
 # each chart template, with its style and colors, on a sheet without a drawing
 TEMPLATES = ["barChart_col", "barChart_bar", "lineChart", "pieChart", "scatterChart"]
@@ -57,13 +59,13 @@ def base(case: str) -> bytes:
         if case.startswith(("template_", "bare_")):
             name = case.partition("_")[2]
             kind, _, bar_dir = name.partition("_")
-            t = xlio.chart_template(kind, bar_dir=bar_dir or "col")  # type: ignore[arg-type]
+            chart = xlio.chart_template(kind, bar_dir=bar_dir or "col")  # type: ignore[arg-type]
             style = colors = None
             if case.startswith("template_"):  # with the parts Excel saved
                 style = chart_template.excel_part(name, "xl/charts/style1.xml", RESULT[0])
                 colors = chart_template.excel_part(name, "xl/charts/colors1.xml", RESULT[0])
-            added = package.sheet(sheet).add_chart(t.chart, box=box, style=style, colors=colors)
-            for ref in xlio._charts.read_chart(t.chart, added.part, 10**6).references:
+            added = package.sheet(sheet).add_chart(chart, box=box, style=style, colors=colors)
+            for ref in xlio._charts.read_chart(chart, added.part, 10**6).references:
                 package.chart(added.part).set_reference(
                     ref.where, ref.text.replace("Data!", "One!")
                 )
@@ -114,9 +116,22 @@ def mac(templates: Path) -> Path:
         "opened through AppleScript with alerts off, a file Excel would repair refused, and an "
         ".xlsx copy saved"
     )
+    PICTURES.mkdir(parents=True, exist_ok=True)
+
+    def body(case: str) -> str:
+        """A picture of the screen, the workbook in front, for a template with and without its
+        parts; taken outside Excel, whose sandbox writes only in its container."""
+        if not case.startswith(("template_", "bare_")):
+            return ""
+        shot = str(PICTURES / f"{case}.png").replace('"', '\\"')
+        return (
+            f'activate\nend tell\ndelay 3\ndo shell script "screencapture -x \\"{shot}\\""\n'
+            'tell application "Microsoft Excel"\n'
+        )
+
     return pivot_totals.mac_refreshes(SUITE, "capture/chart_add.py", list(CASES), base,
                                       lambda _: None, method, pivot_chart_unlink.records,
-                                      body=lambda _: "")  # fmt: skip
+                                      body=body)  # fmt: skip
 
 
 if __name__ == "__main__":

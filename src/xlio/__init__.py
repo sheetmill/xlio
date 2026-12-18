@@ -9,7 +9,7 @@ capture in ``tests/captures/windows/``; ``CAPTURING.md`` lists them.
 from xlio import ns, presets
 from xlio._book import CalcProperties, DefinedName
 from xlio._cells import Cell, CellType, Formula
-from xlio._chart_templates import ChartTemplate, chart_template
+from xlio._chart_templates import chart_template
 from xlio._charts import (
     CachePoint,
     Chart,
@@ -246,7 +246,6 @@ __all__ = [
     "ChartGroup",
     "ChartReference",
     "ChartSeries",
-    "ChartTemplate",
     "ChartTitle",
     "Color",
     "ColorFilter",
