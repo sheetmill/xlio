@@ -209,6 +209,7 @@ __all__ = [
     "Areas",
     "Change",
     "Chart",
+    "ChartGradient",
     "ColumnChange",
     "DrawingBox",
     "NoteBox",
@@ -225,6 +226,40 @@ __all__ = [
     "image_type",
     "open",
 ]
+
+
+@dataclasses.dataclass(frozen=True)
+class ChartGradient:
+    """A linear gradient fill for :meth:`Chart.set_series`, as Shape Fill > Gradient makes one.
+
+    Attributes:
+        stops: From 2 to 10 stops, each its position along the gradient, from 0 to 1, and its
+            color, as :meth:`Chart.set_series` takes one; the positions do not decrease.
+        angle: The gradient's direction in degrees, clockwise from left to right: 90 is down.
+    """
+
+    stops: Sequence[tuple[float, ColorSpec]]
+    angle: float = 90.0
+
+    def __post_init__(self) -> None:
+        places = [p for p, _ in self.stops]
+        if not 2 <= len(places) <= 10:
+            raise ValueError(f"a gradient has from 2 to 10 stops, not {len(places)}")
+        if not all(0 <= p <= 1 for p in places) or places != sorted(places):
+            raise ValueError("a gradient's stops go from 0 to 1 in order")
+        if not 0 <= self.angle < 360:
+            raise ValueError(f"a gradient's angle is from 0 to less than 360: {self.angle!r}")
+        for _, color in self.stops:
+            _fill_color(color)
+
+
+def _gradient_fill(gradient: ChartGradient) -> bytes:
+    """A gradient as Excel writes one (capture ``chart_additions``, both platforms)."""
+    stops = b"".join(b'<a:gs pos="%d">%s</a:gs>' % (round(p * 100_000), _fill_color(color))
+                     for p, color in gradient.stops)  # fmt: skip
+    return (b'<a:gradFill flip="none" rotWithShape="1"><a:gsLst>' + stops + b"</a:gsLst>"
+            b'<a:lin ang="%d" scaled="1"/><a:tileRect/></a:gradFill>'
+            % round(gradient.angle * 60_000))  # fmt: skip
 
 
 class AddedChart(NamedTuple):
@@ -4859,7 +4894,7 @@ class Chart:
         marker: str | None = None,
         smooth: bool | None = None,
         line: bool | None = None,
-        color: ColorSpec | Literal["auto"] | None = None,
+        color: ColorSpec | ChartGradient | Literal["auto"] | None = None,
     ) -> None:
         """Give the series at ``where`` a marker, smoothing, a line or a fill color.
 
@@ -4870,7 +4905,8 @@ class Chart:
         without a style part a marker added has no color, as Excel writes it
         (``tests/captures/xlcraft/``). ``color`` fills the series of a
         bar, pie or area chart, its outline and effects kept, and ``"auto"`` gives it back Excel's
-        automatic fill (capture ``chart_format``, both platforms). Checked when the
+        automatic fill (capture ``chart_format``, both platforms); a :class:`ChartGradient`
+        fills it with a gradient (capture ``chart_additions``). Checked when the
         package is written: ``KeyError`` for a place without a series, ``ValueError`` for a
         value not recorded for its chart type.
 
@@ -4879,11 +4915,168 @@ class Chart:
         """
         if marker not in (None, "circle", "none"):
             raise ValueError(f"a marker is circle or none: {marker!r} is not recorded")
-        fill = color if color is None or color == "auto" else _fill_color(color)
+        fill: object = color
+        if isinstance(color, ChartGradient):
+            fill = _gradient_fill(color)
+        elif color is not None and color != "auto":
+            fill = _fill_color(color)
         values = {"marker": marker, "smooth": smooth, "line": line, "color": fill}
         self._changes().looks.setdefault(where, {}).update(
             {k: v for k, v in values.items() if v is not None}
         )
+
+    def add_trendline(
+        self,
+        series: str,
+        type: TrendlineType = "linear",  # noqa: A002 (the setter's agreed name)
+        *,
+        order: int | None = None,
+        period: int | None = None,
+        name: str | None = None,
+        forward: float | None = None,
+        backward: float | None = None,
+        intercept: float | None = None,
+        disp_r_sqr: bool | None = None,
+        disp_eq: bool | None = None,
+    ) -> str:
+        """Add a trendline to the series at ``series``, after those it has; its place.
+
+        As Excel's Add Chart Element > Trendline and the Format Trendline pane do (capture
+        ``chart_additions``, both platforms): a dotted line in the series' color, without a look in
+        a stored chart that has no style part. Written into the part at once, with the changes
+        waiting, so the places of the changes made after it read the part as it then is.
+
+        Args:
+            series: The series' place (``ChartSeries.where``), in a bar, column, line or scatter
+                chart that is not stacked.
+            type: ``linear``, ``exp``, ``log``, ``poly``, ``power`` or ``movingAvg``.
+            order: A polynomial's order, from 2 (the default) to 6.
+            period: A moving average's period, from 2 (the default) to 255.
+            name: Its name in the legend; ``None``: Excel's own (``Linear (Sales)``).
+            forward: How far it goes on past the data, in periods.
+            backward: How far it starts before the data, in periods.
+            intercept: Where it crosses the value axis (linear, exponential and polynomial).
+            disp_r_sqr: Show R-squared beside it.
+            disp_eq: Show its equation beside it. Excel computes both as it draws the chart.
+
+        Raises:
+            KeyError: No series at ``series``.
+            ValueError: Another chart type or a stacked group; an option the type does not take,
+                or one out of Excel's bounds; a chart whose style part's look is not modelled.
+        """
+        values = {"type": type, "order": order, "period": period, "name": name,
+                  "forward": forward, "backward": backward, "intercept": intercept,
+                  "disp_r_sqr": disp_r_sqr, "disp_eq": disp_eq}  # fmt: skip
+        if name is not None:
+            _xml_text("a trendline's name", name)
+        data, back, style, bare = self._read_now()
+        data, place = _charts.with_trendline(data, self.part, series, values, style, bare=bare)
+        self._package._edit.set(self.part, back(data))
+        return place
+
+    def set_trendline(
+        self,
+        where: str,
+        *,
+        type: TrendlineType | None = None,  # noqa: A002 (the setter's agreed name)
+        order: int | None = None,
+        period: int | None = None,
+        name: str | None = None,
+        forward: float | None = None,
+        backward: float | None = None,
+        intercept: float | Literal["auto"] | None = None,
+        disp_r_sqr: bool | None = None,
+        disp_eq: bool | None = None,
+    ) -> None:
+        """Change the trendline at ``where``, the options as :meth:`add_trendline` takes them.
+
+        ``None`` leaves an option as it is. The name ``"auto"`` and the intercept ``"auto"`` are
+        Excel's own again, a forecast of 0 is none. Its look stays; another type keeps what the
+        new one takes too, as Excel keeps it (capture ``chart_additions``, ``trend_retyped``).
+        Written into the part at once.
+
+        Raises:
+            KeyError: No trendline at ``where`` (``ChartTrendline.where``).
+            ValueError: As for :meth:`add_trendline`.
+        """
+        values = {"type": type, "order": order, "period": period, "name": name,
+                  "forward": forward, "backward": backward, "intercept": intercept,
+                  "disp_r_sqr": disp_r_sqr, "disp_eq": disp_eq}  # fmt: skip
+        if name is not None:
+            _xml_text("a trendline's name", name)
+        data, back, _, bare = self._read_now()
+        data = _charts.with_trendline_set(data, self.part, where, values, bare=bare)
+        self._package._edit.set(self.part, back(data))
+
+    def remove_trendline(self, where: str) -> None:
+        """Remove the trendline at ``where`` (``ChartTrendline.where``).
+
+        Written into the part at once: the series' later trendlines move one place up.
+
+        Raises:
+            KeyError: No trendline at ``where``.
+        """
+        if not _charts.TRENDLINE_PLACE.fullmatch(where):
+            raise KeyError(f"{self.part}: no trendline at {where!r}")
+        data, back, _, _ = self._read_now()
+        self._package._edit.set(self.part, back(_charts.without(data, self.part, where)))
+
+    def set_error_bars(
+        self,
+        series: str,
+        err_val_type: ErrorValueType | None,
+        *,
+        err_dir: Literal["x", "y"] | None = None,
+        err_bar_type: Literal["both", "plus", "minus"] = "both",
+        val: float | None = None,
+        plus: float | tuple[str, xlio.NumCache | None] | None = None,
+        minus: float | tuple[str, xlio.NumCache | None] | None = None,
+        no_end_cap: bool = False,
+    ) -> None:
+        """Give the series at ``series`` error bars in one direction, in place of those it has.
+
+        As Excel's Add Chart Element > Error Bars and the Format Error Bars pane do (capture
+        ``chart_additions``, both platforms). Excel's menu gives a scatter series both directions:
+        here, two calls. Error bars already in that direction keep their look. Written into the
+        part at once.
+
+        Args:
+            series: The series' place (``ChartSeries.where``), in a bar, column, line or scatter
+                chart.
+            err_val_type: What the amount is: ``fixedVal``, ``percentage``, ``stdDev`` (standard
+                deviations), ``stdErr`` (the standard error) or ``cust``; ``None`` removes the
+                series' error bars in that direction.
+            err_dir: ``x`` or ``y``, needed for a scatter series; the others have ``y`` alone,
+                written for a line and left out for a bar or column, as Excel does.
+            err_bar_type: Which way they go.
+            val: The amount: needed for ``fixedVal``, 5 for ``percentage`` and 1 for ``stdDev``
+                unless given.
+            plus: For ``cust``, the amount upward (or to the right): a number for every point, or
+                a range's reference and its cache.
+            minus: For ``cust``, the amount downward (or to the left), likewise.
+            no_end_cap: Without the caps at their ends.
+
+        Raises:
+            KeyError: No series at ``series``.
+            ValueError: Another chart type, a direction it does not have or none given for a
+                scatter series; an amount its type does not take, lacks or a negative one; a
+                chart whose style part's look is not modelled.
+        """
+        change = _error_bars(err_val_type, err_dir, err_bar_type, val, plus, minus, no_end_cap)
+        data, back, style, bare = self._read_now()
+        data = _charts.with_error_bars(data, self.part, series, change, style, bare=bare)
+        self._package._edit.set(self.part, back(data))
+
+    def _read_now(self) -> tuple[bytes, Callable[[bytes], bytes], bytes | None, bool]:
+        """The part, its waiting changes written, and what a change written at once needs.
+
+        What spells it back, its style part, and whether what Excel adds to it has no look.
+        """
+        self._settle()
+        package = self._package
+        data, back = _excel_s(package._edit.read(self.part), self.part)
+        style = package._chart_style(self.part)
+        return data, back, style, style is None and self.part not in package._added_charts
 
     def add_group(self, type: str, *, bar_dir: str | None = None, secondary: bool = False) -> str:  # noqa: A002 (the setter's agreed name)
         """Add an empty chart group of ``type`` (as the file names it) and return its place.
@@ -4999,6 +5192,61 @@ class Chart:
 
     def _changes(self) -> _ChartChanges:
         return self._package._chart_changes.setdefault(self.part, _ChartChanges())
+
+
+TrendlineType = Literal["linear", "exp", "log", "poly", "power", "movingAvg"]
+"""A trendline's type, as the file names it."""
+ErrorValueType = Literal["fixedVal", "percentage", "stdDev", "stdErr", "cust"]
+"""What the amount of error bars is, as the file names it."""
+
+
+def _error_bars(
+    kind: str | None,
+    way: str | None,
+    bars: str,
+    val: float | None,
+    plus: float | tuple[str, xlio.NumCache | None] | None,
+    minus: float | tuple[str, xlio.NumCache | None] | None,
+    no_end_cap: bool,
+) -> _charts.ErrorBarsChange:
+    """:meth:`Chart.set_error_bars`' arguments, checked."""
+    if way not in (None, "x", "y") or bars not in ("both", "plus", "minus"):
+        raise ValueError(f"error bars along {way!r}, {bars!r}: x or y, and both, plus or minus")
+    if kind is not None and kind not in get_args(ErrorValueType):
+        raise ValueError(f"error bars of {kind!r}: one of {', '.join(get_args(ErrorValueType))}")
+    custom = {"plus": plus, "minus": minus}
+    if kind != "cust" and (plus is not None or minus is not None):
+        raise ValueError("plus and minus amounts are for error bars of cust")
+    if kind == "cust":
+        lacking = [k for k, v in custom.items() if v is None and bars in ("both", k)]
+        if lacking:
+            raise ValueError(f"custom error bars without their {' and '.join(lacking)}")
+    if val is not None and kind in (None, "stdErr", "cust"):
+        raise ValueError(f"an amount for error bars of {kind}, which take none")
+    if val is None:
+        if kind == "fixedVal":
+            raise ValueError("error bars of a fixed value without val")
+        val = {"percentage": 5.0, "stdDev": 1.0}.get(kind or "")
+    for amount in (val, plus, minus):
+        if isinstance(amount, (int, float)) and not 0 <= amount < float("inf"):
+            raise ValueError(f"error bars of {amount!r}: an amount is not negative")
+
+    def data(
+        amount: float | tuple[str, xlio.NumCache | None] | None,
+    ) -> _charts.DataChange | None:
+        if amount is None:
+            return None
+        if isinstance(amount, tuple):
+            reference, cache = amount
+            _xml_text("an error amount", reference)
+            if cache is not None:
+                _charts.checked(cache)
+                _cache_text("an error amount", cache)
+            return _charts.DataChange("numRef", reference, cache)
+        point = xlio.CachePoint(0, _charts._number(amount).decode())
+        return _charts.DataChange("numLit", cache=xlio.NumCache("General", 1, (point,)))
+
+    return _charts.ErrorBarsChange(kind, way, bars, val, data(plus), data(minus), no_end_cap)
 
 
 _SCHEME = ("bg1", "tx1", "bg2", "tx2", "accent1", "accent2", "accent3", "accent4", "accent5",

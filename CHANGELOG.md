@@ -85,6 +85,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   formatting, as Excel does for a series given other cells; `xlio.edit.Sheet.remove_chart(name)`,
   or `remove_chart(part=...)` where two charts of a sheet have one name, removes a chart with its
   parts.
+- Trendlines, error bars and gradient fills of a chart's series are read: `ChartSeries.trendlines`
+  (`ChartTrendline`), `ChartSeries.error_bars` (`ChartErrorBars`) and `ChartSeries.fill` (a
+  `DrawingFill`). They are no longer listed in `Chart.unparsed`, but their looks still are.
+- `xlio.edit.Chart.add_trendline(series, type)`, `set_trendline(where)` and
+  `remove_trendline(where)` add, change and remove a trendline of a bar, column, line or scatter
+  series: each of Excel's six types, its order or period, name, forecasts, intercept, equation
+  and R-squared. `set_error_bars(series, err_val_type, err_dir=...)` gives a series error bars in
+  one direction, or removes them. `set_series(where, color=ChartGradient(stops, angle))` fills a
+  series with a linear gradient. All are written as Excel writes them on both platforms.
 - `xlio.edit.Chart.remove_data(where)` removes a series' name, categories or x values (`tx`,
   `cat`, `xVal`), as Excel writes a chart of numbers alone; `set_pivot_source(name)` sets the
   table a pivot chart's `pivotSource` names, the rest of the part kept.

@@ -304,7 +304,7 @@ def _steps() -> dict[str, list[dict[str, object]]]:
             cells, insert, _ = chart_template.CASES[INSERTED[chart]]
             first = [{"key": "alt"}, "N", *insert, _W]
         # a Format pane closed by its own menu: Ctrl+Space, Close
-        pane = {"key": "end"} in keys or keys[-len(_PANE_FILL) :] == _PANE_FILL or "45" in keys
+        pane = "M" in keys
         close = [{"chord": ["ctrl", "space"]}, _W, "c", _W] if pane else []
         after = [{"picture": case.replace("_", "")}, *close, _ESCAPE]
         out[case] = [{"op": "press_keys", "sheet": "Data", "select": cells,

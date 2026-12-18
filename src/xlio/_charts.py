@@ -30,7 +30,8 @@ from dataclasses import dataclass, field
 from typing import Literal
 from xml.sax.saxutils import escape
 
-from xlio._drawing import DrawingObject
+from xlio._drawing import DrawingFill, DrawingObject
+from xlio._drawing import _fill as _read_fill
 from xlio._package import LimitError, PackageError
 from xlio._types import Unparsed, finite, flag, integer, local
 
@@ -39,10 +40,12 @@ __all__ = [
     "Chart",
     "ChartAxis",
     "ChartData",
+    "ChartErrorBars",
     "ChartGroup",
     "ChartReference",
     "ChartSeries",
     "ChartTitle",
+    "ChartTrendline",
     "DataChange",
     "ExtensionChange",
     "MultiLevelStrCache",
@@ -149,8 +152,69 @@ class ChartData:
 
 
 @dataclass(frozen=True, slots=True)
+class ChartTrendline:
+    """A trendline of a series (``c:trendline``), each value as stored or ``None`` where absent.
+
+    Attributes:
+        type: ``trendlineType``: ``linear``, ``exp``, ``log``, ``poly``, ``power`` or
+            ``movingAvg``.
+        name: The name typed in, or ``None`` for Excel's own (``Linear (Sales)``).
+        order: A polynomial's order.
+        period: A moving average's period.
+        forward: How far it goes on past the data, in the x axis's units (periods).
+        backward: How far it starts before the data.
+        intercept: Where it crosses the value axis, if set.
+        disp_r_sqr: R-squared is shown beside it (``dispRSqr``).
+        disp_eq: Its equation is shown beside it (``dispEq``).
+    """
+
+    where: str
+    type: str | None
+    name: str | None = None
+    order: int | None = None
+    period: int | None = None
+    forward: float | None = None
+    backward: float | None = None
+    intercept: float | None = None
+    disp_r_sqr: bool | None = None
+    disp_eq: bool | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChartErrorBars:
+    """A series' error bars in one direction (``c:errBars``), each value as stored.
+
+    Attributes:
+        err_dir: ``errDir``: ``x`` or ``y``; ``None`` where absent, as in a bar or column chart.
+        err_bar_type: ``errBarType``: ``both``, ``plus`` or ``minus``.
+        err_val_type: ``errValType``, what the amount is: ``fixedVal``, ``percentage``,
+            ``stdDev``, ``stdErr`` or ``cust``.
+        no_end_cap: ``noEndCap``.
+        val: The amount, of a fixed value, a percentage or a number of standard deviations.
+        plus: A custom amount upward (or to the right).
+        minus: A custom amount downward (or to the left).
+    """
+
+    where: str
+    err_dir: str | None
+    err_bar_type: str | None
+    err_val_type: str | None
+    no_end_cap: bool | None = None
+    val: float | None = None
+    plus: ChartData | None = None
+    minus: ChartData | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class ChartSeries:
-    """A series (``c:ser``) and the data it reads."""
+    """A series (``c:ser``) and the data it reads.
+
+    Attributes:
+        trendlines: Its trendlines, in file order.
+        error_bars: Its error bars, in file order: a scatter or bubble series may have them in
+            each direction.
+        fill: Its own fill (``spPr``'s), or ``None`` without one.
+    """
 
     where: str
     idx: int | None
@@ -161,6 +225,9 @@ class ChartSeries:
     x_val: ChartData | None = None
     y_val: ChartData | None = None
     bubble_size: ChartData | None = None
+    trendlines: tuple[ChartTrendline, ...] = ()
+    error_bars: tuple[ChartErrorBars, ...] = ()
+    fill: DrawingFill | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -588,15 +655,54 @@ def _group(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartGroup:
 
 def _series(r: _Reader, e: ET.Element, at: _At) -> ChartSeries:
     held: dict[str, ChartData] = {}
+    trendlines, bars = [], []
     for c in e:
         name = local(c.tag) if c.tag.startswith("{" + C) else None
         if name in _DATA:
             held[name] = r.data(c, at(c))
+        elif name == "trendline":
+            trendlines.append(_trendline(r, c, at))
+        elif name == "errBars":
+            bars.append(_error_bars(r, c, at))
         elif name not in ("idx", "order"):
             r.skip(c, at(c))
+    look = _child(e, "spPr")
     return ChartSeries(
         at(e), _int(e, "idx"), _int(e, "order"), held.get("tx"), held.get("cat"), held.get("val"),
-        held.get("xVal"), held.get("yVal"), held.get("bubbleSize"),
+        held.get("xVal"), held.get("yVal"), held.get("bubbleSize"), tuple(trendlines),
+        tuple(bars), _read_fill(look) if look is not None else None,
+    )  # fmt: skip
+
+
+def _real(element: ET.Element, name: str) -> float | None:
+    value = finite(_val(_child(element, name)), float("nan"))
+    return value if value == value else None
+
+
+def _trendline(r: _Reader, e: ET.Element, at: _At) -> ChartTrendline:
+    for c in e:
+        if local(c.tag) not in _TRENDLINE_ORDER or local(c.tag) in ("spPr", "trendlineLbl"):
+            r.skip(c, at(c))
+    name = _child(e, "name")
+    return ChartTrendline(
+        at(e), _val(_child(e, "trendlineType")), (name.text or "") if name is not None else None,
+        _int(e, "order"), _int(e, "period"), _real(e, "forward"), _real(e, "backward"),
+        _real(e, "intercept"), _flag(e, "dispRSqr"), _flag(e, "dispEq"),
+    )  # fmt: skip
+
+
+def _error_bars(r: _Reader, e: ET.Element, at: _At) -> ChartErrorBars:
+    custom = {}
+    for c in e:
+        name = local(c.tag)
+        if name in ("plus", "minus"):
+            custom[name] = r.data(c, at(c))
+        elif name not in ("errDir", "errBarType", "errValType", "noEndCap", "val"):
+            r.skip(c, at(c))
+    return ChartErrorBars(
+        at(e), _val(_child(e, "errDir")), _val(_child(e, "errBarType")),
+        _val(_child(e, "errValType")), _flag(e, "noEndCap"), _real(e, "val"), custom.get("plus"),
+        custom.get("minus"),
     )  # fmt: skip
 
 
@@ -1696,14 +1802,19 @@ def _fill_change(
     kind: str,
     color: object,
 ) -> tuple[int, int, bytes]:
-    """The series' fill made ``color`` (a DrawingML color element), its outline and effects kept.
+    """The series' fill made ``color``, its outline and effects kept.
+
+    ``color`` is a DrawingML color element, or a gradient fill whole (capture
+    ``chart_additions``).
 
     As Excel writes one (``tests/captures/xlcraft/``, case ``series_color``); ``None`` takes
     the fill out, for Excel's automatic one (capture ``chart_format``).
     """
     if kind in ("lineChart", "scatterChart", "radarChart", "stockChart"):
         raise ValueError(f"{part}: a fill color for a series of a {kind}, which has a line")
-    new = b"<a:solidFill>" + color + b"</a:solidFill>" if isinstance(color, bytes) else b""
+    new = color if isinstance(color, bytes) else b""
+    if new and not new.startswith(b"<a:gradFill"):
+        new = b"<a:solidFill>" + new + b"</a:solidFill>"
     held = next((places[p] for f in _FILLS if (p := f"{where}/spPr/a:{f}") in places), None)
     if held is not None:
         return (*held, new)
@@ -1769,6 +1880,262 @@ def without_series(data: bytes, part: str, where: str) -> bytes:
     for k, (_, held) in enumerate(sorted(orders)):
         changes.append((*held, re.sub(rb'val="\d+"', b'val="%d"' % k, data[slice(*held)])))
     return _applied(data, changes)
+
+
+# a trendline's elements and a series', in the schema's order
+_TRENDLINE_ORDER = ("name", "spPr", "trendlineType", "order", "period", "forward", "backward",
+                    "intercept", "dispRSqr", "dispEq", "trendlineLbl", "extLst")  # fmt: skip
+_SERIES_ORDER = (
+    "idx", "order", "tx", "spPr", "invertIfNegative", "pictureOptions", "marker", "explosion",
+    "dPt", "dLbls", "trendline", "errBars", "cat", "val", "xVal", "yVal", "shape", "smooth",
+    "bubbleSize", "bubble3D", "extLst",
+)  # fmt: skip
+_SERIES_PLACE = re.compile(r"(chart/plotArea/(\w+Chart)(?:\[\d+\])?)/ser(?:\[\d+\])?")
+TRENDLINE_PLACE = re.compile(_SERIES_PLACE.pattern + r"/trendline(?:\[\d+\])?")
+# the chart types Excel was recorded giving a trendline and error bars
+_FITTED = ("barChart", "lineChart", "scatterChart")
+# what each type of trendline takes besides a name
+_TRENDLINE_OPTIONS = {
+    "linear": ("forward", "backward", "intercept", "disp_r_sqr", "disp_eq"),
+    "exp": ("forward", "backward", "intercept", "disp_r_sqr", "disp_eq"),
+    "log": ("forward", "backward", "disp_r_sqr", "disp_eq"),
+    "poly": ("order", "forward", "backward", "intercept", "disp_r_sqr", "disp_eq"),
+    "power": ("forward", "backward", "disp_r_sqr", "disp_eq"),
+    "movingAvg": ("period",),
+}
+_TRENDLINE_ELEMENTS = {"name": "name", "order": "order", "period": "period", "forward": "forward",
+                       "backward": "backward", "intercept": "intercept",
+                       "disp_r_sqr": "dispRSqr", "disp_eq": "dispEq"}  # fmt: skip
+
+
+def _fitted_series(
+    data: bytes, part: str, places: Mapping[str, tuple[int, int]], where: str, what: str
+) -> str:
+    """The chart type of the series at ``where``, one that Excel gives ``what``.
+
+    Raises:
+        KeyError: No series at ``where``.
+        ValueError: A chart type Excel was not recorded giving it.
+    """
+    found = _SERIES_PLACE.fullmatch(where)
+    if found is None or where not in places:
+        raise KeyError(f"{part}: no series at {where!r}")
+    if found[2] not in _FITTED:
+        raise ValueError(f"{part}: {what} for a series of a {found[2]}: not recorded")
+    return found[2]
+
+
+def with_trendline(
+    data: bytes,
+    part: str,
+    where: str,
+    values: Mapping[str, object],
+    style: bytes | None,
+    *,
+    bare: bool = False,
+) -> tuple[bytes, str]:
+    """The part with a trendline added to the series at ``where``, after those it has; its place.
+
+    As Excel writes one (capture ``chart_additions``, both platforms): a dotted 1.5 pt line in the
+    series' color (``bare``, without a look), no equation or R-squared unless asked for.
+    ``values`` as :func:`with_trendline_set` takes them, ``type`` among them.
+
+    Raises:
+        KeyError: No series at ``where``.
+        ValueError: A series of a chart type not recorded or of a stacked group, where Excel
+            allows none; a value the type does not take.
+    """
+    _, places = spans(data, part)
+    _fitted_series(data, part, places, where, "a trendline")
+    group = where.rpartition("/")[0]
+    stacked = places.get(f"{group}/grouping")
+    if stacked is not None and b"tacked" in data[slice(*stacked)]:
+        raise ValueError(f"{part}: a trendline for a series of a stacked group, which Excel "
+                         "gives none")  # fmt: skip
+    look = b""
+    if not bare:
+        default_look(style, "a trendline")
+        look = (b'<c:spPr><a:ln w="19050" cap="rnd"><a:solidFill>'
+                + _series_color(data, places, where)
+                + b'</a:solidFill><a:prstDash val="sysDot"/></a:ln><a:effectLst/></c:spPr>'
+                )  # fmt: skip
+    new = (b"<c:trendline>" + look + b'<c:trendlineType val="linear"/><c:dispRSqr val="0"/>'
+           b'<c:dispEq val="0"/></c:trendline>')  # fmt: skip
+    held = [p for p in places if re.fullmatch(re.escape(where) + r"/trendline(?:\[\d+\])?", p)]
+    if held:
+        spot = max(places[p][1] for p in held)
+        change = (spot, spot, new)
+    else:
+        change = _put(data, places, where, "trendline", new, _SERIES_ORDER)
+    place = f"{where}/trendline" + (f"[{len(held)}]" if held else "")
+    return with_trendline_set(_applied(data, [change]), part, place, values, bare=bare), place
+
+
+def with_trendline_set(
+    data: bytes, part: str, where: str, values: Mapping[str, object], *, bare: bool = False
+) -> bytes:
+    """The part with the trendline at ``where`` given ``values``, by the setter's names.
+
+    ``type`` changed takes out the order or period the new one does not have; ``"auto"`` takes a
+    name or an intercept out, 0 a forecast. With an equation or R-squared shown it has a label,
+    in Excel's look unless ``bare``; with neither, none (capture ``chart_additions``).
+
+    Raises:
+        KeyError: No trendline at ``where``.
+        ValueError: A value its type does not take, or one out of Excel's bounds.
+    """
+    root, places = spans(data, part)
+    if not TRENDLINE_PLACE.fullmatch(where) or where not in places:
+        raise KeyError(f"{part}: no trendline at {where!r}")
+    held = places.get(f"{where}/trendlineType")
+    said = re.search(rb'val="(\w+)"', data[slice(*held)]) if held is not None else None
+    kind = str(values.get("type") or (said[1].decode() if said is not None else "linear"))
+    if kind not in _TRENDLINE_OPTIONS:
+        raise ValueError(f"a trendline's type is one of {', '.join(_TRENDLINE_OPTIONS)}: {kind!r}")
+    takes = ("name", *_TRENDLINE_OPTIONS[kind])
+    given = {k: v for k, v in values.items() if v is not None and k != "type"}
+    for name, value in given.items():
+        if name not in takes and value is not False and value != "auto":
+            raise ValueError(f"a trendline of type {kind} takes no {name}")
+    new: dict[str, bytes] = {"trendlineType": b'<c:trendlineType val="%s"/>' % kind.encode()}
+    for name, element in _TRENDLINE_ELEMENTS.items():
+        value = given.get(name)
+        if name in ("disp_r_sqr", "disp_eq"):
+            if value is not None or name not in takes:
+                new[element] = b'<c:%s val="%d"/>' % (element.encode(), bool(value))
+        elif value == "auto" or name not in takes or (name.endswith("ward") and value == 0):
+            new[element] = b""
+        elif name == "name" and value is not None:
+            new[element] = b"<c:name>" + escape(str(value)).encode() + b"</c:name>"
+        elif name in ("order", "period"):
+            low, high = (2, 6) if name == "order" else (2, 255)
+            if value is None and f"{where}/{element}" in places:
+                continue
+            number = 2 if value is None else value
+            if not isinstance(number, int) or not low <= number <= high:
+                raise ValueError(f"a trendline's {name} is from {low} to {high}: {number!r}")
+            new[element] = b'<c:%s val="%d"/>' % (element.encode(), number)
+        elif value is not None:
+            real = float(value)  # type: ignore[arg-type]
+            if real != real or abs(real) == float("inf") or (name != "intercept" and real < 0):
+                raise ValueError(f"a trendline's {name}: {value!r}")
+            new[element] = b'<c:%s val="%s"/>' % (element.encode(), _number(real))
+    changes = [_put(data, places, where, e, x, _TRENDLINE_ORDER) for e, x in new.items()]
+    data = _spliced(data, changes, _TRENDLINE_ORDER)
+    _, places = spans(data, part)
+    label = places.get(f"{where}/trendlineLbl")
+    shown = any(
+        re.search(rb'val="(?:1|true)"', data[slice(*places[p])])
+        for e in ("dispRSqr", "dispEq") if (p := f"{where}/{e}") in places
+    )  # fmt: skip
+    if not shown and label is not None:
+        return _applied(data, [(*label, b"")])
+    if shown and label is None:
+        lang = _lang(root).encode()
+        look = b"" if bare else _TRENDLINE_LABEL % {b"lang": lang}
+        made = (b'<c:trendlineLbl><c:numFmt formatCode="General" sourceLinked="0"/>' + look
+                + b"</c:trendlineLbl>")  # fmt: skip
+        return _applied(data, [_put(data, places, where, "trendlineLbl", made, _TRENDLINE_ORDER)])
+    return data
+
+
+_TRENDLINE_LABEL = (
+    b"<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:txPr>"
+    b'<a:bodyPr rot="0" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" '
+    b'anchor="ctr" anchorCtr="1"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900" b="0" i="0" '
+    b'u="none" strike="noStrike" kern="1200" baseline="0"><a:solidFill><a:schemeClr val="tx1">'
+    b'<a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr></a:solidFill>'
+    b'<a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr>'
+    b'</a:pPr><a:endParaRPr lang="%(lang)s"/></a:p></c:txPr>'
+)
+_ERROR_LOOK = (
+    b'<c:spPr><a:noFill/><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill>'
+    b'<a:schemeClr val="tx1"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:schemeClr>'
+    b"</a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr>"
+)
+
+
+@dataclass(frozen=True)
+class ErrorBarsChange:
+    """Error bars in one direction, checked against the series when written."""
+
+    err_val_type: str | None
+    err_dir: str | None = None
+    err_bar_type: str = "both"
+    val: float | None = None
+    plus: DataChange | None = None
+    minus: DataChange | None = None
+    no_end_cap: bool = False
+
+
+def with_error_bars(
+    data: bytes,
+    part: str,
+    where: str,
+    change: ErrorBarsChange,
+    style: bytes | None,
+    *,
+    bare: bool = False,
+) -> bytes:
+    """The part with the series at ``where`` given error bars in one direction, or rid of them.
+
+    As Excel writes them (capture ``chart_additions``, both platforms): ``errDir`` for a line
+    (``y``) or scatter series, none for a bar or column's; the look kept of those it had in that
+    direction, else Excel's (``bare``, none). ``x`` comes before ``y``.
+
+    Raises:
+        KeyError: No series at ``where``.
+        ValueError: A series of a chart type not recorded, or a direction it does not have.
+    """
+    _, places = spans(data, part)
+    kind = _fitted_series(data, part, places, where, "error bars")
+    way = change.err_dir
+    if kind == "scatterChart":
+        if way is None:
+            raise ValueError("a scatter series has error bars in two directions: give err_dir, "
+                             "x or y")  # fmt: skip
+    elif way == "x":
+        raise ValueError(f"{part}: error bars along x for a series of a {kind}, which has none")
+    held = {}
+    for p in places:
+        if re.fullmatch(re.escape(where) + r"/errBars(?:\[\d+\])?", p):
+            side = places.get(f"{p}/errDir")
+            held["x" if side is not None and b'"x"' in data[slice(*side)] else "y"] = p
+    mine = held.get(way or "y")
+    if change.err_val_type is None:
+        return data if mine is None else _applied(data, [(*places[mine], b"")])
+    look = b""
+    if mine is not None:
+        kept = places.get(f"{mine}/spPr")
+        look = data[slice(*kept)] if kept is not None else b""
+    elif not bare:
+        default_look(style, "error bars")
+        look = _ERROR_LOOK
+    said = b"" if kind == "barChart" else b'<c:errDir val="%s"/>' % (way or "y").encode()
+    said += (b'<c:errBarType val="%s"/><c:errValType val="%s"/><c:noEndCap val="%d"/>'
+             % (change.err_bar_type.encode(), change.err_val_type.encode(), change.no_end_cap)
+             )  # fmt: skip
+    for name, amount in (("plus", change.plus), ("minus", change.minus)):
+        if amount is not None:
+            assert amount.cache is not None or amount.reference is not None
+            literal = amount.type == "numLit"
+            points = cache_xml(amount.cache, b"c:", literal) if amount.cache is not None else b""
+            if not literal:
+                text = escape(amount.reference or "").encode()
+                points = b"<c:numRef><c:f>" + text + b"</c:f>" + points + b"</c:numRef>"
+            said += b"<c:%s>%s</c:%s>" % (name.encode(), points, name.encode())
+    if change.val is not None:
+        said += b'<c:val val="%s"/>' % _number(change.val)
+    new = b"<c:errBars>" + said + look + b"</c:errBars>"
+    other = held.get("y" if way == "x" else "x")
+    if mine is not None:
+        place = (*places[mine], new)
+    elif other is not None:  # x first, as Excel writes the two
+        spot = places[other][0 if way == "x" else 1]
+        place = (spot, spot, new)
+    else:
+        place = _put(data, places, where, "errBars", new, _SERIES_ORDER)
+    return _applied(data, [place])
 
 
 _GROUP_PLACE = re.compile(r"chart/plotArea/(\w+Chart)(?:\[\d+\])?")

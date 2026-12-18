@@ -531,6 +531,12 @@ cell's rich text is a `RichString` of `Run`s.
 .. autoclass:: xlio.ChartData
    :members:
 
+.. autoclass:: xlio.ChartTrendline
+   :members:
+
+.. autoclass:: xlio.ChartErrorBars
+   :members:
+
 .. autoclass:: xlio.ChartAxis
    :members:
 
@@ -695,6 +701,13 @@ An editing layer over xlio's reading and writing; it may change in any minor rel
 
 .. autoclass:: xlio.edit.AddedChart
    :members:
+
+.. autoclass:: xlio.edit.ChartGradient
+   :members:
+
+.. autodata:: xlio.edit.TrendlineType
+
+.. autodata:: xlio.edit.ErrorValueType
 
 .. autofunction:: xlio.edit.image_size
 
