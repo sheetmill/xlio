@@ -54,18 +54,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Chart.set_group(where, grouping=..., gap_width=..., overlap=..., vary_colors=...)`
   sets a chart group's grouping and settings; a 100% stacked group shows its value axis in
   percent, as Excel does; an overlap the group lacks is added after its gap width, as Excel writes
-  its stacked bar charts.
+  its stacked bar charts; `vary_colors=True` colors a bar chart's one series by point.
 - `xlio.edit.Chart.set_axis(where, deleted=..., major_gridlines=..., minor_gridlines=...,
-  kind=..., min=..., max=..., major_unit=..., minor_unit=..., reversed=...)` removes an axis, adds
-  or removes its gridlines, makes a category axis a text or date axis, sets its bounds and units
-  and reverses a category axis, as Excel's Add Chart Element and Format Axis do; `set_data_labels(where, position=...,
+  kind=..., min=..., max=..., major_unit=..., minor_unit=..., number_format=...,
+  reversed=...)` removes an axis, adds
+  or removes its gridlines, makes a category axis a text or date axis, sets its bounds, units
+  and number format and reverses a category axis, as Excel's Add Chart Element and Format Axis do; `set_data_labels(where, position=...,
   show_val=...)` shows a bar, column, line, scatter or pie chart's values in data labels at a position, or none, as
   Add Chart Element > Data Labels does; `set_series(where, marker=..., smooth=..., line=...)`
   gives a line series circle markers and a scatter series smooth or straight lines, as Excel's
   galleries write them. New gridlines and labels take Excel's look on charts without a style part
   and on Insert > Chart's own styles (201, 216, 227, 240, 251); other styles are refused.
-  Settings whose form Excel was not yet recorded writing (an axis's number format; labels' other
-  contents) are refused.
+  Settings whose form Excel was not yet recorded writing (labels' other contents) are refused.
 - `xlio.edit.Chart.remove_data(where)` removes a series' name, categories or x values (`tx`,
   `cat`, `xVal`), as Excel writes a chart of numbers alone; `set_pivot_source(name)` sets the
   table a pivot chart's `pivotSource` names, the rest of the part kept.

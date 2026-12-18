@@ -215,8 +215,7 @@ def test_a_series_is_formatted_as_excel_s_gallery_formats_it(folder, case, kind,
 
 @pytest.mark.parametrize(
     ("call", "message"),
-    [(lambda c: c.set_axis(_VAL, number_format="0.0"), "number_format"),
-     (lambda c: c.set_axis(_CAT, reversed=False), "reverse order removed"),
+    [(lambda c: c.set_axis(_CAT, reversed=False), "reverse order removed"),
      (lambda c: c.set_data_labels(_BAR, show_val=True), "ctr, inEnd"),
      (lambda c: c.set_data_labels(_BAR, position="t"), "ctr, inEnd"),
      (lambda c: c.set_data_labels(_BAR, show_val=False, position="ctr"), "take no position"),
@@ -377,12 +376,13 @@ def test_a_stacked_bar_chart_takes_the_overlap_excel_writes(folder, case, groupi
     assert _same(ours, excel)
 
 
-@pytest.mark.parametrize("folder", [""])  # tests/captures/windows/chart_features.tsv to come
+@pytest.mark.parametrize("folder", ["windows", ""])
 @pytest.mark.parametrize(
     ("case", "axis", "settings"),
     [("axis_cat_date", _CAT, {"kind": "date"}), ("axis_cat_reversed", _CAT, {"reversed": True}),
      ("axis_val_min", _VAL, {"min": 5}), ("axis_val_max", _VAL, {"max": 30}),
-     ("axis_val_major", _VAL, {"major_unit": 4}), ("axis_val_minor", _VAL, {"minor_unit": 1})],
+     ("axis_val_major", _VAL, {"major_unit": 4}), ("axis_val_minor", _VAL, {"minor_unit": 1}),
+     ("axis_val_format", _VAL, {"number_format": "0.0"})],
 )  # fmt: skip
 def test_an_axis_s_scale_is_set_as_excel_sets_it(folder, case, axis, settings):
     ours = _changed(xlio.chart_template("barChart"), lambda c: c.set_axis(axis, **settings))
@@ -473,3 +473,19 @@ def test_a_source_name_for_a_chart_that_is_no_pivot_chart_is_refused():
         package.chart(added.part).set_pivot_source("[a.xlsx]P!PT")
         with pytest.raises(KeyError, match="not a pivot chart"):
             package.save_to(io.BytesIO())
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_colors_are_varied_by_point_as_excel_varies_them(folder):
+    ours = _changed(xlio.chart_template("barChart"), lambda c: c.set_group(_BAR, vary_colors=True))
+    assert _same(ours, _excel("chart_features", folder, "vary_colors"))
+
+
+def test_varied_colors_count_the_points_the_same_edit_gives():
+    def change(chart):  # type: ignore[no-untyped-def]
+        chart.set_group(_BAR, vary_colors=True)
+        points = tuple(xlio.CachePoint(k, str(k)) for k in range(5))
+        chart.set_data(f"{_BAR}/ser/val", "numRef", reference="One!$B$2:$B$6",
+                       cache=xlio.NumCache("General", 5, points))  # fmt: skip
+
+    assert _changed(xlio.chart_template("barChart"), change).count("<c:dPt>") == 5

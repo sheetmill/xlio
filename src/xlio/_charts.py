@@ -1219,7 +1219,7 @@ _GRIDLINES = {
 }
 _AXIS = {"deleted": "delete", "major_gridlines": "majorGridlines",
          "minor_gridlines": "minorGridlines", "kind": "auto"}  # fmt: skip
-_SCALE = ("min", "max", "major_unit", "minor_unit", "reversed")
+_SCALE = ("min", "max", "major_unit", "minor_unit", "reversed", "number_format")
 
 
 def with_axis(data: bytes, part: str, where: str, values: Mapping[str, object]) -> bytes:
@@ -1307,6 +1307,14 @@ def _axis_scale(data: bytes, part: str, where: str, values: Mapping[str, object]
         if at is None:
             raise KeyError(f"{part}: units on the axis at {where!r}, which has no crossBetween")
         data = data[: at[1]] + new + data[at[1] :]
+    if "number_format" in values:
+        _, places = spans(data, part)
+        held = places.get(f"{where}/numFmt")
+        if held is None:
+            raise KeyError(f"{part}: no numFmt in the axis at {where!r}")
+        code = escape(str(values["number_format"]), {'"': "&quot;"}).encode()
+        new = b'<c:numFmt formatCode="' + code + b'" sourceLinked="0"/>'
+        data = data[: held[0]] + new + data[held[1] :]
     if values.get("reversed"):
         _, places = spans(data, part)
         if not re.fullmatch(r"chart/plotArea/catAx(?:\[\d+\])?", where):
@@ -1606,6 +1614,37 @@ def with_series_moved(data: bytes, part: str, where: str, group: str) -> tuple[b
         data = data[:spot] + moved + data[spot:]
     count = len(series)
     return data, f"{group}/ser" if count == 0 else f"{group}/ser[{count}]"
+
+
+def with_varied_points(data: bytes, part: str, group: str, colors: bytes | None) -> bytes:
+    """The part with the one series of the bar group at ``group`` colored by point.
+
+    As Excel's Vary colors by point writes it (capture ``chart_features``): the series' own
+    look gone, a ``dPt`` for each point of its values' cache holding that look in the color
+    the colors part (or Excel's defaults) gives the point. A group of another type, of several
+    series or of a series with points of its own is left as it is.
+
+    Raises:
+        ValueError: The series' values have no cache to count the points of.
+    """
+    _, places = spans(data, part)
+    ser = f"{group}/ser"
+    look = places.get(f"{ser}/spPr")
+    invert = places.get(f"{ser}/invertIfNegative")
+    if ("/barChart" not in group or f"{ser}[1]" in places or f"{ser}/dPt" in places
+            or look is None or invert is None):  # fmt: skip
+        return data
+    count = places.get(f"{ser}/val/numRef/numCache/ptCount")
+    if count is None:
+        raise ValueError(f"{part}: colors varied by point for values without a cache")
+    points = int(re.findall(rb'val="(\d+)"', data[slice(*count)])[0])
+    old, palette = _series_color(data, places, ser), _palette(colors)
+    sp = data[slice(*look)]
+    made = b"".join(
+        b'<c:dPt><c:idx val="%d"/><c:invertIfNegative val="0"/><c:bubble3D val="0"/>' % k
+        + sp.replace(old, _color(palette, k)) + b"</c:dPt>" for k in range(points))  # fmt: skip
+    data = data[: invert[1]] + made + data[invert[1] :]
+    return data[: look[0]] + data[look[1] :]
 
 
 def without(data: bytes, part: str, where: str) -> bytes:

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261218-011817-chart-features",
+  "job_id": "xlio-20261218-085337-chart-features",
   "package": "xlio",
   "purpose": "chart_features: insert a column chart, change one feature by the ribbon, save a copy",
   "requires": {
@@ -1589,66 +1589,16 @@
             },
             {
               "wait": 1
-            },
-            {
-              "key": "alt"
-            },
-            "JC",
-            {
-              "wait": 1
-            },
-            "A",
-            {
-              "wait": 1
-            },
-            "X",
-            {
-              "wait": 1
-            },
-            "M",
-            {
-              "wait": 2
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "down"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "down"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "escape"
             }
           ]
+        },
+        {
+          "op": "chart_axis",
+          "sheet": "Data",
+          "chart": "Chart 1",
+          "group": "primary",
+          "axis": "category",
+          "category_type": "time"
         },
         {
           "op": "save_as",
@@ -1681,78 +1631,16 @@
             },
             {
               "wait": 1
-            },
-            {
-              "key": "alt"
-            },
-            "JC",
-            {
-              "wait": 1
-            },
-            "A",
-            {
-              "wait": 1
-            },
-            "X",
-            {
-              "wait": 1
-            },
-            "M",
-            {
-              "wait": 2
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "space"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "escape"
             }
           ]
+        },
+        {
+          "op": "chart_axis",
+          "sheet": "Data",
+          "chart": "Chart 1",
+          "group": "primary",
+          "axis": "category",
+          "reverse_plot_order": true
         },
         {
           "op": "save_as",
@@ -1785,94 +1673,16 @@
             },
             {
               "wait": 1
-            },
-            {
-              "key": "alt"
-            },
-            "J",
-            {
-              "wait": 1
-            },
-            "A",
-            {
-              "wait": 1
-            },
-            "E",
-            {
-              "wait": 1
-            },
-            {
-              "chord": [
-                "alt",
-                "down"
-              ]
-            },
-            {
-              "wait": 1
-            },
-            "V",
-            {
-              "wait": 1
-            },
-            {
-              "key": "enter"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "alt"
-            },
-            "J",
-            {
-              "wait": 1
-            },
-            "A",
-            {
-              "wait": 1
-            },
-            "M",
-            {
-              "wait": 2
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "picture": "min"
-            },
-            "5",
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "escape"
             }
           ]
+        },
+        {
+          "op": "chart_axis",
+          "sheet": "Data",
+          "chart": "Chart 1",
+          "group": "primary",
+          "axis": "value",
+          "minimum_scale": 5
         },
         {
           "op": "save_as",
@@ -1905,100 +1715,16 @@
             },
             {
               "wait": 1
-            },
-            {
-              "key": "alt"
-            },
-            "J",
-            {
-              "wait": 1
-            },
-            "A",
-            {
-              "wait": 1
-            },
-            "E",
-            {
-              "wait": 1
-            },
-            {
-              "chord": [
-                "alt",
-                "down"
-              ]
-            },
-            {
-              "wait": 1
-            },
-            "V",
-            {
-              "wait": 1
-            },
-            {
-              "key": "enter"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "alt"
-            },
-            "J",
-            {
-              "wait": 1
-            },
-            "A",
-            {
-              "wait": 1
-            },
-            "M",
-            {
-              "wait": 2
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "picture": "max"
-            },
-            "30",
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "escape"
             }
           ]
+        },
+        {
+          "op": "chart_axis",
+          "sheet": "Data",
+          "chart": "Chart 1",
+          "group": "primary",
+          "axis": "value",
+          "maximum_scale": 30
         },
         {
           "op": "save_as",
@@ -2031,106 +1757,16 @@
             },
             {
               "wait": 1
-            },
-            {
-              "key": "alt"
-            },
-            "J",
-            {
-              "wait": 1
-            },
-            "A",
-            {
-              "wait": 1
-            },
-            "E",
-            {
-              "wait": 1
-            },
-            {
-              "chord": [
-                "alt",
-                "down"
-              ]
-            },
-            {
-              "wait": 1
-            },
-            "V",
-            {
-              "wait": 1
-            },
-            {
-              "key": "enter"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "alt"
-            },
-            "J",
-            {
-              "wait": 1
-            },
-            "A",
-            {
-              "wait": 1
-            },
-            "M",
-            {
-              "wait": 2
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "picture": "major"
-            },
-            "4",
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "escape"
             }
           ]
+        },
+        {
+          "op": "chart_axis",
+          "sheet": "Data",
+          "chart": "Chart 1",
+          "group": "primary",
+          "axis": "value",
+          "major_unit": 4
         },
         {
           "op": "save_as",
@@ -2163,112 +1799,16 @@
             },
             {
               "wait": 1
-            },
-            {
-              "key": "alt"
-            },
-            "J",
-            {
-              "wait": 1
-            },
-            "A",
-            {
-              "wait": 1
-            },
-            "E",
-            {
-              "wait": 1
-            },
-            {
-              "chord": [
-                "alt",
-                "down"
-              ]
-            },
-            {
-              "wait": 1
-            },
-            "V",
-            {
-              "wait": 1
-            },
-            {
-              "key": "enter"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "alt"
-            },
-            "J",
-            {
-              "wait": 1
-            },
-            "A",
-            {
-              "wait": 1
-            },
-            "M",
-            {
-              "wait": 2
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "picture": "minor"
-            },
-            "1",
-            {
-              "key": "tab"
-            },
-            {
-              "wait": 1
-            },
-            {
-              "key": "escape"
             }
           ]
+        },
+        {
+          "op": "chart_axis",
+          "sheet": "Data",
+          "chart": "Chart 1",
+          "group": "primary",
+          "axis": "value",
+          "minor_unit": 1
         },
         {
           "op": "save_as",
@@ -3703,6 +3243,235 @@
             {
               "key": "alt"
             },
+            {
+              "wait": 1
+            },
+            "J",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "E",
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            {
+              "wait": 1
+            },
+            "J",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "M",
+            {
+              "wait": 2
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "left"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "left"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "space"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "escape"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case59.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case60.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "chart_axis",
+          "sheet": "Data",
+          "chart": "Chart 1",
+          "group": "primary",
+          "axis": "value",
+          "number_format": "0.0"
+        },
+        {
+          "op": "save_as",
+          "name": "case60.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case61.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "C1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
             "JC",
             {
               "wait": 1
@@ -3733,7 +3502,7 @@
         },
         {
           "op": "save_as",
-          "name": "case59.saved.xlsx",
+          "name": "case61.saved.xlsx",
           "format": "xlsx"
         }
       ]

@@ -4489,7 +4489,10 @@ class Chart:
         ``chart_features``): both are given here, not inferred. A group made ``percentStacked``
         also shows the value axis in percent (its number format ``0%``), as Excel does. An
         ``overlap`` the group lacks (Insert > Chart's clustered bar has none) goes after its gap
-        width, as Excel writes its stacked bar charts. Checked when the package is written:
+        width, as Excel writes its stacked bar charts. ``vary_colors=True`` colors the one
+        series of a bar group by point as Excel does, each point of its values' cache given its
+        own color; for another group only the setting is written (its points' form is not
+        recorded). Checked when the package is written:
         ``KeyError`` for another element the group does not hold.
         """
         values = {"grouping": grouping, "gap_width": gap_width, "overlap": overlap,
@@ -4516,24 +4519,24 @@ class Chart:
         """Change the axis at ``where``: removed, its gridlines, kind, bounds, units, order.
 
         As Excel's Add Chart Element > Axes and Gridlines and the Format Axis pane do (capture
-        ``chart_features``, both platforms; bounds, units, reverse order and date axes on the
-        Mac, whose parts Excel for Windows' object model writes alike): ``deleted`` keeps the
+        ``chart_features``, both platforms): ``deleted`` keeps the
         axis, marked deleted and without its line and text properties; gridlines are added in
         Excel's look for its default style (a chart's own style part: only those Excel was
         recorded writing it for), or removed; ``kind`` ``text`` makes a category axis a text
         axis (``auto`` lets Excel choose), ``date`` a date axis (``dateAx``, days); ``min``,
         ``max`` go in its scaling, ``major_unit``, ``minor_unit`` after its ``crossBetween``,
-        integers written without a decimal point; ``reversed`` orders a category axis from the
+        integers written without a decimal point; ``number_format`` is its own, no longer its
+        source's; ``reversed`` orders a category axis from the
         maximum, the value axis crossing it moving to the other side. Checked when the package
         is written: ``KeyError`` for a place without an axis, ``ValueError`` for a chart of
         another style or reverse order of a value axis.
 
         Raises:
-            ValueError: A number format, or reverse order removed: how Excel writes them is
-                not recorded yet.
+            ValueError: Reverse order removed (how Excel writes it is not recorded yet), or a
+                character XML cannot hold.
         """
         if number_format is not None:
-            raise ValueError("an axis's number_format: how Excel writes it is not recorded")
+            _xml_text(where, number_format)
         if kind not in (None, "auto", "text", "date"):
             raise ValueError(f"an axis's kind is auto, text or date: {kind!r}")
         if reversed is False:
@@ -4541,7 +4544,7 @@ class Chart:
         values = {"deleted": deleted, "major_gridlines": major_gridlines,
                   "minor_gridlines": minor_gridlines, "kind": kind, "min": min, "max": max,
                   "major_unit": major_unit, "minor_unit": minor_unit,
-                  "reversed": reversed}  # fmt: skip
+                  "reversed": reversed, "number_format": number_format}  # fmt: skip
         self._changes().axes.setdefault(where, {}).update(
             {k: v for k, v in values.items() if v is not None}
         )
@@ -5389,6 +5392,9 @@ class Package:
                 data = _charts.with_series_look(data, part, series, values)
             data = _charts.with_changes(
                 data, part, c.references, c.caches, c.contents, c.extensions)  # fmt: skip
+            for group, settings in c.groups.items():  # after the data, whose points it counts
+                if settings.get("vary_colors") == "1":
+                    data = _charts.with_varied_points(data, part, group, self._chart_colors(part))
             for where in c.removals:
                 data = _charts.without(data, part, where)
             if c.pivot_source is not None:
