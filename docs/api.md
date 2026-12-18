@@ -691,6 +691,9 @@ An editing layer over xlio's reading and writing; it may change in any minor rel
 .. autoclass:: xlio.edit.DrawingBox
    :members:
 
+.. autoclass:: xlio.edit.AddedChart
+   :members:
+
 .. autofunction:: xlio.edit.image_size
 
 .. autofunction:: xlio.edit.image_type

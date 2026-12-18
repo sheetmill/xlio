@@ -43,6 +43,7 @@ A = "http://schemas.openxmlformats.org/drawingml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 DRAWING = REL + "/drawing"
 IMAGE = REL + "/image"
+CHART = REL + "/chart"
 DRAWING_TYPE = "application/vnd.openxmlformats-officedocument.drawing+xml"
 DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
 # The worksheet's children after drawing (ECMA-376 Part 1, 18.3.1.99).
@@ -287,6 +288,17 @@ def image_size(image: bytes) -> Size:
         raise ValueError(f"a {kind} image cut short") from error
 
 
+@dataclass(frozen=True)
+class ChartStep:
+    """A chart's frame: where, its id, name and alt text, and the chart part it shows."""
+
+    box: DrawingBox
+    id: int
+    name: str
+    description: str | None
+    part: str
+
+
 # The drawing part ------------------------------------------------------------------------------
 
 
@@ -340,6 +352,28 @@ def anchor_xml(step: PictureStep, rid: str) -> str:
     return anchored(b, pic)
 
 
+def chart_anchor_xml(step: ChartStep, rid: str) -> str:
+    """The anchor Excel writes for a chart's frame, its chart part related as ``rid``.
+
+    As Excel saves a chart it inserts (``tests/files/excel/drawings.xlsx``): a ``graphicFrame``
+    with an empty ``macro``, its own transform at zero, and the chart named by relationship.
+    """
+    descr = f' descr="{_attr_esc(step.description)}"' if step.description is not None else ""
+    frame = (
+        f'<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="{step.id}" '
+        f'name="{_attr_esc(step.name)}"{descr}><a:extLst>'
+        '<a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}">'
+        '<a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" '
+        f'id="{_uid()}"/></a:ext></a:extLst></xdr:cNvPr><xdr:cNvGraphicFramePr/>'
+        '</xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>'
+        '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">'
+        '<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
+        f'xmlns:r="{REL}" r:id="{rid}"/></a:graphicData></a:graphic></xdr:graphicFrame>'
+        "<xdr:clientData/>"
+    )
+    return anchored(step.box, frame)
+
+
 def anchored(box: DrawingBox, pic: str) -> str:
     """The anchor of a shape's box around its content."""
     a = box.anchor
@@ -370,7 +404,7 @@ def drawing_of(edit: PackageEdit, part: str) -> str | None:
 
 
 def prepare(
-    edit: PackageEdit, part: str, steps: Sequence[PictureStep | ShapeStep]
+    edit: PackageEdit, part: str, steps: Sequence[PictureStep | ShapeStep | ChartStep]
 ) -> tuple[
     dict[str, Callable[[bytes, bytes], bytes | None]],
     dict[str, tuple[Sequence[str], Callable[[bytes], bytes]]],
@@ -398,6 +432,9 @@ def prepare(
     for step in steps:
         if isinstance(step, ShapeStep):
             added += anchored(step.box, step.xml(_uid()))
+            continue
+        if isinstance(step, ChartStep):
+            added += chart_anchor_xml(step, edit.relate(drawing, step.part, CHART))
             continue
         extension, content_type = TYPES[step.kind]
         target = next((n for n, data in media.items() if data == step.image), None)

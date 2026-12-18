@@ -95,7 +95,14 @@ from xlio._page_write import stage as page_stage
 from xlio._panes import stage as freeze_stage
 from xlio._patch import ArrayFill, CellValue, _file_value
 from xlio._patch import _fill as _array_fill
-from xlio._pictures_write import DrawingBox, PictureStep, ShapeStep, image_size, image_type
+from xlio._pictures_write import (
+    ChartStep,
+    DrawingBox,
+    PictureStep,
+    ShapeStep,
+    image_size,
+    image_type,
+)
 from xlio._pictures_write import prepare as prepare_pictures
 from xlio._pivot import ALL_ITEMS, CacheValue, read_cache, read_pivot_table
 from xlio._pivot_borders import bordered, draws_borders, frame_sides, table_borders
@@ -179,6 +186,7 @@ _REVISION = b'xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/r
 _REVISION2 = b'xmlns:xr2="http://schemas.microsoft.com/office/spreadsheetml/2015/revision2"'
 
 __all__ = [
+    "AddedChart",
     "Areas",
     "Change",
     "Chart",
@@ -198,6 +206,46 @@ __all__ = [
     "image_type",
     "open",
 ]
+
+
+class AddedChart(NamedTuple):
+    """A chart :meth:`Sheet.add_chart` added: its parts, and its frame's id and name.
+
+    Attributes:
+        part: The chart part (``xl/charts/chart1.xml``), for :meth:`Package.chart`.
+        id: The frame's id in the sheet's drawing (``cNvPr id``).
+        name: The frame's name (``Chart 1``).
+        style_part: The chart's style part (``xl/charts/style1.xml``), or ``None``.
+        colors_part: The chart's colors part (``xl/charts/colors1.xml``), or ``None``.
+    """
+
+    part: str
+    id: int
+    name: str
+    style_part: str | None
+    colors_part: str | None
+
+
+_CHART_TYPE = "application/vnd.openxmlformats-officedocument.drawingml.chart+xml"
+_CHART_STYLE = "http://schemas.microsoft.com/office/2011/relationships/chartStyle"
+_CHART_COLORS = "http://schemas.microsoft.com/office/2011/relationships/chartColorStyle"
+_CHART_NS = "http://schemas.openxmlformats.org/drawingml/2006/chart"
+_STYLE_NS = "http://schemas.microsoft.com/office/drawing/2012/chartStyle"
+# a chart's own parts: (file name, content type, relationship, root element)
+_CHART_PARTS = {
+    "style": ("style", "application/vnd.ms-office.chartstyle+xml", _CHART_STYLE, "chartStyle"),
+    "colors": ("colors", "application/vnd.ms-office.chartcolorstyle+xml", _CHART_COLORS,
+               "colorStyle"),
+}  # fmt: skip
+
+
+def _root_of(data: bytes, what: str) -> str:
+    """The root element's ``{namespace}name`` of ``data``, an XML part given for ``what``."""
+    try:
+        root, _ = _charts.spans(bytes(data), what)
+    except (xlio.PackageError, xml.etree.ElementTree.ParseError) as e:
+        raise ValueError(f"{what}: not XML ({e})") from None
+    return root.tag
 
 
 class Styles:
@@ -357,7 +405,7 @@ class Sheet:
         self._early: dict[str, _pivot_rules.Changes] = {}
         self._late: dict[str, _pivot_rules.Changes] = {}
         self._notes: list[NoteStep] = []
-        self._pictures: list[PictureStep | ShapeStep] = []
+        self._pictures: list[PictureStep | ShapeStep | ChartStep] = []
         self._views: list[
             _slicer_parts.AddView | _slicer_parts.SetView | _slicer_parts.RemoveView
         ] = []
@@ -909,6 +957,72 @@ class Sheet:
             return list(made.boxes)
         self._formats.append(FormatStep(boxes, rule, first=first))
         return boxes
+
+    def add_chart(
+        self,
+        chart: bytes,
+        *,
+        box: DrawingBox,
+        style: bytes | None = None,
+        colors: bytes | None = None,
+        name: str | None = None,
+        description: str | None = None,
+    ) -> AddedChart:
+        """Put a chart over the sheet's cells, from its part's bytes; returns its parts and frame.
+
+        The chart part (``xl/charts/chartN.xml``, the first number no part has) is written as
+        given, and so are its style and colors parts where given (``styleN.xml`` and
+        ``colorsN.xml``, numbered as the chart where those names are free), related from it in
+        that order (``rId1``, ``rId2``), each with its content type, as Excel saves a chart it
+        inserts. The sheet's drawing part (made, with ``<drawing>``, where it has none) gains the
+        anchor ``box`` gives, around a frame (``graphicFrame``) related to the chart: its id one
+        past the drawing's highest and its name ``Chart N``, N one less than the id, as Excel
+        numbers a drawing's objects (``tests/files/excel/drawings.xlsx``). The chart's caches
+        are those its bytes hold; :meth:`Package.chart` with the returned ``part`` changes its
+        references and caches in the same edit.
+
+        Args:
+            chart: The chart part's XML (``c:chartSpace``), written as given.
+            box: Where the chart is: its anchor, measured by the caller.
+            style: The chart's style part's XML (``cs:chartStyle``), or ``None`` for none.
+            colors: The chart's colors part's XML (``cs:colorStyle``), or ``None`` for none.
+            name: The frame's name; ``None``: Excel's, ``Chart N``.
+            description: Its alternative text (``descr``); ``None`` writes none.
+
+        Raises:
+            ValueError: A part that is not XML or not of its kind (``chart``, ``style`` and
+                ``colors`` by their root elements). At the save: a drawing part not as Excel
+                writes it.
+        """
+        package = self._package
+        if package is None or self._drawing_ids is None:
+            raise ValueError("a sheet not from a package")
+        if _root_of(chart, "chart") != f"{{{_CHART_NS}}}chartSpace":
+            raise ValueError("chart: not a chart part (c:chartSpace)")
+        given = {"style": style, "colors": colors}
+        for what, data in given.items():
+            root = _CHART_PARTS[what][3]
+            if data is not None and _root_of(data, what) != f"{{{_STYLE_NS}}}{root}":
+                raise ValueError(f"{what}: not a chart's {what} part (cs:{root})")
+        edit = package._edit
+        part = edit.free_name("xl/charts/chart{}.xml")
+        number = part.removeprefix("xl/charts/chart").removesuffix(".xml")
+        edit.add(part, bytes(chart), _CHART_TYPE)
+        made: dict[str, str | None] = {}
+        for what, data in given.items():
+            if data is None:
+                made[what] = None
+                continue
+            stem, content_type, relationship, _ = _CHART_PARTS[what]
+            own = f"xl/charts/{stem}{number}.xml"
+            target = own if not edit.exists(own) else edit.free_name(f"xl/charts/{stem}{{}}.xml")
+            edit.add(target, bytes(data), content_type)
+            edit.relate(part, target, relationship)
+            made[what] = target
+        frame = max([self._drawing_ids(), *(p.id for p in self._pictures), 1]) + 1
+        chosen = name if name is not None else f"Chart {frame - 1}"
+        self._pictures.append(ChartStep(box, frame, chosen, description, part))
+        return AddedChart(part, frame, chosen, made["style"], made["colors"])
 
     def add_picture(
         self,

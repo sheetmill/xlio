@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Chart.set_data` makes a data element hold a `numRef`, `strRef` or `multiLvlStrRef` with its
   text and cache, a literal or a typed name; `Chart.set_extension` writes, replaces or removes an
   extension in an element's `extLst`. A cache given back as read is written as it was stored.
+- `xlio.edit.Sheet.add_chart(chart, box=...)` puts a chart over a sheet's cells from its part's
+  bytes, with its style and colors parts where given: the parts numbered and related as Excel
+  saves a chart it inserts, the frame in the sheet's drawing (made where it has none), its id
+  and `Chart N` name numbered as Excel numbers a drawing's objects. It returns an `AddedChart`
+  (the parts, the frame's id and name); `Package.chart` changes the chart in the same edit.
 - `Workbook.chart(part)` reads any chart part by its name into the same model, a `chartEx`
   part's included, without the drawing object that shows it (`frame` and `branch` are `None`):
   for a chart part no sheet's drawing shows, such as one in a drawing no sheet relates.
