@@ -129,3 +129,22 @@ def test_a_title_place_or_value_not_written_is_refused():
             chart.set_title("chart/plotArea/valAx", text="Units")
         with pytest.raises(ValueError, match="not both"):
             chart.set_title(text="a", reference="Data!$A$1")
+
+
+@pytest.mark.parametrize("case", ["barChart_col", "barChart_bar", "lineChart", "pieChart",
+                                  "scatterChart"])  # fmt: skip
+def test_the_look_rule_gives_excel_s_title_from_its_style_part(case):
+    """The rule set_legend applies to a chart's own style part gives the title Excel wrote,
+    from a style part of the values measured of the one Excel saved with the chart (capture
+    chart_template)."""
+    from capture import chart_template
+
+    from xlio import _charts
+
+    style = chart_template.measured_part(case, "xl/charts/style1.xml")
+    sp, tx = _charts.styled(style, "title", _charts._LEGEND_BODY, "en-US")
+    kind, _, bar_dir = case.partition("_")
+    chart = xlio.chart_template(kind, bar_dir=bar_dir or "col").decode()  # type: ignore[arg-type]
+    (title,) = re.findall(r"<c:title>.*?</c:title>", chart)
+    assert sp.decode() in title
+    assert tx.decode() in title
