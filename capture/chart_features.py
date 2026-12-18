@@ -9,10 +9,17 @@ column chart over a range (``A1:B4``, one series and no legend; ``A6:H14``, seve
 legend on the right) as ``chart_template`` does, or a stacked or 100% stacked one (the column
 gallery's next items), makes one change, and saves an ``.xlsx`` copy: a legend at each position (Top
 Right in the Format Legend pane, by Tab and Down) or none, the chart title none, a typed text or a
-typed cell reference. On Windows by the Chart Design tab's key tips (``press_keys``: Alt, JC, then
+typed cell reference, or added back (with a typed text); an axis removed; gridlines removed or
+added; data labels at each position, a callout (Windows only) or none; an axis title; the
+horizontal axis a text or a date axis, or in reverse order (its Format Axis pane, by Tab); and a
+line chart with markers and the scatter charts with smooth or straight lines (their galleries'
+items; the Mac's insert its Line or X Y (Scatter) item, then the chart type). On Windows by the
+Chart Design tab's key tips (``press_keys``: Alt, JC, then
 Add Chart Element, A, and its menus); on the Mac, whose menu bar has no Add Chart Element, through
 AppleScript's object model of the chart (``has legend``, ``position of legend object``, ``has
-title``, ``chart title text``, ``formula`` of the title, ``chart type``; its ``set chart element``,
+title``, ``chart title text``, ``formula`` of the title, ``chart type``, ``set has axis``, an
+axis's gridlines, title, category type and reverse order, ``apply data labels`` and each label's
+position; its ``set chart element``,
 Add Chart Element's command, is not understood there). Recorded per case as for ``chart_template``.
 Nothing here drives Excel unless told to.
 """
@@ -67,6 +74,82 @@ CASES: dict[str, tuple[str, list[object], list[object], str]] = {
                                     {"key": "enter"}], [],
                          "set chart type of c to column stacked 100\n"),
 }  # fmt: skip
+_W = {"wait": 1}
+_AXIS = {"cat": "category axis", "val": "value axis"}
+
+
+def _axis(kind: str) -> str:
+    """The Mac's primary axis of ``kind``, on chart ``c``."""
+    return f"(get axis c axis type {_AXIS[kind]} which axis primary axis)"
+
+
+def _labels(position: str) -> str:
+    return (
+        "apply data labels series 1 of c type data labels show value\n"
+        f"set position of every data label of series 1 of c to label position {position}\n"
+    )
+
+
+# Add Chart Element's other menus (Axes X, Axis Titles A, Data Labels D, Gridlines G); the
+# horizontal axis's Format Axis pane (Axes > More Axis Options: its axis type four Tabs on, its
+# reverse order seven); the line and scatter galleries' other items
+_PANE_AXIS = [*_ADD, "X", _W, "M", {"wait": 2}]
+_LINE = chart_template.CASES["lineChart"][1][:2]
+_SCATTER = chart_template.CASES["scatterChart"][1][:2]
+CASES.update({
+    "axis_cat_deleted": ("A1:B4", _INSERT, [*_ADD, "X", _W, "H", _W],
+                         "set has axis c axis exists false axis type category axis axis group "
+                         "primary axis\n"),
+    "axis_val_deleted": ("A1:B4", _INSERT, [*_ADD, "X", _W, "V", _W],
+                         "set has axis c axis exists false axis type value axis axis group "
+                         "primary axis\n"),
+    "grid_major_none": ("A1:B4", _INSERT, [*_ADD, "G", _W, "H", _W],
+                        f"set has major gridlines of {_axis('val')} to false\n"),
+    "grid_major_vertical": ("A1:B4", _INSERT, [*_ADD, "G", _W, "V", _W],
+                            f"set has major gridlines of {_axis('cat')} to true\n"),
+    "grid_minor_horizontal": ("A1:B4", _INSERT, [*_ADD, "G", _W, "Z", _W],
+                              f"set has minor gridlines of {_axis('val')} to true\n"),
+    "labels_center": ("A1:B4", _INSERT, [*_ADD, "D", _W, "C", _W], _labels("center")),
+    "labels_inside_end": ("A1:B4", _INSERT, [*_ADD, "D", _W, "E", _W], _labels("inside end")),
+    "labels_inside_base": ("A1:B4", _INSERT, [*_ADD, "D", _W, "B", _W], _labels("inside base")),
+    "labels_outside_end": ("A1:B4", _INSERT, [*_ADD, "D", _W, "O", _W], _labels("outside end")),
+    "labels_callout": ("A1:B4", _INSERT, [*_ADD, "D", _W, "U", _W], ""),
+    "labels_none": ("A1:B4", _INSERT, [*_ADD, "D", _W, "O", _W, *_ADD, "D", _W, "N", _W],
+                    "apply data labels series 1 of c type data labels show value\n"
+                    "set has data labels of series 1 of c to false\n"),
+    "axis_title_cat": ("A1:B4", _INSERT, [*_ADD, "A", _W, "H", _W, "Region", {"key": "enter"}, _W],
+                       f"set has title of {_axis('cat')} to true\n"
+                       f"set caption of axis title of {_axis('cat')} to \"Region\"\n"),
+    "axis_title_val": ("A1:B4", _INSERT, [*_ADD, "A", _W, "V", _W, "Units", {"key": "enter"}, _W],
+                       f"set has title of {_axis('val')} to true\n"
+                       f"set caption of axis title of {_axis('val')} to \"Units\"\n"),
+    "title_added": ("A1:B4", _INSERT, [*_ADD, "C", _W, "N", _W, *_ADD, "C", _W, "A", _W],
+                    "set has title of c to false\nset has title of c to true\n"),
+    "title_added_text": ("A1:B4", _INSERT, [*_ADD, "C", _W, "N", _W, *_ADD, "C", _W, "A", _W,
+                                            "Total", {"key": "enter"}, _W],
+                         "set has title of c to false\nset has title of c to true\n"
+                         'set chart title text of chart title of c to "Total"\n'),
+    "axis_cat_text": ("A1:B4", _INSERT, [*_PANE_AXIS, *[{"key": "tab"}] * 4, {"key": "down"}, _W,
+                                         {"key": "escape"}],
+                      f"set category type of {_axis('cat')} to category scale\n"),
+    "axis_cat_date": ("A1:B4", _INSERT, [*_PANE_AXIS, *[{"key": "tab"}] * 4, {"key": "down"},
+                                         {"key": "down"}, _W, {"key": "escape"}],
+                      f"set category type of {_axis('cat')} to time scale\n"),
+    "axis_cat_reversed": ("A1:B4", _INSERT, [*_PANE_AXIS, *[{"key": "tab"}] * 7,
+                                             {"key": "space"}, _W, {"key": "escape"}],
+                          f"set reverse plot order of {_axis('cat')} to true\n"),
+    # Line with Markers, the gallery's fourth item; the scatter gallery's second to fifth
+    "line_markers": ("A1:B4", [*_LINE, *[{"key": "right"}] * 3, {"key": "enter"}], [],
+                     "set chart type of c to line markers\n"),
+    **{f"scatter_{name}": ("C1:D4", [*_SCATTER, *[{"key": "right"}] * k, {"key": "enter"}], [],
+                           f"set chart type of c to xy scatter {mac}\n")
+       for k, (name, mac) in enumerate([("smooth_markers", "smooth"),
+                                        ("smooth", "smooth no markers"),
+                                        ("lines_markers", "lines"),
+                                        ("lines", "lines no markers")], start=1)},
+})  # fmt: skip
+# the Mac's Insert > Chart item for a case not on a column chart
+_MAC_ITEM = {"line_markers": "Line", **{c: "X Y (Scatter)" for c in CASES if "scatter_" in c}}
 _BASE = f"{chart_template.SUITE}_series"
 
 
@@ -105,6 +188,8 @@ def mac() -> Path:
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
     for k, (case, (cells, _, _, statements)) in enumerate(CASES.items()):
+        if not statements:  # no object model route on the Mac
+            continue
         src = CONTAINER / f"xlio_{SUITE}_in{k}.xlsx"
         out = CONTAINER / f"xlio_{SUITE}_out{k}.xlsx"
         src.write_bytes(chart_template.base(_BASE))
@@ -113,8 +198,11 @@ def mac() -> Path:
             chart_template._open(src, cells)
             chart_template._run(
                 'tell application "System Events" to tell process "Microsoft Excel"\n'
-                f'click menu item "Column" of {chart_template._CHART}\nend tell\ndelay 2'
+                f"click menu item {_quoted(_MAC_ITEM.get(case, 'Column'))} of "
+                f"{chart_template._CHART}\nend tell\ndelay 2"
             )
+            if not chart_template._charts():  # a gallery: its first item
+                chart_template._run('tell application "System Events" to key code 36\ndelay 2')
             chart_template._run('tell application "Microsoft Excel"\n'
                                 "set c to chart of chart object 1 of active sheet\n"
                                 f"{statements}end tell\ndelay 1")  # fmt: skip
