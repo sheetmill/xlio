@@ -232,7 +232,7 @@ def _other(kind: str) -> dict[str, tuple[str, list[object], list[object], str]]:
     axis's, the category axis's in a bar chart. Labels on Windows only, their menu pictured."""
     cells, insert, item = chart_template.CASES[kind]
     if kind == "barChart_bar":  # the gallery's 2-D Bar row, a key at a time: it opens slowly
-        insert = ["C1", {"wait": 2}, {"key": "down"}, _W, {"key": "down"}, _W, {"key": "enter"}]
+        insert = ["C1", {"wait": 3}, {"key": "down"}, _W, {"key": "down"}, _W, {"key": "enter"}]
     vertical, horizontal = ("cat", "val") if kind == "barChart_bar" else ("val", "cat")
     # the major gridlines Insert > Chart's chart shows: horizontal, vertical
     shown = {"barChart_bar": (False, True), "lineChart": (True, False),
@@ -298,7 +298,7 @@ def _steps() -> dict[str, list[dict[str, object]]]:
 for _kind in ("barChart_bar", "lineChart", "scatterChart", "pieChart"):
     CASES.update(_other(_kind))
 # the bar gallery's 2-D Bar row: its second and third items, Stacked and 100% Stacked Bar
-_BAR_ROW = ["C1", {"wait": 2}, {"key": "down"}, _W, {"key": "down"}, _W]
+_BAR_ROW = ["C1", {"wait": 3}, {"key": "down"}, _W, {"key": "down"}, _W]
 CASES.update({
     "grouping_bar_stacked": ("A6:H14", [*_BAR_ROW, {"key": "right"}, _W, {"key": "enter"}], [],
                              "set chart type of c to bar stacked\n"),
