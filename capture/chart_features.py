@@ -7,27 +7,27 @@
 Each case (``CASES``) opens the base of ``chart_template``'s seven-series suite, inserts a clustered
 column chart over a range (``A1:B4``, one series and no legend; ``A6:H14``, seven series and a
 legend on the right) as ``chart_template`` does, or a stacked or 100% stacked one (the column
-gallery's next items), makes one change, and saves an ``.xlsx`` copy: a legend at each position (Top
-Right in the Format Legend pane, by Tab and Down) or none, the chart title none, a typed text or a
-typed cell reference, or added back (with a typed text); an axis removed; gridlines removed or
-added; data labels at each position, a callout (Windows only) or none; an axis title; the horizontal
-axis a text or a date axis, or in reverse order (its Format Axis pane, by Tab); the vertical axis's
-bounds and units (its pane, reached by the Format tab's Chart Elements list and Format Selection);
-the Combo gallery's column and line chart, the line on a secondary axis or not (``A6:C14``, two
-series; the Mac's series made a line, on the secondary axis); and a line chart with markers and the
-scatter charts with smooth or straight lines; and on Insert > Chart's bar, line, scatter and pie
-charts, each of Add Chart Element's three gridline toggles (not on the pie) and data labels at two
-positions (Windows only, the menu pictured) (their galleries' items; the Mac's insert its Line or X
-Y (Scatter) item, then the chart type). On Windows by the Chart Design tab's key tips
-(``press_keys``: Alt, JC, then Add Chart Element, A, and its menus); and Change Chart Type's Combo
-page on an existing chart (Chart Design, C); on the Mac, whose menu bar has no Add Chart Element,
-the ribbon's Add Chart Element through System Events for data labels, and otherwise AppleScript's
-object model of the chart (``has legend``, ``position of legend object``, ``has title``, ``chart
-title text``, ``formula`` of the title, ``chart type``, ``set has axis``, an axis's gridlines,
-title, category type, reverse order, bounds and units, ``apply data labels`` and each label's
-position, a series' chart type and axis group; its ``set chart element``, Add Chart Element's
-command, is not understood there). Recorded per case as for ``chart_template``. Nothing here drives
-Excel unless told to.
+gallery's next items, and the bar gallery's: on the Mac a bar chart's type changed), makes one
+change, and saves an ``.xlsx`` copy: a legend at each position (Top Right in the Format Legend pane,
+by Tab and Down) or none, the chart title none, a typed text or a typed cell reference, or added
+back (with a typed text); an axis removed; gridlines removed or added; data labels at each position,
+a callout (Windows only) or none; an axis title; the horizontal axis a text or a date axis, or in
+reverse order (its Format Axis pane, by Tab); the vertical axis's bounds and units (its pane,
+reached by the Format tab's Chart Elements list and Format Selection); the Combo gallery's column
+and line chart, the line on a secondary axis or not (``A6:C14``, two series; the Mac's series made a
+line, on the secondary axis); and a line chart with markers and the scatter charts with smooth or
+straight lines; and on Insert > Chart's bar, line, scatter and pie charts, each of Add Chart
+Element's three gridline toggles (not on the pie) and data labels at two positions (Windows only,
+the menu pictured) (their galleries' items; the Mac's insert its Line or X Y (Scatter) item, then
+the chart type). On Windows by the Chart Design tab's key tips (``press_keys``: Alt, JC, then Add
+Chart Element, A, and its menus); and Change Chart Type's Combo page on an existing chart (Chart
+Design, C); on the Mac, whose menu bar has no Add Chart Element, the ribbon's Add Chart Element
+through System Events for data labels, and otherwise AppleScript's object model of the chart (``has
+legend``, ``position of legend object``, ``has title``, ``chart title text``, ``formula`` of the
+title, ``chart type``, ``set has axis``, an axis's gridlines, title, category type, reverse order,
+bounds and units, ``apply data labels`` and each label's position, a series' chart type and axis
+group; its ``set chart element``, Add Chart Element's command, is not understood there). Recorded
+per case as for ``chart_template``. Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -297,6 +297,16 @@ def _steps() -> dict[str, list[dict[str, object]]]:
 
 for _kind in ("barChart_bar", "lineChart", "scatterChart", "pieChart"):
     CASES.update(_other(_kind))
+# the bar gallery's 2-D Bar row: its second and third items, Stacked and 100% Stacked Bar
+_BAR_ROW = ["C1", {"wait": 2}, {"key": "down"}, _W, {"key": "down"}, _W]
+CASES.update({
+    "grouping_bar_stacked": ("A6:H14", [*_BAR_ROW, {"key": "right"}, _W, {"key": "enter"}], [],
+                             "set chart type of c to bar stacked\n"),
+    "grouping_bar_percent": ("A6:H14", [*_BAR_ROW, {"key": "right"}, _W, {"key": "right"}, _W,
+                                        {"key": "enter"}], [],
+                             "set chart type of c to bar stacked 100\n"),
+})  # fmt: skip
+_MAC_ITEM.update(dict.fromkeys(("grouping_bar_stacked", "grouping_bar_percent"), "Bar"))
 
 
 def windows_write(job_id: str, out: Path) -> Path:
