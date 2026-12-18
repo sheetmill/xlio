@@ -9,7 +9,8 @@ clustered column chart over a range (``A1:B4``, one series and no legend; ``A6:H
 series and a legend on the right) as ``chart_template`` does, makes one change, and saves an
 ``.xlsx`` copy. On Windows by the Chart Design tab's key tips (``press_keys``: Alt, JC, then Add
 Chart Element, A, and its menus); on the Mac, whose menu bar has no Add Chart Element, through
-AppleScript's object model of the chart (``has legend``, ``position of legend``). Recorded per
+AppleScript's ``set chart element``, the object model's Add Chart Element (``legend right``, ``no
+legend``). Recorded per
 case as for ``chart_template``. Nothing here drives Excel unless told to.
 """
 
@@ -33,11 +34,11 @@ _MAC_LEGEND = {"r": "right", "b": "bottom", "t": "top", "l": "left"}
 CASES: dict[str, tuple[str, list[object], str]] = {
     **{f"legend_{pos}": ("A1:B4", [{"key": "alt"}, "JC", {"wait": 1}, "A", {"wait": 1}, "L",
                                     {"wait": 1}, letter, {"wait": 1}],
-                         "set has legend of c to true\n"
-                         f"set position of legend of c to legend position {_MAC_LEGEND[pos]}\n")
+                         f"set chart element c chart element legend {_MAC_LEGEND[pos]}\n")
        for pos, letter in _LEGEND.items() if pos != "none"},
     "legend_none": ("A6:H14", [{"key": "alt"}, "JC", {"wait": 1}, "A", {"wait": 1}, "L",
-                               {"wait": 1}, "N", {"wait": 1}], "set has legend of c to false\n"),
+                               {"wait": 1}, "N", {"wait": 1}],
+                    "set chart element c chart element no legend\n"),
 }  # fmt: skip
 _BASE = f"{chart_template.SUITE}_series"
 
