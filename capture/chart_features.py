@@ -85,11 +85,35 @@ def _axis(kind: str) -> str:
     return f"(get axis c axis type {_AXIS[kind]} which axis primary axis)"
 
 
-def _labels(position: str) -> str:
-    return (
-        "apply data labels series 1 of c type data labels show value\n"
-        f"set position of every data label of series 1 of c to label position {position}\n"
+_RIBBON = "ribbon:"  # a Mac case's route through the ribbon's Add Chart Element, not the model
+
+
+def _labels(*items: str) -> str:
+    """The Mac's Add Chart Element > Data Labels > ``item``, in turn: the ribbon's own menu."""
+    return _RIBBON + "|".join(items)
+
+
+def _ribbon(items: list[str]) -> str:
+    """System Events' script: the ribbon's Add Chart Element button (Chart Design), then Data
+    Labels and ``item`` in its menu; the window's menu buttons named when the button is not
+    found, the menu's items when an item is not."""
+    clicks = "".join(
+        f"set found to false\nrepeat with e in (entire contents of front window)\ntry\n"
+        f'if role of e is "AXMenuButton" and (description of e is "Add Chart Element" or '
+        f'title of e is "Add Chart Element") then\nset b to e\nset found to true\nexit repeat\n'
+        f"end if\nend try\nend repeat\n"
+        f"if not found then\nset names to {{}}\nrepeat with e in (entire contents of front window)"
+        f'\ntry\nif role of e is "AXMenuButton" then set end of names to (description of e)\n'
+        f'end try\nend repeat\nerror "no Add Chart Element: " & (names as text)\nend if\n'
+        f"click b\ndelay 1\n"
+        f'try\nclick menu item "Data Labels" of menu 1 of b\ndelay 1\n'
+        f'click menu item "{item}" of menu 1 of menu item "Data Labels" of menu 1 of b\n'
+        f"on error m\nset names to name of every menu item of menu 1 of b\n"
+        f'key code 53\nerror m & " in: " & (names as text)\nend try\ndelay 1\n'
+        for item in items
     )
+    return ('tell application "System Events" to tell process "Microsoft Excel"\n'
+            f"set frontmost to true\n{clicks}end tell")  # fmt: skip
 
 
 # Add Chart Element's other menus (Axes X, Axis Titles A, Data Labels D, Gridlines G); the
@@ -155,14 +179,13 @@ CASES.update({
                             f"set has major gridlines of {_axis('cat')} to true\n"),
     "grid_minor_horizontal": ("A1:B4", _INSERT, [*_ADD, "G", _W, "Z", _W],
                               f"set has minor gridlines of {_axis('val')} to true\n"),
-    "labels_center": ("A1:B4", _INSERT, [*_ADD, "D", _W, "C", _W], _labels("center")),
-    "labels_inside_end": ("A1:B4", _INSERT, [*_ADD, "D", _W, "E", _W], _labels("inside end")),
-    "labels_inside_base": ("A1:B4", _INSERT, [*_ADD, "D", _W, "B", _W], _labels("inside base")),
-    "labels_outside_end": ("A1:B4", _INSERT, [*_ADD, "D", _W, "O", _W], _labels("outside end")),
-    "labels_callout": ("A1:B4", _INSERT, [*_ADD, "D", _W, "U", _W], ""),
+    "labels_center": ("A1:B4", _INSERT, [*_ADD, "D", _W, "C", _W], _labels("Center")),
+    "labels_inside_end": ("A1:B4", _INSERT, [*_ADD, "D", _W, "E", _W], _labels("Inside End")),
+    "labels_inside_base": ("A1:B4", _INSERT, [*_ADD, "D", _W, "B", _W], _labels("Inside Base")),
+    "labels_outside_end": ("A1:B4", _INSERT, [*_ADD, "D", _W, "O", _W], _labels("Outside End")),
+    "labels_callout": ("A1:B4", _INSERT, [*_ADD, "D", _W, "U", _W], _labels("Data Callout")),
     "labels_none": ("A1:B4", _INSERT, [*_ADD, "D", _W, "O", _W, *_ADD, "D", _W, "N", _W],
-                    "apply data labels series 1 of c type data labels show value\n"
-                    "set has data labels of series 1 of c to false\n"),
+                    _labels("Outside End", "None")),
     "axis_title_cat": ("A1:B4", _INSERT, [*_ADD, "A", _W, "H", _W, "Region", {"key": "enter"}, _W],
                        f"set has title of {_axis('cat')} to true\n"
                        f"set caption of axis title of {_axis('cat')} to \"Region\"\n"),
@@ -197,6 +220,20 @@ CASES.update({
     "combo_secondary": ("A6:C14", ["SD", _W, {"key": "right"}, {"key": "enter"}], [],
                         "set chart type of series 2 of c to line chart\n"
                         "set axis group of series 2 of c to secondary axis\n"),
+    # Change Chart Type (Chart Design, C) on a clustered column chart: its list of types (Tab),
+    # Combo last (End), Enter; on a secondary axis, the Combo page's second preset (Tab, Right)
+    "combo_change_line": ("A6:C14", _INSERT, [{"key": "alt"}, "JC", _W, "C", {"wait": 2},
+                                              {"picture": "ct0"}, {"key": "tab"}, _W,
+                                              {"picture": "ct1"}, {"key": "end"}, _W,
+                                              {"picture": "ct2"}, {"key": "enter"}, {"wait": 2}],
+                          "set chart type of series 2 of c to line chart\n"),
+    "combo_change_secondary": ("A6:C14", _INSERT, [{"key": "alt"}, "JC", _W, "C", {"wait": 2},
+                                                   {"key": "tab"}, _W, {"key": "end"}, _W,
+                                                   {"key": "tab"}, _W, {"picture": "cs1"},
+                                                   {"key": "right"}, _W, {"picture": "cs2"},
+                                                   {"key": "enter"}, {"wait": 2}],
+                               "set chart type of series 2 of c to line chart\n"
+                               "set axis group of series 2 of c to secondary axis\n"),
     # Line with Markers, the gallery's fourth item; the scatter gallery's second to fifth
     "line_markers": ("A1:B4", [*_LINE, *[{"key": "right"}] * 3, {"key": "enter"}], [],
                      "set chart type of c to line markers\n"),
@@ -262,9 +299,12 @@ def mac() -> Path:
             )
             if not chart_template._charts():  # a gallery: its first item
                 chart_template._run('tell application "System Events" to key code 36\ndelay 2')
-            chart_template._run('tell application "Microsoft Excel"\n'
-                                "set c to chart of chart object 1 of active sheet\n"
-                                f"{statements}end tell\ndelay 1")  # fmt: skip
+            if statements.startswith(_RIBBON):
+                chart_template._run(_ribbon(statements[len(_RIBBON) :].split("|")), limit=300)
+            else:
+                chart_template._run('tell application "Microsoft Excel"\n'
+                                    "set c to chart of chart object 1 of active sheet\n"
+                                    f"{statements}end tell\ndelay 1")  # fmt: skip
             chart_template._run(
                 'tell application "Microsoft Excel" to save workbook as active workbook '
                 f"filename {_quoted(str(out))} file format workbook normal file format"
