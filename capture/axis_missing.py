@@ -5,14 +5,14 @@
     uv run python -m capture.axis_missing mac                      # <suite>.tsv
 
 ``base`` writes a workbook of one sheet, ``One``, with one chart (column, line or scatter), by
-openpyxl or XlsxWriter: neither writes ``delete`` in its axes. ``CASES`` vary what the file says of
-the program that wrote it: ``AppVersion`` (and the part, ``docProps/app.xml``, left out) and
-``Application`` in it, and the workbook's ``fileVersion``; or the axes' ``delete`` itself. Excel
-opens each and saves an ``.xlsx`` copy, after adding back the axes the case names: on Windows by
-keys, the chart selected, Chart Design > Add Chart Element > Axes > Primary Horizontal or Primary
-Vertical, and pictured; on the Mac through AppleScript (``set has axis``), where ``get has axis``
-then tells each axis, kept in cells ``Z1`` and ``Z2``. Recorded: the copy's chart part whole, and
-those cells. Nothing here drives Excel unless told to.
+openpyxl or XlsxWriter: neither writes ``delete`` in its axes. ``CASES`` vary what the file says
+of the program that wrote it: ``AppVersion`` (and the part, ``docProps/app.xml``, left out) and
+``Application`` in it, and the workbook's ``fileVersion`` and its ``appName``; or the axes'
+``delete`` itself. Excel opens each and saves an ``.xlsx`` copy, after adding back the axes the
+case names: on Windows by keys, the chart selected, Chart Design > Add Chart Element > Axes >
+Primary Horizontal or Primary Vertical, and pictured; on the Mac through AppleScript (``set has
+axis``), where ``get has axis`` then tells each axis, kept in cells ``Z1`` and ``Z2``. Recorded:
+the copy's chart part whole, and those cells. Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -41,7 +41,19 @@ CASES: dict[str, tuple[str, str, dict[str, str], tuple[str, ...]]] = {
     "xlsxwriter_app_none": ("xlsxwriter", "column", {"version": ""}, ()),
     "openpyxl_app_excel": ("openpyxl", "column", {"application": "Microsoft Excel"}, ()),
     "xlsxwriter_app_other": ("xlsxwriter", "column", {"application": "Other"}, ()),
+    # the program each names: ``Application``, and ``fileVersion``'s ``appName``
+    **{f"openpyxl_app_{n}": ("openpyxl", "column", {"application": name}, ())
+       for n, name in (("mac", "Microsoft Macintosh Excel"), ("online", "Microsoft Excel Online"),
+                       ("lower", "microsoft excel"), ("calc", "LibreOffice/7.4"),
+                       ("word", "Microsoft Office Word"), ("empty", ""))},
     "openpyxl_file_4": ("openpyxl", "column", {"file": "4"}, ()),
+    "openpyxl_file_calc": ("openpyxl", "column", {"file": "4", "name": "Calc"}, ()),
+    "openpyxl_file_upper": ("openpyxl", "column", {"file": "4", "name": "XL"}, ()),
+    "openpyxl_file_alone": ("openpyxl", "column", {"version": "", "file": "4"}, ()),
+    "xlsxwriter_neither": ("xlsxwriter", "column", {"application": "Other", "file": ""}, ()),
+    "xlsxwriter_nothing": ("xlsxwriter", "column", {"version": "", "file": ""}, ()),
+    "xlsxwriter_file_calc": ("xlsxwriter", "column", {"application": "Other", "file": "4",
+                                                      "name": "Calc"}, ()),
     "xlsxwriter_file_7": ("xlsxwriter", "column", {"file": "7"}, ()),
     "xlsxwriter_file_none": ("xlsxwriter", "column", {"file": ""}, ()),
     # the element there
@@ -109,6 +121,8 @@ def base(case: str) -> bytes:
         assert n, f"{case}: {pattern} not in {part}"
 
     for what, value in says.items():
+        if what == "name":  # fileVersion's
+            continue
         if what == "version" and not value:  # the part left out
             del parts["docProps/app.xml"]
             changed("[Content_Types].xml", r'<Override [^>]*"/docProps/app.xml"[^>]*>', "")
@@ -117,8 +131,10 @@ def base(case: str) -> bytes:
             tag = "AppVersion" if what == "version" else "Application"
             changed("docProps/app.xml", rf"<{tag}>[^<]*</{tag}>", f"<{tag}>{value}</{tag}>")
         elif what == "file":
-            made = f'<fileVersion appName="xl" lastEdited="{value}" lowestEdited="{value}"/>'
-            old = r"<fileVersion [^>]*>" if writer == "xlsxwriter" else r"(?=<workbookPr)"
+            name = says.get("name", "xl")
+            made = (f'<fileVersion appName="{name}" lastEdited="{value}" '
+                    f'lowestEdited="{value}"/>')  # fmt: skip
+            old = r"<fileVersion [^>]*>" if writer == "xlsxwriter" else r"(?=<workbookPr )"
             changed("xl/workbook.xml", old, made if value else "")
         else:  # an axis' delete, after its scaling
             c = "" if writer == "openpyxl" else "c:"
