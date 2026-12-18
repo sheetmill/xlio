@@ -11,13 +11,15 @@ file name, as Excel names it); their series name the table's cells as Excel's pi
 hold no caches, which Excel fills from the table when it opens the file. ``basic``: rows ``Region``,
 columns ``Fruit``, three series with a blank point; ``nest``: two row fields in compact form, one
 series whose categories have two levels. ``cached``: ``basic`` with the charts' series holding
-caches of the table's item rows alone, their references reaching the grand total row. Each case
-(``CASES``) makes one sheet the active one when the workbook opens (``Data``, the bases' own, or
-``Pivot`` or ``Next``), opens a base, and saves it unchanged, clears all over the table's whole
-range (on Windows the job's ``clear``, on the Mac ``clear range``), or deletes the rows the table
-stands on (``delete``; ``delete range ... shift shift up``), and saves an ``.xlsx`` copy. Recorded
-per case as for ``pivot_remove``, with each chart part whole. Nothing here drives Excel unless told
-to.
+caches of the table's item rows alone, their references reaching the grand total row. From
+``cached``, one difference each: ``one`` holds its first series alone, ``spelled`` writes its values
+as Excel's integers and skips no point, and ``saved`` is ``cached`` as Excel for Windows saved it
+(``tests/files``). Each case (``CASES``) makes one sheet the active one when the workbook opens
+(``Data``, the bases' own, or ``Pivot`` or ``Next``), opens a base, and saves it unchanged, clears
+all over the table's whole range (on Windows the job's ``clear``, on the Mac ``clear range``), or
+deletes the rows the table stands on (``delete``; ``delete range ... shift shift up``), and saves an
+``.xlsx`` copy. Recorded per case as for ``pivot_remove``, with each chart part whole. Nothing here
+drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -36,7 +38,11 @@ BASES = {
     "basic": "pivot_refresh/basic.before",
     "nest": "pivot_refresh/nest.before",
     "cached": "pivot_refresh/basic.before",
+    "one": "pivot_refresh/basic.before",
+    "spelled": "pivot_refresh/basic.before",
+    "saved": "pivot_chart_unlink/cached",
 }
+_CACHED = ("cached", "one", "spelled")
 # case: its base, what is done to the table's range (nothing, Clear All, its rows deleted) and
 # the sheet active when the workbook opens
 CASES: dict[str, tuple[str, str, str]] = {
@@ -56,7 +62,10 @@ CASES: dict[str, tuple[str, str, str]] = {
     "cached_clear_next": ("cached", "clear", "Next"),
     "cached_rows_pivot": ("cached", "rows", "Pivot"),
     "cached_rows_next": ("cached", "rows", "Next"),
-}
+    # what decides the form of a chart with caches, one difference from ``cached`` at a time
+    **{f"{base}_clear{at}": (base, "clear", sheet) for base in ("saved", "one", "spelled")
+       for at, sheet in (("", "Data"), ("_pivot", "Pivot"))},
+}  # fmt: skip
 _SHEETS = ("Data", "Next", "Pivot")  # the bases' sheets, in order
 _NS = (
     'xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
@@ -74,19 +83,17 @@ _RELS = (
 def _series(base: str) -> list[tuple[str, str, str, str]]:
     """Each series' name, categories, values and categories' element, as Excel's pivot charts
     name the table's cells (sheet ``Pivot``, table ``PT``)."""
-    if base in (
-        "basic",
-        "cached",
-    ):  # A3:E8: column labels on row 4, items on rows 5 to 7, totals on 8
+    # A3:E8: column labels on row 4, items on rows 5 to 7, totals on 8
+    if base in ("basic", *_CACHED):
         return [(f"Pivot!${c}$4", "Pivot!$A$5:$A$8", f"Pivot!${c}$5:${c}$8", "strRef")
-                for c in "BCD"]  # fmt: skip
+                for c in ("B" if base == "one" else "BCD")]  # fmt: skip
     return [("Pivot!$B$3", "Pivot!$A$4:$A$12", "Pivot!$B$4:$B$12", "multiLvlStrRef")]
 
 
 def _caches(base: str) -> list[tuple[str, str, str]]:
     """For ``cached``: each series' name, categories and values caches, of the table's item
     rows alone (rows 5 to 7, read from the base); empty strings for the other bases."""
-    if base != "cached":
+    if base not in _CACHED:
         return [("", "", "")] * len(_series(base))
     import xlio
 
@@ -99,14 +106,19 @@ def _caches(base: str) -> list[tuple[str, str, str]]:
             f'<c:pt idx="{i}"><c:v>{v}</c:v></c:pt>' for i, v in enumerate(values) if v is not None
         )
 
+    def number(value: object) -> object:
+        """A value; as ``spelled`` writes it, Excel's integer, a blank point as 0."""
+        return int(value or 0) if base == "spelled" else value  # type: ignore[call-overload]
+
     items = [cells.get((r, 1)) for r in range(5, 8)]
     out = []
-    for col in (2, 3, 4):
+    for col in (2,) if base == "one" else (2, 3, 4):
         name = cells.get((4, col))
         out.append((f"<c:strCache>{pts([name])}</c:strCache>",
                     f"<c:strCache>{pts(items)}</c:strCache>",
                     f"<c:numCache><c:formatCode>General</c:formatCode>"
-                    f"{pts([cells.get((r, col)) for r in range(5, 8)])}</c:numCache>"))  # fmt: skip
+                    f"{pts([number(cells.get((r, col))) for r in range(5, 8)])}"
+                    "</c:numCache>"))  # fmt: skip
     return out
 
 
@@ -183,6 +195,12 @@ def base(name: str, book: str, active: str = "Data") -> bytes:
             if sheet == active:
                 xml = xml.replace(b"<sheetView ", b'<sheetView tabSelected="1" ', 1)
             parts[part] = xml
+    if name == "saved":  # Excel's save of ``cached``, its charts in it: linked to this file
+        for n in (1, 2):
+            part = f"xl/charts/chart{n}.xml"
+            parts[part] = re.sub(rb"(<c:pivotSource><c:name>)\[[^]]*\]",
+                                 rb"\1[" + book.encode() + b"]", parts[part])  # fmt: skip
+        return _zipped(parts)
     types = parts["[Content_Types].xml"].decode()
     for n, (sheet, col) in enumerate([("Pivot", 7), ("Next", 9)], start=1):
         chart, drawing = f"xl/charts/chart{n}.xml", f"xl/drawings/drawing{n}.xml"
@@ -216,6 +234,10 @@ def base(name: str, book: str, active: str = "Data") -> bytes:
                              xml.find("<extLst"), xml.find("</worksheet>")) if i >= 0)  # fmt: skip
         parts[part] = (xml[:at] + '<drawing r:id="rIdChartDrawing"/>' + xml[at:]).encode()
     parts["[Content_Types].xml"] = types.encode()
+    return _zipped(parts)
+
+
+def _zipped(parts: dict[str, bytes]) -> bytes:
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for name_, data in parts.items():
