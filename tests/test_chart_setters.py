@@ -124,12 +124,30 @@ def test_a_grouping_is_written_as_excel_writes_it(folder, case, settings):
     assert _same(ours, _excel("chart_features", folder, case))
 
 
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize(
+    ("case", "axis", "text"),
+    [("axis_title_cat", "catAx", "Region"), ("axis_title_val", "valAx", "Units")],
+)
+def test_an_axis_title_is_added_in_the_look_excel_gives_it(folder, case, axis, text):
+    chart = xlio.chart_template("barChart")
+    ours = _changed(chart, lambda c: c.set_title(f"chart/plotArea/{axis}", text=text))
+    assert _same(ours, _excel("chart_features", folder, case))
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_a_title_is_added_to_a_chart_without_one_in_the_look_excel_gives_it(folder):
+    untitled = _excel("chart_features", folder, "title_none").replace("\\r\\n", "\r\n").encode()
+    ours = _changed(untitled, lambda c: c.set_title(text="Total"))
+    assert _same(ours, _excel("chart_features", folder, "title_added_text"))
+
+
 def test_a_title_place_or_value_not_written_is_refused():
     with xlio.edit.open(BOOK) as package:
         added = package.sheet("One").add_chart(xlio.chart_template("barChart"), box=BOX)
         chart = package.chart(added.part)
-        with pytest.raises(ValueError, match="not recorded"):
-            chart.set_title("chart/plotArea/valAx", text="Units")
+        with pytest.raises(ValueError, match="the chart's or an axis's"):
+            chart.set_title("chart/legend", text="Units")
         with pytest.raises(ValueError, match="not both"):
             chart.set_title(text="a", reference="Data!$A$1")
 
@@ -215,8 +233,7 @@ def test_a_series_is_formatted_as_excel_s_gallery_formats_it(folder, case, kind,
 
 @pytest.mark.parametrize(
     ("call", "message"),
-    [(lambda c: c.set_axis(_CAT, reversed=False), "reverse order removed"),
-     (lambda c: c.set_data_labels(_BAR, show_val=True), "ctr, inEnd"),
+    [(lambda c: c.set_data_labels(_BAR, show_val=True), "ctr, inEnd"),
      (lambda c: c.set_data_labels(_BAR, position="t"), "ctr, inEnd"),
      (lambda c: c.set_data_labels(_BAR, show_val=False, position="ctr"), "take no position"),
      (lambda c: c.set_data_labels(_BAR, position="ctr", show_percent=True), "show_percent"),
@@ -399,6 +416,13 @@ def test_both_bounds_go_in_the_schema_s_order():
 
 # Excel's charts over ranges without names or categories: captures of xlcraft
 # (https://github.com/sheetmill/xlcraft), copied unchanged by capture/sibling_captures.py
+COPIED = {
+    "chart_change_mac.tsv": "71fac495906c98ef795fbe07a15f64fcb3b8643811e03eb24ce047fea8d4835c",
+    "windows/chart_change.tsv": "565b91832697fb0fd58a4f25801d77e69ca4b54c8d6f97463bddb5cc58eae51c",
+    "chart_change_excel_mac.xlsx": (
+        "f8594c3cb6c9ccd80da74eca33ad8122bf0c63ffbbc1f4e067cde16252187efe"
+    ),
+}
 DATA_RULE = {
     "chart_data_rule_mac.tsv": "b2d474c6f7bb287ab46c40207e17c043b1cafb2946545e8154d6ea9b9f1e09b4",
     "windows/chart_data_rule.tsv": (
@@ -407,10 +431,11 @@ DATA_RULE = {
 }
 
 
-@pytest.mark.parametrize("name", list(DATA_RULE))
+@pytest.mark.parametrize("name", [*DATA_RULE, *COPIED])
 def test_the_copied_captures_are_unchanged(name):
-    data = (CAPTURES / "xlcraft" / name).read_bytes()
-    assert hashlib.sha256(data).hexdigest() == DATA_RULE[name]
+    root = CAPTURES if name.endswith(".tsv") else CAPTURES.parent / "files"
+    data = (root / "xlcraft" / name).read_bytes()
+    assert hashlib.sha256(data).hexdigest() == {**DATA_RULE, **COPIED}[name]
 
 
 @pytest.mark.parametrize("name", list(DATA_RULE))

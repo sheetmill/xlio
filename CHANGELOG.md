@@ -52,24 +52,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `b`, and `tr` as Excel's Format Legend pane sets it) or removes it, as Excel's Add Chart
   Element > Legend does: a new legend's look comes from the chart's style part, or is Excel's
   look for its default style without one.
-- `xlio.edit.Chart.set_title(text=..., reference=...)` gives a chart's title a text or a cell's
-  reference, its look the title's own, or removes it, as Excel's Add Chart Element > Chart Title
-  does.
+- `xlio.edit.Chart.set_title(where, text=..., reference=...)` gives a chart's title, or an axis's,
+  a text or a cell's reference, its look kept, adds one a chart or axis lacks, or removes it, as
+  Excel's Add Chart Element > Chart Title and Axis Titles do.
 - `xlio.edit.Chart.set_group(where, grouping=..., gap_width=..., overlap=..., vary_colors=...)`
   sets a chart group's grouping and settings; a 100% stacked group shows its value axis in
   percent, as Excel does; an overlap the group lacks is added after its gap width, as Excel writes
   its stacked bar charts; `vary_colors=True` colors a bar chart's one series by point.
 - `xlio.edit.Chart.set_axis(where, deleted=..., major_gridlines=..., minor_gridlines=...,
   kind=..., min=..., max=..., major_unit=..., minor_unit=..., number_format=...,
-  reversed=...)` removes an axis, adds
-  or removes its gridlines, makes a category axis a text or date axis, sets its bounds, units
-  and number format and reverses a category axis, as Excel's Add Chart Element and Format Axis do; `set_data_labels(where, position=...,
-  show_val=...)` shows a bar, column, line, scatter or pie chart's values in data labels at a position, or none, as
-  Add Chart Element > Data Labels does; `set_series(where, marker=..., smooth=..., line=...)`
-  gives a line series circle markers and a scatter series smooth or straight lines, as Excel's
-  galleries write them. New gridlines and labels take Excel's look on charts without a style part
-  and on Insert > Chart's own styles (201, 216, 227, 240, 251); other styles are refused.
-  Settings whose form Excel was not yet recorded writing (labels' other contents) are refused.
+  reversed=...)` removes an axis, adds or removes its gridlines, makes a category axis a text or
+  date axis, sets its bounds, units and number format, and reverses an axis's order or sets it
+  back, as Excel's Add Chart Element and Format Axis do; `set_data_labels(where, position=...,
+  show_val=...)` shows a bar, column, line, scatter or pie chart's values in data labels at a
+  position, moves the labels it has, or removes them, as Add Chart Element > Data Labels does;
+  `set_series(where, marker=..., smooth=..., line=...)` gives a line series circle markers and a
+  scatter series smooth or straight lines, as Excel's galleries write them. Settings whose form
+  Excel was not yet recorded writing (labels' other contents) are refused.
+- What `xlio.edit.Chart` adds to a chart looks as Excel makes it look: in a chart the same edit
+  added, and in one whose style part is one of Insert > Chart's own (201, 216, 227, 240, 251;
+  gridlines and labels on other styles are refused), the style's look; in a stored chart without
+  a style part, none: bare titles, legends and gridlines, data labels without text properties,
+  an added series without a color of its own.
 - `xlio.edit.Chart.remove_data(where)` removes a series' name, categories or x values (`tx`,
   `cat`, `xVal`), as Excel writes a chart of numbers alone; `set_pivot_source(name)` sets the
   table a pivot chart's `pivotSource` names, the rest of the part kept.

@@ -65,19 +65,24 @@ def _data(xml: str) -> list[str]:
 # the charts whose file holds caches: named literals wherever the workbook opened but for the
 # Mac's chart on the table's own sheet, which it numbers (not followed)
 @pytest.mark.parametrize(
-    ("folder", "case", "part"),
-    [(folder, case, f"xl/charts/chart{n}.xml") for folder, n in (("windows", 1), ("windows", 2),
-     ("", 2)) for case in ("saved_clear", "saved_clear_pivot", "nested_clear", "formats_clear")],
+    ("folder", "part"), [("windows", "xl/charts/chart1.xml"), ("windows", "xl/charts/chart2.xml"),
+                         ("", "xl/charts/chart2.xml")],
 )  # fmt: skip
-def test_a_pivot_chart_with_caches_is_written_as_excel_writes_it(folder, case, part):
-    base, _, opened = case.partition("_clear")
-    data = pivot_chart_unlink.base(base, "b.xlsx", "Pivot" if opened else "Data")
+@pytest.mark.parametrize("base", ["saved", "nested", "formats"])
+def test_a_pivot_chart_with_caches_is_written_as_excel_writes_it(folder, part, base):
+    """Excel's chart after the table went, from the one it saved of the same base unchanged."""
+    from xlio.edit import _unlinked
+
+    stored = _charts(folder, f"{'cached' if base == 'saved' else base}_none")[part]
+    ours = _unlinked(stored.replace("\\r\\n", "\r\n").encode(), part)
+    assert _one_line(ours.decode()) == _charts(folder, f"{base}_clear")[part]
+
+
+@pytest.mark.parametrize("case", ["saved_clear", "saved_clear_pivot"])
+def test_a_table_removed_leaves_the_charts_excel_leaves(case):
+    data = pivot_chart_unlink.base("saved", "b.xlsx", "Pivot" if "pivot" in case else "Data")
     ours = _ours(_removed(data, ("Pivot", "pivot_table", "PT")))
-    excel = _charts(folder, case)[part]
-    if base != "saved":  # Excel fills an axis's numFmt in at a save that changes nothing too
-        assert _data(ours[part]) == _data(excel)
-        return
-    assert ours[part] == excel
+    assert ours == _charts("windows", case)
 
 
 def test_the_mac_numbers_a_chart_on_the_tables_own_sheet_as_not_written_here():

@@ -118,7 +118,7 @@ format is Excel's; the records' indexes may differ until Excel next saves the fi
 A chart that shows a pivot table {meth}`xlio.edit.Sheet.remove_pivot_table` removes becomes a
 plain chart. Excel decides its form by the caches the chart's file holds (capture
 `pivot_chart_unlink`). With caches, as in every file Excel saved, the series hold their names,
-category labels and values as literals, and xlio writes them so. Excel for Mac writes `Series1`,
+category labels and values as literals, without their number format, and xlio writes them so. Excel for Mac writes `Series1`,
 `Series2` and categories numbered from 1 instead for a chart on the table's own sheet, unless
 the workbook opened on another sheet that holds a chart of the table; the sheet a workbook opens
 on is no argument of the edit, so xlio writes the names and labels on both platforms. Without

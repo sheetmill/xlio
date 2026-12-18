@@ -1,0 +1,1014 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261218-090226-chart-change",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: what changes to a formatted chart write",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "C",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "ribbon_title_added_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ribbon_title_added.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "C",
+      {
+       "wait": 1
+      },
+      "N",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "ribbon_title_none_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ribbon_title_none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "L",
+      {
+       "wait": 1
+      },
+      "R",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "ribbon_legend_added_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ribbon_legend_added.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "L",
+      {
+       "wait": 1
+      },
+      "T",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "ribbon_legend_top_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ribbon_legend_top.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "L",
+      {
+       "wait": 1
+      },
+      "N",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "ribbon_legend_none_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ribbon_legend_none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      "Z",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "ribbon_grid_minor_on_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ribbon_grid_minor_on.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      "V",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "ribbon_grid_category_on_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ribbon_grid_category_on.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "G",
+      {
+       "wait": 1
+      },
+      "H",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "ribbon_grid_major_off_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ribbon_grid_major_off.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "D",
+      {
+       "wait": 1
+      },
+      "O",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "ribbon_labels_added_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ribbon_labels_added.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "D",
+      {
+       "wait": 1
+      },
+      "N",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "ribbon_labels_none_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ribbon_labels_none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A20",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "alt",
+        "5"
+       ]
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "tab"
+      },
+      {
+       "wait": 1
+      },
+      {
+       "key": "alt"
+      },
+      "JC",
+      {
+       "wait": 1
+      },
+      "A",
+      {
+       "wait": 1
+      },
+      "D",
+      {
+       "wait": 1
+      },
+      "C",
+      {
+       "wait": 1
+      },
+      {
+       "key": "escape"
+      }
+     ],
+     "id": "ribbon_labels_moved_0"
+    },
+    {
+     "op": "save_as",
+     "name": "ribbon_labels_moved.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Columns",
+     "axis": "value",
+     "minimum_scale": 5,
+     "id": "val_min_0"
+    },
+    {
+     "op": "save_as",
+     "name": "val_min.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Columns",
+     "axis": "value",
+     "maximum_scale": 40,
+     "id": "val_max_0"
+    },
+    {
+     "op": "save_as",
+     "name": "val_max.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Columns",
+     "axis": "value",
+     "major_unit": 10,
+     "minor_unit": 2.5,
+     "id": "val_units_0"
+    },
+    {
+     "op": "save_as",
+     "name": "val_units.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Fixed",
+     "axis": "value",
+     "minimum_scale": 2,
+     "id": "val_min_fixed_0"
+    },
+    {
+     "op": "save_as",
+     "name": "val_min_fixed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Columns",
+     "axis": "value",
+     "number_format": "0.0",
+     "id": "val_number_format_0"
+    },
+    {
+     "op": "save_as",
+     "name": "val_number_format.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Columns",
+     "axis": "value",
+     "reverse_plot_order": true,
+     "id": "val_reversed_0"
+    },
+    {
+     "op": "save_as",
+     "name": "val_reversed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Columns",
+     "axis": "category",
+     "reverse_plot_order": true,
+     "id": "cat_reversed_0"
+    },
+    {
+     "op": "save_as",
+     "name": "cat_reversed.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Fixed",
+     "axis": "category",
+     "reverse_plot_order": false,
+     "id": "cat_reversed_off_0"
+    },
+    {
+     "op": "save_as",
+     "name": "cat_reversed_off.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Columns",
+     "axis": "category",
+     "category_type": "category",
+     "id": "cat_text_0"
+    },
+    {
+     "op": "save_as",
+     "name": "cat_text.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_change_excel_mac.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "chart_axis",
+     "sheet": "Data",
+     "chart": "Columns",
+     "axis": "category",
+     "category_type": "time",
+     "id": "cat_date_0"
+    },
+    {
+     "op": "save_as",
+     "name": "cat_date.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

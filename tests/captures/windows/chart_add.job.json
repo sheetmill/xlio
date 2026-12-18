@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261217-195620-chart-add",
+  "job_id": "xlio-20261218-095838-chart-add",
   "package": "xlio",
   "purpose": "chart_add: open a workbook a chart was added to, alerts off, and save an .xlsx copy",
   "requires": {
@@ -269,6 +269,19 @@
         {
           "op": "save_as",
           "name": "case11.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case12.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "case12.saved.xlsx",
           "format": "xlsx"
         }
       ]

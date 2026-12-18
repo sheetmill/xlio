@@ -2474,7 +2474,8 @@ class Sheet:
         A chart that shows the table (a PivotChart) stays, as a plain chart: its link to the
         table (``pivotSource``) goes. Where its series' values hold caches, as in every file Excel
         saved, the series hold them as literals, as Excel writes them: the name as text, the
-        category labels (two levels joined by a space), the values, a blank one as 0. Excel for
+        category labels (two levels joined by a space), the values, a blank one as 0, without
+        their number format. Excel for
         Mac numbers the series and categories instead of naming them in a chart on the table's
         own sheet, unless the workbook opened on another sheet that holds a chart of the table:
         the sheet a workbook opens on is no argument here, so xlio writes the named form on both
@@ -4188,7 +4189,8 @@ def _unlinked(data: bytes, part: str) -> bytes:
 
     Its ``pivotSource`` goes. Where every series' values hold a cache (as in each file Excel
     saved), the series hold literals of their caches: the name as text, the category labels,
-    the values, a blank one as 0. Where one does not, each series' name becomes an empty text,
+    the values, a blank one as 0, in ``General``, and so is each axis whose number format is its
+    source's. Where one does not, each series' name becomes an empty text,
     its categories a ``multiLvlStrRef`` of the reference they held, its values the reference
     they held (capture ``pivot_chart_unlink``, both platforms). Every other byte is kept as
     stored, the pivot formats (``pivotFmts``) included.
@@ -4213,8 +4215,9 @@ def _unlinked(data: bytes, part: str) -> bytes:
                 contents[held.where] = _charts.DataChange("multiLvlStrRef", held.reference)
             elif held.cache is not None:
                 caches[held.where] = None
-    return _charts.with_changes(data, part, caches=caches, contents=contents,
+    data = _charts.with_changes(data, part, caches=caches, contents=contents,
                                 removals=["pivotSource"])  # fmt: skip
+    return _charts.with_general_axes(data, part) if cached else data
 
 
 def _literal(cache: Any, *, blanks: bool) -> _charts.DataChange:
@@ -4449,7 +4452,9 @@ class Chart:
         the chart's highest, its ``c16:uniqueId`` the chart's own with the series' number, and
         its color the one the chart's colors part gives its position: the part's colors in
         turn, then each again with the part's next variation (Excel's default colors part where
-        the chart has none). Its name, categories and values are the first series' until
+        the chart has none). In a stored chart without a style part the new series has no look,
+        labels or points of its own, as Excel writes it (``tests/captures/xlcraft/``). Its
+        name, categories and values are the first series' until
         :meth:`set_data` changes them, at the place returned (``.../barChart/ser[1]``).
 
         Raises:
@@ -4471,8 +4476,10 @@ class Chart:
         As Excel's Add Chart Element > Legend does, and for the top right (``tr``) its Format
         Legend pane (capture ``chart_features``, both platforms): a legend the chart has changes
         its position alone; a new one goes after the
-        plot area, without overlay, its look from the chart's style part's legend entry (Excel's
-        look for its default style where the chart has none). ``None`` removes the legend.
+        plot area, without overlay, its look from the chart's style part's legend entry. Without
+        a style part, a chart this edit added takes Excel's look for its default style, and a
+        stored chart's legend no look, as Excel writes it (``tests/captures/xlcraft/``).
+        ``None`` removes the legend.
 
         Raises:
             ValueError: Another position.
@@ -4484,27 +4491,33 @@ class Chart:
     def set_title(
         self, where: str = "chart", *, text: str | None = None, reference: str | None = None
     ) -> None:
-        """Give the chart's title a text or a cell's reference, or remove it (neither).
+        """Give the chart's title, or an axis's, a text or a cell's reference, or remove it.
 
-        As Excel's Add Chart Element > Chart Title, typed text or a typed reference, does
-        (capture ``chart_features``, both platforms): the text, or the reference (its cache
-        none: :meth:`set_cache` at ``chart/title/tx`` gives it one), goes first in the title,
-        its look the title's own; with neither, the title goes and is marked deleted. Checked
-        when the package is written: ``ValueError`` for a chart without a title to set.
+        ``where`` is ``chart`` or an axis's place (``chart/plotArea/valAx``). As Excel's Add Chart
+        Element > Chart Title and Axis Titles, typed text or a typed reference, do (capture
+        ``chart_features``, and for a chart a file holds ``tests/captures/xlcraft/``; both
+        platforms): another text changes a typed title's text alone, and a title's look goes
+        with it between text and reference (the reference's cache none: :meth:`set_cache` at
+        ``chart/title/tx`` gives it one). A title added to a chart without one takes the look
+        its chart's style part gives; in a stored chart without a style part it has none, as
+        Excel writes it. With neither ``text`` nor ``reference`` the title goes, a chart's
+        marked deleted. Checked when the package is written: ``KeyError`` for a place without an
+        axis, ``ValueError`` for another text in a title typed in several pieces.
 
         Raises:
-            ValueError: Both ``text`` and ``reference``; a place other than ``chart`` (an
-                axis's title: how Excel writes one is not recorded); a character XML cannot hold.
+            ValueError: Both ``text`` and ``reference``; a place that is neither the chart nor
+                an axis; a character XML cannot hold.
         """
-        if where != "chart":
-            raise ValueError(f"an axis's title ({where!r}): how Excel writes one is not recorded")
+        if where != "chart" and not re.fullmatch(
+                r"chart/plotArea/(?:cat|val|date|ser)Ax(?:\[\d+\])?", where):  # fmt: skip
+            raise ValueError(f"a title is the chart's or an axis's: {where!r}")
         if text is not None and reference is not None:
             raise ValueError("a title holds a text or a reference, not both")
         given = text if text is not None else reference
         if given is not None:
             _xml_text(where, given)
         kind = "text" if text is not None else "reference"
-        self._changes().title = None if given is None else (kind, given)
+        self._changes().titles[where] = None if given is None else (kind, given)
 
     def set_group(
         self,
@@ -4526,8 +4539,9 @@ class Chart:
         ``overlap`` the group lacks (Insert > Chart's clustered bar has none) goes after its gap
         width, as Excel writes its stacked bar charts. ``vary_colors=True`` colors the one
         series of a bar group by point as Excel does, each point of its values' cache given its
-        own color; for another group only the setting is written (its points' form is not
-        recorded). Checked when the package is written:
+        own color (in a stored chart without a style part, the series' own look goes instead:
+        ``tests/captures/xlcraft/``); for another group only the setting is written (its
+        points' form is not recorded). Checked when the package is written:
         ``KeyError`` for another element the group does not hold.
         """
         values = {"grouping": grouping, "gap_width": gap_width, "overlap": overlap,
@@ -4554,28 +4568,25 @@ class Chart:
         """Change the axis at ``where``: removed, its gridlines, kind, bounds, units, order.
 
         As Excel's Add Chart Element > Axes and Gridlines and the Format Axis pane do (capture
-        ``chart_features``, both platforms): ``deleted`` keeps the
-        axis, marked deleted and without its line and text properties; gridlines are added in
-        Excel's look for its default style (a chart's own style part: only those Excel was
-        recorded writing it for), or removed; ``kind`` ``text`` makes a category axis a text
-        axis (``auto`` lets Excel choose), ``date`` a date axis (``dateAx``, days); ``min``,
-        ``max`` go in its scaling, ``major_unit``, ``minor_unit`` after its ``crossBetween``,
-        integers written without a decimal point; ``number_format`` is its own, no longer its
-        source's; ``reversed`` orders a category axis from the
-        maximum, the value axis crossing it moving to the other side. Checked when the package
-        is written: ``KeyError`` for a place without an axis, ``ValueError`` for a chart of
-        another style or reverse order of a value axis.
+        ``chart_features``, both platforms): ``deleted`` keeps the axis, marked deleted and without
+        its line and text properties; gridlines are added in Excel's look for its default style (a
+        chart's own style part: only those Excel was recorded writing it for), or removed; ``kind``
+        ``text`` makes a category axis a text axis (``auto`` lets Excel choose), ``date`` a date
+        axis (``dateAx``, days); ``min``, ``max`` go in its scaling, ``major_unit``, ``minor_unit``
+        after its ``crossBetween``, integers written without a decimal point; ``number_format`` is
+        its own, no longer its source's; ``reversed`` orders the axis from the maximum, or with
+        ``False`` from the minimum again, the axis crossing it moving to the other side. Gridlines
+        added to a stored chart without a style part have no look, as Excel writes them
+        (``tests/captures/xlcraft/``). Checked when the package is written: ``KeyError`` for a place
+        without an axis, ``ValueError`` for a chart of another style.
 
         Raises:
-            ValueError: Reverse order removed (how Excel writes it is not recorded yet), or a
-                character XML cannot hold.
+            ValueError: A character XML cannot hold.
         """
         if number_format is not None:
             _xml_text(where, number_format)
         if kind not in (None, "auto", "text", "date"):
             raise ValueError(f"an axis's kind is auto, text or date: {kind!r}")
-        if reversed is False:
-            raise ValueError("an axis's reverse order removed: how Excel writes it is not recorded")
         values = {"deleted": deleted, "major_gridlines": major_gridlines,
                   "minor_gridlines": minor_gridlines, "kind": kind, "min": min, "max": max,
                   "major_unit": major_unit, "minor_unit": minor_unit,
@@ -4605,9 +4616,11 @@ class Chart:
         ``outEnd`` for a bar or column chart, ``ctr`` or ``r`` for a line or scatter chart,
         ``ctr`` or ``outEnd`` for a pie chart (its labels with leader lines). Each series gains
         labels in Excel's look for its default style (a chart's own style part: only one Excel
-        was recorded writing it for); the group's own labels take the position. Checked when
-        the package is written: ``KeyError`` for a place without a chart group, ``ValueError``
-        for a series with labels of its own or a chart of another style.
+        was recorded writing it for), in a stored chart without a style part without their text's
+        look (``tests/captures/xlcraft/``, Windows), or has the labels it holds moved, their
+        position changed alone; the group's own labels take the position. Checked when the
+        package is written: ``KeyError`` for a place without a chart group, ``ValueError`` for a
+        chart of another style, or labels added to a stored pie chart without a style part.
 
         Raises:
             ValueError: Labels shown without a position or removed with one, another position,
@@ -4750,7 +4763,8 @@ class _ChartChanges:
     unlink: bool = False  # a pivot chart whose table goes: made a plain chart when written
     series: list[str] = dataclasses.field(default_factory=list)  # groups given a series, in turn
     legend: Any = _UNCHANGED  # a legend position, None for none, or left as it is
-    title: Any = _UNCHANGED  # ("text" or "reference", its text), None for none, or as it is
+    # a chart's or axis's place: ("text" or "reference", its text), or None for no title
+    titles: dict[str, tuple[str, str] | None] = dataclasses.field(default_factory=dict)
     groups: dict[str, dict[str, str]] = dataclasses.field(default_factory=dict)
     axes: dict[str, dict[str, Any]] = dataclasses.field(default_factory=dict)
     labels: dict[str, str | None] = dataclasses.field(default_factory=dict)  # group: position
@@ -5492,31 +5506,36 @@ class Package:
                     _slicer_parts.remove_cache(edit, self.workbook_part, v.kind, v.cache)
         for part, c in self._chart_changes.items():
             data = edit.read(part)
+            # a stored chart without a style part: what Excel adds to it has no look
+            fresh, style = part in self._added_charts, self._chart_style(part)
+            bare = style is None and not fresh
             if c.unlink:  # first, so that the edit's own changes of the chart apply to it
                 data = _unlinked(data, part)
             if c.series:  # before the changes, which may name the series added
-                data = _charts.with_series(data, part, c.series, self._chart_colors(part))
+                data = _charts.with_series(data, part, c.series, self._chart_colors(part),
+                                           bare=bare)  # fmt: skip
             if c.legend is not _UNCHANGED:
-                data = _charts.with_legend(data, part, c.legend, self._chart_style(part))
-            if c.title is not _UNCHANGED:
-                data = _charts.with_title(data, part, c.title)
+                data = _charts.with_legend(data, part, c.legend, style, bare=bare)
+            for place, title in c.titles.items():
+                data = _charts.with_title(data, part, title, place, style=style, fresh=fresh)
             for group, settings in c.groups.items():
                 data = _charts.with_group(data, part, group, settings)
             for axis, values in c.axes.items():
                 if values.get("major_gridlines") or values.get("minor_gridlines"):
-                    _charts.default_look(self._chart_style(part), "gridlines")
-                data = _charts.with_axis(data, part, axis, values)
+                    _charts.default_look(style, "gridlines")
+                data = _charts.with_axis(data, part, axis, values, bare=bare)
             for group, position in c.labels.items():
                 if position is not None:
-                    _charts.default_look(self._chart_style(part), "data labels")
-                data = _charts.with_data_labels(data, part, group, position)
+                    _charts.default_look(style, "data labels")
+                data = _charts.with_data_labels(data, part, group, position, bare=bare)
             for series, values in c.looks.items():
                 data = _charts.with_series_look(data, part, series, values)
             data = _charts.with_changes(
                 data, part, c.references, c.caches, c.contents, c.extensions)  # fmt: skip
             for group, settings in c.groups.items():  # after the data, whose points it counts
                 if settings.get("vary_colors") == "1":
-                    data = _charts.with_varied_points(data, part, group, self._chart_colors(part))
+                    data = _charts.with_varied_points(data, part, group, self._chart_colors(part),
+                                                      bare=bare)  # fmt: skip
             for where in c.removals:
                 data = _charts.without(data, part, where)
             if c.pivot_source is not None:

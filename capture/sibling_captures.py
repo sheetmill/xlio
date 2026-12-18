@@ -2,9 +2,11 @@
 
     uv run python -m capture.sibling_captures copy XLCRAFT
 
-Copies ``FILES`` as committed in a checkout of `xlcraft <https://github.com/sheetmill/xlcraft>`_
-(``git show HEAD:tests/captures/...``), byte for byte, into ``tests/captures/xlcraft/``, where its
-own script (``capture/chart_data_rule.py`` there) says how Excel was driven. Drives nothing itself.
+Copies ``FILES``, and the workbooks ``BOOKS``, as committed in a checkout of `xlcraft
+<https://github.com/sheetmill/xlcraft>`_ (``git show HEAD:tests/captures/...``), byte for byte, into
+``tests/captures/xlcraft/`` and ``tests/files/xlcraft/``, where its own scripts
+(``capture/chart_data_rule.py`` and ``capture/chart_change.py`` there) say how Excel was driven.
+Drives nothing itself.
 """
 
 from __future__ import annotations
@@ -16,15 +18,19 @@ from capture import cli
 
 ROOT = Path(__file__).resolve().parent.parent / "tests" / "captures" / "xlcraft"
 FILES = ("chart_data_rule_mac.tsv", "windows/chart_data_rule.tsv",
-         "windows/chart_data_rule.job.json")  # fmt: skip
+         "windows/chart_data_rule.job.json", "chart_change_mac.tsv", "windows/chart_change.tsv",
+         "windows/chart_change.job.json")  # fmt: skip
+
+BOOKS = ("chart_change_excel_mac.xlsx",)
+BOOKS_ROOT = ROOT.parent.parent / "files" / "xlcraft"
 
 
 def copy(xlcraft: Path) -> Path:
     """The files as committed at the checkout's HEAD."""
-    for name in FILES:
+    for name in (*FILES, *BOOKS):
         done = subprocess.run(["git", "-C", str(xlcraft), "show", f"HEAD:tests/captures/{name}"],
                               capture_output=True, check=True)  # fmt: skip
-        path = ROOT / name
+        path = (BOOKS_ROOT if name in BOOKS else ROOT) / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(done.stdout)
     return ROOT

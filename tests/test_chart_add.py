@@ -141,7 +141,7 @@ def test_a_part_not_of_its_kind_is_refused(call, message):
 @pytest.mark.parametrize(
     ("case", "frames"),
     [("drawing", ["Picture 1", "Picture 2", "Picture 3", "Chart 4", "TextBox 5", "Chart 6"]),
-     ("no_drawing", ["Chart 1"])],
+     ("no_drawing", ["Chart 1"]), ("chart_sheet", ["Chart 1"])],
 )  # fmt: skip
 def test_excel_opens_a_workbook_a_chart_was_added_to_and_keeps_its_frame(folder, case, frames):
     rows = _rows(CAPTURES / folder / "chart_add.tsv", case)

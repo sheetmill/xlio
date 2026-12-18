@@ -1,0 +1,168 @@
+"""Charts a file already holds, changed as Excel changes them.
+
+Captures of xlcraft (https://github.com/sheetmill/xlcraft), copied unchanged by
+``capture/sibling_captures.py``: ``chart_change_excel_mac.xlsx``, a workbook Excel for Mac saved,
+its charts formatted and without style parts, and the changed chart's part per case, by the
+object model on the Mac and by the ribbon on Windows.
+"""
+
+from __future__ import annotations
+
+import io
+import re
+from pathlib import Path
+
+import pytest
+
+import xlio
+import xlio.edit
+from tests.test_chart_add import STYLE, _parts
+from tests.test_pivot_refresh import CAPTURES
+
+COPIED = CAPTURES / "xlcraft"
+BOOK = Path(__file__).parent / "files" / "xlcraft" / "chart_change_excel_mac.xlsx"
+_BAR = "chart/plotArea/barChart"
+_CAT, _VAL = "chart/plotArea/catAx", "chart/plotArea/valAx"
+_UNIQUE = re.compile(r'(<c16:uniqueId val=")[^"]*')
+
+
+def _excel(name: str, case: str) -> tuple[str, str]:
+    """The chart the case changes, and its part as Excel saved it."""
+    for line in (COPIED / name).read_text("utf-8").split("\n"):
+        row = line.split("\t")
+        if row[0] == case:
+            assert row[2] == "part", row[:3]
+            return row[1], row[3]
+    raise AssertionError(case)
+
+
+def _one_line(xml: str) -> str:
+    return _UNIQUE.sub(r"\1", re.sub(r"\r?\n", " ", xml))
+
+
+def _changed(name: str, change, style: bytes | None = None) -> str:  # type: ignore[no-untyped-def]
+    """The part of the stored chart ``name`` as written after ``change``."""
+    out = io.BytesIO()
+    with xlio.open(BOOK) as book:
+        (part,) = [c.part for s in book.sheets for c in s.charts if c.frame.name == name]
+    with xlio.edit.open(BOOK) as package:
+        if style is not None:
+            package.add("xl/charts/style1.xml", style, "application/vnd.ms-office.chartstyle+xml")
+            kind = "http://schemas.microsoft.com/office/2011/relationships/chartStyle"
+            package.relate(part, "xl/charts/style1.xml", kind)
+        change(package.chart(part))
+        package.save_to(out)
+    return _one_line(_parts(out.getvalue())[part].decode())
+
+
+def _region(chart, where: str = "chart/title/tx") -> None:  # type: ignore[no-untyped-def]
+    chart.set_title(reference="Data!$A$1")
+    chart.set_cache(where, xlio.StrCache(1, (xlio.CachePoint(0, "Region"),)))
+
+
+MAC = {
+    "title_text": lambda c: c.set_title(text="Total"),
+    "title_reference": _region,
+    "title_none": lambda c: c.set_title(),
+    "title_added": lambda c: c.set_title(text="Total"),
+    "title_text_over_reference": lambda c: c.set_title(text="Total"),
+    "auto_title_text": lambda c: c.set_title(text="Total"),
+    "auto_title_reference": _region,
+    "legend_added": lambda c: c.set_legend("r"),
+    "legend_top_right": lambda c: c.set_legend("tr"),
+    "grid_minor_on": lambda c: c.set_axis(_VAL, minor_gridlines=True),
+    "grid_category_on": lambda c: c.set_axis(_CAT, major_gridlines=True),
+    "val_title": lambda c: c.set_title(_VAL, text="Units"),
+    "val_reversed": lambda c: c.set_axis(_VAL, reversed=True),
+    "val_number_format": lambda c: c.set_axis(_VAL, number_format="0.0"),
+    "cat_reversed": lambda c: c.set_axis(_CAT, reversed=True),
+    "cat_reversed_off": lambda c: c.set_axis(_CAT, reversed=False),
+    "bars_reversed": lambda c: c.set_axis(_CAT, reversed=True),
+    "vary_colors": lambda c: c.set_group(_BAR, vary_colors=True),
+}
+WINDOWS = {
+    "ribbon_title_none": lambda c: c.set_title(),
+    "ribbon_legend_added": lambda c: c.set_legend("r"),
+    "ribbon_legend_top": lambda c: c.set_legend("t"),
+    "ribbon_legend_none": lambda c: c.set_legend(None),
+    "ribbon_grid_minor_on": lambda c: c.set_axis(_VAL, minor_gridlines=True),
+    "ribbon_grid_category_on": lambda c: c.set_axis(_CAT, major_gridlines=True),
+    "ribbon_grid_major_off": lambda c: c.set_axis(_VAL, major_gridlines=False),
+    "ribbon_labels_added": lambda c: c.set_data_labels(_BAR, show_val=True, position="outEnd"),
+    "ribbon_labels_none": lambda c: c.set_data_labels(_BAR, show_val=False),
+    "ribbon_labels_moved": lambda c: c.set_data_labels(_BAR, show_val=True, position="ctr"),
+    "val_reversed": lambda c: c.set_axis(_VAL, reversed=True),
+    "val_number_format": lambda c: c.set_axis(_VAL, number_format="0.0"),
+    "cat_reversed": lambda c: c.set_axis(_CAT, reversed=True),
+    "cat_reversed_off": lambda c: c.set_axis(_CAT, reversed=False),
+}
+
+
+@pytest.mark.parametrize(
+    ("name", "case", "change"),
+    [("chart_change_mac.tsv", case, change) for case, change in MAC.items()]
+    + [("windows/chart_change.tsv", case, change) for case, change in WINDOWS.items()],
+)
+def test_a_stored_chart_is_changed_as_excel_changes_it(name, case, change):
+    chart, excel = _excel(name, case)
+    assert _changed(chart, change) == _one_line(excel)
+
+
+def test_a_series_added_has_no_look_as_excel_gives_it():
+    chart, excel = _excel("chart_change_mac.tsv", "data_wider")
+
+    def change(c) -> None:  # type: ignore[no-untyped-def]
+        place = c.add_series(_BAR)
+        assert place == f"{_BAR}/ser[2]"
+
+    def forms(xml: str) -> list[str]:
+        """Each series without its data."""
+        found = re.findall(r"<c:ser>.*?</c:ser>", xml)
+        return [re.sub(r"<c:(tx|cat|val)>.*?</c:\1>", r"<c:\1/>", ser) for ser in found]
+
+    assert forms(_changed(chart, change)) == forms(_one_line(excel))
+
+
+def test_an_order_set_again_moves_nothing():
+    same = _changed("Columns", lambda c: None)
+    assert _changed("Columns", lambda c: c.set_axis(_VAL, reversed=False)) == same
+
+
+def test_an_added_title_s_place_and_look_by_the_chart_s_style_part():
+    """With a style part the title is in the style's look; without one it is bare."""
+    from capture import chart_template
+
+    style = chart_template.measured_part("barChart_col", "xl/charts/style1.xml")
+    bare = _changed("Bare", lambda c: c.set_title(reference="Data!$A$1"))
+    assert ("<c:chart><c:title><c:tx><c:strRef><c:f>Data!$A$1</c:f></c:strRef></c:tx>"
+            '<c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>') in bare  # fmt: skip
+    looked = _changed("Bare", lambda c: c.set_title(text="Total"), style)
+    assert '<a:defRPr sz="1400" b="0"' in looked
+    assert looked.count("<c:title>") == 1
+
+
+def test_an_axis_title_goes_and_changes_like_a_chart_s():
+    def twice(c) -> None:  # type: ignore[no-untyped-def]
+        c.set_title(_VAL, text="Units")
+        c.set_title(_VAL)
+
+    assert _changed("Columns", twice) == _changed("Columns", lambda c: None)
+
+
+def test_a_title_in_several_pieces_is_refused_for_another_text():
+    with xlio.open(BOOK) as book:
+        (part,) = [c.part for s in book.sheets for c in s.charts if c.frame.name == "Columns"]
+    with xlio.edit.open(BOOK) as package:
+        data = package.read(part)
+        run = re.search(rb"<a:r>.*?</a:r>", data, re.S)
+        assert run is not None
+        package.set(part, data.replace(run[0], run[0] * 2, 1))
+        package.chart(part).set_title(text="Total")
+        with pytest.raises(ValueError, match="typed in 2 pieces"):
+            package.save_to(io.BytesIO())
+
+
+def test_a_style_part_not_recorded_still_refuses_a_look():
+    other = STYLE.replace(b'id="201"', b'id="297"')
+    with pytest.raises(ValueError, match="style 297"):
+        _changed("Columns", lambda c: c.set_axis(_VAL, minor_gridlines=True), other)

@@ -1007,13 +1007,16 @@ def _color(palette: tuple[list[tuple[str, str]], list[str]], index: int) -> byte
     return f'<a:{name} val="{val}">{variation}</a:{name}>'.encode()
 
 
-def with_series(data: bytes, part: str, groups: Sequence[str], colors: bytes | None) -> bytes:
+def with_series(
+    data: bytes, part: str, groups: Sequence[str], colors: bytes | None, *, bare: bool = False
+) -> bytes:
     """The part with a series added to each chart group of ``groups``, in turn.
 
     Each a copy of its group's first series, numbered one past the chart's highest ``idx`` and
-    ``order``, its ``c16:uniqueId`` the first series' with the new number, and the first
-    series' color replaced by the one ``colors`` (a colors part, or Excel's defaults without
-    one) gives the new number.
+    ``order``, its ``c16:uniqueId`` the first series' with the new number, and the first series'
+    color replaced by the one ``colors`` (a colors part, or Excel's defaults without one) gives the
+    new number. ``bare``, a stored chart without a style part: the copy has no look, labels, points,
+    trendlines or error bars of its own (``tests/captures/xlcraft/``, case ``data_wider``).
     """
     palette = _palette(colors)
     for group in groups:
@@ -1026,6 +1029,12 @@ def with_series(data: bytes, part: str, groups: Sequence[str], colors: bytes | N
         order = max((int(v) for v in re.findall(rb'<(?:[\w.-]+:)?order val="(\d+)"/>', data)),
                     default=-1) + 1  # fmt: skip
         copy = data[slice(*first)]
+        if bare:
+            at = re.compile(re.escape(f"{group}/ser/") + r"(\w+)(?:\[\d+\])?")
+            own_look = [held for p, held in places.items()
+                        if (m := at.fullmatch(p)) and m[1] in _OWN_LOOK]  # fmt: skip
+            shapes = [(b - first[0], e - first[0], b"") for b, e in own_look]
+            copy = _applied(copy, shapes)
         held = re.search(rb'<(?:[\w.-]+:)?idx val="(\d+)"/>', copy)
         own = int(held[1]) if held else 0
         copy = re.sub(rb'(<(?:[\w.-]+:)?idx val=")\d+("/>)', rb"\g<1>%d\2" % number, copy, count=1)
@@ -1036,6 +1045,7 @@ def with_series(data: bytes, part: str, groups: Sequence[str], colors: bytes | N
     return data
 
 
+_OWN_LOOK = ("spPr", "pictureOptions", "dPt", "dLbls", "trendline", "errBars")
 _NO_LOOK = {
     "lnRef": b"<a:ln><a:noFill/></a:ln>",
     "fillRef": b"<a:noFill/>",
@@ -1104,13 +1114,15 @@ _DEFAULT_LEGEND = (
 )
 
 
-def with_legend(data: bytes, part: str, position: str | None, style: bytes | None) -> bytes:
+def with_legend(
+    data: bytes, part: str, position: str | None, style: bytes | None, *, bare: bool = False
+) -> bytes:
     """The part with its legend at ``position`` (``legendPos``), or without one (``None``).
 
     A legend the chart has keeps every element but its position; a new one is written as Excel
     adds it (capture ``chart_features``): after the plot area, its position, no overlay, and
     its look from the style part's ``legend`` entry, or Excel's look for its default style
-    without one.
+    without one; ``bare``, without a look (``tests/captures/xlcraft/``).
     """
     root, places = spans(data, part)
     held = places.get("chart/legend")
@@ -1124,7 +1136,9 @@ def with_legend(data: bytes, part: str, position: str | None, style: bytes | Non
         return data[:head] + b'<c:legendPos val="%s"/>' % position.encode() + data[head:]
     lang_element = root.find(f"{{{C}}}lang")
     lang = lang_element.get("val", "en-US") if lang_element is not None else "en-US"
-    if style is None:
+    if bare:
+        sp = tx = b""
+    elif style is None:
         sp, tx = _DEFAULT_LEGEND[0], _DEFAULT_LEGEND[1] % lang.encode()
     else:
         sp, tx = styled(style, "legend", _LEGEND_BODY, lang)
@@ -1136,48 +1150,155 @@ def with_legend(data: bytes, part: str, position: str | None, style: bytes | Non
     return data[: after[1]] + legend + data[after[1] :]
 
 
-def with_title(data: bytes, part: str, title: tuple[str, str] | None) -> bytes:
-    """The part with its chart title set, as Excel's Add Chart Element > Chart Title does.
+_TITLE_BODY = ('rot="%d" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" '
+               'anchor="ctr" anchorCtr="1"')  # fmt: skip
+# Excel's look for a title it adds to a chart of its default style (capture chart_features): tx1
+# at 65% with a 35% lighter offset, the chart's 14 pt and an axis's 10 pt.
+_TITLE_LOOK = _DEFAULT_LEGEND[1].replace(_LEGEND_BODY.encode(), b"%(body)s")
+_TITLE_LOOK = _TITLE_LOOK.replace(b"%s", b"%(lang)s").replace(b'sz="900"', b'sz="%(size)s"')
+# the elements a title is written before, the first of them its chart or axis holds
+_AFTER_TITLE = {
+    "chart": ("autoTitleDeleted", "pivotFmts", "view3D", "floor", "sideWall", "backWall",
+              "plotArea"),
+    "axis": ("numFmt", "majorTickMark", "minorTickMark", "tickLblPos", "spPr", "txPr", "crossAx"),
+}  # fmt: skip
 
-    ``None`` removes the title and marks it deleted (``autoTitleDeleted``); ``("text", t)``
-    gives the title rich text ``t``, its body and paragraph properties those of the title's own
-    ``txPr``, its run in the chart's language; ``("reference", f)`` a reference to a cell,
-    without a cache. Either goes first in the title the chart has; its other elements are
-    kept (capture ``chart_features``, both platforms).
+
+def _lang(root: ET.Element) -> str:
+    element = root.find(f"{{{C}}}lang")
+    return element.get("val", "en-US") if element is not None else "en-US"
+
+
+def _new_title_look(
+    style: bytes | None, where: str, vertical: bool, lang: str
+) -> tuple[bytes, bytes]:
+    """The ``spPr`` and ``txPr`` of a title Excel adds at ``where``."""
+    body = _TITLE_BODY % (-5400000 if vertical else 0)
+    if style is not None:
+        return styled(style, "title" if where == "chart" else "axisTitle", body, lang)
+    tx = _TITLE_LOOK % {b"body": body.encode(), b"lang": lang.encode(),
+                        b"size": b"1400" if where == "chart" else b"1000"}  # fmt: skip
+    if where == "chart":
+        tx = tx.replace(b'kern="1200" baseline', b'kern="1200" spc="0" baseline')
+    return _DEFAULT_LEGEND[0], tx
+
+
+def with_title(
+    data: bytes,
+    part: str,
+    title: tuple[str, str] | None,
+    where: str = "chart",
+    *,
+    style: bytes | None = None,
+    fresh: bool = True,
+) -> bytes:
+    """The part with its chart's title, or the title of the axis at ``where``, set.
+
+    ``None`` removes it, a chart's marked deleted (``autoTitleDeleted``); ``("text", t)`` gives it
+    the text ``t``, ``("reference", f)`` a reference to a cell, without a cache. A typed title's
+    text changes in its run alone; otherwise the title's properties go with it, from its
+    ``txPr`` into the ``rich`` text or back, as Excel moves them in a chart read from a file
+    (``tests/captures/xlcraft/``). In a chart this edit added (``fresh``), as in the session
+    that inserts one, the ``txPr`` stays beside the text (capture ``chart_features``). A title the
+    chart or axis lacks is added: in the look of the chart's style part, or of Excel's default
+    style in a chart this edit added, and bare in a stored chart without a style part (both
+    captures, both platforms).
 
     Raises:
-        ValueError: The chart has no title to set, or one without text properties.
+        KeyError: No chart or axis at ``where``.
+        ValueError: A typed title of several runs, whose text is not one to change.
     """
     root, places = spans(data, part)
-    held = places.get("chart/title")
-    deleted = places.get("chart/autoTitleDeleted")
+    if where not in places:
+        raise KeyError(f"{part}: no axis at {where!r}")
+    lang = _lang(root)
+    at = f"{where}/title"
+    held = places.get(at)
+    deleted = places.get("chart/autoTitleDeleted") if where == "chart" else None
+    changes: list[tuple[int, int, bytes]] = []
+    if deleted is not None and (title is None or held is None):
+        changes.append((*deleted, b'<c:autoTitleDeleted val="%d"/>' % (title is None)))
     if title is None:
-        out = data
-        if deleted is not None:
-            out = out[: deleted[0]] + b'<c:autoTitleDeleted val="1"/>' + out[deleted[1] :]
-        return out if held is None else out[: held[0]] + out[held[1] :]
-    if held is None:
-        raise ValueError(f"{part}: a chart without a title: adding one is not recorded")
+        if held is not None:
+            changes.append((*held, b""))
+        return _applied(data, changes)
     kind, text = title
-    if kind == "text":
-        body, para = (
-            places.get("chart/title/txPr/a:bodyPr"),
-            places.get("chart/title/txPr/a:p/a:pPr"),
-        )
-        if body is None or para is None:
-            raise ValueError(f"{part}: a title without text properties")
-        lang_element = root.find(f"{{{C}}}lang")
-        lang = lang_element.get("val", "en-US") if lang_element is not None else "en-US"
+
+    def rich(body: bytes, para: bytes) -> bytes:
         run = f'<a:r><a:rPr lang="{lang}"/><a:t>{escape(text)}</a:t></a:r>'.encode()
-        tx = (b"<c:tx><c:rich>" + data[slice(*body)] + b"<a:lstStyle/><a:p>" + data[slice(*para)]
-              + run + b"</a:p></c:rich></c:tx>")  # fmt: skip
+        return (b"<c:tx><c:rich>" + body + b"<a:lstStyle/><a:p>" + para + run
+                + b"</a:p></c:rich></c:tx>")  # fmt: skip
+
+    reference = b"<c:tx><c:strRef><c:f>" + escape(text).encode() + b"</c:f></c:strRef></c:tx>"
+    bare = (b"<a:bodyPr/>", b"<a:pPr><a:defRPr/></a:pPr>")
+    if held is None:
+        if not fresh and style is None:
+            new = rich(*bare) if kind == "text" else reference
+            new += b'<c:overlay val="0"/>'
+        else:
+            side = places.get(f"{where}/axPos")
+            upright = side is not None and data[slice(*side)].endswith((b'"l"/>', b'"r"/>'))
+            sp, own = _new_title_look(style, where, upright, lang)
+            body, para = _text_look(own)
+            new = rich(body, para) if kind == "text" else reference
+            new += b'<c:overlay val="0"/>' + sp + own
+        names = _AFTER_TITLE["chart" if where == "chart" else "axis"]
+        spot = next((places[f"{where}/{n}"][0] for n in names if f"{where}/{n}" in places), None)
+        if spot is None:
+            raise KeyError(f"{part}: nothing at {where!r} to put a title before")
+        changes.append((spot, spot, b"<c:title>" + new + b"</c:title>"))
+        return _applied(data, changes)
+    old, txpr = places.get(f"{at}/tx"), places.get(f"{at}/txPr")
+    typed = f"{at}/tx/rich"
+    if typed in places:
+        runs = [p for p in places if re.fullmatch(
+            re.escape(typed) + r"/a:p(?:\[\d+\])?/a:(?:r|fld|br)(?:\[\d+\])?", p)]  # fmt: skip
+        if kind == "text":
+            cell = places.get(f"{runs[0]}/a:t") if len(runs) == 1 else None
+            if cell is None:
+                raise ValueError(f"{part}: a title typed in {len(runs)} pieces: how Excel writes "
+                                 "another text is not recorded")  # fmt: skip
+            changes.append((*cell, b"<a:t>" + escape(text).encode() + b"</a:t>"))
+            return _applied(data, changes)
+        assert old is not None
+        changes.append((*old, reference))
+        if txpr is None:  # the typed text's look becomes the title's
+            held_para = places.get(f"{typed}/a:p/a:pPr")
+            moved = (b"<c:txPr>" + data[slice(*places[f"{typed}/a:bodyPr"])] + b"<a:lstStyle/><a:p>"
+                  + (data[slice(*held_para)] if held_para is not None else bare[1])
+                  + b'<a:endParaRPr lang="%s"/></a:p></c:txPr>' % lang.encode())  # fmt: skip
+            after = max(places[f"{at}/{n}"][1] for n in ("tx", "layout", "overlay", "spPr")
+                        if f"{at}/{n}" in places)  # fmt: skip
+            changes.append((after, after, moved))
+        return _applied(data, changes)
+    new = reference
+    if kind == "text":
+        new = rich(*(_text_look(data[slice(*txpr)]) if txpr is not None else bare))
+        if txpr is not None and not fresh:
+            changes.append((*txpr, b""))
+    if old is None:
+        head = _tag_end(data, held[0])
+        if data[head - 2 : head] == b"/>":
+            changes.append((*held, b"<c:title>" + new + b"</c:title>"))
+        else:
+            changes.append((head, head, new))
     else:
-        tx = b"<c:tx><c:strRef><c:f>" + escape(text).encode() + b"</c:f></c:strRef></c:tx>"
-    old = places.get("chart/title/tx")
-    if old is not None:
-        return data[: old[0]] + tx + data[old[1] :]
-    head = _tag_end(data, held[0])
-    return data[:head] + tx + data[head:]
+        changes.append((*old, new))
+    return _applied(data, changes)
+
+
+def _text_look(tx: bytes) -> tuple[bytes, bytes]:
+    """A ``txPr``'s ``bodyPr`` and first paragraph's ``pPr``."""
+    body = re.search(rb"<a:bodyPr\b[^>]*?(?:/>|>.*?</a:bodyPr>)", tx, re.S)
+    para = re.search(rb"<a:pPr\b[^>]*?(?:/>|>.*?</a:pPr>)", tx, re.S)
+    return (body[0] if body else b"<a:bodyPr/>"), (para[0] if para else b"<a:pPr/>")
+
+
+def _applied(data: bytes, changes: Iterable[tuple[int, int, bytes]]) -> bytes:
+    """The bytes with each span replaced; at one place, in the order given."""
+    for start, end, new in sorted(changes, key=lambda c: c[:2])[::-1]:
+        data = data[:start] + new + data[end:]
+    return data
 
 
 _GROUP = {"grouping": "grouping", "gap_width": "gapWidth", "overlap": "overlap",
@@ -1222,13 +1343,15 @@ _AXIS = {"deleted": "delete", "major_gridlines": "majorGridlines",
 _SCALE = ("min", "max", "major_unit", "minor_unit", "reversed", "number_format")
 
 
-def with_axis(data: bytes, part: str, where: str, values: Mapping[str, object]) -> bytes:
+def with_axis(
+    data: bytes, part: str, where: str, values: Mapping[str, object], *, bare: bool = False
+) -> bytes:
     """The part with the axis at ``where`` changed as Excel's Add Chart Element changes it.
 
     ``deleted``: the axis kept with ``delete`` 1, its line and text properties (``spPr``,
     ``txPr``) gone; ``major_gridlines``, ``minor_gridlines``: the element added in its
-    schema place with Excel's look, or removed; ``kind``: ``text`` (``auto`` 0, Format Axis'
-    Text axis) or ``auto`` (capture ``chart_features``, both platforms).
+    schema place with Excel's look (``bare``, without one), or removed; ``kind``: ``text``
+    (``auto`` 0, Format Axis' Text axis) or ``auto`` (capture ``chart_features``, both platforms).
 
     Raises:
         KeyError: No axis at ``where``, or a value an axis of its kind does not hold.
@@ -1265,10 +1388,14 @@ def with_axis(data: bytes, part: str, where: str, values: Mapping[str, object]) 
         elif at is None:
             after = ["axPos"] if element == "majorGridlines" else ["majorGridlines", "axPos"]
             spot = next(places[f"{where}/{e}"][1] for e in after if f"{where}/{e}" in places)
-            changes.append((spot, spot, _GRIDLINES[element]))
+            new = b"<c:%s/>" % element.encode() if bare else _GRIDLINES[element]
+            changes.append((spot, spot, new))
     for start, end, new in sorted(changes, reverse=True):
         data = data[:start] + new + data[end:]
     return _axis_scale(data, part, where, values)
+
+
+_ACROSS = {b"l": b"r", b"r": b"l", b"b": b"t", b"t": b"b"}
 
 
 def _number(value: object) -> bytes:
@@ -1280,7 +1407,8 @@ def _number(value: object) -> bytes:
 def _axis_scale(data: bytes, part: str, where: str, values: Mapping[str, object]) -> bytes:
     """The part with the axis at ``where``'s bounds, units, reverse order or date axis set.
 
-    As Excel writes them (capture ``chart_features``, the Mac).
+    As Excel writes them (capture ``chart_features``, and for a value axis's order and an order
+    set back ``tests/captures/xlcraft/``, both platforms).
     """
     for name in ("max", "min"):  # scaling: orientation, max, min
         if name in values:
@@ -1315,24 +1443,24 @@ def _axis_scale(data: bytes, part: str, where: str, values: Mapping[str, object]
         code = escape(str(values["number_format"]), {'"': "&quot;"}).encode()
         new = b'<c:numFmt formatCode="' + code + b'" sourceLinked="0"/>'
         data = data[: held[0]] + new + data[held[1] :]
-    if values.get("reversed"):
-        _, places = spans(data, part)
-        if not re.fullmatch(r"chart/plotArea/catAx(?:\[\d+\])?", where):
-            raise ValueError(f"{part}: reverse order of the axis at {where!r}: recorded for a "
-                             "category axis only")  # fmt: skip
-        orient = places[f"{where}/scaling/orientation"]
-        data = data[: orient[0]] + b'<c:orientation val="maxMin"/>' + data[orient[1] :]
+    order = b"maxMin" if values.get("reversed") else b"minMax"
+    _, places = spans(data, part)
+    orient = places.get(f"{where}/scaling/orientation")
+    if "reversed" in values and orient is None:
+        raise KeyError(f"{part}: no orientation in the axis at {where!r}")
+    if "reversed" in values and orient is not None and order not in data[slice(*orient)]:
+        data = data[: orient[0]] + b'<c:orientation val="%s"/>' % order + data[orient[1] :]
         _, places = spans(data, part)
         crossing = re.search(rb'<c:crossAx val="(\d+)"/>', data[slice(*places[where])])
         for p in places:  # the axis crossing it moves to the other side, as Excel moves it
             if (
-                re.fullmatch(r"chart/plotArea/valAx(?:\[\d+\])?", p)
+                re.fullmatch(r"chart/plotArea/(?:cat|val|date|ser)Ax(?:\[\d+\])?", p)
                 and crossing
                 and (b'<c:axId val="%s"/>' % crossing[1] in data[slice(*places[p])])
             ):
                 pos = places[f"{p}/axPos"]
-                side = {b"l": b"r", b"b": b"t"}.get(data[pos[0] : pos[1]][-4:-3], b"r")
-                data = data[: pos[0]] + b'<c:axPos val="%s"/>' % side + data[pos[1] :]
+                side = re.sub(rb'(?<=val=")[lrbt]', lambda m: _ACROSS[m[0]], data[slice(*pos)])
+                data = data[: pos[0]] + side + data[pos[1] :]
     if values.get("kind") == "date":
         _, places = spans(data, part)
         if not re.fullmatch(r"chart/plotArea/catAx(?:\[\d+\])?", where):
@@ -1379,23 +1507,31 @@ _PIE_LABELS = _DEFAULT_LABELS.replace(
     + b'</c:leaderLines><c:extLst><c:ext uri="{CE6537A1-D6FC-4f65-9D91-7224C49458BB}" '
     b'xmlns:c15="http://schemas.microsoft.com/office/drawing/2012/chart"/></c:extLst>',
 )
+# Labels added to a stored chart without a style part (tests/captures/xlcraft/, Windows)
+_BARE_LABELS = re.sub(
+    rb"<c:txPr>.*?</c:txPr>|<c15:leaderLines>.*?</c15:leaderLines>", b"", _DEFAULT_LABELS
+)
 # the elements a series' data labels go before, the first of them it holds
 _AFTER_LABELS = ("trendline", "errBars", "cat", "val", "xVal", "yVal", "shape", "smooth",
                  "bubbleSize", "bubble3D", "extLst")  # fmt: skip
 
 
-def with_data_labels(data: bytes, part: str, group: str, position: str | None) -> bytes:
+def with_data_labels(
+    data: bytes, part: str, group: str, position: str | None, *, bare: bool = False
+) -> bytes:
     """The part with data labels at ``position`` for each series of the group at ``group``.
 
     As Excel's Add Chart Element > Data Labels does, ``position`` as ``dLblPos`` spells it, or
-    ``None`` for none. Each series gains Excel's labels showing its values, before its
-    categories; the group's own ``dLbls`` gains the position and shows values. ``None``
-    removes each series' labels and shows no values in the group's, keeping its position
-    (capture ``chart_features``).
+    ``None`` for none. Each series gains Excel's labels showing its values, before its categories;
+    the group's own ``dLbls`` gains the position and shows values. ``None`` removes each series'
+    labels and shows no values in the group's, keeping its position (capture ``chart_features``). A
+    series with labels has their position changed alone; ``bare``, new labels hold no text
+    properties and no leader lines' look (``tests/captures/xlcraft/``, Windows).
 
     Raises:
         KeyError: No chart group at ``group``, or one without its own ``dLbls``.
-        ValueError: A series with labels of its own to move (not recorded).
+        ValueError: Labels without a position to change, or bare ones of a pie chart (neither
+            recorded).
     """
     root, places = spans(data, part)
     own = places.get(f"{group}/dLbls")
@@ -1412,9 +1548,19 @@ def with_data_labels(data: bytes, part: str, group: str, position: str | None) -
                 changes.append((*held, b""))
             continue
         if held is not None:
-            raise ValueError(f"{part}: a series' own data labels moved: not recorded")
+            moved = places.get(f"{ser}/dLbls/dLblPos")
+            if moved is None:
+                raise ValueError(f"{part}: a series' data labels without a position given one: "
+                                 "not recorded")  # fmt: skip
+            changes.append((*moved, b'<c:dLblPos val="%s"/>' % position.encode()))
+            continue
         spot = next(places[f"{ser}/{e}"][0] for e in _AFTER_LABELS if f"{ser}/{e}" in places)
         form = _PIE_LABELS if "/pieChart" in group else _DEFAULT_LABELS
+        if bare:
+            if "/pieChart" in group:
+                raise ValueError(f"{part}: data labels added to a pie chart without a style part: "
+                                 "not recorded")  # fmt: skip
+            form = _BARE_LABELS
         changes.append((spot, spot, form % {b"lang": lang, b"pos": position.encode()}))
     pos = places.get(f"{group}/dLbls/dLblPos")
     show = places.get(f"{group}/dLbls/showVal")
@@ -1616,13 +1762,16 @@ def with_series_moved(data: bytes, part: str, where: str, group: str) -> tuple[b
     return data, f"{group}/ser" if count == 0 else f"{group}/ser[{count}]"
 
 
-def with_varied_points(data: bytes, part: str, group: str, colors: bytes | None) -> bytes:
+def with_varied_points(
+    data: bytes, part: str, group: str, colors: bytes | None, *, bare: bool = False
+) -> bytes:
     """The part with the one series of the bar group at ``group`` colored by point.
 
-    As Excel's Vary colors by point writes it (capture ``chart_features``): the series' own
-    look gone, a ``dPt`` for each point of its values' cache holding that look in the color
-    the colors part (or Excel's defaults) gives the point. A group of another type, of several
-    series or of a series with points of its own is left as it is.
+    As Excel's Vary colors by point writes it (capture ``chart_features``): the series' own look
+    gone, a ``dPt`` for each point of its values' cache holding that look in the color the colors
+    part (or Excel's defaults) gives the point. A group of another type, of several series or of a
+    series with points of its own is left as it is. ``bare``, a stored chart without a style part:
+    the look goes and no points are written (``tests/captures/xlcraft/``, case ``vary_colors``).
 
     Raises:
         ValueError: The series' values have no cache to count the points of.
@@ -1634,6 +1783,8 @@ def with_varied_points(data: bytes, part: str, group: str, colors: bytes | None)
     if ("/barChart" not in group or f"{ser}[1]" in places or f"{ser}/dPt" in places
             or look is None or invert is None):  # fmt: skip
         return data
+    if bare:
+        return data[: look[0]] + data[look[1] :]
     count = places.get(f"{ser}/val/numRef/numCache/ptCount")
     if count is None:
         raise ValueError(f"{part}: colors varied by point for values without a cache")
@@ -1658,6 +1809,23 @@ def without(data: bytes, part: str, where: str) -> bytes:
     if held is None:
         raise KeyError(f"{part}: nothing at {where!r} to remove")
     return data[: held[0]] + data[held[1] :]
+
+
+def with_general_axes(data: bytes, part: str) -> bytes:
+    """The part with each axis whose number format is its source's in ``General``.
+
+    As Excel writes it once the series hold literals, which have no format (capture
+    ``pivot_chart_unlink``).
+    """
+    _, places = spans(data, part)
+    changes = []
+    for place, (start, end) in places.items():
+        if re.fullmatch(r"chart/plotArea/(?:cat|val|date|ser)Ax(?:\[\d+\])?/numFmt", place):
+            held = data[start:end]
+            if re.search(rb'sourceLinked="(?:1|true)"', held):
+                new = re.sub(rb'formatCode="[^"]*"', b'formatCode="General"', held)
+                changes.append((start, end, new))
+    return _applied(data, changes)
 
 
 def with_pivot_source(data: bytes, part: str, name: str) -> bytes:
