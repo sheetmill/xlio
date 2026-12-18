@@ -12,25 +12,27 @@ change, and saves an ``.xlsx`` copy: a legend at each position (Top Right in the
 by Tab and Down) or none, the chart title none, a typed text or a typed cell reference, or added
 back (with a typed text); an axis removed; gridlines removed or added; data labels at each position,
 a callout (Windows only) or none; an axis title; the horizontal axis a text or a date axis, or in
-reverse order (its Format Axis pane, by Tab); the vertical axis's bounds and units (its pane,
-reached by the Format tab's Chart Elements list and Format Selection); the Combo gallery's column
-and line chart, the line on a secondary axis or not (``A6:C14``, two series; the Mac's series made a
-line, on the secondary axis); and a line chart with markers and the scatter charts with smooth or
-straight lines; and on Insert > Chart's bar, line, scatter and pie charts, each of Add Chart
-Element's three gridline toggles (not on the pie) and data labels at two positions (Windows only,
-the menu pictured) (their galleries' items; the Mac's insert its Line or X Y (Scatter) item, then
-the chart type). On Windows by the Chart Design tab's key tips (``press_keys``: Alt, JC, then Add
-Chart Element, A, and its menus); and Change Chart Type's Combo page on an existing chart (Chart
-Design, C); on the Mac, whose menu bar has no Add Chart Element, the ribbon's Add Chart Element
-through System Events for data labels, and otherwise AppleScript's object model of the chart (``has
-legend``, ``position of legend object``, ``has title``, ``chart title text``, ``formula`` of the
-title, ``chart type``, ``set has axis``, an axis's gridlines, title, category type, reverse order,
-bounds and units, ``apply data labels`` and each label's position, a series' chart type and axis
-group; its ``set chart element``, Add Chart Element's command, is not understood there). And
-``chart_sheet``: the column chart moved to a new chart sheet, ``Chart1`` (Chart Design > Move Chart
-on Windows, ``chart location`` on the Mac). Recorded per case as for ``chart_template``, and where
-the workbook has a chart sheet, its workbook part, relationships and chart sheet parts whole (the
-folder it was saved in left out). Nothing here drives Excel unless told to.
+reverse order (the text axis in its Format Axis pane, by Tab); the vertical axis's bounds, units and
+number format; colors varied by point (Windows: Format > Chart Elements, the series, and its Format
+Data Series pane); the Combo gallery's column and line chart, the line on a secondary axis or not
+(``A6:C14``, two series; the Mac's series made a line, on the secondary axis); and a line chart with
+markers and the scatter charts with smooth or straight lines; and on Insert > Chart's bar, line,
+scatter and pie charts, each of Add Chart Element's three gridline toggles (not on the pie) and data
+labels at two positions (Windows only, the menu pictured) (their galleries' items; the Mac's insert
+its Line or X Y (Scatter) item, then the chart type). On Windows by the Chart Design tab's key tips
+(``press_keys``: Alt, JC, then Add Chart Element, A, and its menus); and Change Chart Type's Combo
+page on an existing chart (Chart Design, C); on the Mac, whose menu bar has no Add Chart Element,
+the ribbon's Add Chart Element through System Events for data labels, and otherwise AppleScript's
+object model of the chart (``has legend``, ``position of legend object``, ``has title``, ``chart
+title text``, ``formula`` of the title, ``chart type``, ``set has axis``, an axis's gridlines,
+title, category type, reverse order, bounds and units, ``apply data labels`` and each label's
+position, a series' chart type and axis group; its ``set chart element``, Add Chart Element's
+command, is not understood there). And ``chart_sheet``: the column chart moved to a new chart sheet,
+``Chart1`` (Chart Design > Move Chart on Windows, ``chart location`` on the Mac). On Windows the
+axis fields but the text axis are set by the job format's ``chart_axis``, Excel's object model
+(``_FIELDS``). Recorded per case as for ``chart_template``, and where the workbook has a chart
+sheet, its workbook part, relationships and chart sheet parts whole (the folder it was saved in left
+out). Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -106,48 +108,11 @@ def _labels(*items: str) -> str:
 # horizontal axis's Format Axis pane (Axes > More Axis Options: its axis type four Tabs on, its
 # reverse order seven); the line and scatter galleries' other items
 _PANE_AXIS = [*_ADD, "X", _W, "M", {"wait": 2}]
-# the vertical axis's Format Axis pane: Format > Chart Elements (E), its list, the first item
-# beginning with V (Vertical (Value) Axis), then Format Selection (M)
-_PANE_VALUE = [
-    {"key": "alt"},
-    "J",
-    _W,
-    "A",
-    _W,
-    "E",
-    _W,
-    {"chord": ["alt", "down"]},
-    _W,
-    "V",
-    _W,
-    {"key": "enter"},
-    _W,
-    {"key": "alt"},
-    "J",
-    _W,
-    "A",
-    _W,
-    "M",
-    {"wait": 2},
-]
 
 
 def _tabs(n: int) -> list[object]:
     """``n`` Tabs, a second apart: the pane loses keys sent faster."""
     return [x for _ in range(n) for x in ({"key": "tab"}, _W)]
-
-
-def _bound(tabs: int, value: str, name: str) -> list[object]:
-    """The value axis's pane, ``tabs`` Tabs on, pictured, ``value`` typed and committed by Tab."""
-    return [
-        *_PANE_VALUE,
-        *_tabs(tabs),
-        {"picture": name},
-        value,
-        {"key": "tab"},
-        _W,
-        {"key": "escape"},
-    ]
 
 
 _LINE = chart_template.CASES["lineChart"][1][:2]
@@ -187,19 +152,17 @@ CASES.update({
     "axis_cat_text": ("A1:B4", _INSERT, [*_PANE_AXIS, *_tabs(4), {"key": "down"}, _W,
                                          {"key": "escape"}],
                       f"set category type of {_axis('cat')} to category scale\n"),
-    "axis_cat_date": ("A1:B4", _INSERT, [*_PANE_AXIS, *_tabs(4), {"key": "down"}, _W,
-                                         {"key": "down"}, _W, {"key": "escape"}],
+    "axis_cat_date": ("A1:B4", _INSERT, [],
                       f"set category type of {_axis('cat')} to time scale\n"),
-    "axis_cat_reversed": ("A1:B4", _INSERT, [*_PANE_AXIS, *_tabs(7), {"key": "space"}, _W,
-                                             {"key": "escape"}],
+    "axis_cat_reversed": ("A1:B4", _INSERT, [],
                           f"set reverse plot order of {_axis('cat')} to true\n"),
-    # the vertical axis's bounds and units, in the order its pane shows them
-    **{f"axis_val_{name}": ("A1:B4", _INSERT, _bound(tabs, value, name),
+    # the vertical axis's bounds and units
+    **{f"axis_val_{name}": ("A1:B4", _INSERT, [],
                             f"set {mac} of {_axis('val')} to {value}\n")
-       for name, tabs, value, mac in [("min", 4, "5", "minimum scale"),
-                                      ("max", 5, "30", "maximum scale"),
-                                      ("major", 6, "4", "major unit"),
-                                      ("minor", 7, "1", "minor unit")]},
+       for name, value, mac in [("min", "5", "minimum scale"),
+                                      ("max", "30", "maximum scale"),
+                                      ("major", "4", "major unit"),
+                                      ("minor", "1", "minor unit")]},
     # the Combo gallery (Insert, SD): Clustered Column - Line, then the same on a secondary axis
     "combo_line": ("A6:C14", ["SD", _W, {"key": "enter"}], [],
                    "set chart type of series 2 of c to line chart\n"),
@@ -294,11 +257,16 @@ _BASE = f"{chart_template.SUITE}_series"
 
 
 def _steps() -> dict[str, list[dict[str, object]]]:
-    return {
-        case: [{"op": "press_keys", "sheet": "Data", "select": cells,
-                "keys": [{"key": "alt"}, "N", *insert, {"wait": 1}, *keys]}]
-        for case, (cells, insert, keys, _) in CASES.items()
-    }  # fmt: skip
+    """Each case's keys, or its chart inserted by keys and the axis field set by ``chart_axis``."""
+    steps: dict[str, list[dict[str, object]]] = {}
+    for case, (cells, insert, keys, _) in CASES.items():
+        after = [] if case in _FIELDS else keys
+        steps[case] = [{"op": "press_keys", "sheet": "Data", "select": cells,
+                        "keys": [{"key": "alt"}, "N", *insert, {"wait": 1}, *after]}]  # fmt: skip
+        if case in _FIELDS:
+            steps[case].append({"op": "chart_axis", "sheet": "Data", "chart": "Chart 1",
+                                "group": "primary", **_FIELDS[case]})  # fmt: skip
+    return steps
 
 
 for _kind in ("barChart_bar", "lineChart", "scatterChart", "pieChart"):
@@ -313,6 +281,29 @@ CASES.update({
                              "set chart type of c to bar stacked 100\n"),
 })  # fmt: skip
 _MAC_ITEM.update(dict.fromkeys(("grouping_bar_stacked", "grouping_bar_percent"), "Bar"))
+# the series' Format Data Series pane (Format > Chart Elements, its seventh item by Down, then
+# Format Selection), its Fill & Line tab, Fill, Vary colors by point
+CASES["vary_colors"] = (
+    "A1:B4", _INSERT, [{"key": "alt"}, _W, "J", _W, "A", _W, "E", _W,
+                       *[x for _ in range(7) for x in ({"key": "down"}, _W)], {"key": "enter"}, _W,
+                       {"key": "alt"}, _W, "J", _W, "A", _W, "M", {"wait": 2}, *_tabs(2),
+                       {"key": "left"}, _W, {"key": "left"}, _W, {"key": "enter"}, _W, *_tabs(1),
+                       {"key": "enter"}, _W, *_tabs(3), {"key": "space"}, _W, {"key": "escape"}],
+    "set vary by categories of chart group 1 of c to true\n",
+)  # fmt: skip
+CASES["axis_val_format"] = (
+    "A1:B4", _INSERT, [], f'set number format of tick labels of {_axis("val")} to "0.0"\n',
+)  # fmt: skip
+# the axis fields set on Windows by the job format's chart_axis (Excel's object model)
+_FIELDS: dict[str, dict[str, object]] = {
+    "axis_cat_date": {"axis": "category", "category_type": "time"},
+    "axis_cat_reversed": {"axis": "category", "reverse_plot_order": True},
+    "axis_val_min": {"axis": "value", "minimum_scale": 5},
+    "axis_val_max": {"axis": "value", "maximum_scale": 30},
+    "axis_val_major": {"axis": "value", "major_unit": 4},
+    "axis_val_minor": {"axis": "value", "minor_unit": 1},
+    "axis_val_format": {"axis": "value", "number_format": "0.0"},
+}
 # Move Chart > New sheet (Chart Design, V; the dialog's New sheet, Alt+S), a chart sheet "Chart1"
 CASES["chart_sheet"] = (
     "A1:B4", _INSERT, [{"key": "alt"}, "JC", _W, "V", {"wait": 2}, {"picture": "move"},
