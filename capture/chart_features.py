@@ -29,8 +29,8 @@ bounds and units, ``apply data labels`` and each label's position, a series' cha
 group; its ``set chart element``, Add Chart Element's command, is not understood there). And
 ``chart_sheet``: the column chart moved to a new chart sheet, ``Chart1`` (Chart Design > Move Chart
 on Windows, ``chart location`` on the Mac). Recorded per case as for ``chart_template``, and where
-the workbook has a chart sheet, its workbook part, relationships and chart sheet parts whole.
-Nothing here drives Excel unless told to.
+the workbook has a chart sheet, its workbook part, relationships and chart sheet parts whole (the
+folder it was saved in left out). Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -319,17 +319,22 @@ CASES["chart_sheet"] = (
                        {"chord": ["alt", "s"]}, _W, {"key": "enter"}, {"wait": 2}],
     'chart location c where location as new sheet name "Chart1"\n',
 )  # fmt: skip
+# the folder Excel saved the workbook in (x15ac:absPath), left out of what is recorded
+_ABS_PATH = re.compile(
+    r'<mc:AlternateContent [^>]*><mc:Choice Requires="x15ac">'
+    r"<x15ac:absPath [^>]*/></mc:Choice></mc:AlternateContent>"
+)
 _SHEET_PARTS = re.compile(r"xl/chartsheets/.*|xl/workbook\.xml|xl/_rels/workbook\.xml\.rels")
 
 
 def _records(data: bytes) -> list[list[str]]:
     """As ``chart_template`` records, and for a workbook with a chart sheet its workbook part,
-    relationships and chart sheet parts whole."""
+    relationships and chart sheet parts whole (the folder it was saved in left out)."""
     out = chart_template.records(data)
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         names = z.namelist()
         if any(n.startswith("xl/chartsheets/") for n in names):
-            out += [["part", n, _one_line(z.read(n).decode("utf-8"))]
+            out += [["part", n, _one_line(_ABS_PATH.sub("", z.read(n).decode("utf-8")))]
                     for n in sorted(names) if _SHEET_PARTS.fullmatch(n)]  # fmt: skip
     return out
 
