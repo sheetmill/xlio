@@ -33,6 +33,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   saves a chart it inserts, the frame in the sheet's drawing (made where it has none), its id
   and `Chart N` name numbered as Excel numbers a drawing's objects. It returns an `AddedChart`
   (the parts, the frame's id and name); `Package.chart` changes the chart in the same edit.
+- `xlio.chart_template(kind, bar_dir="col")` gives Excel's own parts for a chart it inserts by
+  Insert > Chart (`ChartTemplate`: the chart part; Excel's style and colors parts are not
+  shipped, `None`), for a clustered
+  column or bar chart (`barChart`), a line chart, a pie chart and a scatter chart, as Excel for
+  Windows saves them (the Mac writes the same parts but for their random ids), for
+  `Sheet.add_chart`. The parts ship in `xlio/data/chartTemplates` (NOTICE).
 - `Workbook.chart(part)` reads any chart part by its name into the same model, a `chartEx`
   part's included, without the drawing object that shows it (`frame` and `branch` are `None`):
   for a chart part no sheet's drawing shows, such as one in a drawing no sheet relates.

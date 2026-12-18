@@ -1,13 +1,17 @@
 """Whether Excel opens a workbook a chart was added to by ``Sheet.add_chart``, and what it saves.
 
-    uv run python -m capture.chart_add write JOB_ID OUT_DIR     # the Windows job
-    uv run python -m capture.chart_add read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
-    uv run python -m capture.chart_add mac                      # <suite>.tsv
+    uv run python -m capture.chart_add write JOB_ID OUT_DIR TEMPLATES  # the Windows job
+    uv run python -m capture.chart_add read JOB_DIR RESULT_DIR         # windows/<suite>.tsv
+    uv run python -m capture.chart_add mac TEMPLATES                   # <suite>.tsv
 
 Each case (``CASES``) is a workbook Excel saved with Excel's own chart part
 (``tests/files/excel/drawings.xlsx``'s) added to a sheet by xlio: ``drawing``, beside the
 pictures, chart and text box of ``drawings.xlsx``'s sheet; ``no_drawing``, on sheet ``One`` of
-``book_base.xlsx``, which has no drawing, its reference set to that sheet's cells. Each is opened
+``book_base.xlsx``, which has no drawing, its reference set to that sheet's cells; and each chart
+template (``xlio.chart_template``) with the style and colors parts Excel saved with it on that
+sheet, its references moved from ``Data`` to ``One`` (``template_<kind>``); ``TEMPLATES`` is the
+result folder of capture ``chart_template``'s Windows job, whose saved workbooks hold those parts
+(not in this repository). Each is opened
 with Excel's alerts off, so that a file Excel would repair is refused, and saved as an ``.xlsx``
 copy. Recorded per case as for ``pivot_chart_unlink``: the parts, the drawings and the chart parts
 whole. Nothing here drives Excel unless told to.
@@ -19,11 +23,16 @@ import io
 import zipfile
 from pathlib import Path
 
-from capture import apply_job, cli, pivot_chart_unlink, pivot_totals
+from capture import apply_job, chart_template, cli, pivot_chart_unlink, pivot_totals
 
 SUITE = "chart_add"
 EXCEL = Path(__file__).resolve().parent.parent / "tests" / "files" / "excel"
 CASES = {"drawing": ("drawings.xlsx", "Drawings"), "no_drawing": ("book_base.xlsx", "One")}
+# each chart template, with its style and colors, on a sheet without a drawing
+TEMPLATES = ["barChart_col", "barChart_bar", "lineChart", "pieChart", "scatterChart"]
+CASES.update({f"template_{t}": ("book_base.xlsx", "One") for t in TEMPLATES})
+# capture chart_template's Windows result folder, which holds Excel's style and colors parts
+RESULT: list[Path] = []
 
 
 def base(case: str) -> bytes:
@@ -42,9 +51,21 @@ def base(case: str) -> bytes:
     )
     out = io.BytesIO()
     with xlio.edit.open(EXCEL / file) as package:
-        added = package.sheet(sheet).add_chart(chart, box=box)
-        if sheet != "Drawings":
-            package.chart(added.part).set_reference(reference.where, f"{sheet}!$A$1:$A$4")
+        if case.startswith("template_"):
+            name = case.removeprefix("template_")
+            kind, _, bar_dir = name.partition("_")
+            t = xlio.chart_template(kind, bar_dir=bar_dir or "col")  # type: ignore[arg-type]
+            style = chart_template.excel_part(name, "xl/charts/style1.xml", RESULT[0])
+            colors = chart_template.excel_part(name, "xl/charts/colors1.xml", RESULT[0])
+            added = package.sheet(sheet).add_chart(t.chart, box=box, style=style, colors=colors)
+            for ref in xlio._charts.read_chart(t.chart, added.part, 10**6).references:
+                package.chart(added.part).set_reference(
+                    ref.where, ref.text.replace("Data!", "One!")
+                )
+        else:
+            added = package.sheet(sheet).add_chart(chart, box=box)
+            if sheet != "Drawings":
+                package.chart(added.part).set_reference(reference.where, f"{sheet}!$A$1:$A$4")
         package.save_to(out)
     return out.getvalue()
 
@@ -53,8 +74,9 @@ def _steps() -> dict[str, list[dict[str, object]]]:
     return {case: [] for case in CASES}
 
 
-def windows_write(job_id: str, out: Path) -> Path:
+def windows_write(job_id: str, out: Path, templates: Path) -> Path:
     """The Windows job's folder."""
+    RESULT[:] = [templates]
     purpose = f"{SUITE}: open a workbook a chart was added to, alerts off, and save an .xlsx copy"
     folder = out / f"{job_id}.bases"
     folder.mkdir(parents=True, exist_ok=True)
@@ -76,8 +98,9 @@ def windows_read(job: Path, result: Path) -> Path:
                           pivot_chart_unlink.records, refusals=True)  # fmt: skip
 
 
-def mac() -> Path:
+def mac(templates: Path) -> Path:
     """The Mac capture: ``tests/captures/chart_add.tsv``."""
+    RESULT[:] = [templates]
     method = (
         "each case's workbook (one Excel saved, a chart added by xlio: capture/chart_add.py) "
         "opened through AppleScript with alerts off, a file Excel would repair refused, and an "
@@ -90,7 +113,8 @@ def mac() -> Path:
 
 if __name__ == "__main__":
     cli.main(__doc__, {
-        "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
+        "write": (windows_write, ["job_id", "out:path", "templates:path"],
+                  "write the Windows job's folder"),
         "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
-        "mac": (mac, [], "run the capture in Excel for Mac"),
+        "mac": (mac, ["templates:path"], "run the capture in Excel for Mac"),
     })  # fmt: skip

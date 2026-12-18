@@ -551,6 +551,11 @@ cell's rich text is a `RichString` of `Run`s.
 
 .. autoclass:: xlio.CachePoint
    :members:
+
+.. autofunction:: xlio.chart_template
+
+.. autoclass:: xlio.ChartTemplate
+   :members:
 ```
 
 ## Rich text

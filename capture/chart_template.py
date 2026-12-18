@@ -240,6 +240,15 @@ def windows_read(job: Path, result: Path) -> Path:
                           records)  # fmt: skip
 
 
+def excel_part(case: str, part: str, result: Path) -> bytes:
+    """A part Excel for Windows saved in a case, from the Windows job's result folder (``read``'s
+    ``RESULT_DIR``; the style and colors parts are not in this repository)."""
+    with zipfile.ZipFile(
+        result / "artifacts" / f"case{list(CASES).index(case):02d}.saved.xlsx"
+    ) as z:
+        return z.read(part)
+
+
 def extract(result: Path) -> Path:
     """Each case's chart part as Excel for Windows saved it."""
     for k, case in enumerate(CASES):
