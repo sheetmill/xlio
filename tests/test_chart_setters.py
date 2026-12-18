@@ -212,9 +212,8 @@ def test_a_series_is_formatted_as_excel_s_gallery_formats_it(folder, case, kind,
 
 @pytest.mark.parametrize(
     ("call", "message"),
-    [(lambda c: c.set_axis(_VAL, min=0), "min: how Excel"),
-     (lambda c: c.set_axis(_CAT, reversed=True), "reversed"),
-     (lambda c: c.set_axis(_CAT, kind="date"), "kind='date'"),
+    [(lambda c: c.set_axis(_VAL, number_format="0.0"), "number_format"),
+     (lambda c: c.set_axis(_CAT, reversed=False), "reverse order removed"),
      (lambda c: c.set_data_labels(_BAR, show_val=True), "ctr, inEnd"),
      (lambda c: c.set_data_labels(_BAR, position="t"), "ctr, inEnd"),
      (lambda c: c.set_data_labels(_BAR, show_val=False, position="ctr"), "take no position"),
@@ -373,3 +372,23 @@ def test_a_stacked_bar_chart_takes_the_overlap_excel_writes(folder, case, groupi
     settings = {"grouping": grouping, "gap_width": int(gap[1]), "overlap": 100}
     ours = _changed(base, lambda c: c.set_group(_BAR, **settings))
     assert _same(ours, excel)
+
+
+@pytest.mark.parametrize("folder", [""])  # the Mac's capture; Windows' to come
+@pytest.mark.parametrize(
+    ("case", "axis", "settings"),
+    [("axis_cat_date", _CAT, {"kind": "date"}), ("axis_cat_reversed", _CAT, {"reversed": True}),
+     ("axis_val_min", _VAL, {"min": 5}), ("axis_val_max", _VAL, {"max": 30}),
+     ("axis_val_major", _VAL, {"major_unit": 4}), ("axis_val_minor", _VAL, {"minor_unit": 1})],
+)  # fmt: skip
+def test_an_axis_s_scale_is_set_as_excel_sets_it(folder, case, axis, settings):
+    ours = _changed(xlio.chart_template("barChart"), lambda c: c.set_axis(axis, **settings))
+    assert _same(ours, _excel("chart_features", folder, case))
+
+
+def test_both_bounds_go_in_the_schema_s_order():
+    def change(chart):  # type: ignore[no-untyped-def]
+        chart.set_axis(_VAL, min=5, max=30.5)
+
+    ours = _changed(xlio.chart_template("barChart"), change)
+    assert '<c:orientation val="minMax"/><c:max val="30.5"/><c:min val="5"/>' in ours

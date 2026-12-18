@@ -1219,6 +1219,7 @@ _GRIDLINES = {
 }
 _AXIS = {"deleted": "delete", "major_gridlines": "majorGridlines",
          "minor_gridlines": "minorGridlines", "kind": "auto"}  # fmt: skip
+_SCALE = ("min", "max", "major_unit", "minor_unit", "reversed")
 
 
 def with_axis(data: bytes, part: str, where: str, values: Mapping[str, object]) -> bytes:
@@ -1239,6 +1240,8 @@ def with_axis(data: bytes, part: str, where: str, values: Mapping[str, object]) 
         raise KeyError(f"{part}: no axis at {where!r}")
     changes: list[tuple[int, int, bytes]] = []
     for name, value in values.items():
+        if name in _SCALE or (name == "kind" and value == "date"):
+            continue  # _axis_scale's
         element = _AXIS[name]
         at = places.get(f"{where}/{element}")
         if name == "deleted":
@@ -1265,6 +1268,74 @@ def with_axis(data: bytes, part: str, where: str, values: Mapping[str, object]) 
             changes.append((spot, spot, _GRIDLINES[element]))
     for start, end, new in sorted(changes, reverse=True):
         data = data[:start] + new + data[end:]
+    return _axis_scale(data, part, where, values)
+
+
+def _number(value: object) -> bytes:
+    """A bound or unit as Excel writes it: an integer without a decimal point."""
+    number = float(value)  # type: ignore[arg-type]
+    return (b"%d" % number) if number.is_integer() else repr(number).encode()
+
+
+def _axis_scale(data: bytes, part: str, where: str, values: Mapping[str, object]) -> bytes:
+    """The part with the axis at ``where``'s bounds, units, reverse order or date axis set.
+
+    As Excel writes them (capture ``chart_features``, the Mac).
+    """
+    for name in ("max", "min"):  # scaling: orientation, max, min
+        if name in values:
+            _, places = spans(data, part)
+            new = b'<c:%s val="%s"/>' % (name.encode(), _number(values[name]))
+            held = places.get(f"{where}/scaling/{name}")
+            if held is None:
+                after = places.get(f"{where}/scaling/max") if name == "min" else None
+                spot = (after or places[f"{where}/scaling/orientation"])[1]
+                data = data[:spot] + new + data[spot:]
+            else:
+                data = data[: held[0]] + new + data[held[1] :]
+    for name, element in (("major_unit", "majorUnit"), ("minor_unit", "minorUnit")):
+        if name not in values:
+            continue
+        _, places = spans(data, part)
+        new = b'<c:%s val="%s"/>' % (element.encode(), _number(values[name]))
+        held = places.get(f"{where}/{element}")
+        if held is not None:
+            data = data[: held[0]] + new + data[held[1] :]
+            continue
+        before = ("majorUnit", "crossBetween") if element == "minorUnit" else ("crossBetween",)
+        at = next((places[f"{where}/{e}"] for e in before if f"{where}/{e}" in places), None)
+        if at is None:
+            raise KeyError(f"{part}: units on the axis at {where!r}, which has no crossBetween")
+        data = data[: at[1]] + new + data[at[1] :]
+    if values.get("reversed"):
+        _, places = spans(data, part)
+        if not re.fullmatch(r"chart/plotArea/catAx(?:\[\d+\])?", where):
+            raise ValueError(f"{part}: reverse order of the axis at {where!r}: recorded for a "
+                             "category axis only")  # fmt: skip
+        orient = places[f"{where}/scaling/orientation"]
+        data = data[: orient[0]] + b'<c:orientation val="maxMin"/>' + data[orient[1] :]
+        _, places = spans(data, part)
+        crossing = re.search(rb'<c:crossAx val="(\d+)"/>', data[slice(*places[where])])
+        for p in places:  # the axis crossing it moves to the other side, as Excel moves it
+            if (
+                re.fullmatch(r"chart/plotArea/valAx(?:\[\d+\])?", p)
+                and crossing
+                and (b'<c:axId val="%s"/>' % crossing[1] in data[slice(*places[p])])
+            ):
+                pos = places[f"{p}/axPos"]
+                side = {b"l": b"r", b"b": b"t"}.get(data[pos[0] : pos[1]][-4:-3], b"r")
+                data = data[: pos[0]] + b'<c:axPos val="%s"/>' % side + data[pos[1] :]
+    if values.get("kind") == "date":
+        _, places = spans(data, part)
+        if not re.fullmatch(r"chart/plotArea/catAx(?:\[\d+\])?", where):
+            raise ValueError(f"{part}: a date axis from the axis at {where!r}: not recorded")
+        start, end = places[where]
+        axis = data[start:end]
+        axis = re.sub(rb"<c:lblAlgn [^>]*/>|<c:noMultiLvlLbl [^>]*/>", b"", axis)
+        axis = re.sub(rb'<c:auto val="\d"/>', b'<c:auto val="0"/>', axis)
+        axis = re.sub(rb'(<c:lblOffset val="\d+"/>)', rb'\1<c:baseTimeUnit val="days"/>', axis)
+        axis = b"<c:dateAx>" + axis[len(b"<c:catAx>") : -len(b"</c:catAx>")] + b"</c:dateAx>"
+        data = data[:start] + axis + data[end:]
     return data
 
 

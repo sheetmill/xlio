@@ -4513,32 +4513,35 @@ class Chart:
         minor_gridlines: bool | None = None,
         kind: Literal["auto", "text", "date"] | None = None,
     ) -> None:
-        """Remove or show the axis at ``where``, its gridlines, or make it a text axis.
+        """Change the axis at ``where``: removed, its gridlines, kind, bounds, units, order.
 
         As Excel's Add Chart Element > Axes and Gridlines and the Format Axis pane do (capture
-        ``chart_features``, both platforms): ``deleted`` keeps the axis, marked deleted and
-        without its line and text properties; gridlines are added in Excel's look for its
-        default style (a chart's own style part: only one Excel was recorded writing it for),
-        or removed; ``kind`` ``text`` makes a category axis a text axis, ``auto`` lets Excel
-        choose. Checked when the package is written: ``KeyError`` for a place without an axis,
-        ``ValueError`` for a chart of another style.
+        ``chart_features``, both platforms; bounds, units, reverse order and date axes on the
+        Mac, whose parts Excel for Windows' object model writes alike): ``deleted`` keeps the
+        axis, marked deleted and without its line and text properties; gridlines are added in
+        Excel's look for its default style (a chart's own style part: only those Excel was
+        recorded writing it for), or removed; ``kind`` ``text`` makes a category axis a text
+        axis (``auto`` lets Excel choose), ``date`` a date axis (``dateAx``, days); ``min``,
+        ``max`` go in its scaling, ``major_unit``, ``minor_unit`` after its ``crossBetween``,
+        integers written without a decimal point; ``reversed`` orders a category axis from the
+        maximum, the value axis crossing it moving to the other side. Checked when the package
+        is written: ``KeyError`` for a place without an axis, ``ValueError`` for a chart of
+        another style or reverse order of a value axis.
 
         Raises:
-            ValueError: Bounds, units, a number format, reverse order or a date axis: how
-                Excel writes them is not recorded yet.
+            ValueError: A number format, or reverse order removed: how Excel writes them is
+                not recorded yet.
         """
-        unrecorded = {"min": min, "max": max, "major_unit": major_unit,
-                      "minor_unit": minor_unit, "number_format": number_format,
-                      "reversed": reversed}  # fmt: skip
-        given = [k for k, v in unrecorded.items() if v is not None] + (
-            ["kind='date'"] if kind == "date" else []
-        )
-        if given:
-            raise ValueError(f"an axis's {', '.join(given)}: how Excel writes it is not recorded")
-        if kind not in (None, "auto", "text"):
+        if number_format is not None:
+            raise ValueError("an axis's number_format: how Excel writes it is not recorded")
+        if kind not in (None, "auto", "text", "date"):
             raise ValueError(f"an axis's kind is auto, text or date: {kind!r}")
+        if reversed is False:
+            raise ValueError("an axis's reverse order removed: how Excel writes it is not recorded")
         values = {"deleted": deleted, "major_gridlines": major_gridlines,
-                  "minor_gridlines": minor_gridlines, "kind": kind}  # fmt: skip
+                  "minor_gridlines": minor_gridlines, "kind": kind, "min": min, "max": max,
+                  "major_unit": major_unit, "minor_unit": minor_unit,
+                  "reversed": reversed}  # fmt: skip
         self._changes().axes.setdefault(where, {}).update(
             {k: v for k, v in values.items() if v is not None}
         )
