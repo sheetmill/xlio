@@ -1592,14 +1592,24 @@ def _series_color(data: bytes, places: Mapping[str, tuple[int, int]], ser: str) 
     raise ValueError(f"a series at {ser!r} without a line or marker color: not modelled")
 
 
-def with_series_look(data: bytes, part: str, where: str, values: Mapping[str, object]) -> bytes:
+def with_series_look(
+    data: bytes,
+    part: str,
+    where: str,
+    values: Mapping[str, object],
+    *,
+    bare: bool = False,
+    fresh: bool = True,
+) -> bytes:
     """The part with the series at ``where`` given a marker, smoothing or a line.
 
     As Excel writes the line and scatter charts of its galleries (capture ``chart_features``).
     ``marker``: ``circle`` (size 5, filled and outlined in the series' color, and the line
     group's ``marker`` 1) or ``none``; ``smooth`` for a scatter series (and its group's
     ``scatterStyle``: ``smoothMarker``, or ``lineMarker``); ``line`` for a scatter series: a
-    1.5 pt line in the series' color, or none (Excel's markers-only form).
+    1.5 pt line in the series' color, or none (Excel's markers-only form). ``bare``, a stored
+    chart without a style part: the marker has no color; in a stored chart (not ``fresh``) one
+    series' smoothing leaves the group's ``scatterStyle`` (``tests/captures/xlcraft/``).
 
     Raises:
         KeyError: No series at ``where``.
@@ -1611,16 +1621,20 @@ def with_series_look(data: bytes, part: str, where: str, values: Mapping[str, ob
         raise KeyError(f"{part}: no series at {where!r}")
     group, kind = found[1], found[2]
     changes: list[tuple[int, int, bytes]] = []
-    color = _series_color(data, places, where)
     for name, value in values.items():
         if name == "marker":
             at = places.get(f"{where}/marker")
             if at is None or kind not in ("lineChart", "scatterChart"):
                 raise ValueError(f"{part}: a marker for a series of a {kind}: not recorded")
+            look = b""
+            if value != "none" and not bare:
+                color = _series_color(data, places, where)
+                look = (b"<c:spPr><a:solidFill>" + color + b'</a:solidFill><a:ln w="9525">'
+                        b"<a:solidFill>" + color + b"</a:solidFill></a:ln><a:effectLst/></c:spPr>"
+                        )  # fmt: skip
             marker = (b'<c:marker><c:symbol val="none"/></c:marker>' if value == "none" else
-                      b'<c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill>'
-                      + color + b'</a:solidFill><a:ln w="9525"><a:solidFill>' + color
-                      + b"</a:solidFill></a:ln><a:effectLst/></c:spPr></c:marker>")  # fmt: skip
+                      b'<c:marker><c:symbol val="circle"/><c:size val="5"/>' + look
+                      + b"</c:marker>")  # fmt: skip
             changes.append((*at, marker))
             if kind == "lineChart" and value != "none" and f"{group}/marker" not in places:
                 spot = places[f"{group}/smooth"][0] if f"{group}/smooth" in places else None
@@ -1634,14 +1648,17 @@ def with_series_look(data: bytes, part: str, where: str, values: Mapping[str, ob
             if at is None or style is None:
                 raise ValueError(f"{part}: a scatter series without smooth: not recorded")
             changes.append((*at, b'<c:smooth val="%d"/>' % bool(value)))
-            changes.append((*style, b'<c:scatterStyle val="%s"/>'
-                            % (b"smoothMarker" if value else b"lineMarker")))  # fmt: skip
+            if fresh:
+                changes.append((*style, b'<c:scatterStyle val="%s"/>'
+                                % (b"smoothMarker" if value else b"lineMarker")))  # fmt: skip
         else:  # line
             at = places.get(f"{where}/spPr/a:ln")
             if at is None:
                 raise ValueError(f"{part}: a scatter series without a line element: not recorded")
             line = (
-                b'<a:ln w="19050" cap="rnd"><a:solidFill>' + color + b"</a:solidFill>"
+                b'<a:ln w="19050" cap="rnd"><a:solidFill>'
+                + _series_color(data, places, where)
+                + b"</a:solidFill>"
                 if value
                 else b'<a:ln w="28575" cap="rnd"><a:noFill/>'
             ) + b"<a:round/></a:ln>"

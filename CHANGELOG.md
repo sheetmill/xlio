@@ -73,7 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   added, and in one whose style part is one of Insert > Chart's own (201, 216, 227, 240, 251;
   gridlines and labels on other styles are refused), the style's look; in a stored chart without
   a style part, none: bare titles, legends and gridlines, data labels without text properties,
-  an added series without a color of its own.
+  markers without a color, an added series without a color of its own.
 - `xlio.edit.Chart.remove_data(where)` removes a series' name, categories or x values (`tx`,
   `cat`, `xVal`), as Excel writes a chart of numbers alone; `set_pivot_source(name)` sets the
   table a pivot chart's `pivotSource` names, the rest of the part kept.

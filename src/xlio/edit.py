@@ -4658,7 +4658,9 @@ class Chart:
         As Excel writes the line and scatter charts of its galleries (capture
         ``chart_features``, both platforms): ``marker`` ``circle`` (size 5, in the series'
         color; a line chart's group then shows markers) or ``none``; ``smooth`` and ``line``
-        (a 1.5 pt line in the series' color, or none) for a scatter series. Checked when the
+        (a 1.5 pt line in the series' color, or none) for a scatter series. In a stored chart
+        without a style part a marker added has no color, as Excel writes it
+        (``tests/captures/xlcraft/``). Checked when the
         package is written: ``KeyError`` for a place without a series, ``ValueError`` for a
         value not recorded for its chart type.
 
@@ -5529,7 +5531,8 @@ class Package:
                     _charts.default_look(style, "data labels")
                 data = _charts.with_data_labels(data, part, group, position, bare=bare)
             for series, values in c.looks.items():
-                data = _charts.with_series_look(data, part, series, values)
+                data = _charts.with_series_look(data, part, series, values,
+                                                bare=bare, fresh=fresh)  # fmt: skip
             data = _charts.with_changes(
                 data, part, c.references, c.caches, c.contents, c.extensions)  # fmt: skip
             for group, settings in c.groups.items():  # after the data, whose points it counts

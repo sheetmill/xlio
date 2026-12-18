@@ -22,6 +22,7 @@ from tests.test_pivot_refresh import CAPTURES
 COPIED = CAPTURES / "xlcraft"
 BOOK = Path(__file__).parent / "files" / "xlcraft" / "chart_change_excel_mac.xlsx"
 _BAR = "chart/plotArea/barChart"
+_LINE, _SCATTER = "chart/plotArea/lineChart", "chart/plotArea/scatterChart"
 _CAT, _VAL = "chart/plotArea/catAx", "chart/plotArea/valAx"
 _UNIQUE = re.compile(r'(<c16:uniqueId val=")[^"]*')
 
@@ -79,6 +80,23 @@ MAC = {
     "cat_reversed_off": lambda c: c.set_axis(_CAT, reversed=False),
     "bars_reversed": lambda c: c.set_axis(_CAT, reversed=True),
     "vary_colors": lambda c: c.set_group(_BAR, vary_colors=True),
+    "gap_width": lambda c: c.set_group(_BAR, gap_width=50),
+    "overlap": lambda c: c.set_group(_BAR, overlap=20),
+    "stacked": lambda c: c.set_group(_BAR, grouping="stacked", overlap=100),
+    "percent_stacked": lambda c: c.set_group(_BAR, grouping="percentStacked", overlap=100),
+    "bars_stacked": lambda c: c.set_group(_BAR, grouping="stacked", overlap=100),
+    "cat_text": lambda c: c.set_axis(_CAT, kind="text"),
+    "cat_date": lambda c: c.set_axis(_CAT, kind="date"),
+    "val_min": lambda c: c.set_axis(_VAL, min=5),
+    "val_max": lambda c: c.set_axis(_VAL, max=40),
+    "val_min_fixed": lambda c: c.set_axis(_VAL, min=2),
+    "val_units": lambda c: c.set_axis(_VAL, major_unit=10, minor_unit=2.5),
+    "val_deleted": lambda c: c.set_axis(_VAL, deleted=True),
+    "x_bounds": lambda c: c.set_axis(_VAL, min=5, max=50),
+    "markers_one": lambda c: c.set_series(f"{_LINE}/ser", marker="circle"),
+    "markers_line_none": lambda c: c.set_series(f"{_LINE}/ser", marker="none"),
+    "markers_none": lambda c: c.set_series(f"{_SCATTER}/ser", marker="none"),
+    "smooth_one": lambda c: c.set_series(f"{_SCATTER}/ser", smooth=True),
 }
 WINDOWS = {
     "ribbon_title_none": lambda c: c.set_title(),
@@ -95,6 +113,12 @@ WINDOWS = {
     "val_number_format": lambda c: c.set_axis(_VAL, number_format="0.0"),
     "cat_reversed": lambda c: c.set_axis(_CAT, reversed=True),
     "cat_reversed_off": lambda c: c.set_axis(_CAT, reversed=False),
+    "cat_text": lambda c: c.set_axis(_CAT, kind="text"),
+    "cat_date": lambda c: c.set_axis(_CAT, kind="date"),
+    "val_min": lambda c: c.set_axis(_VAL, min=5),
+    "val_max": lambda c: c.set_axis(_VAL, max=40),
+    "val_min_fixed": lambda c: c.set_axis(_VAL, min=2),
+    "val_units": lambda c: c.set_axis(_VAL, major_unit=10, minor_unit=2.5),
 }
 
 
