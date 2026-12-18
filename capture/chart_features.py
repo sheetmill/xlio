@@ -279,7 +279,14 @@ def _other(kind: str) -> dict[str, tuple[str, list[object], list[object], str]]:
     vertical, horizontal = ("cat", "val") if kind == "barChart_bar" else ("val", "cat")
     shown = {"barChart_bar": False, "lineChart": True, "scatterChart": True}
     cases: dict[str, tuple[str, list[object], list[object], str]] = {}
-    if kind != "pieChart":
+    if kind == "barChart_bar":  # its Gridlines menu's H and V are other letters: not yet known
+        cases[f"{kind}_grid_z"] = (
+            cells,
+            insert,
+            [*_ADD, "G", _W, "Z", _W],
+            f"set has minor gridlines of {_axis(vertical)} to true\n",
+        )
+    elif kind != "pieChart":
         cases[f"{kind}_grid_h"] = (
             cells,
             insert,
