@@ -46,14 +46,14 @@ def test_the_data_is_as_captured_byte_for_byte():
         assert hashlib.sha256(found[name].read_bytes()).hexdigest() == digest, name
 
 
-@pytest.mark.parametrize("case", list(suite.CASES))
+@pytest.mark.parametrize("case", suite.TEMPLATES)
 def test_each_template_is_the_parts_excel_for_windows_saved(case):
     template, excel = _template(case), _excel("windows", case)
     assert _one_line(template.chart.decode()) == excel[PARTS["chart"]]
     assert (template.style, template.colors) == (None, None)  # Excel's: not shipped
 
 
-@pytest.mark.parametrize("case", list(suite.CASES))
+@pytest.mark.parametrize("case", suite.TEMPLATES)
 def test_excel_for_mac_writes_the_same_parts_but_for_its_random_ids(case):
     template, excel, windows = _template(case), _excel("", case), _excel("windows", case)
     assert excel[PARTS["style"]] == windows[PARTS["style"]]  # their SHA-256

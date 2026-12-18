@@ -15,13 +15,15 @@ as an ``.xlsx`` copy. On Windows by the ribbon's key tips (the job format's
 ``Q`` pie, ``D`` scatter), its first item by Enter, the 2-D bar row by Down twice. On the Mac by
 the menu bar's Insert > Chart > Column, Bar, Line, Pie or X Y (Scatter), through System Events
 (which needs Accessibility), its gallery's first item by Return where the menu item opens one.
-Recorded per case: the package's part names, the drawing and chart parts and their relationships
-whole, and of the style and colors parts their SHA-256, size and the values xlio's rules read
-(``measure``; ``measured_part`` makes a small part of them for the tests). ``extract`` writes each
-case's chart part, byte for byte as Excel for Windows saved it, into
-``src/xlio/data/chartTemplates/<case>/``. ``menus``
-lists the Insert > Chart menu's items on the Mac into ``OUT`` and saves nothing. Nothing here
-drives Excel unless told to.
+The ``_7`` cases (the suite ``chart_template_series``: ``series_write``, ``series_read``,
+``series_mac``; its base has rows 6 to 9 as well) insert a column, line and scatter chart over
+seven series (``A6:H9``; ``J6:Q9``, ``J6`` blank), to show how Excel formats a series by its
+position. Recorded per case: the package's part names, the drawing and chart parts and their
+relationships whole, and of the style and colors parts their SHA-256, size and the values xlio's
+rules read (``measure``; ``measured_part`` makes a small part of them for the tests). ``extract``
+writes each template case's chart part, byte for byte as Excel for Windows saved it, into
+``src/xlio/data/chartTemplates/<case>/``. ``menus`` lists the Insert > Chart menu's items on the
+Mac into ``OUT`` and saves nothing. Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -63,6 +65,15 @@ CASES: dict[str, tuple[str, list[object], str]] = {
     "pieChart": ("A1:B4", ["Q", {"wait": 1}, {"key": "enter"}], "Pie"),
     "scatterChart": ("C1:D4", ["D", {"wait": 1}, {"key": "enter"}], "X Y (Scatter)"),
 }
+# the same over seven series (rows 6 to 9): how Excel formats each series by its position
+SERIES = 7
+CASES.update({
+    "barChart_col_7": ("A6:H9", CASES["barChart_col"][1], "Column"),
+    "lineChart_7": ("A6:H9", CASES["lineChart"][1], "Line"),
+    "scatterChart_7": ("J6:Q9", CASES["scatterChart"][1], "X Y (Scatter)"),
+})  # fmt: skip
+TEMPLATES = ["barChart_col", "barChart_bar", "lineChart", "pieChart", "scatterChart"]
+SUITES = {SUITE: TEMPLATES, f"{SUITE}_series": [c for c in CASES if c not in TEMPLATES]}
 _RECORDED = re.compile(r"xl/(charts|drawings)/.*|\[Content_Types\]\.xml")
 _CS = "http://schemas.microsoft.com/office/drawing/2012/chartStyle"
 _A = "http://schemas.openxmlformats.org/drawingml/2006/main"
@@ -182,8 +193,8 @@ def _entry_xml(words: str) -> str:
     return "".join(f"<cs:{n}{a}>{c}</cs:{n}>" if c else f"<cs:{n}{a}/>" for n, a, c in children)
 
 
-def base() -> bytes:
-    """The data the charts are inserted over."""
+def base(suite: str = SUITE) -> bytes:
+    """The data the charts are inserted over: for the series suite, rows 6 to 9 as well."""
     import xlsxwriter  # type: ignore[import-untyped]
 
     out = io.BytesIO()
@@ -193,6 +204,16 @@ def base() -> bytes:
         for c, value in enumerate(row):
             if value is not None:
                 sheet.write(r, c, value)
+    if suite == SUITE:
+        wb.close()
+        return out.getvalue()
+    names = [f"S{k}" for k in range(1, SERIES + 1)]
+    sheet.write_row(5, 0, ["Region", *names])
+    sheet.write_row(5, 10, names)  # J6 blank: J holds the x values
+    for r, region in enumerate(["East", "North", "West"], start=6):
+        values = [10 * k + r for k in range(1, SERIES + 1)]
+        sheet.write_row(r, 0, [region, *values])
+        sheet.write_row(r, 9, [r - 5, *values])
     wb.close()
     return out.getvalue()
 
@@ -211,47 +232,46 @@ def records(data: bytes) -> list[list[str]]:
     return out
 
 
-def _steps() -> dict[str, list[dict[str, object]]]:
+def _steps(suite: str = SUITE) -> dict[str, list[dict[str, object]]]:
     return {
         case: [{"op": "press_keys", "sheet": "Data", "select": cells,
                 "keys": [{"key": "alt"}, "N", *keys, {"wait": 1}]}]
         for case, (cells, keys, _) in CASES.items()
+        if case in SUITES[suite]
     }  # fmt: skip
 
 
-def windows_write(job_id: str, out: Path) -> Path:
+def windows_write(job_id: str, out: Path, suite: str = SUITE) -> Path:
     """The Windows job's folder."""
-    purpose = f"{SUITE}: insert a chart of each kind by the ribbon's key tips and save a copy"
+    purpose = f"{suite}: insert a chart of each kind by the ribbon's key tips and save a copy"
     folder = out / f"{job_id}.bases"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / "base.xlsx"
-    path.write_bytes(base())
-    return apply_job.write(job_id, out, purpose, _steps(), path)
+    path.write_bytes(base(suite))
+    return apply_job.write(job_id, out, purpose, _steps(suite), path)
 
 
-def windows_read(job: Path, result: Path) -> Path:
+def windows_read(job: Path, result: Path, suite: str = SUITE) -> Path:
     """``tests/captures/windows/chart_template.tsv`` and its job."""
     method = [
         "method: the job beside this file opens a copy of the base (capture/chart_template.py),",
         "  selects a range and inserts a chart by the Insert tab's key tips (press_keys), and",
         "  saves an .xlsx copy",
     ]
-    return apply_job.read(SUITE, "capture/chart_template.py", method, job, result, _steps(),
+    return apply_job.read(suite, "capture/chart_template.py", method, job, result, _steps(suite),
                           records)  # fmt: skip
 
 
 def excel_part(case: str, part: str, result: Path) -> bytes:
     """A part Excel for Windows saved in a case, from the Windows job's result folder (``read``'s
     ``RESULT_DIR``; the style and colors parts are not in this repository)."""
-    with zipfile.ZipFile(
-        result / "artifacts" / f"case{list(CASES).index(case):02d}.saved.xlsx"
-    ) as z:
+    with zipfile.ZipFile(result / "artifacts" / f"case{TEMPLATES.index(case):02d}.saved.xlsx") as z:
         return z.read(part)
 
 
 def extract(result: Path) -> Path:
-    """Each case's chart part as Excel for Windows saved it."""
-    for k, case in enumerate(CASES):
+    """Each template case's chart part as Excel for Windows saved it."""
+    for k, case in enumerate(TEMPLATES):
         with zipfile.ZipFile(result / "artifacts" / f"case{k:02d}.saved.xlsx") as z:
             names = z.namelist()
             parts = {"chart": "xl/charts/chart1.xml"}  # the style and colors parts: not shipped
@@ -297,15 +317,16 @@ def _charts() -> int:
                     "active sheet") or "0")  # fmt: skip
 
 
-def mac() -> Path:
+def mac(suite: str = SUITE) -> Path:
     """The Mac capture: ``tests/captures/chart_template.tsv``."""
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
-    for k, (case, (cells, _, item)) in enumerate(CASES.items()):
-        src = CONTAINER / f"xlio_{SUITE}_in{k}.xlsx"
-        out = CONTAINER / f"xlio_{SUITE}_out{k}.xlsx"
-        src.write_bytes(base())
+    for k, case in enumerate(SUITES[suite]):
+        cells, _, item = CASES[case]
+        src = CONTAINER / f"xlio_{suite}_in{k}.xlsx"
+        out = CONTAINER / f"xlio_{suite}_out{k}.xlsx"
+        src.write_bytes(base(suite))
         out.unlink(missing_ok=True)
         try:
             _open(src, cells)
@@ -332,9 +353,9 @@ def mac() -> Path:
         "the menu bar's Insert > Chart through System Events, its gallery's first item by Return "
         "where it opens one, and an .xlsx copy saved"
     )
-    head = [f"# suite: {SUITE} (capture/chart_template.py mac); Excel {excel_version()} for Mac",
+    head = [f"# suite: {suite} (capture/chart_template.py mac); Excel {excel_version()} for Mac",
             f"# {edition_line()}", f"# method: {method}", "case\tkind\tindex\txml"]  # fmt: skip
-    path = CAPTURES / f"{SUITE}.tsv"
+    path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)
     return path
 
@@ -379,5 +400,10 @@ if __name__ == "__main__":
         "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
         "extract": (extract, ["result:path"], "write the templates' data from the result"),
         "mac": (mac, [], "run the capture in Excel for Mac"),
+        "series_write": (lambda j, o: windows_write(j, o, f"{SUITE}_series"),
+                         ["job_id", "out:path"], "the seven-series suite's Windows job"),
+        "series_read": (lambda j, r: windows_read(j, r, f"{SUITE}_series"),
+                        ["job:path", "result:path"], "read the seven-series suite's result"),
+        "series_mac": (lambda: mac(f"{SUITE}_series"), [], "the seven-series suite on the Mac"),
         "menus": (menus, ["out:path"], "list Excel for Mac's Insert > Chart menus"),
     })  # fmt: skip
