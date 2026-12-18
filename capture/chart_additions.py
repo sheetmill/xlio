@@ -11,8 +11,7 @@ and the trendline's properties, ``error bar``, ``two color gradient`` and ``one 
 On Windows (``WINDOWS``) by keys: Chart Design > Add Chart Element > Trendline or Error Bars,
 their items or the Format pane their More Options opens (its fields by Tab), and Format > Shape
 Fill > Gradient for the series chosen in Chart Elements. The names the two share are the same
-change, but where ``tests/test_chart_additions.py`` says otherwise: in the Windows recording
-``bars_fixed`` kept Excel's own amount, the typed one not taken. Recorded: the chart's part,
+change, but where ``tests/test_chart_additions.py`` says otherwise. Recorded: the chart's part,
 whole. Nothing here drives Excel unless told to.
 """
 

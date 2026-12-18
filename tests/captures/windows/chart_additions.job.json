@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261218-121508-chart-additions",
+  "job_id": "xlio-20261218-130557-chart-additions",
   "package": "xlio",
   "purpose": "chart_additions: give a chart's series a trendline, error bars or a gradient fill by the ribbon's keys, and save an .xlsx copy",
   "requires": {
@@ -2441,6 +2441,19 @@
             },
             {
               "picture": "barsfixed1"
+            },
+            {
+              "chord": [
+                "ctrl",
+                "space"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            "c",
+            {
+              "wait": 1
             },
             {
               "key": "escape"

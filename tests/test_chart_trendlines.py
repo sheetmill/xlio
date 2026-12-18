@@ -93,8 +93,7 @@ MAC = {
 }
 _PAIR = _both(_bars("stdErr", err_dir="x"), _bars("stdErr", err_dir="y"))
 WINDOWS = {
-    # the amount typed for bars_fixed was not taken in the Windows recording
-    **{c: MAC[c] for c in suite.WINDOWS if c in MAC and c != "bars_fixed"},
+    **{c: MAC[c] for c in suite.WINDOWS if c in MAC},
     "trend_menu_forecast": _trend(forward=2),
     "trend_two": _both(_trend(), _trend("exp")),
     "bars_fixed_1": _bars("fixedVal", val=5),

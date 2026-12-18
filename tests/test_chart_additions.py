@@ -15,7 +15,6 @@ _SHARED = [c for c in suite.WINDOWS if c in suite.MAC]
 # amount or one direction, and the options opened on a fixed amount
 _OTHER = {
     "trend_two": "a logarithmic second line on the Mac, an exponential one on Windows",
-    "bars_fixed": "the amount typed on Windows was not taken: Excel's own, 5, not 1.5",
     "bars_plus": "standard error on the Mac, a fixed amount on Windows",
     "bars_minus": "standard error on the Mac, a fixed amount on Windows",
     "bars_no_cap": "standard error on the Mac, a fixed amount on Windows",
