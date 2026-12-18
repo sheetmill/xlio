@@ -5,8 +5,8 @@
 Copies ``FILES``, and the workbooks ``BOOKS``, as committed in a checkout of `xlcraft
 <https://github.com/sheetmill/xlcraft>`_ (``git show HEAD:tests/captures/...``), byte for byte,
 into ``tests/captures/xlcraft/`` and ``tests/files/xlcraft/``, where its own scripts
-(``capture/chart_data_rule.py``, ``chart_change.py``, ``chart_copy.py`` and ``drawing_cut.py``
-there) say how Excel was driven. Drives nothing itself.
+(``capture/chart_data_rule.py``, ``chart_change.py``, ``chart_copy.py``, ``drawing_cut.py`` and
+``chart_defaults.py`` there) say how Excel was driven. Drives nothing itself.
 """
 
 from __future__ import annotations
@@ -21,7 +21,8 @@ FILES = ("chart_data_rule_mac.tsv", "windows/chart_data_rule.tsv",
          "windows/chart_data_rule.job.json", "chart_change_mac.tsv", "windows/chart_change.tsv",
          "windows/chart_change.job.json", "chart_copy_mac.tsv", "windows/chart_copy.tsv",
          "windows/chart_copy.job.json", "drawing_cut_mac.tsv", "windows/drawing_cut.tsv",
-         "windows/drawing_cut.job.json")  # fmt: skip
+         "windows/drawing_cut.job.json", "chart_defaults_mac.tsv", "windows/chart_defaults.tsv",
+         "windows/chart_defaults.job.json")  # fmt: skip
 
 BOOKS = ("chart_change_excel_mac.xlsx", "chart_copy_base.xlsx", "drawing_cut_base.xlsx")
 BOOKS_ROOT = ROOT.parent.parent / "files" / "xlcraft"

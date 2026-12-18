@@ -111,14 +111,18 @@ def _xlsxwriter(kind: str) -> bytes:
 
 def base(case: str) -> bytes:
     """The case's workbook."""
-    writer, kind, says, _ = CASES[case]
+    return written(*CASES[case][:3])
+
+
+def written(writer: str, kind: str, says: dict[str, str]) -> bytes:
+    """The writer's workbook of a chart of ``kind``, saying otherwise what ``says`` names."""
     data = _openpyxl(kind) if writer == "openpyxl" else _xlsxwriter(kind)
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         parts = {i.filename: z.read(i).decode("latin-1") for i in z.infolist()}
 
     def changed(part: str, pattern: str, new: str) -> None:
         parts[part], n = re.subn(pattern, lambda _: new, parts[part])
-        assert n, f"{case}: {pattern} not in {part}"
+        assert n, f"{pattern} not in {part}"
 
     for what, value in says.items():
         if what == "name":  # fileVersion's

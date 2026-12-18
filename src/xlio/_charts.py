@@ -263,7 +263,12 @@ class ChartAxis:
         type: The element's name as stored.
         ax_id: ``axId``.
         cross_ax: ``crossAx``: the axis it crosses.
-        delete: ``delete``.
+        delete: Excel does not show it: ``delete``, or where the file has no such element what Excel
+            takes it for, by the workbook it is in (captures ``axis_missing`` and, of xlcraft's,
+            ``chart_defaults``, both platforms): not deleted in one that says Excel 2007 saved it,
+            as XlsxWriter's do (a ``fileVersion`` of ``xl`` with ``lastEdited`` 4, or
+            ``docProps/app.xml`` naming ``Microsoft Excel`` and a version up to 12), and deleted
+            in any other, as openpyxl's.
         ax_pos: ``axPos`` as stored (``b``, ``l``, ``r``, ``t``).
         num_fmt: ``numFmt formatCode``, or ``None``.
         source_linked: ``numFmt sourceLinked``, or ``None``.
@@ -277,7 +282,7 @@ class ChartAxis:
     type: str
     ax_id: int | None = None
     cross_ax: int | None = None
-    delete: bool | None = None
+    delete: bool = False
     ax_pos: str | None = None
     num_fmt: str | None = None
     source_linked: bool | None = None
@@ -541,8 +546,11 @@ def _int(element: ET.Element, name: str) -> int | None:
     return integer(_val(_child(element, name)))
 
 
-def read_chart(data: bytes, part: str, limit: int) -> Chart:
-    """A chart part's model (``limit``: the most cached points it may hold)."""
+def read_chart(data: bytes, part: str, limit: int, *, bare_axes: bool = False) -> Chart:
+    """A chart part's model (``limit``: the most cached points it may hold).
+
+    ``bare_axes``: Excel shows the axes without ``delete``, by the workbook the part is in.
+    """
     root, _ = spans(data, part)
     if local(root.tag) != "chartSpace":
         raise PackageError(f"{part}: not a chart ({local(root.tag)})")
@@ -606,7 +614,7 @@ def read_chart(data: bytes, part: str, limit: int) -> Chart:
                 if kind in _GROUPS:
                     groups.append(_group(r, p, kind, at))
                 elif kind in _AXES:
-                    axes.append(_axis(r, p, kind, at))
+                    axes.append(_axis(r, p, kind, at, bare_axes))
                 else:
                     r.skip(p, at(p))
         elif name == "legend":
@@ -706,7 +714,7 @@ def _error_bars(r: _Reader, e: ET.Element, at: _At) -> ChartErrorBars:
     )  # fmt: skip
 
 
-def _axis(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartAxis:
+def _axis(r: _Reader, e: ET.Element, kind: str, at: _At, shown: bool) -> ChartAxis:
     scaling = _child(e, "scaling")
     num_fmt = _child(e, "numFmt")
     for c in e:
@@ -723,8 +731,9 @@ def _axis(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartAxis:
         value = finite(_val(_child(scaling, name)), float("nan"))
         return value if value == value else None
 
+    deleted = _flag(e, "delete")
     return ChartAxis(
-        at(e), kind, _int(e, "axId"), _int(e, "crossAx"), _flag(e, "delete"),
+        at(e), kind, _int(e, "axId"), _int(e, "crossAx"), not shown if deleted is None else deleted,
         _val(_child(e, "axPos")),
         num_fmt.get("formatCode") if num_fmt is not None else None,
         _linked(num_fmt),
@@ -1459,7 +1468,14 @@ _AUTOMATIC = {"min": ("scaling/min",), "max": ("scaling/max",), "major_unit": ("
 
 
 def with_axis(
-    data: bytes, part: str, where: str, values: Mapping[str, object], *, bare: bool = False
+    data: bytes,
+    part: str,
+    where: str,
+    values: Mapping[str, object],
+    *,
+    bare: bool = False,
+    bare_axes: bool = False,
+    ticks: bool = False,
 ) -> bytes:
     """The part with the axis at ``where`` changed as Excel's Add Chart Element changes it.
 
@@ -1467,10 +1483,14 @@ def with_axis(
     ``txPr``) gone; ``major_gridlines``, ``minor_gridlines``: the element added in its
     schema place with Excel's look (``bare``, without one), or removed; ``kind``: ``text``
     (``auto`` 0, Format Axis' Text axis) or ``auto`` (capture ``chart_features``, both platforms).
+    An axis hidden shows again with ``delete`` 0; with ``ticks``, as the ribbon on Windows does and
+    the Mac's object model does not, its major tick marks go from none to outside (capture
+    ``axis_missing``). ``bare_axes`` as :func:`read_chart` takes it.
 
     Raises:
         KeyError: No axis at ``where``, or a value an axis of its kind does not hold.
-        ValueError: An axis shown again without line and text properties (not recorded).
+        ValueError: An axis shown again without line and text properties in a chart with a style
+            part (not recorded). Without one Excel gives it none (capture ``axis_missing``).
     """
     _, places = spans(data, part)
     if where not in places or not re.fullmatch(r"chart/plotArea/(?:cat|val|date|ser)Ax(?:\[\d+\])?",
@@ -1488,8 +1508,13 @@ def with_axis(
             looks = [places.get(f"{where}/{e}") for e in ("spPr", "txPr")]
             if value:
                 changes += [(*look, b"") for look in looks if look is not None]
-            elif None in looks:
+            elif None in looks and not bare:
                 raise ValueError(f"{part}: an axis shown again without its look: not recorded")
+            elif bare and ticks:
+                hidden = not bare_axes if at is None else b'"0"' not in data[slice(*at)]
+                mark = places.get(f"{where}/majorTickMark")
+                if hidden and mark is not None and b'"none"' in data[slice(*mark)]:
+                    changes.append((*mark, b'<c:majorTickMark val="out"/>'))
         elif name == "kind":
             if at is None and not re.match(r"chart/plotArea/(?:cat|date)Ax", where):
                 raise KeyError(

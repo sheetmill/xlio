@@ -222,6 +222,10 @@ class BookView:
         )
 
 
+# the names in docProps/app.xml Excel was recorded taking for Office's (capture axis_missing)
+_OFFICE = ("Microsoft Excel", "Microsoft Macintosh Excel", "Microsoft Office Word")
+
+
 @dataclass(frozen=True, slots=True)
 class WorkbookProperties:
     """The workbook's ``workbookPr``.
@@ -597,6 +601,7 @@ class Sheet:
         parts = self._workbook.parts
         targets = {r.id: r.target_part for r in parts.relationships(drawing.part)}
         limit = self._workbook._book.package.limits.max_cells
+        bare = self._workbook._by_excel_2007
         out, seen = [], set()
         pending = list(reversed(drawing.objects))
         while pending:
@@ -610,7 +615,7 @@ class Sheet:
                 if part is None or part not in parts or part in seen:
                     continue
                 seen.add(part)
-                chart = read_chart(parts.read(part), part, limit)
+                chart = read_chart(parts.read(part), part, limit, bare_axes=bare)
                 out.append(dataclasses.replace(chart, frame=obj, branch=branch))
         return tuple(out)
 
@@ -1331,7 +1336,26 @@ class Workbook:
         """
         if part not in self.parts:
             raise KeyError(f"no part {part!r}")
-        return read_chart(self.parts.read(part), part, self._book.package.limits.max_cells)
+        return read_chart(self.parts.read(part), part, self._book.package.limits.max_cells,
+                          bare_axes=self._by_excel_2007)  # fmt: skip
+
+    @functools.cached_property
+    def _by_excel_2007(self) -> bool:
+        """Whether Excel takes the workbook for one Office 2007 saved.
+
+        It then reads the settings a chart leaves out as off: ``fileVersion`` names ``xl`` and a
+        ``lastEdited`` of 4, or ``docProps/app.xml`` one of Office's programs and a version up to
+        12 (captures ``axis_missing`` and, of xlcraft's, ``chart_defaults``, both platforms).
+        """
+        for e in self._children("fileVersion"):
+            if e.get("lastEdited") == "4" and (e.get("appName") or "").lower() == "xl":
+                return True
+        part = "docProps/app.xml"
+        if part not in self.parts:
+            return False
+        said = {local(e.tag): (e.text or "").strip() for e in self.parts.xml(part)}
+        version = re.match(r"(\d{1,4})\.", said.get("AppVersion", ""))
+        return said.get("Application") in _OFFICE and version is not None and int(version[1]) <= 12
 
     @property
     def rich_strings(self) -> Sequence[RichString]:

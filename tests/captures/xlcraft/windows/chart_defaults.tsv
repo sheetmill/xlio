@@ -1,0 +1,268 @@
+# capture/chart_defaults.py job xlcraft-20261218-135133-chart-defaults (manifest_sha256 caed3f4df682ea05a6df25ed08ca6af7cd47d35bc57a056db86a0467dfc91829); Excel 16.0.20527.20196
+case	chart	groups	delete by axis	title	other settings
+openpyxl-as_written	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+openpyxl-as_written	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+openpyxl-as_written	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+openpyxl-as_written	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+openpyxl-as_written	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+openpyxl-as_written	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+openpyxl-as_written	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+openpyxl-other_charts	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+openpyxl-other_charts	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+openpyxl-other_charts	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+openpyxl-other_charts	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+openpyxl-other_charts	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+openpyxl-other_charts	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+openpyxl-other_charts	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+openpyxl-untitled	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+openpyxl-untitled	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+openpyxl-untitled	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+openpyxl-untitled	chart4.xml	pieChart		no title	autoTitleDeleted=1 varyColors=1 roundedCorners=1 overlay=1
+openpyxl-untitled	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+openpyxl-untitled	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+openpyxl-untitled	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+xlsxwriter-as_written	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+xlsxwriter-as_written	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+xlsxwriter-as_written	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+xlsxwriter-as_written	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+xlsxwriter-as_written	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+xlsxwriter-as_written	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+xlsxwriter-as_written	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+xlsxwriter-other_charts	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+xlsxwriter-other_charts	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+xlsxwriter-other_charts	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+xlsxwriter-other_charts	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+xlsxwriter-other_charts	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+xlsxwriter-other_charts	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+xlsxwriter-other_charts	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+xlsxwriter-untitled	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+xlsxwriter-untitled	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+xlsxwriter-untitled	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+xlsxwriter-untitled	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+xlsxwriter-untitled	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+xlsxwriter-untitled	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+xlsxwriter-untitled	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_none-app_none	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_none	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_none	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_none-app_none	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_none-app_none	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_none-app_none	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_none	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_excel_12	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_none-app_excel_12	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_none-app_excel_12	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_none-app_excel_12	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_none-app_excel_12	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_none-app_excel_12	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_none-app_excel_12	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_none-app_excel_3	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_none-app_excel_3	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_none-app_excel_3	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_none-app_excel_3	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_none-app_excel_3	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_none-app_excel_3	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_none-app_excel_3	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_none-app_excel_14	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_excel_14	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_excel_14	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_none-app_excel_14	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_none-app_excel_14	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_none-app_excel_14	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_excel_14	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_excel_16	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_excel_16	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_excel_16	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_none-app_excel_16	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_none-app_excel_16	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_none-app_excel_16	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_excel_16	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_excel	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_excel	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_excel	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_none-app_excel	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_none-app_excel	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_none-app_excel	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_excel	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_other_12	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_other_12	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_other_12	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_none-app_other_12	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_none-app_other_12	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_none-app_other_12	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_other_12	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_other_16	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_other_16	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_other_16	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_none-app_other_16	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_none-app_other_16	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_none-app_other_16	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_none-app_other_16	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_4-app_none	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_none	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_none	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_4-app_none	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_4-app_none	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_4-app_none	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_none	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_12	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_12	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_12	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_4-app_excel_12	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_4-app_excel_12	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_4-app_excel_12	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_12	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_3	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_3	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_3	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_4-app_excel_3	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_4-app_excel_3	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_4-app_excel_3	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_3	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_14	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_14	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_14	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_4-app_excel_14	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_4-app_excel_14	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_4-app_excel_14	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_14	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_16	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_16	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_16	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_4-app_excel_16	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_4-app_excel_16	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_4-app_excel_16	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel_16	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_4-app_excel	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_4-app_excel	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_4-app_excel	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_excel	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_other_12	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_other_12	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_other_12	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_4-app_other_12	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_4-app_other_12	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_4-app_other_12	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_other_12	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_other_16	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_other_16	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_other_16	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_4-app_other_16	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_4-app_other_16	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_4-app_other_16	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_4-app_other_16	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_5-app_none	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_none	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_none	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_5-app_none	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_5-app_none	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_5-app_none	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_none	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_excel_12	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_5-app_excel_12	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_5-app_excel_12	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_5-app_excel_12	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_5-app_excel_12	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_5-app_excel_12	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_5-app_excel_12	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_5-app_excel_3	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_5-app_excel_3	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_5-app_excel_3	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_5-app_excel_3	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_5-app_excel_3	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_5-app_excel_3	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_5-app_excel_3	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_5-app_excel_14	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_excel_14	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_excel_14	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_5-app_excel_14	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_5-app_excel_14	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_5-app_excel_14	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_excel_14	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_excel_16	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_excel_16	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_excel_16	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_5-app_excel_16	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_5-app_excel_16	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_5-app_excel_16	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_excel_16	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_excel	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_excel	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_excel	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_5-app_excel	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_5-app_excel	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_5-app_excel	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_excel	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_other_12	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_other_12	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_other_12	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_5-app_other_12	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_5-app_other_12	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_5-app_other_12	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_other_12	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_other_16	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_other_16	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_other_16	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_5-app_other_16	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_5-app_other_16	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_5-app_other_16	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_5-app_other_16	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_none	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_none	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_none	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_7-app_none	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_7-app_none	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_7-app_none	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_none	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_excel_12	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_7-app_excel_12	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_7-app_excel_12	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_7-app_excel_12	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_7-app_excel_12	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_7-app_excel_12	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_7-app_excel_12	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_7-app_excel_3	chart1.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_7-app_excel_3	chart2.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_7-app_excel_3	chart3.xml	lineChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0
+edited_7-app_excel_3	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=0 overlay=0
+edited_7-app_excel_3	chart5.xml	scatterChart	valAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0
+edited_7-app_excel_3	chart6.xml	barChart+lineChart	catAx=0 valAx=0 valAx=0 catAx=1	title	autoTitleDeleted=0 varyColors=0 smooth=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_7-app_excel_3	chart7.xml	barChart	catAx=0 valAx=0	title	autoTitleDeleted=0 varyColors=0 roundedCorners=0 overlay=0 noMultiLvlLbl=0 invertIfNegative=0
+edited_7-app_excel_14	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_excel_14	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_excel_14	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_7-app_excel_14	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_7-app_excel_14	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_7-app_excel_14	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_excel_14	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_excel_16	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_excel_16	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_excel_16	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_7-app_excel_16	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_7-app_excel_16	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_7-app_excel_16	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_excel_16	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_excel	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_excel	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_excel	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_7-app_excel	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_7-app_excel	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_7-app_excel	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_excel	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_other_12	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_other_12	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_other_12	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_7-app_other_12	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_7-app_other_12	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_7-app_other_12	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_other_12	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_other_16	chart1.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_other_16	chart2.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_other_16	chart3.xml	lineChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1
+edited_7-app_other_16	chart4.xml	pieChart		title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1
+edited_7-app_other_16	chart5.xml	scatterChart	valAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=1 roundedCorners=1 overlay=1
+edited_7-app_other_16	chart6.xml	barChart+lineChart	catAx=1 valAx=1 valAx=1 catAx=1	title	autoTitleDeleted=0 varyColors=1 smooth=0,1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1
+edited_7-app_other_16	chart7.xml	barChart	catAx=1 valAx=1	title	autoTitleDeleted=0 varyColors=1 roundedCorners=1 overlay=1 noMultiLvlLbl=1 invertIfNegative=1

@@ -1,0 +1,695 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261218-135133-chart-defaults",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: settings a file leaves out, as Excel reads them",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "edited_4-app_excel.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_4-app_excel.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_4-app_excel_12.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_4-app_excel_12.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_4-app_excel_14.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_4-app_excel_14.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_4-app_excel_16.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_4-app_excel_16.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_4-app_excel_3.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_4-app_excel_3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_4-app_none.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_4-app_none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_4-app_other_12.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_4-app_other_12.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_4-app_other_16.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_4-app_other_16.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_5-app_excel.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_5-app_excel.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_5-app_excel_12.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_5-app_excel_12.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_5-app_excel_14.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_5-app_excel_14.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_5-app_excel_16.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_5-app_excel_16.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_5-app_excel_3.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_5-app_excel_3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_5-app_none.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_5-app_none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_5-app_other_12.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_5-app_other_12.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_5-app_other_16.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_5-app_other_16.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_7-app_excel.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_7-app_excel.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_7-app_excel_12.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_7-app_excel_12.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_7-app_excel_14.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_7-app_excel_14.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_7-app_excel_16.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_7-app_excel_16.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_7-app_excel_3.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_7-app_excel_3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_7-app_none.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_7-app_none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_7-app_other_12.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_7-app_other_12.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_7-app_other_16.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_7-app_other_16.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_none-app_excel.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_none-app_excel.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_none-app_excel_12.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_none-app_excel_12.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_none-app_excel_14.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_none-app_excel_14.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_none-app_excel_16.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_none-app_excel_16.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_none-app_excel_3.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_none-app_excel_3.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_none-app_none.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_none-app_none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_none-app_other_12.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_none-app_other_12.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "edited_none-app_other_16.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "edited_none-app_other_16.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-as_written.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-as_written.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-other_charts.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-other_charts.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "openpyxl-untitled.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "openpyxl-untitled.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-as_written.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-as_written.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-other_charts.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-other_charts.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "xlsxwriter-untitled.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "refuse"
+    },
+    {
+     "op": "save_as",
+     "name": "xlsxwriter-untitled.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

@@ -4807,7 +4807,9 @@ class Chart:
 
         As Excel's Add Chart Element > Axes and Gridlines and the Format Axis pane do (capture
         ``chart_features``, both platforms): ``deleted`` keeps the axis, marked deleted and
-        without its line and text properties; gridlines are added in Excel's look for its
+        without its line and text properties, and ``deleted=False`` shows it again in a chart
+        without a style part, with its major tick marks outside on Windows if it has none (capture
+        ``axis_missing``); gridlines are added in Excel's look for its
         default style (a chart's own style part: only those Excel was recorded writing it for),
         or removed; ``kind`` ``text`` makes a category axis a text axis (``auto`` lets Excel
         choose), ``date`` a date axis (``dateAx``, days); ``min``, ``max`` go in its scaling,
@@ -5544,6 +5546,11 @@ class Package:
         books.apply(AddChartSheet(name, at, drawing))
         return AddedChart(part, frame.id, frame.name, made["style"], made["colors"])
 
+    def _reads_by_excel_2007(self) -> bool:
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        return self._reading._by_excel_2007
+
     def _pivot_chart(self, part: str) -> tuple[str, xlio.PivotTable] | None:
         """The stored sheet and pivot table the chart ``part`` shows; ``None``: a plain chart.
 
@@ -6213,7 +6220,11 @@ class Package:
         for axis, values in c.axes.items():
             if values.get("major_gridlines") or values.get("minor_gridlines"):
                 _charts.default_look(style, "gridlines")
-            data = _charts.with_axis(data, part, axis, values, bare=bare)
+            shows = values.get("deleted") is False
+            data = _charts.with_axis(
+                data, part, axis, values, bare=bare, ticks=shows and self.platform == "windows",
+                bare_axes=shows and self._reads_by_excel_2007(),
+            )  # fmt: skip
         for group, position in c.labels.items():
             if position is not None:
                 _charts.default_look(style, "data labels")

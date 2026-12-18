@@ -1,0 +1,1373 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261218-141602-axis-missing",
+  "package": "xlio",
+  "purpose": "axis_missing: open a chart whose axes have no delete element, add them back, and save",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlcolumna"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxllinea"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlscattera"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwritercolumna"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterlinea"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterscattera"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlapp11a"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlapp12a"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlapp13a"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlapp14a"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlapp15a"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case10.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlapp16a"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case11.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case12.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterapp3a"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case12.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case13.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterapp14a"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case13.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case14.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterapp16a"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case15.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlappnonea"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case15.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case16.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterappnonea"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case16.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case17.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlappexcela"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case17.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case18.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterappothera"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case18.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case19.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlappmaca"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case19.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case20.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlapponlinea"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case20.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case21.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlapplowera"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case21.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case22.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlappcalca"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case22.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case23.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlappworda"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case23.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case24.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlappemptya"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case24.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case25.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlfile4a"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case25.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case26.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlfilecalca"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case26.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case27.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlfileuppera"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case27.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case28.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlfilealonea"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case28.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case29.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterneithera"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case29.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case30.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriternothinga"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case30.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case31.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterfilecalca"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case31.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case32.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterfile7a"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case32.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case33.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterfilenonea"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case33.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case34.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlkepta"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case34.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case35.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlbarea"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case35.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case36.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterdeleteda"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case36.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case37.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlcolumncategorya"
+            },
+            {
+              "chord": [
+                "ctrl",
+                "alt",
+                "5"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "X",
+            {
+              "wait": 1
+            },
+            "H",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "openpyxlcolumncategoryb"
+            },
+            {
+              "key": "escape"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case37.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case38.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlcolumnvaluea"
+            },
+            {
+              "chord": [
+                "ctrl",
+                "alt",
+                "5"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "X",
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "openpyxlcolumnvalueb"
+            },
+            {
+              "key": "escape"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case38.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case39.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlcolumnbotha"
+            },
+            {
+              "chord": [
+                "ctrl",
+                "alt",
+                "5"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "X",
+            {
+              "wait": 1
+            },
+            "H",
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "X",
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "openpyxlcolumnbothb"
+            },
+            {
+              "key": "escape"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case39.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case40.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxllinebotha"
+            },
+            {
+              "chord": [
+                "ctrl",
+                "alt",
+                "5"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "X",
+            {
+              "wait": 1
+            },
+            "H",
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "X",
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "openpyxllinebothb"
+            },
+            {
+              "key": "escape"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case40.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case41.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "openpyxlscatterbotha"
+            },
+            {
+              "chord": [
+                "ctrl",
+                "alt",
+                "5"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "X",
+            {
+              "wait": 1
+            },
+            "H",
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "X",
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "openpyxlscatterbothb"
+            },
+            {
+              "key": "escape"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case41.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case42.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterdeletedbotha"
+            },
+            {
+              "chord": [
+                "ctrl",
+                "alt",
+                "5"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "X",
+            {
+              "wait": 1
+            },
+            "H",
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "X",
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "xlsxwriterdeletedbothb"
+            },
+            {
+              "key": "escape"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case42.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case43.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "One",
+          "select": "A10",
+          "keys": [
+            {
+              "picture": "xlsxwriterapp16botha"
+            },
+            {
+              "chord": [
+                "ctrl",
+                "alt",
+                "5"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "X",
+            {
+              "wait": 1
+            },
+            "H",
+            {
+              "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "A",
+            {
+              "wait": 1
+            },
+            "X",
+            {
+              "wait": 1
+            },
+            "V",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "xlsxwriterapp16bothb"
+            },
+            {
+              "key": "escape"
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case43.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}
