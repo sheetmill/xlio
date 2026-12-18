@@ -4,19 +4,20 @@
     uv run python -m capture.pivot_chart_unlink read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
     uv run python -m capture.pivot_chart_unlink mac                      # <suite>.tsv
 
-Each base is a table Excel built for another capture (``BASES``) with two pivot charts of it
-added as parts, one on the table's sheet ``Pivot`` and one on sheet ``Next``, each a column
-chart related from the sheet's drawing and linked to the table by ``c:pivotSource`` (named with
-the workbook's own file name, as Excel names it); their series name the table's cells as Excel's
-pivot charts do and hold no caches, which Excel fills from the table when it opens the file.
-``basic``: rows ``Region``, columns ``Fruit``, three series with a blank point; ``nest``: two
-row fields in compact form, one series whose categories have two levels. Each case
+Each base is a table Excel built for another capture (``BASES``) with two pivot charts of it added
+as parts, one on the table's sheet ``Pivot`` and one on sheet ``Next``, each a column chart related
+from the sheet's drawing and linked to the table by ``c:pivotSource`` (named with the workbook's own
+file name, as Excel names it); their series name the table's cells as Excel's pivot charts do and
+hold no caches, which Excel fills from the table when it opens the file. ``basic``: rows ``Region``,
+columns ``Fruit``, three series with a blank point; ``nest``: two row fields in compact form, one
+series whose categories have two levels. ``cached``: ``basic`` with the charts' series holding
+caches of the table's item rows alone, their references reaching the grand total row. Each case
 (``CASES``) makes one sheet the active one when the workbook opens (``Data``, the bases' own, or
 ``Pivot`` or ``Next``), opens a base, and saves it unchanged, clears all over the table's whole
 range (on Windows the job's ``clear``, on the Mac ``clear range``), or deletes the rows the table
-stands on (``delete``; ``delete range ... shift shift up``), and saves an ``.xlsx`` copy.
-Recorded per case as for ``pivot_remove``, with each chart part whole. Nothing here drives Excel
-unless told to.
+stands on (``delete``; ``delete range ... shift shift up``), and saves an ``.xlsx`` copy. Recorded
+per case as for ``pivot_remove``, with each chart part whole. Nothing here drives Excel unless told
+to.
 """
 
 from __future__ import annotations
@@ -31,7 +32,11 @@ from capture.pivot_load import _one_line, anonymous
 
 SUITE = "pivot_chart_unlink"
 FILES = Path(__file__).resolve().parent.parent / "tests" / "files"
-BASES = {"basic": "pivot_refresh/basic.before", "nest": "pivot_refresh/nest.before"}
+BASES = {
+    "basic": "pivot_refresh/basic.before",
+    "nest": "pivot_refresh/nest.before",
+    "cached": "pivot_refresh/basic.before",
+}
 # case: its base, what is done to the table's range (nothing, Clear All, its rows deleted) and
 # the sheet active when the workbook opens
 CASES: dict[str, tuple[str, str, str]] = {
@@ -42,6 +47,11 @@ CASES: dict[str, tuple[str, str, str]] = {
     "nest_clear": ("nest", "clear", "Data"),
     "basic_clear_pivot": ("basic", "clear", "Pivot"),
     "basic_clear_next": ("basic", "clear", "Next"),
+    # basic's charts holding caches of the table's item rows alone, their references reaching
+    # the grand total row: what Excel writes of the references when the table goes
+    "cached_none": ("cached", "none", "Data"),
+    "cached_clear": ("cached", "clear", "Data"),
+    "cached_rows": ("cached", "rows", "Data"),
 }
 _SHEETS = ("Data", "Next", "Pivot")  # the bases' sheets, in order
 _NS = (
@@ -60,19 +70,52 @@ _RELS = (
 def _series(base: str) -> list[tuple[str, str, str, str]]:
     """Each series' name, categories, values and categories' element, as Excel's pivot charts
     name the table's cells (sheet ``Pivot``, table ``PT``)."""
-    if base == "basic":  # A3:E8: column labels on row 4, items on rows 5 to 7, totals on 8
+    if base in (
+        "basic",
+        "cached",
+    ):  # A3:E8: column labels on row 4, items on rows 5 to 7, totals on 8
         return [(f"Pivot!${c}$4", "Pivot!$A$5:$A$8", f"Pivot!${c}$5:${c}$8", "strRef")
                 for c in "BCD"]  # fmt: skip
     return [("Pivot!$B$3", "Pivot!$A$4:$A$12", "Pivot!$B$4:$B$12", "multiLvlStrRef")]
 
 
+def _caches(base: str) -> list[tuple[str, str, str]]:
+    """For ``cached``: each series' name, categories and values caches, of the table's item
+    rows alone (rows 5 to 7, read from the base); empty strings for the other bases."""
+    if base != "cached":
+        return [("", "", "")] * len(_series(base))
+    import xlio
+
+    with xlio.open(FILES / f"{BASES[base]}.xlsx") as book:
+        sheet = book["Pivot"]
+        cells = {(c.row, c.column): c.value for c in sheet.cells()}
+
+    def pts(values: list[object]) -> str:
+        return f'<c:ptCount val="{len(values)}"/>' + "".join(
+            f'<c:pt idx="{i}"><c:v>{v}</c:v></c:pt>' for i, v in enumerate(values) if v is not None
+        )
+
+    items = [cells.get((r, 1)) for r in range(5, 8)]
+    out = []
+    for col in (2, 3, 4):
+        name = cells.get((4, col))
+        out.append((f"<c:strCache>{pts([name])}</c:strCache>",
+                    f"<c:strCache>{pts(items)}</c:strCache>",
+                    f"<c:numCache><c:formatCode>General</c:formatCode>"
+                    f"{pts([cells.get((r, col)) for r in range(5, 8)])}</c:numCache>"))  # fmt: skip
+    return out
+
+
 def _chart(book: str, base: str) -> bytes:
-    """A column chart of table ``PT`` on sheet ``Pivot``, as a pivot chart without caches."""
+    """A column chart of table ``PT`` on sheet ``Pivot``, as a pivot chart without caches
+    (``cached``: with caches of the item rows)."""
     series = "".join(
-        f'<c:ser><c:idx val="{k}"/><c:order val="{k}"/><c:tx><c:strRef><c:f>{tx}</c:f>'
-        f"</c:strRef></c:tx><c:cat><c:{kind}><c:f>{cat}</c:f></c:{kind}></c:cat><c:val><c:numRef>"
-        f"<c:f>{val}</c:f></c:numRef></c:val></c:ser>"
-        for k, (tx, cat, val, kind) in enumerate(_series(base))
+        f'<c:ser><c:idx val="{k}"/><c:order val="{k}"/><c:tx><c:strRef><c:f>{tx}</c:f>{tc}'
+        f"</c:strRef></c:tx><c:cat><c:{kind}><c:f>{cat}</c:f>{cc}</c:{kind}></c:cat><c:val>"
+        f"<c:numRef><c:f>{val}</c:f>{vc}</c:numRef></c:val></c:ser>"
+        for k, ((tx, cat, val, kind), (tc, cc, vc)) in enumerate(
+            zip(_series(base), _caches(base), strict=True)
+        )
     )
     return (
         f"{_HEAD}<c:chartSpace {_NS}>"
