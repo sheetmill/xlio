@@ -1608,6 +1608,32 @@ def with_series_moved(data: bytes, part: str, where: str, group: str) -> tuple[b
     return data, f"{group}/ser" if count == 0 else f"{group}/ser[{count}]"
 
 
+def without(data: bytes, part: str, where: str) -> bytes:
+    """The part without the element at ``where``.
+
+    Raises:
+        KeyError: No element at ``where``.
+    """
+    _, places = spans(data, part)
+    held = places.get(where)
+    if held is None:
+        raise KeyError(f"{part}: nothing at {where!r} to remove")
+    return data[: held[0]] + data[held[1] :]
+
+
+def with_pivot_source(data: bytes, part: str, name: str) -> bytes:
+    """The part with its ``c:pivotSource``'s name set to ``name``.
+
+    Raises:
+        KeyError: A chart without a pivot source.
+    """
+    _, places = spans(data, part)
+    held = places.get("pivotSource/name")
+    if held is None:
+        raise KeyError(f"{part}: no pivotSource: not a pivot chart")
+    return data[: held[0]] + b"<c:name>" + escape(name).encode() + b"</c:name>" + data[held[1] :]
+
+
 def with_group(data: bytes, part: str, where: str, values: Mapping[str, str]) -> bytes:
     """The part with the chart group at ``where`` given ``values``, each element as stored.
 

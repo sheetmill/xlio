@@ -66,6 +66,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and on Insert > Chart's own styles (201, 216, 227, 240, 251); other styles are refused.
   Settings whose form Excel was not yet recorded writing (an axis's number format; labels' other
   contents) are refused.
+- `xlio.edit.Chart.remove_data(where)` removes a series' name, categories or x values (`tx`,
+  `cat`, `xVal`), as Excel writes a chart of numbers alone; `set_pivot_source(name)` sets the
+  table a pivot chart's `pivotSource` names, the rest of the part kept.
 - `xlio.edit.Chart.add_group("lineChart", secondary=...)` and `move_series(where, group)` make a
   column chart's series a line, on the primary or a secondary axis, as Excel's Change Chart Type >
   Combo writes it; each returns the new place.

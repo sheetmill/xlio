@@ -394,3 +394,56 @@ def test_both_bounds_go_in_the_schema_s_order():
 
     ours = _changed(xlio.chart_template("barChart"), change)
     assert '<c:orientation val="minMax"/><c:max val="30.5"/><c:min val="5"/>' in ours
+
+
+@pytest.mark.parametrize(
+    ("kind", "places", "gone"),
+    [("barChart", ["chart/plotArea/barChart/ser/tx", "chart/plotArea/barChart/ser/cat"],
+      ["<c:tx>", "<c:cat>"]),
+     ("scatterChart", ["chart/plotArea/scatterChart/ser/xVal"], ["<c:xVal>"])],
+)  # fmt: skip
+def test_a_series_name_categories_or_x_values_are_removed(kind, places, gone):
+    def change(chart):  # type: ignore[no-untyped-def]
+        for place in places:
+            chart.remove_data(place)
+
+    ours = _changed(xlio.chart_template(kind), change)
+    (series,) = re.findall(r"<c:ser>.*?</c:ser>", ours)
+    assert not [g for g in gone if g in series]
+    assert "<c:val>" in series or "<c:yVal>" in series
+
+
+def test_a_removal_of_another_element_or_of_one_absent_is_refused():
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(xlio.chart_template("barChart"), box=BOX)
+        chart = package.chart(added.part)
+        with pytest.raises(ValueError, match="tx, cat or xVal"):
+            chart.remove_data("chart/plotArea/barChart/ser/val")
+        chart.remove_data("chart/plotArea/barChart/ser/xVal")
+        with pytest.raises(KeyError, match="nothing at"):
+            package.save_to(io.BytesIO())
+
+
+def test_a_pivot_chart_s_source_name_is_set_alone():
+    from tests.test_pivot_chart_unlink import FILES
+
+    path = FILES / "basic.xlsx"
+    with zipfile.ZipFile(path) as z:
+        before = z.read("xl/charts/chart1.xml")
+    out = io.BytesIO()
+    with xlio.edit.open(path) as package:
+        package.chart("xl/charts/chart1.xml").set_pivot_source("[grow.xlsx]Pivot!PT")
+        package.save_to(out)
+    with zipfile.ZipFile(out) as z:
+        after = z.read("xl/charts/chart1.xml")
+    old = re.search(rb"<c:pivotSource><c:name>[^<]*</c:name>", before)
+    assert old is not None
+    assert after == before.replace(old[0], b"<c:pivotSource><c:name>[grow.xlsx]Pivot!PT</c:name>")
+
+
+def test_a_source_name_for_a_chart_that_is_no_pivot_chart_is_refused():
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(xlio.chart_template("barChart"), box=BOX)
+        package.chart(added.part).set_pivot_source("[a.xlsx]P!PT")
+        with pytest.raises(KeyError, match="not a pivot chart"):
+            package.save_to(io.BytesIO())

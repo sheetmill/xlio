@@ -4658,6 +4658,35 @@ class Chart:
         edit.set(self.part, data)
         return place
 
+    def remove_data(self, where: str) -> None:
+        """Remove a series' name, categories or x values: its ``tx``, ``cat`` or ``xVal``.
+
+        As Excel writes a chart inserted over a range without names or categories (numbers
+        alone, one row or column): the series holds no such element. Written last, after
+        the edit's other changes of the chart. Checked when the package is written:
+        ``KeyError`` for a place the part does not hold.
+
+        Raises:
+            ValueError: A place that is not a series' ``tx``, ``cat`` or ``xVal``.
+        """
+        if not re.fullmatch(r"chart/plotArea/\w+Chart(?:\[\d+\])?/ser(?:\[\d+\])?/(?:tx|cat|xVal)",
+                            where):  # fmt: skip
+            raise ValueError(f"{where!r}: a series' tx, cat or xVal is removed, nothing else")
+        self._changes().removals.append(where)
+
+    def set_pivot_source(self, name: str) -> None:
+        """Set the name a pivot chart's ``c:pivotSource`` gives its pivot table.
+
+        ``name`` as Excel writes it, the file's name in brackets, the sheet and the table
+        (``[book.xlsx]Pivot!PivotTable1``); the rest of the part is kept. Checked when the
+        package is written: ``KeyError`` for a chart that is no pivot chart.
+
+        Raises:
+            ValueError: A character XML cannot hold.
+        """
+        _xml_text("pivotSource", name)
+        self._changes().pivot_source = name
+
     def _changes(self) -> _ChartChanges:
         return self._package._chart_changes.setdefault(self.part, _ChartChanges())
 
@@ -4688,6 +4717,8 @@ class _ChartChanges:
     axes: dict[str, dict[str, Any]] = dataclasses.field(default_factory=dict)
     labels: dict[str, str | None] = dataclasses.field(default_factory=dict)  # group: position
     looks: dict[str, dict[str, Any]] = dataclasses.field(default_factory=dict)  # series
+    removals: list[str] = dataclasses.field(default_factory=list)  # series' tx, cat, xVal
+    pivot_source: str | None = None  # c:pivotSource's name
 
 
 def _xml_text(where: str, text: str) -> None:
@@ -5356,8 +5387,13 @@ class Package:
                 data = _charts.with_data_labels(data, part, group, position)
             for series, values in c.looks.items():
                 data = _charts.with_series_look(data, part, series, values)
-            edit.set(part, _charts.with_changes(
-                data, part, c.references, c.caches, c.contents, c.extensions))  # fmt: skip
+            data = _charts.with_changes(
+                data, part, c.references, c.caches, c.contents, c.extensions)  # fmt: skip
+            for where in c.removals:
+                data = _charts.without(data, part, where)
+            if c.pivot_source is not None:
+                data = _charts.with_pivot_source(data, part, c.pivot_source)
+            edit.set(part, data)
         for before, after in self._cache_edits:
             if edit.exists(before.part):
                 data = edit.read(before.part)
