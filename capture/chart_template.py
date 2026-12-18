@@ -7,8 +7,8 @@
     uv run python -m capture.chart_template menus OUT                # Mac: the Insert > Chart menus
 
 The base (``base``, written by XlsxWriter): sheet ``Data`` holds a header row and three rows of a
-text column with a number column (``A1:B4``), and two number columns (``D1:E4``, ``D1`` blank, so
-that Excel takes ``D`` as the x values and ``E1`` as the series' name) for a scatter chart. Each
+text column with a number column (``A1:B4``), and two number columns (``C1:D4``, ``C1`` blank, so
+that Excel takes ``C`` as the x values and ``D1`` as the series' name) for a scatter chart. Each
 case (``CASES``) selects its range and inserts a chart as a person does, and the workbook is saved
 as an ``.xlsx`` copy. On Windows by the ribbon's key tips (the job format's
 ``press_keys``): Alt, N (Insert), the chart type's gallery (``C1`` column or bar, ``N1`` line,
@@ -61,7 +61,7 @@ CASES: dict[str, tuple[str, list[object], str]] = {
     ),
     "lineChart": ("A1:B4", ["N1", {"wait": 1}, {"key": "enter"}], "Line"),
     "pieChart": ("A1:B4", ["Q", {"wait": 1}, {"key": "enter"}], "Pie"),
-    "scatterChart": ("D1:E4", ["D", {"wait": 1}, {"key": "enter"}], "X Y (Scatter)"),
+    "scatterChart": ("C1:D4", ["D", {"wait": 1}, {"key": "enter"}], "X Y (Scatter)"),
 }
 _RECORDED = re.compile(r"xl/(charts|drawings)/.*|\[Content_Types\]\.xml")
 _CS = "http://schemas.microsoft.com/office/drawing/2012/chartStyle"
