@@ -1184,6 +1184,232 @@ _GROUP = {"grouping": "grouping", "gap_width": "gapWidth", "overlap": "overlap",
           "vary_colors": "varyColors"}  # fmt: skip
 
 
+# The style parts whose look for a new element Excel was recorded writing (capture
+# chart_features: every case's chart has Excel's style 201, a clustered column chart's): the
+# look stated below, Excel's for its default style, as for a chart without a style part.
+_RECORDED_STYLES = frozenset({"201"})
+
+
+def default_look(style: bytes | None, what: str) -> None:
+    """Refuse a new element's look for a chart whose own style part is not one recorded.
+
+    Raises:
+        ValueError: The chart's style part is not one Excel was recorded writing ``what`` for.
+    """
+    if style is None:
+        return
+    found = ET.fromstring(style).get("id", "")
+    if found not in _RECORDED_STYLES:
+        raise ValueError(f"{what} for a chart of style {found}: its look is not modelled")
+
+
+def _line(lum_mod: str, lum_off: str) -> bytes:
+    return (b'<c:spPr><a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr '
+            b'val="tx1"><a:lumMod val="%s"/><a:lumOff val="%s"/></a:schemeClr></a:solidFill>'
+            b"<a:round/></a:ln><a:effectLst/></c:spPr>"
+            % (lum_mod.encode(), lum_off.encode()))  # fmt: skip
+
+
+# Excel's gridlines added to a chart of its default style (capture chart_features): a 0.75 pt
+# line, tx1 at 15% with an 85% lighter offset for major gridlines, at 5% and 95% for minor ones.
+_GRIDLINES = {
+    "majorGridlines": b"<c:majorGridlines>" + _line("15000", "85000") + b"</c:majorGridlines>",
+    "minorGridlines": b"<c:minorGridlines>" + _line("5000", "95000") + b"</c:minorGridlines>",
+}
+_AXIS = {"deleted": "delete", "major_gridlines": "majorGridlines",
+         "minor_gridlines": "minorGridlines", "kind": "auto"}  # fmt: skip
+
+
+def with_axis(data: bytes, part: str, where: str, values: Mapping[str, object]) -> bytes:
+    """The part with the axis at ``where`` changed as Excel's Add Chart Element changes it.
+
+    ``deleted``: the axis kept with ``delete`` 1, its line and text properties (``spPr``,
+    ``txPr``) gone; ``major_gridlines``, ``minor_gridlines``: the element added in its
+    schema place with Excel's look, or removed; ``kind``: ``text`` (``auto`` 0, Format Axis'
+    Text axis) or ``auto`` (capture ``chart_features``, both platforms).
+
+    Raises:
+        KeyError: No axis at ``where``, or a value an axis of its kind does not hold.
+        ValueError: An axis shown again without line and text properties (not recorded).
+    """
+    _, places = spans(data, part)
+    if where not in places or not re.fullmatch(r"chart/plotArea/(?:cat|val|date|ser)Ax(?:\[\d+\])?",
+                                               where):  # fmt: skip
+        raise KeyError(f"{part}: no axis at {where!r}")
+    changes: list[tuple[int, int, bytes]] = []
+    for name, value in values.items():
+        element = _AXIS[name]
+        at = places.get(f"{where}/{element}")
+        if name == "deleted":
+            if at is None:
+                raise KeyError(f"{part}: no delete element in the axis at {where!r}")
+            changes.append((*at, b'<c:delete val="%d"/>' % bool(value)))
+            looks = [places.get(f"{where}/{e}") for e in ("spPr", "txPr")]
+            if value:
+                changes += [(*look, b"") for look in looks if look is not None]
+            elif None in looks:
+                raise ValueError(f"{part}: an axis shown again without its look: not recorded")
+        elif name == "kind":
+            if at is None:
+                raise KeyError(
+                    f"{part}: the axis at {where!r} has no auto element (a category axis)"
+                )
+            changes.append((*at, b'<c:auto val="%d"/>' % (value == "auto")))
+        elif not value:
+            if at is not None:
+                changes.append((*at, b""))
+        elif at is None:
+            after = ["axPos"] if element == "majorGridlines" else ["majorGridlines", "axPos"]
+            spot = next(places[f"{where}/{e}"][1] for e in after if f"{where}/{e}" in places)
+            changes.append((spot, spot, _GRIDLINES[element]))
+    for start, end, new in sorted(changes, reverse=True):
+        data = data[:start] + new + data[end:]
+    return data
+
+
+_LABELS_BODY = (
+    'rot="0" spcFirstLastPara="1" vertOverflow="ellipsis" vert="horz" wrap="square" '
+    'lIns="38100" tIns="19050" rIns="38100" bIns="19050" anchor="ctr" anchorCtr="1"'
+)
+# Excel's data labels added to a chart of its default style (capture chart_features): no fill,
+# line or effects; 9 pt text, tx1 at 75% with a 25% lighter offset; leader lines (Office 2013's
+# extension) tx1 at 35% with a 65% lighter offset.
+_DEFAULT_LABELS = (
+    b"<c:dLbls><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr><c:txPr><a:bodyPr "
+    + _LABELS_BODY.encode()
+    + b'><a:spAutoFit/></a:bodyPr><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900"'
+    b' b="0" i="0" u="none" strike="noStrike" kern="1200" baseline="0"><a:solidFill><a:schemeClr '
+    b'val="tx1"><a:lumMod val="75000"/><a:lumOff val="25000"/></a:schemeClr></a:solidFill><a:latin '
+    b'typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:pPr>'
+    b'<a:endParaRPr lang="%(lang)s"/></a:p></c:txPr><c:dLblPos val="%(pos)s"/><c:showLegendKey '
+    b'val="0"/><c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent '
+    b'val="0"/><c:showBubbleSize val="0"/><c:showLeaderLines val="0"/><c:extLst><c:ext '
+    b'uri="{CE6537A1-D6FC-4f65-9D91-7224C49458BB}" xmlns:c15="http://schemas.microsoft.com/office/'
+    b'drawing/2012/chart"><c15:showLeaderLines val="1"/><c15:leaderLines>'
+    + _line("35000", "65000")
+    + b"</c15:leaderLines></c:ext></c:extLst></c:dLbls>"
+)
+# the elements a series' data labels go before, the first of them it holds
+_AFTER_LABELS = ("trendline", "errBars", "cat", "val", "xVal", "yVal", "shape", "smooth",
+                 "bubbleSize", "bubble3D", "extLst")  # fmt: skip
+
+
+def with_data_labels(data: bytes, part: str, group: str, position: str | None) -> bytes:
+    """The part with data labels at ``position`` for each series of the group at ``group``.
+
+    As Excel's Add Chart Element > Data Labels does, ``position`` as ``dLblPos`` spells it, or
+    ``None`` for none. Each series gains Excel's labels showing its values, before its
+    categories; the group's own ``dLbls`` gains the position and shows values. ``None``
+    removes each series' labels and shows no values in the group's, keeping its position
+    (capture ``chart_features``).
+
+    Raises:
+        KeyError: No chart group at ``group``, or one without its own ``dLbls``.
+        ValueError: A series with labels of its own to move (not recorded).
+    """
+    root, places = spans(data, part)
+    own = places.get(f"{group}/dLbls")
+    if own is None:
+        raise KeyError(f"{part}: no chart group with data labels at {group!r}")
+    series = [p for p in places if re.fullmatch(re.escape(group) + r"/ser(?:\[\d+\])?", p)]
+    lang_element = root.find(f"{{{C}}}lang")
+    lang = (lang_element.get("val", "en-US") if lang_element is not None else "en-US").encode()
+    changes: list[tuple[int, int, bytes]] = []
+    for ser in series:
+        held = places.get(f"{ser}/dLbls")
+        if position is None:
+            if held is not None:
+                changes.append((*held, b""))
+            continue
+        if held is not None:
+            raise ValueError(f"{part}: a series' own data labels moved: not recorded")
+        spot = next(places[f"{ser}/{e}"][0] for e in _AFTER_LABELS if f"{ser}/{e}" in places)
+        changes.append((spot, spot, _DEFAULT_LABELS % {b"lang": lang, b"pos": position.encode()}))
+    pos = places.get(f"{group}/dLbls/dLblPos")
+    show = places.get(f"{group}/dLbls/showVal")
+    if show is None:
+        raise KeyError(f"{part}: the group's data labels at {group!r} have no showVal")
+    changes.append((*show, b'<c:showVal val="%d"/>' % (position is not None)))
+    if position is not None:
+        if pos is not None:
+            changes.append((*pos, b'<c:dLblPos val="%s"/>' % position.encode()))
+        else:
+            head = _tag_end(data, own[0])
+            changes.append((head, head, b'<c:dLblPos val="%s"/>' % position.encode()))
+    for start, end, new in sorted(changes, reverse=True):
+        data = data[:start] + new + data[end:]
+    return data
+
+
+def _series_color(data: bytes, places: Mapping[str, tuple[int, int]], ser: str) -> bytes:
+    """The series' color: its line's fill, else its marker's."""
+    for at in (f"{ser}/spPr/a:ln/a:solidFill", f"{ser}/marker/spPr/a:solidFill"):
+        held = places.get(at)
+        if held is not None:
+            fill = data[slice(*held)]
+            return fill[fill.index(b">") + 1 : fill.rindex(b"<")]
+    raise ValueError(f"a series at {ser!r} without a line or marker color: not modelled")
+
+
+def with_series_look(data: bytes, part: str, where: str, values: Mapping[str, object]) -> bytes:
+    """The part with the series at ``where`` given a marker, smoothing or a line.
+
+    As Excel writes the line and scatter charts of its galleries (capture ``chart_features``).
+    ``marker``: ``circle`` (size 5, filled and outlined in the series' color, and the line
+    group's ``marker`` 1) or ``none``; ``smooth`` for a scatter series (and its group's
+    ``scatterStyle``: ``smoothMarker``, or ``lineMarker``); ``line`` for a scatter series: a
+    1.5 pt line in the series' color, or none (Excel's markers-only form).
+
+    Raises:
+        KeyError: No series at ``where``.
+        ValueError: A value Excel was not recorded writing for the series' chart type.
+    """
+    _, places = spans(data, part)
+    found = re.fullmatch(r"(chart/plotArea/(\w+)(?:\[\d+\])?)/ser(?:\[\d+\])?", where)
+    if found is None or where not in places:
+        raise KeyError(f"{part}: no series at {where!r}")
+    group, kind = found[1], found[2]
+    changes: list[tuple[int, int, bytes]] = []
+    color = _series_color(data, places, where)
+    for name, value in values.items():
+        if name == "marker":
+            at = places.get(f"{where}/marker")
+            if at is None or kind not in ("lineChart", "scatterChart"):
+                raise ValueError(f"{part}: a marker for a series of a {kind}: not recorded")
+            marker = (b'<c:marker><c:symbol val="none"/></c:marker>' if value == "none" else
+                      b'<c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill>'
+                      + color + b'</a:solidFill><a:ln w="9525"><a:solidFill>' + color
+                      + b"</a:solidFill></a:ln><a:effectLst/></c:spPr></c:marker>")  # fmt: skip
+            changes.append((*at, marker))
+            if kind == "lineChart" and value != "none" and f"{group}/marker" not in places:
+                spot = places[f"{group}/smooth"][0] if f"{group}/smooth" in places else None
+                if spot is None:
+                    raise ValueError(f"{part}: a line group without smooth: not recorded")
+                changes.append((spot, spot, b'<c:marker val="1"/>'))
+        elif kind != "scatterChart":
+            raise ValueError(f"{part}: {name} for a series of a {kind}: not recorded")
+        elif name == "smooth":
+            at, style = places.get(f"{where}/smooth"), places.get(f"{group}/scatterStyle")
+            if at is None or style is None:
+                raise ValueError(f"{part}: a scatter series without smooth: not recorded")
+            changes.append((*at, b'<c:smooth val="%d"/>' % bool(value)))
+            changes.append((*style, b'<c:scatterStyle val="%s"/>'
+                            % (b"smoothMarker" if value else b"lineMarker")))  # fmt: skip
+        else:  # line
+            at = places.get(f"{where}/spPr/a:ln")
+            if at is None:
+                raise ValueError(f"{part}: a scatter series without a line element: not recorded")
+            line = (
+                b'<a:ln w="19050" cap="rnd"><a:solidFill>' + color + b"</a:solidFill>"
+                if value
+                else b'<a:ln w="28575" cap="rnd"><a:noFill/>'
+            ) + b"<a:round/></a:ln>"
+            changes.append((*at, line))
+    for start, end, new in sorted(changes, reverse=True):
+        data = data[:start] + new + data[end:]
+    return data
+
+
 def with_group(data: bytes, part: str, where: str, values: Mapping[str, str]) -> bytes:
     """The part with the chart group at ``where`` given ``values``, each element as stored.
 

@@ -4496,6 +4496,119 @@ class Chart:
                  for k, v in values.items() if v is not None}  # fmt: skip
         self._changes().groups.setdefault(where, {}).update(given)
 
+    def set_axis(
+        self,
+        where: str,
+        *,
+        deleted: bool | None = None,
+        min: float | None = None,  # noqa: A002 (the setter's agreed name)
+        max: float | None = None,  # noqa: A002
+        major_unit: float | None = None,
+        minor_unit: float | None = None,
+        number_format: str | None = None,
+        reversed: bool | None = None,  # noqa: A002
+        major_gridlines: bool | None = None,
+        minor_gridlines: bool | None = None,
+        kind: Literal["auto", "text", "date"] | None = None,
+    ) -> None:
+        """Remove or show the axis at ``where``, its gridlines, or make it a text axis.
+
+        As Excel's Add Chart Element > Axes and Gridlines and the Format Axis pane do (capture
+        ``chart_features``, both platforms): ``deleted`` keeps the axis, marked deleted and
+        without its line and text properties; gridlines are added in Excel's look for its
+        default style (a chart's own style part: only one Excel was recorded writing it for),
+        or removed; ``kind`` ``text`` makes a category axis a text axis, ``auto`` lets Excel
+        choose. Checked when the package is written: ``KeyError`` for a place without an axis,
+        ``ValueError`` for a chart of another style.
+
+        Raises:
+            ValueError: Bounds, units, a number format, reverse order or a date axis: how
+                Excel writes them is not recorded yet.
+        """
+        unrecorded = {"min": min, "max": max, "major_unit": major_unit,
+                      "minor_unit": minor_unit, "number_format": number_format,
+                      "reversed": reversed}  # fmt: skip
+        given = [k for k, v in unrecorded.items() if v is not None] + (
+            ["kind='date'"] if kind == "date" else []
+        )
+        if given:
+            raise ValueError(f"an axis's {', '.join(given)}: how Excel writes it is not recorded")
+        if kind not in (None, "auto", "text"):
+            raise ValueError(f"an axis's kind is auto, text or date: {kind!r}")
+        values = {"deleted": deleted, "major_gridlines": major_gridlines,
+                  "minor_gridlines": minor_gridlines, "kind": kind}  # fmt: skip
+        self._changes().axes.setdefault(where, {}).update(
+            {k: v for k, v in values.items() if v is not None}
+        )
+
+    def set_data_labels(
+        self,
+        where: str,
+        *,
+        show_val: bool | None = None,
+        show_cat_name: bool | None = None,
+        show_ser_name: bool | None = None,
+        show_percent: bool | None = None,
+        position: str | None = None,
+        number_format: str | None = None,
+    ) -> None:
+        """Show each series' values in data labels in the group at ``where``, or no labels.
+
+        ``show_val=False`` removes them. As Excel's Add Chart Element > Data Labels does for a
+        bar or column chart (capture ``chart_features``, both platforms), ``position`` as
+        ``dLblPos`` spells it: ``ctr``, ``inEnd``, ``inBase`` or ``outEnd``. Each series gains
+        labels in Excel's look for its default style (a chart's own style part: only one Excel
+        was recorded writing it for); the group's own labels take the position. Checked when
+        the package is written: ``KeyError`` for a place without a chart group, ``ValueError``
+        for a series with labels of its own or a chart of another style.
+
+        Raises:
+            ValueError: Labels shown without a position or removed with one, another position,
+                a place other than a bar chart group, or category or series names, percentages
+                or a number format: how Excel writes them is not recorded yet.
+        """
+        unrecorded = {"show_cat_name": show_cat_name, "show_ser_name": show_ser_name,
+                      "show_percent": show_percent, "number_format": number_format}  # fmt: skip
+        given = [k for k, v in unrecorded.items() if v]
+        if given:
+            raise ValueError(f"data labels' {', '.join(given)}: how Excel writes it is not "
+                             "recorded")  # fmt: skip
+        if not re.fullmatch(r"chart/plotArea/barChart(?:\[\d+\])?", where):
+            raise ValueError(f"data labels for {where!r}: recorded for a bar chart group only")
+        shown = show_val if show_val is not None else position is not None
+        if shown and position not in ("ctr", "inEnd", "inBase", "outEnd"):
+            raise ValueError(f"a data label position is ctr, inEnd, inBase or outEnd: {position!r}")
+        if not shown and position is not None:
+            raise ValueError("data labels removed (show_val=False) take no position")
+        self._changes().labels[where] = position if shown else None
+
+    def set_series(
+        self,
+        where: str,
+        *,
+        marker: str | None = None,
+        smooth: bool | None = None,
+        line: bool | None = None,
+    ) -> None:
+        """Give the series at ``where`` a marker, smoothing or a line.
+
+        As Excel writes the line and scatter charts of its galleries (capture
+        ``chart_features``, both platforms): ``marker`` ``circle`` (size 5, in the series'
+        color; a line chart's group then shows markers) or ``none``; ``smooth`` and ``line``
+        (a 1.5 pt line in the series' color, or none) for a scatter series. Checked when the
+        package is written: ``KeyError`` for a place without a series, ``ValueError`` for a
+        value not recorded for its chart type.
+
+        Raises:
+            ValueError: Another marker.
+        """
+        if marker not in (None, "circle", "none"):
+            raise ValueError(f"a marker is circle or none: {marker!r} is not recorded")
+        values = {"marker": marker, "smooth": smooth, "line": line}
+        self._changes().looks.setdefault(where, {}).update(
+            {k: v for k, v in values.items() if v is not None}
+        )
+
     def _changes(self) -> _ChartChanges:
         return self._package._chart_changes.setdefault(self.part, _ChartChanges())
 
@@ -4516,6 +4629,9 @@ class _ChartChanges:
     legend: Any = _UNCHANGED  # a legend position, None for none, or left as it is
     title: Any = _UNCHANGED  # ("text" or "reference", its text), None for none, or as it is
     groups: dict[str, dict[str, str]] = dataclasses.field(default_factory=dict)
+    axes: dict[str, dict[str, Any]] = dataclasses.field(default_factory=dict)
+    labels: dict[str, str | None] = dataclasses.field(default_factory=dict)  # group: position
+    looks: dict[str, dict[str, Any]] = dataclasses.field(default_factory=dict)  # series
 
 
 def _xml_text(where: str, text: str) -> None:
@@ -5174,6 +5290,16 @@ class Package:
                 data = _charts.with_title(data, part, c.title)
             for group, settings in c.groups.items():
                 data = _charts.with_group(data, part, group, settings)
+            for axis, values in c.axes.items():
+                if values.get("major_gridlines") or values.get("minor_gridlines"):
+                    _charts.default_look(self._chart_style(part), "gridlines")
+                data = _charts.with_axis(data, part, axis, values)
+            for group, position in c.labels.items():
+                if position is not None:
+                    _charts.default_look(self._chart_style(part), "data labels")
+                data = _charts.with_data_labels(data, part, group, position)
+            for series, values in c.looks.items():
+                data = _charts.with_series_look(data, part, series, values)
             edit.set(part, _charts.with_changes(
                 data, part, c.references, c.caches, c.contents, c.extensions))  # fmt: skip
         for before, after in self._cache_edits:

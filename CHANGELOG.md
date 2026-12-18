@@ -54,6 +54,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Chart.set_group(where, grouping=..., gap_width=..., overlap=..., vary_colors=...)`
   sets a chart group's grouping and settings; a 100% stacked group shows its value axis in
   percent, as Excel does.
+- `xlio.edit.Chart.set_axis(where, deleted=..., major_gridlines=..., minor_gridlines=...,
+  kind=...)` removes an axis, adds or removes its gridlines and makes a category axis a text
+  axis, as Excel's Add Chart Element and Format Axis do; `set_data_labels(where, position=...,
+  show_val=...)` shows a bar or column chart's values in data labels at a position, or none, as
+  Add Chart Element > Data Labels does; `set_series(where, marker=..., smooth=..., line=...)`
+  gives a line series circle markers and a scatter series smooth or straight lines, as Excel's
+  galleries write them. Settings whose form Excel was not yet recorded writing (an axis's bounds,
+  units, number format, reverse order and date axes; labels' other contents) are refused.
 - `Workbook.chart(part)` reads any chart part by its name into the same model, a `chartEx`
   part's included, without the drawing object that shows it (`frame` and `branch` are `None`):
   for a chart part no sheet's drawing shows, such as one in a drawing no sheet relates.

@@ -148,3 +148,120 @@ def test_the_look_rule_gives_excel_s_title_from_its_style_part(case):
     (title,) = re.findall(r"<c:title>.*?</c:title>", chart)
     assert sp.decode() in title
     assert tx.decode() in title
+
+
+_BAR, _CAT, _VAL = "chart/plotArea/barChart", "chart/plotArea/catAx", "chart/plotArea/valAx"
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize(
+    ("case", "axis", "settings"),
+    [("axis_cat_deleted", _CAT, {"deleted": True}), ("axis_val_deleted", _VAL, {"deleted": True}),
+     ("grid_major_none", _VAL, {"major_gridlines": False}),
+     ("grid_major_vertical", _CAT, {"major_gridlines": True}),
+     ("grid_minor_horizontal", _VAL, {"minor_gridlines": True}),
+     ("axis_cat_text", _CAT, {"kind": "text"})],
+)  # fmt: skip
+def test_an_axis_is_changed_as_excel_changes_it(folder, case, axis, settings):
+    ours = _changed(xlio.chart_template("barChart"), lambda c: c.set_axis(axis, **settings))
+    assert _same(ours, _excel("chart_features", folder, case))
+
+
+# Data labels: Add Chart Element on Windows. The Mac's menu bar has no Add Chart Element, and
+# its object model sets each point's label: per-point labels (tests/captures/chart_features.tsv).
+@pytest.mark.parametrize("folder", ["windows"])
+@pytest.mark.parametrize(
+    ("case", "position"),
+    [("labels_center", "ctr"), ("labels_inside_end", "inEnd"), ("labels_inside_base", "inBase"),
+     ("labels_outside_end", "outEnd")],
+)  # fmt: skip
+def test_data_labels_are_added_as_excel_adds_them(folder, case, position):
+    ours = _changed(
+        xlio.chart_template("barChart"), lambda c: c.set_data_labels(_BAR, position=position)
+    )
+    assert _same(ours, _excel("chart_features", folder, case))
+
+
+@pytest.mark.parametrize("folder", ["windows"])
+def test_data_labels_are_removed_as_excel_removes_them(folder):
+    from xlio import _charts
+
+    shown = _charts.with_data_labels(xlio.chart_template("barChart"), "c", _BAR, "outEnd")
+    ours = _changed(shown, lambda c: c.set_data_labels(_BAR, show_val=False))
+    assert _same(ours, _excel("chart_features", folder, "labels_none"))
+
+
+_LINE, _SCATTER = "chart/plotArea/lineChart/ser", "chart/plotArea/scatterChart/ser"
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize(
+    ("case", "kind", "where", "settings"),
+    [("line_markers", "lineChart", _LINE, {"marker": "circle"}),
+     ("scatter_smooth_markers", "scatterChart", _SCATTER, {"smooth": True, "line": True}),
+     ("scatter_smooth", "scatterChart", _SCATTER, {"smooth": True, "line": True,
+                                                   "marker": "none"}),
+     ("scatter_lines_markers", "scatterChart", _SCATTER, {"line": True}),
+     ("scatter_lines", "scatterChart", _SCATTER, {"line": True, "marker": "none"})],
+)  # fmt: skip
+def test_a_series_is_formatted_as_excel_s_gallery_formats_it(folder, case, kind, where, settings):
+    ours = _changed(xlio.chart_template(kind), lambda c: c.set_series(where, **settings))
+    assert _same(ours, _excel("chart_features", folder, case))
+
+
+@pytest.mark.parametrize(
+    ("call", "message"),
+    [(lambda c: c.set_axis(_VAL, min=0), "min: how Excel"),
+     (lambda c: c.set_axis(_CAT, reversed=True), "reversed"),
+     (lambda c: c.set_axis(_CAT, kind="date"), "kind='date'"),
+     (lambda c: c.set_data_labels(_BAR, show_val=True), "ctr, inEnd"),
+     (lambda c: c.set_data_labels(_BAR, position="t"), "ctr, inEnd"),
+     (lambda c: c.set_data_labels(_BAR, show_val=False, position="ctr"), "take no position"),
+     (lambda c: c.set_data_labels(_BAR, position="ctr", show_percent=True), "show_percent"),
+     (lambda c: c.set_data_labels("chart/plotArea/lineChart", position="ctr"), "bar chart"),
+     (lambda c: c.set_series(_LINE, marker="square"), "square")],
+)  # fmt: skip
+def test_a_value_not_recorded_is_refused(call, message):
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(xlio.chart_template("barChart"), box=BOX)
+        with pytest.raises(ValueError, match=message):
+            call(package.chart(added.part))
+
+
+@pytest.mark.parametrize(
+    ("kind", "call", "error", "message"),
+    [("lineChart", lambda c: c.set_series(_LINE, smooth=True), ValueError, "smooth for a series"),
+     ("barChart", lambda c: c.set_axis("chart/plotArea/dateAx", deleted=True), KeyError, "no axis"),
+     ("barChart", lambda c: c.set_series(_LINE, marker="none"), KeyError, "no series")],
+)  # fmt: skip
+def test_a_change_its_chart_cannot_take_is_refused_when_written(kind, call, error, message):
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(xlio.chart_template(kind), box=BOX)
+        call(package.chart(added.part))
+        with pytest.raises(error, match=message):
+            package.save_to(io.BytesIO())
+
+
+@pytest.mark.parametrize(("style", "ok"), [("201", True), ("227", False)])
+def test_a_new_element_s_look_is_refused_for_a_style_not_recorded(style, ok):
+    """Excel's look for gridlines is recorded on its style 201 (capture chart_features)."""
+    part = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<cs:chartStyle xmlns:cs="'
+        f'http://schemas.microsoft.com/office/drawing/2012/chartStyle" id="{style}"/>'
+    ).encode()
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(xlio.chart_template("barChart"), box=BOX,
+                                               style=part)  # fmt: skip
+        package.chart(added.part).set_axis(_CAT, major_gridlines=True)
+        if ok:
+            package.save_to(io.BytesIO())
+        else:
+            with pytest.raises(ValueError, match="style 227: its look is not modelled"):
+                package.save_to(io.BytesIO())
+
+
+def test_the_mac_s_object_model_labels_each_point():
+    """The Mac's route, ``apply data labels`` and each label's position: a label per point."""
+    xml = _excel("chart_features", "", "labels_center")
+    (series,) = re.findall(r"<c:ser>.*?</c:ser>", xml)
+    assert len(re.findall(r'<c:dLbl><c:idx val="\d+"/><c:dLblPos val="ctr"/>', series)) == 3
