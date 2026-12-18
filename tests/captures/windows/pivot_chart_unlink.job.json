@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261217-140520-pivot-chart-unlink",
+  "job_id": "xlio-20261217-234327-pivot-chart-unlink",
   "package": "xlio",
   "purpose": "pivot_chart_unlink: open a workbook with a pivot table and two pivot charts of it, clear or delete the table's whole range, and save an .xlsx copy",
   "requires": {
@@ -128,6 +128,54 @@
         {
           "op": "save_as",
           "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "clear",
+          "range": "Pivot!A3:E8",
+          "what": "all"
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "delete",
+          "range": "Pivot!1:20"
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
           "format": "xlsx"
         }
       ]
