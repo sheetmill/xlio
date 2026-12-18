@@ -306,7 +306,7 @@ def _other(kind: str) -> dict[str, tuple[str, list[object], list[object], str]]:
         cases[f"{kind}_labels_{name}"] = (
             cells,
             insert,
-            [*_ADD, "D", _W, {"picture": f"{kind}d"}, letter, _W],
+            [*_ADD, "D", _W, {"picture": f"{kind.lower()}_d"}, letter, _W],
             "",
         )
     _MAC_ITEM.update(dict.fromkeys(cases, item))
