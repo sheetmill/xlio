@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261217-221139-chart-features",
+  "job_id": "xlio-20261217-223908-chart-features",
   "package": "xlio",
   "purpose": "chart_features: insert a column chart, change one feature by the ribbon, save a copy",
   "requires": {
@@ -2357,30 +2357,59 @@
         {
           "op": "press_keys",
           "sheet": "Data",
-          "select": "A1:B4",
+          "select": "A6:C14",
           "keys": [
             {
               "key": "alt"
             },
             "N",
-            "N1",
+            "C1",
             {
               "wait": 1
-            },
-            {
-              "key": "right"
-            },
-            {
-              "key": "right"
-            },
-            {
-              "key": "right"
             },
             {
               "key": "enter"
             },
             {
               "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "C",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "ct0"
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "picture": "ct1"
+            },
+            {
+              "key": "end"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "picture": "ct2"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
             }
           ]
         },
@@ -2400,24 +2429,68 @@
         {
           "op": "press_keys",
           "sheet": "Data",
-          "select": "C1:D4",
+          "select": "A6:C14",
           "keys": [
             {
               "key": "alt"
             },
             "N",
-            "D",
+            "C1",
             {
               "wait": 1
-            },
-            {
-              "key": "right"
             },
             {
               "key": "enter"
             },
             {
               "wait": 1
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "C",
+            {
+              "wait": 2
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "end"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "picture": "cs1"
+            },
+            {
+              "key": "right"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "picture": "cs2"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
             }
           ]
         },
@@ -2437,15 +2510,18 @@
         {
           "op": "press_keys",
           "sheet": "Data",
-          "select": "C1:D4",
+          "select": "A1:B4",
           "keys": [
             {
               "key": "alt"
             },
             "N",
-            "D",
+            "N1",
             {
               "wait": 1
+            },
+            {
+              "key": "right"
             },
             {
               "key": "right"
@@ -2491,12 +2567,6 @@
               "key": "right"
             },
             {
-              "key": "right"
-            },
-            {
-              "key": "right"
-            },
-            {
               "key": "enter"
             },
             {
@@ -2537,6 +2607,43 @@
               "key": "right"
             },
             {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case39.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case40.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "C1:D4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "key": "right"
+            },
+            {
               "key": "right"
             },
             {
@@ -2552,7 +2659,53 @@
         },
         {
           "op": "save_as",
-          "name": "case39.saved.xlsx",
+          "name": "case40.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case41.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "C1:D4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "D",
+            {
+              "wait": 1
+            },
+            {
+              "key": "right"
+            },
+            {
+              "key": "right"
+            },
+            {
+              "key": "right"
+            },
+            {
+              "key": "right"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case41.saved.xlsx",
           "format": "xlsx"
         }
       ]

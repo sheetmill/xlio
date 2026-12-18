@@ -62,6 +62,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gives a line series circle markers and a scatter series smooth or straight lines, as Excel's
   galleries write them. Settings whose form Excel was not yet recorded writing (an axis's bounds,
   units, number format, reverse order and date axes; labels' other contents) are refused.
+- `xlio.edit.Chart.add_group("lineChart", secondary=...)` and `move_series(where, group)` make a
+  column chart's series a line, on the primary or a secondary axis, as Excel's Change Chart Type >
+  Combo writes it; each returns the new place.
 - `Workbook.chart(part)` reads any chart part by its name into the same model, a `chartEx`
   part's included, without the drawing object that shows it (`frame` and `branch` are `None`):
   for a chart part no sheet's drawing shows, such as one in a drawing no sheet relates.

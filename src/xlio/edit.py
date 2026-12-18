@@ -4609,6 +4609,43 @@ class Chart:
             {k: v for k, v in values.items() if v is not None}
         )
 
+    def add_group(self, type: str, *, bar_dir: str | None = None, secondary: bool = False) -> str:  # noqa: A002 (the setter's agreed name)
+        """Add an empty chart group of ``type`` (as the file names it) and return its place.
+
+        As Excel's Change Chart Type > Combo writes a column chart one of whose series it makes
+        a line (capture ``chart_features``, Windows; the Mac's object model writes the same but
+        keeps the bar group's ``overlap``): a line group after the chart's groups, sharing their
+        axes or, with ``secondary``, on new ones (a value axis on the right and a deleted
+        category axis); each bar group loses its ``overlap``. Give it series with
+        :meth:`move_series`. Written into the part at once, so the places of the changes made
+        after it read the part as it then is.
+
+        Raises:
+            ValueError: Another type, or a chart that is no bar chart: not recorded.
+        """
+        if type != "lineChart" or bar_dir is not None:
+            raise ValueError(f"a {type} group added: recorded for a lineChart only")
+        edit = self._package._edit
+        data, place = _charts.with_line_group(edit.read(self.part), self.part, secondary)
+        edit.set(self.part, data)
+        return place
+
+    def move_series(self, where: str, group: str) -> str:
+        """Move the series at ``where`` last into the chart group at ``group``; its new place.
+
+        As Excel's Change Chart Type > Combo writes a bar series made a line (capture
+        ``chart_features``, Windows): its number, name and data kept, a line in its color, no
+        markers. Written into the part at once, as :meth:`add_group`.
+
+        Raises:
+            KeyError: No line group at ``group``.
+            ValueError: A series other than a bar chart's: not recorded.
+        """
+        edit = self._package._edit
+        data, place = _charts.with_series_moved(edit.read(self.part), self.part, where, group)
+        edit.set(self.part, data)
+        return place
+
     def _changes(self) -> _ChartChanges:
         return self._package._chart_changes.setdefault(self.part, _ChartChanges())
 

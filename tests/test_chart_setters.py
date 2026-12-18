@@ -265,3 +265,47 @@ def test_the_mac_s_object_model_labels_each_point():
     xml = _excel("chart_features", "", "labels_center")
     (series,) = re.findall(r"<c:ser>.*?</c:ser>", xml)
     assert len(re.findall(r'<c:dLbl><c:idx val="\d+"/><c:dLblPos val="ctr"/>', series)) == 3
+
+
+def _plot_area(xml: str) -> str:
+    """The plot area, the series' data and the random ids left out."""
+    area = re.search(r"<c:plotArea>.*</c:plotArea>", xml)
+    assert area is not None
+    return _RANDOM.sub(r"\1\2", re.sub(r"<c:(tx|cat|val)>.*?</c:\1>", "", area[0]))
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize("secondary", [False, True])
+def test_a_series_made_a_line_is_written_as_excel_s_change_chart_type_writes_it(folder, secondary):
+    """Windows: Change Chart Type > Combo on a column chart of two series; the Mac's object model
+    (its series' chart type and axis group) writes the same but keeps the bar group's overlap."""
+    from xlio import _charts
+
+    two = _charts.with_series(xlio.chart_template("barChart"), "c", [_BAR], None)
+
+    def change(chart):  # type: ignore[no-untyped-def]
+        group = chart.add_group("lineChart", secondary=secondary)
+        assert group == "chart/plotArea/lineChart"
+        assert chart.move_series(f"{_BAR}/ser[1]", group) == f"{group}/ser"
+
+    ours = _plot_area(_changed(two, change))
+    cases = {("windows", False): "combo_change_line", ("windows", True): "combo_change_secondary",
+             ("", False): "combo_line", ("", True): "combo_secondary"}  # fmt: skip
+    case = cases[folder, secondary]
+    excel = _plot_area(_excel("chart_features", folder, case))
+    if folder == "":
+        excel = excel.replace('<c:overlap val="-27"/>', "")
+    assert ours == excel
+
+
+@pytest.mark.parametrize(
+    ("call", "error", "message"),
+    [(lambda c: c.add_group("areaChart"), ValueError, "lineChart only"),
+     (lambda c: c.move_series(f"{_BAR}/ser", "chart/plotArea/lineChart"), KeyError, "no line"),
+     (lambda c: c.move_series(f"{_LINE}", "chart/plotArea/lineChart"), ValueError, "bar series")],
+)  # fmt: skip
+def test_a_group_or_move_not_recorded_is_refused(call, error, message):
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(xlio.chart_template("barChart"), box=BOX)
+        with pytest.raises(error, match=message):
+            call(package.chart(added.part))

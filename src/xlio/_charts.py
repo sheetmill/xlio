@@ -1343,7 +1343,11 @@ def with_data_labels(data: bytes, part: str, group: str, position: str | None) -
 
 def _series_color(data: bytes, places: Mapping[str, tuple[int, int]], ser: str) -> bytes:
     """The series' color: its line's fill, else its marker's."""
-    for at in (f"{ser}/spPr/a:ln/a:solidFill", f"{ser}/marker/spPr/a:solidFill"):
+    for at in (
+        f"{ser}/spPr/a:ln/a:solidFill",
+        f"{ser}/marker/spPr/a:solidFill",
+        f"{ser}/spPr/a:solidFill",
+    ):
         held = places.get(at)
         if held is not None:
             fill = data[slice(*held)]
@@ -1408,6 +1412,117 @@ def with_series_look(data: bytes, part: str, where: str, values: Mapping[str, ob
     for start, end, new in sorted(changes, reverse=True):
         data = data[:start] + new + data[end:]
     return data
+
+
+_GROUP_PLACE = re.compile(r"chart/plotArea/(\w+Chart)(?:\[\d+\])?")
+
+
+def _groups(places: Mapping[str, tuple[int, int]]) -> list[str]:
+    return sorted((p for p in places if _GROUP_PLACE.fullmatch(p)), key=lambda p: places[p][0])
+
+
+def _axis_ids(data: bytes, start: int, end: int) -> list[bytes]:
+    return re.findall(rb'<c:axId val="(\d+)"/>', data[start:end])
+
+
+def with_line_group(data: bytes, part: str, secondary: bool) -> tuple[bytes, str]:
+    """The part with an empty line chart group added after its groups, and its place.
+
+    As Excel's Change Chart Type > Combo writes a column chart's second series made a line
+    (capture ``chart_features``, Windows): ``grouping`` standard, no varied colors, its own
+    data labels showing nothing, markers shown, no smoothing; the first group's axes, or on
+    the secondary axis new ones after the chart's: a value axis on the right crossing at the
+    maximum, its line and text as the primary value axis', and a deleted category axis. Each
+    bar group loses its ``overlap``.
+
+    Raises:
+        ValueError: A chart without a bar group and its two axes (not recorded).
+    """
+    _, places = spans(data, part)
+    groups = _groups(places)
+    bars = [g for g in groups if g.startswith("chart/plotArea/barChart")]
+    cat, val = places.get("chart/plotArea/catAx"), places.get("chart/plotArea/valAx")
+    if not bars or cat is None or val is None:
+        raise ValueError(f"{part}: a line group beside other than a bar chart: not recorded")
+    ids = _axis_ids(data, *places[bars[0]])
+    changes: list[tuple[int, int, bytes]] = []
+    axes = b""
+    if secondary:
+        top = max(int(v) for v in re.findall(rb'<c:axId val="(\d+)"/>', data))
+        new_cat, new_val = b"%d" % (top + 1), b"%d" % (top + 2)
+        held = [places.get(f"chart/plotArea/valAx/{e}") for e in ("spPr", "txPr")]
+        look = b"".join(data[slice(*h)] for h in held if h is not None)
+        axes = (b'<c:valAx><c:axId val="' + new_val + b'"/><c:scaling><c:orientation val="minMax"/>'
+                b'</c:scaling><c:delete val="0"/><c:axPos val="r"/><c:numFmt formatCode="General" '
+                b'sourceLinked="1"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/>'
+                b'<c:tickLblPos val="nextTo"/>' + look + b'<c:crossAx val="' + new_cat + b'"/>'
+                b'<c:crosses val="max"/><c:crossBetween val="between"/></c:valAx>'
+                b'<c:catAx><c:axId val="' + new_cat + b'"/><c:scaling><c:orientation val="minMax"/>'
+                b'</c:scaling><c:delete val="1"/><c:axPos val="b"/><c:numFmt formatCode="General" '
+                b'sourceLinked="1"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/>'
+                b'<c:tickLblPos val="nextTo"/><c:crossAx val="' + new_val + b'"/><c:auto val="1"/>'
+                b'<c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/>'
+                b"</c:catAx>")  # fmt: skip
+        ids = [new_cat, new_val]
+        axis = re.compile(r"chart/plotArea/(?:cat|val|date|ser)Ax(?:\[\d+\])?")
+        last = max(e for p, (_, e) in places.items() if axis.fullmatch(p))
+        changes.append((last, last, axes))
+    group = (b'<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/><c:dLbls>'
+             b'<c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/>'
+             b'<c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/>'
+             b'</c:dLbls><c:marker val="1"/><c:smooth val="0"/>'
+             + b"".join(b'<c:axId val="%s"/>' % i for i in ids) + b"</c:lineChart>")  # fmt: skip
+    end = places[groups[-1]][1]
+    changes.append((end, end, group))
+    for bar in bars:
+        overlap = places.get(f"{bar}/overlap")
+        if overlap is not None:
+            changes.append((*overlap, b""))
+    for start, stop, new in sorted(changes, reverse=True):
+        data = data[:start] + new + data[stop:]
+    lines = [g for g in _groups(spans(data, part)[1]) if g.startswith("chart/plotArea/lineChart")]
+    return data, lines[-1]
+
+
+def with_series_moved(data: bytes, part: str, where: str, group: str) -> tuple[bytes, str]:
+    """The part with the bar series at ``where`` moved last into the line group at ``group``.
+
+    As Excel's Change Chart Type > Combo writes it (capture ``chart_features``, Windows): its
+    ``idx``, ``order``, name and data kept; its fill made a 2.25 pt round line in its color,
+    no markers, ``invertIfNegative`` gone and smoothing off after its values.
+
+    Raises:
+        KeyError: No series at ``where`` or line group at ``group``.
+        ValueError: A series of another chart type than a bar chart (not recorded).
+    """
+    _, places = spans(data, part)
+    bar_series = re.compile(r"chart/plotArea/barChart(?:\[\d+\])?/ser(?:\[\d+\])?")
+    if where not in places or not bar_series.fullmatch(where):
+        raise ValueError(f"{part}: moving the series at {where!r}: recorded for a bar series only")
+    if group not in places or not re.fullmatch(r"chart/plotArea/lineChart(?:\[\d+\])?", group):
+        raise KeyError(f"{part}: no line group at {group!r}")
+    color = _series_color(data, places, where)
+    names = ("idx", "order", "tx", "cat", "val", "extLst")
+    inner = {n: data[slice(*places[f"{where}/{n}"])] for n in names if f"{where}/{n}" in places}
+    moved = (inner["idx"] + inner["order"] + inner.get("tx", b"")
+             + b'<c:spPr><a:ln w="28575" cap="rnd"><a:solidFill>' + color
+             + b"</a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr>"
+             b'<c:marker><c:symbol val="none"/></c:marker>' + inner.get("cat", b"")
+             + inner.get("val", b"") + b'<c:smooth val="0"/>'
+             + inner.get("extLst", b""))  # fmt: skip
+    moved = b"<c:ser>" + moved + b"</c:ser>"
+    series = [p for p in places if re.fullmatch(re.escape(group) + r"/ser(?:\[\d+\])?", p)]
+    spot = (max(places[p][1] for p in series) if series
+            else places[f"{group}/varyColors"][1])  # fmt: skip
+    removed = places[where]
+    if spot > removed[0]:
+        data = data[:spot] + moved + data[spot:]
+        data = data[: removed[0]] + data[removed[1] :]
+    else:
+        data = data[: removed[0]] + data[removed[1] :]
+        data = data[:spot] + moved + data[spot:]
+    count = len(series)
+    return data, f"{group}/ser" if count == 0 else f"{group}/ser[{count}]"
 
 
 def with_group(data: bytes, part: str, where: str, values: Mapping[str, str]) -> bytes:
