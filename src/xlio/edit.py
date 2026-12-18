@@ -4782,7 +4782,7 @@ class Chart:
         points' own formatting goes too, and its marker, data labels and trendlines stay. A
         scatter series shown without a line stays so. Written after the edit's other changes of
         the chart but the removals. Checked when the package is written: ``KeyError`` for a place
-        without a series, ``ValueError`` for a scatter series with a line (not recorded).
+        without a series.
 
         Raises:
             ValueError: A place that is not a series'.

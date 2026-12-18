@@ -371,6 +371,8 @@ _FORMAT_CASES = {
     "labels_cells": (None, lambda c: c.remove_format(f"{_BAR}/ser")),
     "point_cells": ("point_set", lambda c: c.remove_format(f"{_BAR}/ser")),
     "trend_cells": ("trend_set", lambda c: c.remove_format(f"{_BAR}/ser")),
+    "scatter_line_cells": ("scatter_line_set", lambda c: c.remove_format(f"{_SCATTER}/ser")),
+    "cells_color": ("outlined_cells", lambda c: c.set_series(f"{_BAR}/ser", color="FF0000")),
 }
 
 

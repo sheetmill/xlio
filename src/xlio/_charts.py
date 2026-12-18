@@ -1721,11 +1721,9 @@ def _fill_change(
     if look is not None and data[look[1] - 2 : look[1]] != b"/>":  # its outline and effects
         head = _tag_end(data, look[0])
         return head, head, new
-    if not new:  # no look at all: automatic already
-        end = places[where][1]
-        return end, end, b""
-    raise ValueError(f"{part}: a fill color for a series whose fill is automatic: how Excel "
-                     "writes it is not recorded")  # fmt: skip
+    after = next((places[p][1] for e in ("tx", "order", "idx") if (p := f"{where}/{e}") in places),
+                 _tag_end(data, places[where][0]))  # fmt: skip
+    return after, after, b"<c:spPr>" + new + b"</c:spPr>" if new else b""
 
 
 def without_format(data: bytes, part: str, where: str) -> bytes:
@@ -1737,7 +1735,6 @@ def without_format(data: bytes, part: str, where: str) -> bytes:
 
     Raises:
         KeyError: No series at ``where``.
-        ValueError: A scatter series with a line (not recorded).
     """
     _, places = spans(data, part)
     found = re.fullmatch(r"chart/plotArea/(\w+Chart)(?:\[\d+\])?/ser(?:\[\d+\])?", where)
@@ -1748,12 +1745,8 @@ def without_format(data: bytes, part: str, where: str) -> bytes:
     look = places.get(f"{where}/spPr")
     if look is not None:
         new = b""
-        if found[1] == "scatterChart":
-            line = places.get(f"{where}/spPr/a:ln")
-            if line is None or f"{where}/spPr/a:ln/a:noFill" not in places:
-                raise ValueError(f"{part}: the formatting of a scatter series with a line "
-                                 "removed: not recorded")  # fmt: skip
-            new = b'<c:spPr><a:ln w="38100"><a:noFill/></a:ln></c:spPr>'  # whatever it was
+        if found[1] == "scatterChart" and f"{where}/spPr/a:ln/a:noFill" in places:
+            new = b'<c:spPr><a:ln w="38100"><a:noFill/></a:ln></c:spPr>'  # whatever its width was
         changes.append((*look, new))
     return _applied(data, changes)
 
