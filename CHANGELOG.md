@@ -8,146 +8,119 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Charts are read: `Sheet.charts` gives the charts a sheet's drawing shows, a chart sheet's
-  included, each a `Chart` read from its part with the drawing object that shows it
-  (`Chart.frame`). A chart holds its chart groups (`ChartGroup`, one per chart type as the file
-  names it, `barChart` to `bubbleChart`), their series (`ChartSeries`) and the data each reads
-  (`ChartData`: a reference, its cache as `NumCache`, `StrCache` or `MultiLevelStrCache`, a
-  literal or a typed name), the axes (`ChartAxis`), the title (`ChartTitle`), the legend and the
-  display settings, every reference in the part with its place (`Chart.references`, extensions
-  included), and what it does not model in `unparsed`. A setting the file leaves out is given as
-  Excel shows it, which for most goes by the program the workbook says saved it: openpyxl's charts
-  hide the axes without `delete` and vary the colors without `varyColors`, XlsxWriter's do
-  neither. A chart of Excel 2016's newer kinds
-  (a `chartEx` part) gives its references and keeps the rest (`Chart.chartex`); a frame that
-  names one chart for newer Excel and another for older (`mc:AlternateContent`) gives both
-  (`Chart.branch`).
-- `xlio.edit.Package.chart(part)` changes a chart's references (`Chart.set_reference`): when the
-  package is written, the element named is given its new text and every other byte of the part
-  is kept as stored.
-- The editing chart writes a series' data and caches as given: `Chart.set_cache` gives a
-  reference its cache (`formatCode`, `ptCount`, the points with their own `formatCode`, a
-  multi-level cache's levels in order) or removes it, keeping the reference and its extensions;
-  `Chart.set_data` makes a data element hold a `numRef`, `strRef` or `multiLvlStrRef` with its
-  text and cache, a literal or a typed name; `Chart.set_extension` writes, replaces or removes an
-  extension in an element's `extLst`. A cache given back as read is written as it was stored.
-- `xlio.edit.Sheet.add_chart(chart, box=...)` puts a chart over a sheet's cells from its part's
-  bytes, with its style and colors parts where given: the parts numbered and related as Excel
-  saves a chart it inserts, the frame in the sheet's drawing (made where it has none), its id
-  and `Chart N` name numbered as Excel numbers a drawing's objects. It returns an `AddedChart`
-  (the parts, the frame's id and name); `Package.chart` changes the chart in the same edit.
-- `xlio.chart_template(kind, bar_dir="col")` gives Excel's own chart part for a chart it inserts
-  by Insert > Chart, for a clustered column or bar chart (`barChart`), a line chart, a pie chart
-  and a scatter chart, as Excel for Windows saves it (the Mac writes the same part but for its
-  random ids), for `Sheet.add_chart`. The parts ship in `xlio/data/chartTemplates` (NOTICE).
-  Excel also writes a style and a colors part with such a chart; xlio ships neither, since no
-  published license covers them: Excel opens a chart without them, draws it alike and writes
-  neither at its save.
-- `xlio.edit.Package.add_chart_sheet(chart, name=..., before=..., after=...)` adds a chart sheet
-  showing a chart, from its part's bytes, with its style and colors parts where given, as Excel
-  writes a chart moved to a new sheet; before the active sheet unless told otherwise. It returns
-  an `AddedChart`.
-- `xlio.edit.Chart.add_series(group)` adds a series to a chart group, formatted as Excel formats
-  the series of a chart it inserts by its position (the colors part's colors in turn, then their
-  variations; Excel's default colors for a chart without a colors part), and returns its place
-  for `Chart.set_data`.
-- `xlio.edit.Chart.set_legend(position)` shows a chart's legend at a position (`r`, `l`, `t`,
-  `b`, and `tr` as Excel's Format Legend pane sets it) or removes it, as Excel's Add Chart
-  Element > Legend does: a new legend's look comes from the chart's style part, or is Excel's
-  look for its default style without one.
-- `xlio.edit.Chart.set_title(where, text=..., reference=...)` gives a chart's title, or an axis's,
-  a text or a cell's reference, its look kept, adds one a chart or axis lacks, or removes it, as
-  Excel's Add Chart Element > Chart Title and Axis Titles do.
-- `xlio.edit.Chart.set_group(where, grouping=..., gap_width=..., overlap=..., vary_colors=...)`
-  sets a chart group's grouping and settings; a 100% stacked group shows its value axis in
-  percent, as Excel does; an overlap the group lacks is added after its gap width, as Excel writes
-  its stacked bar charts; `vary_colors=True` colors a bar chart's one series by point.
-- `xlio.edit.Chart.set_axis(where, deleted=..., major_gridlines=..., minor_gridlines=...,
-  kind=..., min=..., max=..., major_unit=..., minor_unit=..., number_format=...,
-  reversed=...)` removes an axis, adds or removes its gridlines, makes a category axis a text or
-  date axis, sets its bounds, units and number format, and reverses an axis's order or sets it
-  back, as Excel's Add Chart Element and Format Axis do; `set_data_labels(where, position=...,
-  show_val=...)` shows a bar, column, line, scatter or pie chart's values in data labels at a
-  position, moves the labels it has, or removes them, as Add Chart Element > Data Labels does;
-  `set_series(where, marker=..., smooth=..., line=...)` gives a line series circle markers and a
-  scatter series smooth or straight lines, as Excel's galleries write them. Settings whose form
-  Excel was not yet recorded writing (labels' other contents) are refused.
-- What `xlio.edit.Chart` adds to a chart looks as Excel makes it look: in a chart the same edit
-  added, and in one whose style part is one of Insert > Chart's own (201, 216, 227, 240, 251;
-  gridlines and labels on other styles are refused), the style's look; in a stored chart without
-  a style part, none: bare titles, legends and gridlines, data labels without text properties,
-  markers without a color, an added series without a color of its own.
-- `xlio.edit.Chart.set_axis` also gives a value axis a logarithmic scale (`log_base`), and takes
-  a bound, a unit or that scale back out with `"auto"`; `crosses="auto"` leaves out where an axis
-  crosses, as Insert > Combo does, and `major_tick_mark` sets its major tick marks. `set_series(where, color=...)` sets a series' fill color, or
-  gives it back Excel's automatic one (`"auto"`).
-- `xlio.edit.Sheet.move_drawings(source_sheet, area, rows=..., columns=...)` moves the pictures,
-  shapes and charts over a block of cells cut to another sheet, and returns each chart part with
-  its new one.
-- `xlio.edit.Chart.remove_series(where)` removes a series and `remove_format(where)` a series' own
-  formatting, as Excel does for a series given other cells; `xlio.edit.Sheet.remove_chart(name)`,
-  or `remove_chart(part=...)` where two charts of a sheet have one name, removes a chart with its
-  parts.
-- Trendlines, error bars and gradient fills of a chart's series are read: `ChartSeries.trendlines`
-  (`ChartTrendline`), `ChartSeries.error_bars` (`ChartErrorBars`) and `ChartSeries.fill` (a
-  `DrawingFill`). They are no longer listed in `Chart.unparsed`, but their looks still are.
-- `xlio.edit.Chart.add_trendline(series, type)`, `set_trendline(where)` and
-  `remove_trendline(where)` add, change and remove a trendline of a bar, column, line or scatter
-  series: each of Excel's six types, its order or period, name, forecasts, intercept, equation
-  and R-squared. `set_error_bars(series, err_val_type, err_dir=...)` gives a series error bars in
-  one direction, or removes them. `set_series(where, color=ChartGradient(stops, angle))` fills a
-  series with a linear gradient. All are written as Excel writes them on both platforms.
-- `xlio.edit.Chart.remove_data(where)` removes a series' name, categories or x values (`tx`,
-  `cat`, `xVal`), as Excel writes a chart of numbers alone; `set_pivot_source(name)` sets the
-  table a pivot chart's `pivotSource` names, the rest of the part kept.
-- `xlio.edit.Chart.add_group("lineChart", secondary=...)` and `move_series(where, group)` make a
-  column chart's series a line, on the primary or a secondary axis, as Excel's Change Chart Type >
-  Combo writes it; each returns the new place.
-- `Workbook.chart(part)` reads any chart part by its name into the same model, a `chartEx`
-  part's included, without the drawing object that shows it (`frame` and `branch` are `None`):
-  for a chart part no sheet's drawing shows, such as one in a drawing no sheet relates.
+Reading charts:
+- `Sheet.charts` gives the charts a sheet's drawing shows, a chart sheet's included, each a `Chart`
+  read from its part with the drawing object that shows it (`Chart.frame`).
+  `Workbook.chart(part)` reads any chart part by its name, without that object, for a part no
+  sheet shows.
+- A `Chart` holds its chart groups (`ChartGroup`, one per chart type as the file names it,
+  `barChart` to `bubbleChart`), their series (`ChartSeries`) and the data each reads (`ChartData`:
+  a reference, its cache as `NumCache`, `StrCache` or `MultiLevelStrCache`, a literal or a typed
+  name), the axes (`ChartAxis`), the title (`ChartTitle`), the legend and the display settings. A
+  series' trendlines (`ChartTrendline`), error bars (`ChartErrorBars`) and fill (`DrawingFill`) are
+  in `ChartSeries.trendlines`, `error_bars` and `fill`. `Chart.references` lists every reference in
+  the part with its place (`ChartReference`), extensions and the ranges they hold as `sqref`
+  included; what the model does not hold is in `unparsed`.
+- A setting the file leaves out is given as Excel shows it. For most flags that goes by the program
+  the workbook says saved it: openpyxl's charts hide the axes without `delete` and vary the colors
+  without `varyColors`, XlsxWriter's do neither. `Chart` states the rule and each attribute what it
+  gives.
+- A chart of Excel 2016's newer kinds (a `chartEx` part) gives its references and keeps the rest
+  (`Chart.chartex`); a frame that names one chart for newer Excel and another for older
+  (`mc:AlternateContent`) gives both (`Chart.branch`).
+
+Adding, copying and removing charts (`xlio.edit`):
+- `Sheet.add_chart(chart, box=...)` puts a chart over a sheet's cells from its part's bytes, with
+  its style and colors parts where given, numbered, named and related as Excel saves a chart it
+  inserts. `Package.add_chart_sheet(chart, name=..., before=..., after=...)` adds a chart sheet
+  showing one, as Excel writes a chart moved to a new sheet; before the active sheet unless told
+  otherwise. Each returns an `AddedChart` (the parts, the frame's id and name), and
+  `Package.chart` changes the chart in the same edit.
+- `xlio.chart_template(kind, bar_dir="col")` gives Excel's own chart part for a chart it inserts by
+  Insert > Chart, for a clustered column or bar chart (`barChart`), a line chart, a pie chart and a
+  scatter chart, as Excel for Windows saves it (the Mac writes the same part but for its random
+  ids), for `Sheet.add_chart`. The parts ship in `xlio/data/chartTemplates` (NOTICE). Excel also
+  writes a style and a colors part with such a chart; xlio ships neither, since no published
+  license covers them: Excel opens a chart without them, draws it alike and writes neither at its
+  save.
+- `Sheet.move_drawings(source_sheet, area, rows=..., columns=...)` moves the pictures, shapes and
+  charts over a block of cells cut to another sheet, and returns each chart part with its new one.
+- `Sheet.remove_chart(name)`, or `remove_chart(part=...)` where two charts of a sheet have one name,
+  removes a chart with its parts.
+
+Changing a chart (`xlio.edit.Package.chart(part)`, a `Chart` of the editing layer). Each change is
+written as Excel writes it, in the spelling the part has, openpyxl's and XlsxWriter's included, and
+every other byte of the part is kept; an element the part lacks is put in its place. A change whose
+form Excel was not recorded writing is refused:
+- `set_reference(where, text)` gives a reference its text; `set_data` makes a data element hold a
+  `numRef`, `strRef` or `multiLvlStrRef` with its text and cache, a literal or a typed name;
+  `set_cache` gives a reference its cache or removes it; `set_extension` writes, replaces or removes
+  an extension; `remove_data(where)` removes a series' name, categories or x values, as Excel writes
+  a chart of numbers alone.
+- `add_series(group)` adds a series, formatted by its position as Excel formats the series of a
+  chart it inserts (the colors part's colors in turn, then their variations), and returns its
+  place; `remove_series(where)` removes one, and `remove_format(where)` a series' own formatting,
+  as Excel does for a series given other cells.
+- `add_group("lineChart", secondary=...)` and `move_series(where, group)` make a column chart's
+  series a line, on the primary or a secondary axis, as Change Chart Type > Combo writes it.
+- `set_series(where, ...)` sets a bar, pie or area series' color (`color`, a color, a `ChartGradient` or `"auto"` for
+  Excel's automatic one), a line or scatter series' circle markers (`marker`), and a scatter series'
+  line and whether it is smooth (`line`, `smooth`).
+- `set_title(where, text=..., reference=...)` gives the chart's title, or an axis's, a text or a
+  cell's reference, its look kept, adds one, or removes it.
+- `set_legend(position)` shows the legend at a position (`r`, `l`, `t`, `b`, `tr`) or removes it.
+- `set_group(where, grouping=..., gap_width=..., overlap=..., vary_colors=...)` sets a chart group's
+  grouping and settings; a 100% stacked group shows its value axis in percent.
+- `set_axis(where, ...)` removes an axis or shows it again (`deleted`), adds or removes its
+  gridlines, makes a category axis a text or date axis (`kind`), sets its bounds, units, logarithmic
+  scale, number format, major tick marks and where it crosses, each of them back with `"auto"` where
+  Excel has an automatic one, and reverses its order.
+- `set_data_labels(where, position=..., show_val=...)` shows a bar, column, line, scatter or pie
+  chart's values in data labels at a position, moves the labels it has, or removes them.
+- `add_trendline(series, type)`, `set_trendline(where)` and `remove_trendline(where)` add, change and
+  remove a trendline of a bar, column, line or scatter series: each of Excel's six types, its order
+  or period, name, forecasts, intercept, equation and R-squared. `set_error_bars(series,
+  err_val_type, err_dir=...)` gives a series error bars in one direction, or removes them.
+- `set_pivot_source(name)` sets the table a pivot chart's `pivotSource` names.
+- What these add looks as Excel makes it look: in a chart the same edit added, and in one whose
+  style part is one of Insert > Chart's own (201, 216, 227, 240, 251; gridlines and labels on other
+  styles are refused), the style's look; in a stored chart without a style part, none: bare titles,
+  legends and gridlines, data labels without text properties, markers without a color, an added
+  series without a color of its own.
 
 ### Changed
-- `xlio.edit.Sheet.copy_drawings` and `move_drawings` copy a chart that shows a pivot table (a
-  PivotChart) too: the copy shows the same table, which keeps its formats apart, as Excel does.
 - `xlio.edit.Sheet.copy_drawings` copies the charts over the range too, with their style and
   colors parts, instead of refusing it, and returns each chart part with its copy's (`dict[str,
-  str]`) where it returned nothing. `column_width` and `row_height`, as `copy_comments` takes
-  them, measure a drawing whose size must be known: one anchored to a single cell now needs them.
-- `Chart.references` lists the ranges a chart's extensions hold as `sqref` (`c15:formulaRef`,
-  `c15:fullRef`) as well as each `f`, each with its place and no cache, and `Chart.set_reference`
-  writes them as it writes an `f`.
-- `xlio.edit.Chart` changes charts that openpyxl and XlsxWriter write, in the spelling they have,
-  and adds what those leave out (`varyColors`, `gapWidth`, an axis's `delete` or `numFmt`, a
-  chart group's data labels) in its place.
-- `Workbook.set_pivot_table` renames a pivot table that a chart shows (a PivotChart), and moves it
-  to another sheet, instead of refusing to. The chart follows, as Excel writes it on both
-  platforms: the table's new name and sheet in its `pivotSource`, its references moved with the
-  cells, its caches kept.
-- `Sheet.remove_pivot_table` removes a pivot table that a chart shows (a PivotChart) instead of
+  str]`) where it returned nothing. A copy of a chart that shows a pivot table (a PivotChart) shows
+  the same table, as in Excel, and its pivot formats go into the table's other charts as Excel
+  puts them, but for the known deviation (`QUIRKS.md`):
+  "A pivot table's other charts never gain a label marked deleted".
+- `xlio.edit.Sheet.copy_drawings` takes `column_width` and `row_height`, as `copy_comments` does, to
+  measure a drawing whose size must be known. A block over a drawing anchored to a single cell, as
+  openpyxl anchors a picture by default, now needs them.
+- `xlio.edit.Workbook.set_pivot_table` renames a pivot table that a chart shows, and moves it to
+  another sheet, instead of refusing to. The chart follows, as Excel writes it on both platforms:
+  the table's new name and sheet in its `pivotSource`, its references moved with the cells, its
+  caches kept.
+- `xlio.edit.Sheet.remove_pivot_table` removes a pivot table that a chart shows instead of
   refusing it. The chart stays as a plain chart, as Excel writes it when the table is cleared or
   its rows deleted: its link to the table goes, and its series hold their names, category labels
   and values as literals, from the caches every file Excel saved holds. A chart without caches
-  keeps its references instead. Both are written alike on both platforms; every other byte of the
-  chart is kept.
+  keeps its references instead. Every other byte of the chart is kept.
 
 ### Fixed
-- `xlio.edit.Chart.set_axis(where, deleted=False)` shows the axes of openpyxl's charts, which leave
-  `delete` out and Excel so hides, and of other charts without a style part.
-- `xlio.edit.Chart.set_title()` marks a chart's title deleted (`autoTitleDeleted`) where the file
-  holds no mark, as XlsxWriter's and openpyxl's do not: Excel could title the chart by itself.
-- Drawings and charts that openpyxl writes are edited: `xlio.edit.Sheet.copy_drawings`,
-  `add_picture` and the other drawing edits read a drawing by its namespaces, where they refused
-  one not spelled as Excel spells it. What is copied keeps its own spelling.
-- `Workbook.set_pivot_table` moving a pivot table on its own sheet left the references of a chart
-  that shows it (a PivotChart) on the cells the table stood on; they move with it.
+- `xlio.edit.Workbook.set_pivot_table` moving a pivot table on its own sheet left a chart that shows
+  it reading the cells the table stood on. Its references move with the table. A file already
+  written keeps the old references; `xlio.edit.Chart.set_reference` corrects them.
 - `xlio.edit.Sheet.copy_drawings` copies the pictures and shapes Excel copies: those a block
   reaches to within one cell of each edge of, and none fixed to the sheet. It copied any whose
   top-left cell was in the block, so a block over a picture's corner alone took the picture along.
+- Workbooks whose drawings openpyxl wrote are edited: `copy_drawings` refused them, and
+  `add_picture` accepted the picture and then failed when the package was saved.
 - An edit that adds, moves or renames sheets or names lists a workbook's chart sheets in
   `docProps/app.xml` once, under `Charts` as Excel does, and no longer under `Worksheets` too.
 - Removing a slicer or timeline after its pivot table in the same edit
-  (`Sheet.remove_slicer`, `Sheet.remove_timeline`) no longer asks for a refresh of the removed
+  (`xlio.edit.Sheet.remove_slicer`, `remove_timeline`) no longer asks for a refresh of the removed
   table. Removed before the table without that refresh, it is refused with an error that says to
   remove the table first.
 
