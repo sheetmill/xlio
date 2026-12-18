@@ -31,4 +31,6 @@ def copy(xlcraft: Path) -> Path:
 
 
 if __name__ == "__main__":
-    cli.main(__doc__, {"copy": (copy, ["xlcraft:path"], "copy xlcraft's committed captures")})
+    cli.main(__doc__, {
+        "copy": (copy, ["xlcraft:path"], "copy xlcraft's committed captures"),
+    })  # fmt: skip
