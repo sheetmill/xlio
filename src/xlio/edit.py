@@ -4555,7 +4555,9 @@ class Chart:
         """Show each series' values in data labels in the group at ``where``, or no labels.
 
         ``show_val=False`` removes them. As Excel's Add Chart Element > Data Labels does for a
-        bar or column chart (capture ``chart_features``, both platforms), ``position`` as
+        bar or column chart (capture ``chart_features``, Excel for Windows; the Mac's is not
+        captured: its menu bar has no Add Chart Element and its ribbon's was not reached by
+        System Events), ``position`` as
         ``dLblPos`` spells it: ``ctr``, ``inEnd``, ``inBase`` or ``outEnd``. Each series gains
         labels in Excel's look for its default style (a chart's own style part: only one Excel
         was recorded writing it for); the group's own labels take the position. Checked when

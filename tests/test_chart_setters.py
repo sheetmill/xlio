@@ -167,8 +167,9 @@ def test_an_axis_is_changed_as_excel_changes_it(folder, case, axis, settings):
     assert _same(ours, _excel("chart_features", folder, case))
 
 
-# Data labels: Add Chart Element on Windows. The Mac's menu bar has no Add Chart Element, and
-# its object model sets each point's label: per-point labels (tests/captures/chart_features.tsv).
+# Data labels: Add Chart Element on Windows. On the Mac they are not captured: its menu bar has
+# no Add Chart Element, and System Events finds no such element in its ribbon (the Mac's label
+# cases record the refusal, tests/captures/chart_features.tsv).
 @pytest.mark.parametrize("folder", ["windows"])
 @pytest.mark.parametrize(
     ("case", "position"),
@@ -258,13 +259,6 @@ def test_a_new_element_s_look_is_refused_for_a_style_not_recorded(style, ok):
         else:
             with pytest.raises(ValueError, match="style 227: its look is not modelled"):
                 package.save_to(io.BytesIO())
-
-
-def test_the_mac_s_object_model_labels_each_point():
-    """The Mac's route, ``apply data labels`` and each label's position: a label per point."""
-    xml = _excel("chart_features", "", "labels_center")
-    (series,) = re.findall(r"<c:ser>.*?</c:ser>", xml)
-    assert len(re.findall(r'<c:dLbl><c:idx val="\d+"/><c:dLblPos val="ctr"/>', series)) == 3
 
 
 def _plot_area(xml: str) -> str:
