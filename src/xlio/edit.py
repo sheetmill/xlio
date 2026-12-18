@@ -977,7 +977,9 @@ class Sheet:
         inserts. The sheet's drawing part (made, with ``<drawing>``, where it has none) gains the
         anchor ``box`` gives, around a frame (``graphicFrame``) related to the chart: its id one
         past the drawing's highest and its name ``Chart N``, N one less than the id, as Excel
-        numbers a drawing's objects (``tests/files/excel/drawings.xlsx``). The chart's caches
+        numbers a drawing's objects (``tests/files/excel/drawings.xlsx``); Excel opens such a
+        workbook without a repair and keeps the frame (capture ``chart_add``, both platforms).
+        The chart's caches
         are those its bytes hold; :meth:`Package.chart` with the returned ``part`` changes its
         references and caches in the same edit.
 

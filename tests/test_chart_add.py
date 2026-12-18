@@ -11,6 +11,7 @@ import pytest
 
 import xlio
 import xlio.edit
+from tests.test_pivot_refresh import CAPTURES, _rows
 from xlio._drawing import Anchor, Marker
 
 EXCEL = Path(__file__).parent / "files" / "excel"
@@ -134,3 +135,17 @@ def test_the_added_chart_is_changed_in_the_same_edit():
 def test_a_part_not_of_its_kind_is_refused(call, message):
     with xlio.edit.open(BOOK) as package, pytest.raises(ValueError, match=message):
         package.sheet("One").add_chart(**{"chart": CHART, "box": BOX, **call})
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize(
+    ("case", "frames"),
+    [("drawing", ["Picture 1", "Picture 2", "Picture 3", "Chart 4", "TextBox 5", "Chart 6"]),
+     ("no_drawing", ["Chart 1"])],
+)  # fmt: skip
+def test_excel_opens_a_workbook_a_chart_was_added_to_and_keeps_its_frame(folder, case, frames):
+    rows = _rows(CAPTURES / folder / "chart_add.tsv", case)
+    assert rows
+    assert not [r for r in rows if r[0] == "refused"]
+    (drawing,) = [r[2] for r in rows if r[0] == "part" and r[1] == "xl/drawings/drawing1.xml"]
+    assert re.findall(r'<xdr:cNvPr id="\d+" name="([^"]*)"', drawing) == frames
