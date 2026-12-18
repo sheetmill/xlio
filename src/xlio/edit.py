@@ -4662,9 +4662,9 @@ class Chart:
         """Remove a series' name, categories or x values: its ``tx``, ``cat`` or ``xVal``.
 
         As Excel writes a chart inserted over a range without names or categories (numbers
-        alone, one row or column): the series holds no such element. Written last, after
-        the edit's other changes of the chart. Checked when the package is written:
-        ``KeyError`` for a place the part does not hold.
+        alone, one row or column; ``tests/captures/xlcraft/``, both platforms): the series
+        holds no such element. Written last, after the edit's other changes of the chart.
+        Checked when the package is written: ``KeyError`` for a place the part does not hold.
 
         Raises:
             ValueError: A place that is not a series' ``tx``, ``cat`` or ``xVal``.

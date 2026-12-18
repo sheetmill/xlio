@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import re
 import zipfile
@@ -396,21 +397,46 @@ def test_both_bounds_go_in_the_schema_s_order():
     assert '<c:orientation val="minMax"/><c:max val="30.5"/><c:min val="5"/>' in ours
 
 
-@pytest.mark.parametrize(
-    ("kind", "places", "gone"),
-    [("barChart", ["chart/plotArea/barChart/ser/tx", "chart/plotArea/barChart/ser/cat"],
-      ["<c:tx>", "<c:cat>"]),
-     ("scatterChart", ["chart/plotArea/scatterChart/ser/xVal"], ["<c:xVal>"])],
-)  # fmt: skip
-def test_a_series_name_categories_or_x_values_are_removed(kind, places, gone):
-    def change(chart):  # type: ignore[no-untyped-def]
-        for place in places:
-            chart.remove_data(place)
+# Excel's charts over ranges without names or categories: captures of xlcraft
+# (https://github.com/sheetmill/xlcraft), copied unchanged by capture/sibling_captures.py
+DATA_RULE = {
+    "chart_data_rule_mac.tsv": "b2d474c6f7bb287ab46c40207e17c043b1cafb2946545e8154d6ea9b9f1e09b4",
+    "windows/chart_data_rule.tsv": (
+        "a41146fa35ca2f1bcf172c2f07d4a160bccba4b49729b15d604a9eee63663fbf"
+    ),
+}
 
-    ours = _changed(xlio.chart_template(kind), change)
-    (series,) = re.findall(r"<c:ser>.*?</c:ser>", ours)
-    assert not [g for g in gone if g in series]
-    assert "<c:val>" in series or "<c:yVal>" in series
+
+@pytest.mark.parametrize("name", list(DATA_RULE))
+def test_the_copied_captures_are_unchanged(name):
+    data = (CAPTURES / "xlcraft" / name).read_bytes()
+    assert hashlib.sha256(data).hexdigest() == DATA_RULE[name]
+
+
+@pytest.mark.parametrize("name", list(DATA_RULE))
+@pytest.mark.parametrize(
+    ("case", "removed"),
+    [("column_numbers_only", ["tx", "cat"]), ("column_one_row", ["tx", "cat"]),
+     ("column_one_column", ["tx", "cat"]), ("column_number_headers", ["tx"]),
+     ("column_numbers_first", ["cat"]), ("scatter_one_row", ["tx", "xVal"]),
+     ("scatter_one_column", ["tx", "xVal"]), ("scatter_numbers_only", ["tx"])],
+)  # fmt: skip
+def test_a_series_holds_the_data_elements_excel_s_does(name, case, removed):
+    """A template's series, ``removed`` taken out, holds the name, categories and values
+    Excel's series over the case's range holds, and no other."""
+    rows = [
+        line.split("\t") for line in (CAPTURES / "xlcraft" / name).read_text("utf-8").split("\n")
+    ]
+    elements = ("tx", "cat", "val", "xVal", "yVal")
+    excel = {r[4] for r in rows if r[0] == case and r[3:4] == ["ser0"] and r[4] in elements}
+    kind = "scatterChart" if case.startswith("scatter") else "barChart"
+
+    def change(chart):  # type: ignore[no-untyped-def]
+        for element in removed:
+            chart.remove_data(f"chart/plotArea/{kind}/ser/{element}")
+
+    (series,) = re.findall(r"<c:ser>.*?</c:ser>", _changed(xlio.chart_template(kind), change))
+    assert {e for e in elements if f"<c:{e}>" in series} == excel
 
 
 def test_a_removal_of_another_element_or_of_one_absent_is_refused():

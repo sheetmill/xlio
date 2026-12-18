@@ -1,0 +1,1025 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261217-223707-chart-data-rule",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: Insert > Chart's data rule over ranges of different shapes",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:C8",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_tall_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_tall.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A10:H12",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_wide_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_wide.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A14:C16",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_square_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_square.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A18:C22",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_blank_corner_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_blank_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A24:C28",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_number_headers_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_number_headers.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A30:C34",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_number_headers_blank_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_number_headers_blank.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A36:C40",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_dates_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_dates_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A42:C46",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_numbers_only_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_numbers_only.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A48:E48",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_one_row_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_one_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A50:A55",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_one_column_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_one_column.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A57:C61",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_numbers_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_numbers_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A63:C67",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_table_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_table.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A69:C74",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "C1",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "column_hidden_row_0"
+    },
+    {
+     "op": "save_as",
+     "name": "column_hidden_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A1:C8",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_tall_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_tall.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A10:H12",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_wide_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_wide.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A14:C16",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_square_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_square.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A18:C22",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_blank_corner_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_blank_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A24:C28",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_number_headers_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_number_headers.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A30:C34",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_number_headers_blank_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_number_headers_blank.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A36:C40",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_dates_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_dates_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A42:C46",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_numbers_only_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_numbers_only.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A48:E48",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_one_row_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_one_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A50:A55",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_one_column_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_one_column.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A57:C61",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_numbers_first_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_numbers_first.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A63:C67",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_table_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_table.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_data_rule_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "sheet": "Data",
+     "select": "A69:C74",
+     "keys": [
+      {
+       "key": "alt"
+      },
+      "N",
+      "D",
+      {
+       "wait": 1
+      },
+      {
+       "key": "enter"
+      },
+      {
+       "wait": 1
+      }
+     ],
+     "id": "scatter_hidden_row_0"
+    },
+    {
+     "op": "save_as",
+     "name": "scatter_hidden_row.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
