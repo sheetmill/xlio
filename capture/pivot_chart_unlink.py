@@ -15,13 +15,13 @@ caches of the table's item rows alone, their references reaching the grand total
 ``cached``, one difference each: ``one`` holds its first series alone, ``spelled`` writes its values
 as Excel's integers and skips no point, and ``saved`` is ``cached`` as Excel for Windows saved it
 (``tests/files``). ``nested`` is ``nest`` as Excel for Windows saved it, its categories' cache of
-two levels; ``formats`` is ``saved`` with its table's values in the number format ``#,##0.00``, its
-caches' format with them. Each case (``CASES``) makes one sheet the active one when the workbook
-opens (``Data``, the bases' own, or ``Pivot`` or ``Next``), opens a base, and saves it unchanged,
-clears all over the table's whole range (on Windows the job's ``clear``, on the Mac ``clear
-range``), or deletes the rows the table stands on (``delete``; ``delete range ... shift shift up``),
-and saves an ``.xlsx`` copy. Recorded per case as for ``pivot_remove``, with each chart part whole.
-Nothing here drives Excel unless told to.
+two levels; ``formats`` is ``saved`` with its table's values, the field and its cells, in the number
+format ``#,##0.00``, its caches' format with them. Each case (``CASES``) makes one sheet the active
+one when the workbook opens (``Data``, the bases' own, or ``Pivot`` or ``Next``), opens a base, and
+saves it unchanged, clears all over the table's whole range (on Windows the job's ``clear``, on the
+Mac ``clear range``), or deletes the rows the table stands on (``delete``; ``delete range ... shift
+shift up``), and saves an ``.xlsx`` copy. Recorded per case as for ``pivot_remove``, with each chart
+part whole. Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -205,18 +205,13 @@ def base(name: str, book: str, active: str = "Data") -> bytes:
     if BASES[name].startswith(f"{SUITE}/"):  # Excel's save, its charts in it: linked to this file
         for n in (1, 2):
             part = f"xl/charts/chart{n}.xml"
-            if name == "formats":  # as Excel fills the caches from the table
+            parts[part] = re.sub(rb"(<c:pivotSource><c:name>)\[[^]]*\]",
+                                 rb"\1[" + book.encode() + b"]", parts[part])  # fmt: skip
+            if name == "formats":  # as Excel fills the caches from the table's cells
                 parts[part] = parts[part].replace(
                     b"<c:formatCode>General<", b"<c:formatCode>#,##0.00<"
                 )
-        if name == "formats":
-            table = "xl/pivotTables/pivotTable1.xml"
-            assert b' baseItem="0"/>' in parts[table]
-            parts[table] = parts[table].replace(
-                b' baseItem="0"/>', b' baseItem="0" numFmtId="4"/>', 1)  # fmt: skip
-            parts[part] = re.sub(rb"(<c:pivotSource><c:name>)\[[^]]*\]",
-                                 rb"\1[" + book.encode() + b"]", parts[part])  # fmt: skip
-        return _zipped(parts)
+        return _formatted(_zipped(parts)) if name == "formats" else _zipped(parts)
     types = parts["[Content_Types].xml"].decode()
     for n, (sheet, col) in enumerate([("Pivot", 7), ("Next", 9)], start=1):
         chart, drawing = f"xl/charts/chart{n}.xml", f"xl/drawings/drawing{n}.xml"
@@ -251,6 +246,24 @@ def base(name: str, book: str, active: str = "Data") -> bytes:
         parts[part] = (xml[:at] + '<drawing r:id="rIdChartDrawing"/>' + xml[at:]).encode()
     parts["[Content_Types].xml"] = types.encode()
     return _zipped(parts)
+
+
+def _formatted(data: bytes) -> bytes:
+    """The table's values in the number format ``#,##0.00``, its cells and its field."""
+    import xlio.edit
+
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        table = "xl/pivotTables/pivotTable1.xml"
+        stored = package.read(table)
+        assert b' baseItem="0"/>' in stored
+        package.set(table, stored.replace(b' baseItem="0"/>', b' baseItem="0" numFmtId="4"/>', 1))
+        style = package.styles.cell_format(0, xlio.edit.Change(number_format="#,##0.00"))
+        for row in range(5, 9):
+            for column in range(2, 6):
+                package.sheet("Pivot").set_style(row, column, style)
+        package.save_to(out)
+    return out.getvalue()
 
 
 def _zipped(parts: dict[str, bytes]) -> bytes:

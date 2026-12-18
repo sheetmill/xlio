@@ -6,21 +6,21 @@
     uv run python -m capture.chart_add pictures OUT                    # the Mac: pictures only
 
 Each case (``CASES``) is a workbook Excel saved with Excel's own chart part
-(``tests/files/excel/drawings.xlsx``'s) added to a sheet by xlio: ``drawing``, beside the
-pictures, chart and text box of ``drawings.xlsx``'s sheet; ``no_drawing``, on sheet ``One`` of
+(``tests/files/excel/drawings.xlsx``'s) added to a sheet by xlio: ``drawing``, beside the pictures,
+chart and text box of ``drawings.xlsx``'s sheet; ``no_drawing``, on sheet ``One`` of
 ``book_base.xlsx``, which has no drawing, its reference set to that sheet's cells; and each chart
 template (``xlio.chart_template``) with the style and colors parts Excel saved with it on that
-sheet, its references moved from ``Data`` to ``One`` (``template_<kind>``), and the same without
-its style and colors parts (``bare_<kind>``), each of these pictured (on Windows by the job, on the
+sheet, its references moved from ``Data`` to ``One`` (``template_<kind>``), and the same without its
+style and colors parts (``bare_<kind>``); and ``chart_sheet``, the chart of ``no_drawing`` on a new
+chart sheet (``Package.add_chart_sheet``). The templates are pictured (on Windows by the job, on the
 Mac by ``screencapture`` into ``capture/build/chart_add_mac``); ``TEMPLATES`` is the result folder
 of capture ``chart_template``'s Windows job, whose saved workbooks hold those parts (not in this
-repository). Each is opened
-with Excel's alerts off, so that a file Excel would repair is refused, and saved as an ``.xlsx``
-copy. Recorded per case as for ``pivot_chart_unlink``: the parts, the drawings and the chart parts
-whole. ``pictures`` sets, on the Mac, each chart Excel inserts beside xlio's template of the kind
-without style and colors parts, both over capture ``chart_template``'s data, and pictures the
-screen for each, Excel's window maximized; it saves nothing. Nothing here drives Excel unless told
-to.
+repository). Each is opened with Excel's alerts off, so that a file Excel would repair is refused,
+and saved as an ``.xlsx`` copy. Recorded per case as for ``pivot_chart_unlink``: the parts, the
+drawings and the chart parts whole. ``pictures`` sets, on the Mac, each chart Excel inserts beside
+xlio's template of the kind without style and colors parts, both over capture ``chart_template``'s
+data, and pictures the screen for each, Excel's window maximized; it saves nothing. Nothing here
+drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -43,6 +43,8 @@ TEMPLATES = ["barChart_col", "barChart_bar", "lineChart", "pieChart", "scatterCh
 CASES.update({f"template_{t}": ("book_base.xlsx", "One") for t in TEMPLATES})
 # each chart template without its style and colors parts
 CASES.update({f"bare_{t}": ("book_base.xlsx", "One") for t in TEMPLATES})
+# the same chart on a new chart sheet (Package.add_chart_sheet)
+CASES["chart_sheet"] = ("book_base.xlsx", "One")
 # capture chart_template's Windows result folder, which holds Excel's style and colors parts
 RESULT: list[Path] = []
 
@@ -77,7 +79,10 @@ def base(case: str) -> bytes:
                     ref.where, ref.text.replace("Data!", "One!")
                 )
         else:
-            added = package.sheet(sheet).add_chart(chart, box=box)
+            if case == "chart_sheet":
+                added = package.add_chart_sheet(chart, name="Chart1")
+            else:
+                added = package.sheet(sheet).add_chart(chart, box=box)
             if sheet != "Drawings":
                 package.chart(added.part).set_reference(reference.where, f"{sheet}!$A$1:$A$4")
         package.save_to(out)
