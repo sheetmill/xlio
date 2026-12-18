@@ -14,12 +14,15 @@ series whose categories have two levels. ``cached``: ``basic`` with the charts' 
 caches of the table's item rows alone, their references reaching the grand total row. From
 ``cached``, one difference each: ``one`` holds its first series alone, ``spelled`` writes its values
 as Excel's integers and skips no point, and ``saved`` is ``cached`` as Excel for Windows saved it
-(``tests/files``). Each case (``CASES``) makes one sheet the active one when the workbook opens
-(``Data``, the bases' own, or ``Pivot`` or ``Next``), opens a base, and saves it unchanged, clears
-all over the table's whole range (on Windows the job's ``clear``, on the Mac ``clear range``), or
-deletes the rows the table stands on (``delete``; ``delete range ... shift shift up``), and saves an
-``.xlsx`` copy. Recorded per case as for ``pivot_remove``, with each chart part whole. Nothing here
-drives Excel unless told to.
+(``tests/files``). ``nested`` is ``nest`` as Excel for Windows saved it, its categories' cache of
+two levels; ``formats`` is ``saved`` with number formats in the caches of its values (the first
+series' ``#,##0.00``, one point of the second's ``0%``) and one category of the third series left
+out. Each case (``CASES``) makes one sheet the active one when the workbook opens (``Data``, the
+bases' own, or ``Pivot`` or ``Next``), opens a base, and saves it unchanged, clears all over the
+table's whole range (on Windows the job's ``clear``, on the Mac ``clear range``), or deletes the
+rows the table stands on (``delete``; ``delete range ... shift shift up``), and saves an ``.xlsx``
+copy. Recorded per case as for ``pivot_remove``, with each chart part whole. Nothing here drives
+Excel unless told to.
 """
 
 from __future__ import annotations
@@ -41,6 +44,8 @@ BASES = {
     "one": "pivot_refresh/basic.before",
     "spelled": "pivot_refresh/basic.before",
     "saved": "pivot_chart_unlink/cached",
+    "nested": "pivot_chart_unlink/nest",
+    "formats": "pivot_chart_unlink/cached",
 }
 _CACHED = ("cached", "one", "spelled")
 # case: its base, what is done to the table's range (nothing, Clear All, its rows deleted) and
@@ -65,6 +70,9 @@ CASES: dict[str, tuple[str, str, str]] = {
     # what decides the form of a chart with caches, one difference from ``cached`` at a time
     **{f"{base}_clear{at}": (base, "clear", sheet) for base in ("saved", "one", "spelled")
        for at, sheet in (("", "Data"), ("_pivot", "Pivot"))},
+    # the literals of two category levels, and of number formats and a category left out
+    **{f"{base}_{what}": (base, what, "Data") for base in ("nested", "formats")
+       for what in ("none", "clear")},
 }  # fmt: skip
 _SHEETS = ("Data", "Next", "Pivot")  # the bases' sheets, in order
 _NS = (
@@ -195,9 +203,11 @@ def base(name: str, book: str, active: str = "Data") -> bytes:
             if sheet == active:
                 xml = xml.replace(b"<sheetView ", b'<sheetView tabSelected="1" ', 1)
             parts[part] = xml
-    if name == "saved":  # Excel's save of ``cached``, its charts in it: linked to this file
+    if BASES[name].startswith(f"{SUITE}/"):  # Excel's save, its charts in it: linked to this file
         for n in (1, 2):
             part = f"xl/charts/chart{n}.xml"
+            if name == "formats":
+                parts[part] = _formatted(parts[part])
             parts[part] = re.sub(rb"(<c:pivotSource><c:name>)\[[^]]*\]",
                                  rb"\1[" + book.encode() + b"]", parts[part])  # fmt: skip
         return _zipped(parts)
@@ -235,6 +245,24 @@ def base(name: str, book: str, active: str = "Data") -> bytes:
         parts[part] = (xml[:at] + '<drawing r:id="rIdChartDrawing"/>' + xml[at:]).encode()
     parts["[Content_Types].xml"] = types.encode()
     return _zipped(parts)
+
+
+def _formatted(chart: bytes) -> bytes:
+    """``saved``'s chart with number formats in its values' caches, and a category left out."""
+    first, second, third = re.findall(rb"<c:ser>.*?</c:ser>", chart, re.S)
+    general = b"<c:formatCode>General</c:formatCode>"
+    point = b'<c:pt idx="1"><c:v>50</c:v>'
+    category = b'<c:pt idx="1"><c:v>North</c:v></c:pt>'
+    assert general in first
+    assert point in second
+    assert category in third
+    for old, new in (
+        (first, first.replace(general, b"<c:formatCode>#,##0.00</c:formatCode>")),
+        (second, second.replace(point, b'<c:pt idx="1" formatCode="0%"><c:v>50</c:v>')),
+        (third, third.replace(category, b"")),
+    ):
+        chart = chart.replace(old, new)
+    return chart
 
 
 def _zipped(parts: dict[str, bytes]) -> bytes:
