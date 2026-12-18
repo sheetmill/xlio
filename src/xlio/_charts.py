@@ -1340,7 +1340,12 @@ _GRIDLINES = {
 }
 _AXIS = {"deleted": "delete", "major_gridlines": "majorGridlines",
          "minor_gridlines": "minorGridlines", "kind": "auto"}  # fmt: skip
-_SCALE = ("min", "max", "major_unit", "minor_unit", "reversed", "number_format")
+_SCALE = ("min", "max", "major_unit", "minor_unit", "reversed", "number_format", "log_base",
+          "crosses")  # fmt: skip
+# what "auto" takes out of an axis: Excel then works the setting out itself
+_AUTOMATIC = {"min": ("scaling/min",), "max": ("scaling/max",), "major_unit": ("majorUnit",),
+              "minor_unit": ("minorUnit",), "log_base": ("scaling/logBase",),
+              "crosses": ("crosses", "crossesAt")}  # fmt: skip
 
 
 def with_axis(
@@ -1408,8 +1413,28 @@ def _axis_scale(data: bytes, part: str, where: str, values: Mapping[str, object]
     """The part with the axis at ``where``'s bounds, units, reverse order or date axis set.
 
     As Excel writes them (capture ``chart_features``, and for a value axis's order and an order
-    set back ``tests/captures/xlcraft/``, both platforms).
+    set back ``tests/captures/xlcraft/``, both platforms). ``auto`` takes a setting's element out.
     """
+    automatic = [f"{where}/{e}" for name, value in values.items() if value == "auto"
+                 for e in _AUTOMATIC.get(name, ())]  # fmt: skip
+    _, places = spans(data, part)
+    data = _applied(data, [(*places[p], b"") for p in automatic if p in places])
+    values = {k: v for k, v in values.items() if v != "auto" or k not in _AUTOMATIC}
+    if "log_base" in values:
+        if not re.fullmatch(r"chart/plotArea/valAx(?:\[\d+\])?", where):
+            raise ValueError(f"{part}: a logarithmic scale for the axis at {where!r}: a value "
+                             "axis has one")  # fmt: skip
+        _, places = spans(data, part)
+        new = b'<c:logBase val="%s"/>' % _number(values["log_base"])
+        held = places.get(f"{where}/scaling/logBase")
+        orient = places.get(f"{where}/scaling/orientation")
+        if held is None and orient is None:
+            raise KeyError(f"{part}: no orientation in the axis at {where!r}")
+        at = held if held is not None else orient
+        assert at is not None
+        if held is None:
+            at = (at[0], at[0])
+        data = _applied(data, [(*at, new)])
     for name in ("max", "min"):  # scaling: orientation, max, min
         if name in values:
             _, places = spans(data, part)
@@ -1622,7 +1647,9 @@ def with_series_look(
     group, kind = found[1], found[2]
     changes: list[tuple[int, int, bytes]] = []
     for name, value in values.items():
-        if name == "marker":
+        if name == "color":
+            changes.append(_fill_change(data, part, places, where, kind, value))
+        elif name == "marker":
             at = places.get(f"{where}/marker")
             if at is None or kind not in ("lineChart", "scatterChart"):
                 raise ValueError(f"{part}: a marker for a series of a {kind}: not recorded")
@@ -1666,6 +1693,99 @@ def with_series_look(
     for start, end, new in sorted(changes, reverse=True):
         data = data[:start] + new + data[end:]
     return data
+
+
+_FILLS = ("noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill")
+
+
+def _fill_change(
+    data: bytes,
+    part: str,
+    places: Mapping[str, tuple[int, int]],
+    where: str,
+    kind: str,
+    color: object,
+) -> tuple[int, int, bytes]:
+    """The series' fill made ``color`` (a DrawingML color element), its outline and effects kept.
+
+    As Excel writes one (``tests/captures/xlcraft/``, case ``series_color``); ``None`` takes
+    the fill out, for Excel's automatic one (capture ``chart_format``).
+    """
+    if kind in ("lineChart", "scatterChart", "radarChart", "stockChart"):
+        raise ValueError(f"{part}: a fill color for a series of a {kind}, which has a line")
+    new = b"<a:solidFill>" + color + b"</a:solidFill>" if isinstance(color, bytes) else b""
+    held = next((places[p] for f in _FILLS if (p := f"{where}/spPr/a:{f}") in places), None)
+    if held is not None:
+        return (*held, new)
+    look = places.get(f"{where}/spPr")
+    if look is not None and data[look[1] - 2 : look[1]] != b"/>":  # its outline and effects
+        head = _tag_end(data, look[0])
+        return head, head, new
+    if not new:  # no look at all: automatic already
+        end = places[where][1]
+        return end, end, b""
+    raise ValueError(f"{part}: a fill color for a series whose fill is automatic: how Excel "
+                     "writes it is not recorded")  # fmt: skip
+
+
+def without_format(data: bytes, part: str, where: str) -> bytes:
+    """The part without the own formatting of the series at ``where``.
+
+    As Excel leaves a series given other cells (capture ``chart_format``): its ``spPr`` goes and
+    so does each ``dPt``, its marker, data labels and trendlines stay. A scatter series without a
+    line keeps that, written bare.
+
+    Raises:
+        KeyError: No series at ``where``.
+        ValueError: A scatter series with a line (not recorded).
+    """
+    _, places = spans(data, part)
+    found = re.fullmatch(r"chart/plotArea/(\w+Chart)(?:\[\d+\])?/ser(?:\[\d+\])?", where)
+    if found is None or where not in places:
+        raise KeyError(f"{part}: no series at {where!r}")
+    changes = [(*held, b"") for p, held in places.items()
+               if re.fullmatch(re.escape(where) + r"/dPt(?:\[\d+\])?", p)]  # fmt: skip
+    look = places.get(f"{where}/spPr")
+    if look is not None:
+        new = b""
+        if found[1] == "scatterChart":
+            line = places.get(f"{where}/spPr/a:ln")
+            if line is None or f"{where}/spPr/a:ln/a:noFill" not in places:
+                raise ValueError(f"{part}: the formatting of a scatter series with a line "
+                                 "removed: not recorded")  # fmt: skip
+            new = b'<c:spPr><a:ln w="38100"><a:noFill/></a:ln></c:spPr>'  # whatever it was
+        changes.append((*look, new))
+    return _applied(data, changes)
+
+
+def without_series(data: bytes, part: str, where: str) -> bytes:
+    """The part without the series at ``where``, the others' ``order`` renumbered from 0.
+
+    As Excel writes it (``tests/captures/xlcraft/``): each other series keeps its ``idx``.
+
+    Raises:
+        KeyError: No series at ``where``.
+        ValueError: The only series of its chart group (what Excel leaves is not recorded).
+    """
+    _, places = spans(data, part)
+    place = re.compile(r"(chart/plotArea/\w+Chart(?:\[\d+\])?)/ser(?:\[\d+\])?")
+    found = place.fullmatch(where)
+    if found is None or where not in places:
+        raise KeyError(f"{part}: no series at {where!r}")
+    others = [p for p in places if place.fullmatch(p) and p != where]
+    if not any(p.startswith(found[1] + "/ser") for p in others):
+        raise ValueError(f"{part}: the only series of {found[1]!r} removed: what Excel leaves is "
+                         "not recorded")  # fmt: skip
+    changes = [(*places[where], b"")]
+    orders = []
+    for p in others:
+        held = places.get(f"{p}/order")
+        if held is not None:
+            value = re.search(rb'val="(\d+)"', data[slice(*held)])
+            orders.append((int(value[1]) if value else 0, held))
+    for k, (_, held) in enumerate(sorted(orders)):
+        changes.append((*held, re.sub(rb'val="\d+"', b'val="%d"' % k, data[slice(*held)])))
+    return _applied(data, changes)
 
 
 _GROUP_PLACE = re.compile(r"chart/plotArea/(\w+Chart)(?:\[\d+\])?")

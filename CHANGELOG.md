@@ -74,6 +74,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gridlines and labels on other styles are refused), the style's look; in a stored chart without
   a style part, none: bare titles, legends and gridlines, data labels without text properties,
   markers without a color, an added series without a color of its own.
+- `xlio.edit.Chart.set_axis` also gives a value axis a logarithmic scale (`log_base`), and takes
+  a bound, a unit or that scale back out with `"auto"`; `crosses="auto"` leaves out where an axis
+  crosses, as Insert > Combo does. `set_series(where, color=...)` sets a series' fill color, or
+  gives it back Excel's automatic one (`"auto"`).
+- `xlio.edit.Chart.remove_series(where)` removes a series and `remove_format(where)` a series' own
+  formatting, as Excel does for a series given other cells; `xlio.edit.Sheet.remove_chart(name)`
+  removes a chart with its parts.
 - `xlio.edit.Chart.remove_data(where)` removes a series' name, categories or x values (`tx`,
   `cat`, `xVal`), as Excel writes a chart of numbers alone; `set_pivot_source(name)` sets the
   table a pivot chart's `pivotSource` names, the rest of the part kept.

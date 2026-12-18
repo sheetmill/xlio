@@ -47,6 +47,29 @@ CASES: dict[str, tuple[str, str, str, str]] = {
     "named_across": ("exact", "copy", _ALL, _ACROSS),
     "named_cut_across": ("exact", "cut", _ALL, _ACROSS),
     "cut_short": ("exact", "cut", "One!D3:I16", _ACROSS),
+    # how much of the chart (seven columns, fourteen rows) a block must hold
+    **{
+        f"part_{block.replace(':', '_')}": ("exact", "copy", f"One!{block}", _THERE)
+        for block in (
+            "D3:H16",
+            "D3:G16",
+            "D3:F16",
+            "D3:J10",
+            "D3:J9",
+            "D3:J8",
+            "F3:J16",
+            "G3:J16",
+            "H3:J16",
+            "D9:J16",
+            "D10:J16",
+            "D11:J16",
+            "E4:I15",
+            "F6:H12",
+            "G9:G9",
+            "D3:H12",
+            "D3:G9",
+        )
+    },
 }
 RESULT: list[Path] = []
 

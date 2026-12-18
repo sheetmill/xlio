@@ -385,6 +385,53 @@ def chart_anchor_xml(step: ChartStep, rid: str) -> str:
     return anchored(step.box, frame)
 
 
+def remove_charts(
+    edit: PackageEdit, sheet: str, parts: Sequence[str]
+) -> tuple[
+    dict[str, Callable[[bytes, bytes], bytes | None]],
+    dict[str, tuple[Sequence[str], Callable[[bytes], bytes]]],
+]:
+    """Take the frame showing ``parts`` (one chart, or its two forms) off sheet ``sheet``.
+
+    The chart parts go with it, and what they alone are related to (style, colors, user shapes);
+    so does the drawing part once nothing is left in it. Returns the sheet's hooks and inserts.
+
+    Raises:
+        ValueError: A chart in a group of shapes, or a drawing not as Excel writes it.
+    """
+    drawing = drawing_of(edit, sheet)
+    if drawing is None:
+        raise ValueError("the sheet has no drawing")
+    ids = {r for r, _, t, ext in edit.relationships(drawing) if t in parts and not ext}
+    text = edit.read(drawing)
+    anchors = list(re.finditer(rb"<((?:[\w.-]+:)?)(twoCellAnchor|oneCellAnchor|absoluteAnchor)\b.*?"
+                               rb"</\1\2>", text, re.S))  # fmt: skip
+    named = re.compile(rb'\b[\w.-]+:id="([^"]*)"')
+    mine = [m for m in anchors if ids & {i.decode() for i in named.findall(m[0])}]
+    if len(mine) != 1:
+        raise ValueError("the sheet's drawing is not as Excel writes it")
+    if re.search(rb"<(?:[\w.-]+:)?grpSp\b", mine[0][0]):
+        raise ValueError("a chart in a group of shapes")
+    for part in parts:
+        _remove_with_own(edit, part)
+    if len(anchors) > 1:
+        edit.set(drawing, text[: mine[0].start()] + text[mine[0].end() :])
+        return {}, {}
+    edit.remove(drawing)
+    return {"drawing": lambda _, __: b""}, {}
+
+
+def _remove_with_own(edit: PackageEdit, part: str) -> None:
+    """Remove a part and the parts it alone is related to."""
+    own = [t for _, _, t, ext in edit.relationships(part) if not ext and edit.exists(t)]
+    edit.remove(part)
+    rels = [n for n in edit._names() if n.endswith(".rels")]
+    for target in own:
+        name = target.rpartition("/")[2].encode()
+        if not any(name in edit.read(n) for n in rels if edit.exists(n)):
+            edit.remove(target)
+
+
 def anchored(box: DrawingBox, pic: str) -> str:
     """The anchor of a shape's box around its content."""
     a = box.anchor

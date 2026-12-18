@@ -17,7 +17,7 @@ import pytest
 import xlio
 import xlio.edit
 from tests.test_chart_add import STYLE, _parts
-from tests.test_pivot_refresh import CAPTURES
+from tests.test_pivot_refresh import CAPTURES, _rows
 
 COPIED = CAPTURES / "xlcraft"
 BOOK = Path(__file__).parent / "files" / "xlcraft" / "chart_change_excel_mac.xlsx"
@@ -190,3 +190,221 @@ def test_a_style_part_not_recorded_still_refuses_a_look():
     other = STYLE.replace(b'id="201"', b'id="297"')
     with pytest.raises(ValueError, match="style 297"):
         _changed("Columns", lambda c: c.set_axis(_VAL, minor_gridlines=True), other)
+
+
+_AUTO_CASES = {
+    "val_bounds_auto": lambda c: c.set_axis(_VAL, min="auto", max="auto"),
+    "val_units_auto": lambda c: c.set_axis(_VAL, major_unit="auto", minor_unit="auto"),
+    "val_log": lambda c: c.set_axis(_VAL, log_base=10),
+    "series_removed": lambda c: c.remove_series(f"{_BAR}/ser[1]"),
+    "series_first_removed": lambda c: c.remove_series(f"{_BAR}/ser"),
+    "data_narrower": lambda c: c.remove_series(f"{_BAR}/ser[1]"),
+    "series_color": lambda c: c.set_series(f"{_BAR}/ser[1]", color="FF0000"),
+}
+
+
+@pytest.mark.parametrize("case", list(_AUTO_CASES))
+def test_a_setting_or_series_goes_as_excel_takes_it_away(case):
+    chart, excel = _excel("chart_change_mac.tsv", case)
+    assert _changed(chart, _AUTO_CASES[case]) == _one_line(excel)
+
+
+def test_automatic_settings_take_back_what_was_set_and_leave_the_rest():
+    def there_and_back(c) -> None:  # type: ignore[no-untyped-def]
+        c.set_axis(_VAL, log_base=2, min=1)
+        c.remove_series(f"{_BAR}/ser[1]")  # writes the changes waiting
+        c.set_axis(_VAL, log_base="auto", min="auto")
+
+    assert _changed("Columns", there_and_back) == _changed(
+        "Columns", lambda c: c.remove_series(f"{_BAR}/ser[1]")
+    )
+    assert _changed("Columns", lambda c: c.set_axis(_VAL, min="auto")) == _changed(
+        "Columns", lambda c: None
+    )
+
+
+def test_changes_made_before_a_removal_reach_the_series_they_named():
+    def change(c) -> None:  # type: ignore[no-untyped-def]
+        c.set_series(f"{_BAR}/ser[1]", color="00FF00")
+        c.remove_series(f"{_BAR}/ser")
+        c.set_data(f"{_BAR}/ser/tx", "v", text="Left")
+
+    xml = _changed("Columns", change)
+    (series,) = re.findall(r"<c:ser>.*?</c:ser>", xml)
+    assert '<c:idx val="1"/><c:order val="0"/><c:tx><c:v>Left</c:v></c:tx>' in series
+    assert '<a:srgbClr val="00FF00"/>' in series
+
+
+@pytest.mark.parametrize(
+    ("chart", "change", "error", "message"),
+    [("Bare", lambda c: c.remove_series(f"{_BAR}/ser"), ValueError, "only series"),
+     ("Columns", lambda c: c.remove_series(f"{_BAR}/ser[7]"), KeyError, "no series"),
+     ("Columns", lambda c: c.set_axis(_CAT, log_base=10), ValueError, "a value axis"),
+     ("Columns", lambda c: c.set_axis(_VAL, log_base=1), ValueError, "2 to 1000"),
+     ("Columns", lambda c: c.set_axis(_VAL, crosses="max"), ValueError, "is auto"),
+     ("Columns", lambda c: c.set_series(f"{_BAR}/ser", color="red"), ValueError, "RRGGBB"),
+     ("Lines", lambda c: c.set_series(f"{_LINE}/ser", color="FF0000"), ValueError, "has a line")],
+)  # fmt: skip
+def test_a_change_excel_was_not_recorded_making_is_refused(chart, change, error, message):
+    with pytest.raises(error, match=message):
+        _changed(chart, change)
+
+
+def _names(data: bytes) -> list[str]:
+    with xlio.open(io.BytesIO(data)) as book:
+        return [c.frame.name for c in book["Data"].charts]
+
+
+def test_a_chart_is_removed_with_its_parts_the_others_kept():
+    _, left = next(
+        (line.split("\t")[1], line.split("\t")[3].split())
+        for line in (COPIED / "chart_change_mac.tsv").read_text("utf-8").split("\n")
+        if line.startswith("deleted\t")
+    )
+    out = io.BytesIO()
+    with xlio.open(BOOK) as book:
+        (part,) = [c.part for c in book["Data"].charts if c.frame.name == "Columns"]
+    with xlio.edit.open(BOOK) as package:
+        package.chart(part).set_legend("b")  # goes with the chart
+        package.sheet("Data").remove_chart("columns")
+        with pytest.raises(KeyError, match="no chart named"):
+            package.sheet("Data").remove_chart("Columns")
+        package.save_to(out)
+    assert _names(out.getvalue()) == left
+    before, after = _parts(BOOK), _parts(out.getvalue())
+    assert set(before) - set(after) == {part}
+    number = part.rpartition("/")[2].encode()
+    assert number not in after["xl/drawings/_rels/drawing1.xml.rels"]
+    assert number not in after["[Content_Types].xml"]
+
+
+def test_the_last_chart_takes_the_drawing_and_one_added_goes_with_its_own_parts():
+    from tests.test_chart_add import BOOK as PLAIN
+    from tests.test_chart_add import BOX, CHART, COLORS
+
+    out, again = io.BytesIO(), io.BytesIO()
+    with xlio.edit.open(PLAIN) as package:
+        sheet = package.sheet("One")
+        sheet.add_chart(CHART, box=BOX, name="Kept", style=STYLE, colors=COLORS)
+        sheet.add_chart(CHART, box=BOX, name="Gone", style=STYLE, colors=COLORS)
+        sheet.remove_chart("Gone")
+        package.save_to(out)
+    assert {n for n in _parts(out.getvalue()) if "charts/" in n} == {
+        "xl/charts/chart1.xml", "xl/charts/style1.xml", "xl/charts/colors1.xml",
+        "xl/charts/_rels/chart1.xml.rels"}  # fmt: skip
+    out.seek(0)
+    with xlio.edit.open(out) as package:
+        package.sheet("One").remove_chart("Kept")
+        package.save_to(again)
+    parts = _parts(again.getvalue())
+    assert not [n for n in parts if re.search(r"charts/|drawings/", n)]
+    assert b"<drawing" not in parts["xl/worksheets/sheet1.xml"]
+
+
+def test_a_chart_removed_makes_room_for_another_in_the_same_edit():
+    from tests.test_chart_add import BOX, CHART
+
+    plain, out = io.BytesIO(), io.BytesIO()
+    from tests.test_chart_add import BOOK as PLAIN
+
+    with xlio.edit.open(PLAIN) as package:
+        package.sheet("One").add_chart(CHART, box=BOX, name="Old")
+        package.save_to(plain)
+    plain.seek(0)
+    with xlio.edit.open(plain) as package:
+        package.sheet("One").remove_chart("Old")
+        package.sheet("One").add_chart(CHART, box=BOX, name="New")
+        package.save_to(out)
+    with xlio.open(out) as book:
+        assert [c.frame.name for c in book["One"].charts] == ["New"]
+
+
+def test_two_charts_of_one_name_are_not_told_apart():
+    from tests.test_chart_add import BOOK as PLAIN
+    from tests.test_chart_add import BOX, CHART
+
+    with xlio.edit.open(PLAIN) as package:
+        sheet = package.sheet("One")
+        for _ in range(2):
+            sheet.add_chart(CHART, box=BOX, name="Twin")
+        with pytest.raises(ValueError, match="two charts named"):
+            sheet.remove_chart("Twin")
+
+
+@pytest.mark.parametrize("secondary", [False, True])
+def test_insert_combo_s_form_has_no_crosses_on_its_first_axes(secondary):
+    from tests.test_chart_setters import _changed as _added_chart
+    from tests.test_chart_setters import _excel as _feature
+    from tests.test_chart_setters import _plot_area
+    from xlio import _charts
+
+    two = _charts.with_series(xlio.chart_template("barChart"), "c", [_BAR], None)
+
+    def change(c) -> None:  # type: ignore[no-untyped-def]
+        group = c.add_group("lineChart", secondary=secondary)
+        c.move_series(f"{_BAR}/ser[1]", group)
+        c.set_group(_BAR, gap_width=150)
+        c.set_axis(_CAT, crosses="auto")
+        c.set_axis(_VAL, crosses="auto")
+
+    excel = _feature("chart_features", "windows", "combo_secondary" if secondary else "combo_line")
+    ours = _plot_area(_added_chart(two, change))
+    if secondary:  # its new axes have Change Chart Type's tick marks, the one difference
+        head, mark, axes = ours.rpartition('<c:crosses val="max"/>')
+        at = head.rindex("<c:valAx>")
+        new = (head[at:] + mark + axes).replace(
+            'majorTickMark val="out"', 'majorTickMark val="none"'
+        )
+        ours = head[:at] + new
+    assert ours == _plot_area(excel)
+
+
+_FORMAT_CASES = {
+    "auto": (None, lambda c: c.set_series(f"{_BAR}/ser", color="auto")),
+    "auto_bars": (None, lambda c: c.set_series(f"{_BAR}/ser", color="auto")),
+    "outlined_auto": ("outlined_set", lambda c: c.set_series(f"{_BAR}/ser", color="auto")),
+    "outlined_cells": ("outlined_set", lambda c: c.remove_format(f"{_BAR}/ser")),
+    "line_cells": (None, lambda c: c.remove_format(f"{_LINE}/ser")),
+    "scatter_cells": (None, lambda c: c.remove_format(f"{_SCATTER}/ser")),
+    "pie_cells": (None, lambda c: c.remove_format("chart/plotArea/pieChart/ser")),
+    "markers_cells": ("markers_set", lambda c: c.remove_format(f"{_LINE}/ser")),
+    "labels_cells": (None, lambda c: c.remove_format(f"{_BAR}/ser")),
+    "point_cells": ("point_set", lambda c: c.remove_format(f"{_BAR}/ser")),
+    "trend_cells": ("trend_set", lambda c: c.remove_format(f"{_BAR}/ser")),
+}
+
+
+def _recorded(case: str) -> tuple[str, str]:
+    """The chart a case of capture ``chart_format`` changes, and its part as Excel saved it."""
+    (row,) = [r for r in _rows(CAPTURES / "chart_format.tsv", case) if r[0] == "part"]
+    return row[1], row[2].replace("\\r\\n", "\r\n")
+
+
+@pytest.mark.parametrize("case", list(_FORMAT_CASES))
+def test_a_series_formatting_goes_as_excel_takes_it_away(case):
+    """Each series compared without its data, which the cells cases change."""
+    before, change = _FORMAT_CASES[case]
+    chart, excel = _recorded(case)
+    with xlio.open(BOOK) as book:
+        (part,) = [c.part for c in book["Data"].charts if c.frame.name == chart]
+    out = io.BytesIO()
+    with xlio.edit.open(BOOK) as package:
+        if before is not None:
+            package.set(part, _recorded(before)[1].encode())
+        change(package.chart(part))
+        package.save_to(out)
+    data = re.compile(r"<c:(tx|cat|val|xVal|yVal)>.*?</c:\1>")
+    ours = _one_line(_parts(out.getvalue())[part].decode())
+    assert data.sub("", ours) == data.sub("", _one_line(excel))
+
+
+def test_a_fill_color_goes_first_in_a_look_without_a_fill():
+    def change(c) -> None:  # type: ignore[no-untyped-def]
+        c.set_series(f"{_BAR}/ser", color="auto")
+        c.remove_series(f"{_BAR}/ser[1]")  # writes the changes waiting
+        c.set_series(f"{_BAR}/ser", color=xlio.Color(theme=4))
+
+    assert (
+        '<c:spPr><a:solidFill><a:schemeClr val="accent1"/></a:solidFill><a:ln><a:noFill/></a:ln>'
+        in _changed("Columns", change)
+    )

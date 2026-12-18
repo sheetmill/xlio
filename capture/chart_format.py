@@ -37,6 +37,10 @@ _OUTLINE = (
     "set line style of border of series 1 of c to continuous\n"
     "set color of border of series 1 of c to {192, 0, 0}\n"
 )
+_LINE = (
+    "set line style of border of series 1 of c to continuous\n"
+    "set color of border of series 1 of c to {0, 176, 80}\n"
+)
 _MARKERS = (
     "set marker style of series 1 of c to marker style square\nset marker size of series 1 of c "
     "to 9\nset marker background color of series 1 of c to {0, 176, 80}\n"
@@ -62,6 +66,13 @@ CASES: dict[str, tuple[str, str]] = {
     "point_cells": ("Columns", _POINT + _CELLS),
     "trend_set": ("Columns", _TREND),
     "trend_cells": ("Columns", _TREND + _CELLS),
+    # a color for a series with no formatting of its own, and a scatter series with a line
+    "cells_color": (
+        "Columns",
+        _CELLS + "set color of interior object of series 1 of c to {255, 0, 0}\n",
+    ),
+    "scatter_line_set": ("Points", _LINE),
+    "scatter_line_cells": ("Points", _LINE + _SCATTER),
 }
 
 

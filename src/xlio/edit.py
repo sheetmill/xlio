@@ -103,9 +103,11 @@ from xlio._pictures_write import (
     DrawingBox,
     PictureStep,
     ShapeStep,
+    _remove_with_own,
     chart_sheet_drawing,
     image_size,
     image_type,
+    remove_charts,
 )
 from xlio._pictures_write import prepare as prepare_pictures
 from xlio._pivot import ALL_ITEMS, CacheValue, read_cache, read_pivot_table
@@ -437,6 +439,7 @@ class Sheet:
         self._table_copies: list[TableCopy] = []
         self._comment_copies: list[CommentCopy] = []
         self._drawing_copies: list[DrawingCopy] = []
+        self._chart_removes: list[list[str]] = []  # each chart removed, by its parts
         self._find_table: Callable[[str, str], tuple[str, str, Box]] | None = None
         self._sheet_part: Callable[[str], str] | None = None
         self._pivot_steps: list[_PivotStep] = []
@@ -1014,6 +1017,50 @@ class Sheet:
         chosen = name if name is not None else f"Chart {frame - 1}"
         self._pictures.append(ChartStep(box, frame, chosen, description, part))
         return AddedChart(part, frame, chosen, made["style"], made["colors"])
+
+    def remove_chart(self, name: str) -> None:
+        """Remove a chart of this sheet: its frame, its parts and their relationships.
+
+        As Delete does on the chart selected (``tests/captures/xlcraft/``, case ``deleted``): the
+        chart's style and colors parts go with it. A chart this edit added goes too.
+
+        Args:
+            name: The chart's name (its frame's, ``Chart 1``), case aside.
+
+        Raises:
+            KeyError: The sheet has no chart of that name.
+            ValueError: Two charts of that name on the sheet. At the save: a chart in a group of
+                shapes.
+        """
+        package = self._package
+        if package is None:
+            raise ValueError("a sheet not from a package")
+        package._driver_names()
+        reading = package._reading
+        assert reading is not None
+        wanted = name.casefold()
+        frames: dict[int, list[str]] = {}
+        if self.name in [s.name for s in reading.sheets]:
+            for chart in reading[self.name].charts:
+                frame = chart.frame
+                if frame is not None and (frame.name or "").casefold() == wanted:
+                    frames.setdefault(frame.id or 0, []).append(chart.part)
+        stored = [parts for parts in frames.values() if parts not in self._chart_removes]
+        added = [p for p in self._pictures
+                 if isinstance(p, ChartStep) and p.name.casefold() == wanted]  # fmt: skip
+        if not stored and not added:
+            raise KeyError(f"no chart named {name!r} on sheet {self.name!r}")
+        if len(stored) + len(added) > 1:
+            raise ValueError(f"two charts named {name!r} on sheet {self.name!r}")
+        if stored:
+            self._chart_removes.append(stored[0])
+            gone = stored[0]
+        else:
+            self._pictures.remove(added[0])
+            _remove_with_own(package._edit, added[0].part)
+            gone = [added[0].part]
+        for part in gone:
+            package._chart_changes.pop(part, None)
 
     def add_picture(
         self,
@@ -2706,7 +2753,7 @@ class Sheet:
                     or self._page is not None or self._autofilter is not None
                     or self._sort_state is not None or self._outline_props is not None
                     or self._table_copies or self._comment_copies
-                    or self._drawing_copies or self._pivot_steps
+                    or self._drawing_copies or self._chart_removes or self._pivot_steps
                     or self._pivot_adds or self._pivot_removes or self._table_sorts)  # fmt: skip
 
 
@@ -4555,30 +4602,36 @@ class Chart:
         where: str,
         *,
         deleted: bool | None = None,
-        min: float | None = None,  # noqa: A002 (the setter's agreed name)
-        max: float | None = None,  # noqa: A002
-        major_unit: float | None = None,
-        minor_unit: float | None = None,
+        min: float | Literal["auto"] | None = None,  # noqa: A002 (the setter's agreed name)
+        max: float | Literal["auto"] | None = None,  # noqa: A002
+        major_unit: float | Literal["auto"] | None = None,
+        minor_unit: float | Literal["auto"] | None = None,
         number_format: str | None = None,
         reversed: bool | None = None,  # noqa: A002
         major_gridlines: bool | None = None,
         minor_gridlines: bool | None = None,
         kind: Literal["auto", "text", "date"] | None = None,
+        log_base: float | Literal["auto"] | None = None,
+        crosses: Literal["auto"] | None = None,
     ) -> None:
         """Change the axis at ``where``: removed, its gridlines, kind, bounds, units, order.
 
         As Excel's Add Chart Element > Axes and Gridlines and the Format Axis pane do (capture
-        ``chart_features``, both platforms): ``deleted`` keeps the axis, marked deleted and without
-        its line and text properties; gridlines are added in Excel's look for its default style (a
-        chart's own style part: only those Excel was recorded writing it for), or removed; ``kind``
-        ``text`` makes a category axis a text axis (``auto`` lets Excel choose), ``date`` a date
-        axis (``dateAx``, days); ``min``, ``max`` go in its scaling, ``major_unit``, ``minor_unit``
-        after its ``crossBetween``, integers written without a decimal point; ``number_format`` is
-        its own, no longer its source's; ``reversed`` orders the axis from the maximum, or with
-        ``False`` from the minimum again, the axis crossing it moving to the other side. Gridlines
-        added to a stored chart without a style part have no look, as Excel writes them
-        (``tests/captures/xlcraft/``). Checked when the package is written: ``KeyError`` for a place
-        without an axis, ``ValueError`` for a chart of another style.
+        ``chart_features``, both platforms): ``deleted`` keeps the axis, marked deleted and
+        without its line and text properties; gridlines are added in Excel's look for its
+        default style (a chart's own style part: only those Excel was recorded writing it for),
+        or removed; ``kind`` ``text`` makes a category axis a text axis (``auto`` lets Excel
+        choose), ``date`` a date axis (``dateAx``, days); ``min``, ``max`` go in its scaling,
+        ``major_unit``, ``minor_unit`` after its ``crossBetween``, integers written without a
+        decimal point; ``number_format`` is its own, no longer its source's; ``reversed`` orders
+        the axis from the maximum, or with ``False`` from the minimum again, the axis crossing
+        it moving to the other side; ``log_base`` gives a value axis a logarithmic scale.
+        ``"auto"`` takes a bound, a unit or the logarithmic scale back out, for Excel to work
+        out; ``crosses="auto"`` leaves where the axis crosses the other unsaid, as Excel's
+        Insert > Combo writes its charts. Gridlines added to a stored chart without a style part
+        have no look, as Excel writes them (``tests/captures/xlcraft/``). Checked when the
+        package is written: ``KeyError`` for a place without an axis, ``ValueError`` for a chart
+        of another style.
 
         Raises:
             ValueError: A character XML cannot hold.
@@ -4587,10 +4640,15 @@ class Chart:
             _xml_text(where, number_format)
         if kind not in (None, "auto", "text", "date"):
             raise ValueError(f"an axis's kind is auto, text or date: {kind!r}")
+        if crosses not in (None, "auto"):
+            raise ValueError(f"where an axis crosses is auto: {crosses!r} is not recorded")
+        if log_base is not None and log_base != "auto" and not 2 <= log_base <= 1000:
+            raise ValueError(f"a logarithmic scale's base is 2 to 1000: {log_base!r}")
         values = {"deleted": deleted, "major_gridlines": major_gridlines,
                   "minor_gridlines": minor_gridlines, "kind": kind, "min": min, "max": max,
                   "major_unit": major_unit, "minor_unit": minor_unit,
-                  "reversed": reversed, "number_format": number_format}  # fmt: skip
+                  "reversed": reversed, "number_format": number_format,
+                  "log_base": log_base, "crosses": crosses}  # fmt: skip
         self._changes().axes.setdefault(where, {}).update(
             {k: v for k, v in values.items() if v is not None}
         )
@@ -4652,24 +4710,28 @@ class Chart:
         marker: str | None = None,
         smooth: bool | None = None,
         line: bool | None = None,
+        color: ColorSpec | Literal["auto"] | None = None,
     ) -> None:
-        """Give the series at ``where`` a marker, smoothing or a line.
+        """Give the series at ``where`` a marker, smoothing, a line or a fill color.
 
         As Excel writes the line and scatter charts of its galleries (capture
         ``chart_features``, both platforms): ``marker`` ``circle`` (size 5, in the series'
         color; a line chart's group then shows markers) or ``none``; ``smooth`` and ``line``
         (a 1.5 pt line in the series' color, or none) for a scatter series. In a stored chart
         without a style part a marker added has no color, as Excel writes it
-        (``tests/captures/xlcraft/``). Checked when the
+        (``tests/captures/xlcraft/``). ``color`` fills the series of a
+        bar, pie or area chart, its outline and effects kept, and ``"auto"`` gives it back Excel's
+        automatic fill (capture ``chart_format``, Excel for Mac). Checked when the
         package is written: ``KeyError`` for a place without a series, ``ValueError`` for a
         value not recorded for its chart type.
 
         Raises:
-            ValueError: Another marker.
+            ValueError: Another marker, or a color that is not ``RRGGBB`` or a theme color.
         """
         if marker not in (None, "circle", "none"):
             raise ValueError(f"a marker is circle or none: {marker!r} is not recorded")
-        values = {"marker": marker, "smooth": smooth, "line": line}
+        fill = color if color is None or color == "auto" else _fill_color(color)
+        values = {"marker": marker, "smooth": smooth, "line": line, "color": fill}
         self._changes().looks.setdefault(where, {}).update(
             {k: v for k, v in values.items() if v is not None}
         )
@@ -4690,6 +4752,7 @@ class Chart:
         """
         if type != "lineChart" or bar_dir is not None:
             raise ValueError(f"a {type} group added: recorded for a lineChart only")
+        self._settle()
         edit = self._package._edit
         data, place = _charts.with_line_group(edit.read(self.part), self.part, secondary)
         edit.set(self.part, data)
@@ -4706,10 +4769,43 @@ class Chart:
             KeyError: No line group at ``group``.
             ValueError: A series other than a bar chart's: not recorded.
         """
+        self._settle()
         edit = self._package._edit
         data, place = _charts.with_series_moved(edit.read(self.part), self.part, where, group)
         edit.set(self.part, data)
         return place
+
+    def remove_format(self, where: str) -> None:
+        """Remove the own formatting of the series at ``where``: its fill, outline and effects.
+
+        As Excel leaves a series given other cells (capture ``chart_format``, Excel for Mac): its
+        points' own formatting goes too, and its marker, data labels and trendlines stay. A
+        scatter series shown without a line stays so. Written after the edit's other changes of
+        the chart but the removals. Checked when the package is written: ``KeyError`` for a place
+        without a series, ``ValueError`` for a scatter series with a line (not recorded).
+
+        Raises:
+            ValueError: A place that is not a series'.
+        """
+        if not re.fullmatch(r"chart/plotArea/\w+Chart(?:\[\d+\])?/ser(?:\[\d+\])?", where):
+            raise ValueError(f"{where!r}: a series' formatting is removed, nothing else's")
+        self._changes().formats.append(where)
+
+    def remove_series(self, where: str) -> None:
+        """Remove the series at ``where`` (``.../barChart/ser[1]``).
+
+        As Delete does on the series selected (``tests/captures/xlcraft/``): the other series
+        keep their ``idx``, and so their automatic colors, and their ``order`` is renumbered from
+        0. Written into the part at once, with the changes made before it: the places of the
+        changes made after it read the part as it then is.
+
+        Raises:
+            KeyError: No series at ``where``.
+            ValueError: The only series of its chart group: what Excel leaves is not recorded.
+        """
+        self._settle()
+        edit = self._package._edit
+        edit.set(self.part, _charts.without_series(edit.read(self.part), self.part, where))
 
     def remove_data(self, where: str) -> None:
         """Remove a series' name, categories or x values: its ``tx``, ``cat`` or ``xVal``.
@@ -4740,8 +4836,32 @@ class Chart:
         _xml_text("pivotSource", name)
         self._changes().pivot_source = name
 
+    def _settle(self) -> None:
+        """Write the changes waiting, so that the places in the part are those they named."""
+        waiting = self._package._chart_changes.pop(self.part, None)
+        if waiting is not None:
+            self._package._write_chart(self._package._edit, self.part, waiting)
+
     def _changes(self) -> _ChartChanges:
         return self._package._chart_changes.setdefault(self.part, _ChartChanges())
+
+
+_SCHEME = ("bg1", "tx1", "bg2", "tx2", "accent1", "accent2", "accent3", "accent4", "accent5",
+           "accent6", "hlink", "folHlink")  # fmt: skip
+
+
+def _fill_color(color: ColorSpec) -> bytes:
+    """A color as DrawingML writes it."""
+    if isinstance(color, str):
+        text = color.lstrip("#").upper()
+        if not re.fullmatch(r"(?:[0-9A-F]{2})?[0-9A-F]{6}", text):
+            raise ValueError(f"not a color RRGGBB: {color!r}")
+        return b'<a:srgbClr val="%s"/>' % text[-6:].encode()
+    if color.rgb is not None:
+        return _fill_color(color.rgb)
+    if color.theme is not None and not color.tint and color.theme < len(_SCHEME):
+        return b'<a:schemeClr val="%s"/>' % _SCHEME[color.theme].encode()
+    raise ValueError(f"a fill color is RRGGBB or a theme color without a tint: {color!r}")
 
 
 _UNCHANGED = object()
@@ -4772,6 +4892,7 @@ class _ChartChanges:
     labels: dict[str, str | None] = dataclasses.field(default_factory=dict)  # group: position
     looks: dict[str, dict[str, Any]] = dataclasses.field(default_factory=dict)  # series
     removals: list[str] = dataclasses.field(default_factory=list)  # series' tx, cat, xVal
+    formats: list[str] = dataclasses.field(default_factory=list)  # series whose look goes
     pivot_source: str | None = None  # c:pivotSource's name
 
 
@@ -5507,43 +5628,8 @@ class Package:
                 if isinstance(v, _slicer_parts.RemoveView) and v.cache is not None:
                     _slicer_parts.remove_cache(edit, self.workbook_part, v.kind, v.cache)
         for part, c in self._chart_changes.items():
-            data = edit.read(part)
-            # a stored chart without a style part: what Excel adds to it has no look
-            fresh, style = part in self._added_charts, self._chart_style(part)
-            bare = style is None and not fresh
-            if c.unlink:  # first, so that the edit's own changes of the chart apply to it
-                data = _unlinked(data, part)
-            if c.series:  # before the changes, which may name the series added
-                data = _charts.with_series(data, part, c.series, self._chart_colors(part),
-                                           bare=bare)  # fmt: skip
-            if c.legend is not _UNCHANGED:
-                data = _charts.with_legend(data, part, c.legend, style, bare=bare)
-            for place, title in c.titles.items():
-                data = _charts.with_title(data, part, title, place, style=style, fresh=fresh)
-            for group, settings in c.groups.items():
-                data = _charts.with_group(data, part, group, settings)
-            for axis, values in c.axes.items():
-                if values.get("major_gridlines") or values.get("minor_gridlines"):
-                    _charts.default_look(style, "gridlines")
-                data = _charts.with_axis(data, part, axis, values, bare=bare)
-            for group, position in c.labels.items():
-                if position is not None:
-                    _charts.default_look(style, "data labels")
-                data = _charts.with_data_labels(data, part, group, position, bare=bare)
-            for series, values in c.looks.items():
-                data = _charts.with_series_look(data, part, series, values,
-                                                bare=bare, fresh=fresh)  # fmt: skip
-            data = _charts.with_changes(
-                data, part, c.references, c.caches, c.contents, c.extensions)  # fmt: skip
-            for group, settings in c.groups.items():  # after the data, whose points it counts
-                if settings.get("vary_colors") == "1":
-                    data = _charts.with_varied_points(data, part, group, self._chart_colors(part),
-                                                      bare=bare)  # fmt: skip
-            for where in c.removals:
-                data = _charts.without(data, part, where)
-            if c.pivot_source is not None:
-                data = _charts.with_pivot_source(data, part, c.pivot_source)
-            edit.set(part, data)
+            if edit.exists(part):  # a chart removed since takes its changes along
+                self._write_chart(edit, part, c)
         for before, after in self._cache_edits:
             if edit.exists(before.part):
                 data = edit.read(before.part)
@@ -5580,6 +5666,48 @@ class Package:
         )  # fmt: skip
         self._mark_stale(stack, edit, source)
         return edit, source
+
+    def _write_chart(self, edit: PackageEdit, part: str, c: _ChartChanges) -> None:
+        """A chart part's waiting changes, written into ``edit``."""
+        data = edit.read(part)
+        # a stored chart without a style part: what Excel adds to it has no look
+        fresh, style = part in self._added_charts, self._chart_style(part)
+        bare = style is None and not fresh
+        if c.unlink:  # first, so that the edit's own changes of the chart apply to it
+            data = _unlinked(data, part)
+        if c.series:  # before the changes, which may name the series added
+            data = _charts.with_series(data, part, c.series, self._chart_colors(part),
+                                       bare=bare)  # fmt: skip
+        if c.legend is not _UNCHANGED:
+            data = _charts.with_legend(data, part, c.legend, style, bare=bare)
+        for place, title in c.titles.items():
+            data = _charts.with_title(data, part, title, place, style=style, fresh=fresh)
+        for group, settings in c.groups.items():
+            data = _charts.with_group(data, part, group, settings)
+        for axis, values in c.axes.items():
+            if values.get("major_gridlines") or values.get("minor_gridlines"):
+                _charts.default_look(style, "gridlines")
+            data = _charts.with_axis(data, part, axis, values, bare=bare)
+        for group, position in c.labels.items():
+            if position is not None:
+                _charts.default_look(style, "data labels")
+            data = _charts.with_data_labels(data, part, group, position, bare=bare)
+        for series, values in c.looks.items():
+            data = _charts.with_series_look(data, part, series, values,
+                                            bare=bare, fresh=fresh)  # fmt: skip
+        data = _charts.with_changes(
+            data, part, c.references, c.caches, c.contents, c.extensions)  # fmt: skip
+        for group, settings in c.groups.items():  # after the data, whose points it counts
+            if settings.get("vary_colors") == "1":
+                data = _charts.with_varied_points(data, part, group, self._chart_colors(part),
+                                                  bare=bare)  # fmt: skip
+        for where in c.formats:
+            data = _charts.without_format(data, part, where)
+        for where in c.removals:
+            data = _charts.without(data, part, where)
+        if c.pivot_source is not None:
+            data = _charts.with_pivot_source(data, part, c.pivot_source)
+        edit.set(part, data)
 
     def _same_source(self, book: xlio.Workbook, cache: xlio.PivotCache) -> bool:
         """Whether a stored pivot cache's source holds in ``book`` what it holds as stored."""
@@ -5958,6 +6086,8 @@ class Package:
                 _slicer_parts.set_view(edit, s.part, v)
             else:
                 stages += _slicer_parts.remove_view(edit, s.part, v.kind, v.name)
+        for parts in s._chart_removes:
+            stages.append(remove_charts(edit, s.part, parts))
         if s._pictures:
             stages.append(prepare_pictures(edit, s.part, s._pictures))
         if s._panes is not None or s._selection is not None:
