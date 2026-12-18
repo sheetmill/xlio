@@ -715,8 +715,6 @@ def going(edit: PackageEdit, copy: DrawingCopy, part: str) -> DrawingCopy:
                 raise ValueError("a drawing related to a part other than an image")
         elif next(anchor.find(XDR, "grpSp"), None) is not None:
             raise ValueError("a chart in a group of shapes: how Excel copies it is not recorded")
-        elif re.search(rb"<(?:[\w.-]+:)?pivotSource\b", edit.read(chart)):
-            raise ValueError("a pivot chart: how Excel copies it is not recorded")
         moved((held[0], held[1], held[2], held[3]), copy.rows, copy.columns)
         if (copy.cut or part == copy.source) and _moves_only(anchor):
             _size(anchor, copy, chart is not None)  # what it needs at the save is given

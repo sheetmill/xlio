@@ -105,6 +105,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for a chart part no sheet's drawing shows, such as one in a drawing no sheet relates.
 
 ### Changed
+- `xlio.edit.Sheet.copy_drawings` and `move_drawings` copy a chart that shows a pivot table (a
+  PivotChart) too: the copy shows the same table, which keeps its formats apart, as Excel does.
 - `xlio.edit.Sheet.copy_drawings` copies the charts over the range too, with their style and
   colors parts, instead of refusing it, and returns each chart part with its copy's (`dict[str,
   str]`) where it returned nothing. `column_width` and `row_height`, as `copy_comments` takes

@@ -614,3 +614,54 @@ def _values_place(table: PivotTable) -> tuple[bool, int | None]:
             at = list(fields).index(_VALUES)
             return rows, None if at == len(fields) - 1 else at
     return False, None
+
+
+_CHART_FORMAT = re.compile(rb"<chartFormat\b[^>]*?(?:/>|>.*?</chartFormat>)", re.S)
+
+
+def chart_format_ids(data: bytes) -> tuple[int, dict[int, list[int]]]:
+    """The number the table's next chart takes, and each chart's formats, by their numbers."""
+    held: dict[int, list[int]] = {}
+    for m in _CHART_FORMAT.finditer(data):
+        head = m[0][: m[0].index(b">") + 1]
+        chart, number = (re.search(rb'\s%s="(\d+)"' % n, head) for n in (b"chart", b"format"))
+        if chart is not None and number is not None:
+            held.setdefault(int(chart[1]), []).append(int(number[1]))
+    root = re.search(rb"<pivotTableDefinition\b[^>]*>", data)
+    said = re.search(rb'\schartFormat="(\d+)"', root[0]) if root is not None else None
+    return max([int(said[1]) if said else 0, *(k + 1 for k in held)]), held
+
+
+def with_chart_copied(data: bytes, chart: int, copy: int, added: Mapping[int, int]) -> bytes:
+    """The definition with its chart ``chart`` copied, the copy numbered ``copy``.
+
+    As Excel writes it (capture ``pivot_chart_moved``, both platforms): the chart's formats take
+    new numbers, and the copy's, of the same numbers, stand before them all. ``added``: each
+    format's number to its new one.
+    """
+    new = b""
+
+    def numbered(m: re.Match[bytes]) -> bytes:
+        nonlocal new
+        end = m[0].index(b">") + 1
+        head = m[0][:end]
+        number = re.search(rb'\sformat="(\d+)"', head)
+        if number is None or int(number[1]) not in added:
+            return m[0]
+        if re.search(rb'\schart="%d"' % chart, head) is None:
+            return m[0]
+        head = re.sub(rb'(\sformat=")\d+', rb"\g<1>%d" % added[int(number[1])], head)
+        new += re.sub(rb'(\schart=")\d+', rb"\g<1>%d" % copy, head) + m[0][end:]
+        return head + m[0][end:]
+
+    data = _CHART_FORMAT.sub(numbered, data)
+    holder = re.search(rb"<chartFormats\b[^>]*>", data)
+    if new and holder is not None:
+        data = data[: holder.end()] + new + data[holder.end() :]
+        count = len(_CHART_FORMAT.findall(data))
+        head = with_attributes(holder[0], {"count": str(count)}, ("count",))
+        data = data[: holder.start()] + head + data[holder.end() :]
+    root = re.search(rb"<pivotTableDefinition\b[^>]*>", data)
+    assert root is not None
+    head = with_attributes(root[0], {"chartFormat": str(copy + 1)}, _TABLE_ORDER)
+    return data[: root.start()] + head + data[root.end() :]

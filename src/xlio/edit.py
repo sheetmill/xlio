@@ -2610,7 +2610,7 @@ class Sheet:
             raise ValueError("the pivot table has no location")
         # its rules go with it, those this edit made too
         self._pivot_removes.append(step)
-        for chart in _pivot_charts(reading, step.sheet, table.name):
+        for chart in package._shown_by(step.sheet, table.name):
             package._chart_changes.setdefault(chart, _ChartChanges()).unlink = True
         self._formats = [f for f in self._formats if f.table != step.part]
         self._early.pop(step.part, None)
@@ -2747,7 +2747,9 @@ class Sheet:
 
         A chart's part is copied as stored, with its style and colors parts, but for new ids of
         its series (``tests/captures/xlcraft/``). Its references stay as they are, the cells they
-        read copied or not; :meth:`Package.chart` with the copy's part changes them.
+        read copied or not; :meth:`Package.chart` with the copy's part changes them. A PivotChart's
+        copy shows the same pivot table, which holds its formats apart from the original's
+        (capture ``pivot_chart_moved``, both platforms).
 
         Args:
             source_sheet: The sheet holding the drawings, as stored.
@@ -2768,7 +2770,8 @@ class Sheet:
             ValueError: An area that is not a range, or one moved off the grid; among the drawings
                 that go, one whose size is needed and not given, a slicer or timeline, an object
                 related to a part other than an image, or a chart in a group of shapes, showing a
-                pivot table, or related to parts other than its style and colors.
+                pivot table the workbook does not hold, or related to parts other than its style
+                and colors.
         """
         source, box = self._copy_source(source_sheet, area, rows, columns)
         copy = DrawingCopy(source, box, rows, columns, source_sheet, column_width, row_height)
@@ -2812,6 +2815,7 @@ class Sheet:
             package.sheet(source_sheet)._drawing_cuts.append(copy)
         for part in copy.charts:
             package._chart_changes.pop(part, None)
+            package._chart_copies.pop(part, None)
         return dict(copy.charts)
 
     def _paste(self, copy: DrawingCopy) -> DrawingCopy:
@@ -2820,7 +2824,12 @@ class Sheet:
         if package is None:
             raise ValueError("a sheet not from a package")
         copy = drawings_going(package._edit, copy, self.part)
-        charts = {part: copy_chart(package._edit, part) for part in chart_parts(copy)}
+        found = [(part, package._pivot_chart(part)) for part in chart_parts(copy)]
+        charts = {}
+        for part, shown in found:
+            made = charts[part] = copy_chart(package._edit, part)
+            if shown is not None:
+                package._copy_pivot_chart(part, made, *shown, cut=copy.cut)
         copy = dataclasses.replace(copy, charts=charts)
         if copy.anchors:
             self._drawing_copies.append(copy)
@@ -5323,6 +5332,8 @@ class _ChartChanges:
     removals: list[str] = dataclasses.field(default_factory=list)  # series' tx, cat, xVal
     formats: list[str] = dataclasses.field(default_factory=list)  # series whose look goes
     pivot_source: str | None = None  # c:pivotSource's name
+    # formats a copy of a chart of its pivot table adds: by number, and whether whole
+    pivot_formats: list[tuple[dict[int, int], bool]] = dataclasses.field(default_factory=list)
     followed: _Followed | None = None  # its pivot table renamed or moved
 
 
@@ -5378,6 +5389,10 @@ class Package:
         self._stored_digests: dict[str, str | None] = {}  # a cache part -> its stored source's
         # (sheet, range) -> the stored cells there holding a value or a formula
         self._stored_held: dict[tuple[str, str], tuple[tuple[int, int], ...]] = {}
+        # a pivot chart's copy: the stored chart it is of
+        self._chart_copies: dict[str, str] = {}
+        # a pivot table's part: its chart copied, the copy's number and its formats'
+        self._chart_formats: dict[str, list[tuple[int, int, dict[int, int]]]] = {}
         self._chart_changes: dict[str, _ChartChanges] = {}  # a chart part's changes waiting
         self._added_charts: set[str] = set()  # the charts this edit added
         self.platform: Platform = platform
@@ -5528,6 +5543,75 @@ class Package:
         edit.relate(drawing, part, CHART)
         books.apply(AddChartSheet(name, at, drawing))
         return AddedChart(part, frame.id, frame.name, made["style"], made["colors"])
+
+    def _pivot_chart(self, part: str) -> tuple[str, xlio.PivotTable] | None:
+        """The stored sheet and pivot table the chart ``part`` shows; ``None``: a plain chart.
+
+        Raises:
+            ValueError: The workbook holds no such table.
+        """
+        if self._reading is None:
+            self._reading = xlio.Workbook(self._book)
+        chart = _charts.read_chart(self._edit.read(part), part, 1 << 62)
+        if chart.pivot_source is None:
+            return None
+        sheet, _, name = chart.pivot_source.rpartition("]")[2].rpartition("!")
+        for found in self._reading.sheets:
+            if found.kind == "worksheet" and _is_sheet(sheet, found.name):
+                for table in found.pivot_tables:
+                    if table.name.casefold() == name.casefold():
+                        return found.name, table
+        raise ValueError(f"{part} shows a pivot table the workbook does not hold: {name!r}")
+
+    def _shown_by(self, sheet: str, name: str) -> list[str]:
+        """The parts of the charts that show a stored pivot table, this edit's copies too."""
+        assert self._reading is not None
+        stored = _pivot_charts(self._reading, sheet, name)
+        return [*stored, *(made for made, source in self._chart_copies.items() if source in stored)]
+
+    def _copy_pivot_chart(
+        self, part: str, made: str, sheet: str, table: xlio.PivotTable, *, cut: bool
+    ) -> None:
+        """Make ``made``, a copy of the pivot chart ``part``, a chart of its table ``table``.
+
+        As Excel copies one (capture ``pivot_chart_moved``): the table's next number, its formats
+        in the table under new numbers for both, and in each chart of the table. As on Windows,
+        the chart copied gains the new formats' markers alone, the others the whole.
+        """
+        from xlio import _pivot_change
+
+        source = self._chart_copies.get(part, part)
+        reading = self._reading
+        assert reading is not None
+        stored = reading.parts.read(table.part)
+        pending = self._chart_formats.setdefault(table.part, [])
+        for done in pending:
+            stored = _pivot_change.with_chart_copied(stored, *done)
+        number, held = _pivot_change.chart_format_ids(stored)
+        charts = self._shown_by(sheet, table.name)
+        numbers, formats = [number - 1], [f for fs in held.values() for f in fs]
+        own = 0
+        for chart in {*charts, part, made}:
+            data, _ = _excel_s(self._edit.read(chart), chart)
+            k, found = _charts.pivot_format_ids(data, chart)
+            numbers.append(k)
+            formats += found
+            own = k if chart == part else own
+        number = max(numbers) + 1
+        first = max(formats, default=0) + 1
+        added = {f: first + k for k, f in enumerate(sorted(set(held.get(own, ()))))}
+        pending.append((own, number, added))
+        data, back = _excel_s(self._edit.read(made), made)
+        self._edit.set(made, back(_charts.as_pivot_copy(data, made, number, added)))
+        for chart in charts:
+            if added and not (cut and chart == part):
+                change = self._chart_changes.setdefault(chart, _ChartChanges())
+                change.pivot_formats.append((added, chart != part))
+        self._chart_copies[made] = source
+        waiting = self._chart_changes.get(part)
+        if waiting is not None and waiting.followed is not None:
+            change = self._chart_changes.setdefault(made, _ChartChanges())
+            change.followed = waiting.followed
 
     def _pivot_step(self, sheet: str, name: str, shared: bool = False) -> _PivotStep:
         """The stored pivot table ``name`` on ``sheet`` and its parts.
@@ -6057,6 +6141,14 @@ class Package:
             for v in views:
                 if isinstance(v, _slicer_parts.RemoveView) and v.cache is not None:
                     _slicer_parts.remove_cache(edit, self.workbook_part, v.kind, v.cache)
+        from xlio import _pivot_change
+
+        for part, copies in self._chart_formats.items():
+            if edit.exists(part):  # after its table is written
+                definition = edit.read(part)
+                for done in copies:
+                    definition = _pivot_change.with_chart_copied(definition, *done)
+                edit.set(part, definition)
         for part, c in self._chart_changes.items():
             if edit.exists(part):  # a chart removed since takes its changes along
                 self._write_chart(edit, part, c)
@@ -6105,6 +6197,8 @@ class Package:
         bare = style is None and not fresh
         if c.followed is not None:  # the references as stored; one the edit sets is as given
             data = _following(data, part, c.followed)
+        for added, whole in c.pivot_formats:
+            data = _charts.with_pivot_formats(data, part, added, whole=whole)
         if c.unlink:  # first, so that the edit's own changes of the chart apply to it
             data = _unlinked(data, part)
         if c.series:  # before the changes, which may name the series added
@@ -7267,7 +7361,7 @@ class Workbook:
 
         package = self._package
         assert package._reading is not None
-        charts = _pivot_charts(package._reading, step.sheet, step.table.name)
+        charts = package._shown_by(step.sheet, step.table.name)
         box, own = parse_box(step.table.location.ref), _own_boxes(step.table)
         assert box is not None
         sheet, row, column = step.sheet, box[0], box[1]

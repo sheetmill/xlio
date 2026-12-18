@@ -140,3 +140,114 @@ def test_both_platforms_name_the_same_table_and_cells(case):
                 for r in rows if r[0] == "chart"}  # fmt: skip
 
     assert said("windows") == said("")
+
+
+# the blocks that take a chart along, the table itself, which is not copied here, aside; a sheet
+# holding a chart of another sheet's table, copied, is its whole block
+_COPIES = {
+    "copy_chart": ("Pivot", "G13:P30", "Pivot", 27, 0),
+    "copy_chart_across": ("Pivot", "G13:P30", "Data", -10, 6),
+    "copy_other_across": ("Next", "I13:R30", "Data", -10, 4),
+    "copy_both_across": ("Pivot", "A1:P30", "Data", 2, 12),
+    "copy_both_nested": ("Pivot", "A1:P30", "Data", 2, 12),
+    "cut_chart_across": ("Pivot", "G13:P30", "Data", -10, 6),
+}
+
+
+def _copied(case: str, data: bytes) -> tuple[bytes, dict[str, str]]:
+    source, area, target, rows, columns = _COPIES[case]
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        act = "move_drawings" if case.startswith("cut") else "copy_drawings"
+        made = getattr(package.sheet(target), act)(
+            source, area, rows=rows, columns=columns, column_width=lambda *_: 48.0,
+            row_height=lambda *_: 15.0)  # fmt: skip
+        package.save_to(out)
+    return out.getvalue(), made
+
+
+def _plain(xml: str) -> str:
+    """A chart as Excel saves it, its random ids and what any save of its adds aside."""
+    ((_, xml),) = _charts({"xl/charts/chart1.xml": xml}).items()
+    return re.sub(r'(uniqueId val=)"[^"]*"', r"\1", xml)
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize("case", _COPIES)
+def test_a_pivot_chart_is_copied_as_excel_copies_it(folder, case):
+    rows = _rows(CAPTURES / folder / f"{suite.SUITE}.tsv", case)
+    excel = [_plain(r[2]) for r in rows if r[0] == "chart"]
+    data, made = _copied(case, _base(case))
+    parts = _parts(data)
+    ours = {n: _plain(_one_line(d.decode())) for n, d in parts.items()
+            if re.fullmatch(r"xl/charts/chart\d+\.xml", n)}  # fmt: skip
+    (copy,) = made.values()
+    assert len(ours) == len(excel)
+    assert ours[copy] in excel
+    # whether the table's other charts hold the new formats' labels varies in Excel's own saves
+    label = re.compile(r"<c:dLbl>(?:(?!</c:pivotFmts>).)*?</c:dLbl>(?=</c:pivotFmt>)")
+    assert sorted(label.sub("", x) for x in ours.values()) == sorted(
+        label.sub("", x) for x in excel)  # fmt: skip
+    if "both" not in case:  # the table copied too takes its own number in those cases
+        (table,) = [r[2] for r in rows if r[1].startswith("xl/pivotTables/pivotTable")
+                    and "<pivotTableDefinition" in r[2]]  # fmt: skip
+        mine = _one_line(parts["xl/pivotTables/pivotTable1.xml"].decode())
+        for found in (r"<chartFormats.*</chartFormats>", r' chartFormat="\d+"'):
+            assert re.findall(found, mine) == re.findall(found, table)
+
+
+def test_a_chart_copied_twice_takes_two_numbers_and_follows_its_table():
+    data = _base("move_rename")
+    table, refresh = _given(data)
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        copies = []
+        for rows in (30, 60):
+            made = package.sheet("Pivot").copy_drawings("Pivot", "G13:P30", rows=rows, columns=0)
+            copies += made.values()
+        package.book.set_pivot_table(
+            ("Pivot", "PT"), dataclasses.replace(table, name="Renamed"),
+            {("Pivot", "PT"): refresh}, cell=("Next", 3, 1))  # fmt: skip
+        moved = package.sheet("Data").move_drawings("Pivot", "G13:P30", rows=0, columns=20)
+        copies += moved.values()
+        package.save_to(out)
+    parts = _parts(out.getvalue())
+    numbers = [re.search(rb'<c:fmtId val="(\d+)"', parts[c])[1] for c in copies]
+    assert numbers == [b"1", b"2", b"3"]
+    with xlio.open(out) as book:
+        (held,) = book["Next"].pivot_tables
+        for part in copies:
+            chart = book.chart(part)
+            assert chart.pivot_source == "[b.xlsx]Next!Renamed"
+            assert chart.series[0].val.reference == "Next!$B$5:$B$8"
+    assert held.name == "Renamed"
+    xml = parts["xl/pivotTables/pivotTable1.xml"].decode()
+    assert ' chartFormat="4"' in xml
+    assert '<chartFormats count="12">' in xml
+    formats = re.findall(r'<chartFormat chart="(\d)" format="(\d+)"', xml)
+    assert len(set(formats)) == 12
+    assert {chart for chart, _ in formats} == {"0", "1", "2", "3"}
+    for part in copies:  # each format the table gives a chart is in the chart
+        (number,) = re.findall(r'<c:fmtId val="(\d+)"', parts[part].decode())
+        held = set(re.findall(r'<c:pivotFmt><c:idx val="(\d+)"', parts[part].decode()))
+        assert {f for chart, f in formats if chart == number} <= held
+
+
+def test_a_copy_becomes_a_plain_chart_when_its_table_goes():
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(_base("copy_chart"))) as package:
+        (made,) = (
+            package.sheet("Data").copy_drawings("Pivot", "G13:P30", rows=0, columns=20).values()
+        )
+        package.sheet("Pivot").remove_pivot_table("PT")
+        package.save_to(out)
+    with xlio.open(out) as book:
+        assert book.chart(made).pivot_source is None
+
+
+def test_a_chart_of_a_table_the_workbook_does_not_hold_is_refused():
+    with xlio.edit.open(io.BytesIO(_base("copy_chart"))) as package:
+        part = "xl/charts/chart2.xml"
+        package.set(part, package.read(part).replace(b"Pivot!PT<", b"Pivot!Other<"))
+        with pytest.raises(ValueError, match="does not hold: 'Other'"):
+            package.sheet("Data").copy_drawings("Pivot", "G13:P30", rows=0, columns=20)

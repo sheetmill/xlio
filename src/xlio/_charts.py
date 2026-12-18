@@ -2383,6 +2383,84 @@ def with_pivot_source(data: bytes, part: str, name: str) -> bytes:
     return data[: held[0]] + b"<c:name>" + escape(name).encode() + b"</c:name>" + data[held[1] :]
 
 
+def pivot_format_ids(data: bytes, part: str) -> tuple[int, list[int]]:
+    """A pivot chart's number in its table (``fmtId``) and its pivot formats' (``idx``)."""
+    _, places = spans(data, part)
+
+    def number(place: str) -> int:
+        held = re.search(rb'val="(\d+)"', data[slice(*places[place])]) if place in places else None
+        return int(held[1]) if held is not None else 0
+
+    return number("pivotSource/fmtId"), [
+        number(p) for p in places if re.fullmatch(r"chart/pivotFmts/pivotFmt(?:\[\d+\])?/idx", p)
+    ]
+
+
+def with_pivot_formats(
+    data: bytes, part: str, added: Mapping[int, int], *, whole: bool = True
+) -> bytes:
+    """The part with its pivot formats (``pivotFmts``) copied under new numbers, after the others.
+
+    ``added``: each format's number to its copy's. Not ``whole``: the copy's marker alone.
+    """
+    _, places = spans(data, part)
+    held = {}
+    for p in places:
+        m = re.fullmatch(r"(chart/pivotFmts/pivotFmt(?:\[\d+\])?)/idx", p)
+        if m is not None and (n := re.search(rb'val="(\d+)"', data[slice(*places[p])])):
+            held[int(n[1])] = m[1]
+    new = b""
+    for old, number in sorted(added.items(), key=lambda x: x[1]):
+        idx = b'<c:idx val="%d"/>' % number
+        place = held.get(old)
+        if place is None:
+            new += b"<c:pivotFmt>" + idx + b"</c:pivotFmt>"
+        elif whole:
+            start, end = places[place]
+            at, stop = places[f"{place}/idx"]
+            new += data[start:at] + idx + data[stop:end]
+        else:
+            marker = places.get(f"{place}/marker")
+            look = data[slice(*marker)] if marker is not None else b""
+            new += b"<c:pivotFmt>" + idx + look + b"</c:pivotFmt>"
+    if not new:
+        return data
+    if "chart/pivotFmts" in places:
+        close = places["chart/pivotFmts"][1] - len(b"</c:pivotFmts>")
+        return data[:close] + new + data[close:]
+    spot = places["chart/plotArea"][0]
+    return data[:spot] + b"<c:pivotFmts>" + new + b"</c:pivotFmts>" + data[spot:]
+
+
+def as_pivot_copy(data: bytes, part: str, number: int, added: Mapping[int, int]) -> bytes:
+    """A pivot chart's part as Excel writes its copy (capture ``pivot_chart_moved``).
+
+    Its number in the table and its formats' copies; and a ``style`` beside its ``c14:style``.
+    """
+    data = with_pivot_formats(data, part, added)
+    _, places = spans(data, part)
+    changes = []
+    held = places.get("pivotSource/fmtId")
+    if held is not None:
+        changes.append((*held, b'<c:fmtId val="%d"/>' % number))
+    style = places.get("style")
+    if style is not None:
+        own = data[slice(*style)]
+        n = re.search(rb'val="(\d+)"', own)
+        if n is not None:
+            changes.append((*style, _STYLE_BOTH % {b"new": b"%d" % (100 + int(n[1])), b"old": own}))
+    return _applied(data, changes)
+
+
+_STYLE_BOTH = (
+    b'<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
+    b'<mc:Choice Requires="c14" '
+    b'xmlns:c14="http://schemas.microsoft.com/office/drawing/2007/8/2/chart">'
+    b'<c14:style val="%(new)s"/></mc:Choice><mc:Fallback>%(old)s</mc:Fallback>'
+    b"</mc:AlternateContent>"
+)
+
+
 def with_group(data: bytes, part: str, where: str, values: Mapping[str, str]) -> bytes:
     """The part with the chart group at ``where`` given ``values``, each element as stored.
 

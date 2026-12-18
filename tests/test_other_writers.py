@@ -18,6 +18,7 @@ from capture import other_writers as suite
 import xlio
 import xlio.edit
 from tests.test_pivot_chart_unlink import _parts
+from tests.test_pivot_refresh import CAPTURES, _rows
 from xlio import _markup
 
 WRITERS = ("openpyxl", "xlsxwriter")
@@ -139,6 +140,56 @@ def _as_excel(data: bytes) -> bytes:
     if "xmlns:a=" not in text:
         text = text.replace("<c:chartSpace", f'<c:chartSpace xmlns:a="{A}"', 1)
     return text.replace(" />", "/>").encode()
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_excel_opens_every_edit_without_a_repair(folder):
+    path = CAPTURES / folder / f"{suite.SUITE}.tsv"
+    for name in suite.NAMES:
+        rows = _rows(path, name)
+        assert rows
+        assert all(kind == "part" for kind, _, _ in rows), name
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize("writer", WRITERS)
+def test_excel_keeps_what_each_edit_changed(writer, folder):
+    """Excel's copy of each chart against its copy of the file unedited."""
+    path = CAPTURES / folder / f"{suite.SUITE}.tsv"
+
+    def charts(case: str) -> list[str]:
+        return [_RANDOM.sub("", x) for _, n, x in _rows(path, f"{writer}_{case}") if "charts/" in n]
+
+    plain = set(charts("none"))
+    for case, kept in KEPT.items():
+        (changed,) = [x for x in charts(case) if x not in plain]
+        assert re.search(kept, changed), case
+    for case in ("copy_here", "copy_across"):
+        assert len(charts(case)) == 4
+    assert len(charts("removed")) == 1
+
+
+_RANDOM = re.compile(r'(?:axId|crossAx) val="\d+"|uniqueId val="[^"]*"')
+# what Excel's copy holds after an edit
+KEPT = {
+    "chart_reference": r"<c:val><c:numRef><c:f>One!\$B\$2:\$B\$3<",
+    "chart_data": r"<c:val><c:numRef><c:f>One!\$B\$2:\$B\$3<",
+    "chart_series": r"</c:ser><c:ser>",
+    "chart_legend": r'<c:legendPos val="b"/>',
+    "chart_title": r"<a:t>Total &amp;(?:amp;)? more</a:t>",
+    "chart_axis_title": r"<c:valAx>.*<a:t>Units</a:t>",
+    "chart_group": r'<c:gapWidth val="80"/><c:overlap val="10"/>',
+    "chart_stacked": r'<c:grouping val="stacked"/>',
+    "chart_percent": r'<c:grouping val="percentStacked"/>',
+    "chart_bounds": r'<c:max val="9"/><c:min val="1"/>.*formatCode="0.0".*<c:majorUnit val="2"/>',
+    "chart_grid": r"<c:minorGridlines",
+    "chart_reversed": r'<c:orientation val="maxMin"/>',
+    "chart_text_axis": r'<c:auto val="0"/>',
+    "chart_log": r'<c:logBase val="10"/>',
+    "chart_labels": r'<c:dLblPos val="outEnd"/>',
+    "chart_color": r'<c:spPr><a:solidFill><a:srgbClr val="C00000"/>',
+    "chart_line": r"<c:lineChart>|<c:barChart>",
+}
 
 
 def test_one_reference_set_leaves_every_other_byte():
