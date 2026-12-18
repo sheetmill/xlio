@@ -1341,7 +1341,7 @@ _GRIDLINES = {
 _AXIS = {"deleted": "delete", "major_gridlines": "majorGridlines",
          "minor_gridlines": "minorGridlines", "kind": "auto"}  # fmt: skip
 _SCALE = ("min", "max", "major_unit", "minor_unit", "reversed", "number_format", "log_base",
-          "crosses")  # fmt: skip
+          "crosses", "major_tick_mark")  # fmt: skip
 # what "auto" takes out of an axis: Excel then works the setting out itself
 _AUTOMATIC = {"min": ("scaling/min",), "max": ("scaling/max",), "major_unit": ("majorUnit",),
               "minor_unit": ("minorUnit",), "log_base": ("scaling/logBase",),
@@ -1460,6 +1460,13 @@ def _axis_scale(data: bytes, part: str, where: str, values: Mapping[str, object]
         if at is None:
             raise KeyError(f"{part}: units on the axis at {where!r}, which has no crossBetween")
         data = data[: at[1]] + new + data[at[1] :]
+    if "major_tick_mark" in values:
+        _, places = spans(data, part)
+        held = places.get(f"{where}/majorTickMark")
+        if held is None:
+            raise KeyError(f"{part}: no majorTickMark in the axis at {where!r}")
+        new = b'<c:majorTickMark val="%s"/>' % str(values["major_tick_mark"]).encode()
+        data = data[: held[0]] + new + data[held[1] :]
     if "number_format" in values:
         _, places = spans(data, part)
         held = places.get(f"{where}/numFmt")

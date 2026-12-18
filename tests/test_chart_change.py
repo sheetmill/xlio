@@ -242,6 +242,7 @@ def test_changes_made_before_a_removal_reach_the_series_they_named():
      ("Columns", lambda c: c.set_axis(_CAT, log_base=10), ValueError, "a value axis"),
      ("Columns", lambda c: c.set_axis(_VAL, log_base=1), ValueError, "2 to 1000"),
      ("Columns", lambda c: c.set_axis(_VAL, crosses="max"), ValueError, "is auto"),
+     ("Columns", lambda c: c.set_axis(_VAL, major_tick_mark="both"), ValueError, "none, out"),
      ("Columns", lambda c: c.set_series(f"{_BAR}/ser", color="red"), ValueError, "RRGGBB"),
      ("Lines", lambda c: c.set_series(f"{_LINE}/ser", color="FF0000"), ValueError, "has a line")],
 )  # fmt: skip
@@ -346,16 +347,12 @@ def test_insert_combo_s_form_has_no_crosses_on_its_first_axes(secondary):
         c.set_group(_BAR, gap_width=150)
         c.set_axis(_CAT, crosses="auto")
         c.set_axis(_VAL, crosses="auto")
+        if secondary:
+            c.set_axis(f"{_VAL}[1]", major_tick_mark="none")
+            c.set_axis(f"{_CAT}[1]", major_tick_mark="none")
 
     excel = _feature("chart_features", "windows", "combo_secondary" if secondary else "combo_line")
     ours = _plot_area(_added_chart(two, change))
-    if secondary:  # its new axes have Change Chart Type's tick marks, the one difference
-        head, mark, axes = ours.rpartition('<c:crosses val="max"/>')
-        at = head.rindex("<c:valAx>")
-        new = (head[at:] + mark + axes).replace(
-            'majorTickMark val="out"', 'majorTickMark val="none"'
-        )
-        ours = head[:at] + new
     assert ours == _plot_area(excel)
 
 

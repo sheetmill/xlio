@@ -64,7 +64,15 @@ from xlio._cf_write import prepare as prepare_formats
 from xlio._clear import Box, ClearStep, _touched, cut, cut_validation, parse_box, ref_of
 from xlio._clear import prepare as prepare_clears
 from xlio._conditional import Rule
-from xlio._copy_write import CommentCopy, DrawingCopy, TableCopy, moved
+from xlio._copy_write import (
+    CommentCopy,
+    DrawingCopy,
+    TableCopy,
+    charts_going,
+    copy_chart,
+    moved,
+    moving,
+)
 from xlio._copy_write import copy_comments as prepare_comment_copies
 from xlio._copy_write import copy_drawings as prepare_drawing_copies
 from xlio._copy_write import prepare_tables as prepare_table_copies
@@ -2664,10 +2672,19 @@ class Sheet:
         self._comment_copies.append(CommentCopy(source, box, rows, columns, source_sheet,
                                                 self.name, column_width, row_height))  # fmt: skip
 
-    def copy_drawings(self, source_sheet: str, area: str, *, rows: int, columns: int) -> None:
-        """Copy the pictures and shapes anchored in a range, as Excel pastes them.
+    def copy_drawings(
+        self,
+        source_sheet: str,
+        area: str,
+        *,
+        rows: int,
+        columns: int,
+        column_width: Callable[[str, int], float] | None = None,
+        row_height: Callable[[str, int], float] | None = None,
+    ) -> dict[str, str]:
+        """Copy the pictures, shapes and charts over a range, as Excel pastes them.
 
-        Each object whose top-left cell is in ``area`` (on ``source_sheet``, as stored),
+        Each picture or shape whose top-left cell is in ``area`` (on ``source_sheet``, as stored),
         wholly inside it or not, goes ``rows`` and ``columns`` away on this sheet, as Excel
         copies it, alike on both platforms and by both routes (captures ``copies`` and
         ``tests/captures/windows/copies.tsv``): after the drawing's objects (a drawing part made
@@ -2677,20 +2694,89 @@ class Sheet:
         two cells that moves as one (``editAs="oneCell"``) becomes a one-cell anchor of its
         size, as Excel pastes it; on another sheet it stays anchored to two cells.
 
+        A chart goes with a block that reaches to within one cell of each of its edges, unless
+        it is fixed to the sheet (capture ``chart_copy_edges`` and ``tests/captures/xlcraft/``,
+        both platforms): its part copied as stored, with its style and colors parts, but for new
+        ids of its series; its frame numbered as a picture's, a name that is not Excel's kept.
+        Its references stay as they are, the cells they read copied or not;
+        :meth:`Package.chart` with the copy's part changes them.
+
         Args:
             source_sheet: The sheet holding the drawings, as stored.
             area: The cells copied (``"E7:I11"``).
             rows: How many rows down (negative: up) the copies go.
             columns: How many columns right (negative: left) the copies go.
+            column_width: A column's width in points, by the sheet's name and the column's
+                number (1-based), as the caller measures it on the edit's platform: needed for a
+                chart anchored to one cell, or copied on its own sheet where it moves but does
+                not size with its cells (``editAs="oneCell"``).
+            row_height: A row's height in points, by the sheet's name and the row's number.
+
+        Returns:
+            Each chart part that went along, and its copy's part, in the drawing's order.
 
         Raises:
             KeyError: No such sheet.
-            ValueError: An area that is not a range, or one moved off the grid. At the save: a
-                chart, or an object related to a part other than an image, among the objects
-                copied.
+            ValueError: An area that is not a range, or one moved off the grid; a chart whose
+                size is needed and not given, in a group of shapes, showing a pivot table, or
+                related to parts other than its style and colors. At the save: an object related
+                to a part other than an image or a chart among the objects copied.
         """
         source, box = self._copy_source(source_sheet, area, rows, columns)
-        self._drawing_copies.append(DrawingCopy(source, box, rows, columns))
+        copy = DrawingCopy(source, box, rows, columns, source_sheet, column_width, row_height)
+        package = self._package
+        if package is None:
+            raise ValueError("a sheet not from a package")
+        going = charts_going(package._edit, copy, self.part)
+        made = {part: copy_chart(package._edit, part) for part in going}
+        self._drawing_copies.append(dataclasses.replace(copy, charts=made))
+        return made
+
+    def move_drawings(
+        self,
+        source_sheet: str,
+        area: str,
+        *,
+        rows: int,
+        columns: int,
+        column_width: Callable[[str, int], float] | None = None,
+        row_height: Callable[[str, int], float] | None = None,
+    ) -> dict[str, str]:
+        """Move the charts over a range of another sheet to this one, as Excel pastes a cut block.
+
+        The charts :meth:`copy_drawings` would copy, written as it writes them, and the originals
+        gone with their parts, the source's drawing part too once nothing is left in it (capture
+        ``chart_copy_edges`` and ``tests/captures/xlcraft/``, both platforms). Their references
+        stay as they are: :meth:`Package.chart` with the part returned changes those that follow
+        the cells. The arguments are :meth:`copy_drawings`'.
+
+        Returns:
+            Each chart part moved, and its new part, in the drawing's order.
+
+        Raises:
+            KeyError: No such sheet.
+            ValueError: As :meth:`copy_drawings`; this sheet itself as the source; a picture or
+                shape with its top-left cell in the block (how Excel moves one is not recorded).
+        """
+        source, box = self._copy_source(source_sheet, area, rows, columns)
+        if source == self.part:
+            raise ValueError("drawings moved within their sheet keep their parts: move their "
+                             "anchors")  # fmt: skip
+        package = self._package
+        if package is None:
+            raise ValueError("a sheet not from a package")
+        copy = DrawingCopy(source, box, rows, columns, source_sheet, column_width, row_height)
+        going = charts_going(package._edit, copy, self.part)
+        text, related = moving(package._edit, copy)
+        made = {part: copy_chart(package._edit, part) for part in going}
+        if made:
+            self._drawing_copies.append(
+                dataclasses.replace(copy, charts=made, held=text, held_rels=related))  # fmt: skip
+        left = package.sheet(source_sheet)
+        for part in going:
+            left._chart_removes.append([part])
+            package._chart_changes.pop(part, None)
+        return made
 
     def _copy_source(
         self, sheet: str, area: str, rows: int, columns: int
@@ -4613,6 +4699,7 @@ class Chart:
         kind: Literal["auto", "text", "date"] | None = None,
         log_base: float | Literal["auto"] | None = None,
         crosses: Literal["auto"] | None = None,
+        major_tick_mark: Literal["none", "out", "in", "cross"] | None = None,
     ) -> None:
         """Change the axis at ``where``: removed, its gridlines, kind, bounds, units, order.
 
@@ -4628,10 +4715,11 @@ class Chart:
         it moving to the other side; ``log_base`` gives a value axis a logarithmic scale.
         ``"auto"`` takes a bound, a unit or the logarithmic scale back out, for Excel to work
         out; ``crosses="auto"`` leaves where the axis crosses the other unsaid, as Excel's
-        Insert > Combo writes its charts. Gridlines added to a stored chart without a style part
-        have no look, as Excel writes them (``tests/captures/xlcraft/``). Checked when the
-        package is written: ``KeyError`` for a place without an axis, ``ValueError`` for a chart
-        of another style.
+        Insert > Combo writes its charts; ``major_tick_mark`` sets its major tick marks
+        (``none`` on the secondary axes of Insert > Combo, capture ``chart_features``).
+        Gridlines added to a stored chart without a style part have no look, as Excel writes
+        them (``tests/captures/xlcraft/``). Checked when the package is written: ``KeyError``
+        for a place without an axis, ``ValueError`` for a chart of another style.
 
         Raises:
             ValueError: A character XML cannot hold.
@@ -4640,6 +4728,8 @@ class Chart:
             _xml_text(where, number_format)
         if kind not in (None, "auto", "text", "date"):
             raise ValueError(f"an axis's kind is auto, text or date: {kind!r}")
+        if major_tick_mark not in (None, "none", "out", "in", "cross"):
+            raise ValueError(f"tick marks are none, out, in or cross: {major_tick_mark!r}")
         if crosses not in (None, "auto"):
             raise ValueError(f"where an axis crosses is auto: {crosses!r} is not recorded")
         if log_base is not None and log_base != "auto" and not 2 <= log_base <= 1000:
@@ -4648,7 +4738,8 @@ class Chart:
                   "minor_gridlines": minor_gridlines, "kind": kind, "min": min, "max": max,
                   "major_unit": major_unit, "minor_unit": minor_unit,
                   "reversed": reversed, "number_format": number_format,
-                  "log_base": log_base, "crosses": crosses}  # fmt: skip
+                  "log_base": log_base, "crosses": crosses,
+                  "major_tick_mark": major_tick_mark}  # fmt: skip
         self._changes().axes.setdefault(where, {}).update(
             {k: v for k, v in values.items() if v is not None}
         )

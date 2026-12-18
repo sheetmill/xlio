@@ -27,8 +27,8 @@ Ctrl+V, and ``Range.Copy`` with a destination; captures ``copies`` and
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
 
 from xlio import _fresh
 from xlio._clear import Box, parse_box, ref_of
@@ -53,6 +53,7 @@ from xlio._notes_write import (
 )
 from xlio._pictures_write import (
     AFTER,
+    CHART,
     DRAWING,
     DRAWING_TYPE,
     IMAGE,
@@ -528,12 +529,23 @@ def _copy_thread(edit: PackageEdit, part: str, source: bytes, *, author_id: str,
 
 @dataclass(frozen=True)
 class DrawingCopy:
-    """The drawings anchored in ``area`` on sheet part ``source``, moved by the offset."""
+    """The drawings anchored in ``area`` on sheet part ``source``, moved by the offset.
+
+    ``charts`` maps each chart part that goes along to its copy, made already. ``held``, for a
+    block moved, is the source's drawing part as it was, whose charts are gone by the time the
+    copy is written.
+    """
 
     source: str
     area: Box
     rows: int
     columns: int
+    source_sheet: str = ""
+    column_width: Size | None = None
+    row_height: Size | None = None
+    charts: Mapping[str, str] = field(default_factory=dict)
+    held: bytes | None = None
+    held_rels: Mapping[str, str] = field(default_factory=dict)
 
 
 _ANCHOR = re.compile(rb"<xdr:(twoCellAnchor|oneCellAnchor|absoluteAnchor)\b[^>]*>.*?</xdr:\1>",
@@ -549,28 +561,180 @@ def _from_cell(anchor: bytes) -> tuple[int, int] | None:
     return int(m[5]) + 1, int(m[3]) + 1
 
 
+_EMU = 12_700  # in a point
+CHART_TYPE = "application/vnd.openxmlformats-officedocument.drawingml.chart+xml"
+_STYLE = "http://schemas.microsoft.com/office/2011/relationships/chartStyle"
+_COLORS = "http://schemas.microsoft.com/office/2011/relationships/chartColorStyle"
+_OWN = {_STYLE: ("style", "application/vnd.ms-office.chartstyle+xml"),
+        _COLORS: ("colors", "application/vnd.ms-office.chartcolorstyle+xml")}  # fmt: skip
+_ONE_CELL = re.compile(rb'<xdr:twoCellAnchor\b[^>]*\beditAs="oneCell"')
+_LOCKS = b"<xdr:cNvGraphicFramePr><a:graphicFrameLocks/></xdr:cNvGraphicFramePr>"
+_FRAME_ID = re.compile(rb'<c:chart\b[^>]*?\br:id="([^"]*)"')
+
+
+def _need(size: Size | None, what: str) -> Size:
+    if size is None:
+        raise ValueError(f"a chart's size is measured here: give {what}")
+    return size
+
+
+def _end(copy: DrawingCopy, start: tuple[int, int], ext: tuple[int, int]) -> tuple[int, int]:
+    """The last cell (row, column) an object of size ``ext`` from a cell's corner covers."""
+    sizes = (_need(copy.row_height, "row_height"), _need(copy.column_width, "column_width"))
+    out = []
+    for size, first, length in zip(sizes, start, (ext[1], ext[0]), strict=True):
+        left, at = length / _EMU, first
+        while (left := left - size(copy.source_sheet, at)) > 1e-6 and at < _MAX_ROW:
+            at += 1
+        out.append(at)
+    return out[0], out[1]
+
+
+def _covered(anchor: bytes, copy: DrawingCopy) -> Box | None:
+    """The cells a chart's anchor covers, or ``None`` for one fixed to the sheet."""
+    if anchor.startswith(b"<xdr:absoluteAnchor") or re.match(
+            rb'<xdr:twoCellAnchor\b[^>]*\beditAs="absolute"', anchor):  # fmt: skip
+        return None
+    start = _from_cell(anchor)
+    if start is None:
+        raise ValueError("a drawing not as Excel writes it")
+    if anchor.startswith(b"<xdr:oneCellAnchor"):
+        ext = re.search(rb'<xdr:ext cx="(\d+)" cy="(\d+)"/>', anchor)
+        offsets = re.search(
+            rb"<xdr:colOff>(-?\d+)</xdr:colOff>.*?<xdr:rowOff>(-?\d+)", anchor, re.S
+        )
+        if ext is None or offsets is None:
+            raise ValueError("a drawing not as Excel writes it")
+        size = (int(ext[1]) + int(offsets[1]), int(ext[2]) + int(offsets[2]))
+        return (*start, *_end(copy, start, size))
+    to = re.search(rb"<xdr:to>\s*<xdr:col>(\d+)</xdr:col>\s*<xdr:colOff>(-?\d+)</xdr:colOff>\s*"
+                   rb"<xdr:row>(\d+)</xdr:row>\s*<xdr:rowOff>(-?\d+)", anchor)  # fmt: skip
+    if to is None:
+        raise ValueError("a drawing not as Excel writes it")
+    col, col_off, row, row_off = (int(to[k]) for k in range(1, 5))
+    return (*start, row + (row_off > 0), col + (col_off > 0))
+
+
+def charts_going(edit: PackageEdit, copy: DrawingCopy, part: str) -> list[str]:
+    """The chart parts that go with the block to sheet ``part``, in the drawing's order.
+
+    A chart goes with a block that reaches to within one cell of each of its edges, unless it is
+    fixed to the sheet (capture ``chart_copy_edges``, both platforms).
+
+    Raises:
+        ValueError: One of a kind whose copy is not recorded, or a size needed and not given.
+    """
+    drawing = drawing_of(edit, copy.source)
+    if drawing is None:
+        return []
+    text = edit.read(drawing)
+    _check_root(text)
+    related = {r: t for r, typ, t, ext in edit.relationships(drawing) if not ext and typ == CHART}
+    out = []
+    for m in _ANCHOR.finditer(text):
+        rid = _FRAME_ID.search(m[0])
+        if rid is None or rid[1].decode() not in related:
+            continue
+        held = _covered(m[0], copy)
+        box = copy.area
+        if held is None or not (box[0] - 1 <= held[0] and held[2] <= box[2] + 1
+                                and box[1] - 1 <= held[1] and held[3] <= box[3] + 1):  # fmt: skip
+            continue
+        chart = related[rid[1].decode()]
+        if b"<xdr:grpSp" in m[0]:
+            raise ValueError("a chart in a group of shapes: how Excel copies it is not recorded")
+        if re.search(rb"<(?:[\w.-]+:)?pivotSource\b", edit.read(chart)):
+            raise ValueError("a pivot chart: how Excel copies it is not recorded")
+        moved((held[0], held[1], held[2], held[3]), copy.rows, copy.columns)
+        if part == copy.source and _ONE_CELL.match(m[0]):
+            _measured(m[0], copy)  # the sizes it needs at the save are given
+        out.append(chart)
+    return out
+
+
+def moving(edit: PackageEdit, copy: DrawingCopy) -> tuple[bytes, dict[str, str]]:
+    """The source's drawing part as it is and its charts, for a block moved to another sheet.
+
+    Raises:
+        ValueError: Anything but a chart anchored in the block: how Excel moves it is not
+            recorded.
+    """
+    drawing = drawing_of(edit, copy.source)
+    if drawing is None:
+        return b"", {}
+    text = edit.read(drawing)
+    related = {r: t for r, typ, t, ext in edit.relationships(drawing) if not ext and typ == CHART}
+    for m in _ANCHOR.finditer(text):
+        rid = _FRAME_ID.search(m[0])
+        at = _from_cell(m[0])
+        if (rid is None or rid[1].decode() not in related) and (
+            at is not None and _inside(copy.area, at)
+        ):
+            raise ValueError("a picture or shape in a block moved to another sheet: how Excel "
+                             "moves it is not recorded")  # fmt: skip
+    return text, related
+
+
+def copy_chart(edit: PackageEdit, part: str) -> str:
+    """A copy of a chart part, its style and colors parts copied with it; its name.
+
+    As Excel copies it (captures ``chart_copy_edges`` and, of xlcraft's, ``chart_copy``): byte for
+    byte but for its series' ids (``c16:uniqueId``), which get one new random tail.
+
+    Raises:
+        ValueError: A chart related to another part (shapes drawn in it, an embedded workbook).
+    """
+    own = edit.relationships(part)
+    for _, kind, _, external in own:
+        if external or kind not in (_STYLE, _COLORS):
+            raise ValueError(f"{part}: a chart related to a part other than its style and "
+                             "colors: how Excel copies it is not recorded")  # fmt: skip
+    made = edit.free_name("xl/charts/chart{}.xml")
+    number = made.removeprefix("xl/charts/chart").removesuffix(".xml")
+    tail = _uid().encode()[9:]
+    data = re.sub(rb'(<c16:uniqueId val="\{[0-9A-Fa-f]{8})-[^"]*(")',
+                  lambda m: m[1] + tail + m[2], edit.read(part))  # fmt: skip
+    edit.add(made, data, CHART_TYPE)
+    for _, kind, target, _ in own:
+        stem, content_type = _OWN[kind]
+        name = f"xl/charts/{stem}{number}.xml"
+        name = name if not edit.exists(name) else edit.free_name(f"xl/charts/{stem}{{}}.xml")
+        edit.add(name, edit.read(target), content_type)
+        edit.relate(made, name, kind)
+    return made
+
+
 def copy_drawings(edit: PackageEdit, part: str, copy: DrawingCopy) -> Stage:
     """Copy ``copy``'s drawings to sheet ``part``'s drawing; the sheet's hooks and inserts.
 
     Raises:
-        ValueError: A chart or an object related to a part other than an image among the
+        ValueError: An object related to a part other than an image or a chart among the
             drawings copied, a drawing not as Excel writes it, or one leaving the sheet.
     """
     source = drawing_of(edit, copy.source)
-    if source is None:
+    if source is None and copy.held is None:
         return {}, {}
-    source_text = edit.read(source)
+    if copy.held is not None:
+        source_text, source_rels = copy.held, dict(copy.held_rels)
+    else:
+        assert source is not None
+        source_text = edit.read(source)
+        source_rels = {r: t for r, typ, t, ext in edit.relationships(source)
+                       if not ext and typ in (IMAGE, CHART)}  # fmt: skip
     _check_root(source_text)
-    source_rels = {
-        r: t for r, typ, t, ext in edit.relationships(source) if not ext and typ == IMAGE
-    }
     chosen = []
     for m in _ANCHOR.finditer(source_text):
+        frame = _FRAME_ID.search(m[0])
+        if frame is not None and frame[1].decode() in source_rels:  # a chart: by its whole box
+            if source_rels[frame[1].decode()] in copy.charts:
+                chosen.append(m)
+            continue
         at = _from_cell(m[0])
         if at is None or not _inside(copy.area, at):
             continue
         if b"<xdr:graphicFrame" in m[0] or b"/chart" in m[0]:
-            raise ValueError("xlio copies no charts")
+            raise ValueError("a slicer, a timeline or a newer chart: how Excel copies it is not "
+                             "recorded")  # fmt: skip
         rids = set(re.findall(rb'\br:(?:embed|link|id)="([^"]*)"', m[0]))
         if any(r.decode() not in source_rels for r in rids):
             raise ValueError("a drawing related to a part other than an image")
@@ -592,6 +756,8 @@ def copy_drawings(edit: PackageEdit, part: str, copy: DrawingCopy) -> Stage:
     added = b""
     for m in chosen:
         anchor = m[0]
+        frame = _FRAME_ID.search(anchor)
+        chart = copy.charts.get(source_rels[frame[1].decode()]) if frame is not None else None
 
         def marker(mm: re.Match[bytes]) -> bytes:
             col, row = int(mm[3]) + copy.columns, int(mm[5]) + copy.rows
@@ -602,10 +768,13 @@ def copy_drawings(edit: PackageEdit, part: str, copy: DrawingCopy) -> Stage:
         anchor = _MARKER.sub(marker, anchor)
         if same and m[1] == b"twoCellAnchor" and b'editAs="oneCell"' in anchor[:60]:
             ext = re.search(rb"<a:ext\s+cx=\"(\d+)\"\s+cy=\"(\d+)\"\s*/>", anchor)
-            if ext is not None:
+            size = (ext[1], ext[2]) if ext is not None else None
+            if chart is not None:  # a frame's own size is 0: its cells' is
+                size = _measured(m[0], copy)
+            if size is not None:
                 anchor = re.sub(rb"^<xdr:twoCellAnchor\b[^>]*>", b"<xdr:oneCellAnchor>", anchor)
                 anchor = re.sub(rb"<xdr:to>.*?</xdr:to>",
-                                b'<xdr:ext cx="' + ext[1] + b'" cy="' + ext[2] + b'"/>', anchor,
+                                b'<xdr:ext cx="' + size[0] + b'" cy="' + size[1] + b'"/>', anchor,
                                 count=1, flags=re.S)  # fmt: skip
                 anchor = anchor[: -len(b"</xdr:twoCellAnchor>")] + b"</xdr:oneCellAnchor>"
 
@@ -624,6 +793,12 @@ def copy_drawings(edit: PackageEdit, part: str, copy: DrawingCopy) -> Stage:
         anchor = re.sub(rb"<xdr:cNvPr\b[^>]*>", renumber, anchor)
         anchor = re.sub(rb'(<a16:creationId\b[^>]*?\bid=")[^"]*(")',
                         lambda mm: mm[1] + _uid().encode() + mm[2], anchor)  # fmt: skip
+
+        if chart is not None:
+            own = edit.relate(drawing, chart, CHART).encode()
+            anchor = re.sub(rb'(<c:chart\b[^>]*?\br:id=")[^"]*', rb"\g<1>" + own, anchor)
+            added += anchor.replace(b"<xdr:cNvGraphicFramePr/>", _LOCKS)
+            continue
 
         def image(mm: re.Match[bytes]) -> bytes:
             target = source_rels[mm[2].decode()]
@@ -648,6 +823,21 @@ def copy_drawings(edit: PackageEdit, part: str, copy: DrawingCopy) -> Stage:
         return b"<" + prefix + b'drawing r:id="' + made.encode() + b'"/>'
 
     return {}, {"drawing": (AFTER, insert)}
+
+
+def _measured(anchor: bytes, copy: DrawingCopy) -> tuple[bytes, bytes]:
+    """The size of a two-cell anchor, in EMU, by the sizes of the cells it covers."""
+    markers = re.findall(
+        rb"<xdr:col>(\d+)</xdr:col>\s*<xdr:colOff>(-?\d+)</xdr:colOff>\s*<xdr:row>(\d+)</xdr:row>"
+        rb"\s*<xdr:rowOff>(-?\d+)", anchor)  # fmt: skip
+    (col, col_off, row, row_off), (to_col, to_off, to_row, to_row_off) = (
+        tuple(int(x) for x in m) for m in markers)  # fmt: skip
+    width = sum(_need(copy.column_width, "column_width")(copy.source_sheet, k)
+                for k in range(col + 1, to_col + 1))  # fmt: skip
+    height = sum(_need(copy.row_height, "row_height")(copy.source_sheet, k)
+                 for k in range(row + 1, to_row + 1))  # fmt: skip
+    return (b"%d" % round(width * _EMU + to_off - col_off),
+            b"%d" % round(height * _EMU + to_row_off - row_off))  # fmt: skip
 
 
 def _check_root(text: bytes) -> re.Match[bytes]:

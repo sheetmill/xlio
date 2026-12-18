@@ -1,0 +1,356 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261218-095220-chart-copy",
+ "package": "xlcraft",
+ "purpose": "xlcraft charts: charts copied with a sheet, copied or moved with a block",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_sheet",
+     "sheet": "Data",
+     "after": "Other",
+     "id": "sheet_data_0"
+    },
+    {
+     "op": "save_as",
+     "name": "sheet_data.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_sheet",
+     "sheet": "Other",
+     "after": "Other",
+     "id": "sheet_other_0"
+    },
+    {
+     "op": "save_as",
+     "name": "sheet_other.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_sheet",
+     "sheet": "Data",
+     "after": "Other",
+     "id": "sheet_twice_0"
+    },
+    {
+     "op": "copy_sheet",
+     "sheet": "Data",
+     "after": "Other",
+     "id": "sheet_twice_1"
+    },
+    {
+     "op": "save_as",
+     "name": "sheet_twice.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "range": "Data!A1:M18",
+     "destination": "Data!A60",
+     "id": "copy_both_0"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_both.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "range": "Data!E1:M18",
+     "destination": "Data!P1",
+     "id": "copy_chart_0"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_chart.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "range": "Data!E1:G6",
+     "destination": "Data!P1",
+     "id": "copy_corner_0"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "range": "Data!A1:M18",
+     "destination": "Other!P30",
+     "id": "copy_both_across_0"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_both_across.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "range": "Data!E1:M18",
+     "destination": "Other!P30",
+     "id": "copy_chart_across_0"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_chart_across.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "range": "Data!E19:M36",
+     "destination": "Other!P30",
+     "id": "copy_far_across_0"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_far_across.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "copy_range",
+     "range": "Data!A1:C8",
+     "destination": "Data!A60",
+     "id": "copy_data_0"
+    },
+    {
+     "op": "save_as",
+     "name": "copy_data.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!A1:M18",
+     "destination": "Data!A60",
+     "id": "cut_both_0"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_both.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E1:M18",
+     "destination": "Data!P1",
+     "id": "cut_chart_0"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_chart.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!A1:M18",
+     "destination": "Other!P30",
+     "id": "cut_both_across_0"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_both_across.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "chart_copy_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E1:M18",
+     "destination": "Other!P30",
+     "id": "cut_chart_across_0"
+    },
+    {
+     "op": "save_as",
+     "name": "cut_chart_across.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

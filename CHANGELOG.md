@@ -76,8 +76,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   markers without a color, an added series without a color of its own.
 - `xlio.edit.Chart.set_axis` also gives a value axis a logarithmic scale (`log_base`), and takes
   a bound, a unit or that scale back out with `"auto"`; `crosses="auto"` leaves out where an axis
-  crosses, as Insert > Combo does. `set_series(where, color=...)` sets a series' fill color, or
+  crosses, as Insert > Combo does, and `major_tick_mark` sets its major tick marks. `set_series(where, color=...)` sets a series' fill color, or
   gives it back Excel's automatic one (`"auto"`).
+- `xlio.edit.Sheet.move_drawings(source_sheet, area, rows=..., columns=...)` moves the charts over
+  a block of cells cut to another sheet, and returns each chart part with its new one.
 - `xlio.edit.Chart.remove_series(where)` removes a series and `remove_format(where)` a series' own
   formatting, as Excel does for a series given other cells; `xlio.edit.Sheet.remove_chart(name)`
   removes a chart with its parts.
@@ -92,6 +94,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for a chart part no sheet's drawing shows, such as one in a drawing no sheet relates.
 
 ### Changed
+- `xlio.edit.Sheet.copy_drawings` copies the charts over the range too, with their style and
+  colors parts, instead of refusing it, and returns each chart part with its copy's (`dict[str,
+  str]`) where it returned nothing. A chart goes with a block that reaches to within one cell of
+  each of its edges, as Excel copies it. `column_width` and `row_height`, as `copy_comments` takes
+  them, measure a chart whose size must be known.
 - `Chart.references` lists the ranges a chart's extensions hold as `sqref` (`c15:formulaRef`,
   `c15:fullRef`) as well as each `f`, each with its place and no cache, and `Chart.set_reference`
   writes them as it writes an `f`.

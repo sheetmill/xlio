@@ -3,10 +3,10 @@
     uv run python -m capture.sibling_captures copy XLCRAFT
 
 Copies ``FILES``, and the workbooks ``BOOKS``, as committed in a checkout of `xlcraft
-<https://github.com/sheetmill/xlcraft>`_ (``git show HEAD:tests/captures/...``), byte for byte, into
-``tests/captures/xlcraft/`` and ``tests/files/xlcraft/``, where its own scripts
-(``capture/chart_data_rule.py`` and ``capture/chart_change.py`` there) say how Excel was driven.
-Drives nothing itself.
+<https://github.com/sheetmill/xlcraft>`_ (``git show HEAD:tests/captures/...``), byte for byte,
+into ``tests/captures/xlcraft/`` and ``tests/files/xlcraft/``, where its own scripts
+(``capture/chart_data_rule.py``, ``chart_change.py`` and ``chart_copy.py`` there) say how Excel
+was driven. Drives nothing itself.
 """
 
 from __future__ import annotations
@@ -19,9 +19,10 @@ from capture import cli
 ROOT = Path(__file__).resolve().parent.parent / "tests" / "captures" / "xlcraft"
 FILES = ("chart_data_rule_mac.tsv", "windows/chart_data_rule.tsv",
          "windows/chart_data_rule.job.json", "chart_change_mac.tsv", "windows/chart_change.tsv",
-         "windows/chart_change.job.json")  # fmt: skip
+         "windows/chart_change.job.json", "chart_copy_mac.tsv", "windows/chart_copy.tsv",
+         "windows/chart_copy.job.json")  # fmt: skip
 
-BOOKS = ("chart_change_excel_mac.xlsx",)
+BOOKS = ("chart_change_excel_mac.xlsx", "chart_copy_base.xlsx")
 BOOKS_ROOT = ROOT.parent.parent / "files" / "xlcraft"
 
 
