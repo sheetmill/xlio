@@ -10,18 +10,20 @@ legend on the right) as ``chart_template`` does, or a stacked or 100% stacked on
 gallery's next items), makes one change, and saves an ``.xlsx`` copy: a legend at each position (Top
 Right in the Format Legend pane, by Tab and Down) or none, the chart title none, a typed text or a
 typed cell reference, or added back (with a typed text); an axis removed; gridlines removed or
-added; data labels at each position, a callout (Windows only) or none; an axis title; the
-horizontal axis a text or a date axis, or in reverse order (its Format Axis pane, by Tab); and a
-line chart with markers and the scatter charts with smooth or straight lines (their galleries'
-items; the Mac's insert its Line or X Y (Scatter) item, then the chart type). On Windows by the
-Chart Design tab's key tips (``press_keys``: Alt, JC, then
-Add Chart Element, A, and its menus); on the Mac, whose menu bar has no Add Chart Element, through
-AppleScript's object model of the chart (``has legend``, ``position of legend object``, ``has
-title``, ``chart title text``, ``formula`` of the title, ``chart type``, ``set has axis``, an
-axis's gridlines, title, category type and reverse order, ``apply data labels`` and each label's
-position; its ``set chart element``,
-Add Chart Element's command, is not understood there). Recorded per case as for ``chart_template``.
-Nothing here drives Excel unless told to.
+added; data labels at each position, a callout (Windows only) or none; an axis title; the horizontal
+axis a text or a date axis, or in reverse order (its Format Axis pane, by Tab); the vertical axis's
+bounds and units (its pane, reached by the Format tab's Chart Elements list and Format Selection);
+the Combo gallery's column and line chart, the line on a secondary axis or not (``A6:C14``, two
+series; the Mac's series made a line, on the secondary axis); and a line chart with markers and the
+scatter charts with smooth or straight lines (their galleries' items; the Mac's insert its Line or X
+Y (Scatter) item, then the chart type). On Windows by the Chart Design tab's key tips
+(``press_keys``: Alt, JC, then Add Chart Element, A, and its menus); on the Mac, whose menu bar has
+no Add Chart Element, through AppleScript's object model of the chart (``has legend``, ``position of
+legend object``, ``has title``, ``chart title text``, ``formula`` of the title, ``chart type``,
+``set has axis``, an axis's gridlines, title, category type, reverse order, bounds and units,
+``apply data labels`` and each label's position, a series' chart type and axis group; its ``set
+chart element``, Add Chart Element's command, is not understood there). Recorded per case as for
+``chart_template``. Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -94,6 +96,50 @@ def _labels(position: str) -> str:
 # horizontal axis's Format Axis pane (Axes > More Axis Options: its axis type four Tabs on, its
 # reverse order seven); the line and scatter galleries' other items
 _PANE_AXIS = [*_ADD, "X", _W, "M", {"wait": 2}]
+# the vertical axis's Format Axis pane: Format > Chart Elements (E), its list, the first item
+# beginning with V (Vertical (Value) Axis), then Format Selection (M)
+_PANE_VALUE = [
+    {"key": "alt"},
+    "J",
+    _W,
+    "A",
+    _W,
+    "E",
+    _W,
+    {"chord": ["alt", "down"]},
+    _W,
+    "V",
+    _W,
+    {"key": "enter"},
+    _W,
+    {"key": "alt"},
+    "J",
+    _W,
+    "A",
+    _W,
+    "M",
+    {"wait": 2},
+]
+
+
+def _tabs(n: int) -> list[object]:
+    """``n`` Tabs, a second apart: the pane loses keys sent faster."""
+    return [x for _ in range(n) for x in ({"key": "tab"}, _W)]
+
+
+def _bound(tabs: int, value: str, name: str) -> list[object]:
+    """The value axis's pane, ``tabs`` Tabs on, pictured, ``value`` typed and committed by Tab."""
+    return [
+        *_PANE_VALUE,
+        *_tabs(tabs),
+        {"picture": name},
+        value,
+        {"key": "tab"},
+        _W,
+        {"key": "escape"},
+    ]
+
+
 _LINE = chart_template.CASES["lineChart"][1][:2]
 _SCATTER = chart_template.CASES["scatterChart"][1][:2]
 CASES.update({
@@ -129,15 +175,28 @@ CASES.update({
                                             "Total", {"key": "enter"}, _W],
                          "set has title of c to false\nset has title of c to true\n"
                          'set chart title text of chart title of c to "Total"\n'),
-    "axis_cat_text": ("A1:B4", _INSERT, [*_PANE_AXIS, *[{"key": "tab"}] * 4, {"key": "down"}, _W,
+    "axis_cat_text": ("A1:B4", _INSERT, [*_PANE_AXIS, *_tabs(4), {"key": "down"}, _W,
                                          {"key": "escape"}],
                       f"set category type of {_axis('cat')} to category scale\n"),
-    "axis_cat_date": ("A1:B4", _INSERT, [*_PANE_AXIS, *[{"key": "tab"}] * 4, {"key": "down"},
+    "axis_cat_date": ("A1:B4", _INSERT, [*_PANE_AXIS, *_tabs(4), {"key": "down"}, _W,
                                          {"key": "down"}, _W, {"key": "escape"}],
                       f"set category type of {_axis('cat')} to time scale\n"),
-    "axis_cat_reversed": ("A1:B4", _INSERT, [*_PANE_AXIS, *[{"key": "tab"}] * 7,
-                                             {"key": "space"}, _W, {"key": "escape"}],
+    "axis_cat_reversed": ("A1:B4", _INSERT, [*_PANE_AXIS, *_tabs(7), {"key": "space"}, _W,
+                                             {"key": "escape"}],
                           f"set reverse plot order of {_axis('cat')} to true\n"),
+    # the vertical axis's bounds and units, in the order its pane shows them
+    **{f"axis_val_{name}": ("A1:B4", _INSERT, _bound(tabs, value, name),
+                            f"set {mac} of {_axis('val')} to {value}\n")
+       for name, tabs, value, mac in [("min", 4, "5", "minimum scale"),
+                                      ("max", 5, "30", "maximum scale"),
+                                      ("major", 6, "4", "major unit"),
+                                      ("minor", 7, "1", "minor unit")]},
+    # the Combo gallery (Insert, SD): Clustered Column - Line, then the same on a secondary axis
+    "combo_line": ("A6:C14", ["SD", _W, {"key": "enter"}], [],
+                   "set chart type of series 2 of c to line chart\n"),
+    "combo_secondary": ("A6:C14", ["SD", _W, {"key": "right"}, {"key": "enter"}], [],
+                        "set chart type of series 2 of c to line chart\n"
+                        "set axis group of series 2 of c to secondary axis\n"),
     # Line with Markers, the gallery's fourth item; the scatter gallery's second to fifth
     "line_markers": ("A1:B4", [*_LINE, *[{"key": "right"}] * 3, {"key": "enter"}], [],
                      "set chart type of c to line markers\n"),
