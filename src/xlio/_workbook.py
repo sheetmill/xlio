@@ -1318,6 +1318,21 @@ class Workbook:
         """The shared string table, plain text (phonetic runs left out), read once."""
         return self._book.shared_strings
 
+    def chart(self, part: str) -> Chart:
+        """The chart part ``part`` (``xl/charts/chart1.xml``) read, whatever shows it or not.
+
+        The same model :attr:`Sheet.charts` gives, a ``chartEx`` part's included, without the
+        drawing object that shows it (``frame`` and ``branch`` are ``None``): for a chart part
+        no sheet's drawing shows, as one in a drawing no sheet relates.
+
+        Raises:
+            KeyError: The package has no such part.
+            PackageError: The part is not a chart.
+        """
+        if part not in self.parts:
+            raise KeyError(f"no part {part!r}")
+        return read_chart(self.parts.read(part), part, self._book.package.limits.max_cells)
+
     @property
     def rich_strings(self) -> Sequence[RichString]:
         """The shared string table with runs and phonetic guides, read once.

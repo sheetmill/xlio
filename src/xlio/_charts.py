@@ -236,7 +236,11 @@ class ChartTitle:
 
 @dataclass(frozen=True, slots=True)
 class ChartReference:
-    """A reference anywhere in the chart (each ``f``, extensions included) and its cache."""
+    """A reference anywhere in the chart, and its cache.
+
+    Each ``f``, extensions included, and each range an extension holds as ``sqref``
+    (``c15:formulaRef``, ``c15:fullRef``), which has no cache.
+    """
 
     where: str
     text: str
@@ -260,7 +264,7 @@ class Chart:
         style: ``c:style``, or ``None``.
         pivot_source: The pivot table a pivot chart shows (``pivotSource/name``), or ``None``.
         references: Every reference in the part, in file order (series, titles, labels,
-            extensions).
+            extensions, and the ranges extensions hold as ``sqref``).
         unparsed: The elements under a modelled one that the model does not hold.
         frame: The drawing object that shows it (its name, id and anchor), or ``None``.
         chartex: Whether it is a chart of Excel 2016's newer kinds (``cx:chartSpace``, a
@@ -483,7 +487,7 @@ def read_chart(data: bytes, part: str, limit: int) -> Chart:
 
     if root.tag == f"{{{CX}}}chartSpace":  # a chartEx part: its references, the rest kept
         for e in root.iter():
-            if e.tag == f"{{{CX}}}f":
+            if e.tag == f"{{{CX}}}f" or local(e.tag) == "sqref":
                 r.references.append(ChartReference(at(e), e.text or ""))
         for c in root:
             r.skip(c, at(c))
@@ -493,6 +497,9 @@ def read_chart(data: bytes, part: str, limit: int) -> Chart:
     # every reference, with the cache beside it
     parents = {id(c): p for p in root.iter() for c in p}
     for e in root.iter():
+        if local(e.tag) == "sqref":  # an extension's range (c15:formulaRef, c15:fullRef)
+            r.references.append(ChartReference(at(e), e.text or ""))
+            continue
         if local(e.tag) != "f":
             continue
         holder = parents.get(id(e))
@@ -778,11 +785,11 @@ def with_changes(
 ) -> bytes:
     """The part with the changes given, every other byte as stored.
 
-    ``references``: an ``f`` element's place to its text. ``caches``: a data element's place
-    (``.../ser/val``) to the cache its reference is to hold, ``None`` for none. ``contents``: a
-    data element's place to what it is to hold. ``extensions``: (an element's place, an ``ext``
-    uri) to the extension to write there, ``None`` to remove it. ``removals``: the places of
-    elements to remove whole.
+    ``references``: an ``f`` or ``sqref`` element's place to its text. ``caches``: a data
+    element's place (``.../ser/val``) to the cache its reference is to hold, ``None`` for none.
+    ``contents``: a data element's place to what it is to hold. ``extensions``: (an element's
+    place, an ``ext`` uri) to the extension to write there, ``None`` to remove it.
+    ``removals``: the places of elements to remove whole.
 
     Raises:
         KeyError: A place holds no element of the kind a change needs.
@@ -825,7 +832,7 @@ def with_changes(
     for where, text in references.items():
         start, end = span(where, "reference")
         last = where.rpartition("/")[2].partition("[")[0]
-        if last.rpartition(":")[2].rpartition("}")[2] != "f":
+        if last.rpartition(":")[2].rpartition("}")[2] not in ("f", "sqref"):
             raise KeyError(f"{part}: no reference at {where!r}")
         head, stop = inner(start, end)
         stored = data[head:stop]

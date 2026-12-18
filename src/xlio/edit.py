@@ -4204,10 +4204,11 @@ class Chart:
         self.part = part
 
     def set_reference(self, where: str, text: str) -> None:
-        """Give the reference at ``where`` (an ``f`` element) the text ``text``.
+        """Give the reference at ``where`` (an ``f`` or ``sqref`` element) the text ``text``.
 
         The text is written as given, with ``&``, ``<`` and ``>`` escaped. Checked when the
-        package is written: ``KeyError`` where the part has no ``f`` element at ``where``.
+        package is written: ``KeyError`` where the part has no ``f`` or ``sqref`` element at
+        ``where``.
 
         Raises:
             ValueError: The text holds a character XML cannot.

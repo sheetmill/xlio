@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import dataclasses
 import io
+import re
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
@@ -400,3 +402,129 @@ def test_empty_tags_follow_the_stored_cache_s_form():
     cache = _chart(spaced).series[0].val.cache
     assert _charts.with_changes(spaced, "p", caches={f"{SER}/val": cache}) == spaced
     assert _charts.cache_xml(StrCache(None), b"c:", spaced=True) == b"<c:strCache />"
+
+
+_C15_EXT = '<c:ext uri="{02D57815-91ED-43cb-92C2-25804820EDAC}">'
+# Excel's two forms of a range in an extension: a category reference's full range (``fullRef``),
+# and a lost reference's form in a reference element with no ``f`` (``formulaRef``)
+SQREF_PART = (
+    PART.decode()
+    .replace(
+        "</c:multiLvlStrCache></c:multiLvlStrRef>",
+        f"</c:multiLvlStrCache><c:extLst>{_C15_EXT}<c15:fullRef><c15:sqref>Data!$A$2:$B$9"
+        "</c15:sqref></c15:fullRef></c:ext></c:extLst></c:multiLvlStrRef>",
+    )
+    .replace(
+        "<c:tx><c:v>Typed</c:v></c:tx>",
+        f"<c:tx><c:strRef><c:extLst>{_C15_EXT}<c15:formulaRef><c15:sqref>Data!$E$1"
+        "</c15:sqref></c15:formulaRef></c:ext></c:extLst></c:strRef></c:tx>",
+    )
+    .encode()
+)
+FULL = "chart/plotArea/barChart/ser/cat/multiLvlStrRef/extLst/ext/c15:fullRef/c15:sqref"
+FORMULA = "chart/plotArea/barChart/ser/tx/strRef/extLst/ext/c15:formulaRef/c15:sqref"
+
+
+def test_an_extension_s_ranges_are_listed_as_references_without_caches():
+    found = {r.where: r for r in _chart(SQREF_PART).references}
+    assert (found[FULL].text, found[FULL].cache) == ("Data!$A$2:$B$9", None)
+    assert (found[FORMULA].text, found[FORMULA].cache) == ("Data!$E$1", None)
+    places = [r.where for r in _chart(SQREF_PART).references]
+    assert places.index(FORMULA) < places.index(FULL)  # file order
+
+
+def _with_part(data: bytes) -> bytes:
+    """``drawings.xlsx`` with its chart part replaced by ``data``."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(DRAWINGS) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            body = data if info.filename == "xl/charts/chart1.xml" else src.read(info)
+            dst.writestr(info, body, compress_type=zipfile.ZIP_DEFLATED)
+    return out.getvalue()
+
+
+def _set(data: bytes, references: dict[str, str]) -> bytes:
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(data)) as package:
+        for where, text in references.items():
+            package.chart("xl/charts/chart1.xml").set_reference(where, text)
+        package.save_to(out)
+    with zipfile.ZipFile(out) as z:
+        return z.read("xl/charts/chart1.xml")
+
+
+def test_an_extension_s_range_is_set_as_a_reference_is():
+    package = _with_part(SQREF_PART)
+    every = {r.where: r.text for r in _chart(SQREF_PART).references}
+    assert _set(package, every) == SQREF_PART  # each set to its own text: every byte kept
+    moved = _set(package, {FULL: "Data!$A$3:$B$10", FORMULA: "#REF!"})
+    assert moved == SQREF_PART.replace(b"Data!$A$2:$B$9", b"Data!$A$3:$B$10").replace(
+        b"<c15:sqref>Data!$E$1<", b"<c15:sqref>#REF!<"
+    )
+
+
+def _orphaned() -> bytes:
+    """``drawings.xlsx`` with its drawing related from no sheet, as in workbooks where a chart
+    part is in a drawing no sheet shows."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(DRAWINGS) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            body = src.read(info)
+            if info.filename.startswith("xl/worksheets/_rels/"):
+                body = re.sub(rb'<Relationship [^>]*/drawing"[^>]*/>', b"", body)
+            elif re.fullmatch(r"xl/worksheets/sheet\d+\.xml", info.filename):
+                body = re.sub(rb"<drawing [^>]*/>", b"", body)
+            dst.writestr(info, body, compress_type=zipfile.ZIP_DEFLATED)
+    return out.getvalue()
+
+
+def _same(a: xlio.Chart, b: xlio.Chart) -> bool:
+    """The same model, the unparsed elements (each read's own) compared by their places."""
+    return [u.path for u in a.unparsed] == [u.path for u in b.unparsed] and dataclasses.replace(
+        a, unparsed=(), frame=None, branch=None
+    ) == dataclasses.replace(b, unparsed=(), frame=None, branch=None)
+
+
+def test_a_chart_part_is_read_by_its_name_shown_or_not():
+    with xlio.open(DRAWINGS) as book:
+        (shown,) = book["Drawings"].charts
+        read = book.chart("xl/charts/chart1.xml")
+        assert (read.frame, read.branch) == (None, None)
+        assert _same(read, shown)
+    with xlio.open(io.BytesIO(_orphaned())) as book:
+        assert not [c for s in book.sheets for c in s.charts]
+        alone = book.chart("xl/charts/chart1.xml")
+        assert _same(alone, read)
+        assert [r.text for r in alone.references] == ["Drawings!$A$1:$A$4"]
+
+
+def test_a_chart_read_by_its_name_moves_through_the_edit():
+    out = io.BytesIO()
+    with xlio.open(io.BytesIO(_orphaned())) as book:
+        (ref,) = book.chart("xl/charts/chart1.xml").references
+    with xlio.edit.open(io.BytesIO(_orphaned())) as package:
+        package.chart("xl/charts/chart1.xml").set_reference(ref.where, "Drawings!$A$2:$A$5")
+        package.save_to(out)
+    with xlio.open(out) as book:
+        (moved,) = book.chart("xl/charts/chart1.xml").references
+        assert moved.text == "Drawings!$A$2:$A$5"
+
+
+def test_a_chartex_part_is_read_by_its_name_as_a_sheet_reads_it():
+    cx = b'<cx:chartSpace xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex">'
+    cx += b"<cx:chartData><cx:data id='0'><cx:numDim type='val'><cx:f>S!$A$1:$A$3</cx:f>"
+    cx += b"</cx:numDim></cx:data></cx:chartData><cx:chart/></cx:chartSpace>"
+    with xlio.open(io.BytesIO(_with_part(cx))) as book:
+        (shown,) = book["Drawings"].charts
+        read = book.chart("xl/charts/chart1.xml")
+        assert read.chartex
+        assert (read.frame, read.branch) == (None, None)
+        assert _same(read, shown)
+
+
+def test_a_name_that_is_no_part_or_no_chart_is_refused():
+    with xlio.open(DRAWINGS) as book:
+        with pytest.raises(KeyError):
+            book.chart("xl/charts/chart9.xml")
+        with pytest.raises(xlio.PackageError, match="not a chart"):
+            book.chart("xl/workbook.xml")

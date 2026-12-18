@@ -28,8 +28,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Chart.set_data` makes a data element hold a `numRef`, `strRef` or `multiLvlStrRef` with its
   text and cache, a literal or a typed name; `Chart.set_extension` writes, replaces or removes an
   extension in an element's `extLst`. A cache given back as read is written as it was stored.
+- `Workbook.chart(part)` reads any chart part by its name into the same model, a `chartEx`
+  part's included, without the drawing object that shows it (`frame` and `branch` are `None`):
+  for a chart part no sheet's drawing shows, such as one in a drawing no sheet relates.
 
 ### Changed
+- `Chart.references` lists the ranges a chart's extensions hold as `sqref` (`c15:formulaRef`,
+  `c15:fullRef`) as well as each `f`, each with its place and no cache, and `Chart.set_reference`
+  writes them as it writes an `f`.
 - `Sheet.remove_pivot_table` removes a pivot table that a chart shows (a PivotChart) instead of
   refusing it. The chart stays as a plain chart of the cells the table held, as Excel writes it
   when the table is cleared or its rows deleted: its link to the table goes, each series' name
