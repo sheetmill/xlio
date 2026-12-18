@@ -122,11 +122,18 @@ def _times(key: str, count: int) -> list[object]:
 # a column chart's first series, the eighth of its elements
 _SERIES = [*_TAB, "E", _W, *_times("down", 8), {"key": "enter"}, _W]
 _FILL = [*_TAB, "SF", {"wait": 2}]
-# Format Selection's pane: Fill & Line, Fill, from Solid fill down to Automatic
-_PANE_AUTO = [*_SERIES, *_TAB, "M", {"wait": 2}, *_times("tab", 2), *_times("left", 2),
-              {"key": "enter"}, _W, *_times("tab", 1), {"key": "enter"}, _W, *_times("tab", 1),
-              {"picture": "pane"}, *_times("down", 4), {"picture": "auto"},
-              {"key": "escape"}]  # fmt: skip
+
+
+def _pane_auto(opened: bool) -> list[object]:
+    """Format Selection's pane: Fill & Line, Fill, from Solid fill down to Automatic.
+
+    Excel keeps the Fill section open from one workbook to the next (``opened``).
+    """
+    section: list[object] = [] if opened else [{"key": "enter"}, _W]
+    return [*_SERIES, *_TAB, "M", {"wait": 2}, *_times("tab", 2), *_times("left", 2),
+            {"key": "enter"}, _W, *_times("tab", 1), *section, *_times("tab", 1),
+            {"picture": "pane"}, *_times("down", 4), {"picture": "auto"},
+            {"key": "escape"}]  # fmt: skip
 
 
 def _edit(*fields: tuple[str, str]) -> list[object]:
@@ -135,7 +142,9 @@ def _edit(*fields: tuple[str, str]) -> list[object]:
                           {"chord": ["alt", "e"]}, {"wait": 2}]  # fmt: skip
     for letter, text in fields:
         keys += [{"chord": ["alt", letter]}, _W, text, _W]
-    return [*keys, {"picture": "edit"}, {"key": "enter"}, _W, {"key": "enter"}, _W]
+    # the focus is back on Edit: the series' list takes it, so that Enter is OK
+    return [*keys, {"picture": "edit"}, {"key": "enter"}, _W, {"chord": ["alt", "s"]}, _W,
+            {"picture": "data"}, {"key": "enter"}, _W]  # fmt: skip
 
 
 _VALUES = _edit(("v", "=Data!$D$2:$D$8"))
@@ -143,8 +152,8 @@ _XY = _edit(("y", "=Data!$D$2:$D$5"))
 # case: the Mac's case whose chart it starts from (none: the workbook's), the chart and the keys
 WINDOWS: dict[str, tuple[str | None, str, list[object]]] = {
     "none": (None, "Columns", []),
-    "auto": (None, "Columns", _PANE_AUTO),
-    "outlined_auto": ("outlined_set", "Columns", _PANE_AUTO),
+    "auto": (None, "Columns", _pane_auto(False)),
+    "outlined_auto": ("outlined_set", "Columns", _pane_auto(True)),
     "menu_color": (None, "Columns", [*_SERIES, *_FILL, *_times("down", 3), {"key": "enter"}]),
     "menu_auto": (None, "Columns", [*_SERIES, *_FILL, "A", _W]),
     "reset": (None, "Columns", [*_SERIES, *_TAB, "V", _W]),

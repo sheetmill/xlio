@@ -1,0 +1,880 @@
+{
+ "schema": 1,
+ "job_id": "xlcraft-20261218-103439-drawing-cut",
+ "package": "xlcraft",
+ "purpose": "xlcraft drawings: which drawings a block cut within a sheet takes along",
+ "requires": {
+  "edition": "Microsoft 365"
+ },
+ "workbooks": [
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "save_as",
+     "name": "none.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C2:G9",
+     "destination": "Data!L2",
+     "id": "around_0"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C22:G29",
+     "destination": "Data!L22",
+     "id": "around_1"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C42:G49",
+     "destination": "Data!L42",
+     "id": "around_2"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C62:G69",
+     "destination": "Data!L62",
+     "id": "around_3"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C82:G89",
+     "destination": "Data!L82",
+     "id": "around_4"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C102:G109",
+     "destination": "Data!L102",
+     "id": "around_5"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C122:G129",
+     "destination": "Data!L122",
+     "id": "around_6"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C142:G149",
+     "destination": "Data!L142",
+     "id": "around_7"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C162:G169",
+     "destination": "Data!L162",
+     "id": "around_8"
+    },
+    {
+     "op": "save_as",
+     "name": "around.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D3:F8",
+     "destination": "Data!L3",
+     "id": "exact_0"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D23:F28",
+     "destination": "Data!L23",
+     "id": "exact_1"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D43:F48",
+     "destination": "Data!L43",
+     "id": "exact_2"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D63:F68",
+     "destination": "Data!L63",
+     "id": "exact_3"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D83:F88",
+     "destination": "Data!L83",
+     "id": "exact_4"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D103:F108",
+     "destination": "Data!L103",
+     "id": "exact_5"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D123:F128",
+     "destination": "Data!L123",
+     "id": "exact_6"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D143:F148",
+     "destination": "Data!L143",
+     "id": "exact_7"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D163:F168",
+     "destination": "Data!L163",
+     "id": "exact_8"
+    },
+    {
+     "op": "save_as",
+     "name": "exact.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E4:E7",
+     "destination": "Data!L4",
+     "id": "one_less_0"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E24:E27",
+     "destination": "Data!L24",
+     "id": "one_less_1"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E44:E47",
+     "destination": "Data!L44",
+     "id": "one_less_2"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E64:E67",
+     "destination": "Data!L64",
+     "id": "one_less_3"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E84:E87",
+     "destination": "Data!L84",
+     "id": "one_less_4"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E104:E107",
+     "destination": "Data!L104",
+     "id": "one_less_5"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E124:E127",
+     "destination": "Data!L124",
+     "id": "one_less_6"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E144:E147",
+     "destination": "Data!L144",
+     "id": "one_less_7"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E164:E167",
+     "destination": "Data!L164",
+     "id": "one_less_8"
+    },
+    {
+     "op": "save_as",
+     "name": "one_less.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E4:F8",
+     "destination": "Data!L4",
+     "id": "one_less_start_0"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E24:F28",
+     "destination": "Data!L24",
+     "id": "one_less_start_1"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E44:F48",
+     "destination": "Data!L44",
+     "id": "one_less_start_2"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E64:F68",
+     "destination": "Data!L64",
+     "id": "one_less_start_3"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E84:F88",
+     "destination": "Data!L84",
+     "id": "one_less_start_4"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E104:F108",
+     "destination": "Data!L104",
+     "id": "one_less_start_5"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E124:F128",
+     "destination": "Data!L124",
+     "id": "one_less_start_6"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E144:F148",
+     "destination": "Data!L144",
+     "id": "one_less_start_7"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E164:F168",
+     "destination": "Data!L164",
+     "id": "one_less_start_8"
+    },
+    {
+     "op": "save_as",
+     "name": "one_less_start.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D3:F6",
+     "destination": "Data!L3",
+     "id": "two_less_0"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D23:F26",
+     "destination": "Data!L23",
+     "id": "two_less_1"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D43:F46",
+     "destination": "Data!L43",
+     "id": "two_less_2"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D63:F66",
+     "destination": "Data!L63",
+     "id": "two_less_3"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D83:F86",
+     "destination": "Data!L83",
+     "id": "two_less_4"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D103:F106",
+     "destination": "Data!L103",
+     "id": "two_less_5"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D123:F126",
+     "destination": "Data!L123",
+     "id": "two_less_6"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D143:F146",
+     "destination": "Data!L143",
+     "id": "two_less_7"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D163:F166",
+     "destination": "Data!L163",
+     "id": "two_less_8"
+    },
+    {
+     "op": "save_as",
+     "name": "two_less.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D5:F8",
+     "destination": "Data!L5",
+     "id": "two_less_start_0"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D25:F28",
+     "destination": "Data!L25",
+     "id": "two_less_start_1"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D45:F48",
+     "destination": "Data!L45",
+     "id": "two_less_start_2"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D65:F68",
+     "destination": "Data!L65",
+     "id": "two_less_start_3"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D85:F88",
+     "destination": "Data!L85",
+     "id": "two_less_start_4"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D105:F108",
+     "destination": "Data!L105",
+     "id": "two_less_start_5"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D125:F128",
+     "destination": "Data!L125",
+     "id": "two_less_start_6"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D145:F148",
+     "destination": "Data!L145",
+     "id": "two_less_start_7"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D165:F168",
+     "destination": "Data!L165",
+     "id": "two_less_start_8"
+    },
+    {
+     "op": "save_as",
+     "name": "two_less_start.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D3:D3",
+     "destination": "Data!L3",
+     "id": "corner_0"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D23:D23",
+     "destination": "Data!L23",
+     "id": "corner_1"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D43:D43",
+     "destination": "Data!L43",
+     "id": "corner_2"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D63:D63",
+     "destination": "Data!L63",
+     "id": "corner_3"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D83:D83",
+     "destination": "Data!L83",
+     "id": "corner_4"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D103:D103",
+     "destination": "Data!L103",
+     "id": "corner_5"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D123:D123",
+     "destination": "Data!L123",
+     "id": "corner_6"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D143:D143",
+     "destination": "Data!L143",
+     "id": "corner_7"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!D163:D163",
+     "destination": "Data!L163",
+     "id": "corner_8"
+    },
+    {
+     "op": "save_as",
+     "name": "corner.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E5:E6",
+     "destination": "Data!L5",
+     "id": "middle_0"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E25:E26",
+     "destination": "Data!L25",
+     "id": "middle_1"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E45:E46",
+     "destination": "Data!L45",
+     "id": "middle_2"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E65:E66",
+     "destination": "Data!L65",
+     "id": "middle_3"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E85:E86",
+     "destination": "Data!L85",
+     "id": "middle_4"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E105:E106",
+     "destination": "Data!L105",
+     "id": "middle_5"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E125:E126",
+     "destination": "Data!L125",
+     "id": "middle_6"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E145:E146",
+     "destination": "Data!L145",
+     "id": "middle_7"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!E165:E166",
+     "destination": "Data!L165",
+     "id": "middle_8"
+    },
+    {
+     "op": "save_as",
+     "name": "middle.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!G9:H11",
+     "destination": "Data!L9",
+     "id": "touching_0"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!G29:H31",
+     "destination": "Data!L29",
+     "id": "touching_1"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!G49:H51",
+     "destination": "Data!L49",
+     "id": "touching_2"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!G69:H71",
+     "destination": "Data!L69",
+     "id": "touching_3"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!G89:H91",
+     "destination": "Data!L89",
+     "id": "touching_4"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!G109:H111",
+     "destination": "Data!L109",
+     "id": "touching_5"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!G129:H131",
+     "destination": "Data!L129",
+     "id": "touching_6"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!G149:H151",
+     "destination": "Data!L149",
+     "id": "touching_7"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!G169:H171",
+     "destination": "Data!L169",
+     "id": "touching_8"
+    },
+    {
+     "op": "save_as",
+     "name": "touching.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C2:G9",
+     "destination": "Data!W2",
+     "id": "wide_0"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C22:G29",
+     "destination": "Data!W22",
+     "id": "wide_1"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C42:G49",
+     "destination": "Data!W42",
+     "id": "wide_2"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C62:G69",
+     "destination": "Data!W62",
+     "id": "wide_3"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C82:G89",
+     "destination": "Data!W82",
+     "id": "wide_4"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C102:G109",
+     "destination": "Data!W102",
+     "id": "wide_5"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C122:G129",
+     "destination": "Data!W122",
+     "id": "wide_6"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C142:G149",
+     "destination": "Data!W142",
+     "id": "wide_7"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C162:G169",
+     "destination": "Data!W162",
+     "id": "wide_8"
+    },
+    {
+     "op": "save_as",
+     "name": "wide.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C2:G9",
+     "destination": "Data!C202",
+     "id": "tall_0"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C22:G29",
+     "destination": "Data!C222",
+     "id": "tall_1"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C42:G49",
+     "destination": "Data!C242",
+     "id": "tall_2"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C62:G69",
+     "destination": "Data!C262",
+     "id": "tall_3"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C82:G89",
+     "destination": "Data!C282",
+     "id": "tall_4"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C102:G109",
+     "destination": "Data!C302",
+     "id": "tall_5"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C122:G129",
+     "destination": "Data!C322",
+     "id": "tall_6"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C142:G149",
+     "destination": "Data!C342",
+     "id": "tall_7"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C162:G169",
+     "destination": "Data!C362",
+     "id": "tall_8"
+    },
+    {
+     "op": "save_as",
+     "name": "tall.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "drawing_cut_base.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C2:G9",
+     "destination": "Data!C4",
+     "id": "down_less_0"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C22:G29",
+     "destination": "Data!C24",
+     "id": "down_less_1"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C42:G49",
+     "destination": "Data!C44",
+     "id": "down_less_2"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C62:G69",
+     "destination": "Data!C64",
+     "id": "down_less_3"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C82:G89",
+     "destination": "Data!C84",
+     "id": "down_less_4"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C102:G109",
+     "destination": "Data!C104",
+     "id": "down_less_5"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C122:G129",
+     "destination": "Data!C124",
+     "id": "down_less_6"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C142:G149",
+     "destination": "Data!C144",
+     "id": "down_less_7"
+    },
+    {
+     "op": "cut_range",
+     "range": "Data!C162:G169",
+     "destination": "Data!C164",
+     "id": "down_less_8"
+    },
+    {
+     "op": "save_as",
+     "name": "down_less.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

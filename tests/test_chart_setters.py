@@ -417,6 +417,9 @@ def test_both_bounds_go_in_the_schema_s_order():
 # Excel's charts over ranges without names or categories: captures of xlcraft
 # (https://github.com/sheetmill/xlcraft), copied unchanged by capture/sibling_captures.py
 COPIED = {
+    "drawing_cut_mac.tsv": "b4ccd45ee85f3696c8b6f919c191838399b591cea27625a5b6b002a9e625fb26",
+    "windows/drawing_cut.tsv": "f9fbd435152febc2207aeda0f4eb1a56ce31b23c6206e3edd1fc3e2efa76a6b8",
+    "drawing_cut_base.xlsx": "c7daa6b07dc9b01330304ae8df9ebdd0106c17a209f7b9551aecf77274ce6ddf",
     "chart_copy_mac.tsv": "baa34bd852a016b8cd1c18d26f0180058c0c7dd656371244b6c433b7674ef27d",
     "windows/chart_copy.tsv": "51350dea3567c17785512fdff7cbca3e459728e63283a29b2e51be86ec01a2fc",
     "chart_copy_base.xlsx": "8c3d132df2033e04f397cf7b8403f1c71f1025372ea3277c4070a8848dab2d5b",
