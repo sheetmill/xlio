@@ -4313,11 +4313,6 @@ def _is_chart(name: str | None, part: str | None, its_name: str | None, its_part
     return (its_name or "").casefold() == name.casefold()
 
 
-def _pivot_chart(reading: xlio.Workbook, sheet: str, name: str) -> str | None:
-    """The part of a chart that shows the pivot table ``name`` of ``sheet``, or ``None``."""
-    return next(iter(_pivot_charts(reading, sheet, name)), None)
-
-
 def _pivot_charts(reading: xlio.Workbook, sheet: str, name: str) -> list[str]:
     """The parts of the charts that show the pivot table ``name`` of ``sheet``."""
     out = []
@@ -4334,6 +4329,48 @@ def _pivot_charts(reading: xlio.Workbook, sheet: str, name: str) -> list[str]:
                 out.append(part)
                 break
     return out
+
+
+def _following(data: bytes, part: str, to: _Followed) -> bytes:
+    """A pivot chart's part after its table was renamed or moved, as Excel writes it.
+
+    Its ``pivotSource`` gives the table's new name and sheet, the sheet's name never quoted, and
+    each reference to the cells the table stood on moves with them; its caches and every other
+    byte stay (capture ``pivot_chart_moved``, both platforms). The workbook's file name in it
+    stays too: it is the saved file's, which is not known here.
+    """
+    from xlio._clear import parse_box
+
+    chart = _charts.read_chart(data, part, 1 << 62)
+    book = (chart.pivot_source or "").rpartition("]")
+    moved = {}
+    for held in chart.references:
+        sheet, _, cells = held.text.rpartition("!")
+        box = parse_box(cells)
+        if box is None or not _is_sheet(sheet, to.sheet):
+            continue
+        if not (to.whole[0] <= box[0] and box[2] <= to.whole[2]
+                and to.whole[1] <= box[1] and box[3] <= to.whole[3]):  # fmt: skip
+            continue
+        new = _absolute((box[0] + to.rows, box[1] + to.columns,
+                         box[2] + to.rows, box[3] + to.columns))  # fmt: skip
+        text = f"{_quoted_sheet(to.to)}!{new}"
+        if text != held.text and (to.rows or to.columns or to.to != to.sheet):
+            moved[held.where] = text
+    data = _charts.with_changes(data, part, moved)
+    return _charts.with_pivot_source(data, part, f"{book[0]}{book[1]}{to.to}!{to.name}")
+
+
+def _is_sheet(written: str, name: str) -> bool:
+    """Whether the sheet a reference names, quoted or not, is ``name``."""
+    if written.startswith("'") and written.endswith("'"):
+        written = written[1:-1].replace("''", "'")
+    return written.casefold() == name.casefold()
+
+
+def _absolute(box: Box) -> str:
+    """``$A$1:$B$2``, or ``$A$1`` for one cell."""
+    return re.sub(r"([A-Z]+)(\d+)", r"$\1$\2", ref_of(box))
 
 
 def _unlinked(data: bytes, part: str) -> bytes:
@@ -4950,7 +4987,10 @@ class Chart:
         """Write the changes waiting, so that the places in the part are those they named."""
         waiting = self._package._chart_changes.pop(self.part, None)
         if waiting is not None:
+            followed, waiting.followed = waiting.followed, None
             self._package._write_chart(self._package._edit, self.part, waiting)
+            if followed is not None:  # told from the table as stored: written with the package
+                self._changes().followed = followed
 
     def _changes(self) -> _ChartChanges:
         return self._package._chart_changes.setdefault(self.part, _ChartChanges())
@@ -4984,6 +5024,20 @@ _LABEL_POSITIONS = {
 }
 
 
+class _Followed(NamedTuple):
+    """Where a pivot chart's table is after an edit renamed or moved it."""
+
+    name: str
+    sheet: str
+    """The sheet it was on."""
+    to: str
+    """The sheet it is on."""
+    whole: Box
+    """The cells it stood on, its page fields' with them."""
+    rows: int
+    columns: int
+
+
 @dataclasses.dataclass
 class _ChartChanges:
     """A chart part's changes waiting to be written."""
@@ -5004,6 +5058,7 @@ class _ChartChanges:
     removals: list[str] = dataclasses.field(default_factory=list)  # series' tx, cat, xVal
     formats: list[str] = dataclasses.field(default_factory=list)  # series whose look goes
     pivot_source: str | None = None  # c:pivotSource's name
+    followed: _Followed | None = None  # its pivot table renamed or moved
 
 
 def _xml_text(where: str, text: str) -> None:
@@ -5783,6 +5838,8 @@ class Package:
         # a stored chart without a style part: what Excel adds to it has no look
         fresh, style = part in self._added_charts, self._chart_style(part)
         bare = style is None and not fresh
+        if c.followed is not None:  # the references as stored; one the edit sets is as given
+            data = _following(data, part, c.followed)
         if c.unlink:  # first, so that the edit's own changes of the chart apply to it
             data = _unlinked(data, part)
         if c.series:  # before the changes, which may name the series added
@@ -6538,7 +6595,10 @@ class Workbook:
             cell: Where the table goes, its sheet's name and the row and column of its top left,
                 below its page fields, 1-based; ``None``: where it is. As Excel moves a table cut
                 and pasted (capture ``pivot_moved``): its page fields go with it, its slicers'
-                caches name the other sheet, and the columns keep their widths.
+                caches name the other sheet, and the columns keep their widths. A PivotChart of
+                it follows, moved or renamed (capture ``pivot_chart_moved``): its ``pivotSource``
+                names the table as it then is, its references move with the cells, and its caches
+                stay; the file's name in it stays too (:meth:`Chart.set_pivot_source`).
 
         Returns:
             Each table's new range, by the keys of ``refreshes``.
@@ -6548,18 +6608,18 @@ class Workbook:
             ValueError: A definition of other fields or one that contradicts itself, named (an index
                 past the fields, items or data fields, a field on two axes, a filter by a data
                 field that is not there, two data fields of one name); a name another pivot table of
-                the sheet has, or a new one or a new sheet for a table with a PivotChart; a ``cell``
-                without room above for the page fields, or over a value, a table, another pivot
-                table or merged cells, or onto or off conditional formats added in this edit, or
-                to another sheet after its own changed in this edit; a filter Excel refuses (a
+                the sheet has, or a new one or a new sheet for a table a newer chart shows; a
+                ``cell`` without room above for the page fields, or over a value, a table, another
+                pivot table or merged cells, or onto or off conditional formats added in this edit,
+                or to another sheet after its own changed in this edit; a filter Excel refuses (a
                 second label or date filter, or a second value filter, on a field; a label filter on
                 dates, a date filter on none, one on a page field; a negative Top 10 sum, whose file
                 it does not open); a field with calculated items on the page fields, or grouped; a
                 field grouped otherwise than before without ungrouping it first, or one a slicer or
                 a timeline filters by; another change not captured; a calculated field or item
                 changed (:meth:`set_calculated_fields`, :meth:`set_calculated_items`); a refresh
-                left out or
-                computed from other values than the records; or anything :meth:`Sheet.refresh_pivot`
+                left out or computed from other values than the records; or anything
+                :meth:`Sheet.refresh_pivot`
                 refuses. Nothing is written.
         """
 
@@ -6608,7 +6668,9 @@ class Workbook:
         else:
             ((step, refresh),) = _slicers_applied([(step, refresh)], self._package.platform)
         with _all_or_nothing(self._touched(refreshes, [step.to[0]] if step.to else [])):
-            return {key: self._laid(key, step, refresh)}
+            out = {key: self._laid(key, step, refresh)}
+        self._charts_follow(step)
+        return out
 
     def stale_pivot_caches(self) -> dict[str, StaleSource]:
         """The pivot caches whose source does not hold what their records say, by their part.
@@ -6905,6 +6967,9 @@ class Workbook:
                 step = step._replace(cache_refresh=merged, writes_cache=k == 0)
                 out[key] = self._laid(key, step, refresh)
             package.sheet(first.sheet)._drop_views(first._replace(gone=gone))
+        if change is not None:
+            for step, _ in group:
+                self._charts_follow(step)
         return out
 
     def _new_place(
@@ -6925,10 +6990,29 @@ class Workbook:
         if name.casefold() in taken:
             raise ValueError(f"a pivot table named {name!r} on sheet {where!r} already")
         assert package._reading is not None
-        chart = _pivot_chart(package._reading, step.sheet, old)
-        if chart is not None:
-            raise ValueError(f"pivot table {old!r} has a PivotChart ({chart}), which names it")
+        for chart in _pivot_charts(package._reading, step.sheet, old):
+            if "chartEx" in chart:
+                raise ValueError(f"pivot table {old!r} has a PivotChart ({chart}) of a newer "
+                                 "kind, which names it")  # fmt: skip
         return None if name == old else name
+
+    def _charts_follow(self, step: _PivotStep) -> None:
+        """The charts that show a table renamed or moved name it, and its cells, as it now is."""
+        from xlio._clear import parse_box
+
+        package = self._package
+        assert package._reading is not None
+        charts = _pivot_charts(package._reading, step.sheet, step.table.name)
+        box, own = parse_box(step.table.location.ref), _own_boxes(step.table)
+        assert box is not None
+        sheet, row, column = step.sheet, box[0], box[1]
+        if step.to is not None:
+            sheet, (row, column) = package.sheet(step.to[0]).name, step.to[1:]
+        whole = (min(b[0] for b in own), box[1], box[2], max(b[3] for b in own))
+        name = step.table.name if step.renamed is None else step.renamed
+        follow = _Followed(name, step.sheet, sheet, whole, row - box[0], column - box[1])
+        for chart in charts:
+            package._chart_changes.setdefault(chart, _ChartChanges()).followed = follow
 
     def _laid(self, key: tuple[str, str], step: _PivotStep, refresh: PivotRefresh) -> str:
         """The table of ``step`` laid out where it stands, or where it moves (``step.to``)."""

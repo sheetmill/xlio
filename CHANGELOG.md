@@ -103,6 +103,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Chart.references` lists the ranges a chart's extensions hold as `sqref` (`c15:formulaRef`,
   `c15:fullRef`) as well as each `f`, each with its place and no cache, and `Chart.set_reference`
   writes them as it writes an `f`.
+- `Workbook.set_pivot_table` renames a pivot table that a chart shows (a PivotChart), and moves it
+  to another sheet, instead of refusing to. The chart follows, as Excel writes it on both
+  platforms: the table's new name and sheet in its `pivotSource`, its references moved with the
+  cells, its caches kept.
 - `Sheet.remove_pivot_table` removes a pivot table that a chart shows (a PivotChart) instead of
   refusing it. The chart stays as a plain chart, as Excel writes it when the table is cleared or
   its rows deleted: its link to the table goes, and its series hold their names, category labels
@@ -111,6 +115,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   chart is kept.
 
 ### Fixed
+- `Workbook.set_pivot_table` moving a pivot table on its own sheet left the references of a chart
+  that shows it (a PivotChart) on the cells the table stood on; they move with it.
 - `xlio.edit.Sheet.copy_drawings` copies the pictures and shapes Excel copies: those a block
   reaches to within one cell of each edge of, and none fixed to the sheet. It copied any whose
   top-left cell was in the block, so a block over a picture's corner alone took the picture along.

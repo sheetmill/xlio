@@ -1,0 +1,716 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261218-111933-pivot-chart-moved",
+  "package": "xlio",
+  "purpose": "pivot_chart_moved: rename, move or copy a pivot table that has pivot charts, or copy a pivot chart with its block or sheet, and save an .xlsx copy",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "key": "shift_f10"
+            },
+            {
+              "wait": 1
+            },
+            "o",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "dialog"
+            },
+            {
+              "chord": [
+                "alt",
+                "n"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "ctrl",
+                "a"
+              ]
+            },
+            "Renamed",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "name"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case02.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "key": "shift_f10"
+            },
+            {
+              "wait": 1
+            },
+            "o",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "dialog"
+            },
+            {
+              "chord": [
+                "alt",
+                "n"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "ctrl",
+                "a"
+              ]
+            },
+            "Renamed",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "name"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case02.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case03.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "key": "shift_f10"
+            },
+            {
+              "wait": 1
+            },
+            "o",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "dialog"
+            },
+            {
+              "chord": [
+                "alt",
+                "n"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "ctrl",
+                "a"
+              ]
+            },
+            "My 'PT' 1",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "name"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case03.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case04.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Pivot",
+          "select": "A5",
+          "keys": [
+            {
+              "key": "shift_f10"
+            },
+            {
+              "wait": 1
+            },
+            "o",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "dialog"
+            },
+            {
+              "chord": [
+                "alt",
+                "n"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "ctrl",
+                "a"
+              ]
+            },
+            "Renamed",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "name"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "Renamed"
+        },
+        {
+          "op": "save_as",
+          "name": "case04.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case05.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case05.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case06.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A3:E8",
+          "destination": "Pivot!A20"
+        },
+        {
+          "op": "save_as",
+          "name": "case06.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case07.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A3:E8",
+          "destination": "Next!A3"
+        },
+        {
+          "op": "save_as",
+          "name": "case07.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case08.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A3:E8",
+          "destination": "Next!A3"
+        },
+        {
+          "op": "save_as",
+          "name": "case08.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case09.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A3:E8",
+          "destination": "Data!M3"
+        },
+        {
+          "op": "save_as",
+          "name": "case09.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case10.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A3:B12",
+          "destination": "Next!A3"
+        },
+        {
+          "op": "save_as",
+          "name": "case10.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case11.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "rename_sheet",
+          "sheet": "Next",
+          "name": "My 'D' 1"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A3:E8",
+          "destination": "'My ''D'' 1'!A3"
+        },
+        {
+          "op": "save_as",
+          "name": "case11.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case12.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A3:E8",
+          "destination": "Next!A3"
+        },
+        {
+          "op": "refresh_pivot",
+          "pivot": "PT"
+        },
+        {
+          "op": "save_as",
+          "name": "case12.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case13.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A3:E8",
+          "destination": "Next!A3"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Next",
+          "select": "A5",
+          "keys": [
+            {
+              "key": "shift_f10"
+            },
+            {
+              "wait": 1
+            },
+            "o",
+            {
+              "wait": 2
+            },
+            {
+              "picture": "dialog"
+            },
+            {
+              "chord": [
+                "alt",
+                "n"
+              ]
+            },
+            {
+              "wait": 1
+            },
+            {
+              "chord": [
+                "ctrl",
+                "a"
+              ]
+            },
+            "Renamed",
+            {
+              "wait": 1
+            },
+            {
+              "picture": "name"
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case13.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case14.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!G13:P30",
+          "destination": "Pivot!G40"
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case15.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!G13:P30",
+          "destination": "Data!M3"
+        },
+        {
+          "op": "save_as",
+          "name": "case15.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case16.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Next!I13:R30",
+          "destination": "Data!M3"
+        },
+        {
+          "op": "save_as",
+          "name": "case16.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case17.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A3:E8",
+          "destination": "Data!M3"
+        },
+        {
+          "op": "save_as",
+          "name": "case17.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case18.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A1:P30",
+          "destination": "Pivot!A50"
+        },
+        {
+          "op": "save_as",
+          "name": "case18.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case19.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A1:P30",
+          "destination": "Data!M3"
+        },
+        {
+          "op": "save_as",
+          "name": "case19.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case20.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_range",
+          "range": "Pivot!A1:P30",
+          "destination": "Data!M3"
+        },
+        {
+          "op": "save_as",
+          "name": "case20.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case21.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!G13:P30",
+          "destination": "Data!M3"
+        },
+        {
+          "op": "save_as",
+          "name": "case21.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case22.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "cut_range",
+          "range": "Pivot!A1:P30",
+          "destination": "Data!M3"
+        },
+        {
+          "op": "save_as",
+          "name": "case22.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case23.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_sheet",
+          "sheet": "Pivot",
+          "after": "Pivot"
+        },
+        {
+          "op": "save_as",
+          "name": "case23.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case24.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_sheet",
+          "sheet": "Pivot",
+          "after": "Pivot"
+        },
+        {
+          "op": "save_as",
+          "name": "case24.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case25.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "copy_sheet",
+          "sheet": "Next",
+          "after": "Pivot"
+        },
+        {
+          "op": "save_as",
+          "name": "case25.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

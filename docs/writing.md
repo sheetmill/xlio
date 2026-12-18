@@ -125,6 +125,11 @@ on is no argument of the edit, so xlio writes the names and labels on both platf
 caches, Excel writes the references the series held or numbered literals, again by the sheet the
 workbook opened on; xlio keeps the references, which lose nothing.
 
+A chart that shows a pivot table {meth}`xlio.edit.Workbook.set_pivot_table` renames or moves follows
+it (capture `pivot_chart_moved`). Excel also writes the name of the file it saves into the chart's
+`pivotSource`; xlio, which may save to a stream, keeps the name there, and
+{meth}`xlio.edit.Chart.set_pivot_source` sets it.
+
 ## Results that go stale
 
 An edit can leave the cached results of other formulas wrong until something recalculates them.
