@@ -52,6 +52,10 @@ CASES: dict[str, tuple[str, str, str]] = {
     "cached_none": ("cached", "none", "Data"),
     "cached_clear": ("cached", "clear", "Data"),
     "cached_rows": ("cached", "rows", "Data"),
+    "cached_clear_pivot": ("cached", "clear", "Pivot"),
+    "cached_clear_next": ("cached", "clear", "Next"),
+    "cached_rows_pivot": ("cached", "rows", "Pivot"),
+    "cached_rows_next": ("cached", "rows", "Next"),
 }
 _SHEETS = ("Data", "Next", "Pivot")  # the bases' sheets, in order
 _NS = (
