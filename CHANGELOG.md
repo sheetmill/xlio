@@ -82,8 +82,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shapes and charts over a block of cells cut to another sheet, and returns each chart part with
   its new one.
 - `xlio.edit.Chart.remove_series(where)` removes a series and `remove_format(where)` a series' own
-  formatting, as Excel does for a series given other cells; `xlio.edit.Sheet.remove_chart(name)`
-  removes a chart with its parts.
+  formatting, as Excel does for a series given other cells; `xlio.edit.Sheet.remove_chart(name)`,
+  or `remove_chart(part=...)` where two charts of a sheet have one name, removes a chart with its
+  parts.
 - `xlio.edit.Chart.remove_data(where)` removes a series' name, categories or x values (`tx`,
   `cat`, `xVal`), as Excel writes a chart of numbers alone; `set_pivot_source(name)` sets the
   table a pivot chart's `pivotSource` names, the rest of the part kept.

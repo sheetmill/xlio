@@ -332,6 +332,42 @@ def test_two_charts_of_one_name_are_not_told_apart():
             sheet.remove_chart("Twin")
 
 
+def test_a_chart_is_removed_by_its_part_where_two_have_one_name():
+    from tests.test_chart_add import BOOK as PLAIN
+    from tests.test_chart_add import BOX, CHART
+
+    stored, out = io.BytesIO(), io.BytesIO()
+    with xlio.edit.open(PLAIN) as package:
+        sheet = package.sheet("One")
+        first, second = (sheet.add_chart(CHART, box=BOX, name="Twin") for _ in range(2))
+        third = sheet.add_chart(CHART, box=BOX, name="Twin")
+        sheet.remove_chart(part=third.part)  # one this edit added
+        package.save_to(stored)
+    stored.seek(0)
+    with xlio.edit.open(stored) as package:
+        sheet = package.sheet("One")
+        sheet.remove_chart(part=first.part)
+        with pytest.raises(KeyError, match=f"no chart of part '{first.part}'"):
+            sheet.remove_chart(part=first.part)
+        for given in ({}, {"name": "Twin", "part": second.part}):
+            with pytest.raises(TypeError, match="one of them"):
+                sheet.remove_chart(**given)
+        package.save_to(out)
+    with xlio.open(out) as book:
+        assert [(c.part, c.frame.id) for c in book["One"].charts] == [(second.part, second.id)]
+
+
+def test_a_part_another_sheet_shows_is_not_removed():
+    from tests.test_chart_add import BOOK as PLAIN
+    from tests.test_chart_add import BOX, CHART
+
+    with xlio.edit.open(PLAIN) as package:
+        added = package.sheet("One").add_chart(CHART, box=BOX)
+        other = next(s for s in package.sheet_names if s != "One")
+        with pytest.raises(KeyError, match="no chart of part"):
+            package.sheet(other).remove_chart(part=added.part)
+
+
 @pytest.mark.parametrize("secondary", [False, True])
 def test_insert_combo_s_form_has_no_crosses_on_its_first_axes(secondary):
     from tests.test_chart_setters import _changed as _added_chart

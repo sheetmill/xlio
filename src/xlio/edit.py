@@ -1028,7 +1028,7 @@ class Sheet:
         self._pictures.append(ChartStep(box, frame, chosen, description, part))
         return AddedChart(part, frame, chosen, made["style"], made["colors"])
 
-    def remove_chart(self, name: str) -> None:
+    def remove_chart(self, name: str | None = None, *, part: str | None = None) -> None:
         """Remove a chart of this sheet: its frame, its parts and their relationships.
 
         As Delete does on the chart selected (``tests/captures/xlcraft/``, case ``deleted``): the
@@ -1036,32 +1036,43 @@ class Sheet:
 
         Args:
             name: The chart's name (its frame's, ``Chart 1``), case aside.
+            part: The chart's part (``Chart.part``, ``AddedChart.part``), instead of its name: two
+                charts of a sheet can have one name. Either part of a chart the file holds in two
+                forms (``Chart.branch``) removes both.
 
         Raises:
-            KeyError: The sheet has no chart of that name.
+            TypeError: Both a name and a part, or neither.
+            KeyError: The sheet has no chart of that name or part.
             ValueError: Two charts of that name on the sheet. At the save: a chart in a group of
                 shapes.
         """
+        if (name is None) == (part is None):
+            raise TypeError("remove_chart takes a chart's name or its part, one of them")
         package = self._package
         if package is None:
             raise ValueError("a sheet not from a package")
         package._driver_names()
         reading = package._reading
         assert reading is not None
-        wanted = name.casefold()
         frames: dict[int, list[str]] = {}
+        shown: set[int] = set()  # the frames asked for
         if self.name in [s.name for s in reading.sheets]:
             for chart in reading[self.name].charts:
                 frame = chart.frame
-                if frame is not None and (frame.name or "").casefold() == wanted:
-                    frames.setdefault(frame.id or 0, []).append(chart.part)
-        stored = [parts for parts in frames.values() if parts not in self._chart_removes]
+                if frame is None:
+                    continue
+                frames.setdefault(frame.id or 0, []).append(chart.part)
+                if _is_chart(name, part, frame.name, chart.part):
+                    shown.add(frame.id or 0)
+        stored = [parts for i, parts in frames.items()
+                  if i in shown and parts not in self._chart_removes]  # fmt: skip
         added = [p for p in self._pictures
-                 if isinstance(p, ChartStep) and p.name.casefold() == wanted]  # fmt: skip
+                 if isinstance(p, ChartStep) and _is_chart(name, part, p.name, p.part)]  # fmt: skip
+        what = f"named {name!r}" if part is None else f"of part {part!r}"
         if not stored and not added:
-            raise KeyError(f"no chart named {name!r} on sheet {self.name!r}")
+            raise KeyError(f"no chart {what} on sheet {self.name!r}")
         if len(stored) + len(added) > 1:
-            raise ValueError(f"two charts named {name!r} on sheet {self.name!r}")
+            raise ValueError(f"two charts {what} on sheet {self.name!r}")
         if stored:
             self._chart_removes.append(stored[0])
             gone = stored[0]
@@ -4293,6 +4304,13 @@ def _with_pivot_cache(book: bytes, cache_id: int, rid: str) -> bytes:
             return book[: found.start()] + made + book[found.start() :]
     last = book.rindex(b"</")
     return book[:last] + made + book[last:]
+
+
+def _is_chart(name: str | None, part: str | None, its_name: str | None, its_part: str) -> bool:
+    """Whether a chart is the one a name, case aside, or a part gives."""
+    if name is None:
+        return its_part == part
+    return (its_name or "").casefold() == name.casefold()
 
 
 def _pivot_chart(reading: xlio.Workbook, sheet: str, name: str) -> str | None:
