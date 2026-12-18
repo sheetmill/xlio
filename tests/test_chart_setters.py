@@ -374,7 +374,7 @@ def test_a_stacked_bar_chart_takes_the_overlap_excel_writes(folder, case, groupi
     assert _same(ours, excel)
 
 
-@pytest.mark.parametrize("folder", [""])  # the Mac's capture; Windows' to come
+@pytest.mark.parametrize("folder", [""])  # tests/captures/windows/chart_features.tsv to come
 @pytest.mark.parametrize(
     ("case", "axis", "settings"),
     [("axis_cat_date", _CAT, {"kind": "date"}), ("axis_cat_reversed", _CAT, {"reversed": True}),
