@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261218-011237-pivot-chart-unlink",
+  "job_id": "xlio-20261218-084439-pivot-chart-unlink",
   "package": "xlio",
   "purpose": "pivot_chart_unlink: open a workbook with a pivot table and two pivot charts of it, clear or delete the table's whole range, and save an .xlsx copy",
   "requires": {
@@ -246,6 +246,114 @@
         {
           "op": "save_as",
           "name": "case13.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case14.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "clear",
+          "range": "Pivot!A3:E8",
+          "what": "all"
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case15.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "clear",
+          "range": "Pivot!A3:E8",
+          "what": "all"
+        },
+        {
+          "op": "save_as",
+          "name": "case15.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case16.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "clear",
+          "range": "Pivot!A3:E8",
+          "what": "all"
+        },
+        {
+          "op": "save_as",
+          "name": "case16.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case17.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "clear",
+          "range": "Pivot!A3:E8",
+          "what": "all"
+        },
+        {
+          "op": "save_as",
+          "name": "case17.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case18.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "clear",
+          "range": "Pivot!A3:E8",
+          "what": "all"
+        },
+        {
+          "op": "save_as",
+          "name": "case18.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case19.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "clear",
+          "range": "Pivot!A3:E8",
+          "what": "all"
+        },
+        {
+          "op": "save_as",
+          "name": "case19.saved.xlsx",
           "format": "xlsx"
         }
       ]
