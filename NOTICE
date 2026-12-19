@@ -22,9 +22,9 @@ src/xlio/data/chartTemplates/
   (tests/captures/windows/chart_template.tsv, tests/test_chart_template.py). The style and
   colors parts Excel writes with them are not included.
 
-The two Ecma files are included under Ecma International's text copyright policy, version 3 (December 2025),
-which permits copying them into a standard conformant product provided that the notice below is
-included on all such copies:
+The two Ecma files are included under Ecma International's text copyright policy, version 3
+(December 2025), which permits copying them into a standard conformant product provided that the
+notice below is included on all such copies:
 https://www.ecma-international.org/policies/by-ipr/ecma-text-copyright-policy/
 Its default copyright notice follows.
 

@@ -93,8 +93,6 @@ form Excel was not recorded writing is refused:
 
 Besides charts:
 - `xlio.edit.Package.date1904` says whether the edited workbook's dates count from 1904.
-- 0.10.1's entry on parts read again in the same process says a sheet's relationships are given
-  from memory; it is any part's.
 
 ### Changed
 - `xlio.edit.Sheet.copy_drawings` copies the charts over the range too, with their style and
@@ -115,6 +113,9 @@ Besides charts:
   its rows deleted: its link to the table goes, and its series hold their names, category labels
   and values as literals, from the caches every file Excel saved holds. A chart without caches
   keeps its references instead. Every other byte of the chart is kept.
+- Corrected here, not a change: the 0.10.1 entry on a part read again in the same process names a
+  sheet's relationships among what is given from memory. The relationships of every part are, not a
+  sheet's alone.
 
 ### Fixed
 - `xlio.edit.Workbook.set_pivot_table` moving a pivot table on its own sheet left a chart that shows

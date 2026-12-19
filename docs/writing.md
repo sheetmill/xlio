@@ -94,36 +94,37 @@ Only when asked:
 ## What `xlio.edit` keeps as given
 
 `xlio.edit`, the editing layer, writes through the same part layer as `patch`, and what this page
-says of `patch` holds for its cells. Three more of its writers keep what Excel would rewrite:
+says of `patch` holds for its cells. Four more of its writers keep what Excel would rewrite:
 
-A picture added by {meth}`xlio.edit.Sheet.add_picture` is stored exactly as given. Excel does not always do so: a picture its
-Insert Picture dialog marks for print (`cstate="print"`, which xlio writes only when asked) it
-may store re-encoded. Excel marks a picture shown at 220.5 ppi or more, its pixels over the size
-it is shown at, across or down: Excel for Windows shows a picture at its file's resolution, and
-Excel for Mac at a size in whole points, rounded down, so that on the Mac a picture's pixel
-size counts as well as its resolution (a 40 x 20 px PNG of 206 dpi is marked, a 600 x 300 px
-PNG of 219.99 dpi is not). Excel stores a marked picture resampled to about 220 ppi, as a JPEG
-or a smaller PNG, where that is smaller than the file given, and as given otherwise, so whether
-it is re-encoded depends on the image's content (captures `picture_routes`, `picture_marks`,
-`picture_bands` and `picture_edges`). xlio does not re-encode images (it would need an image
-library), so such a picture's bytes differ from what Excel would store, and the file may be
-larger than Excel's.
+A picture added by {meth}`xlio.edit.Sheet.add_picture` is stored exactly as given. Excel does not
+always do so: a picture its Insert Picture dialog marks for print (`cstate="print"`, which xlio
+writes only when asked) it may store re-encoded. Excel marks a picture shown at 220.5 ppi or more,
+its pixels over the size it is shown at, across or down: Excel for Windows shows a picture at its
+file's resolution, and Excel for Mac at a size in whole points, rounded down, so that on the Mac a
+picture's pixel size counts as well as its resolution (a 40 x 20 px PNG of 206 dpi is marked, a
+600 x 300 px PNG of 219.99 dpi is not). Excel stores a marked picture resampled to about 220 ppi,
+as a JPEG or a smaller PNG, where that is smaller than the file given, and as given otherwise, so
+whether it is re-encoded depends on the image's content (captures `picture_routes`,
+`picture_marks`, `picture_bands` and `picture_edges`). xlio does not re-encode images (it would
+need an image library), so such a picture's bytes differ from what Excel would store, and the file
+may be larger than Excel's.
 
-Records {class}`xlio.edit.Styles` adds to `styles.xml` are appended: a cell format, font or fill no cell
-uses any more is kept, and a named style's records added to the workbook go at the end of their
-lists, where Excel's save drops the unused records and lists a newly added style's format first
-after Normal's, renumbering the rest (captures `style_apply` and `cell_styles`). Every cell's
-format is Excel's; the records' indexes may differ until Excel next saves the file.
+Records {class}`xlio.edit.Styles` adds to `styles.xml` are appended: a cell format, font or fill
+no cell uses any more is kept, and a named style's records added to the workbook go at the end of
+their lists, where Excel's save drops the unused records and lists a newly added style's format
+first after Normal's, renumbering the rest (captures `style_apply` and `cell_styles`). Every
+cell's format is Excel's; the records' indexes may differ until Excel next saves the file.
 
 A chart that shows a pivot table {meth}`xlio.edit.Sheet.remove_pivot_table` removes becomes a
 plain chart. Excel decides its form by the caches the chart's file holds (capture
 `pivot_chart_unlink`). With caches, as in every file Excel saved, the series hold their names,
-category labels and values as literals, without their number format, and xlio writes them so. Excel for Mac writes `Series1`,
-`Series2` and categories numbered from 1 instead for a chart on the table's own sheet, unless
-the workbook opened on another sheet that holds a chart of the table; the sheet a workbook opens
-on is no argument of the edit, so xlio writes the names and labels on both platforms. Without
-caches, Excel writes the references the series held or numbered literals, again by the sheet the
-workbook opened on; xlio keeps the references, which lose nothing.
+category labels and values as literals, without their number format, and xlio writes them so.
+Excel for Mac writes `Series1`, `Series2` and categories numbered from 1 instead for a chart on
+the table's own sheet, unless the workbook opened on another sheet that holds a chart of the
+table; the sheet a workbook opens on is no argument of the edit, so xlio writes the names and
+labels on both platforms. Without caches, Excel writes the references the series held or numbered
+literals, again by the sheet the workbook opened on; xlio keeps the references, which lose
+nothing.
 
 A chart that shows a pivot table {meth}`xlio.edit.Workbook.set_pivot_table` renames or moves follows
 it (capture `pivot_chart_moved`). Excel also writes the name of the file it saves into the chart's
