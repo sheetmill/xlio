@@ -16,6 +16,8 @@ the Format Data Series pane's Line, and its Marker half's Fill and Border, given
 to Automatic; and Reset to Match Style. On the Mac by AppleScript's
 object model: the colors of the series' line format, fill format and border, of its marker's
 background and foreground, and each color index automatic. Recorded: the chart's part, whole.
+Two cases' keys landed elsewhere in the pane than on the marker's Fill, which an earlier case had
+left open, and record nothing of it (``MISSED``).
 Nothing here drives Excel unless told to.
 """
 
@@ -246,6 +248,9 @@ WINDOWS = {
     for name, commands in _WINDOWS.items()
     for command in commands.split()
 }
+
+
+MISSED = ("scatter_styled_pane_fill", "scatter_red_pane_fill_auto")
 
 
 def _steps() -> dict[str, list[dict[str, object]]]:

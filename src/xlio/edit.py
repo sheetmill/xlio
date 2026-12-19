@@ -4925,8 +4925,9 @@ class Chart:
         scatter chart without lines, or both. Excel takes two commands for these: Shape Outline
         colors the line and the markers' border, Shape Fill the markers' fill; for markers without
         a line, the Format pane's marker Border instead of Shape Outline, which would draw one
-        (capture ``chart_series_color``, both platforms). ``"auto"`` takes the line's and the
-        border's own width and dashes along, as the pane's Automatic does.
+        (capture ``chart_series_color``, both platforms). ``"auto"`` writes the color the
+        series has by its position, as Excel does in a chart with a style part; in a stored chart
+        without one it takes the fill, the line and the border out, their width and dashes too.
 
         Checked when the package is written: ``KeyError`` for a place without a series,
         ``ValueError`` for a value not recorded for its chart type.
@@ -6241,7 +6242,8 @@ class Package:
             data = _charts.with_data_labels(data, part, group, position, bare=bare)
         for series, values in c.looks.items():
             data = _charts.with_series_look(data, part, series, values,
-                                            bare=bare, fresh=fresh)  # fmt: skip
+                                            bare=bare, fresh=fresh,
+                                            colors=self._chart_colors(part))  # fmt: skip
         data = _charts.with_changes(
             data, part, c.references, c.caches, c.contents, c.extensions)  # fmt: skip
         for group, settings in c.groups.items():  # after the data, whose points it counts

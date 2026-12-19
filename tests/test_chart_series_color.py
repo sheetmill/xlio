@@ -83,6 +83,68 @@ def test_the_color_of_a_series_changes_nothing_else(chart, form):
     assert strip.sub("", ours) == strip.sub("", stored)
 
 
+_THEME = '<a:solidFill><a:schemeClr val="bg1"><a:lumMod val="85000"/></a:schemeClr></a:solidFill>'
+_RANDOM = re.compile(r'uniqueId val="[^"]*"|(?:axId|crossAx) val="\d+"')
+
+
+def _ser_xml(xml: str) -> str:
+    (ser,) = re.findall(r"<c:ser>.*</c:ser>", xml, re.S)
+    return _RANDOM.sub("", ser)
+
+
+def _given(xml: str) -> str:
+    """Excel's series with the menu's color as the tests give it."""
+    return _ser_xml(xml).replace(_THEME, '<a:solidFill><a:srgbClr val="00B050"/></a:solidFill>')
+
+
+def test_shape_outline_and_shape_fill_together_write_the_series_color():
+    ours = _ser_xml(_set("line_markers", "bare", "00B050"))
+    assert ours == _given(_excel("windows", "line_markers_bare_both"))
+
+
+@pytest.mark.parametrize("form", ["styled", "plain", "bare"])
+def test_shape_outline_alone_would_join_a_scatter_chart_s_markers(form):
+    drawn = _colors(_excel("windows", f"scatter_{form}_outline"))
+    assert (drawn["line"], drawn["border"]) == ("bg1", "bg1")
+    border = _colors(_excel("windows", "scatter_styled_pane_border"))
+    assert (border["line"], border["border"]) == ("noFill", "bg1")
+    if form != "styled":
+        assert _colors(_set("scatter", form, "00B050"))["line"] == "noFill"
+
+
+def test_automatic_takes_out_what_the_pane_s_three_automatics_do():
+    pane = {name: _colors(_excel("windows", f"line_markers_red_pane_{name}_auto"))
+            for name in _PARTS}  # fmt: skip
+    for name, colors in pane.items():
+        assert colors == {n: "" if n == name else "FF0000" for n in _PARTS}
+    ours = _set("line_markers", "red", "auto")
+    assert _colors(ours) == dict.fromkeys(_PARTS, "")
+    # the line and the border whole, the fill alone
+    assert "<a:ln" not in _ser_xml(ours)
+    assert "<a:ln" not in _excel("windows", "line_red_pane_line_auto").split("<c:ser>")[1].split(
+        "</c:ser>")[0]  # fmt: skip
+    assert _ser_xml(_set("line", "red", "auto")) == _ser_xml(
+        _excel("windows", "line_red_pane_line_auto")
+    )
+
+
+def test_automatic_in_a_chart_with_a_style_part_is_the_style_s_color_written_out():
+    excel = _colors(_excel("windows", "line_markers_styled_colored_auto"))
+    assert excel == dict.fromkeys(_PARTS, "accent1")
+    red, stored = (suite.part("line_markers", form).encode() for form in ("red", "plain"))
+    assert with_series_look(red, suite.PART, _ser("line_markers"), {"color": "auto"}) == stored
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_the_automatic_color_is_written_out_only_with_a_style_part(folder):
+    for chart, shown in (("line", ("accent1", "", "")), ("line_markers", ("accent1",) * 3),
+                         ("scatter", ("noFill", "accent1", "accent1"))):  # fmt: skip
+        styled = _colors(_excel(folder, f"{chart}_styled_saved"))
+        assert tuple(styled.values()) == shown
+        bare = _colors(_excel(folder, f"{chart}_bare_saved"))
+        assert set(bare.values()) <= {"", "noFill"}
+
+
 def test_a_marker_given_with_a_color_takes_it():
     xml = _set("line", "plain", "00B050", marker="circle")
     assert _colors(xml) == {"line": "00B050", "fill": "00B050", "border": "00B050"}

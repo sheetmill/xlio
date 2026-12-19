@@ -1783,8 +1783,9 @@ def with_series_look(
     *,
     bare: bool = False,
     fresh: bool = True,
+    colors: bytes | None = None,
 ) -> bytes:
-    """The part with the series at ``where`` given a marker, smoothing or a line.
+    """The part with the series at ``where`` given a marker, smoothing, a line or a color.
 
     As Excel writes the line and scatter charts of its galleries (capture ``chart_features``).
     ``marker``: ``circle`` (size 5, filled and outlined in the series' color, and the line
@@ -1852,7 +1853,12 @@ def with_series_look(
     if "color" not in values:
         return data
     if kind in ("lineChart", "scatterChart"):
-        return _with_line_color(data, part, where, values["color"])
+        shown = values["color"]
+        if not bare and not isinstance(shown, bytes):  # the style's, written out
+            number = places.get(f"{where}/idx")
+            held = re.search(rb'val="(\d+)"', data[slice(*number)]) if number else None
+            shown = _color(_palette(colors), int(held[1]) if held else 0)
+        return _with_line_color(data, part, where, shown)
     _, places = spans(data, part)
     return _applied(data, [_fill_change(data, part, places, where, kind, values["color"])])
 
@@ -1874,7 +1880,8 @@ def _with_line_color(data: bytes, part: str, where: str, color: object) -> bytes
     a scatter chart of markers alone Shape Outline would draw a line too, so there it is the
     Format pane's marker Border and Shape Fill: a line of none (``noFill``) stays so, as markers
     of ``none`` do. A color keeps the element's width, dashes and the rest; the pane's Automatic
-    takes a line or a border out whole (``a:ln``), and the fill alone.
+    takes a line or a border out whole (``a:ln``), and the fill alone. In a chart with a style
+    part Excel writes the automatic color out instead, given here as a color.
     """
     if isinstance(color, bytes) and color.startswith(b"<a:gradFill"):
         raise ValueError(f"{part}: a gradient for a line or its markers: not recorded")
