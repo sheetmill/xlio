@@ -561,7 +561,6 @@ and stripped of names and paths, and the rest were written without Excel, from t
 scripts describe. The recordings were made for xlcraft, which uses xlio, and their Windows jobs name
 it as their package. The headers of the five Mac recordings name no build: Excel 16.115 for Mac made
 them (Microsoft 365, update channel Current, en_US), `chart_data_rule` on 2026-12-17 and the other
-four on 2026-12-18, the Excel that the headers of the other recordings made on those days name. The
-headers of the Windows ones name the job and the build. `SHA256SUMS` pins every file, and a test
-holds each job to the one its script writes. The headers of `chart_format`'s recordings give
-`chart_change_excel_mac.xlsx` the folder it was in then, `tests/files/xlcraft/`.
+four on 2026-12-18. The headers of the Windows ones name the job and the build. `SHA256SUMS` pins
+every file, and a test holds each job to the one its script writes. The headers of `chart_format`'s
+recordings give `chart_change_excel_mac.xlsx` the folder it was in then, `tests/files/xlcraft/`.
