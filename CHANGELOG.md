@@ -19,9 +19,9 @@ Reading charts:
   name), the axes (`ChartAxis`), the title (`ChartTitle`), the legend and the display settings. A
   series holds its trendlines (`ChartTrendline`), error bars (`ChartErrorBars`), fill
   (`DrawingFill`), line (`DrawingLine`), markers (`ChartMarker`, with their own fill and line) and
-  whether its line is smoothed. `Chart.references` lists every reference in
-  the part with its place (`ChartReference`), extensions and the ranges they hold as `sqref`
-  included; what the model does not hold is in `unparsed`.
+  whether its line is smoothed. `Chart.references` lists every reference in the part with its place
+  (`ChartReference`), extensions and the ranges they hold as `sqref` included; what the model does
+  not hold is in `unparsed`.
 - A setting the file leaves out is given as Excel shows it. For most flags that goes by the program
   the workbook says saved it: openpyxl's charts hide the axes without `delete` and vary the colors
   without `varyColors`, XlsxWriter's do neither. `Chart` states the rule and each attribute what it
@@ -93,6 +93,8 @@ form Excel was not recorded writing is refused:
 
 Besides charts:
 - `xlio.edit.Package.date1904` says whether the edited workbook's dates count from 1904.
+- 0.10.1's entry on parts read again in the same process says a sheet's relationships are given
+  from memory; it is any part's.
 
 ### Changed
 - `xlio.edit.Sheet.copy_drawings` copies the charts over the range too, with their style and
@@ -147,7 +149,7 @@ unchanged.
   where the edit could not have changed it: where every change is a cell's value outside each
   source.
 - A part read again in the same process, from the same file or another holding the part byte for
-  byte, is given from memory: any part's relationships, pivot cache definitions and pivot tables.
+  byte, is given from memory: a sheet's relationships, pivot cache definitions and pivot tables.
   Each workbook gets its own copy of any element in what it is given, and what is kept is bounded
   (4,096 readings, of parts 64 MB in size in all).
 

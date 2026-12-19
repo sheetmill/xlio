@@ -1399,8 +1399,10 @@ def check(source: str | os.PathLike[str] | BinaryIO, *, limits: ReadLimits | Non
     This parses every sheet, so it costs about as much as reading every cell; :func:`open`
     reads lazily and refuses only what it reads.
 
-    A known limit: xlio does not parse formulas, so a file Excel repairs because a formula does
-    not parse (a conditional format's, for one: Excel removes the format) passes this check.
+    Known limits: xlio does not parse formulas, so a file Excel repairs because a formula does
+    not parse (a conditional format's, for one: Excel removes the format) passes this check; and
+    chart parts are not read, so one Excel refuses passes too (a ``scatterStyle`` of ``none``,
+    capture ``chart_left_out``).
 
     Raises:
         PackageError: The file is refused, or Excel would repair it.

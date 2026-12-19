@@ -36,8 +36,11 @@ repair.
   with their geometry, fill, outline, arrowheads, shadow, text and theme style, charts' frames,
   SmartArt with the drawing Excel saves beside it, group shapes with their members, each with its
   box in its group's), form controls (both copies: the VML shape and the control's properties),
-  notes and threaded comments, and every element it does not model, listed. `check` tells whether
-  Excel would open a file without a repair.
+  notes and threaded comments, charts (their groups, series with the data they read and its caches,
+  axes, titles, legend, trendlines, error bars, colors and markers, each setting the file leaves out
+  given as Excel shows it), and every element it does not model, listed. `check` tells whether
+  Excel would open a file without a repair,
+  chart parts aside, which it does not read.
 - `patch` changes cells, cached results and array fills, as Excel's save writes them: text goes to
   the shared strings, each error is written as Excel writes it (the newer ones as `#VALUE!` with a
   rich value), an edited sheet's `<dimension>` is kept current and rows its edits empty are
@@ -56,7 +59,11 @@ repair.
   - pivot tables refreshed from their source, changed and made, from a refresh the caller computes
     (xlio computes no totals); slicers and timelines added, changed and connected;
   - protection, page setup, AutoFilters and sort states, frozen panes and the selection;
-  - tables, a range's notes and threaded comments, and its pictures and shapes copied.
+  - charts added to a sheet or as a chart sheet, changed (their data, titles, axes, legend, labels,
+    series, trendlines, error bars and colors) and removed, those openpyxl and XlsxWriter write
+    included;
+  - tables, a range's notes and threaded comments, and its pictures, shapes and charts copied, or
+    these moved to another sheet.
 
   Every part an edit does not touch is copied as stored.
 - `read_csv` and `read_fixed_width` read CSV and fixed-width text into a one-sheet workbook as
