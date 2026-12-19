@@ -7,7 +7,7 @@ shared by the sheetmill packages. It is not intended for direct use: its API, it
 `xlio.edit` included, may change in any minor release without the deprecation period the public
 sheetmill packages give. A patch release keeps the API: it fixes bugs, or makes xlio faster with
 every result unchanged. If you depend on xlio anyway, pin a minor version (for example
-`xlio==0.10.*`).
+`xlio==0.11.*`).
 
 It is written in pure Python with the standard library only; this documentation covers its
 public names.

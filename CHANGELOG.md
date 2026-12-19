@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-19
+
+A dependent pinned to `xlio==0.10.*` moves to `xlio==0.11.*` to use what is added below: charts
+read, added, changed, copied and removed. These changes can touch its code or results:
+`copy_drawings` copies charts where it refused them, returns a `dict` where it returned nothing,
+takes the drawings Excel takes along with a block and no others, and needs `column_width` and
+`row_height` for a drawing anchored to one cell; and `set_pivot_table` and `remove_pivot_table`
+change the charts that show a table where they refused it (Changed, Fixed).
+
 ### Added
 Reading charts:
 - `Sheet.charts` gives the charts a sheet's drawing shows, a chart sheet's included, each a `Chart`
@@ -1048,7 +1057,8 @@ change is needed.
 - Each rule read from Excel's behavior rests on a capture from Excel for Mac, with its probe
   (`CAPTURING.md`), and the tests read workbooks Excel saved.
 
-[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/sheetmill/xlio/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/sheetmill/xlio/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/sheetmill/xlio/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/sheetmill/xlio/compare/v0.8.0...v0.9.0
