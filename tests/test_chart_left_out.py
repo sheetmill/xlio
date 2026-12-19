@@ -1,5 +1,6 @@
-"""A chart's settings its part leaves out, read as Excel shows them (capture ``chart_left_out``,
-both platforms)."""
+"""A chart's settings its part leaves out or writes without a value, read as Excel shows them, and
+a legend over the plot area (captures ``chart_left_out``, ``chart_bare_values`` and
+``chart_legend_overlay``, both platforms)."""
 
 from __future__ import annotations
 
@@ -7,6 +8,7 @@ import io
 import re
 
 import pytest
+from capture import chart_bare_values, chart_legend_overlay
 from capture import chart_left_out as suite
 
 import xlio
@@ -16,11 +18,12 @@ pytest.importorskip("openpyxl")
 pytest.importorskip("xlsxwriter")
 FOLDERS = ("windows", "")
 _REFUSED = [c for c in suite.CASES if c.endswith("_scatter_none")]
-_READ = [c for c in suite.CASES if c not in _REFUSED]
+SUITES = {m.SUITE: m for m in (suite, chart_bare_values, chart_legend_overlay)}
+_READ = [(name, c) for name, m in SUITES.items() for c in m.CASES if c not in _REFUSED]
 
 
-def _ours(case: str) -> xlio.Chart:
-    with xlio.open(io.BytesIO(suite.base(case))) as book:
+def _ours(name: str, case: str) -> xlio.Chart:
+    with xlio.open(io.BytesIO(SUITES[name].base(case))) as book:
         chart = book.chart(suite.PART)
         (shown,) = book["One"].charts
         assert (shown.groups, shown.axes, shown.title) == (chart.groups, chart.axes, chart.title)
@@ -36,10 +39,10 @@ def _flags(xml: str, name: str) -> list[bool]:
 
 
 @pytest.mark.parametrize("folder", FOLDERS)
-@pytest.mark.parametrize("case", _READ)
-def test_a_setting_left_out_is_read_as_excel_saves_it(folder, case):
-    (xml,) = [r[2] for r in _rows(CAPTURES / folder / f"{suite.SUITE}.tsv", case) if r[0] == "part"]
-    chart = _ours(case)
+@pytest.mark.parametrize(("name", "case"), _READ)
+def test_a_setting_left_out_is_read_as_excel_saves_it(folder, name, case):
+    (xml,) = [r[2] for r in _rows(CAPTURES / folder / f"{name}.tsv", case) if r[0] == "part"]
+    chart = _ours(name, case)
     groups, first = chart.groups, chart.groups[0]
     assert [chart.auto_title_deleted] == _flags(xml, "autoTitleDeleted")
     assert [chart.plot_vis_only] == _flags(xml, "plotVisOnly")
@@ -52,6 +55,7 @@ def test_a_setting_left_out_is_read_as_excel_saves_it(folder, case):
     assert [str(g.overlap) for g in groups if g.overlap] == _values(xml, "overlap")
     assert (first.overlap is not None) == (first.type == "barChart")
     assert [a.orientation for a in chart.axes] == _values(xml, "orientation")
+    assert [a.delete for a in chart.axes] == _flags(xml, "delete")
     overlays = _flags(xml, "overlay")  # the title's, then the legend's
     assert overlays == [t.overlay for t in (chart.title,) if t is not None] + [chart.legend_overlay]
     smooth = {s.smooth for g in groups if g.type in ("lineChart", "scatterChart") for s in g.series}
@@ -65,11 +69,11 @@ def test_a_setting_left_out_is_read_as_excel_saves_it(folder, case):
         assert linked == [re.findall(r'sourceLinked="(\d)"', xml)[1] == "1"]
 
 
-@pytest.mark.parametrize("case", _READ)
-def test_a_setting_left_out_is_read_as_excel_for_mac_tells_it(case):
-    rows = _rows(CAPTURES / f"{suite.SUITE}.tsv", case)
+@pytest.mark.parametrize(("name", "case"), _READ)
+def test_a_setting_left_out_is_read_as_excel_for_mac_tells_it(name, case):
+    rows = _rows(CAPTURES / f"{name}.tsv", case)
     told = {r[1]: r[2] for r in rows if r[0] == "told"}
-    chart = _ours(case)
+    chart = _ours(name, case)
     group = chart.groups[0]
     assert told["varied"] == str(group.vary_colors)
     assert told["visible only"] == str(chart.plot_vis_only)

@@ -386,8 +386,8 @@ class Chart:
     Excel 2007, as XlsxWriter's files say, and on in any other, as openpyxl's. A workbook says
     Excel 2007 where its ``fileVersion`` has the ``appName`` ``xl`` and ``lastEdited`` 4, or where
     ``docProps/app.xml`` names ``Microsoft Excel`` and an ``AppVersion`` up to 12. A flag written
-    without its value is read the same way (recorded for ``smooth``). Each such setting says so
-    below. The elements in ``unparsed`` are as stored.
+    without its value is read as one left out (capture ``chart_bare_values``). Each such setting
+    says so below. The elements in ``unparsed`` are as stored.
 
     Attributes:
         part: The chart part.
@@ -401,9 +401,10 @@ class Chart:
         legend_pos: ``legend/legendPos``; ``r``, which Excel shows, where the legend has none;
             ``None`` without a legend.
         legend_overlay: Excel shows the legend over the plot area: ``legend/overlay``, or where the
-            legend has none off in a workbook that says Excel 2007 saved it, and on in any other
-            but for a legend of one entry (one series without a trendline, in another chart than a
-            pie or doughnut); ``None`` without a legend.
+            legend has none off in a workbook that says Excel 2007 saved it and on in any other.
+            Never over it, whatever the file says, in a chart of one series whose points vary in
+            color (``ChartGroup.vary_colors``), without a trendline, that is no pie or doughnut
+            (capture ``chart_legend_overlay``). ``None`` without a legend.
         plot_vis_only: Excel plots no hidden cells: ``plotVisOnly``, or where the file has none
             off in a workbook that says Excel 2007 saved it and on in any other.
         disp_blanks_as: ``dispBlanksAs``, or where the file has none ``gap`` in a workbook that
@@ -530,11 +531,9 @@ class _Reader:
         self.references: list[ChartReference] = []
 
     def flag(self, element: ET.Element, name: str, where: bool = True) -> bool:
-        """A flag as Excel shows it; left out, it is on only where ``where`` holds too."""
+        """A flag as Excel shows it; left out, or without a value, on only where ``where`` holds."""
         child = _child(element, name)
-        if child is None:
-            return self.on and where
-        return flag(child.get("val"), self.on)  # one without a value too
+        return flag(None if child is None else child.get("val"), self.on and where)
 
     # places: the element objects mapped to their places, filled by walk()
     def walk(self, root: ET.Element) -> dict[int, str]:
@@ -716,15 +715,17 @@ def read_chart(data: bytes, part: str, limit: int, *, excel_2007: bool = False) 
         pivot_name.text if pivot_name is not None else None,
         tuple(r.references),
         tuple(r.unparsed),
-        legend_overlay=None if legend is None else r.flag(legend, "overlay", _entries(groups) > 1),
+        legend_overlay=None
+        if legend is None
+        else r.flag(legend, "overlay") and not _varied_alone(groups),
     )
 
 
-def _entries(groups: Sequence[ChartGroup]) -> int:
-    """The entries of a chart's legend, as far as one or more goes: a pie's are its points."""
-    if any(g.type in _POINT_LEGENDS for g in groups):
-        return 2
-    return sum(1 + len(s.trendlines) for g in groups for s in g.series)
+def _varied_alone(groups: Sequence[ChartGroup]) -> bool:
+    """Whether the chart is one series in varied colors, its legend never over the plot area."""
+    if len(groups) != 1 or groups[0].type in _POINT_LEGENDS or not groups[0].vary_colors:
+        return False
+    return len(groups[0].series) == 1 and not groups[0].series[0].trendlines
 
 
 def _group(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartGroup:
