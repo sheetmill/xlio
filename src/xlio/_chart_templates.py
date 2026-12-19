@@ -2,14 +2,13 @@
 
 Shipped in ``xlio/data/chartTemplates/<kind>/chart.xml``, each byte for byte as Excel for Windows
 saved it after inserting the chart by the Insert tab (capture ``chart_template``); their origin
-is in ``NOTICE``. Excel also writes a style and a colors part for the chart; xlio ships neither
-(no published license covers them), and Excel opens and draws a chart without them alike
-(capture ``chart_add``).
+is in ``NOTICE``. Excel also writes a style and a colors part for the chart; xlio ships neither.
+They are Microsoft's own authored style definitions, substantial ones, and a chart does not need
+them: Excel opens it without them and draws it alike (capture ``chart_add``).
 """
 
 from __future__ import annotations
 
-import functools
 import importlib.resources
 from typing import Literal
 
@@ -17,7 +16,6 @@ ChartKind = Literal["barChart", "lineChart", "pieChart", "scatterChart"]
 _KINDS = ("barChart", "lineChart", "pieChart", "scatterChart")
 
 
-@functools.cache
 def _read(folder: str) -> bytes:
     root = importlib.resources.files("xlio").joinpath("data", "chartTemplates", folder)
     return root.joinpath("chart.xml").read_bytes()
@@ -33,10 +31,10 @@ def chart_template(kind: ChartKind, *, bar_dir: Literal["col", "bar"] = "col") -
     range (``Data!$A$1:$B$4``; a scatter chart ``Data!$C$1:$D$4``) and holds its values in its
     caches: set them for the chart's own data through :meth:`xlio.edit.Package.chart`, after
     ``sheet.add_chart(xlio.chart_template("barChart"), box=box)``. Excel writes a style and a
-    colors part with such a chart; xlio writes neither, a departure from Insert > Chart made
-    because no published license covers them: Excel opens the chart without them, draws it
-    alike, and writes neither when it saves the workbook (capture ``chart_add``, both
-    platforms).
+    colors part with such a chart; xlio writes neither, a departure from Insert > Chart. They are
+    Microsoft's own authored style definitions, substantial ones, and a chart does not need them:
+    Excel opens it without them and draws it alike, and writes neither when it saves the workbook
+    (capture ``chart_add``, both platforms).
 
     Args:
         kind: The chart type's element, as the file names it.

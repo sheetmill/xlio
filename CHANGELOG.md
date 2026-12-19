@@ -41,9 +41,9 @@ Adding, copying and removing charts (`xlio.edit`):
   Insert > Chart, for a clustered column or bar chart (`barChart`), a line chart, a pie chart and a
   scatter chart, as Excel for Windows saves it (the Mac writes the same part but for its random
   ids), for `Sheet.add_chart`. The parts ship in `xlio/data/chartTemplates` (NOTICE). Excel also
-  writes a style and a colors part with such a chart; xlio ships neither, since no published
-  license covers them: Excel opens a chart without them, draws it alike and writes neither at its
-  save.
+  writes a style and a colors part with such a chart; xlio ships neither. They are Microsoft's own
+  authored style definitions, substantial ones, and a chart does not need them: Excel opens it
+  without them and draws it alike.
 - `Sheet.move_drawings(source_sheet, area, rows=..., columns=...)` moves the pictures, shapes and
   charts over a block of cells cut to another sheet, and returns each chart part with its new one.
 - `Sheet.remove_chart(name)`, or `remove_chart(part=...)` where two charts of a sheet have one name,

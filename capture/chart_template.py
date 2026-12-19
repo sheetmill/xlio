@@ -84,8 +84,9 @@ SUITES = {SUITE: TEMPLATES, f"{SUITE}_series": [c for c in CASES if c not in TEM
 _RECORDED = re.compile(r"xl/(charts|drawings)/.*|\[Content_Types\]\.xml")
 _CS = "http://schemas.microsoft.com/office/drawing/2012/chartStyle"
 _A = "http://schemas.openxmlformats.org/drawingml/2006/main"
-# a style or colors part is measured, not recorded whole: Excel's own definitions, which Microsoft
-# publishes under no license, stay out of the repository
+# a style or colors part is measured, not recorded whole, and stays out of the repository: they are
+# Microsoft's own authored style definitions, substantial ones, and a chart does not need them:
+# Excel opens it without them and draws it alike (capture chart_add)
 _HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
 _MEASURED = re.compile(r"xl/charts/(style|colors)\d+\.xml")
 # the style entries whose values xlio's look rule reads (xlio._charts.styled)

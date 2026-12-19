@@ -84,7 +84,8 @@ xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
 
 xlio includes Excel's built-in table and pivot table styles and the preset shape geometries
 from ECMA-376, under Ecma International's copyright notice, which is reproduced in the `NOTICE`
-file of the source.
+file of the source. The chart parts in `src/xlio/data/chartTemplates/` are the ones Excel writes,
+as captured.
 
 ```{toctree}
 :maxdepth: 2
