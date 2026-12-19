@@ -4,7 +4,7 @@
     uv run python -m capture.chart_format write JOB_ID OUT_DIR  # the Windows job
     uv run python -m capture.chart_format read JOB_DIR RESULT   # windows/chart_format.tsv
 
-Each case (``CASES``) opens ``tests/files/xlcraft/chart_change_excel_mac.xlsx`` (a workbook Excel
+Each case (``CASES``) opens ``tests/files/drawings/chart_change_excel_mac.xlsx`` (a workbook Excel
 for Mac saved, its charts formatted and without style parts), changes one chart of sheet ``Data``
 through AppleScript's object model and saves a copy. Automatic fill is ``color index automatic``
 of the series' interior; ``outlined`` first gives the series an outline. Other cells are a new
@@ -29,7 +29,7 @@ from capture.pivot_load import _one_line
 from capture.probe import CAPTURES
 
 SUITE = "chart_format"
-BOOK = (Path(__file__).resolve().parent.parent / "tests" / "files" / "xlcraft"
+BOOK = (Path(__file__).resolve().parent.parent / "tests" / "files" / "drawings"
         / "chart_change_excel_mac.xlsx")  # fmt: skip
 _AUTO = "set color index of interior object of series 1 of c to color index automatic\n"
 
@@ -94,7 +94,7 @@ def _records(chart: str, data: bytes) -> list[list[str]]:
 def mac() -> Path:
     """The Mac capture: ``tests/captures/chart_format.tsv``."""
     method = (
-        "tests/files/xlcraft/chart_change_excel_mac.xlsx opened, one chart of sheet Data changed "
+        "tests/files/drawings/chart_change_excel_mac.xlsx opened, one chart of sheet Data changed "
         "through AppleScript's object model, and an .xlsx copy saved"
     )
     now: list[str] = []  # the case under way
@@ -217,7 +217,7 @@ def windows_write(job_id: str, out: Path) -> Path:
 def windows_read(job: Path, result: Path) -> Path:
     """``tests/captures/windows/chart_format.tsv`` and its job."""
     method = [
-        "method: the job beside this file opens tests/files/xlcraft/chart_change_excel_mac.xlsx,",
+        "method: the job beside this file opens tests/files/drawings/chart_change_excel_mac.xlsx,",
         "  the chart as tests/captures/chart_format.tsv records it where a case starts from one,",
         "  changes one chart by keys (capture/chart_format.py), and saves an .xlsx copy",
     ]

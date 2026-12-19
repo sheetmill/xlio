@@ -4,7 +4,7 @@
     uv run python -m capture.drawing_move read JOB_DIR RESULT   # windows/drawing_move.tsv
     uv run python -m capture.drawing_move mac                   # tests/captures/drawing_move.tsv
 
-The base is ``tests/files/xlcraft/drawing_cut_base.xlsx`` with an empty sheet ``Other``: on
+The base is ``tests/files/drawings/drawing_cut_base.xlsx`` with an empty sheet ``Other``: on
 ``Data``, pictures, shapes, a text box, a group and a chart, each exactly over ``D3:F8`` of its
 own twenty rows, moving with its cells, sizing with them or fixed to the sheet. Each case
 (``CASES``) copies or cuts the same block of every band through the object model, to ``L`` beside
@@ -24,7 +24,7 @@ from capture import apply_job, cli, pivot_totals
 from capture.pivot_load import _one_line
 
 SUITE = "drawing_move"
-BOOK = (Path(__file__).resolve().parent.parent / "tests" / "files" / "xlcraft"
+BOOK = (Path(__file__).resolve().parent.parent / "tests" / "files" / "drawings"
         / "drawing_cut_base.xlsx")  # fmt: skip
 BANDS, BAND = 9, 20
 _BLOCKS = {"around": "C2:G9", "one_less": "E4:E7", "two_less": "D3:F6", "corner": "D3:D3",

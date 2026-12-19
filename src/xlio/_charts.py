@@ -339,7 +339,7 @@ class Chart:
     """A chart part read.
 
     Where the file leaves a setting out, the model gives what Excel shows (captures
-    ``chart_left_out``, ``axis_missing`` and, of xlcraft's, ``chart_defaults``, both platforms
+    ``chart_left_out``, ``axis_missing`` and ``chart_defaults``, both platforms
     alike). For most flags that goes by the program the workbook says saved it: off where that is
     Excel 2007, as XlsxWriter's files say, and on in any other, as openpyxl's. A workbook says
     Excel 2007 where its ``fileVersion`` has the ``appName`` ``xl`` and ``lastEdited`` 4, or where
@@ -1164,7 +1164,7 @@ def with_series(
     ``order``, its ``c16:uniqueId`` the first series' with the new number, and the first series'
     color replaced by the one ``colors`` (a colors part, or Excel's defaults without one) gives the
     new number. ``bare``, a stored chart without a style part: the copy has no look, labels, points,
-    trendlines or error bars of its own (``tests/captures/xlcraft/``, case ``data_wider``).
+    trendlines or error bars of its own (capture ``chart_change``, case ``data_wider``).
     """
     palette = _palette(colors)
     for group in groups:
@@ -1270,7 +1270,7 @@ def with_legend(
     A legend the chart has keeps every element but its position; a new one is written as Excel
     adds it (capture ``chart_features``): after the plot area, its position, no overlay, and
     its look from the style part's ``legend`` entry, or Excel's look for its default style
-    without one; ``bare``, without a look (``tests/captures/xlcraft/``).
+    without one; ``bare``, without a look (capture ``chart_change``).
     """
     root, places = spans(data, part)
     held = places.get("chart/legend")
@@ -1346,7 +1346,7 @@ def with_title(
     the text ``t``, ``("reference", f)`` a reference to a cell, without a cache. A typed title's
     text changes in its run alone; otherwise the title's properties go with it, from its
     ``txPr`` into the ``rich`` text or back, as Excel moves them in a chart read from a file
-    (``tests/captures/xlcraft/``). In a chart this edit added (``fresh``), as in the session
+    (capture ``chart_change``). In a chart this edit added (``fresh``), as in the session
     that inserts one, the ``txPr`` stays beside the text (capture ``chart_features``). A title the
     chart or axis lacks is added: in the look of the chart's style part, or of Excel's default
     style in a chart this edit added, and bare in a stored chart without a style part (both
@@ -1584,7 +1584,7 @@ def _axis_scale(data: bytes, part: str, where: str, values: Mapping[str, object]
     """The part with the axis at ``where``'s bounds, units, reverse order or date axis set.
 
     As Excel writes them (capture ``chart_features``, and for a value axis's order and an order
-    set back ``tests/captures/xlcraft/``, both platforms). ``auto`` takes a setting's element out.
+    set back ``chart_change``, both platforms). ``auto`` takes a setting's element out.
     """
     automatic = [f"{where}/{e}" for name, value in values.items() if value == "auto"
                  for e in _AUTOMATIC.get(name, ())]  # fmt: skip
@@ -1683,7 +1683,7 @@ _PIE_LABELS = _DEFAULT_LABELS.replace(
     + b'</c:leaderLines><c:extLst><c:ext uri="{CE6537A1-D6FC-4f65-9D91-7224C49458BB}" '
     b'xmlns:c15="http://schemas.microsoft.com/office/drawing/2012/chart"/></c:extLst>',
 )
-# Labels added to a stored chart without a style part (tests/captures/xlcraft/, Windows)
+# Labels added to a stored chart without a style part (capture ``chart_change``, Windows)
 _BARE_LABELS = re.sub(
     rb"<c:txPr>.*?</c:txPr>|<c15:leaderLines>.*?</c15:leaderLines>", b"", _DEFAULT_LABELS
 )
@@ -1702,7 +1702,7 @@ def with_data_labels(
     the group's own ``dLbls`` gains the position and shows values. ``None`` removes each series'
     labels and shows no values in the group's, keeping its position (capture ``chart_features``). A
     series with labels has their position changed alone; ``bare``, new labels hold no text
-    properties and no leader lines' look (``tests/captures/xlcraft/``, Windows).
+    properties and no leader lines' look (capture ``chart_change``, Windows).
 
     Raises:
         KeyError: No chart group at ``group``.
@@ -1793,7 +1793,7 @@ def with_series_look(
     ``scatterStyle``: ``smoothMarker``, or ``lineMarker``); ``line`` for a scatter series: a
     1.5 pt line in the series' color, or none (Excel's markers-only form). ``bare``, a stored
     chart without a style part: the marker has no color; in a stored chart (not ``fresh``) one
-    series' smoothing leaves the group's ``scatterStyle`` (``tests/captures/xlcraft/``).
+    series' smoothing leaves the group's ``scatterStyle`` (capture ``chart_change``).
 
     Raises:
         KeyError: No series at ``where``.
@@ -1943,7 +1943,7 @@ def _fill_change(
     ``color`` is a DrawingML color element, or a gradient fill whole (capture
     ``chart_additions``).
 
-    As Excel writes one (``tests/captures/xlcraft/``, case ``series_color``); ``None`` takes
+    As Excel writes one (capture ``chart_change``, case ``series_color``); ``None`` takes
     the fill out, for Excel's automatic one (capture ``chart_format``).
     """
     if kind in ("radarChart", "stockChart"):
@@ -1991,7 +1991,7 @@ def without_format(data: bytes, part: str, where: str) -> bytes:
 def without_series(data: bytes, part: str, where: str) -> bytes:
     """The part without the series at ``where``, the others' ``order`` renumbered from 0.
 
-    As Excel writes it (``tests/captures/xlcraft/``): each other series keeps its ``idx``.
+    As Excel writes it (capture ``chart_change``): each other series keeps its ``idx``.
 
     Raises:
         KeyError: No series at ``where``.
@@ -2451,7 +2451,7 @@ def with_varied_points(
     gone, a ``dPt`` for each point of its values' cache holding that look in the color the colors
     part (or Excel's defaults) gives the point. A group of another type, of several series or of a
     series with points of its own is left as it is. ``bare``, a stored chart without a style part:
-    the look goes and no points are written (``tests/captures/xlcraft/``, case ``vary_colors``).
+    the look goes and no points are written (capture ``chart_change``, case ``vary_colors``).
 
     Raises:
         ValueError: The series' values have no cache to count the points of.

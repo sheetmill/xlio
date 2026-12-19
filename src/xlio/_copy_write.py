@@ -763,7 +763,7 @@ def remove_moved(edit: PackageEdit, part: str, copy: DrawingCopy) -> Stage:
 def copy_chart(edit: PackageEdit, part: str) -> str:
     """A copy of a chart part, its style and colors parts copied with it; its name.
 
-    As Excel copies it (captures ``chart_copy_edges`` and, of xlcraft's, ``chart_copy``): byte for
+    As Excel copies it (captures ``chart_copy_edges`` and ``chart_copy``): byte for
     byte but for its series' ids (``c16:uniqueId``), which get one new random tail.
 
     Raises:

@@ -1345,7 +1345,7 @@ class Workbook:
 
         It then reads the settings a chart leaves out as off: ``fileVersion`` names ``xl`` and a
         ``lastEdited`` of 4, or ``docProps/app.xml`` one of Office's programs and a version up to
-        12 (captures ``axis_missing``, ``chart_left_out`` and, of xlcraft's, ``chart_defaults``,
+        12 (captures ``axis_missing``, ``chart_left_out`` and ``chart_defaults``,
         both platforms).
         """
         for e in self._children("fileVersion"):

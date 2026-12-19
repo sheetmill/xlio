@@ -1,6 +1,5 @@
 """An axis whose ``delete`` the file leaves out, read as Excel shows it and shown again (captures
-``axis_missing`` and, of xlcraft's, ``chart_defaults``, copied unchanged by
-``capture/sibling_captures.py``; both platforms)."""
+``axis_missing`` and ``chart_defaults``, both platforms)."""
 
 from __future__ import annotations
 
@@ -51,7 +50,7 @@ _SAID = {"none": "", "excel": "Microsoft Excel", "other": "Other"}
 @pytest.mark.parametrize("name", ["chart_defaults_mac.tsv", "windows/chart_defaults.tsv"])
 def test_what_the_workbook_says_wrote_it_decides(name):
     """Every pair of a ``lastEdited`` with an application and its version."""
-    text = (CAPTURES / "xlcraft" / name).read_text("utf-8")
+    text = (CAPTURES / "drawings" / name).read_text("utf-8")
     seen = 0
     for line in text.splitlines():
         case, *rest = line.split("\t")

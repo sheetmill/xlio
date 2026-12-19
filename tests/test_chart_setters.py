@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import io
 import re
 import zipfile
@@ -414,37 +413,11 @@ def test_both_bounds_go_in_the_schema_s_order():
     assert '<c:orientation val="minMax"/><c:max val="30.5"/><c:min val="5"/>' in ours
 
 
-# Excel's charts over ranges without names or categories: captures of xlcraft
-# (https://github.com/sheetmill/xlcraft), copied unchanged by capture/sibling_captures.py
-COPIED = {
-    "drawing_cut_mac.tsv": "b4ccd45ee85f3696c8b6f919c191838399b591cea27625a5b6b002a9e625fb26",
-    "windows/drawing_cut.tsv": "f9fbd435152febc2207aeda0f4eb1a56ce31b23c6206e3edd1fc3e2efa76a6b8",
-    "drawing_cut_base.xlsx": "c7daa6b07dc9b01330304ae8df9ebdd0106c17a209f7b9551aecf77274ce6ddf",
-    "chart_copy_mac.tsv": "baa34bd852a016b8cd1c18d26f0180058c0c7dd656371244b6c433b7674ef27d",
-    "windows/chart_copy.tsv": "51350dea3567c17785512fdff7cbca3e459728e63283a29b2e51be86ec01a2fc",
-    "chart_copy_base.xlsx": "8c3d132df2033e04f397cf7b8403f1c71f1025372ea3277c4070a8848dab2d5b",
-    "chart_change_mac.tsv": "71fac495906c98ef795fbe07a15f64fcb3b8643811e03eb24ce047fea8d4835c",
-    "windows/chart_change.tsv": "565b91832697fb0fd58a4f25801d77e69ca4b54c8d6f97463bddb5cc58eae51c",
-    "chart_change_excel_mac.xlsx": (
-        "f8594c3cb6c9ccd80da74eca33ad8122bf0c63ffbbc1f4e067cde16252187efe"
-    ),
-}
-DATA_RULE = {
-    "chart_data_rule_mac.tsv": "b2d474c6f7bb287ab46c40207e17c043b1cafb2946545e8154d6ea9b9f1e09b4",
-    "windows/chart_data_rule.tsv": (
-        "a41146fa35ca2f1bcf172c2f07d4a160bccba4b49729b15d604a9eee63663fbf"
-    ),
-}
+# Excel's charts over ranges without names or categories
+DATA_RULE = ("chart_data_rule_mac.tsv", "windows/chart_data_rule.tsv")
 
 
-@pytest.mark.parametrize("name", [*DATA_RULE, *COPIED])
-def test_the_copied_captures_are_unchanged(name):
-    root = CAPTURES if name.endswith(".tsv") else CAPTURES.parent / "files"
-    data = (root / "xlcraft" / name).read_bytes()
-    assert hashlib.sha256(data).hexdigest() == {**DATA_RULE, **COPIED}[name]
-
-
-@pytest.mark.parametrize("name", list(DATA_RULE))
+@pytest.mark.parametrize("name", DATA_RULE)
 @pytest.mark.parametrize(
     ("case", "removed"),
     [("column_numbers_only", ["tx", "cat"]), ("column_one_row", ["tx", "cat"]),
@@ -456,7 +429,7 @@ def test_a_series_holds_the_data_elements_excel_s_does(name, case, removed):
     """A template's series, ``removed`` taken out, holds the name, categories and values
     Excel's series over the case's range holds, and no other."""
     rows = [
-        line.split("\t") for line in (CAPTURES / "xlcraft" / name).read_text("utf-8").split("\n")
+        line.split("\t") for line in (CAPTURES / "drawings" / name).read_text("utf-8").split("\n")
     ]
     elements = ("tx", "cat", "val", "xVal", "yVal")
     excel = {r[4] for r in rows if r[0] == case and r[3:4] == ["ser0"] and r[4] in elements}

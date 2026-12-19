@@ -1,9 +1,8 @@
 """Charts a file already holds, changed as Excel changes them.
 
-Captures of xlcraft (https://github.com/sheetmill/xlcraft), copied unchanged by
-``capture/sibling_captures.py``: ``chart_change_excel_mac.xlsx``, a workbook Excel for Mac saved,
-its charts formatted and without style parts, and the changed chart's part per case, by the
-object model on the Mac and by the ribbon on Windows.
+Capture ``chart_change``: ``chart_change_excel_mac.xlsx``, a workbook Excel for Mac saved, its
+charts formatted and without style parts, and the changed chart's part per case, by the object
+model on the Mac and by the ribbon on Windows.
 """
 
 from __future__ import annotations
@@ -19,8 +18,8 @@ import xlio.edit
 from tests.test_chart_add import STYLE, _parts
 from tests.test_pivot_refresh import CAPTURES, _rows
 
-COPIED = CAPTURES / "xlcraft"
-BOOK = Path(__file__).parent / "files" / "xlcraft" / "chart_change_excel_mac.xlsx"
+HELD = CAPTURES / "drawings"
+BOOK = Path(__file__).parent / "files" / "drawings" / "chart_change_excel_mac.xlsx"
 _BAR = "chart/plotArea/barChart"
 _LINE, _SCATTER = "chart/plotArea/lineChart", "chart/plotArea/scatterChart"
 _CAT, _VAL = "chart/plotArea/catAx", "chart/plotArea/valAx"
@@ -29,7 +28,7 @@ _UNIQUE = re.compile(r'(<c16:uniqueId val=")[^"]*')
 
 def _excel(name: str, case: str) -> tuple[str, str]:
     """The chart the case changes, and its part as Excel saved it."""
-    for line in (COPIED / name).read_text("utf-8").split("\n"):
+    for line in (HELD / name).read_text("utf-8").split("\n"):
         row = line.split("\t")
         if row[0] == case:
             assert row[2] == "part", row[:3]
@@ -258,7 +257,7 @@ def _names(data: bytes) -> list[str]:
 def test_a_chart_is_removed_with_its_parts_the_others_kept():
     _, left = next(
         (line.split("\t")[1], line.split("\t")[3].split())
-        for line in (COPIED / "chart_change_mac.tsv").read_text("utf-8").split("\n")
+        for line in (HELD / "chart_change_mac.tsv").read_text("utf-8").split("\n")
         if line.startswith("deleted\t")
     )
     out = io.BytesIO()

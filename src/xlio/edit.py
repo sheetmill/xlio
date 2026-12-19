@@ -1068,7 +1068,7 @@ class Sheet:
     def remove_chart(self, name: str | None = None, *, part: str | None = None) -> None:
         """Remove a chart of this sheet: its frame, its parts and their relationships.
 
-        As Delete does on the chart selected (``tests/captures/xlcraft/``, case ``deleted``): the
+        As Delete does on the chart selected (capture ``chart_change``, case ``deleted``): the
         chart's style and colors parts go with it. A chart this edit added goes too.
 
         Args:
@@ -2746,7 +2746,7 @@ class Sheet:
         anchor of its size, as Excel pastes it; on another sheet it stays anchored to two cells.
 
         A chart's part is copied as stored, with its style and colors parts, but for new ids of
-        its series (``tests/captures/xlcraft/``). Its references stay as they are, the cells they
+        its series (capture ``chart_copy``). Its references stay as they are, the cells they
         read copied or not; :meth:`Package.chart` with the copy's part changes them. A PivotChart's
         copy shows the same pivot table, which holds its formats apart from the original's
         (capture ``pivot_chart_moved``, both platforms).
@@ -4688,7 +4688,7 @@ class Chart:
         its color the one the chart's colors part gives its position: the part's colors in
         turn, then each again with the part's next variation (Excel's default colors part where
         the chart has none). In a stored chart without a style part the new series has no look,
-        labels or points of its own, as Excel writes it (``tests/captures/xlcraft/``). Its
+        labels or points of its own, as Excel writes it (capture ``chart_change``). Its
         name, categories and values are the first series' until
         :meth:`set_data` changes them, at the place returned (``.../barChart/ser[1]``).
 
@@ -4713,7 +4713,7 @@ class Chart:
         its position alone; a new one goes after the
         plot area, without overlay, its look from the chart's style part's legend entry. Without
         a style part, a chart this edit added takes Excel's look for its default style, and a
-        stored chart's legend no look, as Excel writes it (``tests/captures/xlcraft/``).
+        stored chart's legend no look, as Excel writes it (capture ``chart_change``).
         ``None`` removes the legend.
 
         Raises:
@@ -4730,7 +4730,7 @@ class Chart:
 
         ``where`` is ``chart`` or an axis's place (``chart/plotArea/valAx``). As Excel's Add Chart
         Element > Chart Title and Axis Titles, typed text or a typed reference, do (capture
-        ``chart_features``, and for a chart a file holds ``tests/captures/xlcraft/``; both
+        ``chart_features``, and for a chart a file holds ``chart_change``; both
         platforms): another text changes a typed title's text alone, and a title's look goes
         with it between text and reference (the reference's cache none: :meth:`set_cache` at
         ``chart/title/tx`` gives it one). A title added to a chart without one takes the look
@@ -4775,7 +4775,7 @@ class Chart:
         width, as Excel writes its stacked bar charts. ``vary_colors=True`` colors the one
         series of a bar group by point as Excel does, each point of its values' cache given its
         own color (in a stored chart without a style part, the series' own look goes instead:
-        ``tests/captures/xlcraft/``); for another group only the setting is written (its
+        capture ``chart_change``); for another group only the setting is written (its
         points' form is not recorded). Checked when the package is written:
         ``KeyError`` for another element the group does not hold.
         """
@@ -4822,7 +4822,7 @@ class Chart:
         Insert > Combo writes its charts; ``major_tick_mark`` sets its major tick marks
         (``none`` on the secondary axes of Insert > Combo, capture ``chart_features``).
         Gridlines added to a stored chart without a style part have no look, as Excel writes
-        them (``tests/captures/xlcraft/``). Checked when the package is written: ``KeyError``
+        them (capture ``chart_change``). Checked when the package is written: ``KeyError``
         for a place without an axis, ``ValueError`` for a chart of another style.
 
         Raises:
@@ -4870,7 +4870,7 @@ class Chart:
         ``ctr`` or ``outEnd`` for a pie chart (its labels with leader lines). Each series gains
         labels in Excel's look for its default style (a chart's own style part: only one Excel
         was recorded writing it for), in a stored chart without a style part without their text's
-        look (``tests/captures/xlcraft/``, Windows), or has the labels it holds moved, their
+        look (capture ``chart_change``, Windows), or has the labels it holds moved, their
         position changed alone; the group's own labels take the position. Checked when the
         package is written: ``KeyError`` for a place without a chart group, ``ValueError`` for a
         chart of another style, or labels added to a stored pie chart without a style part.
@@ -4914,7 +4914,7 @@ class Chart:
         color; a line chart's group then shows markers) or ``none``; ``smooth`` and ``line``
         (a 1.5 pt line in the series' color, or none) for a scatter series. In a stored chart
         without a style part a marker added has no color, as Excel writes it
-        (``tests/captures/xlcraft/``).
+        (capture ``chart_change``).
 
         ``color`` covers what Excel's automatic color covers for the series, and ``"auto"`` gives
         that back on the same elements. The series of a bar, pie or area chart is filled, its
@@ -5160,7 +5160,7 @@ class Chart:
     def remove_series(self, where: str) -> None:
         """Remove the series at ``where`` (``.../barChart/ser[1]``).
 
-        As Delete does on the series selected (``tests/captures/xlcraft/``): the other series
+        As Delete does on the series selected (capture ``chart_change``): the other series
         keep their ``idx``, and so their automatic colors, and their ``order`` is renumbered from
         0. Written into the part at once, with the changes made before it: the places of the
         changes made after it read the part as it then is.
@@ -5178,7 +5178,7 @@ class Chart:
         """Remove a series' name, categories or x values: its ``tx``, ``cat`` or ``xVal``.
 
         As Excel writes a chart inserted over a range without names or categories (numbers
-        alone, one row or column; ``tests/captures/xlcraft/``, both platforms): the series
+        alone, one row or column; capture ``chart_data_rule``, both platforms): the series
         holds no such element. Written last, after the edit's other changes of the chart.
         Checked when the package is written: ``KeyError`` for a place the part does not hold.
 

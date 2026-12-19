@@ -1,7 +1,6 @@
 """Drawings copied with a block of cells and moved with one to another sheet.
 
-Captures ``chart_copy_edges``, ``drawing_move`` and, of xlcraft (https://github.com/sheetmill/xlcraft),
-``chart_copy``, copied unchanged by ``capture/sibling_captures.py``; both platforms.
+Captures ``chart_copy_edges``, ``drawing_move`` and ``chart_copy``, both platforms.
 """
 
 from __future__ import annotations
@@ -19,7 +18,7 @@ from tests.test_chart_add import BOOK as PLAIN
 from tests.test_chart_add import BOX, CHART, COLORS, STYLE, _parts
 from tests.test_pivot_refresh import CAPTURES, _rows
 
-KEPT = Path(__file__).parent / "files" / "xlcraft" / "chart_copy_base.xlsx"
+KEPT = Path(__file__).parent / "files" / "drawings" / "chart_copy_base.xlsx"
 _ANCHOR = re.compile(r"<xdr:(\w+)Anchor\b.*?</xdr:\1Anchor>", re.S)
 _RANDOM = re.compile(r'(<a16:creationId\b[^>]*?\bid=")[^"]*|(\br:id=")[^"]*')
 _TAIL = re.compile(rb'(uniqueId val="\{[0-9A-F]{8})-[^"]*')
@@ -113,7 +112,7 @@ _CASES = {
 @pytest.mark.parametrize("case", list(_CASES))
 def test_named_charts_keep_their_names_and_go_last(name, case):
     excel = {}
-    for line in (CAPTURES / "xlcraft" / name).read_text("utf-8").split("\n"):
+    for line in (CAPTURES / "drawings" / name).read_text("utf-8").split("\n"):
         row = line.split("\t")
         if row[0] == case and row[1] == "part":
             excel[row[2]] = row[3]
