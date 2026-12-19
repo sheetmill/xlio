@@ -48,7 +48,7 @@ CASES = [f"{route} {image}" for route in ROUTES for image in IMAGES]
 
 
 def _png(dpi: int | None, width: int = 200, height: int = 100) -> bytes:
-    """A PNG of varied colors, with a ``pHYs`` chunk of ``dpi`` (pixels per metre) if given."""
+    """A PNG of varied colors, with a ``pHYs`` chunk of ``dpi`` (pixels per meter) if given."""
 
     def chunk(kind: bytes, data: bytes) -> bytes:
         crc = struct.pack(">I", zlib.crc32(kind + data))

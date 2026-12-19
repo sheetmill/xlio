@@ -4985,7 +4985,7 @@ class Chart:
         Raises:
             KeyError: No series at ``series``.
             ValueError: Another chart type or a stacked group; an option the type does not take,
-                or one out of Excel's bounds; a chart whose style part's look is not modelled.
+                or one out of Excel's bounds; a chart whose style part's look is not modeled.
         """
         values = {"type": type, "order": order, "period": period, "name": name,
                   "forward": forward, "backward": backward, "intercept": intercept,
@@ -5083,7 +5083,7 @@ class Chart:
             KeyError: No series at ``series``.
             ValueError: Another chart type, a direction it does not have or none given for a
                 scatter series; an amount its type does not take, lacks or a negative one; a
-                chart whose style part's look is not modelled.
+                chart whose style part's look is not modeled.
         """
         change = _error_bars(err_val_type, err_dir, err_bar_type, val, plus, minus, no_end_cap)
         data, back, style, bare = self._read_now()

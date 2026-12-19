@@ -274,7 +274,7 @@ def test_a_new_element_s_look_is_refused_for_a_style_not_recorded(style, ok):
         if ok:
             package.save_to(io.BytesIO())
         else:
-            with pytest.raises(ValueError, match="style 297: its look is not modelled"):
+            with pytest.raises(ValueError, match="style 297: its look is not modeled"):
                 package.save_to(io.BytesIO())
 
 

@@ -146,11 +146,16 @@ ASKED: dict[str, str] = {
 def base(case: str) -> bytes:
     """The case's workbook: the writer's, its chart part replaced."""
     said, name = CASES[case]
+    return book(said, CHARTS[name])
+
+
+def book(said: str, chart: str) -> bytes:
+    """The workbook that says ``said`` saved it, its chart part ``chart``."""
     out = io.BytesIO()
     made = io.BytesIO(axis_missing.written(WRITERS[said], "column", {}))
     with zipfile.ZipFile(made) as z, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as new:
         for part in z.namelist():
-            new.writestr(part, CHARTS[name].encode() if part == PART else z.read(part))
+            new.writestr(part, chart.encode() if part == PART else z.read(part))
     return out.getvalue()
 
 
@@ -194,6 +199,17 @@ def windows_read(job: Path, result: Path) -> Path:
                           records, refusals=True)  # fmt: skip
 
 
+def asking() -> str:
+    """The statements that ask Excel for Mac for each setting of the chart (``ASKED``)."""
+    body = 'set c to chart of chart object 1 of worksheet "One" of wb\n'
+    for row, (name, what) in enumerate(ASKED.items(), start=1):
+        cell = f'range "{{}}{row}" of worksheet "One" of wb'
+        body += (f'set value of {cell.format("Y")} to "{name}"\ntry\nset told to ({what}) as text\n'
+                 'on error\nset told to "error"\nend try\n'
+                 f'set value of {cell.format("Z")} to told\n')  # fmt: skip
+    return body
+
+
 def mac() -> Path:
     """The Mac capture: ``tests/captures/chart_left_out.tsv``."""
     method = (
@@ -201,15 +217,9 @@ def mac() -> Path:
         "openpyxl's or XlsxWriter's: capture/chart_left_out.py) opened, the chart asked for each "
         "setting through AppleScript's object model, and an .xlsx copy saved"
     )
-    body = 'set c to chart of chart object 1 of worksheet "One" of wb\n'
-    for row, (name, what) in enumerate(ASKED.items(), start=1):
-        cell = f'range "{{}}{row}" of worksheet "One" of wb'
-        body += (f'set value of {cell.format("Y")} to "{name}"\ntry\nset told to ({what}) as text\n'
-                 'on error\nset told to "error"\nend try\n'
-                 f'set value of {cell.format("Z")} to told\n')  # fmt: skip
     return pivot_totals.mac_refreshes(
         SUITE, "capture/chart_left_out.py", list(CASES), base, lambda _: None, method, records,
-        body=lambda _: body,
+        body=lambda _: asking(),
     )  # fmt: skip
 
 

@@ -412,11 +412,11 @@ class Chart:
         pivot_source: The pivot table a pivot chart shows (``pivotSource/name``), or ``None``.
         references: Every reference in the part, in file order (series, titles, labels,
             extensions, and the ranges extensions hold as ``sqref``).
-        unparsed: The elements under a modelled one that the model does not hold.
+        unparsed: The elements under a modeled one that the model does not hold.
         frame: The drawing object that shows it (its name, id and anchor), or ``None``.
         chartex: Whether it is a chart of Excel 2016's newer kinds (``cx:chartSpace``, a
             ``chartEx`` part: a waterfall, a histogram, a map...). Of such a chart only its
-            references are modelled; its other elements are in ``unparsed``.
+            references are modeled; its other elements are in ``unparsed``.
         branch: Where the frame is an ``mc:AlternateContent``, the branch that names this
             chart (``Choice``, a newer kind's chart, or ``Fallback``, the chart older Excel
             shows instead): both are listed, each with the same frame.
@@ -1220,7 +1220,7 @@ def _palette(colors: bytes | None) -> tuple[list[tuple[str, str]], list[str]]:
         return _DEFAULT_PALETTE
     root = ET.fromstring(colors)
     if root.get("meth", "cycle") != "cycle":
-        raise ValueError(f"a colors part of method {root.get('meth')!r}: not modelled")
+        raise ValueError(f"a colors part of method {root.get('meth')!r}: not modeled")
     found = [(local(e.tag), e.get("val", "")) for e in root if e.tag.startswith(f"{{{_A}}}")]
     variations = ["".join(f'<a:{local(c.tag)} val="{c.get("val", "")}"/>' for c in v)
                   for v in root if v.tag == f"{{{_CS}}}variation"]  # fmt: skip
@@ -1310,11 +1310,11 @@ def styled(style: bytes, entry: str, body: str, lang: str) -> tuple[bytes, bytes
     for ref in ("fillRef", "lnRef", "effectRef"):
         held = found.find(f"{{{_CS}}}{ref}")
         if held is None or held.get("idx") != "0":
-            raise ValueError(f"a style entry whose {ref} is not 0: not modelled")
+            raise ValueError(f"a style entry whose {ref} is not 0: not modeled")
     fill = _NO_LOOK["fillRef"] + _NO_LOOK["lnRef"] + _NO_LOOK["effectRef"]
     font = found.find(f"{{{_CS}}}fontRef")
     if font is None or font.get("idx") not in ("minor", "major"):
-        raise ValueError(f"a style entry {entry} without a minor or major font: not modelled")
+        raise ValueError(f"a style entry {entry} without a minor or major font: not modeled")
     face = "mn" if font.get("idx") == "minor" else "mj"
     color = b"".join(_xml_of(c) for c in font)
     given = found.find(f"{{{_CS}}}defRPr")
@@ -1557,7 +1557,7 @@ def default_look(style: bytes | None, what: str) -> None:
         return
     found = ET.fromstring(style).get("id", "")
     if found not in _RECORDED_STYLES:
-        raise ValueError(f"{what} for a chart of style {found}: its look is not modelled")
+        raise ValueError(f"{what} for a chart of style {found}: its look is not modeled")
 
 
 def _line(lum_mod: str, lum_off: str) -> bytes:
@@ -1855,7 +1855,7 @@ def _series_color(data: bytes, places: Mapping[str, tuple[int, int]], ser: str) 
         if held is not None:
             fill = data[slice(*held)]
             return fill[fill.index(b">") + 1 : fill.rindex(b"<")]
-    raise ValueError(f"a series at {ser!r} without a line or marker color: not modelled")
+    raise ValueError(f"a series at {ser!r} without a line or marker color: not modeled")
 
 
 def with_series_look(

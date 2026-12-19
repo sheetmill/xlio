@@ -7,9 +7,9 @@
 ``picture_bands`` found Excel for Windows marking a picture of 220.55 dpi but not one of 220.22,
 and Excel for Mac marking one shown at 221.54 ppi but not one shown at 220.41 (the Mac's dialog
 shows a picture in whole points, rounded down, so it is shown at its pixels over those points).
-Here PNGs (``picture_bands``' images, a ``pHYs`` chunk of a given number of pixels per metre)
+Here PNGs (``picture_bands``' images, a ``pHYs`` chunk of a given number of pixels per meter)
 shown at resolutions between those: on Windows, 200 x 100 px at 220.37 to 220.52 dpi; on the
-Mac, at 8661 pixels per metre (219.99 dpi), widths and heights that make the shown resolution
+Mac, at 8661 pixels per meter (219.99 dpi), widths and heights that make the shown resolution
 220.32, 220.5, 220.68 or 221.04 across, or 220.68 down only. Inserted and recorded as
 ``picture_bands`` inserts and records them.
 """

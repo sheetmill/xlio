@@ -87,7 +87,7 @@ def jpeg(base: bytes, jfif: int | None, exif: int | None) -> bytes:
 
 
 def png(dpi: int) -> bytes:
-    """``picture_add``'s PNG with a ``pHYs`` chunk of ``dpi`` (pixels per metre, rounded)."""
+    """``picture_add``'s PNG with a ``pHYs`` chunk of ``dpi`` (pixels per meter, rounded)."""
     data = picture_add.png()
     ppm = round(dpi / 0.0254)
     body = struct.pack(">IIB", ppm, ppm, 1)

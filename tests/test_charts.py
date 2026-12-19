@@ -103,7 +103,7 @@ def test_every_reference_is_listed_with_its_place_extensions_included():
     }
 
 
-def test_what_is_not_modelled_is_listed_by_its_place():
+def test_what_is_not_modeled_is_listed_by_its_place():
     paths = {u.path for u in _chart().unparsed}
     assert {"chartSpace/chart/plotArea/layout", "chartSpace/chart/plotArea/barChart/ser/spPr",
             "chartSpace/chart/plotArea/barChart/ser/extLst",

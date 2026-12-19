@@ -5,7 +5,7 @@
     uv run python -m capture.picture_bands read JOB_DIR RESULT_DIR  # windows/picture_bands.tsv
 
 Images made here, of varied colors unless named ``solid`` (one color, so that a PNG is small): PNGs
-with a ``pHYs`` chunk of a given number of pixels per metre, JPEGs (by macOS's ``sips`` at a given
+with a ``pHYs`` chunk of a given number of pixels per meter, JPEGs (by macOS's ``sips`` at a given
 quality) with a JFIF density, at several pixel sizes. The cases separate a picture's resolution
 from the resolution at which it is shown (Excel for Mac's dialog sizes a picture in whole points,
 rounded down) and the width from the height, and compare what Excel stores with what it was given
@@ -41,7 +41,7 @@ from capture.probe import CAPTURES, CONTAINER, HERE, TIME_LIMIT, excel_version
 SUITE = "picture_bands"
 COLUMNS = ["case", "kind", "index", "xml"]
 # case -> (kind, resolution, width, height, JPEG quality); a PNG's resolution in pixels per
-# metre, a JPEG's in dpi (JFIF); kind "png", "solid" (a one-color PNG) or "jfif"
+# meter, a JPEG's in dpi (JFIF); kind "png", "solid" (a one-color PNG) or "jfif"
 Image = tuple[str, int, int, int, int]
 MAC: dict[str, Image] = {
     "png 213": ("png", 8386, 200, 100, 0),
@@ -80,7 +80,7 @@ def _name(case: str) -> str:
 
 
 def _png(width: int, height: int, ppm: int, solid: bool) -> bytes:
-    """A PNG of varied colors (or one), with a ``pHYs`` chunk of ``ppm`` pixels per metre."""
+    """A PNG of varied colors (or one), with a ``pHYs`` chunk of ``ppm`` pixels per meter."""
 
     def chunk(kind: bytes, data: bytes) -> bytes:
         crc = struct.pack(">I", zlib.crc32(kind + data))
