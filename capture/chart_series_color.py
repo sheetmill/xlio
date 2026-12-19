@@ -222,9 +222,8 @@ WINDOWS_AUTO: dict[str, list[object]] = {
     "pane_line_auto": [*_LINE, *_AUTO],
     "pane_border_auto": [*_BORDER, *_AUTO],
     "pane_fill_auto": [*_MARKER_FILL, *_AUTO_FILL],
-    # the two menus' color, then each of the pane's three back to Automatic
-    "colored_auto": [k for k in [*WINDOWS_COLORS["both"], *_LINE, *_AUTO, *_BORDER, *_AUTO,
-                                 *_MARKER_FILL, *_AUTO_FILL]
+    # Shape Outline's color, then the pane's line and border each back to Automatic
+    "colored_auto": [k for k in [*_OUTLINE, *_PICK, *_LINE, *_AUTO, *_BORDER, *_AUTO]
                      if not (isinstance(k, dict) and "picture" in k)],
 }  # fmt: skip
 _WINDOWS: dict[str, str] = {
