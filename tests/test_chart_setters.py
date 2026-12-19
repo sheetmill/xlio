@@ -21,8 +21,6 @@ _RANDOM = re.compile(r'((?:axId|crossAx) val=")\d+"|((?:uniqueId val|id)=")\{[^"
 
 def _excel(suite: str, folder: str, case: str) -> str:
     rows = _rows(CAPTURES / folder / f"{suite}.tsv", case)
-    if any(r[0] == "refused" for r in rows):  # its keys failed in the capture: no evidence
-        pytest.skip(f"{case}: refused in the capture")
     (xml,) = [r[2] for r in rows if r[0] == "part" and r[1] == "xl/charts/chart1.xml"]
     return xml
 
@@ -187,9 +185,7 @@ def test_an_axis_is_changed_as_excel_changes_it(folder, case, axis, settings):
     assert _same(ours, _excel("chart_features", folder, case))
 
 
-# Data labels: Add Chart Element on Windows. On the Mac they are not captured: its menu bar has
-# no Add Chart Element, and System Events finds no such element in its ribbon (the Mac's label
-# cases record the refusal, tests/captures/chart_features.tsv).
+# Data labels: Add Chart Element on Windows alone, which the Mac's menu bar does not have.
 @pytest.mark.parametrize("folder", ["windows"])
 @pytest.mark.parametrize(
     ("case", "position"),
@@ -262,7 +258,8 @@ def test_a_change_its_chart_cannot_take_is_refused_when_written(kind, call, erro
 
 @pytest.mark.parametrize(("style", "ok"), [("201", True), ("227", True), ("297", False)])
 def test_a_new_element_s_look_is_refused_for_a_style_not_recorded(style, ok):
-    """Excel's look for gridlines is recorded on its style 201 (capture chart_features)."""
+    """Excel's look for gridlines is recorded on Insert > Chart's own styles, 201 and 227 among
+    them (capture chart_features)."""
     part = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<cs:chartStyle xmlns:cs="'
         f'http://schemas.microsoft.com/office/drawing/2012/chartStyle" id="{style}"/>'
@@ -354,8 +351,7 @@ def test_gridlines_on_insert_s_other_charts_are_toggled_as_excel_toggles_them(fo
 
 @pytest.mark.parametrize(
     ("kind", "group", "case", "position"),
-    # the bar chart's center case: refused in the capture (its Insert keys missed the gallery)
-    [("barChart_bar", _BAR, "outside_end", "outEnd"),
+    [("barChart_bar", _BAR, "center", "ctr"), ("barChart_bar", _BAR, "outside_end", "outEnd"),
      ("lineChart", "chart/plotArea/lineChart", "center", "ctr"),
      ("lineChart", "chart/plotArea/lineChart", "right", "r"),
      ("scatterChart", "chart/plotArea/scatterChart", "center", "ctr"),

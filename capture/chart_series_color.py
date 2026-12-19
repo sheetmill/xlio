@@ -13,12 +13,11 @@ ones. ``red``: the plain form with every color of the series FF0000, to be set b
 (``CASES``) is a form of a chart and a command on its first series. On Windows by keys: Format >
 Shape Outline or Shape Fill, a theme color (the third row down, the first column) or Automatic;
 the Format Data Series pane's Line, and its Marker half's Fill and Border, given that color or set
-to Automatic; and Reset to Match Style. On the Mac by AppleScript's
-object model: the colors of the series' line format, fill format and border, of its marker's
-background and foreground, and each color index automatic. Recorded: the chart's part, whole.
-Two cases' keys landed elsewhere in the pane than on the marker's Fill, which an earlier case had
-left open, and record nothing of it (``MISSED``).
-Nothing here drives Excel unless told to.
+to Automatic; and Reset to Match Style. On the Mac by AppleScript's object model: the colors of the
+series' line format, fill format and border, of its marker's background and foreground, and each
+color index automatic. Recorded: the chart's part, whole. Two cases' keys landed elsewhere in the
+pane than on the marker's Fill, which an earlier case had left open, and record nothing of it
+(``MISSED``). Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -173,7 +172,7 @@ def mac() -> Path:
         "AppleScript's object model, and an .xlsx copy saved"
     )
     head = [f"# suite: {SUITE} (capture/chart_series_color.py mac); "
-            f"Excel {excel_version()} for Mac",
+            f"Excel {excel_version()} for Mac, en_US",
             edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
             "\t".join(apply_job.COLUMNS)]  # fmt: skip
     path = CAPTURES / f"{SUITE}.tsv"

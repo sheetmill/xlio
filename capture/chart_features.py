@@ -4,33 +4,38 @@
     uv run python -m capture.chart_features read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
     uv run python -m capture.chart_features mac                      # <suite>.tsv
 
-Each case (``CASES``) opens the base of ``chart_template``'s seven-series suite, inserts a clustered
-column chart over a range (``A1:B4``, one series and no legend; ``A6:H14``, seven series and a
-legend on the right) as ``chart_template`` does, or a stacked or 100% stacked one (the column
-gallery's next items, and the bar gallery's: on the Mac a bar chart's type changed), makes one
-change, and saves an ``.xlsx`` copy: a legend at each position (Top Right in the Format Legend pane,
-by Tab and Down) or none, the chart title none, a typed text or a typed cell reference, or added
-back (with a typed text); an axis removed; gridlines removed or added; data labels at each position,
-a callout (Windows only) or none; an axis title; the horizontal axis a text or a date axis, or in
-reverse order (the text axis in its Format Axis pane, by Tab); the vertical axis's bounds, units and
-number format; colors varied by point (Windows: Format > Chart Elements, the series, and its Format
-Data Series pane); the Combo gallery's column and line chart, the line on a secondary axis or not
-(``A6:C14``, two series; the Mac's series made a line, on the secondary axis); and a line chart with
-markers and the scatter charts with smooth or straight lines; and on Insert > Chart's bar, line,
-scatter and pie charts, each of Add Chart Element's three gridline toggles (not on the pie) and data
-labels at two positions (Windows only, the menu pictured) (their galleries' items; the Mac's insert
-its Line or X Y (Scatter) item, then the chart type). On Windows by the Chart Design tab's key tips
-(``press_keys``: Alt, JC, then Add Chart Element, A, and its menus); and Change Chart Type's Combo
-page on an existing chart (Chart Design, C); on the Mac, whose menu bar has no Add Chart Element,
-the ribbon's Add Chart Element through System Events for data labels, and otherwise AppleScript's
-object model of the chart (``has legend``, ``position of legend object``, ``has title``, ``chart
-title text``, ``formula`` of the title, ``chart type``, ``set has axis``, an axis's gridlines,
-title, category type, reverse order, bounds and units, ``apply data labels`` and each label's
-position, a series' chart type and axis group; its ``set chart element``, Add Chart Element's
-command, is not understood there). And ``chart_sheet``: the column chart moved to a new chart sheet,
-``Chart1`` (Chart Design > Move Chart on Windows, ``chart location`` on the Mac). On Windows the
-axis fields but the text axis are set by the job format's ``chart_axis``, Excel's object model
-(``_FIELDS``), in the version that lists it:
+Each case (``CASES``) opens the base of ``chart_template``'s seven-series suite, inserts a chart as
+``chart_template`` does, makes one change, and saves an ``.xlsx`` copy. The chart is a clustered
+column chart over ``A1:B4`` (one series and no legend) or ``A6:H14`` (seven series and a legend on
+the right), unless the case says otherwise:
+
+- a legend at each position (Top Right in the Format Legend pane, by Tab and Down) or none; the
+  chart title none, a typed text or a typed cell reference, or added back (with a typed text);
+- an axis removed; gridlines removed or added; an axis title; the horizontal axis a text axis (in
+  its Format Axis pane, by Tab) or a date axis, or in reverse order; the vertical axis's bounds,
+  units and number format;
+- colors varied by point (Windows: Format > Chart Elements, the series, and its Format Data Series
+  pane); ``chart_sheet``, the chart moved to a new chart sheet, ``Chart1`` (Chart Design > Move
+  Chart on Windows, ``chart location`` on the Mac);
+- other items of the galleries: stacked and 100% stacked columns and bars, a line chart with
+  markers, the scatter charts with smooth or straight lines (the Mac inserts its Column, Bar, Line
+  or X Y (Scatter) item, then sets the chart type);
+- a column and line combination over ``A6:C14`` (two series), the line on a secondary axis or not:
+  the Combo gallery's, and Change Chart Type's Combo page on a column chart (the Mac makes both by
+  a series' chart type and axis group);
+- on Insert > Chart's bar, line and scatter charts, Add Chart Element's gridline toggles (on the
+  bar chart the minor ones alone);
+- data labels, on Windows alone: at each position, a callout or none, and at two positions on
+  Insert > Chart's bar, line, scatter and pie charts (the menu pictured).
+
+On Windows by the Chart Design tab's key tips (``press_keys``: Alt, JC, then Add Chart Element, A,
+and its menus, or Change Chart Type, C). On the Mac, whose menu bar has no Add Chart Element, by
+AppleScript's object model of the chart (``has legend``, ``position of legend object``, ``has
+title``, ``chart title text``, ``formula`` of the title, ``chart type``, ``set has axis``, an axis's
+gridlines, title, category type, reverse order, bounds, units and number format, a series' chart
+type and axis group; its ``set chart element``, Add Chart Element's command, is not understood
+there). On Windows the axis fields but the text axis are set by the job format's ``chart_axis``,
+Excel's object model (``_FIELDS``), in the version that lists it:
 https://github.com/sheetmill/sheetmill/blob/54814f77946210b81d79a36259a3caa10d8d5632/docs/capture-jobs.md
 
 Recorded per case as for ``chart_template``, and where the workbook has a chart
@@ -40,6 +45,7 @@ out). Nothing here drives Excel unless told to.
 
 from __future__ import annotations
 
+import datetime
 import io
 import re
 import zipfile
@@ -61,7 +67,7 @@ _ADD = [{"key": "alt"}, "JC", {"wait": 1}, "A", {"wait": 1}]  # Chart Design > A
 _PANE = [*_ADD, "L", {"wait": 1}, "M", {"wait": 2}]  # Legend > More Legend Options: the pane
 _GALLERY = ["C1", {"wait": 1}]
 # case: the range the chart is inserted over, the Windows insert keys (after Alt, N) and keys
-# after it, and the Mac's statements on its chart ``c``
+# after it, and the Mac's statements on its chart ``c`` (none: data labels, on Windows alone)
 CASES: dict[str, tuple[str, list[object], list[object], str]] = {
     **{f"legend_{pos}": ("A1:B4", _INSERT, [*_ADD, "L", {"wait": 1}, letter, {"wait": 1}],
                          "set has legend of c to true\nset position of legend object of c to "
@@ -100,13 +106,6 @@ def _axis(kind: str) -> str:
     return f"(get axis c axis type {_AXIS[kind]} which axis primary axis)"
 
 
-def _labels(*items: str) -> str:
-    """No Mac route for data labels: its menu bar has no Add Chart Element, and System Events
-    found none in its ribbon (two runs, recorded): the cases run on Windows alone."""
-    del items
-    return ""
-
-
 # Add Chart Element's other menus (Axes X, Axis Titles A, Data Labels D, Gridlines G); the
 # horizontal axis's Format Axis pane (Axes > More Axis Options: its axis type four Tabs on, its
 # reverse order seven); the line and scatter galleries' other items
@@ -133,13 +132,13 @@ CASES.update({
                             f"set has major gridlines of {_axis('cat')} to true\n"),
     "grid_minor_horizontal": ("A1:B4", _INSERT, [*_ADD, "G", _W, "Z", _W],
                               f"set has minor gridlines of {_axis('val')} to true\n"),
-    "labels_center": ("A1:B4", _INSERT, [*_ADD, "D", _W, "C", _W], _labels("Center")),
-    "labels_inside_end": ("A1:B4", _INSERT, [*_ADD, "D", _W, "E", _W], _labels("Inside End")),
-    "labels_inside_base": ("A1:B4", _INSERT, [*_ADD, "D", _W, "B", _W], _labels("Inside Base")),
-    "labels_outside_end": ("A1:B4", _INSERT, [*_ADD, "D", _W, "O", _W], _labels("Outside End")),
-    "labels_callout": ("A1:B4", _INSERT, [*_ADD, "D", _W, "U", _W], _labels("Data Callout")),
+    "labels_center": ("A1:B4", _INSERT, [*_ADD, "D", _W, "C", _W], ""),
+    "labels_inside_end": ("A1:B4", _INSERT, [*_ADD, "D", _W, "E", _W], ""),
+    "labels_inside_base": ("A1:B4", _INSERT, [*_ADD, "D", _W, "B", _W], ""),
+    "labels_outside_end": ("A1:B4", _INSERT, [*_ADD, "D", _W, "O", _W], ""),
+    "labels_callout": ("A1:B4", _INSERT, [*_ADD, "D", _W, "U", _W], ""),
     "labels_none": ("A1:B4", _INSERT, [*_ADD, "D", _W, "O", _W, *_ADD, "D", _W, "N", _W],
-                    _labels("Outside End", "None")),
+                    ""),
     "axis_title_cat": ("A1:B4", _INSERT, [*_ADD, "A", _W, "H", _W, "Region", {"key": "enter"}, _W],
                        f"set has title of {_axis('cat')} to true\n"
                        f"set caption of axis title of {_axis('cat')} to \"Region\"\n"),
@@ -201,7 +200,8 @@ CASES.update({
 def _other(kind: str) -> dict[str, tuple[str, list[object], list[object], str]]:
     """Gridlines (Add Chart Element > Gridlines: H, V, Z, each a toggle) and data labels on
     Insert > Chart's ``kind`` (``chart_template``'s case): horizontal gridlines are the vertical
-    axis's, the category axis's in a bar chart. Labels on Windows only, their menu pictured."""
+    axis's, the category axis's in a bar chart, which has the minor ones' case alone. Labels on
+    Windows only, their menu pictured."""
     cells, insert, item = chart_template.CASES[kind]
     if kind == "barChart_bar":  # the gallery's 2-D Bar row, a key at a time: it opens slowly
         insert = ["C1", {"wait": 3}, {"key": "down"}, _W, {"key": "down"}, _W, {"key": "enter"}]
@@ -210,7 +210,7 @@ def _other(kind: str) -> dict[str, tuple[str, list[object], list[object], str]]:
     shown = {"barChart_bar": (False, True), "lineChart": (True, False),
              "scatterChart": (True, True)}  # fmt: skip
     cases: dict[str, tuple[str, list[object], list[object], str]] = {}
-    if kind == "barChart_bar":  # its Gridlines menu's H and V are other letters: not yet known
+    if kind == "barChart_bar":  # its menu's letters for major ones are not H and V
         cases[f"{kind}_grid_z"] = (
             cells,
             insert,
@@ -359,7 +359,7 @@ def mac() -> Path:
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
     for k, (case, (cells, _, _, statements)) in enumerate(CASES.items()):
-        if not statements:  # no object model route on the Mac
+        if not statements:  # data labels: on Windows alone
             continue
         src = CONTAINER / f"xlio_{SUITE}_in{k}.xlsx"
         out = CONTAINER / f"xlio_{SUITE}_out{k}.xlsx"
@@ -393,8 +393,10 @@ def mac() -> Path:
         "chart inserted by the menu bar's Insert > Chart > Column through System Events, one "
         "feature changed through AppleScript's object model of the chart, and an .xlsx copy saved"
     )
-    head = [f"# suite: {SUITE} (capture/chart_features.py mac); Excel {excel_version()} for Mac",
-            f"# {edition_line()}", f"# method: {method}", "case\tkind\tindex\txml"]  # fmt: skip
+    head = [f"# suite: {SUITE} (capture/chart_features.py mac); "
+            f"Excel {excel_version()} for Mac, en_US",
+            edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
+            "case\tkind\tindex\txml"]  # fmt: skip
     path = CAPTURES / f"{SUITE}.tsv"
     write_capture(path, head + lines)
     return path

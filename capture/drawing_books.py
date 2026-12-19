@@ -78,6 +78,11 @@ def read(
     lines = [
         f"# capture/{suite}.py job {said['job_id']} (manifest_sha256 {said['manifest_sha256']}); "
         f"Excel {said['environment']['excel']['build']}",
+        "# header (the job's result, copied whole):",
+        *(
+            "#   " + line
+            for line in json.dumps(said, indent=1, sort_keys=True, ensure_ascii=False).splitlines()
+        ),
         f"case\t{columns}",
     ]
     for case in cases:
@@ -87,7 +92,7 @@ def read(
     folder = RECORDINGS / "windows"
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / f"{suite}.tsv"
-    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_capture(out, lines)
     (folder / f"{suite}.job.json").write_bytes(manifest)
     return out
 
@@ -126,7 +131,8 @@ def mac(
             path.unlink(missing_ok=True)
         lines += [f"{case}\t{row}" for row in found]
         print(case, flush=True)
-    head = [f"# capture/{suite}.py mac; Excel {excel_version()} for Mac", edition_line(),
+    head = [f"# suite: {suite} (capture/{suite}.py mac); Excel {excel_version()} for Mac, en_US",
+            edition_line(),
             f"# captured: {datetime.date.today()}; method: {method}",
             f"case\t{columns}"]  # fmt: skip
     out = RECORDINGS / f"{suite}_mac.tsv"

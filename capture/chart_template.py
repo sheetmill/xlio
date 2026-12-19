@@ -30,6 +30,7 @@ nothing. Nothing here drives Excel unless told to.
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import io
 import json
@@ -67,7 +68,8 @@ CASES: dict[str, tuple[str, list[object], str]] = {
     "pieChart": ("A1:B4", ["Q", {"wait": 1}, {"key": "enter"}], "Pie"),
     "scatterChart": ("C1:D4", ["D", {"wait": 1}, {"key": "enter"}], "X Y (Scatter)"),
 }
-# the same over seven series (rows 6 to 9): how Excel formats each series by its position
+# the same over seven series (rows 6 to 14) and over sixty (rows 20 to 81): how Excel formats each
+# series by its position
 SERIES = 7
 ROWS_7 = 8
 CASES.update({
@@ -361,8 +363,10 @@ def mac(suite: str = SUITE) -> Path:
         "the menu bar's Insert > Chart through System Events, its gallery's first item by Return "
         "where it opens one, and an .xlsx copy saved"
     )
-    head = [f"# suite: {suite} (capture/chart_template.py mac); Excel {excel_version()} for Mac",
-            f"# {edition_line()}", f"# method: {method}", "case\tkind\tindex\txml"]  # fmt: skip
+    head = [f"# suite: {suite} (capture/chart_template.py mac); "
+            f"Excel {excel_version()} for Mac, en_US",
+            edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
+            "case\tkind\tindex\txml"]  # fmt: skip
     path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)
     return path

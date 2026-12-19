@@ -95,7 +95,8 @@ def mac() -> Path:
         "case names one, a series of it filled and set back to automatic through AppleScript's "
         "object model, and an .xlsx copy saved"
     )
-    head = [f"# suite: {SUITE} (capture/chart_fill_auto.py mac); Excel {excel_version()} for Mac",
+    head = [f"# suite: {SUITE} (capture/chart_fill_auto.py mac); "
+            f"Excel {excel_version()} for Mac, en_US",
             edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
             "\t".join(apply_job.COLUMNS)]  # fmt: skip
     path = CAPTURES / f"{SUITE}.tsv"

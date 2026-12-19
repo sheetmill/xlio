@@ -85,7 +85,7 @@ def test_a_chart_reads_as_the_file_says():
         "r",
         True,
         "gap",
-    )  # a flag written without val is true, the schema's default
+    )  # plotVisOnly without a val: as left out, on but in Excel 2007's files
     assert chart.style == 2
     assert (series.line, series.marker, series.smooth, chart.legend_overlay) == (
         None, None, None, False)  # fmt: skip

@@ -28,6 +28,7 @@ records its own: the parts and the cells.
 
 from __future__ import annotations
 
+import datetime
 import json
 import subprocess
 from pathlib import Path
@@ -136,9 +137,10 @@ def mac() -> Path:
             src.unlink(missing_ok=True)
             out.unlink(missing_ok=True)
     head = [
-        f"# suite: {SUITE} (capture/pivot_blocked.py mac); Excel {excel_version()} for Mac",
+        f"# suite: {SUITE} (capture/pivot_blocked.py mac); Excel {excel_version()} for Mac, en_US",
         edition_line(),
-        "# method: each case's workbook opened, the table refreshed or changed with the alerts on",
+        f"# captured: {datetime.date.today()}; method: each case's workbook opened, the table",
+        "#   refreshed or changed with the alerts on",
         "#   (by the menu and the field pane through System Events, or through AppleScript), what",
         "#   Excel shows recorded, and an .xlsx copy saved",
         "case\tkind\tindex\txml",

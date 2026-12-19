@@ -18,9 +18,8 @@ gridlines and data labels by Chart Design > Add Chart Element's key tips on the 
 an axis's scale, order and kind by the job format's ``chart_axis``, in the version that lists it:
 https://github.com/sheetmill/sheetmill/blob/54814f77946210b81d79a36259a3caa10d8d5632/docs/capture-jobs.md
 
-Recorded per case: the changed
-chart's part as saved, whole, or that the chart is gone, or the error where Excel refused a
-statement. ``none`` changes nothing. Nothing here drives Excel unless told to.
+Recorded per case: the changed chart's part as saved, whole, or that the chart is gone, or the error
+where Excel refused a statement. ``none`` changes nothing. Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
