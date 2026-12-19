@@ -52,8 +52,11 @@ def test_a_setting_left_out_is_read_as_excel_saves_it(folder, case):
     assert [str(g.overlap) for g in groups if g.overlap] == _values(xml, "overlap")
     assert (first.overlap is not None) == (first.type == "barChart")
     assert [a.orientation for a in chart.axes] == _values(xml, "orientation")
-    if chart.title is not None:  # the legend's comes after it
-        assert chart.title.overlay == _flags(xml, "overlay")[0]
+    overlays = _flags(xml, "overlay")  # the title's, then the legend's
+    assert overlays == [t.overlay for t in (chart.title,) if t is not None] + [chart.legend_overlay]
+    smooth = {s.smooth for g in groups if g.type in ("lineChart", "scatterChart") for s in g.series}
+    if smooth:  # each series', then a line group's own, which Excel writes off
+        assert smooth == {_flags(xml, "smooth")[0]}
     for t in (t for s in chart.series for t in s.trendlines):
         assert ([t.disp_r_sqr], [t.disp_eq]) == (_flags(xml, "dispRSqr"), _flags(xml, "dispEq"))
         assert [b.no_end_cap for b in first.series[0].error_bars] == _flags(xml, "noEndCap")
@@ -71,6 +74,19 @@ def test_a_setting_left_out_is_read_as_excel_for_mac_tells_it(case):
     assert told["varied"] == str(group.vary_colors)
     assert told["visible only"] == str(chart.plot_vis_only)
     assert told["blanks"] == {"gap": "not plotted", "zero": "zero"}[str(chart.disp_blanks_as)]
+    assert told["legend overlay"] == str(not chart.legend_overlay)
+    series = group.series[0]
+    if group.type in ("lineChart", "scatterChart"):
+        assert told["smooth"] == str(series.smooth)
+    else:
+        assert series.smooth is None
+    if series.marker is not None:
+        symbol = {"auto": "automatic"}.get(series.marker.symbol, series.marker.symbol)
+        assert told["marker"] == f"marker style {symbol}"
+        assert float(told["marker size"]) == series.marker.size
+        assert (series.marker.fill, series.marker.line, series.line) == (None, None, None)
+    else:
+        assert told["marker"] == "marker style none"
     if group.type == "barChart":
         assert (float(told["gap"]), float(told["overlap"])) == (group.gap_width, group.overlap)
     if chart.title is not None:  # the object model's word is the other way about

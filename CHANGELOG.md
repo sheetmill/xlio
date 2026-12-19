@@ -17,8 +17,9 @@ Reading charts:
   `barChart` to `bubbleChart`), their series (`ChartSeries`) and the data each reads (`ChartData`:
   a reference, its cache as `NumCache`, `StrCache` or `MultiLevelStrCache`, a literal or a typed
   name), the axes (`ChartAxis`), the title (`ChartTitle`), the legend and the display settings. A
-  series' trendlines (`ChartTrendline`), error bars (`ChartErrorBars`) and fill (`DrawingFill`) are
-  in `ChartSeries.trendlines`, `error_bars` and `fill`. `Chart.references` lists every reference in
+  series holds its trendlines (`ChartTrendline`), error bars (`ChartErrorBars`), fill
+  (`DrawingFill`), line (`DrawingLine`), markers (`ChartMarker`, with their own fill and line) and
+  whether its line is smoothed. `Chart.references` lists every reference in
   the part with its place (`ChartReference`), extensions and the ranges they hold as `sqref`
   included; what the model does not hold is in `unparsed`.
 - A setting the file leaves out is given as Excel shows it. For most flags that goes by the program
@@ -89,6 +90,9 @@ form Excel was not recorded writing is refused:
   styles are refused), the style's look; in a stored chart without a style part, none: bare titles,
   legends and gridlines, data labels without text properties, markers without a color, an added
   series without a color of its own.
+
+Besides charts:
+- `xlio.edit.Package.date1904` says whether the edited workbook's dates count from 1904.
 
 ### Changed
 - `xlio.edit.Sheet.copy_drawings` copies the charts over the range too, with their style and

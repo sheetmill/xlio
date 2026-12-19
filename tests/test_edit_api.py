@@ -288,3 +288,20 @@ def test_a_shared_dependent_written_alone_keeps_the_group(tmp_path):
         package.save(out)
     got = cells(out)
     assert (got[1, 2].formula.ref, got[2, 2].formula.si, got[3, 2].value) == ("B1:B3", 0, 9.0)
+
+
+def test_the_date_system_is_read_as_the_edit_has_it():
+    book = Path(__file__).parent / "files" / "drawings" / "chart_copy_base.xlsx"
+    with xlio.edit.open(book) as package:
+        assert package.date1904 is False  # left out: from 1900
+        stored = package.read(package.workbook_part)
+        for value, counted in ((b"1", True), (b"false", False)):
+            said = b'<workbookPr date1904="' + value + b'"'
+            given = stored.replace(b"<workbookPr", said, 1)
+            assert given != stored
+            package.set(package.workbook_part, given)
+            assert package.date1904 is counted
+            out = io.BytesIO()
+            package.save_to(out)
+            with xlio.edit.open(out) as saved:
+                assert saved.date1904 is counted

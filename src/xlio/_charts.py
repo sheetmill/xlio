@@ -30,8 +30,9 @@ from dataclasses import dataclass, field
 from typing import Literal
 from xml.sax.saxutils import escape
 
-from xlio._drawing import DrawingFill, DrawingObject
+from xlio._drawing import DrawingFill, DrawingLine, DrawingObject
 from xlio._drawing import _fill as _read_fill
+from xlio._drawing import _line as _read_line
 from xlio._package import LimitError, PackageError
 from xlio._types import Unparsed, finite, flag, integer, local
 
@@ -42,6 +43,7 @@ __all__ = [
     "ChartData",
     "ChartErrorBars",
     "ChartGroup",
+    "ChartMarker",
     "ChartReference",
     "ChartSeries",
     "ChartTitle",
@@ -85,6 +87,11 @@ _DATA = ("tx", "cat", "val", "xVal", "yVal", "bubbleSize")
 # what Excel shows where a group has no grouping, and the types without varyColors
 _GROUPINGS = {"barChart": "clustered", "lineChart": "standard", "areaChart": "standard"}
 _UNVARIED = frozenset({"stockChart", "surfaceChart", "surface3DChart"})
+# the types whose series have markers, and a line that may be smoothed; those whose legend lists
+# the points
+_MARKED = frozenset({"lineChart", "scatterChart", "radarChart"})
+_SMOOTHED = frozenset({"lineChart", "scatterChart"})
+_POINT_LEGENDS = frozenset({"pieChart", "pie3DChart", "ofPieChart", "doughnutChart"})
 _CACHES = frozenset({"numCache", "strCache", "multiLvlStrCache"})
 
 
@@ -213,6 +220,28 @@ class ChartErrorBars:
 
 
 @dataclass(frozen=True, slots=True)
+class ChartMarker:
+    """The markers of a series (``c:marker``).
+
+    Attributes:
+        where: The element's place, or the one it would have where the file has none.
+        symbol: Their shape (``circle``, ``square``, ...), ``none`` for no markers, or ``auto``:
+            Excel's own for the series, which it also shows where the file leaves ``symbol`` or
+            the whole element out, whatever the ``marker`` of a line group says.
+        size: Their size in points; where the file has none, what Excel shows: 7 for Excel's own,
+            5 for another symbol.
+        fill: Their own fill, or ``None`` without one: Excel fills them in its automatic color.
+        line: Their own border, or ``None`` without one: Excel draws it in its automatic color.
+    """
+
+    where: str
+    symbol: str = "auto"
+    size: int = 7
+    fill: DrawingFill | None = None
+    line: DrawingLine | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class ChartSeries:
     """A series (``c:ser``) and the data it reads.
 
@@ -221,6 +250,16 @@ class ChartSeries:
         error_bars: Its error bars, in file order: a scatter or bubble series may have them in
             each direction.
         fill: Its own fill (``spPr``'s), or ``None`` without one.
+        line: Its own line (``spPr``'s ``a:ln``): the line of a line or scatter series, whose
+            ``fill`` is ``noFill`` where it shows markers alone, and another's outline. ``None``
+            without one: Excel draws a line or scatter series' in its automatic color. A line or
+            scatter series is in one color where this ``color`` and those of its marker's ``fill``
+            and ``line`` are the same.
+        marker: Its markers, for a line, scatter or radar series and any with a ``marker``
+            element; else ``None``. A series without the element shows Excel's own markers.
+        smooth: Excel draws its line smoothed: ``smooth``, or where the file has none off in a
+            workbook that says Excel 2007 saved it and on in any other (see :class:`Chart`);
+            ``None`` without it in other types than line and scatter charts.
     """
 
     where: str
@@ -235,6 +274,9 @@ class ChartSeries:
     trendlines: tuple[ChartTrendline, ...] = ()
     error_bars: tuple[ChartErrorBars, ...] = ()
     fill: DrawingFill | None = None
+    line: DrawingLine | None = None
+    marker: ChartMarker | None = None
+    smooth: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -343,8 +385,9 @@ class Chart:
     alike). For most flags that goes by the program the workbook says saved it: off where that is
     Excel 2007, as XlsxWriter's files say, and on in any other, as openpyxl's. A workbook says
     Excel 2007 where its ``fileVersion`` has the ``appName`` ``xl`` and ``lastEdited`` 4, or where
-    ``docProps/app.xml`` names ``Microsoft Excel`` and an ``AppVersion`` up to 12. Each such
-    setting says so below. The elements in ``unparsed`` are as stored.
+    ``docProps/app.xml`` names ``Microsoft Excel`` and an ``AppVersion`` up to 12. A flag written
+    without its value is read the same way (recorded for ``smooth``). Each such setting says so
+    below. The elements in ``unparsed`` are as stored.
 
     Attributes:
         part: The chart part.
@@ -357,6 +400,10 @@ class Chart:
         legend: Whether it has a legend.
         legend_pos: ``legend/legendPos``; ``r``, which Excel shows, where the legend has none;
             ``None`` without a legend.
+        legend_overlay: Excel shows the legend over the plot area: ``legend/overlay``, or where the
+            legend has none off in a workbook that says Excel 2007 saved it, and on in any other
+            but for a legend of one entry (one series without a trendline, in another chart than a
+            pie or doughnut); ``None`` without a legend.
         plot_vis_only: Excel plots no hidden cells: ``plotVisOnly``, or where the file has none
             off in a workbook that says Excel 2007 saved it and on in any other.
         disp_blanks_as: ``dispBlanksAs``, or where the file has none ``gap`` in a workbook that
@@ -391,6 +438,7 @@ class Chart:
     frame: DrawingObject | None = field(default=None, compare=False, repr=False)
     chartex: bool = False
     branch: Literal["Choice", "Fallback"] | None = None
+    legend_overlay: bool | None = None
 
     @property
     def series(self) -> tuple[ChartSeries, ...]:
@@ -483,8 +531,10 @@ class _Reader:
 
     def flag(self, element: ET.Element, name: str, where: bool = True) -> bool:
         """A flag as Excel shows it; left out, it is on only where ``where`` holds too."""
-        found = _flag(element, name)
-        return self.on and where if found is None else found
+        child = _child(element, name)
+        if child is None:
+            return self.on and where
+        return flag(child.get("val"), self.on)  # one without a value too
 
     # places: the element objects mapped to their places, filled by walk()
     def walk(self, root: ET.Element) -> dict[int, str]:
@@ -648,7 +698,7 @@ def read_chart(data: bytes, part: str, limit: int, *, excel_2007: bool = False) 
                     r.skip(p, at(p))
         elif name == "legend":
             for t in c:
-                if local(t.tag) != "legendPos":
+                if local(t.tag) not in ("legendPos", "overlay"):
                     r.skip(t, at(t))
         elif name not in ("autoTitleDeleted", "plotVisOnly", "dispBlanksAs"):
             r.skip(c, at(c))
@@ -666,7 +716,15 @@ def read_chart(data: bytes, part: str, limit: int, *, excel_2007: bool = False) 
         pivot_name.text if pivot_name is not None else None,
         tuple(r.references),
         tuple(r.unparsed),
+        legend_overlay=None if legend is None else r.flag(legend, "overlay", _entries(groups) > 1),
     )
+
+
+def _entries(groups: Sequence[ChartGroup]) -> int:
+    """The entries of a chart's legend, as far as one or more goes: a pie's are its points."""
+    if any(g.type in _POINT_LEGENDS for g in groups):
+        return 2
+    return sum(1 + len(s.trendlines) for g in groups for s in g.series)
 
 
 def _group(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartGroup:
@@ -674,7 +732,7 @@ def _group(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartGroup:
     for c in e:
         name = local(c.tag) if c.tag.startswith("{" + C) else None
         if name == "ser":
-            series.append(_series(r, c, at))
+            series.append(_series(r, c, kind, at))
         elif name not in ("barDir", "grouping", "varyColors", "gapWidth", "overlap", "axId"):
             r.skip(c, at(c))
 
@@ -695,7 +753,7 @@ def _group(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartGroup:
     )
 
 
-def _series(r: _Reader, e: ET.Element, at: _At) -> ChartSeries:
+def _series(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartSeries:
     held: dict[str, ChartData] = {}
     trendlines, bars = [], []
     for c in e:
@@ -706,13 +764,38 @@ def _series(r: _Reader, e: ET.Element, at: _At) -> ChartSeries:
             trendlines.append(_trendline(r, c, at))
         elif name == "errBars":
             bars.append(_error_bars(r, c, at))
-        elif name not in ("idx", "order"):
+        elif name == "marker" and _child(c, "spPr") is None:
+            for m in c:
+                if local(m.tag) not in ("symbol", "size"):
+                    r.skip(m, at(m))
+        elif name not in ("idx", "order", "smooth"):
             r.skip(c, at(c))
     look = _child(e, "spPr")
+    line = _line_of(look)
+    smooth = r.flag(e, "smooth") if kind in _SMOOTHED else _flag(e, "smooth")
     return ChartSeries(
         at(e), _int(e, "idx"), _int(e, "order"), held.get("tx"), held.get("cat"), held.get("val"),
         held.get("xVal"), held.get("yVal"), held.get("bubbleSize"), tuple(trendlines),
-        tuple(bars), _read_fill(look) if look is not None else None,
+        tuple(bars), _read_fill(look) if look is not None else None, line, _marker(e, kind, at),
+        smooth,
+    )  # fmt: skip
+
+
+def _line_of(look: ET.Element | None) -> DrawingLine | None:
+    """The line shape properties hold."""
+    found = None if look is None else next((c for c in look if local(c.tag) == "ln"), None)
+    return None if found is None else _read_line(found)
+
+
+def _marker(series: ET.Element, kind: str, at: _At) -> ChartMarker | None:
+    e = _child(series, "marker")
+    if e is None:
+        return ChartMarker(f"{at(series)}/marker") if kind in _MARKED else None
+    symbol = _val(_child(e, "symbol")) or "auto"
+    size, look = _int(e, "size"), _child(e, "spPr")
+    return ChartMarker(
+        at(e), symbol, size if size is not None else 7 if symbol == "auto" else 5,
+        _read_fill(look) if look is not None else None, _line_of(look),
     )  # fmt: skip
 
 
@@ -1852,15 +1935,15 @@ def with_series_look(
     data = _applied(data, changes)
     if "color" not in values:
         return data
-    if kind in ("lineChart", "scatterChart"):
-        shown = values["color"]
-        if not bare and not isinstance(shown, bytes):  # the style's, written out
-            number = places.get(f"{where}/idx")
-            held = re.search(rb'val="(\d+)"', data[slice(*number)]) if number else None
-            shown = _color(_palette(colors), int(held[1]) if held else 0)
-        return _with_line_color(data, part, where, shown)
+    shown, lined = values["color"], kind in ("lineChart", "scatterChart")
     _, places = spans(data, part)
-    return _applied(data, [_fill_change(data, part, places, where, kind, values["color"])])
+    if not bare and not isinstance(shown, bytes) and lined:
+        number = places.get(f"{where}/idx")  # the style's, written out
+        held = re.search(rb'val="(\d+)"', data[slice(*number)]) if number else None
+        shown = _color(_palette(colors), int(held[1]) if held else 0)
+    if lined:
+        return _with_line_color(data, part, where, shown)
+    return _applied(data, [_fill_change(data, part, places, where, kind, shown)])
 
 
 _FILLS = ("noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill")

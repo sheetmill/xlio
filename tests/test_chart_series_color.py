@@ -159,3 +159,23 @@ def test_colors_not_recorded_are_refused():
     radar = suite.part("line", "plain").replace("lineChart", "radarChart").encode()
     with pytest.raises(ValueError, match="a series of a radarChart: not recorded"):
         with_series_look(radar, suite.PART, "chart/plotArea/radarChart/ser", {"color": b"<a/>"})
+
+
+@pytest.mark.parametrize("form", ["plain", "bare", "red"])
+@pytest.mark.parametrize("chart", list(suite.CHARTS))
+def test_each_element_s_color_is_read(chart, form):
+    with xlio.open(io.BytesIO(suite.base(chart, form))) as book:
+        read = book.chart(suite.PART)
+    (series,) = read.series
+    assert series.marker is not None
+    assert series.marker.where == f"{_ser(chart)}/marker"
+    assert (series.marker.symbol, series.marker.size) == (
+        ("circle", 5) if chart in _MARKERS else ("none", 5))  # fmt: skip
+    found = {"line": series.line, "fill": series.marker.fill, "border": series.marker.line}
+    kinds = {"line": lambda e: e.fill, "border": lambda e: e.fill, "fill": lambda e: e.kind}
+    values = {n: "" if e is None else (e.color.value if e.color else kinds[n](e) or "")
+              for n, e in found.items()}  # fmt: skip
+    assert values == _colors(suite.part(chart, form))
+    held = {u.path.partition("/ser/")[2] for u in read.unparsed}
+    assert "smooth" not in held
+    assert ("marker" in held) == (chart in _MARKERS and form != "bare")

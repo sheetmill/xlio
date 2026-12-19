@@ -87,6 +87,8 @@ def test_a_chart_reads_as_the_file_says():
         "gap",
     )  # a flag written without val is true, the schema's default
     assert chart.style == 2
+    assert (series.line, series.marker, series.smooth, chart.legend_overlay) == (
+        None, None, None, False)  # fmt: skip
 
 
 def test_every_reference_is_listed_with_its_place_extensions_included():
@@ -104,8 +106,9 @@ def test_every_reference_is_listed_with_its_place_extensions_included():
 def test_what_is_not_modelled_is_listed_by_its_place():
     paths = {u.path for u in _chart().unparsed}
     assert {"chartSpace/chart/plotArea/layout", "chartSpace/chart/plotArea/barChart/ser/spPr",
-            "chartSpace/chart/plotArea/barChart/ser/extLst", "chartSpace/txPr",
-            "chartSpace/chart/legend/overlay"} <= paths  # fmt: skip
+            "chartSpace/chart/plotArea/barChart/ser/extLst",
+            "chartSpace/txPr"} <= paths  # fmt: skip
+    assert not {p for p in paths if p.endswith(("/smooth", "/overlay"))}
 
 
 def test_each_place_is_its_element_s_bytes():

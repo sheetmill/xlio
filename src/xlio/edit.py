@@ -190,7 +190,7 @@ from xlio._table_write import prepare as prepare_tables
 from xlio._tables import TableColumn, TableStyleInfo
 from xlio._text import _which
 from xlio._theme import read_theme
-from xlio._types import cell_ref
+from xlio._types import cell_ref, flag, local
 from xlio._validation import prepare as prepare_validations
 from xlio._workbook import SheetState as SheetStateValue
 from xlio._write import Blank, Cell, Edit, FileValue, Fill, Layout, Restyle, apply, refuse_unsafe
@@ -5417,6 +5417,19 @@ class Package:
     def workbook_part(self) -> str:
         """The workbook part (``xl/workbook.xml``)."""
         return self._book.workbook_part
+
+    @property
+    def date1904(self) -> bool:
+        """Whether dates count from 1904 (``workbookPr date1904``).
+
+        Where the file leaves it out they count from 1900, as Excel reads it. A workbook part
+        given by :meth:`set` is read as given.
+        """
+        if not self._workbook_set:
+            return self._book.date1904
+        root = xml.etree.ElementTree.fromstring(self._edit.read(self.workbook_part))
+        held = next((e for e in root if local(e.tag) == "workbookPr"), None)
+        return held is not None and flag(held.get("date1904"), False)
 
     @property
     def book(self) -> Workbook:
