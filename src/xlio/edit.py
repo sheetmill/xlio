@@ -4926,8 +4926,9 @@ class Chart:
         colors the line and the markers' border, Shape Fill the markers' fill; for markers without
         a line, the Format pane's marker Border instead of Shape Outline, which would draw one
         (capture ``chart_series_color``, both platforms). ``"auto"`` writes the color the
-        series has by its position, as Excel does in a chart with a style part; in a stored chart
-        without one it takes the fill, the line and the border out, their width and dashes too.
+        series has by its position, as Excel does in a chart with a style part (for a fill capture
+        ``chart_fill_auto``, both platforms); in a stored chart without one, and for a pie's
+        series, it takes the fill, the line and the border out, their width and dashes too.
 
         Checked when the package is written: ``KeyError`` for a place without a series,
         ``ValueError`` for a value not recorded for its chart type.

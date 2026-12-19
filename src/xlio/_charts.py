@@ -1937,7 +1937,7 @@ def with_series_look(
         return data
     shown, lined = values["color"], kind in ("lineChart", "scatterChart")
     _, places = spans(data, part)
-    if not bare and not isinstance(shown, bytes) and lined:
+    if not bare and not isinstance(shown, bytes) and (lined or kind in ("barChart", "areaChart")):
         number = places.get(f"{where}/idx")  # the style's, written out
         held = re.search(rb'val="(\d+)"', data[slice(*number)]) if number else None
         shown = _color(_palette(colors), int(held[1]) if held else 0)
@@ -2027,7 +2027,8 @@ def _fill_change(
     ``chart_additions``).
 
     As Excel writes one (capture ``chart_change``, case ``series_color``); ``None`` takes
-    the fill out, for Excel's automatic one (capture ``chart_format``).
+    the fill out, for Excel's automatic one (capture ``chart_format``); in a chart with a style
+    part Excel writes that color out (capture ``chart_fill_auto``), given here as a color.
     """
     if kind in ("radarChart", "stockChart"):
         raise ValueError(f"{part}: a color for a series of a {kind}: not recorded")
