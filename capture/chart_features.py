@@ -30,7 +30,10 @@ position, a series' chart type and axis group; its ``set chart element``, Add Ch
 command, is not understood there). And ``chart_sheet``: the column chart moved to a new chart sheet,
 ``Chart1`` (Chart Design > Move Chart on Windows, ``chart location`` on the Mac). On Windows the
 axis fields but the text axis are set by the job format's ``chart_axis``, Excel's object model
-(``_FIELDS``). Recorded per case as for ``chart_template``, and where the workbook has a chart
+(``_FIELDS``), in the version that lists it:
+https://github.com/sheetmill/sheetmill/blob/54814f77946210b81d79a36259a3caa10d8d5632/docs/capture-jobs.md
+
+Recorded per case as for ``chart_template``, and where the workbook has a chart
 sheet, its workbook part, relationships and chart sheet parts whole (the folder it was saved in left
 out). Nothing here drives Excel unless told to.
 """

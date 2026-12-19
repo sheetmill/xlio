@@ -357,7 +357,9 @@ made it (`<suite>.job.json`, in sheetmill's capture-job format, version 1:
 https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md,
 the version every other script cites, which lists every operation they use; `timeline_styles`,
 which uses `add_table_style`, cites the version that lists it,
-https://github.com/sheetmill/sheetmill/blob/dda138fddfd5e341e7f3853ac60876f0c3386413/docs/capture-jobs.md),
+https://github.com/sheetmill/sheetmill/blob/dda138fddfd5e341e7f3853ac60876f0c3386413/docs/capture-jobs.md,
+and so do `chart_features` and `chart_change`, which use `chart_axis`,
+https://github.com/sheetmill/sheetmill/blob/54814f77946210b81d79a36259a3caa10d8d5632/docs/capture-jobs.md),
 its header copied from the job's result:
 
 - `csv_open` (`capture/csv_job.py write`, `read`), with its Mac twin `csv_open.tsv`
