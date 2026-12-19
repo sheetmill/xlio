@@ -10,8 +10,8 @@ A size is a resident size as ``ps -o rss=`` reports it: for ``bounded`` and the 
 process of the group summed; for ``watch_session``, the test run's own process. It is read from the
 system without starting a process: on macOS through libproc (the group's processes, then each one's
 task info), on Linux from ``/proc`` (each process's group in its ``stat``, its resident pages in
-its ``statm``). Where that read fails, or ``WATCHDOG_SAMPLER=ps`` is set, ``ps``
-is run instead. ``Result.sampler`` and the command line's report say which read each run used.
+its ``statm``). Where that read fails, or ``WATCHDOG_SAMPLER=ps`` is set, ``ps`` is run instead.
+``Result.sampler`` and the command line's report say which read each run used.
 
 What the watchdog runs dies with it. The command runs in a session of its own, so that the whole
 group can be killed; if the watchdog were killed in turn (a time limit around it, say), the command
@@ -44,8 +44,7 @@ from typing import Any
 
 GIB = 1 << 30
 LIMIT = 4 * GIB
-"""What anything may use. A run past it is killed, and that is a finding: the same input would
-do the same again."""
+"""What anything may use. A run past it is killed; the same input would do the same again."""
 TEST_LIMIT = 1 * GIB
 """What one crafted case may use: far more than a refusal needs, and quickly reached by a bomb."""
 TEST_SECONDS = 120.0
