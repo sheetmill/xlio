@@ -1039,9 +1039,8 @@ class Sheet:
         numbers a drawing's objects (``tests/files/excel/drawings.xlsx``); Excel opens such a
         workbook without a repair and keeps the frame, and the style and colors parts Excel
         saved with each :func:`xlio.chart_template` (capture ``chart_add``, both platforms).
-        The chart's caches
-        are those its bytes hold; :meth:`Package.chart` with the returned ``part`` changes its
-        references and caches in the same edit.
+        The chart's caches are those its bytes hold; :meth:`Package.chart` with the returned
+        ``part`` changes them, and the rest of the chart, in the same edit.
 
         Args:
             chart: The chart part's XML (``c:chartSpace``), written as given.
@@ -4790,7 +4789,7 @@ class Chart:
         where: str,
         *,
         deleted: bool | None = None,
-        min: float | Literal["auto"] | None = None,  # noqa: A002 (the setter's agreed name)
+        min: float | Literal["auto"] | None = None,  # noqa: A002 - as ChartAxis.min and max
         max: float | Literal["auto"] | None = None,  # noqa: A002
         major_unit: float | Literal["auto"] | None = None,
         minor_unit: float | Literal["auto"] | None = None,
@@ -4862,10 +4861,8 @@ class Chart:
         """Show each series' values in data labels in the group at ``where``, or no labels.
 
         ``show_val=False`` removes them. As Excel's Add Chart Element > Data Labels does for a
-        bar or column, line, scatter or pie chart (capture ``chart_features``, Excel for
-        Windows; the Mac's is not
-        captured: its menu bar has no Add Chart Element and its ribbon's was not reached by
-        System Events), ``position`` as ``dLblPos`` spells it: ``ctr``, ``inEnd``, ``inBase`` or
+        bar or column, line, scatter or pie chart (capture ``chart_features``; the form is Excel
+        for Windows'), ``position`` as ``dLblPos`` spells it: ``ctr``, ``inEnd``, ``inBase`` or
         ``outEnd`` for a bar or column chart, ``ctr`` or ``r`` for a line or scatter chart,
         ``ctr`` or ``outEnd`` for a pie chart (its labels with leader lines). Each series gains
         labels in Excel's look for its default style (a chart's own style part: only one Excel
@@ -4877,8 +4874,9 @@ class Chart:
 
         Raises:
             ValueError: Labels shown without a position or removed with one, another position,
-                a place other than a bar chart group, or category or series names, percentages
-                or a number format: how Excel writes them is not recorded yet.
+                a place other than a bar, line, scatter or pie chart group, or category or
+                series names, percentages or a number format: how Excel writes them is not
+                recorded yet.
         """
         unrecorded = {"show_cat_name": show_cat_name, "show_ser_name": show_ser_name,
                       "show_percent": show_percent, "number_format": number_format}  # fmt: skip
@@ -4951,7 +4949,7 @@ class Chart:
     def add_trendline(
         self,
         series: str,
-        type: TrendlineType = "linear",  # noqa: A002 (the setter's agreed name)
+        type: TrendlineType = "linear",  # noqa: A002 - as ChartTrendline.type
         *,
         order: int | None = None,
         period: int | None = None,
@@ -5001,7 +4999,7 @@ class Chart:
         self,
         where: str,
         *,
-        type: TrendlineType | None = None,  # noqa: A002 (the setter's agreed name)
+        type: TrendlineType | None = None,  # noqa: A002 - as ChartTrendline.type
         order: int | None = None,
         period: int | None = None,
         name: str | None = None,
@@ -5101,7 +5099,7 @@ class Chart:
         style = package._chart_style(self.part)
         return data, back, style, style is None and self.part not in package._added_charts
 
-    def add_group(self, type: str, *, bar_dir: str | None = None, secondary: bool = False) -> str:  # noqa: A002 (the setter's agreed name)
+    def add_group(self, type: str, *, bar_dir: str | None = None, secondary: bool = False) -> str:  # noqa: A002 - as ChartGroup.type
         """Add an empty chart group of ``type`` (as the file names it) and return its place.
 
         As Excel's Change Chart Type > Combo writes a column chart one of whose series it makes
@@ -5113,7 +5111,8 @@ class Chart:
         after it read the part as it then is.
 
         Raises:
-            ValueError: Another type, or a chart that is no bar chart: not recorded.
+            ValueError: Another type than ``lineChart``, a ``bar_dir``, or a chart that is no bar
+                chart: not recorded.
         """
         if type != "lineChart" or bar_dir is not None:
             raise ValueError(f"a {type} group added: recorded for a lineChart only")
@@ -6085,7 +6084,10 @@ class Package:
         return self._edit.read(found) if found is not None else None
 
     def chart(self, part: str) -> Chart:
-        """The chart part ``part`` (``xl/charts/chart1.xml``), to change its references.
+        """The chart part ``part`` (``xl/charts/chart1.xml``), to change the chart.
+
+        Its data and references, series, titles, legend, axes, labels, trendlines, error bars and
+        colors (:class:`Chart`).
 
         Raises:
             KeyError: The package has no such part.

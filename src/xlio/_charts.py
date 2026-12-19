@@ -3,10 +3,10 @@
 A chart (``c:chartSpace``, ``xl/charts/chartN.xml``) is read whole: its chart groups (one element
 per chart type, ``barChart`` to ``bubbleChart``, as stored), their series and the data each
 reads, the axes, the title, the legend and the display settings. Strings are given as stored
-(``barChart``, ``col``, ``clustered``); numbers and flags typed, a flag absent read as the
-schema's default. What the model does not hold is listed in ``unparsed`` by its place, and the
-chart's formatting, manual layout, extensions and every other element stay in the part as
-stored: an edit changes the bytes of an element it names (``where``) and no other
+(``barChart``, ``col``, ``clustered``); numbers and flags typed, a setting the file leaves out as
+Excel shows it (:class:`Chart`). What the model does not hold is listed in ``unparsed`` by its
+place, and the chart's formatting, manual layout, extensions and every other element stay in the
+part as stored: an edit changes the bytes of an element it names (``where``) and no other
 (``xlio.edit.Package.chart``).
 
 ``where`` names an element by the local names from ``chartSpace`` down, each with its index
@@ -203,7 +203,8 @@ class ChartErrorBars:
         err_val_type: ``errValType``, what the amount is: ``fixedVal``, ``percentage``,
             ``stdDev``, ``stdErr`` or ``cust``.
         no_end_cap: Excel draws them without end caps: ``noEndCap``, or where the file has none
-            on, but in a workbook that says Excel 2007 saved it (see :class:`Chart`).
+            off in a workbook that says Excel 2007 saved it and on in any other (see
+            :class:`Chart`).
         val: The amount, of a fixed value, a percentage or a number of standard deviations.
         plus: A custom amount upward (or to the right).
         minus: A custom amount downward (or to the left).
@@ -381,13 +382,14 @@ class Chart:
     """A chart part read.
 
     Where the file leaves a setting out, the model gives what Excel shows (captures
-    ``chart_left_out``, ``axis_missing`` and ``chart_defaults``, both platforms
-    alike). For most flags that goes by the program the workbook says saved it: off where that is
-    Excel 2007, as XlsxWriter's files say, and on in any other, as openpyxl's. A workbook says
-    Excel 2007 where its ``fileVersion`` has the ``appName`` ``xl`` and ``lastEdited`` 4, or where
-    ``docProps/app.xml`` names ``Microsoft Excel`` and an ``AppVersion`` up to 12. A flag written
-    without its value is read as one left out (capture ``chart_bare_values``). Each such setting
-    says so below. The elements in ``unparsed`` are as stored.
+    ``chart_left_out``, ``axis_missing`` and ``chart_defaults``, both platforms alike). For most
+    flags that goes by the program the workbook says saved it: off where that is Excel 2007, as
+    XlsxWriter's files say, and on in any other, as openpyxl's. A workbook says Excel 2007 where
+    its ``fileVersion`` has the ``appName`` ``xl`` and ``lastEdited`` 4, or where
+    ``docProps/app.xml`` names an Office program (``Microsoft Excel``, say) and an
+    ``AppVersion`` up to 12. A flag written without its value is read as one left out (capture
+    ``chart_bare_values``). Each such setting says so below. The elements in ``unparsed`` are as
+    stored.
 
     Attributes:
         part: The chart part.
@@ -1706,7 +1708,7 @@ def _axis_scale(data: bytes, part: str, where: str, values: Mapping[str, object]
     order = b"maxMin" if values.get("reversed") else b"minMax"
     _, places = spans(data, part)
     orient = places.get(f"{where}/scaling/orientation")
-    stands = b"minMax" if orient is None else data[slice(*orient)]  # the schema's default
+    stands = b"minMax" if orient is None else data[slice(*orient)]  # as Excel shows it
     if "reversed" in values and order not in stands:
         new = b'<c:orientation val="%s"/>' % order
         data = _scaled(data, places, where, "orientation", new)
