@@ -178,4 +178,4 @@ def test_each_element_s_color_is_read(chart, form):
     assert values == _colors(suite.part(chart, form))
     held = {u.path.partition("/ser/")[2] for u in read.unparsed}
     assert "smooth" not in held
-    assert ("marker" in held) == (chart in _MARKERS and form != "bare")
+    assert "marker" not in held  # its look modeled, with or without spPr

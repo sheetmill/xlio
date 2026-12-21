@@ -30,7 +30,15 @@ from dataclasses import dataclass, field
 from typing import Literal
 from xml.sax.saxutils import escape
 
-from xlio._drawing import DrawingFill, DrawingLine, DrawingObject
+from xlio._drawing import (
+    DrawingFill,
+    DrawingLine,
+    DrawingObject,
+    DrawingShadow,
+    TextBody,
+    _effects_of,
+    _text_body,
+)
 from xlio._drawing import _fill as _read_fill
 from xlio._drawing import _line as _read_line
 from xlio._package import LimitError, PackageError
@@ -41,13 +49,19 @@ __all__ = [
     "Chart",
     "ChartAxis",
     "ChartData",
+    "ChartDataLabels",
     "ChartErrorBars",
+    "ChartFormat",
     "ChartGroup",
+    "ChartLayout",
+    "ChartLegendEntry",
     "ChartMarker",
+    "ChartPoint",
     "ChartReference",
     "ChartSeries",
     "ChartTitle",
     "ChartTrendline",
+    "ChartUpDownBars",
     "DataChange",
     "ExtensionChange",
     "MultiLevelStrCache",
@@ -93,6 +107,167 @@ _MARKED = frozenset({"lineChart", "scatterChart", "radarChart"})
 _SMOOTHED = frozenset({"lineChart", "scatterChart"})
 _POINT_LEGENDS = frozenset({"pieChart", "pie3DChart", "ofPieChart", "doughnutChart"})
 _CACHES = frozenset({"numCache", "strCache", "multiLvlStrCache"})
+
+
+@dataclass(frozen=True, slots=True)
+class ChartFormat:
+    """An element's own look, as the file states it: its shape and text properties.
+
+    Nothing is applied: what the file leaves out comes from the chart's style or Excel's
+    defaults (``Chart.style`` and the style part).
+
+    Attributes:
+        fill: Its fill (``spPr``), or ``None`` without one.
+        line: Its line or outline (``spPr``'s ``a:ln``), or ``None`` without one.
+        effects: Its effects by element name, in file order (``outerShdw``, ``glow``, ...).
+        shadow: The first outer shadow among them, or ``None``.
+        text: Its text properties (``txPr``): the face, size, bold, italic and color of its
+            text in the first paragraph's ``defaults``, its rotation in ``rotation``; ``None``
+            without them.
+    """
+
+    fill: DrawingFill | None = None
+    line: DrawingLine | None = None
+    effects: tuple[str, ...] = ()
+    shadow: DrawingShadow | None = None
+    text: TextBody | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChartLayout:
+    """An element's manual layout (``layout/manualLayout``), each value as stored.
+
+    Fractions of the chart area. With a mode of ``edge`` (the default) ``x`` and ``y`` are where
+    the element's left and top edges are; with ``factor`` they move it from where the automatic
+    layout puts it, and ``w`` and ``h`` scale its size.
+
+    Attributes:
+        target: ``layoutTarget``: ``inner`` (the plot area without its axis labels) or
+            ``outer``, or ``None`` when absent (the plot area: outer).
+        x_mode: ``xMode``: ``edge`` or ``factor``, or ``None`` when absent.
+        y_mode: ``yMode``, likewise.
+        w_mode: ``wMode``, likewise.
+        h_mode: ``hMode``, likewise.
+        x: ``x``, or ``None``.
+        y: ``y``, or ``None``.
+        w: ``w``, or ``None``.
+        h: ``h``, or ``None``.
+    """
+
+    target: str | None = None
+    x_mode: str | None = None
+    y_mode: str | None = None
+    w_mode: str | None = None
+    h_mode: str | None = None
+    x: float | None = None
+    y: float | None = None
+    w: float | None = None
+    h: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChartDataLabels:
+    """Data labels (``dLbls``) of a chart group or a series, or one point's label (``dLbl``).
+
+    Each value as stored, ``None`` where the file leaves it out.
+
+    Attributes:
+        where: The element's place.
+        idx: A point's label: the point's index; ``None`` for a group's or series' labels.
+        delete: ``delete``: no labels here (the point's, or the series' or group's).
+        position: ``dLblPos`` as stored (``ctr``, ``inEnd``, ``inBase``, ``outEnd``, ``l``,
+            ``r``, ``t``, ``b``, ``bestFit``), or ``None``.
+        show_legend_key: ``showLegendKey``.
+        show_val: ``showVal``: the value.
+        show_cat_name: ``showCatName``: the category's name.
+        show_ser_name: ``showSerName``: the series' name.
+        show_percent: ``showPercent``: a pie's or doughnut's share.
+        show_bubble_size: ``showBubbleSize``.
+        separator: ``separator``'s text, or ``None``.
+        num_fmt: ``numFmt formatCode``, or ``None``.
+        source_linked: ``numFmt sourceLinked``, or ``None`` without a ``numFmt``.
+        show_leader_lines: ``showLeaderLines``, or ``None``.
+        leader_lines: The leader lines' look (``leaderLines``), or ``None`` without them; a
+            chart other than a pie keeps its own in Office 2013's extension, listed in
+            ``unparsed``.
+        format: Their look (``spPr``, ``txPr``), or ``None``.
+        layout: A point's label moved by hand (``manualLayout``), or ``None``.
+        points: A group's or series' labels: each point's own, in file order.
+    """
+
+    where: str
+    idx: int | None = None
+    delete: bool | None = None
+    position: str | None = None
+    show_legend_key: bool | None = None
+    show_val: bool | None = None
+    show_cat_name: bool | None = None
+    show_ser_name: bool | None = None
+    show_percent: bool | None = None
+    show_bubble_size: bool | None = None
+    separator: str | None = None
+    num_fmt: str | None = None
+    source_linked: bool | None = None
+    show_leader_lines: bool | None = None
+    format: ChartFormat | None = None
+    layout: ChartLayout | None = None
+    points: tuple[ChartDataLabels, ...] = ()
+    leader_lines: ChartFormat | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChartPoint:
+    """A data point's own look (``dPt``), each value as stored.
+
+    Attributes:
+        where: The element's place.
+        idx: The point's index.
+        invert_if_negative: ``invertIfNegative``, or ``None``.
+        marker: Its own markers, or ``None``.
+        bubble_3d: ``bubble3D``, or ``None``.
+        explosion: How far a pie's or doughnut's slice is pulled out, in percent of the
+            radius (``explosion``), or ``None``.
+        format: Its look (``spPr``), or ``None``.
+    """
+
+    where: str
+    idx: int | None
+    invert_if_negative: bool | None = None
+    marker: ChartMarker | None = None
+    bubble_3d: bool | None = None
+    explosion: int | None = None
+    format: ChartFormat | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChartUpDownBars:
+    """The up-down bars of a line or stock chart (``upDownBars``).
+
+    Attributes:
+        gap_width: ``gapWidth`` (percent), or ``None``.
+        up: The up bars' look (``upBars``), or ``None`` without the element.
+        down: The down bars' look (``downBars``), or ``None`` without the element.
+    """
+
+    where: str
+    gap_width: int | None = None
+    up: ChartFormat | None = None
+    down: ChartFormat | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChartLegendEntry:
+    """A legend entry the file names (``legendEntry``): hidden, or with its own text.
+
+    Attributes:
+        idx: The entry's index.
+        delete: ``delete``: the entry is not shown.
+        format: Its text properties, or ``None``.
+    """
+
+    idx: int | None
+    delete: bool | None = None
+    format: ChartFormat | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -261,6 +436,13 @@ class ChartSeries:
         smooth: Excel draws its line smoothed: ``smooth``, or where the file has none off in a
             workbook that says Excel 2007 saved it and on in any other (see :class:`Chart`);
             ``None`` without it in other types than line and scatter charts.
+        effects: Its own effects (``spPr``), by element name.
+        text: Its text properties (``txPr``), or ``None``.
+        data_labels: Its data labels (``dLbls``), or ``None``: the group's apply.
+        points: Its points' own looks (``dPt``), in file order.
+        invert_if_negative: ``invertIfNegative`` as stored, or ``None``.
+        explosion: A pie's or doughnut's slices pulled out, in percent of the radius
+            (``explosion``), or ``None``.
     """
 
     where: str
@@ -278,6 +460,12 @@ class ChartSeries:
     line: DrawingLine | None = None
     marker: ChartMarker | None = None
     smooth: bool | None = None
+    effects: tuple[str, ...] = ()
+    text: TextBody | None = None
+    data_labels: ChartDataLabels | None = None
+    points: tuple[ChartPoint, ...] = ()
+    invert_if_negative: bool | None = None
+    explosion: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -299,6 +487,19 @@ class ChartGroup:
         overlap: ``overlap`` (percent); 0, which Excel shows, where a ``barChart`` has none, a
             stacked one included (its series then stand beside each other); else ``None``.
         ax_ids: The ``axId`` values, in order: the axes it is plotted on.
+        data_labels: The group's data labels (``dLbls``), or ``None``.
+        scatter_style: A scatter chart's ``scatterStyle`` as stored, or ``None``.
+        radar_style: A radar chart's ``radarStyle`` as stored (``standard``, ``marker``,
+            ``filled``), or ``None``.
+        marker: A line chart's ``marker`` flag as stored, or ``None``.
+        first_slice_ang: A pie's or doughnut's first slice's angle in degrees, clockwise from
+            the top (``firstSliceAng``), or ``None``.
+        hole_size: A doughnut's hole, in percent of its size (``holeSize``), or ``None``.
+        drop_lines: A line or area chart's drop lines (``dropLines``), or ``None`` without
+            them.
+        hi_low_lines: A line or stock chart's high-low lines (``hiLowLines``), or ``None``
+            without them.
+        up_down_bars: A line or stock chart's up-down bars, or ``None`` without them.
     """
 
     where: str
@@ -310,6 +511,15 @@ class ChartGroup:
     gap_width: int | None = None
     overlap: int | None = None
     ax_ids: tuple[int, ...] = ()
+    data_labels: ChartDataLabels | None = None
+    scatter_style: str | None = None
+    radar_style: str | None = None
+    marker: bool | None = None
+    first_slice_ang: int | None = None
+    hole_size: int | None = None
+    drop_lines: ChartFormat | None = None
+    hi_low_lines: ChartFormat | None = None
+    up_down_bars: ChartUpDownBars | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -332,6 +542,27 @@ class ChartAxis:
         min: ``scaling/min``, or ``None``.
         max: ``scaling/max``, or ``None``.
         log_base: ``scaling/logBase``, or ``None``.
+        major_unit: ``majorUnit``, or ``None``: Excel works it out.
+        minor_unit: ``minorUnit``, or ``None``.
+        title: The axis's title, or ``None``.
+        major_gridlines: Its major gridlines (``majorGridlines``) and their look, or ``None``
+            without them.
+        minor_gridlines: Its minor gridlines, likewise.
+        major_tick_mark: ``majorTickMark`` as stored (``none``, ``in``, ``out``, ``cross``), or
+            ``None``.
+        minor_tick_mark: ``minorTickMark``, likewise.
+        tick_lbl_pos: ``tickLblPos`` as stored (``nextTo``, ``low``, ``high``, ``none``), or
+            ``None``.
+        crosses: ``crosses`` as stored (``autoZero``, ``min``, ``max``), or ``None``.
+        crosses_at: ``crossesAt``, or ``None``.
+        cross_between: ``crossBetween`` as stored (``between``, ``midCat``), or ``None``.
+        auto: A category axis's ``auto`` flag as stored, or ``None``.
+        lbl_algn: ``lblAlgn`` as stored (``ctr``, ``l``, ``r``), or ``None``.
+        lbl_offset: ``lblOffset`` (percent), or ``None``.
+        tick_lbl_skip: ``tickLblSkip``: every n-th label shown, or ``None``.
+        tick_mark_skip: ``tickMarkSkip``, or ``None``.
+        no_multi_lvl_lbl: ``noMultiLvlLbl`` as stored, or ``None``.
+        format: Its line and its labels' text properties (``spPr``, ``txPr``), or ``None``.
     """
 
     where: str
@@ -346,6 +577,24 @@ class ChartAxis:
     min: float | None = None
     max: float | None = None
     log_base: float | None = None
+    major_unit: float | None = None
+    minor_unit: float | None = None
+    title: ChartTitle | None = None
+    major_gridlines: ChartFormat | None = None
+    minor_gridlines: ChartFormat | None = None
+    major_tick_mark: str | None = None
+    minor_tick_mark: str | None = None
+    tick_lbl_pos: str | None = None
+    crosses: str | None = None
+    crosses_at: float | None = None
+    cross_between: str | None = None
+    auto: bool | None = None
+    lbl_algn: str | None = None
+    lbl_offset: int | None = None
+    tick_lbl_skip: int | None = None
+    tick_mark_skip: int | None = None
+    no_multi_lvl_lbl: bool | None = None
+    format: ChartFormat | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -355,13 +604,19 @@ class ChartTitle:
     From a cell (``tx`` with a ``strRef``), typed in as rich text (``rich``), or Excel's
     automatic one (neither). ``overlay``: Excel shows it over the plot area: ``overlay``, or where
     the file has none off in a workbook that says Excel 2007 saved it and on in any other (see
-    :class:`Chart`).
+    :class:`Chart`). ``rich_text``: a typed title's text with its runs and their properties
+    (``tx/rich``), or ``None``. ``format``: its box's look and the text properties of a title
+    that is not typed (``spPr``, ``txPr``), or ``None``. ``layout``: where it was put by hand,
+    or ``None``.
     """
 
     where: str
     tx: ChartData | None = None
     rich: bool = False
     overlay: bool = False
+    rich_text: TextBody | None = None
+    format: ChartFormat | None = None
+    layout: ChartLayout | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -423,6 +678,14 @@ class Chart:
         branch: Where the frame is an ``mc:AlternateContent``, the branch that names this
             chart (``Choice``, a newer kind's chart, or ``Fallback``, the chart older Excel
             shows instead): both are listed, each with the same frame.
+        format: The chart area's look and the chart's text properties (``chartSpace``'s
+            ``spPr`` and ``txPr``), or ``None``.
+        rounded_corners: ``roundedCorners`` as stored, or ``None``.
+        plot_format: The plot area's look (``plotArea/spPr``), or ``None``.
+        plot_layout: The plot area put by hand (``plotArea/layout``), or ``None``: automatic.
+        legend_format: The legend's look and text properties, or ``None``.
+        legend_layout: The legend put by hand, or ``None``.
+        legend_entries: The legend entries the file names, hidden or with their own text.
     """
 
     part: str
@@ -442,6 +705,13 @@ class Chart:
     chartex: bool = False
     branch: Literal["Choice", "Fallback"] | None = None
     legend_overlay: bool | None = None
+    format: ChartFormat | None = None
+    rounded_corners: bool | None = None
+    plot_format: ChartFormat | None = None
+    plot_layout: ChartLayout | None = None
+    legend_format: ChartFormat | None = None
+    legend_layout: ChartLayout | None = None
+    legend_entries: tuple[ChartLegendEntry, ...] = ()
 
     @property
     def series(self) -> tuple[ChartSeries, ...]:
@@ -626,6 +896,107 @@ def _int(element: ET.Element, name: str) -> int | None:
     return integer(_val(_child(element, name)))
 
 
+def _format(r: _Reader, e: ET.Element, at: _At) -> ChartFormat | None:
+    """An element's ``spPr`` and ``txPr``, or ``None`` where it has neither.
+
+    What its ``spPr`` holds beyond them (3-D settings, a geometry) is listed.
+    """
+    look, txpr = _child(e, "spPr"), _child(e, "txPr")
+    if look is None and txpr is None:
+        return None
+    for c in look if look is not None else ():
+        if local(c.tag) not in _LOOK:
+            r.skip(c, at(c))
+    effects, shadow = _effects_of(look) if look is not None else ((), None)
+    return ChartFormat(
+        _read_fill(look) if look is not None else None, _line_of(look), effects, shadow,
+        _text_body(txpr) if txpr is not None else None,
+    )  # fmt: skip
+
+
+_LOOK = frozenset({"noFill", "solidFill", "gradFill", "pattFill", "blipFill", "grpFill", "ln",
+                   "effectLst", "effectDag"})  # fmt: skip
+
+
+def _layout(e: ET.Element) -> ChartLayout | None:
+    """An element's manual layout, or ``None`` where it has none."""
+    holder = _child(e, "layout")
+    manual = _child(holder, "manualLayout") if holder is not None else None
+    if manual is None:
+        return None
+    return ChartLayout(
+        _val(_child(manual, "layoutTarget")), _val(_child(manual, "xMode")),
+        _val(_child(manual, "yMode")), _val(_child(manual, "wMode")),
+        _val(_child(manual, "hMode")), _real(manual, "x"), _real(manual, "y"),
+        _real(manual, "w"), _real(manual, "h"),
+    )  # fmt: skip
+
+
+def _skip_layout(r: _Reader, e: ET.Element, at: _At) -> None:
+    """What a ``layout`` holds beyond its manual layout's values, listed."""
+    holder = _child(e, "layout")
+    for c in holder if holder is not None else ():
+        if local(c.tag) != "manualLayout":
+            r.skip(c, at(c))
+        else:
+            for m in c:
+                if local(m.tag) not in _MANUAL:
+                    r.skip(m, at(m))
+
+
+_MANUAL = frozenset({"layoutTarget", "xMode", "yMode", "wMode", "hMode", "x", "y", "w", "h"})
+_LABEL_FLAGS = ("showLegendKey", "showVal", "showCatName", "showSerName", "showPercent",
+                "showBubbleSize")  # fmt: skip
+_LABEL_PARTS = frozenset({"idx", "delete", "layout", "numFmt", "spPr", "txPr", "dLblPos",
+                          *_LABEL_FLAGS, "separator", "showLeaderLines",
+                          "leaderLines"})  # fmt: skip
+
+
+def _labels(r: _Reader, e: ET.Element, at: _At, idx: int | None = None) -> ChartDataLabels:
+    """A ``dLbls``, or one point's ``dLbl`` (``idx``)."""
+    points = []
+    for c in e:
+        name = local(c.tag) if c.tag.startswith("{" + C) else None
+        if name == "dLbl":
+            points.append(_labels(r, c, at, _int(c, "idx")))
+        elif name == "layout" and idx is not None:
+            _skip_layout(r, e, at)
+        elif name not in _LABEL_PARTS:
+            r.skip(c, at(c))
+    num_fmt, separator = _child(e, "numFmt"), _child(e, "separator")
+    key, val, cat, ser, percent, bubble = (_flag(e, n) for n in _LABEL_FLAGS)
+    return ChartDataLabels(
+        at(e), idx, _flag(e, "delete"), _val(_child(e, "dLblPos")), key, val, cat, ser, percent,
+        bubble,
+        (separator.text or "") if separator is not None else None,
+        num_fmt.get("formatCode") if num_fmt is not None else None,
+        flag(num_fmt.get("sourceLinked"), r.on) if num_fmt is not None else None,
+        _flag(e, "showLeaderLines"), _format(r, e, at), _layout(e) if idx is not None else None,
+        tuple(points),
+        _shown(r, e, "leaderLines", at),
+    )  # fmt: skip
+
+
+def _title(r: _Reader, c: ET.Element, at: _At) -> ChartTitle:
+    tx = _child(c, "tx")
+    rich = _child(tx, "rich") if tx is not None else None
+    for t in c:
+        if local(t.tag) not in ("tx", "overlay", "layout", "spPr", "txPr"):
+            r.skip(t, at(t))
+    _skip_layout(r, c, at)
+    return ChartTitle(
+        at(c), None if tx is None or rich is not None else r.data(tx, at(tx)), rich is not None,
+        r.flag(c, "overlay"), _text_body(rich) if rich is not None else None, _format(r, c, at),
+        _layout(c),
+    )  # fmt: skip
+
+
+def _shown(r: _Reader, e: ET.Element, name: str, at: _At) -> ChartFormat | None:
+    """A child element whose presence shows something (gridlines, high-low lines): its look."""
+    found = _child(e, name)
+    return None if found is None else _format(r, found, at) or ChartFormat()
+
+
 def read_chart(data: bytes, part: str, limit: int, *, excel_2007: bool = False) -> Chart:
     """A chart part's model (``limit``: the most cached points it may hold).
 
@@ -669,7 +1040,14 @@ def read_chart(data: bytes, part: str, limit: int, *, excel_2007: bool = False) 
     pivot = _child(root, "pivotSource")
     pivot_name = _child(pivot, "name") if pivot is not None else None
     for c in root:
-        if local(c.tag) not in ("chart", "style", "pivotSource") or not c.tag.startswith("{" + C):
+        if local(c.tag) not in (
+            "chart",
+            "style",
+            "pivotSource",
+            "roundedCorners",
+            "spPr",
+            "txPr",
+        ) or not c.tag.startswith("{" + C):
             r.skip(c, at(c))
     chart = _child(root, "chart")
     if chart is None:
@@ -681,28 +1059,39 @@ def read_chart(data: bytes, part: str, limit: int, *, excel_2007: bool = False) 
     for c in chart:
         name = local(c.tag) if c.tag.startswith("{" + C) else None
         if name == "title":
-            tx = _child(c, "tx")
-            rich = tx is not None and _child(tx, "rich") is not None
-            title = ChartTitle(at(c), None if tx is None or rich else r.data(tx, at(tx)), rich,
-                               r.flag(c, "overlay"))  # fmt: skip
-            for t in c:
-                if local(t.tag) not in ("tx", "overlay"):
-                    r.skip(t, at(t))
+            title = _title(r, c, at)
         elif name == "plotArea":
+            _skip_layout(r, c, at)
             for p in c:
                 kind = local(p.tag) if p.tag.startswith("{" + C) else None
                 if kind in _GROUPS:
                     groups.append(_group(r, p, kind, at))
                 elif kind in _AXES:
                     axes.append(_axis(r, p, kind, at))
-                else:
+                elif kind not in ("layout", "spPr"):
                     r.skip(p, at(p))
         elif name == "legend":
+            _skip_layout(r, c, at)
             for t in c:
-                if local(t.tag) not in ("legendPos", "overlay"):
+                if local(t.tag) == "legendEntry":
+                    for x in t:
+                        if local(x.tag) not in ("idx", "delete", "txPr"):
+                            r.skip(x, at(x))
+                elif local(t.tag) not in ("legendPos", "overlay", "layout", "spPr", "txPr"):
                     r.skip(t, at(t))
         elif name not in ("autoTitleDeleted", "plotVisOnly", "dispBlanksAs"):
             r.skip(c, at(c))
+    plot = _child(chart, "plotArea")
+    looks = (
+        _format(r, root, at),
+        _format(r, plot, at) if plot is not None else None,
+        _format(r, legend, at) if legend is not None else None,
+        tuple(
+            ChartLegendEntry(_int(t, "idx"), _flag(t, "delete"), _format(r, t, at))
+            for t in (legend if legend is not None else ())
+            if local(t.tag) == "legendEntry"
+        ),
+    )
     return Chart(
         part,
         tuple(groups),
@@ -720,6 +1109,13 @@ def read_chart(data: bytes, part: str, limit: int, *, excel_2007: bool = False) 
         legend_overlay=None
         if legend is None
         else r.flag(legend, "overlay") and not _varied_alone(groups),
+        format=looks[0],
+        rounded_corners=_flag(root, "roundedCorners"),
+        plot_format=looks[1],
+        plot_layout=_layout(plot) if plot is not None else None,
+        legend_format=looks[2],
+        legend_layout=_layout(legend) if legend is not None else None,
+        legend_entries=looks[3],
     )
 
 
@@ -732,12 +1128,28 @@ def _varied_alone(groups: Sequence[ChartGroup]) -> bool:
 
 def _group(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartGroup:
     series = []
+    labels = None
     for c in e:
         name = local(c.tag) if c.tag.startswith("{" + C) else None
         if name == "ser":
             series.append(_series(r, c, kind, at))
-        elif name not in ("barDir", "grouping", "varyColors", "gapWidth", "overlap", "axId"):
+        elif name == "dLbls":
+            labels = _labels(r, c, at)
+        elif name == "upDownBars":
+            for x in c:
+                if local(x.tag) not in ("gapWidth", "upBars", "downBars"):
+                    r.skip(x, at(x))
+                elif local(x.tag) != "gapWidth":
+                    for y in x:
+                        if local(y.tag) != "spPr":
+                            r.skip(y, at(y))
+        elif name in ("dropLines", "hiLowLines"):
+            for x in c:
+                if local(x.tag) != "spPr":
+                    r.skip(x, at(x))
+        elif name not in _GROUP_PARTS:
             r.skip(c, at(c))
+    bars = _child(e, "upDownBars")
 
     def bar(name: str, shown: int) -> int | None:
         found = _int(e, name)
@@ -753,12 +1165,29 @@ def _group(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartGroup:
         bar("gapWidth", 150),
         bar("overlap", 0),
         tuple(v for c in e if local(c.tag) == "axId" and (v := integer(c.get("val"))) is not None),
+        labels,
+        _val(_child(e, "scatterStyle")),
+        _val(_child(e, "radarStyle")),
+        _flag(e, "marker"),
+        _int(e, "firstSliceAng"),
+        _int(e, "holeSize"),
+        _shown(r, e, "dropLines", at),
+        _shown(r, e, "hiLowLines", at),
+        None
+        if bars is None
+        else ChartUpDownBars(
+            at(bars),
+            _int(bars, "gapWidth"),
+            _shown(r, bars, "upBars", at),
+            _shown(r, bars, "downBars", at),
+        ),
     )
 
 
 def _series(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartSeries:
     held: dict[str, ChartData] = {}
     trendlines, bars = [], []
+    labels, points = None, []
     for c in e:
         name = local(c.tag) if c.tag.startswith("{" + C) else None
         if name in _DATA:
@@ -767,20 +1196,50 @@ def _series(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartSeries:
             trendlines.append(_trendline(r, c, at))
         elif name == "errBars":
             bars.append(_error_bars(r, c, at))
-        elif name == "marker" and _child(c, "spPr") is None:
+        elif name == "marker":
             for m in c:
-                if local(m.tag) not in ("symbol", "size"):
+                if local(m.tag) not in ("symbol", "size", "spPr"):
                     r.skip(m, at(m))
-        elif name not in ("idx", "order", "smooth"):
+        elif name == "dLbls":
+            labels = _labels(r, c, at)
+        elif name == "dPt":
+            points.append(_point(r, c, kind, at))
+        elif name not in _SERIES_PARTS:
             r.skip(c, at(c))
     look = _child(e, "spPr")
+    txpr = _child(e, "txPr")
     line = _line_of(look)
     smooth = r.flag(e, "smooth") if kind in _SMOOTHED else _flag(e, "smooth")
     return ChartSeries(
         at(e), _int(e, "idx"), _int(e, "order"), held.get("tx"), held.get("cat"), held.get("val"),
         held.get("xVal"), held.get("yVal"), held.get("bubbleSize"), tuple(trendlines),
         tuple(bars), _read_fill(look) if look is not None else None, line, _marker(e, kind, at),
-        smooth,
+        smooth, _effects_of(look)[0] if look is not None else (),
+        _text_body(txpr) if txpr is not None else None, labels, tuple(points),
+        _flag(e, "invertIfNegative"), _int(e, "explosion"),
+    )  # fmt: skip
+
+
+def _point(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartPoint:
+    for c in e:
+        if local(c.tag) not in (
+            "idx",
+            "invertIfNegative",
+            "marker",
+            "bubble3D",
+            "explosion",
+            "spPr",
+        ):
+            r.skip(c, at(c))
+        elif local(c.tag) == "marker":
+            for m in c:
+                if local(m.tag) not in ("symbol", "size", "spPr"):
+                    r.skip(m, at(m))
+    found = _child(e, "marker")
+    return ChartPoint(
+        at(e), _int(e, "idx"), _flag(e, "invertIfNegative"),
+        _marker(e, kind, at) if found is not None else None, _flag(e, "bubble3D"),
+        _int(e, "explosion"), _format(r, e, at),
     )  # fmt: skip
 
 
@@ -838,7 +1297,12 @@ def _axis(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartAxis:
     scaling = _child(e, "scaling")
     num_fmt = _child(e, "numFmt")
     for c in e:
-        if local(c.tag) not in ("axId", "scaling", "delete", "axPos", "numFmt", "crossAx"):
+        name = local(c.tag)
+        if name in ("majorGridlines", "minorGridlines"):
+            for x in c:
+                if local(x.tag) != "spPr":
+                    r.skip(x, at(x))
+        elif name not in _AXIS_PARTS:
             r.skip(c, at(c))
     if scaling is not None:
         for c in scaling:
@@ -857,8 +1321,29 @@ def _axis(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartAxis:
         num_fmt.get("formatCode") if num_fmt is not None else None,
         flag(num_fmt.get("sourceLinked"), r.on) if num_fmt is not None else None,
         _val(_child(scaling, "orientation")) or "minMax" if scaling is not None else "minMax",
-        number("min"), number("max"), number("logBase"),
+        number("min"), number("max"), number("logBase"), _real(e, "majorUnit"),
+        _real(e, "minorUnit"), _title(r, t, at) if (t := _child(e, "title")) is not None else None,
+        _shown(r, e, "majorGridlines", at), _shown(r, e, "minorGridlines", at),
+        _val(_child(e, "majorTickMark")), _val(_child(e, "minorTickMark")),
+        _val(_child(e, "tickLblPos")), _val(_child(e, "crosses")), _real(e, "crossesAt"),
+        _val(_child(e, "crossBetween")), _flag(e, "auto"), _val(_child(e, "lblAlgn")),
+        _int(e, "lblOffset"), _int(e, "tickLblSkip"), _int(e, "tickMarkSkip"),
+        _flag(e, "noMultiLvlLbl"), _format(r, e, at),
     )  # fmt: skip
+
+
+_AXIS_PARTS = frozenset({
+    "axId", "scaling", "delete", "axPos", "numFmt", "crossAx", "majorUnit", "minorUnit", "title",
+    "majorTickMark", "minorTickMark", "tickLblPos", "crosses", "crossesAt", "crossBetween",
+    "auto", "lblAlgn", "lblOffset", "tickLblSkip", "tickMarkSkip", "noMultiLvlLbl", "spPr",
+    "txPr",
+})  # fmt: skip
+_GROUP_PARTS = frozenset({
+    "barDir", "grouping", "varyColors", "gapWidth", "overlap", "axId", "scatterStyle",
+    "radarStyle", "marker", "firstSliceAng", "holeSize",
+})  # fmt: skip
+_SERIES_PARTS = frozenset({"idx", "order", "smooth", "spPr", "txPr", "invertIfNegative",
+                           "explosion"})  # fmt: skip
 
 
 def chart_ids(anchor: ET.Element) -> list[tuple[str, Literal["Choice", "Fallback"] | None]]:

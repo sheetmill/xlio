@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- What drawing a chart needs, read as the file states it (nothing applied): each element's look
+  and text properties (`ChartFormat`: fill, line, effects and the text's face, size, bold, italic
+  and color as a `TextBody`) for the chart area and its text (`Chart.format`), the plot area
+  (`Chart.plot_format`), the legend (`Chart.legend_format`), titles (`ChartTitle.format`, and a
+  typed title's runs in `ChartTitle.rich_text`), axes (`ChartAxis.format`), gridlines, data labels
+  and a series' points (`ChartPoint`); manual layout (`ChartLayout`) of the plot area, the title
+  and the legend; an axis's title, units, gridlines, tick marks, label position, alignment, offset
+  and spacing, and where it crosses (`ChartAxis`); data labels (`ChartDataLabels`) of a group, a
+  series and a point, with what they show, their position, separator and number format; and the
+  legend's entries (`ChartLegendEntry`). `Chart.unparsed` no longer lists what these hold.
+- The settings of the other chart kinds: a pie's or doughnut's first slice's angle, a doughnut's
+  hole, a radar chart's style, a scatter chart's style, a line chart's marker flag, drop lines,
+  high-low lines and up-down bars (`ChartGroup`, `ChartUpDownBars`), and a slice's explosion.
+
 ## [0.11.0] - 2026-12-19
 
 A dependent pinned to `xlio==0.10.*` moves to `xlio==0.11.*` to use what is added below: charts

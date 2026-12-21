@@ -105,9 +105,10 @@ def test_every_reference_is_listed_with_its_place_extensions_included():
 
 def test_what_is_not_modeled_is_listed_by_its_place():
     paths = {u.path for u in _chart().unparsed}
-    assert {"chartSpace/chart/plotArea/layout", "chartSpace/chart/plotArea/barChart/ser/spPr",
-            "chartSpace/chart/plotArea/barChart/ser/extLst",
-            "chartSpace/txPr"} <= paths  # fmt: skip
+    assert "chartSpace/chart/plotArea/barChart/ser/extLst" in paths
+    # the plot area's layout without a manual one, a series' fill and the chart's text: modeled
+    assert not {"chartSpace/chart/plotArea/layout", "chartSpace/chart/plotArea/barChart/ser/spPr",
+                "chartSpace/txPr"} & paths  # fmt: skip
     assert not {p for p in paths if p.endswith(("/smooth", "/overlay"))}
 
 
@@ -531,3 +532,179 @@ def test_a_name_that_is_no_part_or_no_chart_is_refused():
             book.chart("xl/charts/chart9.xml")
         with pytest.raises(xlio.PackageError, match="not a chart"):
             book.chart("xl/workbook.xml")
+
+
+# What drawing a chart needs: looks, text, layout, axis settings, labels, the other kinds ------
+
+_LOOK = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<c:chartSpace {C} {A}><c:roundedCorners val="0"/><c:chart>
+<c:title><c:tx><c:rich><a:bodyPr rot="0"/><a:p><a:pPr><a:defRPr sz="1400" b="1"/></a:pPr><a:r>
+<a:rPr lang="en-US" i="1"/><a:t>Sales</a:t></a:r></a:p></c:rich></c:tx><c:layout><c:manualLayout>
+<c:xMode val="edge"/><c:yMode val="edge"/><c:x val="0.25"/><c:y val="0.02"/></c:manualLayout>
+</c:layout><c:overlay val="0"/></c:title>
+<c:plotArea><c:layout><c:manualLayout><c:layoutTarget val="inner"/><c:xMode val="edge"/>
+<c:yMode val="edge"/><c:x val="0.1"/><c:y val="0.2"/><c:w val="0.7"/><c:h val="0.6"/>
+</c:manualLayout></c:layout>
+<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>
+<c:ser><c:idx val="0"/><c:order val="0"/><c:dPt><c:idx val="1"/><c:marker><c:symbol val="square"/>
+</c:marker><c:spPr><a:ln w="12700"><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill></a:ln>
+</c:spPr></c:dPt><c:dLbls><c:dLbl><c:idx val="2"/><c:delete val="1"/></c:dLbl>
+<c:numFmt formatCode="0.0" sourceLinked="0"/><c:txPr><a:bodyPr/><a:p><a:pPr><a:defRPr sz="800"/>
+</a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr><c:dLblPos val="t"/><c:showLegendKey val="0"/>
+<c:showVal val="1"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/>
+<c:showBubbleSize val="0"/><c:separator>; </c:separator></c:dLbls>
+<c:val><c:numLit><c:ptCount val="1"/><c:pt idx="0"><c:v>1</c:v></c:pt></c:numLit></c:val>
+</c:ser><c:dropLines/><c:hiLowLines><c:spPr><a:ln w="9525"/></c:spPr></c:hiLowLines>
+<c:upDownBars><c:gapWidth val="120"/><c:upBars/><c:downBars><c:spPr><a:solidFill>
+<a:srgbClr val="000000"/></a:solidFill></c:spPr></c:downBars></c:upDownBars>
+<c:marker val="1"/><c:axId val="10"/><c:axId val="20"/></c:lineChart>
+<c:catAx><c:axId val="10"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/>
+<c:axPos val="b"/><c:title><c:overlay val="0"/><c:txPr><a:bodyPr rot="-5400000"/><a:p><a:pPr>
+<a:defRPr sz="1000"/></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr></c:title>
+<c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/>
+<c:spPr><a:ln w="9525"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:ln></c:spPr>
+<c:txPr><a:bodyPr rot="-2700000"/><a:p><a:pPr><a:defRPr sz="900"><a:latin typeface="Arial"/>
+</a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr><c:crossAx val="20"/>
+<c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/>
+<c:tickLblSkip val="2"/><c:tickMarkSkip val="1"/><c:noMultiLvlLbl val="0"/></c:catAx>
+<c:valAx><c:axId val="20"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/>
+<c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln w="9525"/></c:spPr></c:majorGridlines>
+<c:minorGridlines/><c:numFmt formatCode="General" sourceLinked="1"/><c:crossAx val="10"/>
+<c:crossesAt val="2.5"/><c:crossBetween val="midCat"/><c:majorUnit val="5"/><c:minorUnit val="1"/>
+</c:valAx><c:spPr><a:noFill/></c:spPr></c:plotArea>
+<c:legend><c:legendPos val="b"/><c:legendEntry><c:idx val="0"/><c:delete val="1"/></c:legendEntry>
+<c:layout><c:manualLayout><c:xMode val="edge"/><c:yMode val="edge"/><c:x val="0.8"/>
+<c:y val="0.9"/></c:manualLayout></c:layout><c:overlay val="0"/><c:txPr><a:bodyPr/><a:p><a:pPr>
+<a:defRPr sz="900"/></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr></c:legend>
+<c:plotVisOnly val="1"/></c:chart><c:spPr><a:solidFill><a:schemeClr val="bg1"/></a:solidFill>
+<a:effectLst><a:outerShdw blurRad="50800"/></a:effectLst><a:scene3d/></c:spPr>
+<c:txPr><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1000"/></a:pPr><a:endParaRPr lang="en-US"/></a:p>
+</c:txPr></c:chartSpace>""".encode()
+
+
+def _size(look: xlio.ChartFormat | None) -> float | None:
+    assert look is not None
+    assert look.text is not None
+    props = look.text.paragraphs[0].properties
+    assert props is not None
+    assert props.defaults is not None
+    return props.defaults.size
+
+
+def test_the_chart_area_plot_area_and_legend_read_their_look_and_layout():
+    chart = _chart(_LOOK)
+    assert chart.rounded_corners is False
+    assert chart.format is not None
+    assert chart.format.fill is not None
+    assert (chart.format.fill.kind, chart.format.effects, _size(chart.format)) == (
+        "solidFill", ("outerShdw",), 10.0)  # fmt: skip
+    assert chart.format.shadow is not None
+    assert chart.format.shadow.blur == 50800
+    assert chart.plot_format is not None
+    assert chart.plot_format.fill is not None
+    assert chart.plot_format.fill.kind == "noFill"
+    assert chart.plot_layout == xlio.ChartLayout("inner", "edge", "edge", None, None,
+                                                 .1, .2, .7, .6)  # fmt: skip
+    assert chart.legend_layout == xlio.ChartLayout(None, "edge", "edge", x=0.8, y=0.9)
+    assert _size(chart.legend_format) == 9.0
+    assert chart.legend_entries == (xlio.ChartLegendEntry(0, True),)
+    paths = {u.path for u in chart.unparsed}
+    assert "chartSpace/spPr/a:scene3d" in paths  # a look not modeled, listed
+    assert not {p for p in paths if "layout" in p or "legendEntry" in p or p.endswith("Pr")}
+
+
+def test_a_title_reads_its_runs_look_and_layout():
+    chart = _chart(_LOOK)
+    assert chart.title is not None
+    assert chart.title.rich_text is not None
+    (paragraph,) = chart.title.rich_text.paragraphs
+    assert paragraph.properties is not None
+    assert paragraph.properties.defaults is not None
+    assert (paragraph.properties.defaults.size, paragraph.properties.defaults.bold) == (14.0, True)
+    assert paragraph.runs[0].properties is not None
+    assert paragraph.runs[0].properties.italic
+    assert chart.title.layout == xlio.ChartLayout(None, "edge", "edge", x=0.25, y=0.02)
+    (cat, _) = chart.axes
+    assert cat.title is not None
+    assert cat.title.rich_text is None
+    assert cat.title.format is not None
+    assert cat.title.format.text is not None
+    assert cat.title.format.text.rotation == -90.0
+
+
+def test_an_axis_reads_its_units_gridlines_ticks_and_labels():
+    cat, val = _chart(_LOOK).axes
+    assert (cat.major_tick_mark, cat.minor_tick_mark, cat.tick_lbl_pos, cat.crosses, cat.auto,
+            cat.lbl_algn, cat.lbl_offset, cat.tick_lbl_skip, cat.tick_mark_skip,
+            cat.no_multi_lvl_lbl) == ("out", "none", "low", "autoZero", True, "ctr", 100, 2, 1,
+                                      False)  # fmt: skip
+    assert cat.format is not None
+    assert cat.format.line is not None
+    assert cat.format.line.width == 9525
+    assert cat.format.text is not None
+    assert cat.format.text.rotation == -45.0
+    props = cat.format.text.paragraphs[0].properties
+    assert props is not None
+    assert props.defaults is not None
+    assert props.defaults.latin == "Arial"
+    assert (cat.major_gridlines, cat.major_unit) == (None, None)
+    assert (val.major_unit, val.minor_unit, val.crosses_at, val.cross_between) == (
+        5.0, 1.0, 2.5, "midCat")  # fmt: skip
+    assert val.major_gridlines is not None
+    assert val.major_gridlines.line is not None
+    assert val.minor_gridlines == xlio.ChartFormat()  # shown, without a look of its own
+
+
+def test_data_labels_and_points_read_as_stored():
+    (group,) = _chart(_LOOK).groups
+    (series,) = group.series
+    labels = series.data_labels
+    assert labels is not None
+    assert (labels.position, labels.show_val, labels.show_cat_name, labels.separator,
+            labels.num_fmt, labels.source_linked, _size(labels.format)) == (
+        "t", True, False, "; ", "0.0", False, 8.0)  # fmt: skip
+    (point_label,) = labels.points
+    assert (point_label.idx, point_label.delete) == (2, True)
+    (point,) = series.points
+    assert point.idx == 1
+    assert point.marker is not None
+    assert point.marker.symbol == "square"
+    assert point.format is not None
+    assert point.format.line is not None
+    assert (group.data_labels, group.marker) == (None, True)
+
+
+def test_a_line_group_reads_its_lines_and_bars():
+    (group,) = _chart(_LOOK).groups
+    assert group.drop_lines == xlio.ChartFormat()
+    assert group.hi_low_lines is not None
+    assert group.hi_low_lines.line is not None
+    bars = group.up_down_bars
+    assert bars is not None
+    assert (bars.gap_width, bars.up) == (120, xlio.ChartFormat())
+    assert bars.down is not None
+    assert bars.down.fill is not None
+
+
+@pytest.mark.parametrize(
+    ("group", "settings"),
+    [('<c:doughnutChart><c:varyColors val="1"/><c:firstSliceAng val="90"/><c:holeSize val="50"/>'
+      "</c:doughnutChart>", {"first_slice_ang": 90, "hole_size": 50}),
+     ('<c:radarChart><c:radarStyle val="filled"/><c:varyColors val="0"/><c:axId val="1"/>'
+      '<c:axId val="2"/></c:radarChart>', {"radar_style": "filled"}),
+     ('<c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/><c:axId val="1"/>'
+      '<c:axId val="2"/></c:scatterChart>', {"scatter_style": "lineMarker"}),
+     ('<c:areaChart><c:grouping val="stacked"/><c:varyColors val="0"/><c:dLbls>'
+      '<c:showVal val="1"/></c:dLbls><c:axId val="1"/><c:axId val="2"/></c:areaChart>',
+      {"grouping": "stacked"})],
+)  # fmt: skip
+def test_the_other_kinds_read_their_settings(group, settings):
+    part = (f'<?xml version="1.0"?><c:chartSpace {C} {A}><c:chart><c:plotArea>{group}'
+            "</c:plotArea></c:chart></c:chartSpace>").encode()  # fmt: skip
+    chart = _chart(part)
+    (read,) = chart.groups
+    assert {k: getattr(read, k) for k in settings} == settings
+    assert not chart.unparsed
+    if read.type == "areaChart":
+        assert read.data_labels is not None
+        assert read.data_labels.show_val is True

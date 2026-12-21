@@ -546,6 +546,24 @@ cell's rich text is a `RichString` of `Run`s.
 .. autoclass:: xlio.ChartTitle
    :members:
 
+.. autoclass:: xlio.ChartFormat
+   :members:
+
+.. autoclass:: xlio.ChartLayout
+   :members:
+
+.. autoclass:: xlio.ChartDataLabels
+   :members:
+
+.. autoclass:: xlio.ChartPoint
+   :members:
+
+.. autoclass:: xlio.ChartUpDownBars
+   :members:
+
+.. autoclass:: xlio.ChartLegendEntry
+   :members:
+
 .. autoclass:: xlio.ChartReference
    :members:
 
