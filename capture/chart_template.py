@@ -4,22 +4,29 @@
     uv run python -m capture.chart_template read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
     uv run python -m capture.chart_template extract RESULT_DIR       # src/xlio/data/chartTemplates
     uv run python -m capture.chart_template mac                      # <suite>.tsv
+    uv run python -m capture.chart_template kinds_write JOB_ID OUT_DIR  # chart_kinds, Windows
+    uv run python -m capture.chart_template kinds_read JOB_DIR RESULT_DIR
+    uv run python -m capture.chart_template kinds_extract RESULT_DIR
+    uv run python -m capture.chart_template kinds_mac
     uv run python -m capture.chart_template menus OUT                # Mac: the Insert > Chart menus
 
 The base (``base``, written by XlsxWriter): sheet ``Data`` holds a header row and three rows of a
 text column with a number column (``A1:B4``), and two number columns (``C1:D4``, ``C1`` blank, so
 that Excel takes ``C`` as the x values and ``D1`` as the series' name) for a scatter chart. Each
 case (``CASES``) selects its range and inserts a chart as a person does, and the workbook is saved
-as an ``.xlsx`` copy. On Windows by the ribbon's key tips (the job format's
-``press_keys``): Alt, N (Insert), the chart type's gallery (``C1`` column or bar, ``N1`` line,
-``Q`` pie, ``D`` scatter), its first item by Enter, the 2-D bar row by Down twice. On the Mac by
-the menu bar's Insert > Chart > Column, Bar, Line, Pie or X Y (Scatter), through System Events
-(which needs Accessibility), its gallery's first item by Return where the menu item opens one.
-The ``_7`` cases (the suite ``chart_template_series``: ``series_write``, ``series_read``,
-``series_mac``; its base has rows 6 to 81 as well) insert a column, line and scatter chart over
-seven series (``A6:H14``; ``J6:Q14``, ``J6`` blank; more rows than columns, so that the columns are
-the series), and ``barChart_col_60`` a column chart over sixty (``A20:BI81``), to show how Excel
-formats a series by its position. Recorded per case: the package's part names, the drawing and
+as an ``.xlsx`` copy. On Windows by the ribbon's key tips (the job format's ``press_keys``): Alt, N
+(Insert), the chart type's gallery (``C1`` column or bar, ``N1`` line, ``Q`` pie, ``D`` scatter),
+its first item by Enter, the 2-D bar row by Down twice. On the Mac by the menu bar's Insert > Chart
+> Column, Bar, Line, Pie or X Y (Scatter), through System Events (which needs Accessibility), its
+gallery's first item by Return where the menu item opens one. The ``_7`` cases (the suite
+``chart_template_series``: ``series_write``, ``series_read``, ``series_mac``; its base has rows 6
+to 81 as well) insert a column, line and scatter chart over seven series (``A6:H14``; ``J6:Q14``,
+``J6`` blank; more rows than columns, so that the columns are the series), and ``barChart_col_60``
+a column chart over sixty (``A20:BI81``), to show how Excel formats a series by its position. The
+suite ``chart_kinds`` (``KINDS``) inserts the other kinds the same way, each its gallery's first
+item: an area chart, a doughnut, a radar chart (over ``A1:B4``) and a stock chart (high, low and
+close over ``F1:I5``, by day); on the Mac the doughnut is the Pie item's chart given the type
+``doughnut`` through AppleScript. Recorded per case: the package's part names, the drawing and
 chart parts and their relationships whole, and of the style and colors parts their SHA-256, size
 and the values xlio's rules read (``measure``; ``measured_part`` makes a small part of them for the
 tests). ``extract`` writes each template case's chart part, byte for byte as Excel for Windows
@@ -81,6 +88,20 @@ CASES.update({
 MANY = 60  # series of the last case: every variation of the colors part, and past them
 TEMPLATES = ["barChart_col", "barChart_bar", "lineChart", "pieChart", "scatterChart"]
 SUITES = {SUITE: TEMPLATES, f"{SUITE}_series": [c for c in CASES if c not in TEMPLATES]}
+# the other kinds (suite chart_kinds): each its gallery's first item, by Downs (a gallery's Down
+# goes a row of items at a time); the stock chart over a date column and three of numbers (F1:I5,
+# high, low and close). On the Mac the doughnut is the Pie item's chart made a doughnut
+_DOWN = {"key": "down"}
+KINDS = {
+    "areaChart": ("A1:B4", ["N1", {"wait": 1}, *[_DOWN] * 3, {"key": "enter"}], "Area"),
+    "doughnutChart": ("A1:B4", ["Q", {"wait": 1}, *[_DOWN] * 2, {"key": "enter"}], "Pie"),
+    "radarChart": ("A1:B4", ["I1", {"wait": 2}, *[_DOWN] * 4, {"key": "enter"}], "Radar"),
+    "stockChart": ("F1:I5", ["I1", {"wait": 2}, *[_DOWN] * 2, {"key": "enter"}], "Stock"),
+}
+CASES.update(KINDS)
+SUITES["chart_kinds"] = list(KINDS)
+_MAC_AFTER = {"doughnutChart": "set chart type of c to doughnut\n"}
+STOCK = [(12, 8, 10), (14, 9, 13), (13, 10, 11), (15, 11, 14)]  # high, low, close by day
 _RECORDED = re.compile(r"xl/(charts|drawings)/.*|\[Content_Types\]\.xml")
 _CS = "http://schemas.microsoft.com/office/drawing/2012/chartStyle"
 _A = "http://schemas.openxmlformats.org/drawingml/2006/main"
@@ -215,6 +236,14 @@ def base(suite: str = SUITE) -> bytes:
     if suite == SUITE:
         wb.close()
         return out.getvalue()
+    if suite == "chart_kinds":
+        sheet.write_row(0, 5, ["Date", "High", "Low", "Close"])
+        day = wb.add_format({"num_format": "yyyy-mm-dd"})
+        for k, row in enumerate(STOCK):
+            sheet.write_datetime(k + 1, 5, datetime.datetime(2026, 1, 5 + k), day)
+            sheet.write_row(k + 1, 6, row)
+        wb.close()
+        return out.getvalue()
     names = [f"S{k}" for k in range(1, SERIES + 1)]
     sheet.write_row(5, 0, ["Region", *names])
     sheet.write_row(5, 10, names)  # J6 blank: J holds the x values
@@ -280,9 +309,9 @@ def excel_part(case: str, part: str, result: Path) -> bytes:
         return z.read(part)
 
 
-def extract(result: Path) -> Path:
+def extract(result: Path, suite: str = SUITE) -> Path:
     """Each template case's chart part as Excel for Windows saved it."""
-    for k, case in enumerate(TEMPLATES):
+    for k, case in enumerate(TEMPLATES if suite == SUITE else SUITES[suite]):
         with zipfile.ZipFile(result / "artifacts" / f"case{k:02d}.saved.xlsx") as z:
             names = z.namelist()
             parts = {"chart": "xl/charts/chart1.xml"}  # the style and colors parts: not shipped
@@ -347,6 +376,10 @@ def mac(suite: str = SUITE) -> Path:
             if not _charts():  # a gallery: its first item
                 _run('tell application "System Events" to key code 36\ndelay 2')
                 route = "menu, Return"
+            if case in _MAC_AFTER:
+                _run('tell application "Microsoft Excel"\nset c to chart of chart object 1 of '
+                     f"active sheet\n{_MAC_AFTER[case]}end tell\ndelay 1")  # fmt: skip
+                route += ", " + _MAC_AFTER[case].strip()
             _run(
                 'tell application "Microsoft Excel" to save workbook as active workbook '
                 f"filename {_quoted(str(out))} file format workbook normal file format"
@@ -418,5 +451,12 @@ if __name__ == "__main__":
         "series_read": (lambda j, r: windows_read(j, r, f"{SUITE}_series"),
                         ["job:path", "result:path"], "read the seven-series suite's result"),
         "series_mac": (lambda: mac(f"{SUITE}_series"), [], "the seven-series suite on the Mac"),
+        "kinds_write": (lambda j, o: windows_write(j, o, "chart_kinds"), ["job_id", "out:path"],
+                        "the other kinds' Windows job"),
+        "kinds_read": (lambda j, r: windows_read(j, r, "chart_kinds"),
+                       ["job:path", "result:path"], "read the other kinds' result"),
+        "kinds_extract": (lambda r: extract(r, "chart_kinds"), ["result:path"],
+                          "write the other kinds' templates from the result"),
+        "kinds_mac": (lambda: mac("chart_kinds"), [], "the other kinds on the Mac"),
         "menus": (menus, ["out:path"], "list Excel for Mac's Insert > Chart menus"),
     })  # fmt: skip
