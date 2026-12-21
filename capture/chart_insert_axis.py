@@ -15,6 +15,9 @@
     uv run python -m capture.chart_insert_axis percent_write JOB_ID OUT_DIR  # chart_insert_percent
     uv run python -m capture.chart_insert_axis percent_read JOB_DIR RESULT_DIR
     uv run python -m capture.chart_insert_axis percent_mac
+    uv run python -m capture.chart_insert_axis bare_write JOB_ID OUT_DIR   # chart_insert_bare
+    uv run python -m capture.chart_insert_axis bare_read JOB_DIR RESULT_DIR
+    uv run python -m capture.chart_insert_axis bare_mac
 
 The base (``base``, written by XlsxWriter): sheet ``Data`` holds blocks of a category column and
 two number columns under a header row (``BLOCKS``): dates a day apart (``m/d/yyyy``), a month
@@ -44,7 +47,10 @@ numbers alone (no categories), and a stock chart over day names. The suite
 ``chart_insert_percent`` (``PERCENT``, over the main base) inserts the area gallery's third item,
 a 100% stacked area chart, over four text rows and over four dates of two series (on the Mac the
 Area item's chart given the type ``area stacked 100``, as ``capture/chart_kind_changes.py`` makes
-its stacked area).
+its stacked area). The suite ``chart_insert_bare`` (``BARE``, over the main base with two stock
+blocks by numbers below it) inserts a stock chart over high, low and close alone, with and without
+their header row, and over a column of numbers under a blank top-left cell and under a header, and
+a pie and a doughnut over numbers alone, of two series and of one.
 """
 
 from __future__ import annotations
@@ -123,6 +129,20 @@ PERCENT = {
     "area_percent_dates": ("A1:C5", "areaPercent"),
 }
 _AREA_KEYS = CASES["areaChart"][1]
+# the suite chart_insert_bare: stock charts without categories or over plain numbers, and pies and
+# doughnuts of values alone; the main base with two stock blocks by numbers below it (A79:D83, its
+# top-left cell blank; A85:D89, headed "Day")
+BARE_SUITE = "chart_insert_bare"
+BARE = {
+    "stock_values_only": ("B68:D71", "stockChart"),
+    "stock_values_headed": ("B67:D71", "stockChart"),
+    "stock_numbers": ("A79:D83", "stockChart"),
+    "stock_numbers_headed": ("A85:D89", "stockChart"),
+    "pie_values_only": ("B44:C47", "pieChart"),
+    "doughnut_values_only": ("B44:C47", "doughnutChart"),
+    "pie_one_column": ("B44:B47", "pieChart"),
+    "doughnut_one_column": ("B44:B47", "doughnutChart"),
+}
 ROUTES: dict[str, tuple[list[object], str, str]] = {
     "areaPercent": ([*_AREA_KEYS[:-1], {"key": "right"}, {"wait": 1}, {"key": "right"},
                      {"wait": 1}, _AREA_KEYS[-1]], "Area",
@@ -158,6 +178,8 @@ def cases(suite: str = SUITE) -> dict[str, tuple[str, str]]:
         return dict(MORE)
     if suite == PERCENT_SUITE:
         return dict(PERCENT)
+    if suite == BARE_SUITE:
+        return dict(BARE)
     if suite != SUITE:
         return {f"column_{name}": (f"A{row}:C{row + len(values)}", "barChart_col")
                 for name, (row, _, values) in _blocks(suite).items()}  # fmt: skip
@@ -181,7 +203,7 @@ def base(theme: bytes | None = None, suite: str = SUITE) -> bytes:
     wb = xlsxwriter.Workbook(out, {"in_memory": True})
     sheet = wb.add_worksheet("Data")
     for name, (row, fmt, values) in _blocks(
-        SUITE if suite in (MORE_SUITE, PERCENT_SUITE) else suite
+        SUITE if suite in (MORE_SUITE, PERCENT_SUITE, BARE_SUITE) else suite
     ).items():
         r = row - 1
         if name.startswith("numbers"):  # a blank top-left cell
@@ -195,7 +217,7 @@ def base(theme: bytes | None = None, suite: str = SUITE) -> bytes:
             elif value is not None:
                 sheet.write(r + 1 + k, 0, value, style)
             sheet.write_row(r + 1 + k, 1, [10 + k, 20 + 3 * k])
-    if suite not in (SUITE, MORE_SUITE, PERCENT_SUITE):
+    if suite not in (SUITE, MORE_SUITE, PERCENT_SUITE, BARE_SUITE):
         wb.close()
         return out.getvalue()
     r = PIE_ROW - 1
@@ -212,6 +234,12 @@ def base(theme: bytes | None = None, suite: str = SUITE) -> bytes:
         sheet.write_row(72, 0, ["Day", "High", "Low", "Close"])
         for k, prices in enumerate(STOCK):
             sheet.write_row(73 + k, 0, [["Mon", "Tue", "Wed", "Thu"][k], *prices])
+    if suite == BARE_SUITE:
+        sheet.write_row(78, 1, ["High", "Low", "Close"])
+        sheet.write_row(84, 0, ["Day", "High", "Low", "Close"])
+        for k, prices in enumerate(STOCK):
+            sheet.write_row(79 + k, 0, [k + 1, *prices])
+            sheet.write_row(85 + k, 0, [k + 1, *prices])
     wb.close()
     data = out.getvalue()
     if theme is None:
@@ -305,7 +333,8 @@ def mac(suite: str = SUITE) -> Path:
         "Return where it opens one, and an .xlsx copy saved"
     )
     action = {SUITE: "mac", UNITS_SUITE: "units_mac", MORE_SUITE: "more_mac",
-              PERCENT_SUITE: "percent_mac"}.get(suite, "gaps_mac")  # fmt: skip
+              PERCENT_SUITE: "percent_mac", BARE_SUITE: "bare_mac"}.get(
+                  suite, "gaps_mac")  # fmt: skip
     head = [f"# suite: {suite} (capture/chart_insert_axis.py {action}); "
             f"Excel {excel_version()} for Mac, en_US",
             edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
@@ -340,4 +369,9 @@ if __name__ == "__main__":
         "percent_read": (lambda j, r: windows_read(j, r, PERCENT_SUITE),
                          ["job:path", "result:path"], "read the 100% stacked area's result"),
         "percent_mac": (lambda: mac(PERCENT_SUITE), [], "the 100% stacked area on the Mac"),
+        "bare_write": (lambda j, o: windows_write(j, o, BARE_SUITE), ["job_id", "out:path"],
+                       "the bare stock, pie and doughnut charts' Windows job"),
+        "bare_read": (lambda j, r: windows_read(j, r, BARE_SUITE), ["job:path", "result:path"],
+                      "read the bare charts' result"),
+        "bare_mac": (lambda: mac(BARE_SUITE), [], "the bare charts on the Mac"),
     })  # fmt: skip
