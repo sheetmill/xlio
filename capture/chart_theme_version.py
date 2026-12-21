@@ -6,6 +6,9 @@
     uv run python -m capture.chart_theme_version t2013_write JOB_ID OUT_DIR   # chart_theme_2013
     uv run python -m capture.chart_theme_version t2013_read JOB_DIR RESULT_DIR
     uv run python -m capture.chart_theme_version t2013_mac
+    uv run python -m capture.chart_theme_version lines_write JOB_ID OUT_DIR   # chart_theme_lines
+    uv run python -m capture.chart_theme_version lines_read JOB_DIR RESULT_DIR
+    uv run python -m capture.chart_theme_version lines_mac
 
 The base is ``capture/chart_template.py``'s for its suite ``chart_kinds`` (XlsxWriter's, whose
 ``workbook.xml`` says ``defaultThemeVersion="124226"``), given each version Excel's workbooks write
@@ -19,7 +22,12 @@ theme decides a stock chart's line width when no version is stated. Recorded per
 ``chart_template`` records. The suite ``chart_theme_2013`` inserts a stock and a scatter chart,
 without a version, over the base given the "Office 2013 - 2022 Theme" that Excel for Mac ships
 (``THEME_2013``, read from the installed application when the base is made; its SHA-256 is
-recorded with each case, and nothing of it is kept here). Nothing here drives Excel unless told to.
+recorded with each case, and nothing of it is kept here). The suite ``chart_theme_lines`` inserts
+the stock chart, without a version, over ``chart_theme_version``'s four themes (XlsxWriter's, the
+Aptos theme, and each with the other's line styles). In both, each case records its base's theme
+measured: its SHA-256 and its line styles' three widths, numbers read from the part, not the
+part. The Mac's header carries macOS's regional settings (``regional_settings``), as the Windows
+header carries the runner's locale. Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -28,6 +36,7 @@ import datetime
 import hashlib
 import io
 import re
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -44,6 +53,7 @@ from capture.text_entry import _quoted
 
 SUITE = "chart_theme_version"
 SUITE_2013 = "chart_theme_2013"
+SUITE_LINES = "chart_theme_lines"
 THEME_2013 = Path("/Applications/Microsoft Excel.app/Contents/Resources/Office Themes/"
                   "Office 2013 - 2022 Theme.thmx")  # fmt: skip
 VERSIONS = ("124226", "153222", "164011", "166925", "202300", "none")
@@ -58,6 +68,8 @@ def cases(suite: str = SUITE) -> dict[str, tuple[str, str, str]]:
     if suite == SUITE_2013:
         return {f"{k}_none_office2013": (k, "none", "office2013")
                 for k in ("stockChart", "scatterChart")}  # fmt: skip
+    if suite == SUITE_LINES:
+        return {f"stockChart_none_{t}": ("stockChart", "none", t) for t in ("old", *THEMES)}
     out = {f"{kind}_{v}": (kind, v, "old") for v in VERSIONS for kind in KINDS}
     out.update({f"stockChart_none_{t}": ("stockChart", "none", t) for t in THEMES})
     return out
@@ -122,10 +134,43 @@ def windows_write(job_id: str, out: Path, suite: str = SUITE) -> Path:
     return apply_job.write(job_id, out, purpose, _steps(suite), bases)
 
 
+_REGIONAL = """ObjC.import('Foundation');
+const loc = $.NSLocale.currentLocale;
+function pat(style) {
+  const f = $.NSDateFormatter.alloc.init; f.locale = loc; f.dateStyle = style; f.timeStyle = 0;
+  return f.dateFormat.js;
+}
+const n = $.NSNumberFormatter.alloc.init; n.locale = loc;
+JSON.stringify({name: loc.localeIdentifier.js, short_date: pat(1), medium_date: pat(2),
+  long_date: pat(3), full_date: pat(4), decimal: n.decimalSeparator.js,
+  thousands: n.groupingSeparator.js, first_weekday: $.NSCalendar.currentCalendar.firstWeekday,
+  pattern_syntax: "icu"});"""
+
+
+def regional_settings() -> str:
+    """macOS's regional settings as Excel for Mac reads them (Foundation's locale, its date
+    patterns short to full in ICU's syntax, its separators, the first weekday), as JSON."""
+    done = subprocess.run(["osascript", "-l", "JavaScript", "-e", _REGIONAL],
+                          capture_output=True, text=True, timeout=30, check=False)  # fmt: skip
+    return done.stdout.strip() if done.returncode == 0 else f"not read: {done.stderr.strip()}"
+
+
+def theme_part(version: str, theme: str) -> bytes:
+    """The theme part of the case's base."""
+    with zipfile.ZipFile(io.BytesIO(base(version, theme))) as z:
+        return z.read("xl/theme/theme1.xml")
+
+
 def _theme_row(case: str, suite: str) -> list[list[str]]:
-    if suite != SUITE_2013:
+    """The base's theme, measured: its SHA-256 and its line styles' widths (``lnStyleLst``)."""
+    if suite == SUITE:
         return []
-    return [["theme", "sha256", hashlib.sha256(theme_2013()).hexdigest()]]
+    _, version, theme = cases(suite)[case]
+    part = theme_part(version, theme)
+    lines = _LINES.search(part)
+    widths = re.findall(rb'<a:ln\b[^>]*?\bw="(\d+)"', lines[0]) if lines else []
+    return [["theme", "sha256", hashlib.sha256(part).hexdigest()],
+            ["theme", "lnStyleLst", " ".join(w.decode() for w in widths)]]  # fmt: skip
 
 
 def windows_read(job: Path, result: Path, suite: str = SUITE) -> Path:
@@ -181,10 +226,12 @@ def mac(suite: str = SUITE) -> Path:
         "inserted by the menu bar's Insert > Chart through System Events, its gallery's first "
         "item by Return where it opens one, and an .xlsx copy saved"
     )
-    action = "mac" if suite == SUITE else "t2013_mac"
+    action = {SUITE: "mac", SUITE_2013: "t2013_mac"}.get(suite, "lines_mac")
+    locale = regional_settings()
     head = [f"# suite: {suite} (capture/chart_theme_version.py {action}); "
             f"Excel {excel_version()} for Mac, en_US",
             edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
+            f"# locale (macOS's regional settings, as Foundation gives them to Excel): {locale}",
             "case\tkind\tindex\txml"]  # fmt: skip
     path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)
@@ -201,4 +248,9 @@ if __name__ == "__main__":
         "t2013_read": (lambda j, r: windows_read(j, r, SUITE_2013), ["job:path", "result:path"],
                        "read the 2013 theme's result"),
         "t2013_mac": (lambda: mac(SUITE_2013), [], "the 2013 theme on the Mac"),
+        "lines_write": (lambda j, o: windows_write(j, o, SUITE_LINES), ["job_id", "out:path"],
+                        "the themes' line styles' Windows job"),
+        "lines_read": (lambda j, r: windows_read(j, r, SUITE_LINES), ["job:path", "result:path"],
+                       "read the themes' line styles' result"),
+        "lines_mac": (lambda: mac(SUITE_LINES), [], "the themes' line styles on the Mac"),
     })  # fmt: skip
