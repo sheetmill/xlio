@@ -77,7 +77,7 @@ CASES["area_stacked"] = ("areaChart", "A1:B4", [*_AREA[:-1], {"key": "right"}, _
 # The suite chart_kind_labels: Add Chart Element > Data Labels > Show (S) on each kind, and Show
 # then None (N); on the Mac each series' data labels shown, or shown and taken away again
 LABELS_SUITE = "chart_kind_labels"
-_SHOW = [*_ADD, "D", _W2, "S", _W]
+_SHOW = [*_ADD, "D", {"wait": 3}, "S", _W2]
 _SHOWN = (
     "repeat with k from 1 to (count of series of c)\n"
     "set has data labels of series k of c to true\nend repeat\n"
