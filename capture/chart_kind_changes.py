@@ -40,7 +40,7 @@ _CHANGES: dict[str, tuple[list[object], str]] = {
     "legend_b": ([*_ADD, "L", _W2, "B", _W],
                  "set has legend of c to true\nset position of legend object of c to "
                  "legend position bottom\n"),
-    "title": ([*_ADD, "C", _W2, "A", _W2, "Sales", {"key": "enter"}, _W],
+    "title": ([*_ADD, "C", _W2, "A", {"wait": 3}, "Sales", {"key": "enter"}, _W],
               'set has title of c to true\nset chart title text of chart title of c to "Sales"\n'),
     "grid": ([*_ADD, "G", _W2, "H", _W],
              f"set has major gridlines of {_VAL} to not (has major gridlines of {_VAL})\n"),
