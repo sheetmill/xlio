@@ -1791,8 +1791,9 @@ def hidden_line_width(version: int | None, theme: bytes | None) -> int:
     beyond those takes the nearest measured one below it (the lowest for one below 124226): our
     choice, not measured. Without a version the theme decides, by its line styles
     (``a:fmtScheme/a:lnStyleLst``: in that capture the width follows that list alone): three
-    times its first line's width, as both themes measured give it (the 2007 theme's 9525, 28575;
-    the 2023 theme's 12700, 38100). For other themes that rule is ours; without a theme, 28575.
+    times its first line's width, as the three themes measured give it (the 2007 theme's 9525,
+    28575; the 2013 to 2022 theme's 6350, 19050, capture ``chart_theme_2013``; the 2023 theme's
+    12700, 38100). For other themes that rule is ours; without a theme, 28575.
     """
     if version is not None:
         below = [w for v, w in _HIDDEN_LINE if v <= version]

@@ -25,7 +25,7 @@ CAPTURES = (
     | {p.stem for p in (ROOT / "tests" / "captures" / "windows").glob("*.tsv")}
     | {p.stem for p in (ROOT / "tests" / "captures" / "drawings" / "windows").glob("*.tsv")}
 )
-NAMED = re.compile(r"\bcaptured?\s+`{0,2}([a-z][a-z_]*)`{0,2}")
+NAMED = re.compile(r"\bcaptured?\s+`{0,2}([a-z][a-z0-9_]*)`{0,2}")
 WORDS = {"by", "for", "from", "with", "refers", "a", "the", "in", "as"}
 
 

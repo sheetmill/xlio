@@ -285,3 +285,29 @@ def test_without_a_version_or_a_theme_the_line_is_the_2007_themes():
     assert hidden_line_width(None, None) == 28575
     theme = b'<a:theme><a:lnStyleLst><a:ln w="6350"/></a:lnStyleLst></a:theme>'
     assert hidden_line_width(None, theme) == 19050  # three times the first: our rule there
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize("kind", ["stockChart", "scatterChart"])
+def test_the_2013_theme_gives_three_times_its_first_line_style(tmp_path, folder, kind):
+    """Capture chart_theme_2013: without a version, over the "Office 2013 - 2022 Theme" (its line
+    styles 6350, 12700 and 19050 EMU), Excel hides the series lines 19050 wide on both platforms,
+    as the rule over the two other themes measured predicts; whole against Excel's part where
+    Excel for Mac's copy of the theme is installed to rebuild the base."""
+    from capture.chart_theme_version import THEME_2013, base
+
+    from xlio._charts import hidden_line_width
+
+    case = f"{kind}_none_office2013"
+    excel = _excel("chart_theme_2013", folder, case)
+    assert re.findall(r'<a:ln w="(\d+)" cap="rnd"><a:noFill/>', excel) == (
+        ["19050"] * (3 if kind == "stockChart" else 1)
+    )
+    styles = b'<a:lnStyleLst><a:ln w="6350"/><a:ln w="12700"/><a:ln w="19050"/></a:lnStyleLst>'
+    assert hidden_line_width(None, styles) == 19050
+    if not THEME_2013.exists():
+        pytest.skip("Excel for Mac's Office 2013 - 2022 theme is not installed here")
+    path = tmp_path / "base.xlsx"
+    path.write_bytes(base("none", "office2013"))
+    ours = _from_excel(_TEMPLATE_KINDS[kind], excel, book=path, sheet="Data")
+    assert _same(ours, excel), case

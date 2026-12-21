@@ -57,11 +57,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   had its hidden series line 2.25 pt wide in every workbook, where Excel's Insert > Chart makes it
   as wide as the workbook's `defaultThemeVersion` says: 2.25 pt at 124226, 153222 and 164011,
   1.5 pt at 166925, 3 pt at 202300 (a version between takes the nearest measured one below: our
-  choice); without one, three times the theme's first line style (the two themes measured; for
-  other themes our choice). Now it takes that width, and so does a stock chart's (new in this
+  choice); without one, three times the theme's first line style (the three themes measured:
+  2007's, 2013 to 2022's and 2023's; for other themes our choice). Now it takes that width, and so does a stock chart's (new in this
   release). The line is not drawn: nothing visible changes; to tell a file written so, its scatter
   series' `a:ln` without fill is `w="28575"` in a workbook of version 166925 or 202300 (capture
-  `chart_theme_version`, both platforms).
+  `chart_theme_version`, `chart_theme_2013`, both platforms).
 - A series that `xlio.edit.Chart.add_series` added to a pie or doughnut had its first point in its
   second point's color, so two neighboring slices of the new ring matched; Excel colors every ring
   as the first. To tell a file written so: its second series' first `dPt` is not `accent1`. Now each
