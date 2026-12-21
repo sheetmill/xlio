@@ -12,6 +12,9 @@
     uv run python -m capture.chart_insert_axis more_write JOB_ID OUT_DIR   # chart_insert_more
     uv run python -m capture.chart_insert_axis more_read JOB_DIR RESULT_DIR
     uv run python -m capture.chart_insert_axis more_mac
+    uv run python -m capture.chart_insert_axis percent_write JOB_ID OUT_DIR  # chart_insert_percent
+    uv run python -m capture.chart_insert_axis percent_read JOB_DIR RESULT_DIR
+    uv run python -m capture.chart_insert_axis percent_mac
 
 The base (``base``, written by XlsxWriter): sheet ``Data`` holds blocks of a category column and
 two number columns under a header row (``BLOCKS``): dates a day apart (``m/d/yyyy``), a month
@@ -37,7 +40,11 @@ base unit. The suite ``chart_insert_gaps`` (``GAPS``) inserts a column chart ove
 each of nine gaps, 14 to 364 days: where that unit changes. The suite ``chart_insert_more``
 (``MORE``, over the main base with a stock chart's block by day names below it) inserts a radar
 chart over dates and over numbers under a blank top-left cell, a column, area and radar chart over
-numbers alone (no categories), and a stock chart over day names.
+numbers alone (no categories), and a stock chart over day names. The suite
+``chart_insert_percent`` (``PERCENT``, over the main base) inserts the area gallery's third item,
+a 100% stacked area chart, over four text rows and over four dates of two series (on the Mac the
+Area item's chart given the type ``area stacked 100``, as ``capture/chart_kind_changes.py`` makes
+its stacked area).
 """
 
 from __future__ import annotations
@@ -108,6 +115,19 @@ MORE = {
     "radar_values_only": ("B44:C47", "radarChart"),
     "stock_days": ("A73:D77", "stockChart"),
 }
+# the suite chart_insert_percent: Insert > Chart's 100% stacked area (the area gallery's third
+# item; the Mac's Area item given the type), over the main base's text rows and its dates
+PERCENT_SUITE = "chart_insert_percent"
+PERCENT = {
+    "area_percent": ("A55:C59", "areaPercent"),
+    "area_percent_dates": ("A1:C5", "areaPercent"),
+}
+_AREA_KEYS = CASES["areaChart"][1]
+ROUTES: dict[str, tuple[list[object], str, str]] = {
+    "areaPercent": ([*_AREA_KEYS[:-1], {"key": "right"}, {"wait": 1}, {"key": "right"},
+                     {"wait": 1}, _AREA_KEYS[-1]], "Area",
+                    "set chart type of c to area stacked 100\n"),
+}  # fmt: skip
 PIE_ROW = 55  # ten text rows of two series, A55:C65
 STOCK_ROW = 67  # a stock chart's block, A67:D71
 STOCK = [(12, 8, 10), (14, 9, 13), (13, 10, 11), (15, 11, 14)]  # high, low, close by day
@@ -124,11 +144,20 @@ def _blocks(suite: str) -> dict[str, tuple[int, str | None, list[object]]]:
     return BLOCKS if suite == SUITE else UNITS
 
 
+def _route(route: str) -> tuple[list[object], str, str]:
+    """A route's Windows keys after Alt, N, its Mac menu item and what AppleScript does after."""
+    if route in ROUTES:
+        return ROUTES[route]
+    return list(CASES[route][1]), CASES[route][2], _MAC_AFTER.get(route, "")
+
+
 def cases(suite: str = SUITE) -> dict[str, tuple[str, str]]:
     """Each case's range and the ``chart_template`` case whose route inserts it."""
     out = {}
     if suite == MORE_SUITE:
         return dict(MORE)
+    if suite == PERCENT_SUITE:
+        return dict(PERCENT)
     if suite != SUITE:
         return {f"column_{name}": (f"A{row}:C{row + len(values)}", "barChart_col")
                 for name, (row, _, values) in _blocks(suite).items()}  # fmt: skip
@@ -151,7 +180,9 @@ def base(theme: bytes | None = None, suite: str = SUITE) -> bytes:
     out = io.BytesIO()
     wb = xlsxwriter.Workbook(out, {"in_memory": True})
     sheet = wb.add_worksheet("Data")
-    for name, (row, fmt, values) in _blocks(SUITE if suite == MORE_SUITE else suite).items():
+    for name, (row, fmt, values) in _blocks(
+        SUITE if suite in (MORE_SUITE, PERCENT_SUITE) else suite
+    ).items():
         r = row - 1
         if name.startswith("numbers"):  # a blank top-left cell
             sheet.write_row(r, 1, ["S1", "S2"])
@@ -164,7 +195,7 @@ def base(theme: bytes | None = None, suite: str = SUITE) -> bytes:
             elif value is not None:
                 sheet.write(r + 1 + k, 0, value, style)
             sheet.write_row(r + 1 + k, 1, [10 + k, 20 + 3 * k])
-    if suite not in (SUITE, MORE_SUITE):
+    if suite not in (SUITE, MORE_SUITE, PERCENT_SUITE):
         wb.close()
         return out.getvalue()
     r = PIE_ROW - 1
@@ -205,7 +236,7 @@ def _base_for(case: str, suite: str = SUITE) -> bytes:
 def _steps(suite: str = SUITE) -> dict[str, list[dict[str, object]]]:
     return {
         case: [{"op": "press_keys", "sheet": "Data", "select": cells,
-                "keys": [{"key": "alt"}, "N", *CASES[route][1], {"wait": 1}]}]
+                "keys": [{"key": "alt"}, "N", *_route(route)[0], {"wait": 1}]}]
         for case, (cells, route) in cases(suite).items()
     }  # fmt: skip
 
@@ -239,7 +270,7 @@ def mac(suite: str = SUITE) -> Path:
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
     for k, (case, (cells, route)) in enumerate(cases(suite).items()):
-        item = CASES[route][2]
+        _, item, after = _route(route)
         src = CONTAINER / f"xlio_{suite}_in{k}.xlsx"
         out = CONTAINER / f"xlio_{suite}_out{k}.xlsx"
         src.write_bytes(_base_for(case, suite))
@@ -252,10 +283,10 @@ def mac(suite: str = SUITE) -> Path:
             if not _charts():  # a gallery: its first item
                 _run('tell application "System Events" to key code 36\ndelay 2')
                 way = "menu, Return"
-            if route in _MAC_AFTER:
+            if after:
                 _run('tell application "Microsoft Excel"\nset c to chart of chart object 1 of '
-                     f"active sheet\n{_MAC_AFTER[route]}end tell\ndelay 1")  # fmt: skip
-                way += ", " + _MAC_AFTER[route].strip()
+                     f"active sheet\n{after}end tell\ndelay 1")  # fmt: skip
+                way += ", " + after.strip()
             _run(
                 'tell application "Microsoft Excel" to save workbook as active workbook '
                 f"filename {_quoted(str(out))} file format workbook normal file format"
@@ -273,7 +304,8 @@ def mac(suite: str = SUITE) -> Path:
         "by the menu bar's Insert > Chart through System Events, its gallery's first item by "
         "Return where it opens one, and an .xlsx copy saved"
     )
-    action = {SUITE: "mac", UNITS_SUITE: "units_mac", MORE_SUITE: "more_mac"}.get(suite, "gaps_mac")
+    action = {SUITE: "mac", UNITS_SUITE: "units_mac", MORE_SUITE: "more_mac",
+              PERCENT_SUITE: "percent_mac"}.get(suite, "gaps_mac")  # fmt: skip
     head = [f"# suite: {suite} (capture/chart_insert_axis.py {action}); "
             f"Excel {excel_version()} for Mac, en_US",
             edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
@@ -303,4 +335,9 @@ if __name__ == "__main__":
         "more_read": (lambda j, r: windows_read(j, r, MORE_SUITE), ["job:path", "result:path"],
                       "read the other kinds' result"),
         "more_mac": (lambda: mac(MORE_SUITE), [], "the other kinds on the Mac"),
+        "percent_write": (lambda j, o: windows_write(j, o, PERCENT_SUITE), ["job_id", "out:path"],
+                          "the 100% stacked area's Windows job"),
+        "percent_read": (lambda j, r: windows_read(j, r, PERCENT_SUITE),
+                         ["job:path", "result:path"], "read the 100% stacked area's result"),
+        "percent_mac": (lambda: mac(PERCENT_SUITE), [], "the 100% stacked area on the Mac"),
     })  # fmt: skip
