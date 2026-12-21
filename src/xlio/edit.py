@@ -4681,20 +4681,21 @@ class Chart:
     def add_series(self, group: str) -> str:
         """Add a series to the chart group at ``group``; returns its place.
 
-        As Excel formats the series of a chart it inserts (capture ``chart_template_series``,
-        both platforms): a copy of the group's first series, its ``idx`` and ``order`` one past
-        the chart's highest, its ``c16:uniqueId`` the chart's own with the series' number, and
-        its color the one the chart's colors part gives its position: the part's colors in
-        turn, then each again with the part's next variation (Excel's default colors part where
-        the chart has none). In a stored chart without a style part the new series has no look,
-        labels or points of its own, as Excel writes it (capture ``chart_change``). Its
-        name, categories and values are the first series' until
-        :meth:`set_data` changes them, at the place returned (``.../barChart/ser[1]``).
+        As Excel formats the series of a bar, line, scatter, area or radar chart it inserts
+        (captures ``chart_template_series`` and ``chart_kind_changes``, both platforms): a copy
+        of the group's first series, its ``idx`` and ``order`` one past the chart's highest, its
+        ``c16:uniqueId`` the chart's own with the series' number, and its color the one the
+        chart's colors part gives its position: the part's colors in turn, then each again with
+        the part's next variation (Excel's default colors part where the chart has none). In a
+        stored chart without a style part the new series has no look, labels or points of its
+        own, as Excel writes it (capture ``chart_change``). Its name, categories and values are
+        the first series' until :meth:`set_data` changes them, at the place returned
+        (``.../barChart/ser[1]``).
 
         Raises:
             KeyError: ``group`` is no chart group of the part, or it holds no series to copy.
-            ValueError: A group of another type than a bar, line or scatter chart, whose added
-                series Excel was not recorded formatting.
+            ValueError: A group of another type than a bar, line, scatter, area or radar chart,
+                whose added series Excel was not recorded formatting.
         """
         data = self._package._edit.read(self.part)
         _, places = _charts.spans(data, self.part)
@@ -4702,8 +4703,8 @@ class Chart:
             raise KeyError(f"{self.part}: no chart group with a series at {group!r}")
         kind = re.fullmatch(r"chart/plotArea/(\w+?)(?:\[\d+\])?", group)
         if kind is None or kind[1] not in _charts.SERIES_ADDED:
-            raise ValueError(f"a series added to {group!r}: recorded for a bar, line or scatter "
-                             "chart group only")  # fmt: skip
+            raise ValueError(f"a series added to {group!r}: recorded for a bar, line, scatter, "
+                             "area or radar chart group only")  # fmt: skip
         held = sum(1 for p in places if re.fullmatch(re.escape(group) + r"/ser(?:\[\d+\])?", p))
         changes = self._changes()
         count = held + changes.series.count(group)

@@ -1726,9 +1726,9 @@ def _color(palette: tuple[list[tuple[str, str]], list[str]], index: int) -> byte
     return f'<a:{name} val="{val}">{variation}</a:{name}>'.encode()
 
 
-# the chart types whose added series Excel was recorded formatting (capture
-# chart_template_series)
-SERIES_ADDED = frozenset({"barChart", "lineChart", "scatterChart"})
+# the chart types whose added series Excel was recorded formatting (captures
+# chart_template_series and chart_kind_changes)
+SERIES_ADDED = frozenset({"barChart", "lineChart", "scatterChart", "areaChart", "radarChart"})
 
 
 def with_series(

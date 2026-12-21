@@ -24,10 +24,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.chart_template` gives Excel's own chart part for an area chart, a doughnut, a radar chart
   and a stock chart of high, low and close too (`areaChart`, `doughnutChart`, `radarChart`,
   `stockChart`), each its gallery's first item as Excel for Windows saves it.
+- `xlio.edit.Chart`'s legend, title and gridlines setters, `add_series` on an area or radar chart and
+  `set_group(grouping=...)` on an area chart are recorded on the new kinds too: they write what
+  Excel writes (capture `chart_kind_changes`, both platforms).
 
 ### Changed
-- `xlio.edit.Chart.add_series` refuses a group of another type than a bar, line or scatter chart,
-  and `set_series(color=...)` a doughnut's series, as it refuses a radar or stock chart's: how
+- `xlio.edit.Chart.add_series` refuses a group of another type than a bar, line, scatter, area or
+  radar chart, and `set_series(color=...)` a doughnut's series, as it refuses a radar or stock chart's: how
   Excel formats those is not recorded. Both wrote a form Excel was never seen writing.
 
 ## [0.11.0] - 2026-12-19

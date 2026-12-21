@@ -493,7 +493,7 @@ def test_varied_colors_count_the_points_the_same_edit_gives():
 
 @pytest.mark.parametrize(
     ("kind", "change", "message"),
-    [("areaChart", lambda c: c.add_series("chart/plotArea/areaChart"), "bar, line or scatter"),
+    [("doughnutChart", lambda c: c.add_series("chart/plotArea/doughnutChart"), "area or radar"),
      ("doughnutChart", lambda c: c.set_series("chart/plotArea/doughnutChart/ser", color="FF0000"),
       "not recorded")],
 )  # fmt: skip
@@ -504,3 +504,53 @@ def test_a_change_not_recorded_for_another_kind_is_refused(kind, change, message
         with pytest.raises(ValueError, match=message):  # noqa: PT012 - refused at once or at the save
             change(package.chart(added.part))
             package.save_to(io.BytesIO())
+
+
+# The other kinds (capture chart_kind_changes): Excel for Windows' keys missed the bottom legend of
+# the area chart and the doughnut, the stock chart's gridlines and the radar chart's typed title
+_MISSED = {("windows", "areaChart_legend_b"), ("windows", "doughnutChart_legend_b"),
+           ("windows", "stockChart_grid"), ("windows", "radarChart_title")}  # fmt: skip
+_KIND_CHANGES = {
+    "legend_b": lambda c: c.set_legend("b"),
+    "title": lambda c: c.set_title("chart", text="Sales"),
+    "grid": lambda c: c.set_axis("chart/plotArea/valAx", major_gridlines=False),
+}
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize("change", list(_KIND_CHANGES))
+@pytest.mark.parametrize("kind", ["areaChart", "doughnutChart", "radarChart", "stockChart"])
+def test_the_other_kinds_are_changed_as_excel_changes_them(kind, change, folder):
+    case = f"{kind}_{change}"
+    if (folder, case) in _MISSED or case == "doughnutChart_grid":
+        pytest.skip("not recorded")
+    ours = _changed(xlio.chart_template(kind), _KIND_CHANGES[change])  # type: ignore[arg-type]
+    if kind == "doughnutChart" and not folder:  # the Mac's doughnut is a pie given the type
+        ours = ours.replace('<c:holeSize val="75"/>', '<c:holeSize val="50"/>')
+    assert _same(ours, _excel("chart_kind_changes", folder, case))
+
+
+def _series_looks(xml: str) -> list[str]:
+    """Each series without its data, the random ids aside."""
+    return [_RANDOM.sub(r"\1\2", re.sub(r"<c:(tx|cat|val)>.*?</c:\1>", "", s))
+            for s in re.findall(r"<c:ser>.*?</c:ser>", xml)]  # fmt: skip
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize("kind", ["areaChart", "radarChart"])
+def test_series_added_to_an_area_or_radar_chart_are_formatted_as_excel_formats_them(kind, folder):
+    def change(chart):  # type: ignore[no-untyped-def]
+        for _ in range(6):
+            chart.add_series(f"chart/plotArea/{kind}")
+
+    ours = _changed(xlio.chart_template(kind), change)
+    assert _series_looks(ours) == _series_looks(_excel("chart_kind_changes", folder, f"{kind}_7"))
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_an_area_chart_is_stacked_as_excel_stacks_it(folder):
+    def change(chart):  # type: ignore[no-untyped-def]
+        chart.set_group("chart/plotArea/areaChart", grouping="stacked")
+
+    ours = _changed(xlio.chart_template("areaChart"), change)
+    assert _same(ours, _excel("chart_kind_changes", folder, "area_stacked"))
