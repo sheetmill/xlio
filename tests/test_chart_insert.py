@@ -291,23 +291,47 @@ def test_without_a_version_or_a_theme_the_line_is_the_2007_themes():
 @pytest.mark.parametrize("kind", ["stockChart", "scatterChart"])
 def test_the_2013_theme_gives_three_times_its_first_line_style(tmp_path, folder, kind):
     """Capture chart_theme_2013: without a version, over the "Office 2013 - 2022 Theme" (its line
-    styles 6350, 12700 and 19050 EMU), Excel hides the series lines 19050 wide on both platforms,
-    as the rule over the two other themes measured predicts; whole against Excel's part where
-    Excel for Mac's copy of the theme is installed to rebuild the base."""
+    styles as the capture records them), Excel hides the series lines 19050 wide on both
+    platforms; whole against Excel's part where Excel for Mac's copy of the theme is installed to
+    rebuild the base."""
     from capture.chart_theme_version import THEME_2013, base
-
-    from xlio._charts import hidden_line_width
 
     case = f"{kind}_none_office2013"
     excel = _excel("chart_theme_2013", folder, case)
     assert re.findall(r'<a:ln w="(\d+)" cap="rnd"><a:noFill/>', excel) == (
         ["19050"] * (3 if kind == "stockChart" else 1)
     )
-    styles = b'<a:lnStyleLst><a:ln w="6350"/><a:ln w="12700"/><a:ln w="19050"/></a:lnStyleLst>'
-    assert hidden_line_width(None, styles) == 19050
     if not THEME_2013.exists():
         pytest.skip("Excel for Mac's Office 2013 - 2022 theme is not installed here")
     path = tmp_path / "base.xlsx"
     path.write_bytes(base("none", "office2013"))
     ours = _from_excel(_TEMPLATE_KINDS[kind], excel, book=path, sheet="Data")
     assert _same(ours, excel), case
+
+
+def _theme_cases() -> list[tuple[str, str, str]]:
+    from capture.chart_theme_version import SUITE_2013, SUITE_LINES, cases
+
+    return [(folder, suite, case) for suite in (SUITE_2013, SUITE_LINES)
+            for folder in ("windows", "") for case in cases(suite)]  # fmt: skip
+
+
+@pytest.mark.parametrize(("folder", "suite", "case"), _theme_cases())
+def test_without_a_version_the_hidden_line_is_three_times_the_themes_first_line_style(
+    folder, suite, case
+):
+    """Captures chart_theme_2013 and chart_theme_lines: each case records its base's theme
+    measured (its line styles' widths, and its SHA-256); the width Excel hides the series lines
+    at is three times the first, over the 2007, the 2013 to 2022 and the 2023 themes and each of
+    the swaps of their line styles."""
+    from tests.test_pivot_refresh import CAPTURES, _rows
+    from xlio._charts import hidden_line_width
+
+    rows = _rows(CAPTURES / folder / f"{suite}.tsv", case)
+    (widths,) = [r[2] for r in rows if r[:2] == ["theme", "lnStyleLst"]]
+    (part,) = [r[2] for r in rows if r[:2] == ["part", "xl/charts/chart1.xml"]]
+    excel = set(re.findall(r'<a:ln w="(\d+)" cap="rnd"><a:noFill/>', part))
+    styles = "".join(f'<a:ln w="{w}"/>' for w in widths.split())
+    width = hidden_line_width(None, f"<a:lnStyleLst>{styles}</a:lnStyleLst>".encode())
+    assert excel == {str(width)}
+    assert width == 3 * int(widths.split()[0])
