@@ -61,7 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   2007's, 2013 to 2022's and 2023's; for other themes our choice). Now it takes that width, and so does a stock chart's (new in this
   release). The line is not drawn: nothing visible changes; to tell a file written so, its scatter
   series' `a:ln` without fill is `w="28575"` in a workbook of version 166925 or 202300 (capture
-  `chart_theme_version`, `chart_theme_2013`, both platforms).
+  `chart_theme_version`, `chart_theme_lines`, `chart_theme_2013`, both platforms).
 - A series that `xlio.edit.Chart.add_series` added to a pie or doughnut had its first point in its
   second point's color, so two neighboring slices of the new ring matched; Excel colors every ring
   as the first. To tell a file written so: its second series' first `dPt` is not `accent1`. Now each
