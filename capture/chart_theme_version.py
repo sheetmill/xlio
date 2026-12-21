@@ -3,6 +3,9 @@
     uv run python -m capture.chart_theme_version write JOB_ID OUT_DIR     # the Windows job
     uv run python -m capture.chart_theme_version read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
     uv run python -m capture.chart_theme_version mac                      # <suite>.tsv
+    uv run python -m capture.chart_theme_version t2013_write JOB_ID OUT_DIR   # chart_theme_2013
+    uv run python -m capture.chart_theme_version t2013_read JOB_DIR RESULT_DIR
+    uv run python -m capture.chart_theme_version t2013_mac
 
 The base is ``capture/chart_template.py``'s for its suite ``chart_kinds`` (XlsxWriter's, whose
 ``workbook.xml`` says ``defaultThemeVersion="124226"``), given each version Excel's workbooks write
@@ -13,12 +16,16 @@ the Pie item's chart given the type). The ``stock_none_*`` cases, without the at
 workbook another theme: Excel's Aptos theme (``tests/files/excel/aptos_base.xlsx``'s), and each of
 the two themes with the other's line styles (``a:fmtScheme/a:lnStyleLst``): which part of the
 theme decides a stock chart's line width when no version is stated. Recorded per case as
-``chart_template`` records. Nothing here drives Excel unless told to.
+``chart_template`` records. The suite ``chart_theme_2013`` inserts a stock and a scatter chart,
+without a version, over the base given the "Office 2013 - 2022 Theme" that Excel for Mac ships
+(``THEME_2013``, read from the installed application when the base is made; its SHA-256 is
+recorded with each case, and nothing of it is kept here). Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
 
 import datetime
+import hashlib
 import io
 import re
 import zipfile
@@ -36,6 +43,9 @@ from capture.probe import CAPTURES, CONTAINER, excel_version
 from capture.text_entry import _quoted
 
 SUITE = "chart_theme_version"
+SUITE_2013 = "chart_theme_2013"
+THEME_2013 = Path("/Applications/Microsoft Excel.app/Contents/Resources/Office Themes/"
+                  "Office 2013 - 2022 Theme.thmx")  # fmt: skip
 VERSIONS = ("124226", "153222", "164011", "166925", "202300", "none")
 KINDS = ("barChart_col", "barChart_bar", "lineChart", "pieChart", "scatterChart", "areaChart",
          "doughnutChart", "radarChart", "stockChart")  # fmt: skip
@@ -43,8 +53,11 @@ THEMES = ("aptos", "old_aptos_lines", "aptos_old_lines")
 _LINES = re.compile(rb"<a:lnStyleLst>.*?</a:lnStyleLst>", re.S)
 
 
-def cases() -> dict[str, tuple[str, str, str]]:
+def cases(suite: str = SUITE) -> dict[str, tuple[str, str, str]]:
     """Each case's kind (a ``chart_template`` case), version and theme (``old``: XlsxWriter's)."""
+    if suite == SUITE_2013:
+        return {f"{k}_none_office2013": (k, "none", "office2013")
+                for k in ("stockChart", "scatterChart")}  # fmt: skip
     out = {f"{kind}_{v}": (kind, v, "old") for v in VERSIONS for kind in KINDS}
     out.update({f"stockChart_none_{t}": ("stockChart", "none", t) for t in THEMES})
     return out
@@ -72,6 +85,7 @@ def base(version: str, theme: str = "old") -> bytes:
     aptos = _aptos_theme()
     old_lines, aptos_lines = _LINES.search(old)[0], _LINES.search(aptos)[0]  # type: ignore[index]
     themes = {
+        "office2013": theme_2013() if theme == "office2013" else b"",
         "old": old,
         "aptos": aptos,
         "old_aptos_lines": old.replace(old_lines, aptos_lines),
@@ -80,48 +94,61 @@ def base(version: str, theme: str = "old") -> bytes:
     return _swapped(data, {"xl/workbook.xml": book, "xl/theme/theme1.xml": themes[theme]})
 
 
-def _steps() -> dict[str, list[dict[str, object]]]:
+def theme_2013() -> bytes:
+    """The theme part of the "Office 2013 - 2022 Theme" Excel for Mac ships."""
+    with zipfile.ZipFile(THEME_2013) as z:
+        return z.read("theme/theme/theme1.xml")
+
+
+def _steps(suite: str = SUITE) -> dict[str, list[dict[str, object]]]:
     return {
         case: [{"op": "press_keys", "sheet": "Data", "select": CASES[kind][0],
                 "keys": [{"key": "alt"}, "N", *CASES[kind][1], {"wait": 1}]}]
-        for case, (kind, _, _) in cases().items()
+        for case, (kind, _, _) in cases(suite).items()
     }  # fmt: skip
 
 
-def windows_write(job_id: str, out: Path) -> Path:
+def windows_write(job_id: str, out: Path, suite: str = SUITE) -> Path:
     """The Windows job's folder."""
-    purpose = f"{SUITE}: Insert > Chart's nine kinds over workbooks of each theme version"
+    purpose = f"{suite}: Insert > Chart over workbooks of each theme version or theme"
     folder = out / f"{job_id}.bases"
     folder.mkdir(parents=True, exist_ok=True)
     bases = {}
-    for case, (_, version, theme) in cases().items():
+    for case, (_, version, theme) in cases(suite).items():
         path = folder / f"base_{version}_{theme}.xlsx"
         if not path.exists():
             path.write_bytes(base(version, theme))
         bases[case] = path
-    return apply_job.write(job_id, out, purpose, _steps(), bases)
+    return apply_job.write(job_id, out, purpose, _steps(suite), bases)
 
 
-def windows_read(job: Path, result: Path) -> Path:
-    """``tests/captures/windows/chart_theme_version.tsv`` and its job."""
+def _theme_row(case: str, suite: str) -> list[list[str]]:
+    if suite != SUITE_2013:
+        return []
+    return [["theme", "sha256", hashlib.sha256(theme_2013()).hexdigest()]]
+
+
+def windows_read(job: Path, result: Path, suite: str = SUITE) -> Path:
+    """``tests/captures/windows/<suite>.tsv`` and its job."""
     method = [
         "method: the job beside this file opens a copy of the case's base",
         "  (capture/chart_theme_version.py), selects a range and inserts a chart by the Insert",
         "  tab's key tips (press_keys), and saves an .xlsx copy",
     ]
-    return apply_job.read(SUITE, "capture/chart_theme_version.py", method, job, result, _steps(),
-                          records, refusals=True)  # fmt: skip
+    return apply_job.read(suite, "capture/chart_theme_version.py", method, job, result,
+                          _steps(suite), records, refusals=True,
+                          case_records=lambda c, d: _theme_row(c, suite) + records(d))  # fmt: skip
 
 
-def mac() -> Path:
-    """The Mac capture: ``tests/captures/chart_theme_version.tsv``."""
+def mac(suite: str = SUITE) -> Path:
+    """The Mac capture: ``tests/captures/<suite>.tsv``."""
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
-    for k, (case, (kind, version, theme)) in enumerate(cases().items()):
+    for k, (case, (kind, version, theme)) in enumerate(cases(suite).items()):
         cells, _, item = CASES[kind]
-        src = CONTAINER / f"xlio_{SUITE}_in{k}.xlsx"
-        out = CONTAINER / f"xlio_{SUITE}_out{k}.xlsx"
+        src = CONTAINER / f"xlio_{suite}_in{k}.xlsx"
+        out = CONTAINER / f"xlio_{suite}_out{k}.xlsx"
         src.write_bytes(base(version, theme))
         out.unlink(missing_ok=True)
         try:
@@ -141,7 +168,8 @@ def mac() -> Path:
                 f"filename {_quoted(str(out))} file format workbook normal file format"
             )
             lines.append("\t".join([case, "route", "", way]))
-            lines += ["\t".join([case, *r]) for r in records(out.read_bytes())]
+            rows = _theme_row(case, suite) + records(out.read_bytes())
+            lines += ["\t".join([case, *r]) for r in rows]
         except RuntimeError as e:
             lines.append("\t".join([case, "refused", "", _one_line(str(e))[:300]]))
         finally:
@@ -153,11 +181,12 @@ def mac() -> Path:
         "inserted by the menu bar's Insert > Chart through System Events, its gallery's first "
         "item by Return where it opens one, and an .xlsx copy saved"
     )
-    head = [f"# suite: {SUITE} (capture/chart_theme_version.py mac); "
+    action = "mac" if suite == SUITE else "t2013_mac"
+    head = [f"# suite: {suite} (capture/chart_theme_version.py {action}); "
             f"Excel {excel_version()} for Mac, en_US",
             edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
             "case\tkind\tindex\txml"]  # fmt: skip
-    path = CAPTURES / f"{SUITE}.tsv"
+    path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)
     return path
 
@@ -167,4 +196,9 @@ if __name__ == "__main__":
         "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
         "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
         "mac": (mac, [], "run the capture in Excel for Mac"),
+        "t2013_write": (lambda j, o: windows_write(j, o, SUITE_2013), ["job_id", "out:path"],
+                        "the 2013 theme's Windows job"),
+        "t2013_read": (lambda j, r: windows_read(j, r, SUITE_2013), ["job:path", "result:path"],
+                       "read the 2013 theme's result"),
+        "t2013_mac": (lambda: mac(SUITE_2013), [], "the 2013 theme on the Mac"),
     })  # fmt: skip
