@@ -1778,6 +1778,10 @@ def with_series(
 def with_ring_points(data: bytes, part: str, colors: bytes | None) -> bytes:
     """The part with each series of a pie or doughnut group colored point by point.
 
+    The legend of a pie or doughnut whose points have no categories states its text left to
+    right (its paragraph's ``rtl="0"``), as Excel writes it (capture ``chart_insert_bare``, both
+    platforms).
+
     As Excel's Insert > Chart writes them (capture ``chart_insert_axis``, both platforms): in a
     group that varies its colors, each series has a ``dPt`` for each point of its values' cache,
     each in the color the colors part (or Excel's defaults) gives the point's position, every
@@ -1825,7 +1829,19 @@ def with_ring_points(data: bytes, part: str, colors: bytes | None) -> bytes:
             if made:
                 at = max(e for (_, e), _ in points)
                 changes.append((at, at, made))
+        para = places.get("chart/legend/txPr/a:p/a:pPr")
+        if f"{group}/ser/cat" not in places and para is not None and group == groups_first(places):
+            head = data[para[0] : _tag_end(data, para[0])]
+            if b" rtl=" not in head:  # a legend of points without labels (chart_insert_bare)
+                at = para[0] + len(b"<a:pPr")
+                changes.append((at, at, b' rtl="0"'))
     return _applied(data, changes)
+
+
+def groups_first(places: Mapping[str, tuple[int, int]]) -> str | None:
+    """The plot area's first chart group holding a series."""
+    return next((p for p in places if re.fullmatch(r"chart/plotArea/\w+?(?:\[\d+\])?", p)
+                 and f"{p}/ser" in places), None)  # fmt: skip
 
 
 _OWN_LOOK = ("spPr", "pictureOptions", "dPt", "dLbls", "trendline", "errBars")
@@ -2336,8 +2352,9 @@ def with_inserted_axis(data: bytes, part: str, where: str) -> bytes:
 
     For the categories of the chart's first series (captures ``chart_insert_axis``,
     ``chart_insert_units``, ``chart_insert_gaps`` and ``chart_insert_more``, both platforms).
-    No categories: the axis without a number format. Text: a text axis in ``General`` (a stock
-    chart's date axis made one, its major tick marks none). Numbers in a date or time format, in a
+    No categories: the axis without a number format. Text: a text axis in ``General``. A stock
+    chart's date axis over anything but dates becomes a text axis, its major tick marks none
+    (capture ``chart_insert_bare``). Numbers in a date or time format, in a
     bar, line, area or stock chart: a date axis in the categories' format, its major tick marks
     outside, its base unit by the dates (:func:`base_unit`), without the text axis's label
     alignment and multi-level flag. Other numbers, or dates in a radar chart: a text axis in the
@@ -2345,7 +2362,6 @@ def with_inserted_axis(data: bytes, part: str, where: str) -> bytes:
 
     Raises:
         KeyError: No category or date axis at ``where``, or no series.
-        ValueError: A stock chart of no categories, or of numbers that are no dates: not recorded.
     """
     _, places = spans(data, part)
     if where not in places or not re.fullmatch(r"chart/plotArea/(?:cat|date)Ax(?:\[\d+\])?",
@@ -2363,9 +2379,9 @@ def with_inserted_axis(data: bytes, part: str, where: str) -> bytes:
     numbers = places.get(f"{ser}/cat/numRef/numCache")
     text = any(f"{ser}/cat/{t}" in places for t in ("strRef", "multiLvlStrRef", "strLit"))
     if f"{ser}/cat" not in places or not (numbers or text):
-        if was_date:
-            raise ValueError(f"{part}: a stock chart without categories: not recorded")
         axis = re.sub(rb"<c:numFmt [^>]*/>", b"", axis)
+        if was_date:  # a stock chart's date axis without categories: Excel's text axis
+            axis = _as_text_axis(axis)
         return data[:start] + axis + data[end:]
     code = "General"
     if numbers is not None and not text:
@@ -2373,8 +2389,6 @@ def with_inserted_axis(data: bytes, part: str, where: str) -> bytes:
         code = _unescaped(held[1].decode()) if held else "General"
     fmt = b'<c:numFmt formatCode="%s" sourceLinked="1"/>' % _attr(code)
     as_date = numbers is not None and not text and kind in _DATED and dated(code)
-    if was_date and not text and not as_date:
-        raise ValueError(f"{part}: a stock chart of numbers that are no dates: not recorded")
     axis = _axis_child(axis, "numFmt", fmt)
     if as_date and numbers is not None:
         values = re.findall(rb"<c:v>([^<]*)</c:v>", data[slice(*numbers)])
@@ -2386,13 +2400,18 @@ def with_inserted_axis(data: bytes, part: str, where: str) -> bytes:
         axis = re.sub(rb'(<c:lblOffset val="\d+"/>)', unit_xml, axis)
         if not was_date:
             axis = b"<c:dateAx>" + axis[len(b"<c:catAx>") : -len(b"</c:catAx>")] + b"</c:dateAx>"
-    elif was_date:  # a stock chart's date axis over text: Excel's text axis
-        axis = re.sub(rb"<c:baseTimeUnit [^>]*/>", b"", axis)
-        axis = re.sub(rb'<c:majorTickMark val="\w+"/>', b'<c:majorTickMark val="none"/>', axis)
-        axis = re.sub(rb'(<c:lblOffset val="\d+"/>)', rb'<c:lblAlgn val="ctr"/>\1', axis)
-        axis = axis.replace(b"</c:dateAx>", b'<c:noMultiLvlLbl val="0"/></c:dateAx>')
-        axis = b"<c:catAx>" + axis[len(b"<c:dateAx>") : -len(b"</c:dateAx>")] + b"</c:catAx>"
+    elif was_date:  # a stock chart's date axis over text or other numbers: Excel's text axis
+        axis = _as_text_axis(axis)
     return data[:start] + axis + data[end:]
+
+
+def _as_text_axis(axis: bytes) -> bytes:
+    """A stock chart's date axis made the text axis Excel's Insert > Chart gives it."""
+    axis = re.sub(rb"<c:baseTimeUnit [^>]*/>", b"", axis)
+    axis = re.sub(rb'<c:majorTickMark val="\w+"/>', b'<c:majorTickMark val="none"/>', axis)
+    axis = re.sub(rb'(<c:lblOffset val="\d+"/>)', rb'<c:lblAlgn val="ctr"/>\1', axis)
+    axis = axis.replace(b"</c:dateAx>", b'<c:noMultiLvlLbl val="0"/></c:dateAx>')
+    return b"<c:catAx>" + axis[len(b"<c:dateAx>") : -len(b"</c:dateAx>")] + b"</c:catAx>"
 
 
 def _unescaped(text: str) -> str:

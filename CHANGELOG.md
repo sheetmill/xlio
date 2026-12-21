@@ -35,12 +35,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for the chart's categories, which a chart template's text axis is not: over dates, in a column,
   bar, line, area or stock chart, a date axis in their format with its base unit days, months or
   years by the smallest gap between them; over numbers, a text axis in their format; with no
-  categories, no number format (captures `chart_insert_axis`, `chart_insert_units`,
-  `chart_insert_gaps`, `chart_insert_more`, both platforms).
+  categories, no number format; a stock chart over anything but dates, a text axis (captures
+  `chart_insert_axis`, `chart_insert_units`, `chart_insert_gaps`, `chart_insert_more`,
+  `chart_insert_bare`, both platforms).
 - `xlio.edit.Chart.add_series` adds a pie's or doughnut's further series as Excel inserts them, each
   ring colored point by point, every ring alike; and in a chart the package adds, each series of a
   pie or doughnut has a point of its own color for each of its values, past the template's three
-  too (capture `chart_insert_axis`, both platforms).
+  too, and its legend without categories states `rtl="0"` as Excel's does (captures
+  `chart_insert_axis`, `chart_insert_bare`, both platforms).
 - `xlio.edit.Chart.set_group(hole_size=...)` sets a doughnut's hole, 10 to 90 percent.
 
 ### Changed

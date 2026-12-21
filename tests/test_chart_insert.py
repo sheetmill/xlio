@@ -114,7 +114,8 @@ def test_a_pie_or_doughnut_of_two_series_is_colored_ring_by_ring(tmp_path, folde
 
 _KINDS = {"column": ("barChart", "col"), "bar": ("barChart", "bar"), "line": ("lineChart", "col"),
           "area": ("areaChart", "col"), "stock": ("stockChart", "col"),
-          "radar": ("radarChart", "col")}  # fmt: skip
+          "radar": ("radarChart", "col"), "pie": ("pieChart", "col"),
+          "doughnut": ("doughnutChart", "col")}  # fmt: skip
 
 
 def chart_xml(element: str, bar_dir: str) -> str:
@@ -155,9 +156,14 @@ def _from_excel(kind: str, excel: str, grouping: str | None = None) -> str:
                 else:
                     chart.set_data(f"{ser}/{field}", data.type, reference=data.reference,
                                    cache=data.cache)  # type: ignore[arg-type]  # fmt: skip
-        axis = next(a for a in ("catAx", "dateAx") if f"<c:{a}>" in xlio.chart_template(
-            element, bar_dir=bar_dir).decode())  # type: ignore[arg-type]  # fmt: skip
-        chart.set_inserted_axis(f"chart/plotArea/{axis}")
+        axis = next((a for a in ("catAx", "dateAx") if f"<c:{a}>" in chart_xml(element, bar_dir)),
+                    None)  # fmt: skip
+        if axis is not None:
+            chart.set_inserted_axis(f"chart/plotArea/{axis}")
+        if group.hole_size is not None and f'holeSize val="{group.hole_size}"' not in chart_xml(
+            element, bar_dir
+        ):  # the Mac's doughnut is a pie given the type: its hole is 50
+            chart.set_group(place, hole_size=group.hole_size)
         if grouping is not None:
             chart.set_group(f"chart/plotArea/{element}", grouping=grouping)
         if "<c:legend>" in whole and "<c:legend>" not in _one_line(chart_xml(element, bar_dir)):
@@ -171,11 +177,18 @@ def _axis_cases(suite: str) -> list[tuple[str, str, str]]:
     from capture.chart_insert_axis import cases
 
     return [(folder, suite, case) for folder in ("windows", "") for case in cases(suite)
-            if case.partition("_")[0] in _KINDS and not case.endswith("_aptos")
+            if case.partition("_")[0] in _KINDS and not case.endswith(("_aptos", "_rings"))
+            and case != "stock_numbers_headed"
             and case != "line_stock"]  # fmt: skip
 
 
-_SUITES = ("chart_insert_axis", "chart_insert_units", "chart_insert_gaps", "chart_insert_more")
+_SUITES = (
+    "chart_insert_axis",
+    "chart_insert_units",
+    "chart_insert_gaps",
+    "chart_insert_more",
+    "chart_insert_bare",
+)
 
 
 @pytest.mark.parametrize(("folder", "suite", "case"), [c for s in _SUITES for c in _axis_cases(s)])
@@ -196,3 +209,28 @@ def test_a_100_percent_stacked_area_is_the_area_chart_made_percent_stacked(folde
     ours = _from_excel("area", excel, grouping="percentStacked")
     assert 'formatCode="0%"' in ours
     assert _same(ours, excel), case
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_excel_refuses_a_stock_chart_whose_numbers_it_takes_as_a_fourth_series(folder):
+    """Capture chart_insert_bare: four columns of numbers under a header row, the first taken as a
+    series, make no stock chart on either platform (Windows' Information box; the Mac saves
+    none)."""
+    from tests.test_pivot_refresh import CAPTURES, _rows
+
+    rows = _rows(CAPTURES / folder / "chart_insert_bare.tsv", "stock_numbers_headed")
+    if folder:
+        assert rows[0][0] == "refused"
+        assert "Information" in rows[0][2]
+    assert not any(r[1] == "xl/charts/chart1.xml" for r in rows if len(r) > 1)
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize("case", ["pie_values_only", "doughnut_values_only", "pie_one_column",
+                                  "doughnut_one_column"])  # fmt: skip
+def test_a_pie_legend_of_points_without_labels_states_left_to_right(folder, case):
+    """Capture chart_insert_bare: Excel writes rtl="0" in the legend's paragraph of a pie or
+    doughnut without categories, and so does a chart the package adds."""
+    excel = _excel("chart_insert_bare", folder, case)
+    ours = _from_excel(case.partition("_")[0], excel)
+    assert excel.count('<a:pPr rtl="0">') == ours.count('<a:pPr rtl="0">') == 1

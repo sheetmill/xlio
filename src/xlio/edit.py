@@ -4878,18 +4878,23 @@ class Chart:
 
         From the categories of the chart's first series as the package is written, after every
         other change of the chart (captures ``chart_insert_axis``, ``chart_insert_units``,
-        ``chart_insert_gaps`` and ``chart_insert_more``, both platforms): no categories, the
-        axis without a number format;
+        ``chart_insert_gaps``, ``chart_insert_more`` and ``chart_insert_bare``, both platforms): no
+        categories, the axis without a number format;
         text, a text axis in ``General``; numbers in a format that shows a date, in a column,
         bar, line, area or stock chart, a date axis (``dateAx``) in their format, its major tick
         marks outside and its base unit days, months or years by the smallest gap between two
         dates (a month from 28 days, a year from 365); other numbers, times of day alone and a
-        radar chart's dates, a text axis in their format. A stock chart's date axis over text
-        becomes Excel's text axis. Insert > Chart's own form, which :meth:`set_axis`'s
+        radar chart's dates, a text axis in their format. A stock chart's date axis over
+        anything but dates becomes Excel's text axis, its major tick marks none (capture
+        ``chart_insert_bare``). Insert > Chart's own form, which :meth:`set_axis`'s
         ``kind="date"`` (the Format Axis pane's) is not. Checked when the package is written:
-        ``KeyError`` for a place without a category or date axis or a chart without series,
-        ``ValueError`` for a stock chart of no categories or of numbers that are no dates (not
-        recorded).
+        ``KeyError`` for a place without a category or date axis or a chart without series.
+
+        Excel refuses to insert a stock chart over four columns of numbers under a header row,
+        whose first it takes as a fourth series rather than as categories: "To create this
+        stock chart, arrange the data on your sheet in this order: high price, low price,
+        closing price" (capture ``chart_insert_bare``, both platforms). Which cells a chart
+        reads is the caller's to decide; this setter builds the axis for the series it holds.
         """
         self._changes().inserted_axes.append(where)
 
@@ -6325,12 +6330,12 @@ class Package:
             if settings.get("vary_colors") == "1":
                 data = _charts.with_varied_points(data, part, group, self._chart_colors(part),
                                                   bare=bare)  # fmt: skip
-        if fresh:  # Insert > Chart's pie and doughnut: every ring colored by point
-            data = _charts.with_ring_points(data, part, self._chart_colors(part))
         for where in c.formats:
             data = _charts.without_format(data, part, where)
         for where in c.removals:
             data = _charts.without(data, part, where)
+        if fresh:  # Insert > Chart's pie and doughnut: every ring colored by point
+            data = _charts.with_ring_points(data, part, self._chart_colors(part))
         for where in c.inserted_axes:  # from the categories as written
             data = _charts.with_inserted_axis(data, part, where)
         if c.pivot_source is not None:
