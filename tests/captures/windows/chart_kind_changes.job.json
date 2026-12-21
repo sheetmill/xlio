@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "job_id": "xlio-20261220-202608-kind-changes",
+  "job_id": "xlio-20261220-204925-kind-changes",
   "package": "xlio",
   "purpose": "chart_kind_changes: insert a chart of another kind, change one feature by the ribbon, save",
   "requires": {
@@ -64,7 +64,7 @@
             },
             "L",
             {
-              "wait": 1
+              "wait": 2
             },
             "B",
             {
@@ -126,11 +126,11 @@
             },
             "C",
             {
-              "wait": 1
+              "wait": 2
             },
             "A",
             {
-              "wait": 1
+              "wait": 2
             },
             "Sales",
             {
@@ -195,7 +195,7 @@
             },
             "G",
             {
-              "wait": 1
+              "wait": 2
             },
             "H",
             {
@@ -297,7 +297,7 @@
             },
             "L",
             {
-              "wait": 1
+              "wait": 2
             },
             "B",
             {
@@ -356,11 +356,11 @@
             },
             "C",
             {
-              "wait": 1
+              "wait": 2
             },
             "A",
             {
-              "wait": 1
+              "wait": 2
             },
             "Sales",
             {
@@ -468,7 +468,7 @@
             },
             "L",
             {
-              "wait": 1
+              "wait": 2
             },
             "B",
             {
@@ -533,11 +533,11 @@
             },
             "C",
             {
-              "wait": 1
+              "wait": 2
             },
             "A",
             {
-              "wait": 1
+              "wait": 2
             },
             "Sales",
             {
@@ -605,7 +605,7 @@
             },
             "G",
             {
-              "wait": 1
+              "wait": 2
             },
             "H",
             {
@@ -710,7 +710,7 @@
             },
             "L",
             {
-              "wait": 1
+              "wait": 2
             },
             "B",
             {
@@ -769,11 +769,11 @@
             },
             "C",
             {
-              "wait": 1
+              "wait": 2
             },
             "A",
             {
-              "wait": 1
+              "wait": 2
             },
             "Sales",
             {
@@ -835,7 +835,7 @@
             },
             "G",
             {
-              "wait": 1
+              "wait": 2
             },
             "H",
             {
@@ -852,6 +852,75 @@
     },
     {
       "file": "case14.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:B4",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "Q",
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "key": "alt"
+            },
+            "JC",
+            {
+              "wait": 1
+            },
+            "C",
+            {
+              "wait": 3
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "tab"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "end"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 2
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case14.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case15.xlsx",
       "steps": [
         {
           "op": "open"
@@ -894,7 +963,7 @@
         },
         {
           "op": "save_as",
-          "name": "case14.saved.xlsx",
+          "name": "case15.saved.xlsx",
           "format": "xlsx"
         }
       ]

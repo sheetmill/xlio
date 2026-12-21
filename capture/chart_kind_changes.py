@@ -32,7 +32,9 @@ from capture.text_entry import _quoted
 
 SUITE = "chart_kind_changes"
 _W = {"wait": 1}
-_W2 = {"wait": 2}  # a submenu: one second was not always enough for its key tips
+# a submenu: one second was not always enough for its key tips; on Windows the stock chart's
+# typed title still lost its text in the recording (the keys' timing, not Excel refusing)
+_W2 = {"wait": 2}
 _ADD = [{"key": "alt"}, "JC", _W, "A", _W]  # Chart Design > Add Chart Element
 _VAL = "(get axis c axis type value axis which axis primary axis)"
 # a change: the Windows keys once the chart is inserted, and the Mac's statements on its chart c
@@ -40,7 +42,7 @@ _CHANGES: dict[str, tuple[list[object], str]] = {
     "legend_b": ([*_ADD, "L", _W2, "B", _W],
                  "set has legend of c to true\nset position of legend object of c to "
                  "legend position bottom\n"),
-    "title": ([*_ADD, "C", _W2, "A", {"wait": 3}, "Sales", {"key": "enter"}, _W],
+    "title": ([*_ADD, "C", _W2, "A", _W2, "Sales", {"key": "enter"}, _W],
               'set has title of c to true\nset chart title text of chart title of c to "Sales"\n'),
     "grid": ([*_ADD, "G", _W2, "H", _W],
              f"set has major gridlines of {_VAL} to not (has major gridlines of {_VAL})\n"),

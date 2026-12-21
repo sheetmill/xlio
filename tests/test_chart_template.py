@@ -144,6 +144,17 @@ def test_a_chart_of_another_kind_is_kept_byte_for_byte_by_an_edit_that_leaves_it
 @pytest.mark.parametrize("kind", KINDS)
 def test_excel_for_mac_writes_the_other_kinds_alike_but_for_its_random_ids(kind):
     ours = _RANDOM.sub(r"\1\2", _one_line(xlio.chart_template(kind).decode()))
-    if kind == "doughnutChart":  # the Mac's is a pie given the type: its hole is 50, not 75
+    if kind == "doughnutChart":  # the Mac's is a pie given the type: its hole is 50 (below)
         ours = ours.replace('<c:holeSize val="75"/>', '<c:holeSize val="50"/>')
     assert ours == _RANDOM.sub(r"\1\2", _kind_excel("", kind)[CHART])
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+def test_a_pie_given_the_doughnut_type_has_a_hole_of_50_on_both_platforms(folder):
+    """Change Chart Type makes the doughnut Excel for Windows inserts, but for its hole: the
+    hole follows how the doughnut is made, not the platform (capture chart_kind_changes)."""
+    inserted = _one_line(xlio.chart_template("doughnutChart").decode())
+    made = inserted.replace('<c:holeSize val="75"/>', '<c:holeSize val="50"/>')
+    excel = {r[1]: r[2] for r in _rows(CAPTURES / folder / "chart_kind_changes.tsv",
+                                       "pie_doughnut") if r[0] == "part"}[CHART]  # fmt: skip
+    assert _RANDOM.sub(r"\1\2", made) == _RANDOM.sub(r"\1\2", excel)

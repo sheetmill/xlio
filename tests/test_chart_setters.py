@@ -506,10 +506,10 @@ def test_a_change_not_recorded_for_another_kind_is_refused(kind, change, message
             package.save_to(io.BytesIO())
 
 
-# The other kinds (capture chart_kind_changes): Excel for Windows' keys missed the bottom legend of
-# the area chart and the doughnut, the stock chart's gridlines and the radar chart's typed title
-_MISSED = {("windows", "areaChart_legend_b"), ("windows", "doughnutChart_legend_b"),
-           ("windows", "stockChart_grid"), ("windows", "radarChart_title")}  # fmt: skip
+# The other kinds (capture chart_kind_changes); the Mac's doughnut is a pie given the type. On
+# Windows our keys typed nothing into the stock chart's new title (Excel added it, the text was
+# lost to the keys' timing): Excel refused nothing there
+_MISSED = {("windows", "stockChart_title")}
 _KIND_CHANGES = {
     "legend_b": lambda c: c.set_legend("b"),
     "title": lambda c: c.set_title("chart", text="Sales"),
@@ -522,10 +522,12 @@ _KIND_CHANGES = {
 @pytest.mark.parametrize("kind", ["areaChart", "doughnutChart", "radarChart", "stockChart"])
 def test_the_other_kinds_are_changed_as_excel_changes_them(kind, change, folder):
     case = f"{kind}_{change}"
-    if (folder, case) in _MISSED or case == "doughnutChart_grid":
-        pytest.skip("not recorded")
+    if case == "doughnutChart_grid":
+        pytest.skip("a doughnut has no axes")
+    if (folder, case) in _MISSED:
+        pytest.skip("the keys' text did not land")
     ours = _changed(xlio.chart_template(kind), _KIND_CHANGES[change])  # type: ignore[arg-type]
-    if kind == "doughnutChart" and not folder:  # the Mac's doughnut is a pie given the type
+    if kind == "doughnutChart" and not folder:
         ours = ours.replace('<c:holeSize val="75"/>', '<c:holeSize val="50"/>')
     assert _same(ours, _excel("chart_kind_changes", folder, case))
 
