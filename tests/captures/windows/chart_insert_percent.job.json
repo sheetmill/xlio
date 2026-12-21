@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261220-233905-insert-percent",
+  "package": "xlio",
+  "purpose": "chart_insert_percent: insert charts over categories of each kind by the ribbon's key tips",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 1800,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "case00.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A55:C59",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "N1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "key": "down"
+            },
+            {
+              "key": "down"
+            },
+            {
+              "key": "right"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "right"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case00.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    },
+    {
+      "file": "case01.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "press_keys",
+          "sheet": "Data",
+          "select": "A1:C5",
+          "keys": [
+            {
+              "key": "alt"
+            },
+            "N",
+            "N1",
+            {
+              "wait": 1
+            },
+            {
+              "key": "down"
+            },
+            {
+              "key": "down"
+            },
+            {
+              "key": "down"
+            },
+            {
+              "key": "right"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "right"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "key": "enter"
+            },
+            {
+              "wait": 1
+            }
+          ]
+        },
+        {
+          "op": "save_as",
+          "name": "case01.saved.xlsx",
+          "format": "xlsx"
+        }
+      ]
+    }
+  ]
+}

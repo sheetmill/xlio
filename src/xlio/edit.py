@@ -4781,7 +4781,9 @@ class Chart:
         Excel's Insert > Chart writes a stacked column chart with a gap width of 150 and an
         overlap of 100, and its Change Chart Type keeps the gap width a chart has (capture
         ``chart_features``): both are given here, not inferred. A group made ``percentStacked``
-        also shows the value axis in percent (its number format ``0%``), as Excel does. An
+        also shows the value axis in percent (its number format ``0%``), as Excel does: a bar
+        chart's, and an area chart's as Insert > Chart's 100% Stacked Area makes it (capture
+        ``chart_insert_percent``, both platforms). An
         ``overlap`` the group lacks (Insert > Chart's clustered bar has none) goes after its gap
         width, as Excel writes its stacked bar charts. ``vary_colors=True`` colors the one
         series of a bar group by point as Excel does, each point of its values' cache given its

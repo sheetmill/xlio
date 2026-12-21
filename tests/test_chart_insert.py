@@ -121,7 +121,7 @@ def chart_xml(element: str, bar_dir: str) -> str:
     return xlio.chart_template(element, bar_dir=bar_dir).decode()  # type: ignore[arg-type]
 
 
-def _from_excel(kind: str, excel: str) -> str:
+def _from_excel(kind: str, excel: str, grouping: str | None = None) -> str:
     """Excel's inserted chart made by xlio: the template, a series for each of Excel's with its
     name, categories and values (references and caches as Excel saved them), the category axis
     set as inserted."""
@@ -158,6 +158,8 @@ def _from_excel(kind: str, excel: str) -> str:
         axis = next(a for a in ("catAx", "dateAx") if f"<c:{a}>" in xlio.chart_template(
             element, bar_dir=bar_dir).decode())  # type: ignore[arg-type]  # fmt: skip
         chart.set_inserted_axis(f"chart/plotArea/{axis}")
+        if grouping is not None:
+            chart.set_group(f"chart/plotArea/{element}", grouping=grouping)
         if "<c:legend>" in whole and "<c:legend>" not in _one_line(chart_xml(element, bar_dir)):
             chart.set_legend(re.search(r'<c:legendPos val="(\w+)"', whole)[1])  # type: ignore[index,arg-type]
         package.save_to(out)
@@ -182,4 +184,15 @@ def test_the_category_axis_is_built_from_the_categories_as_excel_inserts_it(fold
     each chart part whole, against Excel's."""
     excel = _excel(suite, folder, case)
     ours = _from_excel(case.partition("_")[0], excel)
+    assert _same(ours, excel), case
+
+
+@pytest.mark.parametrize("folder", ["windows", ""])
+@pytest.mark.parametrize("case", ["area_percent", "area_percent_dates"])
+def test_a_100_percent_stacked_area_is_the_area_chart_made_percent_stacked(folder, case):
+    """Capture chart_insert_percent: Insert > Chart's 100% stacked area, whole, against the area
+    template given the grouping (its value axis in percent), over text and over dates."""
+    excel = _excel("chart_insert_percent", folder, case)
+    ours = _from_excel("area", excel, grouping="percentStacked")
+    assert 'formatCode="0%"' in ours
     assert _same(ours, excel), case
