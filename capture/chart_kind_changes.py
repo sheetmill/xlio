@@ -1,0 +1,157 @@
+"""What Excel writes when a person changes an area, doughnut, radar or stock chart it inserted.
+
+    uv run python -m capture.chart_kind_changes write JOB_ID OUT_DIR     # the Windows job
+    uv run python -m capture.chart_kind_changes read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
+    uv run python -m capture.chart_kind_changes mac                      # <suite>.tsv
+
+Each case opens the base of capture ``chart_kinds`` with seven series added (``A6:H14``, as
+``chart_template_series`` has them), inserts one of the four kinds as ``chart_kinds`` does, makes
+one change and saves an ``.xlsx`` copy (``CASES``): a legend at the bottom, a typed title, the
+horizontal gridlines toggled (not on the doughnut, which has no axes); or the chart inserted over
+seven series instead (``_7``: how Excel formats a series by its position), and the area gallery's
+stacked item (``area_stacked``). On Windows by the Chart Design tab's key tips, as
+``chart_features`` makes the same changes; on the Mac by AppleScript's object model of the chart,
+its doughnut the Pie item's chart given the type ``doughnut`` first, and its stacked area the Area
+item's chart given the type ``area stacked``. Recorded per case as for ``chart_template``. Nothing
+here drives Excel unless told to.
+"""
+
+from __future__ import annotations
+
+import datetime
+import io
+from pathlib import Path
+
+from capture import apply_job, chart_template, cli
+from capture.clear_ops import _one_line
+from capture.edition import edition_line
+from capture.excel import refuse_open_workbooks
+from capture.paths import write_capture
+from capture.probe import CAPTURES, CONTAINER, excel_version
+from capture.text_entry import _quoted
+
+SUITE = "chart_kind_changes"
+_W = {"wait": 1}
+_ADD = [{"key": "alt"}, "JC", _W, "A", _W]  # Chart Design > Add Chart Element
+_VAL = "(get axis c axis type value axis which axis primary axis)"
+# a change: the Windows keys once the chart is inserted, and the Mac's statements on its chart c
+_CHANGES: dict[str, tuple[list[object], str]] = {
+    "legend_b": ([*_ADD, "L", _W, "B", _W],
+                 "set has legend of c to true\nset position of legend object of c to "
+                 "legend position bottom\n"),
+    "title": ([*_ADD, "C", _W, "A", _W, "Sales", {"key": "enter"}, _W],
+              'set has title of c to true\nset chart title text of chart title of c to "Sales"\n'),
+    "grid": ([*_ADD, "G", _W, "H", _W],
+             f"set has major gridlines of {_VAL} to not (has major gridlines of {_VAL})\n"),
+}  # fmt: skip
+_MAC_TYPE = {"doughnutChart": "doughnut"}
+# case: the kind, the cells, the Windows insert keys (after Alt, N) and keys after, and the
+# Mac's statements
+CASES: dict[str, tuple[str, str, list[object], list[object], str]] = {}
+for _kind, (_cells, _insert, _) in chart_template.KINDS.items():
+    for _name, (_keys, _mac) in _CHANGES.items():
+        if not (_kind == "doughnutChart" and _name == "grid"):
+            CASES[f"{_kind}_{_name}"] = (_kind, _cells, _insert, _keys, _mac)
+    if _kind != "stockChart":
+        CASES[f"{_kind}_7"] = (_kind, "A6:H14", _insert, [], "")
+_AREA = chart_template.KINDS["areaChart"][1]
+CASES["area_stacked"] = ("areaChart", "A1:B4", [*_AREA[:-1], {"key": "right"}, _W, _AREA[-1]], [],
+                         "set chart type of c to area stacked\n")  # fmt: skip
+
+
+def base() -> bytes:
+    """``chart_kinds``' base with ``chart_template_series``' seven series in rows 6 to 14."""
+    import openpyxl
+
+    book = openpyxl.load_workbook(io.BytesIO(chart_template.base("chart_kinds")))
+    series = openpyxl.load_workbook(io.BytesIO(chart_template.base("chart_template_series")))
+    for row in series["Data"].iter_rows(min_row=6, max_row=14, max_col=8):
+        for cell in row:
+            book["Data"].cell(cell.row, cell.column, cell.value)
+    out = io.BytesIO()
+    book.save(out)
+    return out.getvalue()
+
+
+def _steps() -> dict[str, list[dict[str, object]]]:
+    return {case: [{"op": "press_keys", "sheet": "Data", "select": cells,
+                    "keys": [{"key": "alt"}, "N", *insert, {"wait": 2}, *keys]}]
+            for case, (_, cells, insert, keys, _) in CASES.items()}  # fmt: skip
+
+
+def windows_write(job_id: str, out: Path) -> Path:
+    """The Windows job's folder."""
+    purpose = f"{SUITE}: insert a chart of another kind, change one feature by the ribbon, save"
+    folder = out / f"{job_id}.bases"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "base.xlsx"
+    path.write_bytes(base())
+    return apply_job.write(job_id, out, purpose, _steps(), path)
+
+
+def windows_read(job: Path, result: Path) -> Path:
+    """``tests/captures/windows/chart_kind_changes.tsv`` and its job."""
+    method = [
+        "method: the job beside this file opens a copy of the base",
+        "  (capture/chart_kind_changes.py), inserts a chart by the Insert tab's key tips and",
+        "  changes one feature by the Chart Design tab's key tips (press_keys), and saves an",
+        "  .xlsx copy",
+    ]
+    return apply_job.read(SUITE, "capture/chart_kind_changes.py", method, job, result, _steps(),
+                          chart_template.records, refusals=True)  # fmt: skip
+
+
+def mac() -> Path:
+    """The Mac capture: ``tests/captures/chart_kind_changes.tsv``."""
+    refuse_open_workbooks()
+    CONTAINER.mkdir(parents=True, exist_ok=True)
+    lines = []
+    for k, (case, (kind, cells, _, _, statements)) in enumerate(CASES.items()):
+        src = CONTAINER / f"xlio_{SUITE}_in{k}.xlsx"
+        out = CONTAINER / f"xlio_{SUITE}_out{k}.xlsx"
+        src.write_bytes(base())
+        out.unlink(missing_ok=True)
+        item = chart_template.KINDS[kind][2]
+        typed = f"set chart type of c to {_MAC_TYPE[kind]}\n" if kind in _MAC_TYPE else ""
+        try:
+            chart_template._open(src, cells)
+            chart_template._run(
+                'tell application "System Events" to tell process "Microsoft Excel"\n'
+                f"click menu item {_quoted(item)} of {chart_template._CHART}\nend tell\ndelay 2"
+            )
+            if not chart_template._charts():  # a gallery: its first item
+                chart_template._run('tell application "System Events" to key code 36\ndelay 2')
+            chart_template._run('tell application "Microsoft Excel"\n'
+                                "set c to chart of chart object 1 of active sheet\n"
+                                f"{typed}{statements}end tell\ndelay 1")  # fmt: skip
+            chart_template._run(
+                'tell application "Microsoft Excel" to save workbook as active workbook '
+                f"filename {_quoted(str(out))} file format workbook normal file format"
+            )
+            lines += ["\t".join([case, *r]) for r in chart_template.records(out.read_bytes())]
+        except RuntimeError as e:
+            lines.append("\t".join([case, "refused", "", _one_line(str(e))[:1500]]))
+        finally:
+            chart_template._close(src, out)
+            src.unlink(missing_ok=True)
+            out.unlink(missing_ok=True)
+    method = (
+        "the base (capture/chart_kind_changes.py) opened, a chart inserted by the menu bar's "
+        "Insert > Chart through System Events, one feature changed through AppleScript's object "
+        "model of the chart, and an .xlsx copy saved"
+    )
+    head = [f"# suite: {SUITE} (capture/chart_kind_changes.py mac); "
+            f"Excel {excel_version()} for Mac, en_US",
+            edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
+            "case\tkind\tindex\txml"]  # fmt: skip
+    path = CAPTURES / f"{SUITE}.tsv"
+    write_capture(path, head + lines)
+    return path
+
+
+if __name__ == "__main__":
+    cli.main(__doc__, {
+        "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
+        "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
+        "mac": (mac, [], "run the capture in Excel for Mac"),
+    })  # fmt: skip
