@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hole, a radar chart's style, a scatter chart's style, a line chart's marker flag, drop lines,
   high-low lines and up-down bars (`ChartGroup`, `ChartUpDownBars`), and a slice's explosion.
 
+### Changed
+- `xlio.edit.Chart.add_series` refuses a group of another type than a bar, line or scatter chart,
+  and `set_series(color=...)` a doughnut's series, as it refuses a radar or stock chart's: how
+  Excel formats those is not recorded. Both wrote a form Excel was never seen writing.
+
 ## [0.11.0] - 2026-12-19
 
 A dependent pinned to `xlio==0.10.*` moves to `xlio==0.11.*` to use what is added below: charts

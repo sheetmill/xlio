@@ -489,3 +489,18 @@ def test_varied_colors_count_the_points_the_same_edit_gives():
                        cache=xlio.NumCache("General", 5, points))  # fmt: skip
 
     assert _changed(xlio.chart_template("barChart"), change).count("<c:dPt>") == 5
+
+
+@pytest.mark.parametrize(
+    ("kind", "change", "message"),
+    [("areaChart", lambda c: c.add_series("chart/plotArea/areaChart"), "bar, line or scatter"),
+     ("doughnutChart", lambda c: c.set_series("chart/plotArea/doughnutChart/ser", color="FF0000"),
+      "not recorded")],
+)  # fmt: skip
+def test_a_change_not_recorded_for_another_kind_is_refused(kind, change, message):
+    chart = xlio.chart_template("lineChart").replace(b"lineChart>", kind.encode() + b">")
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(chart, box=BOX)
+        with pytest.raises(ValueError, match=message):  # noqa: PT012 - refused at once or at the save
+            change(package.chart(added.part))
+            package.save_to(io.BytesIO())

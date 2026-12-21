@@ -4693,11 +4693,17 @@ class Chart:
 
         Raises:
             KeyError: ``group`` is no chart group of the part, or it holds no series to copy.
+            ValueError: A group of another type than a bar, line or scatter chart, whose added
+                series Excel was not recorded formatting.
         """
         data = self._package._edit.read(self.part)
         _, places = _charts.spans(data, self.part)
         if f"{group}/ser" not in places:
             raise KeyError(f"{self.part}: no chart group with a series at {group!r}")
+        kind = re.fullmatch(r"chart/plotArea/(\w+?)(?:\[\d+\])?", group)
+        if kind is None or kind[1] not in _charts.SERIES_ADDED:
+            raise ValueError(f"a series added to {group!r}: recorded for a bar, line or scatter "
+                             "chart group only")  # fmt: skip
         held = sum(1 for p in places if re.fullmatch(re.escape(group) + r"/ser(?:\[\d+\])?", p))
         changes = self._changes()
         count = held + changes.series.count(group)

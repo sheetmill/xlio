@@ -1726,6 +1726,11 @@ def _color(palette: tuple[list[tuple[str, str]], list[str]], index: int) -> byte
     return f'<a:{name} val="{val}">{variation}</a:{name}>'.encode()
 
 
+# the chart types whose added series Excel was recorded formatting (capture
+# chart_template_series)
+SERIES_ADDED = frozenset({"barChart", "lineChart", "scatterChart"})
+
+
 def with_series(
     data: bytes, part: str, groups: Sequence[str], colors: bytes | None, *, bare: bool = False
 ) -> bytes:
@@ -2518,7 +2523,7 @@ def _fill_change(
     the fill out, for Excel's automatic one (capture ``chart_format``); in a chart with a style
     part Excel writes that color out (capture ``chart_fill_auto``), given here as a color.
     """
-    if kind in ("radarChart", "stockChart"):
+    if kind not in ("barChart", "areaChart", "pieChart"):
         raise ValueError(f"{part}: a color for a series of a {kind}: not recorded")
     new = color if isinstance(color, bytes) else b""
     if new and not new.startswith(b"<a:gradFill"):
