@@ -6,6 +6,9 @@
     uv run python -m capture.chart_insert_axis units_write JOB_ID OUT_DIR  # chart_insert_units
     uv run python -m capture.chart_insert_axis units_read JOB_DIR RESULT_DIR
     uv run python -m capture.chart_insert_axis units_mac
+    uv run python -m capture.chart_insert_axis gaps_write JOB_ID OUT_DIR   # chart_insert_gaps
+    uv run python -m capture.chart_insert_axis gaps_read JOB_DIR RESULT_DIR
+    uv run python -m capture.chart_insert_axis gaps_mac
 
 The base (``base``, written by XlsxWriter): sheet ``Data`` holds blocks of a category column and
 two number columns under a header row (``BLOCKS``): dates a day apart (``m/d/yyyy``), a month
@@ -27,7 +30,8 @@ to.
 The suite ``chart_insert_units`` (``UNITS``) inserts a column chart over dates on the 15th of each
 month, thirty days apart, on the 15th of June of each year, on the first of months two apart,
 a week apart, over times of day alone (``h:mm``) and over one date: what decides a date axis's
-base unit.
+base unit. The suite ``chart_insert_gaps`` (``GAPS``) inserts a column chart over four dates at
+each of nine gaps, 14 to 364 days: where that unit changes.
 """
 
 from __future__ import annotations
@@ -85,6 +89,9 @@ UNITS: dict[str, tuple[int, str | None, list[object]]] = {
     "times_only": (31, "h:mm", [_D(1899, 12, 31, 9 + 3 * k) for k in range(4)]),
     "one_date": (37, "m/d/yyyy", [_D(2026, 1, 5)]),
 }  # fmt: skip
+# the suite chart_insert_gaps: the gaps between dates at which the base unit changes
+GAPS_SUITE = "chart_insert_gaps"
+GAPS = (14, 21, 27, 28, 29, 59, 180, 300, 364)
 PIE_ROW = 55  # ten text rows of two series, A55:C65
 STOCK_ROW = 67  # a stock chart's block, A67:D71
 STOCK = [(12, 8, 10), (14, 9, 13), (13, 10, 11), (15, 11, 14)]  # high, low, close by day
@@ -92,12 +99,21 @@ STOCK = [(12, 8, 10), (14, 9, 13), (13, 10, 11), (15, 11, 14)]  # high, low, clo
 KINDS = {"column": "barChart_col", "bar": "barChart_bar", "line": "lineChart", "area": "areaChart"}
 
 
+def _blocks(suite: str) -> dict[str, tuple[int, str | None, list[object]]]:
+    if suite == GAPS_SUITE:
+        start = _D(2026, 1, 5)
+        return {f"gap_{g}": (1 + 6 * k, "m/d/yyyy",
+                             [start + datetime.timedelta(days=g * j) for j in range(4)])
+                for k, g in enumerate(GAPS)}  # fmt: skip
+    return BLOCKS if suite == SUITE else UNITS
+
+
 def cases(suite: str = SUITE) -> dict[str, tuple[str, str]]:
     """Each case's range and the ``chart_template`` case whose route inserts it."""
     out = {}
     if suite != SUITE:
         return {f"column_{name}": (f"A{row}:C{row + len(values)}", "barChart_col")
-                for name, (row, _, values) in UNITS.items()}  # fmt: skip
+                for name, (row, _, values) in _blocks(suite).items()}  # fmt: skip
     for name, (row, _, values) in BLOCKS.items():
         cells = f"A{row}:C{row + len(values)}"
         out.update({f"{kind}_{name}": (cells, route) for kind, route in KINDS.items()})
@@ -117,7 +133,7 @@ def base(theme: bytes | None = None, suite: str = SUITE) -> bytes:
     out = io.BytesIO()
     wb = xlsxwriter.Workbook(out, {"in_memory": True})
     sheet = wb.add_worksheet("Data")
-    for name, (row, fmt, values) in (BLOCKS if suite == SUITE else UNITS).items():
+    for name, (row, fmt, values) in _blocks(suite).items():
         r = row - 1
         if name.startswith("numbers"):  # a blank top-left cell
             sheet.write_row(r, 1, ["S1", "S2"])
@@ -235,7 +251,7 @@ def mac(suite: str = SUITE) -> Path:
         "by the menu bar's Insert > Chart through System Events, its gallery's first item by "
         "Return where it opens one, and an .xlsx copy saved"
     )
-    action = "mac" if suite == SUITE else "units_mac"
+    action = {SUITE: "mac", UNITS_SUITE: "units_mac"}.get(suite, "gaps_mac")
     head = [f"# suite: {suite} (capture/chart_insert_axis.py {action}); "
             f"Excel {excel_version()} for Mac, en_US",
             edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
@@ -255,4 +271,9 @@ if __name__ == "__main__":
         "units_read": (lambda j, r: windows_read(j, r, UNITS_SUITE), ["job:path", "result:path"],
                        "read the base units' result"),
         "units_mac": (lambda: mac(UNITS_SUITE), [], "the base units on the Mac"),
+        "gaps_write": (lambda j, o: windows_write(j, o, GAPS_SUITE), ["job_id", "out:path"],
+                       "the gaps' Windows job"),
+        "gaps_read": (lambda j, r: windows_read(j, r, GAPS_SUITE), ["job:path", "result:path"],
+                      "read the gaps' result"),
+        "gaps_mac": (lambda: mac(GAPS_SUITE), [], "the gaps on the Mac"),
     })  # fmt: skip
