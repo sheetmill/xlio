@@ -115,14 +115,16 @@ def test_a_pie_or_doughnut_of_two_series_is_colored_ring_by_ring(tmp_path, folde
 _KINDS = {"column": ("barChart", "col"), "bar": ("barChart", "bar"), "line": ("lineChart", "col"),
           "area": ("areaChart", "col"), "stock": ("stockChart", "col"),
           "radar": ("radarChart", "col"), "pie": ("pieChart", "col"),
-          "doughnut": ("doughnutChart", "col")}  # fmt: skip
+          "doughnut": ("doughnutChart", "col"), "scatter": ("scatterChart", "col")}  # fmt: skip
 
 
 def chart_xml(element: str, bar_dir: str) -> str:
     return xlio.chart_template(element, bar_dir=bar_dir).decode()  # type: ignore[arg-type]
 
 
-def _from_excel(kind: str, excel: str, grouping: str | None = None) -> str:
+def _from_excel(
+    kind: str, excel: str, grouping: str | None = None, book: object = BOOK, sheet: str = "One"
+) -> str:
     """Excel's inserted chart made by xlio: the template, a series for each of Excel's with its
     name, categories and values (references and caches as Excel saved them), the category axis
     set as inserted."""
@@ -133,8 +135,8 @@ def _from_excel(kind: str, excel: str, grouping: str | None = None) -> str:
     stored = read_chart(whole.encode(), "xl/charts/chart1.xml", 10**6)
     (group,) = stored.groups
     out = io.BytesIO()
-    with xlio.edit.open(BOOK) as package:
-        added = package.sheet("One").add_chart(
+    with xlio.edit.open(book) as package:  # type: ignore[arg-type]
+        added = package.sheet(sheet).add_chart(
             xlio.chart_template(element, bar_dir=bar_dir),  # type: ignore[arg-type]
             box=BOX,
         )
@@ -147,8 +149,9 @@ def _from_excel(kind: str, excel: str, grouping: str | None = None) -> str:
         for ser in places[len(group.series) :]:
             chart.remove_series(ser)
         for ser, series in zip(places, group.series, strict=False):
-            for field, data in (("tx", series.tx), ("cat", series.cat),
-                                ("val", series.val)):  # fmt: skip
+            fields = (("xVal", series.x_val), ("yVal", series.y_val)) if kind == "scatter" else (
+                ("cat", series.cat), ("val", series.val))  # fmt: skip
+            for field, data in (("tx", series.tx), *fields):
                 if data is None:
                     chart.remove_data(f"{ser}/{field}")
                 elif data.type == "v":
@@ -234,3 +237,51 @@ def test_a_pie_legend_of_points_without_labels_states_left_to_right(folder, case
     excel = _excel("chart_insert_bare", folder, case)
     ours = _from_excel(case.partition("_")[0], excel)
     assert excel.count('<a:pPr rtl="0">') == ours.count('<a:pPr rtl="0">') == 1
+
+
+_TEMPLATE_KINDS = {
+    "barChart_col": "column", "barChart_bar": "bar", "lineChart": "line", "pieChart": "pie",
+    "scatterChart": "scatter", "areaChart": "area", "doughnutChart": "doughnut",
+    "radarChart": "radar", "stockChart": "stock",
+}  # fmt: skip
+
+
+def _version_cases() -> list[tuple[str, str]]:
+    from capture.chart_theme_version import cases
+
+    return [(folder, case) for folder in ("windows", "") for case in cases()]
+
+
+@pytest.mark.parametrize(("folder", "case"), _version_cases())
+def test_hidden_series_lines_are_as_wide_as_the_theme_version_makes_them(tmp_path, folder, case):
+    """Capture chart_theme_version: each of the nine kinds over a workbook of each theme version,
+    or none (its theme deciding), whole against Excel's: a stock or scatter chart's hidden series
+    lines move with the version, the rest stay."""
+    from capture.chart_theme_version import base, cases
+
+    kind, version, theme = cases()[case]
+    path = tmp_path / "base.xlsx"
+    path.write_bytes(base(version, theme))
+    excel = _excel("chart_theme_version", folder, case)
+    ours = _from_excel(_TEMPLATE_KINDS[kind], excel, book=path, sheet="Data")
+    assert _same(ours, excel), case
+
+
+@pytest.mark.parametrize(
+    ("version", "width"),
+    [(100000, 28575), (124226, 28575), (160000, 28575), (166925, 19050), (180000, 19050),
+     (202300, 38100), (300000, 38100)],
+)  # fmt: skip
+def test_a_version_no_capture_covers_takes_the_nearest_measured_below(version, width):
+    """Our rule, not measured: the nearest measured version below; below 124226, 124226's."""
+    from xlio._charts import hidden_line_width
+
+    assert hidden_line_width(version, None) == width
+
+
+def test_without_a_version_or_a_theme_the_line_is_the_2007_themes():
+    from xlio._charts import hidden_line_width
+
+    assert hidden_line_width(None, None) == 28575
+    theme = b'<a:theme><a:lnStyleLst><a:ln w="6350"/></a:lnStyleLst></a:theme>'
+    assert hidden_line_width(None, theme) == 19050  # three times the first: our rule there

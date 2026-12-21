@@ -45,6 +45,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   too, and its legend without categories states `rtl="0"` as Excel's does (captures
   `chart_insert_axis`, `chart_insert_bare`, both platforms).
 - `xlio.edit.Chart.set_group(hole_size=...)` sets a doughnut's hole, 10 to 90 percent.
+- A stock or scatter chart added by `xlio.edit.Sheet.add_chart` from `xlio.chart_template` has its
+  hidden series lines as wide as Excel's Insert > Chart makes them in that workbook: by the
+  workbook's `defaultThemeVersion`, 2.25 pt at 124226, 153222 and 164011, 1.5 pt at 166925, 3 pt at
+  202300 (a version between takes the nearest measured one below: our choice); without one, three
+  times the theme's first line style (both themes measured; for other themes our choice). Until
+  now every such chart had 2.25 pt, which Excel writes only for the older versions. The lines are
+  not drawn: nothing visible changes (capture `chart_theme_version`, both platforms).
 
 ### Changed
 - `xlio.edit.Chart.add_series` refuses a group of another type than a bar, line, scatter, area,

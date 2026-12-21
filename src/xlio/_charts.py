@@ -1775,6 +1775,49 @@ def with_series(
     return data
 
 
+# Insert > Chart's hidden series line (a stock chart's, a scatter chart's with markers) by the
+# workbook's defaultThemeVersion (capture chart_theme_version, both platforms): each version
+# measured, and the width; a line chart's drawn line stays 28575 at every one
+_HIDDEN_LINE = ((124226, 28575), (153222, 28575), (164011, 28575), (166925, 19050), (202300, 38100))
+_TEMPLATE_HIDDEN = b'<a:ln w="28575" cap="rnd"><a:noFill/>'
+_HIDDEN_PLACE = r"chart/plotArea/(?:stockChart|scatterChart)(?:\[\d+\])?/ser(?:\[\d+\])?/spPr/a:ln"
+
+
+def hidden_line_width(version: int | None, theme: bytes | None) -> int:
+    """The width Insert > Chart gives a series line it hides, in EMU.
+
+    By the workbook's ``defaultThemeVersion`` (capture ``chart_theme_version``, both platforms):
+    28575 at 124226, 153222 and 164011, 19050 at 166925, 38100 at 202300. A version between or
+    beyond those takes the nearest measured one below it (the lowest for one below 124226): our
+    choice, not measured. Without a version the theme decides, by its line styles
+    (``a:fmtScheme/a:lnStyleLst``: in that capture the width follows that list alone): three
+    times its first line's width, as both themes measured give it (the 2007 theme's 9525, 28575;
+    the 2023 theme's 12700, 38100). For other themes that rule is ours; without a theme, 28575.
+    """
+    if version is not None:
+        below = [w for v, w in _HIDDEN_LINE if v <= version]
+        return below[-1] if below else _HIDDEN_LINE[0][1]
+    lines = re.search(rb"<(?:\w+:)?lnStyleLst>\s*<(?:\w+:)?ln\b[^>]*?\bw=\"(\d+)\"", theme or b"")
+    return 3 * int(lines[1]) if lines else 28575
+
+
+def with_hidden_line_width(data: bytes, part: str, width: int) -> bytes:
+    """The part with its hidden stock and scatter series lines ``width`` wide.
+
+    Each as Insert > Chart's templates hide it (``a:ln w="28575" cap="rnd"`` without fill); the
+    width from :func:`hidden_line_width`.
+    """
+    if width == 28575 or _TEMPLATE_HIDDEN not in data:
+        return data
+    _, places = spans(data, part)
+    changes = []
+    for place, (start, end) in places.items():
+        hidden = data[start:end].startswith(_TEMPLATE_HIDDEN)
+        if hidden and re.fullmatch(_HIDDEN_PLACE, place):
+            changes.append((start, start + len(b'<a:ln w="28575"'), b'<a:ln w="%d"' % width))
+    return _applied(data, changes)
+
+
 def with_ring_points(data: bytes, part: str, colors: bytes | None) -> bytes:
     """The part with each series of a pie or doughnut group colored point by point.
 

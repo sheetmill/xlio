@@ -6052,6 +6052,17 @@ class Package:
             _changed()  # from now on the styles part is written from it (deflated)
         return self._styles
 
+    def _hidden_line_width(self) -> int:
+        """Insert > Chart's hidden series line width for this workbook (``hidden_line_width``)."""
+        book = self._edit.read(self.workbook_part)
+        held = re.search(rb'<(?:\w+:)?workbookPr\b[^>]*?\bdefaultThemeVersion="(\d+)"', book)
+        if held is not None:
+            return _charts.hidden_line_width(int(held[1]), None)
+        rels = self._edit.relationships(self.workbook_part)
+        part = next((t for _, typ, t, ext in rels if typ.endswith("/theme") and not ext), None)
+        theme = self._edit.read(part) if part is not None and self._edit.exists(part) else None
+        return _charts.hidden_line_width(None, theme)
+
     def _theme_fonts(self) -> tuple[str, str] | None:
         """The theme's minor and major Latin typefaces, or ``None`` without a theme."""
         rels = self._edit.relationships(self.workbook_part)
@@ -6336,6 +6347,8 @@ class Package:
             data = _charts.without(data, part, where)
         if fresh:  # Insert > Chart's pie and doughnut: every ring colored by point
             data = _charts.with_ring_points(data, part, self._chart_colors(part))
+            # its hidden stock and scatter lines as wide as the workbook's theme version makes them
+            data = _charts.with_hidden_line_width(data, part, self._hidden_line_width())
         for where in c.inserted_axes:  # from the categories as written
             data = _charts.with_inserted_axis(data, part, where)
         if c.pivot_source is not None:

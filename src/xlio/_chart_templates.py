@@ -49,7 +49,10 @@ def chart_template(kind: ChartKind, *, bar_dir: Literal["col", "bar"] = "col") -
     are Microsoft's own authored style definitions, substantial ones, and a chart does not need
     them: Excel opens it without them and draws it alike, and writes neither when it saves the
     workbook (capture ``chart_add``, both platforms, for the first five kinds; the other four
-    are not yet recorded so).
+    are not yet recorded so). The series lines a stock chart and a scatter chart hide take, when
+    :meth:`xlio.edit.Sheet.add_chart` writes the chart, the width Excel gives them in that
+    workbook, which follows its theme version (capture ``chart_theme_version``, both platforms;
+    ``xlio._charts.hidden_line_width``): this part holds Excel's for version 124226.
 
     Args:
         kind: The chart type's element, as the file names it.
