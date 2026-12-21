@@ -3,6 +3,9 @@
     uv run python -m capture.chart_insert_axis write JOB_ID OUT_DIR     # the Windows job
     uv run python -m capture.chart_insert_axis read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
     uv run python -m capture.chart_insert_axis mac                      # <suite>.tsv
+    uv run python -m capture.chart_insert_axis units_write JOB_ID OUT_DIR  # chart_insert_units
+    uv run python -m capture.chart_insert_axis units_read JOB_DIR RESULT_DIR
+    uv run python -m capture.chart_insert_axis units_mac
 
 The base (``base``, written by XlsxWriter): sheet ``Data`` holds blocks of a category column and
 two number columns under a header row (``BLOCKS``): dates a day apart (``m/d/yyyy``), a month
@@ -20,6 +23,11 @@ On Windows by the ribbon's key tips, on the Mac by the menu bar's Insert > Chart
 given the type). Recorded per case as ``chart_template`` records: the parts' names, the drawing
 and chart parts whole, the style and colors parts measured. Nothing here drives Excel unless told
 to.
+
+The suite ``chart_insert_units`` (``UNITS``) inserts a column chart over dates on the 15th of each
+month, thirty days apart, on the 15th of June of each year, on the first of months two apart,
+a week apart, over times of day alone (``h:mm``) and over one date: what decides a date axis's
+base unit.
 """
 
 from __future__ import annotations
@@ -48,6 +56,7 @@ from capture.probe import CAPTURES, CONTAINER, excel_version
 from capture.text_entry import _quoted
 
 SUITE = "chart_insert_axis"
+UNITS_SUITE = "chart_insert_units"
 ROOT = Path(__file__).resolve().parent.parent
 APTOS = ROOT / "tests" / "files" / "excel" / "aptos_base.xlsx"
 _D = datetime.datetime
@@ -64,6 +73,18 @@ BLOCKS: dict[str, tuple[int, str | None, list[object]]] = {
     "numbers": (43, None, [1, 2, 3, 4]),
     "numbers_format": (49, "0.0", [1, 2, 3, 4]),
 }  # fmt: skip
+# the suite chart_insert_units: what decides a date axis's base unit, on column charts
+UNITS: dict[str, tuple[int, str | None, list[object]]] = {
+    "mid_months": (1, "m/d/yyyy", [_D(2026, 1 + k, 15) for k in range(4)]),
+    "thirty_days": (7, "m/d/yyyy", [_D(2026, 1, 1), _D(2026, 1, 31), _D(2026, 3, 2),
+                                    _D(2026, 4, 1)]),
+    "mid_years": (13, "m/d/yyyy", [_D(2023 + k, 6, 15) for k in range(4)]),
+    "months_gap": (19, "m/d/yyyy", [_D(2026, 1, 1), _D(2026, 3, 1), _D(2026, 4, 1),
+                                   _D(2026, 6, 1)]),
+    "weekly": (25, "m/d/yyyy", [_D(2026, 1, 5 + 7 * k) for k in range(4)]),
+    "times_only": (31, "h:mm", [_D(1899, 12, 31, 9 + 3 * k) for k in range(4)]),
+    "one_date": (37, "m/d/yyyy", [_D(2026, 1, 5)]),
+}  # fmt: skip
 PIE_ROW = 55  # ten text rows of two series, A55:C65
 STOCK_ROW = 67  # a stock chart's block, A67:D71
 STOCK = [(12, 8, 10), (14, 9, 13), (13, 10, 11), (15, 11, 14)]  # high, low, close by day
@@ -71,9 +92,12 @@ STOCK = [(12, 8, 10), (14, 9, 13), (13, 10, 11), (15, 11, 14)]  # high, low, clo
 KINDS = {"column": "barChart_col", "bar": "barChart_bar", "line": "lineChart", "area": "areaChart"}
 
 
-def cases() -> dict[str, tuple[str, str]]:
+def cases(suite: str = SUITE) -> dict[str, tuple[str, str]]:
     """Each case's range and the ``chart_template`` case whose route inserts it."""
     out = {}
+    if suite != SUITE:
+        return {f"column_{name}": (f"A{row}:C{row + len(values)}", "barChart_col")
+                for name, (row, _, values) in UNITS.items()}  # fmt: skip
     for name, (row, _, values) in BLOCKS.items():
         cells = f"A{row}:C{row + len(values)}"
         out.update({f"{kind}_{name}": (cells, route) for kind, route in KINDS.items()})
@@ -85,7 +109,7 @@ def cases() -> dict[str, tuple[str, str]]:
     return out
 
 
-def base(theme: bytes | None = None) -> bytes:
+def base(theme: bytes | None = None, suite: str = SUITE) -> bytes:
     """The data the charts are inserted over; with ``theme``, that theme part in place of
     XlsxWriter's."""
     import xlsxwriter  # type: ignore[import-untyped]
@@ -93,7 +117,7 @@ def base(theme: bytes | None = None) -> bytes:
     out = io.BytesIO()
     wb = xlsxwriter.Workbook(out, {"in_memory": True})
     sheet = wb.add_worksheet("Data")
-    for name, (row, fmt, values) in BLOCKS.items():
+    for name, (row, fmt, values) in (BLOCKS if suite == SUITE else UNITS).items():
         r = row - 1
         if name.startswith("numbers"):  # a blank top-left cell
             sheet.write_row(r, 1, ["S1", "S2"])
@@ -106,6 +130,9 @@ def base(theme: bytes | None = None) -> bytes:
             elif value is not None:
                 sheet.write(r + 1 + k, 0, value, style)
             sheet.write_row(r + 1 + k, 1, [10 + k, 20 + 3 * k])
+    if suite != SUITE:
+        wb.close()
+        return out.getvalue()
     r = PIE_ROW - 1
     sheet.write_row(r, 0, ["Region", "Q1", "Q2"])
     for k in range(10):
@@ -133,51 +160,51 @@ def _aptos_theme() -> bytes:
         return z.read("xl/theme/theme1.xml")
 
 
-def _base_for(case: str) -> bytes:
-    return base(_aptos_theme()) if case.endswith("_aptos") else base()
+def _base_for(case: str, suite: str = SUITE) -> bytes:
+    return base(_aptos_theme()) if case.endswith("_aptos") else base(suite=suite)
 
 
-def _steps() -> dict[str, list[dict[str, object]]]:
+def _steps(suite: str = SUITE) -> dict[str, list[dict[str, object]]]:
     return {
         case: [{"op": "press_keys", "sheet": "Data", "select": cells,
                 "keys": [{"key": "alt"}, "N", *CASES[route][1], {"wait": 1}]}]
-        for case, (cells, route) in cases().items()
+        for case, (cells, route) in cases(suite).items()
     }  # fmt: skip
 
 
-def windows_write(job_id: str, out: Path) -> Path:
+def windows_write(job_id: str, out: Path, suite: str = SUITE) -> Path:
     """The Windows job's folder."""
-    purpose = f"{SUITE}: insert charts over categories of each kind by the ribbon's key tips"
+    purpose = f"{suite}: insert charts over categories of each kind by the ribbon's key tips"
     folder = out / f"{job_id}.bases"
     folder.mkdir(parents=True, exist_ok=True)
     plain, aptos = folder / "base.xlsx", folder / "base_aptos.xlsx"
-    plain.write_bytes(base())
+    plain.write_bytes(base(suite=suite))
     aptos.write_bytes(base(_aptos_theme()))
-    bases = {case: aptos if case.endswith("_aptos") else plain for case in cases()}
-    return apply_job.write(job_id, out, purpose, _steps(), bases)
+    bases = {case: aptos if case.endswith("_aptos") else plain for case in cases(suite)}
+    return apply_job.write(job_id, out, purpose, _steps(suite), bases)
 
 
-def windows_read(job: Path, result: Path) -> Path:
-    """``tests/captures/windows/chart_insert_axis.tsv`` and its job."""
+def windows_read(job: Path, result: Path, suite: str = SUITE) -> Path:
+    """``tests/captures/windows/<suite>.tsv`` and its job."""
     method = [
         "method: the job beside this file opens a copy of the base (capture/chart_insert_axis.py),",
         "  selects a range and inserts a chart by the Insert tab's key tips (press_keys), and",
         "  saves an .xlsx copy",
     ]
-    return apply_job.read(SUITE, "capture/chart_insert_axis.py", method, job, result, _steps(),
-                          records)  # fmt: skip
+    return apply_job.read(suite, "capture/chart_insert_axis.py", method, job, result,
+                          _steps(suite), records)  # fmt: skip
 
 
-def mac() -> Path:
-    """The Mac capture: ``tests/captures/chart_insert_axis.tsv``."""
+def mac(suite: str = SUITE) -> Path:
+    """The Mac capture: ``tests/captures/<suite>.tsv``."""
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
-    for k, (case, (cells, route)) in enumerate(cases().items()):
+    for k, (case, (cells, route)) in enumerate(cases(suite).items()):
         item = CASES[route][2]
-        src = CONTAINER / f"xlio_{SUITE}_in{k}.xlsx"
-        out = CONTAINER / f"xlio_{SUITE}_out{k}.xlsx"
-        src.write_bytes(_base_for(case))
+        src = CONTAINER / f"xlio_{suite}_in{k}.xlsx"
+        out = CONTAINER / f"xlio_{suite}_out{k}.xlsx"
+        src.write_bytes(_base_for(case, suite))
         out.unlink(missing_ok=True)
         try:
             _open(src, cells)
@@ -208,11 +235,12 @@ def mac() -> Path:
         "by the menu bar's Insert > Chart through System Events, its gallery's first item by "
         "Return where it opens one, and an .xlsx copy saved"
     )
-    head = [f"# suite: {SUITE} (capture/chart_insert_axis.py mac); "
+    action = "mac" if suite == SUITE else "units_mac"
+    head = [f"# suite: {suite} (capture/chart_insert_axis.py {action}); "
             f"Excel {excel_version()} for Mac, en_US",
             edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
             "case\tkind\tindex\txml"]  # fmt: skip
-    path = CAPTURES / f"{SUITE}.tsv"
+    path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)
     return path
 
@@ -222,4 +250,9 @@ if __name__ == "__main__":
         "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
         "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
         "mac": (mac, [], "run the capture in Excel for Mac"),
+        "units_write": (lambda j, o: windows_write(j, o, UNITS_SUITE), ["job_id", "out:path"],
+                        "the base units' Windows job"),
+        "units_read": (lambda j, r: windows_read(j, r, UNITS_SUITE), ["job:path", "result:path"],
+                       "read the base units' result"),
+        "units_mac": (lambda: mac(UNITS_SUITE), [], "the base units on the Mac"),
     })  # fmt: skip
