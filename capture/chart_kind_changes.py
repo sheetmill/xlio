@@ -3,6 +3,9 @@
     uv run python -m capture.chart_kind_changes write JOB_ID OUT_DIR     # the Windows job
     uv run python -m capture.chart_kind_changes read JOB_DIR RESULT_DIR  # windows/<suite>.tsv
     uv run python -m capture.chart_kind_changes mac                      # <suite>.tsv
+    uv run python -m capture.chart_kind_changes labels_write JOB_ID OUT_DIR  # chart_kind_labels
+    uv run python -m capture.chart_kind_changes labels_read JOB_DIR RESULT_DIR
+    uv run python -m capture.chart_kind_changes labels_mac
 
 Each case opens the base of capture ``chart_kinds`` with seven series added (``A6:H14``, as
 ``chart_template_series`` has them), inserts one of the four kinds as ``chart_kinds`` does, makes
@@ -12,8 +15,10 @@ seven series instead (``_7``: how Excel formats a series by its position), the a
 stacked item (``area_stacked``), and a pie made a doughnut by Change Chart Type (``pie_doughnut``).
 On Windows by the Chart Design tab's key tips, as ``chart_features`` makes the same changes; on the
 Mac by AppleScript's object model of the chart, its doughnut the Pie item's chart given the type
-``doughnut`` first, and its stacked area the Area item's chart given the type ``area stacked``.
-Recorded per case as for ``chart_template``. Nothing here drives Excel unless told to.
+``doughnut`` first, and its stacked area the Area item's chart given the type ``area stacked``. The
+suite ``chart_kind_labels`` (``LABELS``) shows each kind's data labels by Add Chart Element > Data
+Labels > Show, or shows them and takes them away by None (the Mac: each series' ``has data
+labels``). Recorded per case as for ``chart_template``. Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -69,6 +74,22 @@ CASES["area_stacked"] = ("areaChart", "A1:B4", [*_AREA[:-1], {"key": "right"}, _
                          "set chart type of c to area stacked\n")  # fmt: skip
 
 
+# The suite chart_kind_labels: Add Chart Element > Data Labels > Show (S) on each kind, and Show
+# then None (N); on the Mac each series' data labels shown, or shown and taken away again
+LABELS_SUITE = "chart_kind_labels"
+_SHOW = [*_ADD, "D", _W2, "S", _W]
+_SHOWN = (
+    "repeat with k from 1 to (count of series of c)\n"
+    "set has data labels of series k of c to true\nend repeat\n"
+)
+LABELS: dict[str, tuple[str, str, list[object], list[object], str]] = {}
+for _kind, (_cells, _insert, _) in chart_template.KINDS.items():
+    LABELS[f"{_kind}_show"] = (_kind, _cells, _insert, _SHOW, _SHOWN)
+    LABELS[f"{_kind}_none"] = (_kind, _cells, _insert, [*_SHOW, *_ADD, "D", _W2, "N", _W],
+                               _SHOWN + _SHOWN.replace("to true", "to false"))  # fmt: skip
+_SUITES = {SUITE: CASES, LABELS_SUITE: LABELS}
+
+
 def base() -> bytes:
     """``chart_kinds``' base with ``chart_template_series``' seven series in rows 6 to 14."""
     import openpyxl
@@ -83,23 +104,23 @@ def base() -> bytes:
     return out.getvalue()
 
 
-def _steps() -> dict[str, list[dict[str, object]]]:
+def _steps(suite: str = SUITE) -> dict[str, list[dict[str, object]]]:
     return {case: [{"op": "press_keys", "sheet": "Data", "select": cells,
                     "keys": [{"key": "alt"}, "N", *insert, {"wait": 2}, *keys]}]
-            for case, (_, cells, insert, keys, _) in CASES.items()}  # fmt: skip
+            for case, (_, cells, insert, keys, _) in _SUITES[suite].items()}  # fmt: skip
 
 
-def windows_write(job_id: str, out: Path) -> Path:
+def windows_write(job_id: str, out: Path, suite: str = SUITE) -> Path:
     """The Windows job's folder."""
-    purpose = f"{SUITE}: insert a chart of another kind, change one feature by the ribbon, save"
+    purpose = f"{suite}: insert a chart of another kind, change one feature by the ribbon, save"
     folder = out / f"{job_id}.bases"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / "base.xlsx"
     path.write_bytes(base())
-    return apply_job.write(job_id, out, purpose, _steps(), path)
+    return apply_job.write(job_id, out, purpose, _steps(suite), path)
 
 
-def windows_read(job: Path, result: Path) -> Path:
+def windows_read(job: Path, result: Path, suite: str = SUITE) -> Path:
     """``tests/captures/windows/chart_kind_changes.tsv`` and its job."""
     method = [
         "method: the job beside this file opens a copy of the base",
@@ -107,18 +128,18 @@ def windows_read(job: Path, result: Path) -> Path:
         "  changes one feature by the Chart Design tab's key tips (press_keys), and saves an",
         "  .xlsx copy",
     ]
-    return apply_job.read(SUITE, "capture/chart_kind_changes.py", method, job, result, _steps(),
-                          chart_template.records, refusals=True)  # fmt: skip
+    return apply_job.read(suite, "capture/chart_kind_changes.py", method, job, result,
+                          _steps(suite), chart_template.records, refusals=True)  # fmt: skip
 
 
-def mac() -> Path:
+def mac(suite: str = SUITE) -> Path:
     """The Mac capture: ``tests/captures/chart_kind_changes.tsv``."""
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []
-    for k, (case, (kind, cells, _, _, statements)) in enumerate(CASES.items()):
-        src = CONTAINER / f"xlio_{SUITE}_in{k}.xlsx"
-        out = CONTAINER / f"xlio_{SUITE}_out{k}.xlsx"
+    for k, (case, (kind, cells, _, _, statements)) in enumerate(_SUITES[suite].items()):
+        src = CONTAINER / f"xlio_{suite}_in{k}.xlsx"
+        out = CONTAINER / f"xlio_{suite}_out{k}.xlsx"
         src.write_bytes(base())
         out.unlink(missing_ok=True)
         item = chart_template.CASES[kind][2]
@@ -150,11 +171,11 @@ def mac() -> Path:
         "Insert > Chart through System Events, one feature changed through AppleScript's object "
         "model of the chart, and an .xlsx copy saved"
     )
-    head = [f"# suite: {SUITE} (capture/chart_kind_changes.py mac); "
+    head = [f"# suite: {suite} (capture/chart_kind_changes.py mac); "
             f"Excel {excel_version()} for Mac, en_US",
             edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
             "case\tkind\tindex\txml"]  # fmt: skip
-    path = CAPTURES / f"{SUITE}.tsv"
+    path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)
     return path
 
@@ -164,4 +185,9 @@ if __name__ == "__main__":
         "write": (windows_write, ["job_id", "out:path"], "write the Windows job's folder"),
         "read": (windows_read, ["job:path", "result:path"], "read the Windows job's result"),
         "mac": (mac, [], "run the capture in Excel for Mac"),
+        "labels_write": (lambda j, o: windows_write(j, o, LABELS_SUITE), ["job_id", "out:path"],
+                         "the labels suite's Windows job"),
+        "labels_read": (lambda j, r: windows_read(j, r, LABELS_SUITE),
+                        ["job:path", "result:path"], "read the labels suite's result"),
+        "labels_mac": (lambda: mac(LABELS_SUITE), [], "the labels suite on the Mac"),
     })  # fmt: skip
