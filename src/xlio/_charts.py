@@ -1727,8 +1727,11 @@ def _color(palette: tuple[list[tuple[str, str]], list[str]], index: int) -> byte
 
 
 # the chart types whose added series Excel was recorded formatting (captures
-# chart_template_series and chart_kind_changes)
-SERIES_ADDED = frozenset({"barChart", "lineChart", "scatterChart", "areaChart", "radarChart"})
+# chart_template_series, chart_kind_changes and chart_insert_axis)
+SERIES_ADDED = frozenset({"barChart", "lineChart", "scatterChart", "areaChart", "radarChart",
+                          "pieChart", "doughnutChart"})  # fmt: skip
+# the types whose every series is colored by point, each ring alike (chart_insert_axis)
+_RINGS = ("pieChart", "doughnutChart")
 
 
 def with_series(
@@ -1748,8 +1751,10 @@ def with_series(
         first = places[f"{group}/ser"]
         last = max(e for p, (_, e) in places.items()
                    if re.fullmatch(re.escape(group) + r"/ser(?:\[\d+\])?", p))  # fmt: skip
-        number = max((int(v) for v in re.findall(rb'<(?:[\w.-]+:)?idx val="(\d+)"/>', data)),
-                     default=-1) + 1  # fmt: skip
+        number = max((int(v) for p, (b, e) in places.items()
+                      if re.fullmatch(r"chart/plotArea/\w+(?:\[\d+\])?/ser(?:\[\d+\])?/idx", p)
+                      for v in re.findall(rb'val="(\d+)"', data[b:e])),
+                     default=-1) + 1  # a series' own, not its points'  # fmt: skip
         order = max((int(v) for v in re.findall(rb'<(?:[\w.-]+:)?order val="(\d+)"/>', data)),
                     default=-1) + 1  # fmt: skip
         copy = data[slice(*first)]
@@ -1764,9 +1769,63 @@ def with_series(
         copy = re.sub(rb'(<(?:[\w.-]+:)?idx val=")\d+("/>)', rb"\g<1>%d\2" % number, copy, count=1)
         copy = re.sub(rb'(<(?:[\w.-]+:)?order val=")\d+("/>)', rb"\g<1>%d\2" % order, copy, count=1)
         copy = re.sub(rb'(uniqueId val="\{)[0-9A-Fa-f]{8}(-)', rb"\g<1>%08X\2" % number, copy)
-        copy = copy.replace(_color(palette, own), _color(palette, number))
+        if not group.rpartition("/")[2].startswith(_RINGS):  # a ring keeps its points' colors
+            copy = copy.replace(_color(palette, own), _color(palette, number))
         data = data[:last] + copy + data[last:]
     return data
+
+
+def with_ring_points(data: bytes, part: str, colors: bytes | None) -> bytes:
+    """The part with each series of a pie or doughnut group colored point by point.
+
+    As Excel's Insert > Chart writes them (capture ``chart_insert_axis``, both platforms): in a
+    group that varies its colors, each series has a ``dPt`` for each point of its values' cache,
+    each in the color the colors part (or Excel's defaults) gives the point's position, every
+    ring alike. A point's ``dPt`` the series holds is kept; one missing is a copy of its first
+    ``dPt`` in the point's color; one past the cache's count goes. A group or a series without
+    such points, or whose values have no cache, is left as it is.
+    """
+    if b"pieChart" not in data and b"doughnutChart" not in data:
+        return data
+    _, places = spans(data, part)
+    changes: list[tuple[int, int, bytes]] = []
+    for group in places:
+        if not re.fullmatch(r"chart/plotArea/(?:pieChart|doughnutChart)(?:\[\d+\])?", group):
+            continue
+        vary = places.get(f"{group}/varyColors")
+        if vary is None or b'val="0"' in data[slice(*vary)]:
+            continue
+        palette = _palette(colors)
+        series = [p for p in places if re.fullmatch(re.escape(group) + r"/ser(?:\[\d+\])?", p)]
+        for ser in series:
+            points = sorted((places[p], p) for p in places
+                            if re.fullmatch(re.escape(ser) + r"/dPt(?:\[\d+\])?", p))  # fmt: skip
+            count = places.get(f"{ser}/val/numRef/numCache/ptCount")
+            if not points or count is None:
+                continue
+            total = int(re.findall(rb'val="(\d+)"', data[slice(*count)])[0])
+            first = data[slice(*points[0][0])]
+            index = re.compile(rb'(<(?:[\w.-]+:)?idx val=")(\d+)("/>)')
+            held = {}
+            for span, _ in points:
+                found = index.search(data[slice(*span)])
+                if found is None:
+                    raise ValueError(f"{part}: a data point without its index at {ser!r}")
+                held[int(found[2])] = span
+            color = _color(palette, int(index.search(first)[2]))  # type: ignore[index]
+            if color not in first:
+                continue  # a point of its own look: not colored by position
+            for k, span in held.items():
+                if k >= total:
+                    changes.append((*span, b""))
+            made = b"".join(
+                index.sub(rb"\g<1>%d\3" % k, first.replace(color, _color(palette, k)), count=1)
+                for k in range(total) if k not in held
+            )  # fmt: skip
+            if made:
+                at = max(e for (_, e), _ in points)
+                changes.append((at, at, made))
+    return _applied(data, changes)
 
 
 _OWN_LOOK = ("spPr", "pictureOptions", "dPt", "dLbls", "trendline", "errBars")
@@ -2030,7 +2089,7 @@ def _applied(data: bytes, changes: Iterable[tuple[int, int, bytes]]) -> bytes:
 
 
 _GROUP = {"grouping": "grouping", "gap_width": "gapWidth", "overlap": "overlap",
-          "vary_colors": "varyColors"}  # fmt: skip
+          "vary_colors": "varyColors", "hole_size": "holeSize"}  # fmt: skip
 
 
 # The style parts whose look for a new element Excel was recorded writing (capture
@@ -2225,6 +2284,131 @@ def _axis_scale(data: bytes, part: str, where: str, values: Mapping[str, object]
         axis = b"<c:dateAx>" + axis[len(b"<c:catAx>") : -len(b"</c:catAx>")] + b"</c:dateAx>"
         data = data[:start] + axis + data[end:]
     return data
+
+
+# the chart types whose category axis Insert > Chart makes a date axis over dates (capture
+# chart_insert_axis, both platforms); a radar chart's stays a text axis in the dates' format
+# (chart_insert_more)
+_DATED = ("barChart", "lineChart", "areaChart", "stockChart")
+# the smallest gaps, in days, from which the base unit is months and years (chart_insert_gaps)
+_MONTHS_FROM = 28
+_YEARS_FROM = 365
+
+
+_CODE_TOKEN = re.compile(r'"[^"]*"|\\.|AM/PM|A/P|\[([hms]+)\]|\[[^\]]*\]|([dmyhs]+)', re.I)
+
+
+def dated(code: str) -> bool:
+    """Whether a number format shows a date: a day, month or year in its first section.
+
+    ``m`` is minutes after an hour or before seconds: ``h:mm`` is a time alone (capture
+    ``chart_insert_units``, whose times of day make no date axis).
+    """
+    tokens = [
+        (m[1] or m[2]).lower() for m in _CODE_TOKEN.finditer(code.split(";")[0]) if m[1] or m[2]
+    ]  # an elapsed [h] counts as an hour
+    for k, token in enumerate(tokens):
+        if token[0] in "dy":
+            return True
+        if token[0] == "m":
+            after_hour = k > 0 and tokens[k - 1][0] == "h"
+            before_seconds = k + 1 < len(tokens) and tokens[k + 1][0] == "s"
+            if not (after_hour or before_seconds) or len(token) > 2:
+                return True
+    return False
+
+
+def base_unit(serials: Sequence[float]) -> Literal["days", "months", "years"]:
+    """The base unit Insert > Chart gives a date axis over these dates.
+
+    By the smallest gap between two of them in whole days, not by where they fall in the month
+    or year (captures ``chart_insert_units`` and ``chart_insert_gaps``, both platforms).
+    """
+    days = sorted({int(s) for s in serials})
+    gap = min((b - a for a, b in itertools.pairwise(days)), default=0)
+    if gap >= _YEARS_FROM:
+        return "years"
+    return "months" if gap >= _MONTHS_FROM else "days"
+
+
+def with_inserted_axis(data: bytes, part: str, where: str) -> bytes:
+    """The part with the category axis at ``where`` as Insert > Chart builds it.
+
+    For the categories of the chart's first series (captures ``chart_insert_axis``,
+    ``chart_insert_units``, ``chart_insert_gaps`` and ``chart_insert_more``, both platforms).
+    No categories: the axis without a number format. Text: a text axis in ``General`` (a stock
+    chart's date axis made one, its major tick marks none). Numbers in a date or time format, in a
+    bar, line, area or stock chart: a date axis in the categories' format, its major tick marks
+    outside, its base unit by the dates (:func:`base_unit`), without the text axis's label
+    alignment and multi-level flag. Other numbers, or dates in a radar chart: a text axis in the
+    categories' format.
+
+    Raises:
+        KeyError: No category or date axis at ``where``, or no series.
+        ValueError: A stock chart of no categories, or of numbers that are no dates: not recorded.
+    """
+    _, places = spans(data, part)
+    if where not in places or not re.fullmatch(r"chart/plotArea/(?:cat|date)Ax(?:\[\d+\])?",
+                                               where):  # fmt: skip
+        raise KeyError(f"{part}: no category or date axis at {where!r}")
+    groups = [p for p in places if re.fullmatch(r"chart/plotArea/(\w+?)(?:\[\d+\])?", p)
+              and f"{p}/ser" in places]  # fmt: skip
+    if not groups:
+        raise KeyError(f"{part}: no series whose categories the axis would show")
+    group, ser = groups[0], f"{groups[0]}/ser"
+    kind = re.sub(r"\[\d+\]$", "", group.rpartition("/")[2])
+    start, end = places[where]
+    axis = data[start:end]
+    was_date = axis.startswith(b"<c:dateAx")
+    numbers = places.get(f"{ser}/cat/numRef/numCache")
+    text = any(f"{ser}/cat/{t}" in places for t in ("strRef", "multiLvlStrRef", "strLit"))
+    if f"{ser}/cat" not in places or not (numbers or text):
+        if was_date:
+            raise ValueError(f"{part}: a stock chart without categories: not recorded")
+        axis = re.sub(rb"<c:numFmt [^>]*/>", b"", axis)
+        return data[:start] + axis + data[end:]
+    code = "General"
+    if numbers is not None and not text:
+        held = re.search(rb"<c:formatCode>([^<]*)</c:formatCode>", data[slice(*numbers)])
+        code = _unescaped(held[1].decode()) if held else "General"
+    fmt = b'<c:numFmt formatCode="%s" sourceLinked="1"/>' % _attr(code)
+    as_date = numbers is not None and not text and kind in _DATED and dated(code)
+    if was_date and not text and not as_date:
+        raise ValueError(f"{part}: a stock chart of numbers that are no dates: not recorded")
+    axis = _axis_child(axis, "numFmt", fmt)
+    if as_date and numbers is not None:
+        values = re.findall(rb"<c:v>([^<]*)</c:v>", data[slice(*numbers)])
+        unit = base_unit([float(v) for v in values])
+        axis = re.sub(rb"<c:lblAlgn [^>]*/>|<c:noMultiLvlLbl [^>]*/>", b"", axis)
+        axis = re.sub(rb'<c:majorTickMark val="\w+"/>', b'<c:majorTickMark val="out"/>', axis)
+        axis = re.sub(rb"<c:baseTimeUnit [^>]*/>", b"", axis)
+        unit_xml = rb'\1<c:baseTimeUnit val="%s"/>' % unit.encode()
+        axis = re.sub(rb'(<c:lblOffset val="\d+"/>)', unit_xml, axis)
+        if not was_date:
+            axis = b"<c:dateAx>" + axis[len(b"<c:catAx>") : -len(b"</c:catAx>")] + b"</c:dateAx>"
+    elif was_date:  # a stock chart's date axis over text: Excel's text axis
+        axis = re.sub(rb"<c:baseTimeUnit [^>]*/>", b"", axis)
+        axis = re.sub(rb'<c:majorTickMark val="\w+"/>', b'<c:majorTickMark val="none"/>', axis)
+        axis = re.sub(rb'(<c:lblOffset val="\d+"/>)', rb'<c:lblAlgn val="ctr"/>\1', axis)
+        axis = axis.replace(b"</c:dateAx>", b'<c:noMultiLvlLbl val="0"/></c:dateAx>')
+        axis = b"<c:catAx>" + axis[len(b"<c:dateAx>") : -len(b"</c:dateAx>")] + b"</c:catAx>"
+    return data[:start] + axis + data[end:]
+
+
+def _unescaped(text: str) -> str:
+    return (
+        text.replace("&quot;", '"').replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+    )
+
+
+def _axis_child(axis: bytes, name: str, new: bytes) -> bytes:
+    """The axis's bytes with its child ``name`` replaced by ``new``, or ``new`` put in its place."""
+    held = re.search(rb"<c:%s(?: [^>]*)?/>" % name.encode(), axis)
+    if held is not None:
+        return axis[: held.start()] + new + axis[held.end() :]
+    _, places = spans(axis, "axis")
+    root = next(iter(places))
+    return _applied(axis, [_put(axis, places, root, name, new, _AXIS_ORDER)])
 
 
 _LABELS_BODY = (
@@ -3198,7 +3382,7 @@ def with_group(data: bytes, part: str, where: str, values: Mapping[str, str]) ->
         new = b'<c:%s val="%s"/>' % (element.encode(), value.encode())
         if where not in places or (at is None and (
             (element in ("gapWidth", "overlap") and "/bar" not in where) or element == "grouping"
-        )):  # fmt: skip
+        )) or (element == "holeSize" and "/doughnutChart" not in where):  # fmt: skip
             raise KeyError(f"{part}: no {element} in the chart group at {where!r}")
         changes.append(_put(data, places, where, element, new, _GROUP_ORDER))
     if values.get("grouping") == "percentStacked":  # Excel shows the value axis in percent

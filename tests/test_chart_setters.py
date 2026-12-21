@@ -493,7 +493,7 @@ def test_varied_colors_count_the_points_the_same_edit_gives():
 
 @pytest.mark.parametrize(
     ("kind", "change", "message"),
-    [("doughnutChart", lambda c: c.add_series("chart/plotArea/doughnutChart"), "area or radar"),
+    [("bubbleChart", lambda c: c.add_series("chart/plotArea/bubbleChart"), "doughnut chart"),
      ("doughnutChart", lambda c: c.set_series("chart/plotArea/doughnutChart/ser", color="FF0000"),
       "not recorded")],
 )  # fmt: skip

@@ -4690,12 +4690,16 @@ class Chart:
         stored chart without a style part the new series has no look, labels or points of its
         own, as Excel writes it (capture ``chart_change``). Its name, categories and values are
         the first series' until :meth:`set_data` changes them, at the place returned
-        (``.../barChart/ser[1]``).
+        (``.../barChart/ser[1]``). A pie's or doughnut's series is colored by point, as Excel
+        inserts its further rings (capture ``chart_insert_axis``, both platforms): the first
+        series' points copied with their colors, every ring alike; in a chart this package adds,
+        each series of such a group has a point for each value of its cache, in the color of its
+        position, when the package is written.
 
         Raises:
             KeyError: ``group`` is no chart group of the part, or it holds no series to copy.
-            ValueError: A group of another type than a bar, line, scatter, area or radar chart,
-                whose added series Excel was not recorded formatting.
+            ValueError: A group of another type than a bar, line, scatter, area, radar, pie or
+                doughnut chart, whose added series Excel was not recorded formatting.
         """
         data = self._package._edit.read(self.part)
         _, places = _charts.spans(data, self.part)
@@ -4704,7 +4708,7 @@ class Chart:
         kind = re.fullmatch(r"chart/plotArea/(\w+?)(?:\[\d+\])?", group)
         if kind is None or kind[1] not in _charts.SERIES_ADDED:
             raise ValueError(f"a series added to {group!r}: recorded for a bar, line, scatter, "
-                             "area or radar chart group only")  # fmt: skip
+                             "area, radar, pie or doughnut chart group only")  # fmt: skip
         held = sum(1 for p in places if re.fullmatch(re.escape(group) + r"/ser(?:\[\d+\])?", p))
         changes = self._changes()
         count = held + changes.series.count(group)
@@ -4768,8 +4772,9 @@ class Chart:
         gap_width: int | None = None,
         overlap: int | None = None,
         vary_colors: bool | None = None,
+        hole_size: int | None = None,
     ) -> None:
-        """Set the chart group at ``where``'s grouping, gap width, overlap and varied colors.
+        """Set the chart group at ``where``'s grouping, gap width, overlap, varied colors, hole.
 
         Each element the group holds is given the value, as stored otherwise (``grouping`` as
         the file spells it: ``clustered``, ``stacked``, ``percentStacked``, ``standard``).
@@ -4782,11 +4787,23 @@ class Chart:
         series of a bar group by point as Excel does, each point of its values' cache given its
         own color (in a stored chart without a style part, the series' own look goes instead:
         capture ``chart_change``); for another group only the setting is written (its
-        points' form is not recorded). Checked when the package is written:
-        ``KeyError`` for another element the group does not hold.
+        points' form is not recorded). ``hole_size`` is a doughnut's hole in percent of its
+        size, 10 to 90 as Excel's Format Data Series pane takes it (Insert > Chart's doughnut
+        has 75 on Windows, a pie given the doughnut type 50: capture ``chart_kind_changes``).
+        Checked when the package is written: ``KeyError`` for another element the group does
+        not hold, a hole for a group that is no doughnut.
+
+        Raises:
+            ValueError: A hole size outside 10 to 90.
         """
+        if hole_size is not None and (
+            isinstance(hole_size, bool)
+            or not isinstance(hole_size, int)
+            or not 10 <= hole_size <= 90
+        ):
+            raise ValueError(f"a doughnut's hole size is 10 to 90: {hole_size!r}")
         values = {"grouping": grouping, "gap_width": gap_width, "overlap": overlap,
-                  "vary_colors": vary_colors}  # fmt: skip
+                  "vary_colors": vary_colors, "hole_size": hole_size}  # fmt: skip
         given = {k: (str(int(v)) if isinstance(v, bool) else str(v))
                  for k, v in values.items() if v is not None}  # fmt: skip
         self._changes().groups.setdefault(where, {}).update(given)
@@ -4853,6 +4870,26 @@ class Chart:
         self._changes().axes.setdefault(where, {}).update(
             {k: v for k, v in values.items() if v is not None}
         )
+
+    def set_inserted_axis(self, where: str) -> None:
+        """Make the category axis at ``where`` the one Insert > Chart builds for its categories.
+
+        From the categories of the chart's first series as the package is written, after every
+        other change of the chart (captures ``chart_insert_axis``, ``chart_insert_units``,
+        ``chart_insert_gaps`` and ``chart_insert_more``, both platforms): no categories, the
+        axis without a number format;
+        text, a text axis in ``General``; numbers in a format that shows a date, in a column,
+        bar, line, area or stock chart, a date axis (``dateAx``) in their format, its major tick
+        marks outside and its base unit days, months or years by the smallest gap between two
+        dates (a month from 28 days, a year from 365); other numbers, times of day alone and a
+        radar chart's dates, a text axis in their format. A stock chart's date axis over text
+        becomes Excel's text axis. Insert > Chart's own form, which :meth:`set_axis`'s
+        ``kind="date"`` (the Format Axis pane's) is not. Checked when the package is written:
+        ``KeyError`` for a place without a category or date axis or a chart without series,
+        ``ValueError`` for a stock chart of no categories or of numbers that are no dates (not
+        recorded).
+        """
+        self._changes().inserted_axes.append(where)
 
     def set_data_labels(
         self,
@@ -5367,6 +5404,7 @@ class _ChartChanges:
     # the formats a copy of a chart of its pivot table adds, by number
     pivot_formats: list[dict[int, int]] = dataclasses.field(default_factory=list)
     followed: _Followed | None = None  # its pivot table renamed or moved
+    inserted_axes: list[str] = dataclasses.field(default_factory=list)  # built from categories
 
 
 def _xml_text(where: str, text: str) -> None:
@@ -6285,10 +6323,14 @@ class Package:
             if settings.get("vary_colors") == "1":
                 data = _charts.with_varied_points(data, part, group, self._chart_colors(part),
                                                   bare=bare)  # fmt: skip
+        if fresh:  # Insert > Chart's pie and doughnut: every ring colored by point
+            data = _charts.with_ring_points(data, part, self._chart_colors(part))
         for where in c.formats:
             data = _charts.without_format(data, part, where)
         for where in c.removals:
             data = _charts.without(data, part, where)
+        for where in c.inserted_axes:  # from the categories as written
+            data = _charts.with_inserted_axis(data, part, where)
         if c.pivot_source is not None:
             data = _charts.with_pivot_source(data, part, c.pivot_source)
         edit.set(part, back(data))

@@ -1,0 +1,185 @@
+"""Insert > Chart's forms beyond its templates: a doughnut's hole, a pie's rings, the axis."""
+
+from __future__ import annotations
+
+import io
+import re
+import zipfile
+
+import pytest
+from capture.clear_ops import _one_line
+
+import xlio
+import xlio.edit
+from tests.test_chart_add import BOOK, BOX
+from tests.test_chart_setters import _changed, _excel, _same
+
+_DOUGHNUT = "chart/plotArea/doughnutChart"
+
+
+@pytest.mark.parametrize("hole", [10, 50, 90])
+def test_a_doughnut_takes_a_hole_of_ten_to_ninety_percent(hole):
+    def change(c):  # type: ignore[no-untyped-def]
+        c.set_group(_DOUGHNUT, hole_size=hole)
+
+    written = _changed(xlio.chart_template("doughnutChart"), change)
+    assert written.count("<c:holeSize ") == 1
+    assert f'<c:holeSize val="{hole}"/>' in written
+
+
+@pytest.mark.parametrize("hole", [9, 91, 0, True, 50.0])
+def test_a_hole_outside_ten_to_ninety_is_refused(hole):
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(xlio.chart_template("doughnutChart"), box=BOX)
+        with pytest.raises(ValueError, match="10 to 90"):
+            package.chart(added.part).set_group(_DOUGHNUT, hole_size=hole)
+
+
+def test_a_hole_for_a_pie_is_refused_when_written():
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(xlio.chart_template("pieChart"), box=BOX)
+        package.chart(added.part).set_group("chart/plotArea/pieChart", hole_size=50)
+        with pytest.raises(KeyError, match="holeSize"):
+            package.save_to(io.BytesIO())
+
+
+def _inserted(tmp_path, kind, cells, *, hole=None):  # type: ignore[no-untyped-def]
+    """Chart part ``kind`` made over ``cells`` of the capture's base as Excel's Insert > Chart
+    makes it: the template, a series per column after the first, their data and caches."""
+    from capture.chart_insert_axis import base
+
+    path = tmp_path / "base.xlsx"
+    path.write_bytes(base())
+    first, last = cells.split(":")
+    top, bottom = int(first[1:]), int(last[1:])
+    columns = range(ord(first[0]) - 64, ord(last[0]) - 64 + 1)
+    with xlio.open(path) as book:
+        cells_by = {(c.row, c.column): c.value for c in book["Data"].cells()}
+    out = io.BytesIO()
+    with xlio.edit.open(path) as package:
+        added = package.sheet("Data").add_chart(xlio.chart_template(kind), box=BOX)
+        chart = package.chart(added.part)
+        group = f"chart/plotArea/{kind}"
+        places = [f"{group}/ser"] + [chart.add_series(group) for _ in columns[2:]]
+        rows = range(top + 1, bottom + 1)
+        letter = first[0]
+        for ser, column in zip(places, columns[1:], strict=True):
+            col = chr(64 + column)
+            name = cells_by[(top, column)]
+            chart.set_data(f"{ser}/tx", "strRef", reference=f"Data!${col}${top}",
+                           cache=_str([name]))  # fmt: skip
+            chart.set_data(f"{ser}/cat", "strRef",
+                           reference=f"Data!${letter}${top + 1}:${letter}${bottom}",
+                           cache=_str([cells_by[(r, columns[0])] for r in rows]))  # fmt: skip
+            chart.set_data(f"{ser}/val", "numRef",
+                           reference=f"Data!${col}${top + 1}:${col}${bottom}",
+                           cache=_num([cells_by[(r, column)] for r in rows]))  # fmt: skip
+        if hole is not None:
+            chart.set_group(group, hole_size=hole)
+        package.save_to(out)
+    with zipfile.ZipFile(out) as z:
+        return _one_line(z.read(added.part).decode())
+
+
+def _str(values):  # type: ignore[no-untyped-def]
+    return xlio.StrCache(len(values), tuple(
+        xlio.CachePoint(k, str(v), None, None) for k, v in enumerate(values)))  # fmt: skip
+
+
+def _num(values):  # type: ignore[no-untyped-def]
+    return xlio.NumCache("General", len(values), tuple(
+        xlio.CachePoint(k, f"{v:g}", float(v), None) for k, v in enumerate(values)))  # fmt: skip
+
+
+@pytest.mark.parametrize(("folder", "platform"), [("windows", "windows"), ("", "mac")])
+@pytest.mark.parametrize(
+    ("case", "kind"), [("pie_rings", "pieChart"), ("doughnut_rings", "doughnutChart")]
+)
+def test_a_pie_or_doughnut_of_two_series_is_colored_ring_by_ring(tmp_path, folder, platform,
+                                                                 case, kind):  # fmt: skip
+    """Capture chart_insert_axis: ten points of two series, each ring colored point by point
+    (accent1 to accent6, then each at 60%), as Excel inserts them. The Mac's doughnut is a pie
+    given the type: its hole is 50, and the type took the automatic title of a chart of several
+    series away."""
+    mac_doughnut = (platform, kind) == ("mac", "doughnutChart")
+    ours = _inserted(tmp_path, kind, "A55:C65", hole=50 if mac_doughnut else None)
+    excel = _excel("chart_insert_axis", folder, case)
+    if mac_doughnut:
+        assert "<c:title>" in ours
+        assert "<c:title>" not in excel
+        ours = re.sub(r"<c:title>.*?</c:title>", "", ours, count=1)
+    assert ours.count("<c:dPt>") == excel.count("<c:dPt>") == 20
+    assert _same(ours, excel)
+
+
+_KINDS = {"column": ("barChart", "col"), "bar": ("barChart", "bar"), "line": ("lineChart", "col"),
+          "area": ("areaChart", "col"), "stock": ("stockChart", "col"),
+          "radar": ("radarChart", "col")}  # fmt: skip
+
+
+def chart_xml(element: str, bar_dir: str) -> str:
+    return xlio.chart_template(element, bar_dir=bar_dir).decode()  # type: ignore[arg-type]
+
+
+def _from_excel(kind: str, excel: str) -> str:
+    """Excel's inserted chart made by xlio: the template, a series for each of Excel's with its
+    name, categories and values (references and caches as Excel saved them), the category axis
+    set as inserted."""
+    from xlio._charts import read_chart
+
+    element, bar_dir = _KINDS[kind]
+    whole = excel.replace("\\r", "\r").replace("\\n", "\n").replace("\\t", "\t")
+    stored = read_chart(whole.encode(), "xl/charts/chart1.xml", 10**6)
+    (group,) = stored.groups
+    out = io.BytesIO()
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(
+            xlio.chart_template(element, bar_dir=bar_dir),  # type: ignore[arg-type]
+            box=BOX,
+        )
+        chart = package.chart(added.part)
+        place = f"chart/plotArea/{element}"
+        held = len(read_chart(xlio.chart_template(element, bar_dir=bar_dir),  # type: ignore[arg-type]
+                              "t", 10**6).groups[0].series)  # fmt: skip
+        places = [f"{place}/ser" if k == 0 else f"{place}/ser[{k}]" for k in range(held)]
+        places += [chart.add_series(place) for _ in range(len(group.series) - held)]
+        for ser in places[len(group.series) :]:
+            chart.remove_series(ser)
+        for ser, series in zip(places, group.series, strict=False):
+            for field, data in (("tx", series.tx), ("cat", series.cat),
+                                ("val", series.val)):  # fmt: skip
+                if data is None:
+                    chart.remove_data(f"{ser}/{field}")
+                elif data.type == "v":
+                    chart.set_data(f"{ser}/{field}", "v", text=data.text)
+                else:
+                    chart.set_data(f"{ser}/{field}", data.type, reference=data.reference,
+                                   cache=data.cache)  # type: ignore[arg-type]  # fmt: skip
+        axis = next(a for a in ("catAx", "dateAx") if f"<c:{a}>" in xlio.chart_template(
+            element, bar_dir=bar_dir).decode())  # type: ignore[arg-type]  # fmt: skip
+        chart.set_inserted_axis(f"chart/plotArea/{axis}")
+        if "<c:legend>" in whole and "<c:legend>" not in _one_line(chart_xml(element, bar_dir)):
+            chart.set_legend(re.search(r'<c:legendPos val="(\w+)"', whole)[1])  # type: ignore[index,arg-type]
+        package.save_to(out)
+    with zipfile.ZipFile(out) as z:
+        return _one_line(z.read(added.part).decode())
+
+
+def _axis_cases(suite: str) -> list[tuple[str, str, str]]:
+    from capture.chart_insert_axis import cases
+
+    return [(folder, suite, case) for folder in ("windows", "") for case in cases(suite)
+            if case.partition("_")[0] in _KINDS and not case.endswith("_aptos")
+            and case != "line_stock"]  # fmt: skip
+
+
+_SUITES = ("chart_insert_axis", "chart_insert_units", "chart_insert_gaps", "chart_insert_more")
+
+
+@pytest.mark.parametrize(("folder", "suite", "case"), [c for s in _SUITES for c in _axis_cases(s)])
+def test_the_category_axis_is_built_from_the_categories_as_excel_inserts_it(folder, suite, case):
+    """Captures chart_insert_axis, chart_insert_units, chart_insert_gaps and chart_insert_more:
+    each chart part whole, against Excel's."""
+    excel = _excel(suite, folder, case)
+    ours = _from_excel(case.partition("_")[0], excel)
+    assert _same(ours, excel), case

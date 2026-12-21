@@ -30,11 +30,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Chart.set_data_labels` shows the values of an area, radar or stock chart in data
   labels at Excel's own place (no `position`), as its Show item does, and removes a doughnut's
   (capture `chart_kind_labels`). Showing a doughnut's labels is refused: not recorded.
+- `xlio.edit.Chart.set_inserted_axis` makes a category axis the one Excel's Insert > Chart builds
+  for the chart's categories, which a chart template's text axis is not: over dates, in a column,
+  bar, line, area or stock chart, a date axis in their format with its base unit days, months or
+  years by the smallest gap between them; over numbers, a text axis in their format; with no
+  categories, no number format (captures `chart_insert_axis`, `chart_insert_units`,
+  `chart_insert_gaps`, `chart_insert_more`, both platforms).
+- `xlio.edit.Chart.add_series` adds a pie's or doughnut's further series as Excel inserts them, each
+  ring colored point by point, every ring alike; and in a chart the package adds, each series of a
+  pie or doughnut has a point of its own color for each of its values, past the template's three
+  too (capture `chart_insert_axis`, both platforms).
+- `xlio.edit.Chart.set_group(hole_size=...)` sets a doughnut's hole, 10 to 90 percent.
 
 ### Changed
-- `xlio.edit.Chart.add_series` refuses a group of another type than a bar, line, scatter, area or
-  radar chart, and `set_series(color=...)` a doughnut's series, as it refuses a radar or stock chart's: how
-  Excel formats those is not recorded. Both wrote a form Excel was never seen writing.
+- `xlio.edit.Chart.add_series` refuses a group of another type than a bar, line, scatter, area,
+  radar, pie or doughnut chart, and `set_series(color=...)` a doughnut's series, as it refuses a
+  radar or stock chart's: how Excel formats those is not recorded. Both wrote a form Excel was never
+  seen writing; a pie's series added took the next series' colors, where Excel colors each ring as
+  the first.
 
 ## [0.11.0] - 2026-12-19
 
