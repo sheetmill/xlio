@@ -9,6 +9,9 @@
     uv run python -m capture.chart_insert_axis gaps_write JOB_ID OUT_DIR   # chart_insert_gaps
     uv run python -m capture.chart_insert_axis gaps_read JOB_DIR RESULT_DIR
     uv run python -m capture.chart_insert_axis gaps_mac
+    uv run python -m capture.chart_insert_axis more_write JOB_ID OUT_DIR   # chart_insert_more
+    uv run python -m capture.chart_insert_axis more_read JOB_DIR RESULT_DIR
+    uv run python -m capture.chart_insert_axis more_mac
 
 The base (``base``, written by XlsxWriter): sheet ``Data`` holds blocks of a category column and
 two number columns under a header row (``BLOCKS``): dates a day apart (``m/d/yyyy``), a month
@@ -31,7 +34,10 @@ The suite ``chart_insert_units`` (``UNITS``) inserts a column chart over dates o
 month, thirty days apart, on the 15th of June of each year, on the first of months two apart,
 a week apart, over times of day alone (``h:mm``) and over one date: what decides a date axis's
 base unit. The suite ``chart_insert_gaps`` (``GAPS``) inserts a column chart over four dates at
-each of nine gaps, 14 to 364 days: where that unit changes.
+each of nine gaps, 14 to 364 days: where that unit changes. The suite ``chart_insert_more``
+(``MORE``, over the main base with a stock chart's block by day names below it) inserts a radar
+chart over dates and over numbers under a blank top-left cell, a column, area and radar chart over
+numbers alone (no categories), and a stock chart over day names.
 """
 
 from __future__ import annotations
@@ -92,6 +98,16 @@ UNITS: dict[str, tuple[int, str | None, list[object]]] = {
 # the suite chart_insert_gaps: the gaps between dates at which the base unit changes
 GAPS_SUITE = "chart_insert_gaps"
 GAPS = (14, 21, 27, 28, 29, 59, 180, 300, 364)
+# the suite chart_insert_more: the main base with a stock chart's block by day names (A73:D77)
+MORE_SUITE = "chart_insert_more"
+MORE = {
+    "radar_daily": ("A1:C5", "radarChart"),
+    "radar_numbers": ("A43:C47", "radarChart"),
+    "column_values_only": ("B44:C47", "barChart_col"),
+    "area_values_only": ("B44:C47", "areaChart"),
+    "radar_values_only": ("B44:C47", "radarChart"),
+    "stock_days": ("A73:D77", "stockChart"),
+}
 PIE_ROW = 55  # ten text rows of two series, A55:C65
 STOCK_ROW = 67  # a stock chart's block, A67:D71
 STOCK = [(12, 8, 10), (14, 9, 13), (13, 10, 11), (15, 11, 14)]  # high, low, close by day
@@ -111,6 +127,8 @@ def _blocks(suite: str) -> dict[str, tuple[int, str | None, list[object]]]:
 def cases(suite: str = SUITE) -> dict[str, tuple[str, str]]:
     """Each case's range and the ``chart_template`` case whose route inserts it."""
     out = {}
+    if suite == MORE_SUITE:
+        return dict(MORE)
     if suite != SUITE:
         return {f"column_{name}": (f"A{row}:C{row + len(values)}", "barChart_col")
                 for name, (row, _, values) in _blocks(suite).items()}  # fmt: skip
@@ -133,7 +151,7 @@ def base(theme: bytes | None = None, suite: str = SUITE) -> bytes:
     out = io.BytesIO()
     wb = xlsxwriter.Workbook(out, {"in_memory": True})
     sheet = wb.add_worksheet("Data")
-    for name, (row, fmt, values) in _blocks(suite).items():
+    for name, (row, fmt, values) in _blocks(SUITE if suite == MORE_SUITE else suite).items():
         r = row - 1
         if name.startswith("numbers"):  # a blank top-left cell
             sheet.write_row(r, 1, ["S1", "S2"])
@@ -146,7 +164,7 @@ def base(theme: bytes | None = None, suite: str = SUITE) -> bytes:
             elif value is not None:
                 sheet.write(r + 1 + k, 0, value, style)
             sheet.write_row(r + 1 + k, 1, [10 + k, 20 + 3 * k])
-    if suite != SUITE:
+    if suite not in (SUITE, MORE_SUITE):
         wb.close()
         return out.getvalue()
     r = PIE_ROW - 1
@@ -159,6 +177,10 @@ def base(theme: bytes | None = None, suite: str = SUITE) -> bytes:
     for k, prices in enumerate(STOCK):
         sheet.write_datetime(r + 1 + k, 0, _D(2026, 1, 5 + k), day)
         sheet.write_row(r + 1 + k, 1, prices)
+    if suite == MORE_SUITE:
+        sheet.write_row(72, 0, ["Day", "High", "Low", "Close"])
+        for k, prices in enumerate(STOCK):
+            sheet.write_row(73 + k, 0, [["Mon", "Tue", "Wed", "Thu"][k], *prices])
     wb.close()
     data = out.getvalue()
     if theme is None:
@@ -251,7 +273,7 @@ def mac(suite: str = SUITE) -> Path:
         "by the menu bar's Insert > Chart through System Events, its gallery's first item by "
         "Return where it opens one, and an .xlsx copy saved"
     )
-    action = {SUITE: "mac", UNITS_SUITE: "units_mac"}.get(suite, "gaps_mac")
+    action = {SUITE: "mac", UNITS_SUITE: "units_mac", MORE_SUITE: "more_mac"}.get(suite, "gaps_mac")
     head = [f"# suite: {suite} (capture/chart_insert_axis.py {action}); "
             f"Excel {excel_version()} for Mac, en_US",
             edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
@@ -276,4 +298,9 @@ if __name__ == "__main__":
         "gaps_read": (lambda j, r: windows_read(j, r, GAPS_SUITE), ["job:path", "result:path"],
                       "read the gaps' result"),
         "gaps_mac": (lambda: mac(GAPS_SUITE), [], "the gaps on the Mac"),
+        "more_write": (lambda j, o: windows_write(j, o, MORE_SUITE), ["job_id", "out:path"],
+                       "the other kinds' Windows job"),
+        "more_read": (lambda j, r: windows_read(j, r, MORE_SUITE), ["job:path", "result:path"],
+                      "read the other kinds' result"),
+        "more_mac": (lambda: mac(MORE_SUITE), [], "the other kinds on the Mac"),
     })  # fmt: skip
