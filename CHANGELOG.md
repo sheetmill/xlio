@@ -17,7 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the legend; an axis's title, units, gridlines, tick marks, label position, alignment, offset
   and spacing, and where it crosses (`ChartAxis`); data labels (`ChartDataLabels`) of a group, a
   series and a point, with what they show, their position, separator and number format; and the
-  legend's entries (`ChartLegendEntry`). `Chart.unparsed` no longer lists what these hold.
+  legend's entries (`ChartLegendEntry`); and whether the chart area's corners are rounded
+  (`Chart.rounded_corners`). `Chart.unparsed` no longer lists what these hold.
 - The settings of the other chart kinds: a pie's or doughnut's first slice's angle, a doughnut's
   hole, a radar chart's style, a scatter chart's style, a line chart's marker flag, drop lines,
   high-low lines and up-down bars (`ChartGroup`, `ChartUpDownBars`), and a slice's explosion.
@@ -49,8 +50,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Chart.add_series` refuses a group of another type than a bar, line, scatter, area,
   radar, pie or doughnut chart, and `set_series(color=...)` a doughnut's series, as it refuses a
   radar or stock chart's: how Excel formats those is not recorded. Both wrote a form Excel was never
-  seen writing; a pie's series added took the next series' colors, where Excel colors each ring as
-  the first.
+  seen writing.
+
+### Fixed
+- A series that `xlio.edit.Chart.add_series` added to a pie or doughnut had its first point in its
+  second point's color, so two neighboring slices of the new ring matched; Excel colors every ring
+  as the first. To tell a file written so: its second series' first `dPt` is not `accent1`. Now each
+  ring is colored as the first (capture `chart_insert_axis`, both platforms).
+- A series added to a chart whose series have points of their own (`dPt`: a pie, or a bar chart of
+  varied colors) was numbered past those points (in a pie of three points, `idx` 3 where Excel
+  writes 1, and its `c16:uniqueId` likewise). Excel opens such files; now the series is numbered one past the
+  chart's highest series, as Excel numbers it.
 
 ## [0.11.0] - 2026-12-19
 
