@@ -8,12 +8,12 @@ Each case opens the base of capture ``chart_kinds`` with seven series added (``A
 ``chart_template_series`` has them), inserts one of the four kinds as ``chart_kinds`` does, makes
 one change and saves an ``.xlsx`` copy (``CASES``): a legend at the bottom, a typed title, the
 horizontal gridlines toggled (not on the doughnut, which has no axes); or the chart inserted over
-seven series instead (``_7``: how Excel formats a series by its position), and the area gallery's
-stacked item (``area_stacked``). On Windows by the Chart Design tab's key tips, as
-``chart_features`` makes the same changes; on the Mac by AppleScript's object model of the chart,
-its doughnut the Pie item's chart given the type ``doughnut`` first, and its stacked area the Area
-item's chart given the type ``area stacked``. Recorded per case as for ``chart_template``. Nothing
-here drives Excel unless told to.
+seven series instead (``_7``: how Excel formats a series by its position), the area gallery's
+stacked item (``area_stacked``), and a pie made a doughnut by Change Chart Type (``pie_doughnut``).
+On Windows by the Chart Design tab's key tips, as ``chart_features`` makes the same changes; on the
+Mac by AppleScript's object model of the chart, its doughnut the Pie item's chart given the type
+``doughnut`` first, and its stacked area the Area item's chart given the type ``area stacked``.
+Recorded per case as for ``chart_template``. Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -32,16 +32,17 @@ from capture.text_entry import _quoted
 
 SUITE = "chart_kind_changes"
 _W = {"wait": 1}
+_W2 = {"wait": 2}  # a submenu: one second was not always enough for its key tips
 _ADD = [{"key": "alt"}, "JC", _W, "A", _W]  # Chart Design > Add Chart Element
 _VAL = "(get axis c axis type value axis which axis primary axis)"
 # a change: the Windows keys once the chart is inserted, and the Mac's statements on its chart c
 _CHANGES: dict[str, tuple[list[object], str]] = {
-    "legend_b": ([*_ADD, "L", _W, "B", _W],
+    "legend_b": ([*_ADD, "L", _W2, "B", _W],
                  "set has legend of c to true\nset position of legend object of c to "
                  "legend position bottom\n"),
-    "title": ([*_ADD, "C", _W, "A", _W, "Sales", {"key": "enter"}, _W],
+    "title": ([*_ADD, "C", _W2, "A", _W2, "Sales", {"key": "enter"}, _W],
               'set has title of c to true\nset chart title text of chart title of c to "Sales"\n'),
-    "grid": ([*_ADD, "G", _W, "H", _W],
+    "grid": ([*_ADD, "G", _W2, "H", _W],
              f"set has major gridlines of {_VAL} to not (has major gridlines of {_VAL})\n"),
 }  # fmt: skip
 _MAC_TYPE = {"doughnutChart": "doughnut"}
@@ -55,6 +56,13 @@ for _kind, (_cells, _insert, _) in chart_template.KINDS.items():
     if _kind != "stockChart":
         CASES[f"{_kind}_7"] = (_kind, "A6:H14", _insert, [], "")
 _AREA = chart_template.KINDS["areaChart"][1]
+# a pie made a doughnut: Change Chart Type (Chart Design, C), its subtypes' row by two Tabs, the
+# last of them; the Mac's doughnut is made so in every case
+_PIE = chart_template.CASES["pieChart"][1]
+CASES["pie_doughnut"] = ("pieChart", "A1:B4", _PIE, [{"key": "alt"}, "JC", _W, "C", {"wait": 3},
+                                                     {"key": "tab"}, _W, {"key": "tab"}, _W,
+                                                     {"key": "end"}, _W, {"key": "enter"}, _W2],
+                         "set chart type of c to doughnut\n")  # fmt: skip
 CASES["area_stacked"] = ("areaChart", "A1:B4", [*_AREA[:-1], {"key": "right"}, _W, _AREA[-1]], [],
                          "set chart type of c to area stacked\n")  # fmt: skip
 
@@ -111,7 +119,7 @@ def mac() -> Path:
         out = CONTAINER / f"xlio_{SUITE}_out{k}.xlsx"
         src.write_bytes(base())
         out.unlink(missing_ok=True)
-        item = chart_template.KINDS[kind][2]
+        item = chart_template.CASES[kind][2]
         typed = f"set chart type of c to {_MAC_TYPE[kind]}\n" if kind in _MAC_TYPE else ""
         try:
             chart_template._open(src, cells)
