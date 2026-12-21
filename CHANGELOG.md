@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.Chart`'s legend, title and gridlines setters, `add_series` on an area or radar chart and
   `set_group(grouping=...)` on an area chart are recorded on the new kinds too: they write what
   Excel writes (capture `chart_kind_changes`, both platforms).
+- `xlio.edit.Chart.set_data_labels` shows the values of an area, radar or stock chart in data
+  labels at Excel's own place (no `position`), as its Show item does, and removes a doughnut's
+  (capture `chart_kind_labels`). Showing a doughnut's labels is refused: not recorded.
 
 ### Changed
 - `xlio.edit.Chart.add_series` refuses a group of another type than a bar, line, scatter, area or

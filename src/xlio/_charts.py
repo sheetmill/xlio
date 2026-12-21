@@ -2273,7 +2273,8 @@ def with_data_labels(
 ) -> bytes:
     """The part with data labels at ``position`` for each series of the group at ``group``.
 
-    As Excel's Add Chart Element > Data Labels does, ``position`` as ``dLblPos`` spells it, or
+    As Excel's Add Chart Element > Data Labels does, ``position`` as ``dLblPos`` spells it (``""``:
+    Excel's own place, its Show item, which writes none), or
     ``None`` for none. Each series gains Excel's labels showing its values, before its categories;
     the group's own ``dLbls`` gains the position and shows values. ``None`` removes each series'
     labels and shows no values in the group's, keeping its position (capture ``chart_features``). A
@@ -2320,13 +2321,16 @@ def with_data_labels(
                 raise ValueError(f"{part}: data labels added to a pie chart without a style part: "
                                  "not recorded")  # fmt: skip
             form = _BARE_LABELS
-        changes.append((spot, spot, form % {b"lang": lang, b"pos": position.encode()}))
+        added = form % {b"lang": lang, b"pos": position.encode()}
+        if not position:  # Excel's own place: no dLblPos
+            added = added.replace(b'<c:dLblPos val=""/>', b"")
+        changes.append((spot, spot, added))
     pos = places.get(f"{group}/dLbls/dLblPos")
     show = places.get(f"{group}/dLbls/showVal")
     if show is None:
         raise KeyError(f"{part}: the group's data labels at {group!r} have no showVal")
     changes.append((*show, b'<c:showVal val="%d"/>' % (position is not None)))
-    if position is not None:
+    if position:
         if pos is not None:
             changes.append((*pos, b'<c:dLblPos val="%s"/>' % position.encode()))
         else:

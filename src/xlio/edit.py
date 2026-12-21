@@ -4871,17 +4871,20 @@ class Chart:
         bar or column, line, scatter or pie chart (capture ``chart_features``; the form is Excel
         for Windows'), ``position`` as ``dLblPos`` spells it: ``ctr``, ``inEnd``, ``inBase`` or
         ``outEnd`` for a bar or column chart, ``ctr`` or ``r`` for a line or scatter chart,
-        ``ctr`` or ``outEnd`` for a pie chart (its labels with leader lines). Each series gains
-        labels in Excel's look for its default style (a chart's own style part: only one Excel
-        was recorded writing it for), in a stored chart without a style part without their text's
+        ``ctr`` or ``outEnd`` for a pie chart (its labels with leader lines); for an area, radar
+        or stock chart no position, Excel's own place (its Show item; capture
+        ``chart_kind_labels``), and a doughnut's labels only removed. Each series gains labels
+        in Excel's look for its default style (a chart's own style part: only one Excel was
+        recorded writing it for), in a stored chart without a style part without their text's
         look (capture ``chart_change``, Windows), or has the labels it holds moved, their
         position changed alone; the group's own labels take the position. Checked when the
         package is written: ``KeyError`` for a place without a chart group, ``ValueError`` for a
         chart of another style, or labels added to a stored pie chart without a style part.
 
         Raises:
-            ValueError: Labels shown without a position or removed with one, another position,
-                a place other than a bar, line, scatter or pie chart group, or category or
+            ValueError: Labels shown without a position where one is needed, or removed with one,
+                another position, a place other than a bar, line, scatter, pie, area, doughnut,
+                radar or stock chart group, a doughnut's labels shown, or category or
                 series names, percentages or a number format: how Excel writes them is not
                 recorded yet.
         """
@@ -4894,9 +4897,14 @@ class Chart:
         found = re.fullmatch(r"chart/plotArea/(\w+Chart)(?:\[\d+\])?", where)
         positions = _LABEL_POSITIONS.get(found[1] if found else "")
         if positions is None:
-            raise ValueError(f"data labels for {where!r}: recorded for a bar, line, scatter or "
-                             "pie chart group only")  # fmt: skip
+            raise ValueError(f"data labels for {where!r}: recorded for a bar, line, scatter, pie, "
+                             "area, doughnut, radar or stock chart group only")  # fmt: skip
         shown = show_val if show_val is not None else position is not None
+        if shown and position is None and positions == ("",):
+            position = ""
+        if shown and not positions:
+            raise ValueError(f"data labels shown in {where!r}: how Excel shows them is not "
+                             "recorded")  # fmt: skip
         if shown and position not in positions:
             raise ValueError(f"a data label position here is {', '.join(positions)}: {position!r}")
         if not shown and position is not None:
@@ -5303,6 +5311,10 @@ _LABEL_POSITIONS = {
     "lineChart": ("ctr", "r"),
     "scatterChart": ("ctr", "r"),
     "pieChart": ("ctr", "outEnd"),
+    # Show alone, at Excel's own place (capture chart_kind_labels); a doughnut's labels can be
+    # removed, but how Excel shows them is not recorded
+    **dict.fromkeys(("areaChart", "radarChart", "stockChart"), ("",)),
+    "doughnutChart": (),
 }
 
 

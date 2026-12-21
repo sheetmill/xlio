@@ -232,7 +232,7 @@ def test_a_series_is_formatted_as_excel_s_gallery_formats_it(folder, case, kind,
      (lambda c: c.set_data_labels(_BAR, position="t"), "ctr, inEnd"),
      (lambda c: c.set_data_labels(_BAR, show_val=False, position="ctr"), "take no position"),
      (lambda c: c.set_data_labels(_BAR, position="ctr", show_percent=True), "show_percent"),
-     (lambda c: c.set_data_labels("chart/plotArea/areaChart", position="ctr"), "bar, line"),
+     (lambda c: c.set_data_labels("chart/plotArea/bubbleChart", position="ctr"), "bar, line"),
      (lambda c: c.set_series(_LINE, marker="square"), "square")],
 )  # fmt: skip
 def test_a_value_not_recorded_is_refused(call, message):
@@ -556,3 +556,28 @@ def test_an_area_chart_is_stacked_as_excel_stacks_it(folder):
 
     ours = _changed(xlio.chart_template("areaChart"), change)
     assert _same(ours, _excel("chart_kind_changes", folder, "area_stacked"))
+
+
+# Data labels on the other kinds (capture chart_kind_labels): Add Chart Element > Data Labels >
+# Show on Windows, at Excel's own place. The Mac's object model writes them without leader lines,
+# not the ribbon's form, so Windows is the twin compared, as for chart_features' labels
+@pytest.mark.parametrize("kind", ["areaChart", "radarChart", "stockChart"])
+def test_data_labels_are_shown_on_the_other_kinds_as_excel_shows_them(kind):
+    def change(chart):  # type: ignore[no-untyped-def]
+        chart.set_data_labels(f"chart/plotArea/{kind}", show_val=True)
+
+    ours = _changed(xlio.chart_template(kind), change)
+    assert _same(ours, _excel("chart_kind_labels", "windows", f"{kind}_show"))
+
+
+def test_a_doughnut_s_labels_are_removed_as_excel_removes_them():
+    from xlio import _charts
+
+    shown = _charts.with_data_labels(xlio.chart_template("doughnutChart"), "c",
+                                     "chart/plotArea/doughnutChart", "")  # fmt: skip
+    ours = _changed(shown, lambda c: c.set_data_labels("chart/plotArea/doughnutChart",
+                                                       show_val=False))  # fmt: skip
+    assert _same(ours, _excel("chart_kind_labels", "windows", "doughnutChart_none"))
+    with pytest.raises(ValueError, match="how Excel shows them"):
+        _changed(shown, lambda c: c.set_data_labels("chart/plotArea/doughnutChart",
+                                                    show_val=True))  # fmt: skip
