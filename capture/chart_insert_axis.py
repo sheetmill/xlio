@@ -289,7 +289,7 @@ def windows_read(job: Path, result: Path, suite: str = SUITE) -> Path:
         "  saves an .xlsx copy",
     ]
     return apply_job.read(suite, "capture/chart_insert_axis.py", method, job, result,
-                          _steps(suite), records)  # fmt: skip
+                          _steps(suite), records, refusals=suite == BARE_SUITE)  # fmt: skip
 
 
 def mac(suite: str = SUITE) -> Path:

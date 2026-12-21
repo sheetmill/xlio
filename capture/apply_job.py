@@ -123,7 +123,8 @@ def read(
     for k, (case, wb) in enumerate(zip(cases, outcome["workbooks"], strict=True)):
         failed = next((st for st in wb["steps"] if st["status"] != "ok"), None)
         if failed is not None:
-            said = (failed.get("error") or {}).get("description")
+            said = (failed.get("error") or {}).get("description") or (
+                failed.get("error") or {}).get("message")  # fmt: skip
             error = str(failed.get("result") or said or failed["status"]).replace("\t", " ")[:200]
             lines.append("\t".join([case, "refused", "", error.replace("\n", " ")]))
             continue
