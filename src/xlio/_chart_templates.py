@@ -12,8 +12,18 @@ from __future__ import annotations
 import importlib.resources
 from typing import Literal
 
-ChartKind = Literal["barChart", "lineChart", "pieChart", "scatterChart"]
-_KINDS = ("barChart", "lineChart", "pieChart", "scatterChart")
+ChartKind = Literal[
+    "barChart",
+    "lineChart",
+    "pieChart",
+    "scatterChart",
+    "areaChart",
+    "doughnutChart",
+    "radarChart",
+    "stockChart",
+]
+_KINDS = ("barChart", "lineChart", "pieChart", "scatterChart", "areaChart", "doughnutChart",
+          "radarChart", "stockChart")  # fmt: skip
 
 
 def _read(folder: str) -> bytes:
@@ -26,15 +36,20 @@ def chart_template(kind: ChartKind, *, bar_dir: Literal["col", "bar"] = "col") -
 
     As Excel for Windows saves a chart inserted by the Insert tab over a header row and three
     rows (capture ``chart_template``; Excel for Mac writes the same part but for its random
-    ids): a column or bar chart (``barChart``, ``bar_dir`` as ``barDir`` stores it)
-    clustered, a line chart, a pie chart, a scatter chart with markers. Its series reads that
-    range (``Data!$A$1:$B$4``; a scatter chart ``Data!$C$1:$D$4``) and holds its values in its
-    caches: set them for the chart's own data through :meth:`xlio.edit.Package.chart`, after
+    ids): a column or bar chart (``barChart``, ``bar_dir`` as ``barDir`` stores it) clustered, a
+    line chart, a pie chart, a scatter chart with markers, an area chart, a doughnut, a radar
+    chart and a stock chart of high, low and close (capture ``chart_kinds``; the Mac's doughnut
+    there is its pie given the type, whose hole is 50 where the doughnut Excel for Windows
+    inserts has 75). Its series reads that range (``Data!$A$1:$B$4``; a scatter chart
+    ``Data!$C$1:$D$4``; a stock chart's three series a date column and three of numbers,
+    ``Data!$F$1:$I$5``) and holds its values in its caches: set them for the chart's own data
+    through :meth:`xlio.edit.Package.chart`, after
     ``sheet.add_chart(xlio.chart_template("barChart"), box=box)``. Excel writes a style and a
-    colors part with such a chart; xlio writes neither, a departure from Insert > Chart. They are
-    Microsoft's own authored style definitions, substantial ones, and a chart does not need them:
-    Excel opens it without them and draws it alike, and writes neither when it saves the workbook
-    (capture ``chart_add``, both platforms).
+    colors part with such a chart; xlio writes neither, a departure from Insert > Chart. They
+    are Microsoft's own authored style definitions, substantial ones, and a chart does not need
+    them: Excel opens it without them and draws it alike, and writes neither when it saves the
+    workbook (capture ``chart_add``, both platforms, for the first five kinds; the other four
+    are not yet recorded so).
 
     Args:
         kind: The chart type's element, as the file names it.

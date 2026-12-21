@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The settings of the other chart kinds: a pie's or doughnut's first slice's angle, a doughnut's
   hole, a radar chart's style, a scatter chart's style, a line chart's marker flag, drop lines,
   high-low lines and up-down bars (`ChartGroup`, `ChartUpDownBars`), and a slice's explosion.
+- `xlio.chart_template` gives Excel's own chart part for an area chart, a doughnut, a radar chart
+  and a stock chart of high, low and close too (`areaChart`, `doughnutChart`, `radarChart`,
+  `stockChart`), each its gallery's first item as Excel for Windows saves it.
 
 ### Changed
 - `xlio.edit.Chart.add_series` refuses a group of another type than a bar, line or scatter chart,
