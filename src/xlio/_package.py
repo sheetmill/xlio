@@ -300,6 +300,21 @@ class Package:
             self._zip.close()
             raise
         self.names = frozenset(self._zip.namelist())
+        folded: dict[str, list[str]] = {}
+        for stored in self.names:
+            folded.setdefault(stored.casefold(), []).append(stored)
+        self._folded = {k: v[0] for k, v in folded.items() if len(v) == 1}
+
+    def name(self, name: str) -> str:
+        """The part's name as stored.
+
+        ``name`` itself, or the one stored name that differs from it only in case, as Excel finds
+        parts (capture ``part_name_case``, both platforms); ``name`` where neither is stored, or
+        where two stored names differ from it only in case.
+        """
+        if name in self.names:
+            return name
+        return self._folded.get(name.casefold(), name)
 
     def _check_directory(self) -> None:
         """What the central directory says, before anything is inflated."""
@@ -355,6 +370,7 @@ class Package:
 
     def part(self, name: str) -> BinaryIO:
         """A part for streaming, buffered and bounded."""
+        name = self.name(name)
         if name not in self.names:
             raise KeyError(name)
         fp = self._zip.fp
@@ -372,6 +388,7 @@ class Package:
         Its name, method, CRC and sizes, a digest of its compressed bytes and the limits;
         ``None`` where its entry cannot be read.
         """
+        name = self.name(name)
         if name not in self.names:
             return None
         info = self._zip.getinfo(name)
@@ -397,7 +414,7 @@ class Package:
 
     def size(self, name: str) -> int:
         """A part's size, as the archive states it."""
-        return self._zip.getinfo(name).file_size
+        return self._zip.getinfo(self.name(name)).file_size
 
     def xml(self, name: str) -> ET.Element:
         """A small part parsed whole (workbook, relationships, tables)."""
@@ -409,7 +426,7 @@ class Package:
     def relationships(self, part: str) -> dict[str, tuple[str, str, bool]]:
         """Relationship id → (type, target part or URL, external) for a part."""
         folder, base = posixpath.split(part)
-        rels = posixpath.join(folder, "_rels", f"{base}.rels")
+        rels = self.name(posixpath.join(folder, "_rels", f"{base}.rels"))
         if rels not in self.names:
             return {}
         out = {}
@@ -417,7 +434,7 @@ class Package:
             target = rel.get("Target", "")
             external = rel.get("TargetMode") == "External"
             if not external:
-                target = resolve(folder, target)
+                target = self.name(resolve(folder, target))
             out[rel.get("Id", "")] = (rel.get("Type", ""), target, external)
         return out
 

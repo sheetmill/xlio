@@ -338,13 +338,17 @@ class Parts:
     def relationships(self, source: str) -> tuple[Relationship, ...]:
         """The relationships of a part, in file order; ``""`` for the package's own."""
         held = self._relationships.get(source)
-        if held is None:
-            held = self._relationships[source] = self._read_relationships(source)
+        if held is None:  # the stored name of a target differing only in case (part_name_case)
+            held = self._relationships[source] = tuple(
+                r if r.target_part is None or r.target_part in self._package.names
+                else dataclasses.replace(r, target_part=self._package.name(r.target_part))
+                for r in self._read_relationships(source)
+            )  # fmt: skip
         return held
 
     def _read_relationships(self, source: str) -> tuple[Relationship, ...]:
         folder, base = posixpath.split(source)
-        rels = posixpath.join(folder, "_rels", f"{base}.rels")
+        rels = self._package.name(posixpath.join(folder, "_rels", f"{base}.rels"))
         if rels not in self._package.names:
             return ()
         entry = self._package.entry(rels)
