@@ -231,7 +231,8 @@ def _checkout(repo: Path, ref: str, into: Path) -> str:
     )
 
 
-_SOURCE = re.compile(r'(?m)^(\w[\w.-]*)\s*=\s*\{\s*path\s*=\s*"([^"]+)"')
+# a path source, whole: its name, its path and the rest of its table (``editable = true``)
+_SOURCE = re.compile(r'(?m)^(\w[\w.-]*)\s*=\s*\{\s*path\s*=\s*"([^"]+)"[^}\n]*\}')
 
 
 def retarget(clone: Path, repo: Path, wheel: Path, *others: Path) -> None:
@@ -254,8 +255,8 @@ def retarget(clone: Path, repo: Path, wheel: Path, *others: Path) -> None:
     wheels = {"xlio": wheel, **{w.name.split("-")[0]: w for w in others}}
 
     def source(m: re.Match[str]) -> str:
-        if m[1] in wheels:
-            return f'{m[1]} = {{ path = "{wheels[m[1]]}"'
+        if m[1] in wheels:  # a wheel is a file: no ``editable``, which uv takes for folders only
+            return f'{m[1]} = {{ path = "{wheels[m[1]]}" }}'
         target = Path(m[2])
         return m[0] if target.is_absolute() else m[0].replace(m[2], str((repo / target).resolve()))
 
