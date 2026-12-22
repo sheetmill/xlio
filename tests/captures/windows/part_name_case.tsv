@@ -1,0 +1,451 @@
+# suite: part_name_case
+# generator: capture/part_name_case.py
+# method: the job beside this file opens each case's workbook
+#   (capture/part_name_case.py) and saves an .xlsx copy, nothing else done
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96,
+#       "usable_pt": [
+#        1920,
+#        863.25
+#       ]
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       210.0,
+#       297.0
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "case00.xlsx": {
+#      "bytes": 5313,
+#      "sha256": "10b13c0872213e5739a2b58980ac23324229d4c2156a41fc887be054acaf72a9"
+#     },
+#     "case01.xlsx": {
+#      "bytes": 5313,
+#      "sha256": "aa16765fe5f03a8e69315b06fb5054de3f6d5e353eadc5eafeec918f23c9617d"
+#     },
+#     "case02.xlsx": {
+#      "bytes": 5316,
+#      "sha256": "c0c9a5675b79cb6f2e657740591f86b309d3fa5167d42a7b4e3099009613c436"
+#     },
+#     "case03.xlsx": {
+#      "bytes": 5314,
+#      "sha256": "abf5fb1507c1f6bf1ab43bfa47c3877f80eaf62fd19e919ac3786fbb1b5a454e"
+#     },
+#     "case04.xlsx": {
+#      "bytes": 5313,
+#      "sha256": "82d0f20fcd5a049512564ead1a2216eee619b5eae5d83050290692040a72d94b"
+#     },
+#     "case05.xlsx": {
+#      "bytes": 5313,
+#      "sha256": "3e81541f837c189aadc19e2e2c6d157900898c85ef9b3315e3820a10b3f937ab"
+#     },
+#     "case06.xlsx": {
+#      "bytes": 5313,
+#      "sha256": "4805f327e33bb88aad902a2542ce99ec6266732b8266f82e3dd7f21936b4dc85"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4903,
+#      "sha256": "74c3a08dbb607565856fdd89869ffdeb0bc6db252150c2519ff9e7d0fd31bb6a"
+#     }
+#    },
+#    "job_id": "xlio-20261221-175940-part-case",
+#    "manifest_sha256": "4522506211288c7ce225b9cb55b81e923b8749180ce593619da954bdce4b2700",
+#    "runner_version": "0.1.126"
+#   }
+case	kind	index	xml
+plain	name	[Content_Types].xml	
+plain	name	_rels/.rels	
+plain	name	docProps/app.xml	
+plain	name	docProps/core.xml	
+plain	name	xl/_rels/workbook.xml.rels	
+plain	name	xl/calcChain.xml	
+plain	name	xl/sharedStrings.xml	
+plain	name	xl/styles.xml	
+plain	name	xl/theme/theme1.xml	
+plain	name	xl/workbook.xml	
+plain	name	xl/worksheets/sheet1.xml	
+plain	cell	1,1	s 'North' = bold=None
+plain	cell	2,1	n 42.0 = bold=True
+plain	cell	3,1	n 84.0 =A2*2 bold=None
+sheet_entry	name	[Content_Types].xml	
+sheet_entry	name	_rels/.rels	
+sheet_entry	name	docProps/app.xml	
+sheet_entry	name	docProps/core.xml	
+sheet_entry	name	xl/_rels/workbook.xml.rels	
+sheet_entry	name	xl/calcChain.xml	
+sheet_entry	name	xl/sharedStrings.xml	
+sheet_entry	name	xl/styles.xml	
+sheet_entry	name	xl/theme/theme1.xml	
+sheet_entry	name	xl/workbook.xml	
+sheet_entry	name	xl/worksheets/sheet1.xml	
+sheet_entry	cell	1,1	s 'North' = bold=None
+sheet_entry	cell	2,1	n 42.0 = bold=True
+sheet_entry	cell	3,1	n 84.0 =A2*2 bold=None
+sheet_target	name	[Content_Types].xml	
+sheet_target	name	_rels/.rels	
+sheet_target	name	docProps/app.xml	
+sheet_target	name	docProps/core.xml	
+sheet_target	name	xl/_rels/workbook.xml.rels	
+sheet_target	name	xl/calcChain.xml	
+sheet_target	name	xl/sharedStrings.xml	
+sheet_target	name	xl/styles.xml	
+sheet_target	name	xl/theme/theme1.xml	
+sheet_target	name	xl/workbook.xml	
+sheet_target	name	xl/worksheets/sheet1.xml	
+sheet_target	cell	1,1	s 'North' = bold=None
+sheet_target	cell	2,1	n 42.0 = bold=True
+sheet_target	cell	3,1	n 84.0 =A2*2 bold=None
+sheet_content_type	name	[Content_Types].xml	
+sheet_content_type	name	_rels/.rels	
+sheet_content_type	name	docProps/app.xml	
+sheet_content_type	name	docProps/core.xml	
+sheet_content_type	name	xl/_rels/workbook.xml.rels	
+sheet_content_type	name	xl/calcChain.xml	
+sheet_content_type	name	xl/sharedStrings.xml	
+sheet_content_type	name	xl/styles.xml	
+sheet_content_type	name	xl/theme/theme1.xml	
+sheet_content_type	name	xl/workbook.xml	
+sheet_content_type	name	xl/worksheets/sheet1.xml	
+sheet_content_type	cell	1,1	s 'North' = bold=None
+sheet_content_type	cell	2,1	n 42.0 = bold=True
+sheet_content_type	cell	3,1	n 84.0 =A2*2 bold=None
+strings_entry	name	[Content_Types].xml	
+strings_entry	name	_rels/.rels	
+strings_entry	name	docProps/app.xml	
+strings_entry	name	docProps/core.xml	
+strings_entry	name	xl/_rels/workbook.xml.rels	
+strings_entry	name	xl/calcChain.xml	
+strings_entry	name	xl/sharedStrings.xml	
+strings_entry	name	xl/styles.xml	
+strings_entry	name	xl/theme/theme1.xml	
+strings_entry	name	xl/workbook.xml	
+strings_entry	name	xl/worksheets/sheet1.xml	
+strings_entry	cell	1,1	s 'North' = bold=None
+strings_entry	cell	2,1	n 42.0 = bold=True
+strings_entry	cell	3,1	n 84.0 =A2*2 bold=None
+styles_entry	name	[Content_Types].xml	
+styles_entry	name	_rels/.rels	
+styles_entry	name	docProps/app.xml	
+styles_entry	name	docProps/core.xml	
+styles_entry	name	xl/_rels/workbook.xml.rels	
+styles_entry	name	xl/calcChain.xml	
+styles_entry	name	xl/sharedStrings.xml	
+styles_entry	name	xl/styles.xml	
+styles_entry	name	xl/theme/theme1.xml	
+styles_entry	name	xl/workbook.xml	
+styles_entry	name	xl/worksheets/sheet1.xml	
+styles_entry	cell	1,1	s 'North' = bold=None
+styles_entry	cell	2,1	n 42.0 = bold=True
+styles_entry	cell	3,1	n 84.0 =A2*2 bold=None
+workbook_entry	name	[Content_Types].xml	
+workbook_entry	name	_rels/.rels	
+workbook_entry	name	docProps/app.xml	
+workbook_entry	name	docProps/core.xml	
+workbook_entry	name	xl/_rels/workbook.xml.rels	
+workbook_entry	name	xl/calcChain.xml	
+workbook_entry	name	xl/sharedStrings.xml	
+workbook_entry	name	xl/styles.xml	
+workbook_entry	name	xl/theme/theme1.xml	
+workbook_entry	name	xl/workbook.xml	
+workbook_entry	name	xl/worksheets/sheet1.xml	
+workbook_entry	cell	1,1	s 'North' = bold=None
+workbook_entry	cell	2,1	n 42.0 = bold=True
+workbook_entry	cell	3,1	n 84.0 =A2*2 bold=None

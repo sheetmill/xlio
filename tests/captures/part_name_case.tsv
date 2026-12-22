@@ -1,0 +1,102 @@
+# suite: part_name_case (capture/part_name_case.py mac); Excel 16.115 for Mac, en_US
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-21; method: each case's workbook (capture/part_name_case.py) opened through AppleScript with alerts off and saved as an .xlsx copy, nothing else done
+case	kind	index	xml
+plain	name	[Content_Types].xml	
+plain	name	_rels/.rels	
+plain	name	docProps/app.xml	
+plain	name	docProps/core.xml	
+plain	name	xl/_rels/workbook.xml.rels	
+plain	name	xl/calcChain.xml	
+plain	name	xl/sharedStrings.xml	
+plain	name	xl/styles.xml	
+plain	name	xl/theme/theme1.xml	
+plain	name	xl/workbook.xml	
+plain	name	xl/worksheets/sheet1.xml	
+plain	cell	1,1	s 'North' = bold=None
+plain	cell	2,1	n 42.0 = bold=True
+plain	cell	3,1	n 84.0 =A2*2 bold=None
+sheet_entry	name	[Content_Types].xml	
+sheet_entry	name	_rels/.rels	
+sheet_entry	name	docProps/app.xml	
+sheet_entry	name	docProps/core.xml	
+sheet_entry	name	xl/_rels/workbook.xml.rels	
+sheet_entry	name	xl/calcChain.xml	
+sheet_entry	name	xl/sharedStrings.xml	
+sheet_entry	name	xl/styles.xml	
+sheet_entry	name	xl/theme/theme1.xml	
+sheet_entry	name	xl/workbook.xml	
+sheet_entry	name	xl/worksheets/sheet1.xml	
+sheet_entry	cell	1,1	s 'North' = bold=None
+sheet_entry	cell	2,1	n 42.0 = bold=True
+sheet_entry	cell	3,1	n 84.0 =A2*2 bold=None
+sheet_target	name	[Content_Types].xml	
+sheet_target	name	_rels/.rels	
+sheet_target	name	docProps/app.xml	
+sheet_target	name	docProps/core.xml	
+sheet_target	name	xl/_rels/workbook.xml.rels	
+sheet_target	name	xl/calcChain.xml	
+sheet_target	name	xl/sharedStrings.xml	
+sheet_target	name	xl/styles.xml	
+sheet_target	name	xl/theme/theme1.xml	
+sheet_target	name	xl/workbook.xml	
+sheet_target	name	xl/worksheets/sheet1.xml	
+sheet_target	cell	1,1	s 'North' = bold=None
+sheet_target	cell	2,1	n 42.0 = bold=True
+sheet_target	cell	3,1	n 84.0 =A2*2 bold=None
+sheet_content_type	name	[Content_Types].xml	
+sheet_content_type	name	_rels/.rels	
+sheet_content_type	name	docProps/app.xml	
+sheet_content_type	name	docProps/core.xml	
+sheet_content_type	name	xl/_rels/workbook.xml.rels	
+sheet_content_type	name	xl/calcChain.xml	
+sheet_content_type	name	xl/sharedStrings.xml	
+sheet_content_type	name	xl/styles.xml	
+sheet_content_type	name	xl/theme/theme1.xml	
+sheet_content_type	name	xl/workbook.xml	
+sheet_content_type	name	xl/worksheets/sheet1.xml	
+sheet_content_type	cell	1,1	s 'North' = bold=None
+sheet_content_type	cell	2,1	n 42.0 = bold=True
+sheet_content_type	cell	3,1	n 84.0 =A2*2 bold=None
+strings_entry	name	[Content_Types].xml	
+strings_entry	name	_rels/.rels	
+strings_entry	name	docProps/app.xml	
+strings_entry	name	docProps/core.xml	
+strings_entry	name	xl/_rels/workbook.xml.rels	
+strings_entry	name	xl/calcChain.xml	
+strings_entry	name	xl/sharedStrings.xml	
+strings_entry	name	xl/styles.xml	
+strings_entry	name	xl/theme/theme1.xml	
+strings_entry	name	xl/workbook.xml	
+strings_entry	name	xl/worksheets/sheet1.xml	
+strings_entry	cell	1,1	s 'North' = bold=None
+strings_entry	cell	2,1	n 42.0 = bold=True
+strings_entry	cell	3,1	n 84.0 =A2*2 bold=None
+styles_entry	name	[Content_Types].xml	
+styles_entry	name	_rels/.rels	
+styles_entry	name	docProps/app.xml	
+styles_entry	name	docProps/core.xml	
+styles_entry	name	xl/_rels/workbook.xml.rels	
+styles_entry	name	xl/calcChain.xml	
+styles_entry	name	xl/sharedStrings.xml	
+styles_entry	name	xl/styles.xml	
+styles_entry	name	xl/theme/theme1.xml	
+styles_entry	name	xl/workbook.xml	
+styles_entry	name	xl/worksheets/sheet1.xml	
+styles_entry	cell	1,1	s 'North' = bold=None
+styles_entry	cell	2,1	n 42.0 = bold=True
+styles_entry	cell	3,1	n 84.0 =A2*2 bold=None
+workbook_entry	name	[Content_Types].xml	
+workbook_entry	name	_rels/.rels	
+workbook_entry	name	docProps/app.xml	
+workbook_entry	name	docProps/core.xml	
+workbook_entry	name	xl/_rels/workbook.xml.rels	
+workbook_entry	name	xl/calcChain.xml	
+workbook_entry	name	xl/sharedStrings.xml	
+workbook_entry	name	xl/styles.xml	
+workbook_entry	name	xl/theme/theme1.xml	
+workbook_entry	name	xl/workbook.xml	
+workbook_entry	name	xl/worksheets/sheet1.xml	
+workbook_entry	cell	1,1	s 'North' = bold=None
+workbook_entry	cell	2,1	n 42.0 = bold=True
+workbook_entry	cell	3,1	n 84.0 =A2*2 bold=None
