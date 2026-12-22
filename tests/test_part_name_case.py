@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import string
 import zipfile
 
 import pytest
@@ -48,7 +49,7 @@ def test_an_edit_of_such_a_package_keeps_its_names_and_its_cells(case):
 
 
 def test_two_stored_names_that_differ_only_in_case_match_neither():
-    """Our choice, not captured: a name the relationships give that is stored twice in other
+    """xlio's choice, not captured: a name the relationships give that is stored twice in other
     cases is ambiguous, and is found as missing (the sheet refused when it is read)."""
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(base("sheet_target"))) as z, zipfile.ZipFile(out, "w") as w:
@@ -59,3 +60,23 @@ def test_two_stored_names_that_differ_only_in_case_match_neither():
     book = xlio.open(io.BytesIO(out.getvalue()))
     with book, pytest.raises(xlio.PackageError, match="no such part"):
         list(book["Data"].cells())
+
+
+@pytest.mark.parametrize(("asked", "stored"), [
+    ("xl/worksheets/straße.xml", "xl/worksheets/strasse.xml"),
+    ("xl/worksheets/Éte.xml", "xl/worksheets/éte.xml"),
+])  # fmt: skip
+def test_only_ascii_letters_compare_without_case(asked, stored):
+    """ECMA-376 Part 2 (5th edition, 6.2.2.3) compares part names by ASCII case-insensitive
+    matching: A-Z as a-z, every other code point as it is. So ``straße.xml`` is not
+    ``strasse.xml``, nor ``É`` ``é``; a target in another case of ASCII letters still finds its
+    part."""
+    from xlio._package import Package, ReadLimits
+
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as w:
+        w.writestr(stored, b"<x/>")
+    package = Package(io.BytesIO(out.getvalue()), ReadLimits())
+    assert package.name(asked) == asked  # not found: left as asked
+    ascii_upper = str.maketrans(string.ascii_lowercase, string.ascii_uppercase)
+    assert package.name(stored.translate(ascii_upper)) == stored

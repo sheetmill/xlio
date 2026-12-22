@@ -302,19 +302,21 @@ class Package:
         self.names = frozenset(self._zip.namelist())
         folded: dict[str, list[str]] = {}
         for stored in self.names:
-            folded.setdefault(stored.casefold(), []).append(stored)
+            folded.setdefault(stored.translate(_ASCII_LOWER), []).append(stored)
         self._folded = {k: v[0] for k, v in folded.items() if len(v) == 1}
 
     def name(self, name: str) -> str:
         """The part's name as stored.
 
-        ``name`` itself, or the one stored name that differs from it only in case, as Excel finds
-        parts (capture ``part_name_case``, both platforms); ``name`` where neither is stored, or
-        where two stored names differ from it only in case.
+        ``name`` itself, or the one stored name equivalent to it: equal but for the case of ASCII
+        letters, as the package format compares part names ("ASCII case-insensitive matching",
+        A-Z taken as a-z and no other code point changed: ECMA-376 Part 2, 5th edition, 6.2.2.3),
+        and as Excel finds parts (capture ``part_name_case``, both platforms). ``name`` where
+        neither is stored, or where two stored names are equivalent to it.
         """
         if name in self.names:
             return name
-        return self._folded.get(name.casefold(), name)
+        return self._folded.get(name.translate(_ASCII_LOWER), name)
 
     def _check_directory(self) -> None:
         """What the central directory says, before anything is inflated."""
@@ -438,6 +440,10 @@ class Package:
             out[rel.get("Id", "")] = (rel.get("Type", ""), target, external)
         return out
 
+
+# part names are equivalent under ASCII case-insensitive matching: A-Z as a-z, nothing else
+# (ECMA-376 Part 2, 5th edition, 6.2.2.3)
+_ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
 
 _COMPOUND_FILE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 
