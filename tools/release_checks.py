@@ -19,7 +19,9 @@ own copy, writing its own log under ``<work>/logs``:
 - ``sdist``: the sdist installed alone with pytest, its own tests run from the unpacked sdist;
 - ``wheel``: the wheel installed alone and imported;
 - ``linux-<version>``: the slow tier in a ``linux/amd64`` container for each ``--linux``
-  version (Docker; the tree is streamed in, so nothing needs mounting);
+  version (Docker; the tree is streamed in, so nothing needs mounting), the versions one after
+  another, beside the other checks: two containers at once share Docker's CPUs and memory, and
+  one of them could run past its time limit;
 - ``consumer-<name>[-<ref>]``: each ``--consumer``, a package that depends on xlio, cloned at
   its ``REF`` (its ``main`` by default, never the branch its own checkout is on) and made what
   the consumer's next release would be (:func:`retarget`): its xlio pin moved to the candidate's
@@ -358,14 +360,27 @@ def main(argv: list[str] | None = None) -> int:
                  f"{datetime.datetime.now().isoformat(timespec='seconds')}")  # fmt: skip
         locked = (linux_lock(LINUX_LOCK, owner) if any(c.name.startswith("linux-") for c in todo)
                   else contextlib.nullcontext())  # fmt: skip
-        with locked, concurrent.futures.ThreadPoolExecutor(max_workers=len(todo)) as pool:
-            futures = [pool.submit(run, c, logs, args.linux_timeout if c.name.startswith("linux-")
-                                   else args.timeout) for c in todo]  # fmt: skip
+        linux = [c for c in todo if c.name.startswith("linux-")]
+        others = [c for c in todo if not c.name.startswith("linux-")]
+
+        def report(r: Result) -> Result:
+            print(f"{'pass' if r.ok else 'FAIL'}  {r.seconds:6.0f} s  {r.name}  {r.summary}",
+                  flush=True)  # fmt: skip
+            return r
+
+        def in_turn() -> list[Result]:  # the Linux versions one after another
+            return [report(run(c, logs, args.linux_timeout)) for c in linux]
+
+        def alone(check: Check) -> list[Result]:
+            return [report(run(check, logs, args.timeout))]
+
+        workers = len(others) + (1 if linux else 0)
+        with locked, concurrent.futures.ThreadPoolExecutor(max_workers=max(workers, 1)) as pool:
+            futures = [pool.submit(alone, c) for c in others]
+            if linux:
+                futures.append(pool.submit(in_turn))
             for future in concurrent.futures.as_completed(futures):
-                r = future.result()
-                results.append(r)
-                print(f"{'pass' if r.ok else 'FAIL'}  {r.seconds:6.0f} s  {r.name}  {r.summary}",
-                      flush=True)  # fmt: skip
+                results.extend(future.result())
     wall = time.monotonic() - start
     total = sum(r.seconds for r in results)
     last = f"wall clock {wall:.0f} s; the checks' own times sum to {total:.0f} s; logs in {logs}"
