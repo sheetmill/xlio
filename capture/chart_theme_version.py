@@ -26,8 +26,9 @@ recorded with each case, and nothing of it is kept here). The suite ``chart_them
 the stock chart, without a version, over ``chart_theme_version``'s four themes (XlsxWriter's, the
 Aptos theme, and each with the other's line styles). In both, each case records its base's theme
 measured: its SHA-256 and its line styles' three widths, numbers read from the part, not the
-part. The Mac's header carries macOS's regional settings (``regional_settings``), as the Windows
-header carries the runner's locale. Nothing here drives Excel unless told to.
+part. The Mac's header carries macOS's regional settings as the runner gives them
+(``regional_settings``), as the Windows header carries the runner's locale. Nothing here drives
+Excel unless told to.
 """
 
 from __future__ import annotations
@@ -35,8 +36,9 @@ from __future__ import annotations
 import datetime
 import hashlib
 import io
+import json
+import os
 import re
-import subprocess
 import zipfile
 from pathlib import Path
 
@@ -134,25 +136,17 @@ def windows_write(job_id: str, out: Path, suite: str = SUITE) -> Path:
     return apply_job.write(job_id, out, purpose, _steps(suite), bases)
 
 
-_REGIONAL = """ObjC.import('Foundation');
-const loc = $.NSLocale.currentLocale;
-function pat(style) {
-  const f = $.NSDateFormatter.alloc.init; f.locale = loc; f.dateStyle = style; f.timeStyle = 0;
-  return f.dateFormat.js;
-}
-const n = $.NSNumberFormatter.alloc.init; n.locale = loc;
-JSON.stringify({name: loc.localeIdentifier.js, short_date: pat(1), medium_date: pat(2),
-  long_date: pat(3), full_date: pat(4), decimal: n.decimalSeparator.js,
-  thousands: n.groupingSeparator.js, first_weekday: $.NSCalendar.currentCalendar.firstWeekday,
-  pattern_syntax: "icu"});"""
-
-
 def regional_settings() -> str:
-    """macOS's regional settings as Excel for Mac reads them (Foundation's locale, its date
-    patterns short to full in ICU's syntax, its separators, the first weekday), as JSON."""
-    done = subprocess.run(["osascript", "-l", "JavaScript", "-e", _REGIONAL],
-                          capture_output=True, text=True, timeout=30, check=False)  # fmt: skip
-    return done.stdout.strip() if done.returncode == 0 else f"not read: {done.stderr.strip()}"
+    """macOS's regional settings as the runner gives them (``CAPTURE_LOCALE``: Foundation's locale,
+    its date patterns short to full in ICU's syntax, its separators, the first weekday, the
+    overrides System Settings writes), as JSON, without the time zone, which shows where the
+    machine is and nothing of what Excel shows; ``not given`` where no runner gives them."""
+    given = os.environ.get("CAPTURE_LOCALE")
+    if not given:
+        return "not given"
+    settings = json.loads(given)
+    settings.pop("time_zone", None)
+    return json.dumps(settings, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
 
 def theme_part(version: str, theme: str) -> bytes:
@@ -231,7 +225,7 @@ def mac(suite: str = SUITE) -> Path:
     head = [f"# suite: {suite} (capture/chart_theme_version.py {action}); "
             f"Excel {excel_version()} for Mac, en_US",
             edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
-            f"# locale (macOS's regional settings, as Foundation gives them to Excel): {locale}",
+            f"# locale (macOS's regional settings, CAPTURE_LOCALE): {locale}",
             "case\tkind\tindex\txml"]  # fmt: skip
     path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)
