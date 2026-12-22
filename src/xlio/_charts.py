@@ -563,6 +563,11 @@ class ChartAxis:
         tick_mark_skip: ``tickMarkSkip``, or ``None``.
         no_multi_lvl_lbl: ``noMultiLvlLbl`` as stored, or ``None``.
         format: Its line and its labels' text properties (``spPr``, ``txPr``), or ``None``.
+        base_time_unit: A date axis's ``baseTimeUnit`` as stored (``days``, ``months``,
+            ``years``), or ``None``: Excel works it out. On another axis, where the schema has
+            none, the element stays in ``Chart.unparsed``.
+        major_time_unit: A date axis's ``majorTimeUnit``, likewise.
+        minor_time_unit: A date axis's ``minorTimeUnit``, likewise.
     """
 
     where: str
@@ -595,6 +600,9 @@ class ChartAxis:
     tick_mark_skip: int | None = None
     no_multi_lvl_lbl: bool | None = None
     format: ChartFormat | None = None
+    base_time_unit: str | None = None
+    major_time_unit: str | None = None
+    minor_time_unit: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1302,7 +1310,7 @@ def _axis(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartAxis:
             for x in c:
                 if local(x.tag) != "spPr":
                     r.skip(x, at(x))
-        elif name not in _AXIS_PARTS:
+        elif name not in _AXIS_PARTS and not (kind == "dateAx" and name in _TIME_UNITS):
             r.skip(c, at(c))
     if scaling is not None:
         for c in scaling:
@@ -1329,6 +1337,7 @@ def _axis(r: _Reader, e: ET.Element, kind: str, at: _At) -> ChartAxis:
         _val(_child(e, "crossBetween")), _flag(e, "auto"), _val(_child(e, "lblAlgn")),
         _int(e, "lblOffset"), _int(e, "tickLblSkip"), _int(e, "tickMarkSkip"),
         _flag(e, "noMultiLvlLbl"), _format(r, e, at),
+        *(_val(_child(e, n)) if kind == "dateAx" else None for n in _TIME_UNITS),
     )  # fmt: skip
 
 
@@ -1338,6 +1347,8 @@ _AXIS_PARTS = frozenset({
     "auto", "lblAlgn", "lblOffset", "tickLblSkip", "tickMarkSkip", "noMultiLvlLbl", "spPr",
     "txPr",
 })  # fmt: skip
+# a date axis's own elements, read only there (the schema has them on no other axis)
+_TIME_UNITS = ("baseTimeUnit", "majorTimeUnit", "minorTimeUnit")
 _GROUP_PARTS = frozenset({
     "barDir", "grouping", "varyColors", "gapWidth", "overlap", "axId", "scatterStyle",
     "radarStyle", "marker", "firstSliceAng", "holeSize",

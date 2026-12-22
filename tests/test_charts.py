@@ -708,3 +708,72 @@ def test_the_other_kinds_read_their_settings(group, settings):
     if read.type == "areaChart":
         assert read.data_labels is not None
         assert read.data_labels.show_val is True
+
+
+def _time_units(part: bytes, axis: bytes) -> bytes:
+    """``part`` with the axis ``axis`` (``dateAx`` or ``catAx``) given all three time units."""
+    units = (b'<c:baseTimeUnit val="months"/><c:majorUnit val="2"/><c:majorTimeUnit val="years"/>'
+             b'<c:minorUnit val="1"/><c:minorTimeUnit val="days"/>')  # fmt: skip
+    head, tail = part.split(b"</c:" + axis + b">", 1)
+    head = re.sub(rb"<c:baseTimeUnit [^>]*/>", b"", head)
+    at = head.index(b'<c:lblOffset val="100"/>') + len(b'<c:lblOffset val="100"/>')
+    return head[:at] + units + head[at:] + b"</c:" + axis + b">" + tail
+
+
+def test_a_date_axis_gives_its_time_units_and_lists_them_no_more():
+    stock = xlio.chart_template("stockChart")
+    assert b"<c:baseTimeUnit" in stock
+    (axis,) = [a for a in _chart(_time_units(stock, b"dateAx")).axes if a.type == "dateAx"]
+    assert (axis.base_time_unit, axis.major_time_unit, axis.minor_time_unit) == (
+        "months",
+        "years",
+        "days",
+    )
+    assert (axis.major_unit, axis.minor_unit) == (2, 1)
+    paths = {u.path for u in _chart(_time_units(stock, b"dateAx")).unparsed}
+    assert not {p for p in paths if p.endswith("TimeUnit")}
+    (plain,) = [a for a in _chart(stock).axes if a.type == "dateAx"]
+    assert (plain.base_time_unit, plain.major_time_unit, plain.minor_time_unit) == (
+        "days",
+        None,
+        None,
+    )
+
+
+def test_time_units_on_another_axis_stay_unparsed():
+    bar = _time_units(xlio.chart_template("barChart"), b"catAx")
+    chart = _chart(bar)
+    (axis,) = [a for a in chart.axes if a.type == "catAx"]
+    assert (axis.base_time_unit, axis.major_time_unit, axis.minor_time_unit) == (None, None, None)
+    paths = {u.path for u in chart.unparsed}
+    assert {f"chartSpace/chart/plotArea/catAx/{n}" for n in
+            ("baseTimeUnit", "majorTimeUnit", "minorTimeUnit")} <= paths  # fmt: skip
+
+
+def test_a_date_axis_s_time_units_are_kept_byte_for_byte_by_a_save_without_edits():
+    data = _time_units(xlio.chart_template("stockChart"), b"dateAx")
+    out = io.BytesIO()
+    with xlio.edit.open(io.BytesIO(_with_part(data))) as package:
+        package.save_to(out)
+    with zipfile.ZipFile(out) as z:
+        assert z.read("xl/charts/chart1.xml") == data
+
+
+def test_the_inserted_axis_base_unit_comes_back_through_the_field():
+    from tests.test_chart_add import BOOK, BOX
+
+    out = io.BytesIO()
+    with xlio.edit.open(BOOK) as package:
+        added = package.sheet("One").add_chart(xlio.chart_template("barChart"), box=BOX)
+        chart = package.chart(added.part)
+        points = tuple(xlio.CachePoint(k, str(46023 + 31 * k), 46023.0 + 31 * k, None)
+                       for k in range(3))  # fmt: skip
+        dates = xlio.NumCache("m/d/yyyy", 3, points)
+        chart.set_data("chart/plotArea/barChart/ser/cat", "numRef", reference="One!$A$2:$A$4",
+                       cache=dates)  # fmt: skip
+        chart.set_inserted_axis("chart/plotArea/catAx")
+        package.save_to(out)
+    with xlio.open(out) as book:
+        (read,) = [c for c in book["One"].charts if c.part == added.part]
+    (axis,) = [a for a in read.axes if a.type == "dateAx"]
+    assert axis.base_time_unit == "months"  # 31 days apart

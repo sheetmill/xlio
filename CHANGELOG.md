@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   series and a point, with what they show, their position, separator and number format; and the
   legend's entries (`ChartLegendEntry`); and whether the chart area's corners are rounded
   (`Chart.rounded_corners`). `Chart.unparsed` no longer lists what these hold.
+- A date axis's time units: `ChartAxis.base_time_unit`, `major_time_unit` and `minor_time_unit`
+  (`baseTimeUnit`, `majorTimeUnit`, `minorTimeUnit` as stored: `days`, `months`, `years`), read on a
+  `dateAx` only; on another axis, which the schema gives none, they stay in `Chart.unparsed`. A
+  save without edits keeps them byte for byte, and the base unit
+  `xlio.edit.Chart.set_inserted_axis` writes reads back through `base_time_unit`.
 - The settings of the other chart kinds: a pie's or doughnut's first slice's angle, a doughnut's
   hole, a radar chart's style, a scatter chart's style, a line chart's marker flag, drop lines,
   high-low lines and up-down bars (`ChartGroup`, `ChartUpDownBars`), and a slice's explosion.
