@@ -49,6 +49,7 @@ def _inserted(tmp_path, kind, cells, *, hole=None):  # type: ignore[no-untyped-d
     from capture.chart_insert_axis import base
 
     path = tmp_path / "base.xlsx"
+    pytest.importorskip("xlsxwriter")  # the capture's base is built with it
     path.write_bytes(base())
     first, last = cells.split(":")
     top, bottom = int(first[1:]), int(last[1:])
@@ -261,6 +262,7 @@ def test_hidden_series_lines_are_as_wide_as_the_theme_version_makes_them(tmp_pat
 
     kind, version, theme = cases()[case]
     path = tmp_path / "base.xlsx"
+    pytest.importorskip("xlsxwriter")  # the capture's base is built with it
     path.write_bytes(base(version, theme))
     excel = _excel("chart_theme_version", folder, case)
     ours = _from_excel(_TEMPLATE_KINDS[kind], excel, book=path, sheet="Data")
@@ -304,6 +306,7 @@ def test_the_2013_theme_gives_three_times_its_first_line_style(tmp_path, folder,
     if not THEME_2013.exists():
         pytest.skip("Excel for Mac's Office 2013 - 2022 theme is not installed here")
     path = tmp_path / "base.xlsx"
+    pytest.importorskip("xlsxwriter")  # the capture's base is built with it
     path.write_bytes(base("none", "office2013"))
     ours = _from_excel(_TEMPLATE_KINDS[kind], excel, book=path, sheet="Data")
     assert _same(ours, excel), case

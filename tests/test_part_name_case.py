@@ -12,6 +12,8 @@ import xlio
 import xlio.edit
 from tests.test_pivot_refresh import CAPTURES, _rows
 
+pytest.importorskip("xlsxwriter")  # the capture module builds its bases with it
+
 
 @pytest.mark.parametrize("folder", ["windows", ""])
 @pytest.mark.parametrize("case", list(CASES))
