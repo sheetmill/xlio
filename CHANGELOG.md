@@ -58,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   seen writing.
 
 ### Fixed
+- Reading a sheet whose part the package lacks (the workbook names it, the archive has no such
+  file) raised `KeyError` from the cells, the formulas or `xlio.check`; it raises `PackageError`
+  now, as for any other damaged package.
 - A scatter chart added by `xlio.edit.Sheet.add_chart` from `xlio.chart_template("scatterChart")`
   had its hidden series line 2.25 pt wide in every workbook, where Excel's Insert > Chart makes it
   as wide as the workbook's `defaultThemeVersion` says: 2.25 pt at 124226, 153222 and 164011,

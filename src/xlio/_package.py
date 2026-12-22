@@ -35,7 +35,8 @@ _CHUNK = 1 << 16
 class PackageError(ValueError):
     """The file is not a readable xlsx package.
 
-    The file is not a zip archive, is encrypted, or has no workbook part. A part is named twice,
+    The file is not a zip archive, is encrypted, or has no workbook part, or no part for a sheet
+    the workbook names (raised when that sheet is read). A part is named twice,
     is not well-formed XML or declares a DTD, is compressed by a method an xlsx package does not
     use, is damaged, or is not the size the archive states. The content is something Excel
     refuses (a number it does not write, a row off its grid). Or, when writing, a part is in an

@@ -431,3 +431,20 @@ def test_a_text_result_loses_unpreserved_outer_whitespace():
     )
     got = {(c.row, c.column): c.value for c in cells(package(rows))}
     assert got == {(1, 1): "a\n b", (1, 2): " a "}
+
+
+def test_a_sheet_whose_part_is_missing_is_refused_as_a_package_error():
+    import zipfile
+
+    from tests.test_chart_add import BOOK
+
+    out = io.BytesIO()
+    with zipfile.ZipFile(BOOK) as src, zipfile.ZipFile(out, "w") as dst:
+        for info in src.infolist():
+            if info.filename != "xl/worksheets/sheet1.xml":
+                dst.writestr(info, src.read(info))
+    book = xlio.open(io.BytesIO(out.getvalue()))  # the workbook part reads
+    with book, pytest.raises(xlio.PackageError, match="no such part"):
+        list(book.sheets[0].cells())
+    with pytest.raises(xlio.PackageError, match="no such part"):
+        xlio.check(io.BytesIO(out.getvalue()))

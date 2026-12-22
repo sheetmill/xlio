@@ -356,6 +356,17 @@ class Book:
                 return sheet
         raise KeyError(f"no sheet named {name!r}")
 
+    def sheet_part(self, info: SheetInfo) -> BinaryIO:
+        """A sheet's part for streaming.
+
+        Raises:
+            PackageError: The workbook names the sheet, but the package has no part for it.
+        """
+        if info.part not in self._package.names:
+            raise PackageError(f"{info.part}: the workbook names sheet {info.name!r}, but the "
+                               "package has no such part")  # fmt: skip
+        return self._package.part(info.part)
+
     def cells(
         self,
         sheet: str | SheetInfo,
@@ -367,7 +378,7 @@ class Book:
         if info.kind not in CELL_KINDS:
             raise ValueError(f"{info.name!r} is a {info.kind}, not a worksheet")
         strings = self.shared_strings
-        with self._package.part(info.part) as f:
+        with self.sheet_part(info) as f:
             try:
                 yield from read_cells(f, strings, rich_strings, **options)
             except xml.parsers.expat.ExpatError as exc:
@@ -381,7 +392,7 @@ class Book:
         """
         given = 0
         try:
-            with self._package.part(info.part) as f:
+            with self.sheet_part(info) as f:
                 try:
                     for item in scan_formulas(f, cms):
                         yield item
@@ -389,7 +400,7 @@ class Book:
                     return
                 except NotPlainError:
                     pass
-            with self._package.part(info.part) as f:
+            with self.sheet_part(info) as f:
                 for n, item in enumerate(read_formulas(f, cms)):
                     if n >= given:
                         yield item

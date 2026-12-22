@@ -925,7 +925,7 @@ class BookEdit:
             for info in self._book.sheets:
                 if info.kind != "worksheet":
                     continue
-                with self._book.package.part(info.part) as stream:
+                with self._book.sheet_part(info) as stream:
                     head = stream.read(_CHUNK * 4)
                 m = re.search(rb"<(?:[\w.-]+:)?sheetFormatPr\b[^>]*>", head)
                 found.append(_format_attrs(head))
