@@ -26,9 +26,9 @@ recorded with each case, and nothing of it is kept here). The suite ``chart_them
 the stock chart, without a version, over ``chart_theme_version``'s four themes (XlsxWriter's, the
 Aptos theme, and each with the other's line styles). In both, each case records its base's theme
 measured: its SHA-256 and its line styles' three widths, numbers read from the part, not the
-part. The Mac's header carries macOS's regional settings as the runner gives them
-(``regional_settings``), as the Windows header carries the runner's locale. Nothing here drives
-Excel unless told to.
+part. The Mac's header carries macOS's regional settings where whoever runs the script gives them
+in ``CAPTURE_LOCALE`` (``regional_settings``), as the Windows header carries its run's locale.
+Nothing here drives Excel unless told to.
 """
 
 from __future__ import annotations
@@ -137,11 +137,14 @@ def windows_write(job_id: str, out: Path, suite: str = SUITE) -> Path:
 
 
 def regional_settings() -> str:
-    """macOS's regional settings as the runner gives them (``CAPTURE_LOCALE``: Foundation's locale,
-    its date patterns short to full in ICU's syntax, its separators, the first weekday, the
-    overrides System Settings writes), as JSON, without the time zone, which shows where the
-    machine is and which no capture of this suite depends on; ``not given`` where no runner gives
-    them."""
+    """macOS's regional settings, as whoever runs the script gives them in ``CAPTURE_LOCALE``.
+
+    The variable holds a JSON object of the Mac's settings as Foundation gives them to Excel: the
+    locale (``name``), its date patterns short to full in ICU's syntax, its separators, the first
+    weekday, the preferred languages and the overrides System Settings writes. The header copies
+    it without a ``time_zone`` field, which shows where the machine is and which no capture of
+    this suite depends on; ``not given`` where the variable is not set.
+    """
     given = os.environ.get("CAPTURE_LOCALE")
     if not given:
         return "not given"
@@ -226,7 +229,7 @@ def mac(suite: str = SUITE) -> Path:
     head = [f"# suite: {suite} (capture/chart_theme_version.py {action}); "
             f"Excel {excel_version()} for Mac, en_US",
             edition_line(), f"# captured: {datetime.date.today()}; method: {method}",
-            f"# locale (macOS's regional settings, CAPTURE_LOCALE): {locale}",
+            f"# locale (macOS's regional settings, as given in CAPTURE_LOCALE): {locale}",
             "case\tkind\tindex\txml"]  # fmt: skip
     path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)

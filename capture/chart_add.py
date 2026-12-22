@@ -38,10 +38,10 @@ SUITE = "chart_add"
 EXCEL = Path(__file__).resolve().parent.parent / "tests" / "files" / "excel"
 PICTURES = Path(__file__).resolve().parent / "build" / "chart_add_mac"  # the Mac's pictures
 CASES = {"drawing": ("drawings.xlsx", "Drawings"), "no_drawing": ("book_base.xlsx", "One")}
-# each chart template, with its style and colors, on a sheet without a drawing
+# each of the first five chart templates, with its style and colors, on a sheet without a drawing
 TEMPLATES = ["barChart_col", "barChart_bar", "lineChart", "pieChart", "scatterChart"]
 CASES.update({f"template_{t}": ("book_base.xlsx", "One") for t in TEMPLATES})
-# each chart template without its style and colors parts
+# each of the first five chart templates without its style and colors parts
 CASES.update({f"bare_{t}": ("book_base.xlsx", "One") for t in TEMPLATES})
 # the same chart on a new chart sheet (Package.add_chart_sheet)
 CASES["chart_sheet"] = ("book_base.xlsx", "One")
@@ -157,13 +157,13 @@ _SHOW = (
 
 
 def pictures(out: Path) -> Path:
-    """The Mac's drawing of each chart template against the chart Excel inserts: pictures only.
+    """The Mac's drawing of each of the first five chart templates against Excel's: pictures only.
 
-    For each template, capture ``chart_template``'s base twice: once with the chart Excel for Mac
-    inserts by the menu bar's Insert > Chart (its own style and colors parts with it), once with
-    ``xlio.chart_template``'s part added at ``K3:R18`` without style or colors parts. Each is
-    opened, Excel's window maximized, ``A1`` selected and scrolled into view (both charts lie
-    inside the window), and the screen pictured into ``OUT`` (``excel_<kind>.png``,
+    For each of them (``TEMPLATES``), capture ``chart_template``'s base twice: once with the chart
+    Excel for Mac inserts by the menu bar's Insert > Chart (its own style and colors parts with
+    it), once with ``xlio.chart_template``'s part added at ``K3:R18`` without style or colors
+    parts. Each is opened, Excel's window maximized, ``A1`` selected and scrolled into view (both
+    charts lie inside the window), and the screen pictured into ``OUT`` (``excel_<kind>.png``,
     ``xlio_<kind>.png``), taken outside Excel, whose sandbox writes only in its container. Saves
     nothing.
     """

@@ -8,8 +8,8 @@ The tree of ``--ref`` (``HEAD`` by default) is exported with ``git archive`` int
 new directory; by default a temporary one, kept for its logs; not one under the home directory,
 whose path the candidate wheel's would put into the consumers' copies, where their tests refuse
 one). The wheel and the sdist are built there first, in an environment holding nothing but ``uv``
-on its ``PATH``, as CI's build job builds them. Then every other check starts at once, each in its
-own copy, writing its own log under ``<work>/logs``:
+on its ``PATH``, as CI's build job builds them. Then every other check starts at once (the Linux
+versions in turn, below), each in its own copy, writing its own log under ``<work>/logs``:
 
 - ``suite``: the full suite with ``--tier slow``;
 - ``lint``: ruff (check and format) and mypy;
@@ -310,7 +310,7 @@ def _terminated(signum: int, frame: object) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Build, then run the other checks at once; 1 if any failed."""
+    """Build, then run the other checks at once, the Linux ones in turn; 1 if any failed."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--ref", default="HEAD", help="the commit to check (default HEAD)")
     parser.add_argument("--work", type=Path, help="a new directory for the copies and logs")

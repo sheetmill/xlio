@@ -197,8 +197,8 @@ _SUITES = (
 
 @pytest.mark.parametrize(("folder", "suite", "case"), [c for s in _SUITES for c in _axis_cases(s)])
 def test_the_category_axis_is_built_from_the_categories_as_excel_inserts_it(folder, suite, case):
-    """Captures chart_insert_axis, chart_insert_units, chart_insert_gaps and chart_insert_more:
-    each chart part whole, against Excel's."""
+    """Captures chart_insert_axis, chart_insert_units, chart_insert_gaps, chart_insert_more and
+    chart_insert_bare: each chart part whole, against Excel's."""
     excel = _excel(suite, folder, case)
     ours = _from_excel(case.partition("_")[0], excel)
     assert _same(ours, excel), case
@@ -275,7 +275,7 @@ def test_hidden_series_lines_are_as_wide_as_the_theme_version_makes_them(tmp_pat
      (202300, 38100), (300000, 38100)],
 )  # fmt: skip
 def test_a_version_no_capture_covers_takes_the_nearest_measured_below(version, width):
-    """Our rule, not measured: the nearest measured version below; below 124226, 124226's."""
+    """xlio's rule, not measured: the nearest measured version below; below 124226, 124226's."""
     from xlio._charts import hidden_line_width
 
     assert hidden_line_width(version, None) == width
@@ -286,7 +286,7 @@ def test_without_a_version_or_a_theme_the_line_is_the_2007_themes():
 
     assert hidden_line_width(None, None) == 28575
     theme = b'<a:theme><a:lnStyleLst><a:ln w="6350"/></a:lnStyleLst></a:theme>'
-    assert hidden_line_width(None, theme) == 19050  # three times the first: our rule there
+    assert hidden_line_width(None, theme) == 19050  # three times the first: xlio's rule there
 
 
 @pytest.mark.parametrize("folder", ["windows", ""])

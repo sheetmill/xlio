@@ -507,8 +507,8 @@ def test_a_change_not_recorded_for_another_kind_is_refused(kind, change, message
 
 
 # The other kinds (capture chart_kind_changes); the Mac's doughnut is a pie given the type. On
-# Windows our keys typed nothing into the stock chart's new title (Excel added it, the text was
-# lost to the keys' timing): Excel refused nothing there
+# Windows the job's keys typed nothing into the stock chart's new title (Excel added it, the text
+# was lost to the keys' timing): Excel refused nothing there
 _MISSED = {("windows", "stockChart_title")}
 _KIND_CHANGES = {
     "legend_b": lambda c: c.set_legend("b"),

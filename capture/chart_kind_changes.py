@@ -121,7 +121,7 @@ def windows_write(job_id: str, out: Path, suite: str = SUITE) -> Path:
 
 
 def windows_read(job: Path, result: Path, suite: str = SUITE) -> Path:
-    """``tests/captures/windows/chart_kind_changes.tsv`` and its job."""
+    """``tests/captures/windows/<suite>.tsv`` and its job."""
     method = [
         "method: the job beside this file opens a copy of the base",
         "  (capture/chart_kind_changes.py), inserts a chart by the Insert tab's key tips and",
@@ -133,7 +133,7 @@ def windows_read(job: Path, result: Path, suite: str = SUITE) -> Path:
 
 
 def mac(suite: str = SUITE) -> Path:
-    """The Mac capture: ``tests/captures/chart_kind_changes.tsv``."""
+    """The Mac capture: ``tests/captures/<suite>.tsv``."""
     refuse_open_workbooks()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     lines = []

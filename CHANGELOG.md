@@ -63,18 +63,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or a `KeyError` reading the sheet, or its shared strings or styles taken as absent. Excel opens
   each of the six such packages captured without a repair and reads it whole, on both platforms
   (capture `part_name_case`: a sheet's entry, target or content type, the shared strings', the
-  styles' or the workbook's entry); xlio now finds a part as Excel does, by the one stored name that differs only
-  in case, and keeps the stored names when it writes. Two stored names differing only in case
-  from the one asked for match neither: our choice, not captured.
+  styles' or the workbook's entry); xlio now finds a part by the one stored name equivalent to
+  it, as the package format compares part names (ASCII case-insensitive matching: A-Z taken as
+  a-z, no other character changed, so `straße.xml` is not `strasse.xml`; ECMA-376 Part 2, 5th
+  edition, 6.2.2.3), and keeps the stored names when it writes. Two stored names equivalent to
+  the one asked for match neither: xlio's choice, not captured.
 - Reading a sheet whose part the package lacks (the workbook names it, the archive has no such
   file) raised `KeyError` from the cells, the formulas or `xlio.check`; it raises `PackageError`
   now, as for any other damaged package.
 - A scatter chart added by `xlio.edit.Sheet.add_chart` from `xlio.chart_template("scatterChart")`
   had its hidden series line 2.25 pt wide in every workbook, where Excel's Insert > Chart makes it
   as wide as the workbook's `defaultThemeVersion` says: 2.25 pt at 124226, 153222 and 164011,
-  1.5 pt at 166925, 3 pt at 202300 (a version between takes the nearest measured one below: our
+  1.5 pt at 166925, 3 pt at 202300 (a version between takes the nearest measured one below: xlio's
   choice); without one, three times the theme's first line style (the three themes measured:
-  2007's, 2013 to 2022's and 2023's; for other themes our choice). Now it takes that width, and so does a stock chart's (new in this
+  2007's, 2013 to 2022's and 2023's; for other themes xlio's choice). Now it takes that width, and so does a stock chart's (new in this
   release). The line is not drawn: nothing visible changes; to tell a file written so, its scatter
   series' `a:ln` without fill is `w="28575"` in a workbook of version 166925 or 202300 (capture
   `chart_theme_version`, `chart_theme_lines`, `chart_theme_2013`, both platforms).
@@ -84,8 +86,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ring is colored as the first (capture `chart_insert_axis`, both platforms).
 - A series added to a chart whose series have points of their own (`dPt`: a pie, or a bar chart of
   varied colors) was numbered past those points (in a pie of three points, `idx` 3 where Excel
-  writes 1, and its `c16:uniqueId` likewise). Excel opens such files; now the series is numbered one past the
-  chart's highest series, as Excel numbers it.
+  writes 1, and its `c16:uniqueId` likewise). Now the series is numbered one past the chart's
+  highest series, as Excel numbers a pie's or doughnut's second series (capture
+  `chart_insert_axis`, both platforms).
 
 ## [0.11.0] - 2026-12-19
 

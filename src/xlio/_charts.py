@@ -1799,13 +1799,13 @@ def hidden_line_width(version: int | None, theme: bytes | None) -> int:
 
     By the workbook's ``defaultThemeVersion`` (capture ``chart_theme_version``, both platforms):
     28575 at 124226, 153222 and 164011, 19050 at 166925, 38100 at 202300. A version between or
-    beyond those takes the nearest measured one below it (the lowest for one below 124226): our
+    beyond those takes the nearest measured one below it (the lowest for one below 124226): xlio's
     choice, not measured. Without a version the theme decides, by its line styles
     (``a:fmtScheme/a:lnStyleLst``: in that capture the width follows that list alone): three
     times its first line's width, as the three themes measured give it, each theme's widths
     recorded with its cases (captures ``chart_theme_lines`` and ``chart_theme_2013``: the 2007
     theme's 9525, 28575; the 2013 to 2022 theme's 6350, 19050; the 2023 theme's 12700, 38100).
-    For other themes that rule is ours; without a theme, 28575.
+    For other themes that rule is xlio's choice; without a theme, 28575.
     """
     if version is not None:
         below = [w for v, w in _HIDDEN_LINE if v <= version]
@@ -1834,16 +1834,16 @@ def with_hidden_line_width(data: bytes, part: str, width: int) -> bytes:
 def with_ring_points(data: bytes, part: str, colors: bytes | None) -> bytes:
     """The part with each series of a pie or doughnut group colored point by point.
 
-    The legend of a pie or doughnut whose points have no categories states its text left to
-    right (its paragraph's ``rtl="0"``), as Excel writes it (capture ``chart_insert_bare``, both
-    platforms).
-
     As Excel's Insert > Chart writes them (capture ``chart_insert_axis``, both platforms): in a
     group that varies its colors, each series has a ``dPt`` for each point of its values' cache,
     each in the color the colors part (or Excel's defaults) gives the point's position, every
     ring alike. A point's ``dPt`` the series holds is kept; one missing is a copy of its first
     ``dPt`` in the point's color; one past the cache's count goes. A group or a series without
     such points, or whose values have no cache, is left as it is.
+
+    The legend of a pie or doughnut whose points have no categories states its text left to
+    right (its paragraph's ``rtl="0"``), as Excel writes it (capture ``chart_insert_bare``, both
+    platforms).
     """
     if b"pieChart" not in data and b"doughnutChart" not in data:
         return data
@@ -2410,11 +2410,11 @@ def with_inserted_axis(data: bytes, part: str, where: str) -> bytes:
     ``chart_insert_units``, ``chart_insert_gaps`` and ``chart_insert_more``, both platforms).
     No categories: the axis without a number format. Text: a text axis in ``General``. A stock
     chart's date axis over anything but dates becomes a text axis, its major tick marks none
-    (capture ``chart_insert_bare``). Numbers in a date or time format, in a
-    bar, line, area or stock chart: a date axis in the categories' format, its major tick marks
-    outside, its base unit by the dates (:func:`base_unit`), without the text axis's label
-    alignment and multi-level flag. Other numbers, or dates in a radar chart: a text axis in the
-    categories' format.
+    (capture ``chart_insert_bare``). Numbers in a format that shows a date (:func:`dated`; a
+    date-time included), in a bar, line, area or stock chart: a date axis in the categories'
+    format, its major tick marks outside, its base unit by the dates (:func:`base_unit`), without
+    the text axis's label alignment and multi-level flag. Other numbers, times of day alone, or
+    dates in a radar chart: a text axis in the categories' format.
 
     Raises:
         KeyError: No category or date axis at ``where``, or no series.
