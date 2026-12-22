@@ -85,7 +85,11 @@ def test_a_chart_reads_as_the_file_says():
         "r",
         True,
         "gap",
-    )  # plotVisOnly without a val: as left out, on but in Excel 2007's files
+    )
+    # The part writes <c:plotVisOnly/> with no val. Excel takes such an element as if the setting
+    # were left out (capture chart_bare_values), and shows a setting left out as on, except in a
+    # workbook that says Excel 2007 saved it, where it is off (capture chart_left_out). The part
+    # is read here as from a workbook that does not say so: plot_vis_only is True.
     assert chart.style == 2
     assert (series.line, series.marker, series.smooth, chart.legend_overlay) == (
         None, None, None, False)  # fmt: skip
