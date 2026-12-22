@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-21
+
+A dependent pinned to `xlio==0.11.*` moves to `xlio==0.12.*` to use what is added below: what
+drawing a chart needs, read as the file states it; the area, doughnut, radar and stock charts'
+templates; Insert > Chart's category axis (`set_inserted_axis`), a pie's or doughnut's further
+series and a doughnut's hole; a date axis's time units. These changes can touch its code or results:
+`Chart.unparsed` lists fewer elements, as more are modeled; `add_series` and `set_series(color=...)`
+refuse the chart kinds Excel was not recorded changing (Changed); a pie or doughnut the package adds
+gets a point of its own color for each value, and a stock or scatter chart's hidden lines the width
+of the workbook's theme version; a sheet whose part is missing raises `PackageError` where it raised
+`KeyError`; and a package whose part names differ only in the case of ASCII letters is read where
+it was refused (Fixed).
+
 ### Added
 - What drawing a chart needs, read as the file states it (nothing applied): each element's look
   and text properties (`ChartFormat`: fill, line, effects and the text's face, size, bold, italic
@@ -30,8 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.chart_template` gives Excel's own chart part for an area chart, a doughnut, a radar chart
   and a stock chart of high, low and close too (`areaChart`, `doughnutChart`, `radarChart`,
   `stockChart`), each its gallery's first item as Excel for Windows saves it.
-- `xlio.edit.Chart`'s legend, title and gridlines setters, `add_series` on an area or radar chart and
-  `set_group(grouping=...)` on an area chart are recorded on the new kinds too: they write what
+- `xlio.edit.Chart`'s legend, title and gridlines setters, `add_series` on an area or radar chart
+  and `set_group(grouping=...)` on an area chart are recorded on the new kinds too: they write what
   Excel writes (capture `chart_kind_changes`, both platforms), a 100% stacked area included, its
   value axis in percent, as Insert > Chart makes one (capture `chart_insert_percent`).
 - `xlio.edit.Chart.set_data_labels` shows the values of an area, radar or stock chart in data
@@ -58,8 +71,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   seen writing.
 
 ### Fixed
-- A package whose part names differ only in case from what its relationships give
-  (`xl/worksheets/Sheet1.xml` where the workbook says `sheet1.xml`) was refused: no workbook part,
+- A package whose part names differ only in the case of ASCII letters from what its relationships
+  give (`xl/worksheets/Sheet1.xml` where the workbook says `sheet1.xml`) was refused: no workbook part,
   or a `KeyError` reading the sheet, or its shared strings or styles taken as absent. Excel opens
   each of the six such packages captured without a repair and reads it whole, on both platforms
   (capture `part_name_case`: a sheet's entry, target or content type, the shared strings', the
@@ -73,13 +86,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   now, as for any other damaged package.
 - A scatter chart added by `xlio.edit.Sheet.add_chart` from `xlio.chart_template("scatterChart")`
   had its hidden series line 2.25 pt wide in every workbook, where Excel's Insert > Chart makes it
-  as wide as the workbook's `defaultThemeVersion` says: 2.25 pt at 124226, 153222 and 164011,
-  1.5 pt at 166925, 3 pt at 202300 (a version between takes the nearest measured one below: xlio's
-  choice); without one, three times the theme's first line style (the three themes measured:
-  2007's, 2013 to 2022's and 2023's; for other themes xlio's choice). Now it takes that width, and so does a stock chart's (new in this
-  release). The line is not drawn: nothing visible changes; to tell a file written so, its scatter
-  series' `a:ln` without fill is `w="28575"` in a workbook of version 166925 or 202300 (capture
-  `chart_theme_version`, `chart_theme_lines`, `chart_theme_2013`, both platforms).
+  as wide as the workbook's `defaultThemeVersion` says: 2.25 pt at 124226, 153222 and 164011, 1.5 pt
+  at 166925, 3 pt at 202300 (a version between takes the nearest measured one below: xlio's choice);
+  without one, three times the theme's first line style (the three themes measured: 2007's, 2013 to
+  2022's and 2023's; for other themes xlio's choice). Now it takes that width, and so does a stock
+  chart's (new in this release). The line is not drawn: nothing visible changes; to tell a file
+  written so, its scatter series' `a:ln` without fill is `w="28575"` in a workbook of version 166925
+  or 202300 (capture `chart_theme_version`, `chart_theme_lines`, `chart_theme_2013`, both
+  platforms).
 - A series that `xlio.edit.Chart.add_series` added to a pie or doughnut had its first point in its
   second point's color, so two neighboring slices of the new ring matched; Excel colors every ring
   as the first. To tell a file written so: its second series' first `dPt` is not `accent1`. Now each
@@ -1140,7 +1154,8 @@ change is needed.
 - Each rule read from Excel's behavior rests on a capture from Excel for Mac, with its probe
   (`CAPTURING.md`), and the tests read workbooks Excel saved.
 
-[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/sheetmill/xlio/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/sheetmill/xlio/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/sheetmill/xlio/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/sheetmill/xlio/compare/v0.9.0...v0.10.0
