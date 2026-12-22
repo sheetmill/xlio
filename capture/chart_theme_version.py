@@ -140,7 +140,8 @@ def regional_settings() -> str:
     """macOS's regional settings as the runner gives them (``CAPTURE_LOCALE``: Foundation's locale,
     its date patterns short to full in ICU's syntax, its separators, the first weekday, the
     overrides System Settings writes), as JSON, without the time zone, which shows where the
-    machine is and nothing of what Excel shows; ``not given`` where no runner gives them."""
+    machine is and which no capture of this suite depends on; ``not given`` where no runner gives
+    them."""
     given = os.environ.get("CAPTURE_LOCALE")
     if not given:
         return "not given"
