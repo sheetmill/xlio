@@ -61,8 +61,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A package whose part names differ only in case from what its relationships give
   (`xl/worksheets/Sheet1.xml` where the workbook says `sheet1.xml`) was refused: no workbook part,
   or a `KeyError` reading the sheet, or its shared strings or styles taken as absent. Excel opens
-  such a package without a repair and reads it whole, on both platforms (capture
-  `part_name_case`); xlio now finds a part as Excel does, by the one stored name that differs only
+  each of the six such packages captured without a repair and reads it whole, on both platforms
+  (capture `part_name_case`: a sheet's entry, target or content type, the shared strings', the
+  styles' or the workbook's entry); xlio now finds a part as Excel does, by the one stored name that differs only
   in case, and keeps the stored names when it writes. Two stored names differing only in case
   from the one asked for match neither: our choice, not captured.
 - Reading a sheet whose part the package lacks (the workbook names it, the archive has no such
