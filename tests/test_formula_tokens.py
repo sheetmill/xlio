@@ -75,6 +75,8 @@ REL = 0xC000
         (b"\x1f" + struct.pack("<d", 1e20), "1E+20"),
         (b"\x1f" + struct.pack("<d", 1.5e-10), "1.5E-10"),
         (ONE + b"\x19\x10\0\0", "SUM(1)"),
+        (ONE + SPACE + b"\x04\x01" + b"\x19\x10\0\0", "SUM(1 )"),
+        (ONE + SPACE + b"\x04\x01" + b"\x42\x01\x04\0", "SUM(1 )"),
         (ONE + b"\x19\x04\x01\0\0\0\0\0" + TWO + b"\x42\x02\x64\0", "CHOOSE(1,2)"),
         (ONE + b"\x16" + b"\x42\x02\x01\0", "IF(1,)"),
         (b"\x41\x13\0", "PI()"),
@@ -96,6 +98,7 @@ REL = 0xC000
         (table(0x10 << 2 | 1, 0), "T1[[#This Row],[k]]"),
         (table(0x06 << 2), "T1[[#Headers],[#Data]]"),
         (table(0x01 << 2), "T1[#All]"),
+        (table(0x01 << 2 | 1 | 0x180, 0), "T1[ [#All], [k] ]"),
         (table(0x1000), "#REF!"),
     ],
 )  # fmt: skip

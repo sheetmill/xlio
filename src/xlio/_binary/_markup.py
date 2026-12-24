@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass
 
 from xlio import ns
+from xlio._package import PackageError
 from xlio._types import NOT_READ
 
 __all__ = [
@@ -15,9 +16,14 @@ __all__ = [
     "Color",
     "Font",
     "NotRead",
+    "alignment_xml",
     "attribute",
+    "border_xml",
     "escaped",
+    "gradient_xml",
+    "pattern_xml",
     "preserved",
+    "protection_xml",
 ]
 
 HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -59,16 +65,16 @@ def preserved(text: str) -> str:
 
 @dataclass(frozen=True, slots=True)
 class Color:
-    """A color: ``kind`` is the attribute that names it (``rgb``, ``theme``, ``indexed``)."""
+    """A color, named by an attribute: ``kind`` is ``rgb``, ``theme``, ``indexed`` or ``auto``."""
 
     kind: str
     value: str
     tint: float = 0.0
 
-    def xml(self) -> str:
-        """The ``color`` element."""
+    def xml(self, name: str = "color") -> str:
+        """The element, ``color`` or another by ``name``."""
         tint = f' tint="{self.tint!r}"' if self.tint else ""
-        return f'<color {self.kind}="{self.value}"{tint}/>'
+        return f'<{name} {self.kind}="{self.value}"{tint}/>'
 
 
 _UNDERLINES = {1: "single", 2: "double", 0x21: "singleAccounting", 0x22: "doubleAccounting"}
@@ -126,7 +132,7 @@ class Font:
 
 @dataclass(frozen=True, slots=True)
 class CellFormat:
-    """A cell format (``xf``): the number format and the font, and what goes with them.
+    """A cell format (``xf``): the number format, the font, the fill and the border by number.
 
     ``applied`` holds the attributes that say which parts of the format apply, in the file's order.
     ``parent`` is the format of the cell's style, ``None`` for a style's own format.
@@ -138,6 +144,10 @@ class CellFormat:
     applied: tuple[tuple[str, bool], ...] = ()
     quote_prefix: bool = False
     pivot_button: bool = False
+    fill: int = 0
+    border: int = 0
+    inner: str = ""
+    """The elements inside: an alignment, a protection."""
 
     def xml(self) -> str:
         """The ``xf`` element."""
@@ -145,10 +155,103 @@ class CellFormat:
         flags = "".join(f' {name}="{int(on)}"' for name, on in self.applied)
         quote = ' quotePrefix="1"' if self.quote_prefix else ""
         button = ' pivotButton="1"' if self.pivot_button else ""
+        end = f">{self.inner}</xf>" if self.inner else "/>"
         return (
-            f'<xf numFmtId="{self.number_format}" fontId="{self.font}" fillId="0" borderId="0"'
-            f"{parent}{quote}{button}{flags}/>"
+            f'<xf numFmtId="{self.number_format}" fontId="{self.font}" fillId="{self.fill}" '
+            f'borderId="{self.border}"{parent}{quote}{button}{flags}{end}'
         )
+
+
+_PATTERNS = (
+    "none", "solid", "mediumGray", "darkGray", "lightGray", "darkHorizontal", "darkVertical",
+    "darkDown", "darkUp", "darkGrid", "darkTrellis", "lightHorizontal", "lightVertical",
+    "lightDown", "lightUp", "lightGrid", "lightTrellis", "gray125", "gray0625",
+)  # fmt: skip
+_LINES = (
+    "none", "thin", "medium", "dashed", "dotted", "thick", "double", "hair", "mediumDashed",
+    "dashDot", "mediumDashDot", "dashDotDot", "mediumDashDotDot", "slantDashDot",
+)  # fmt: skip
+_SIDES = ("left", "right", "top", "bottom", "diagonal", "vertical", "horizontal")
+_HORIZONTAL = ("general", "left", "center", "right", "fill", "justify", "centerContinuous",
+               "distributed")  # fmt: skip
+_VERTICAL = ("top", "center", "bottom", "justify", "distributed")
+_PLACES = ("horizontal", "vertical", "textRotation", "wrapText", "indent", "relativeIndent",
+           "justifyLastLine", "shrinkToFit", "readingOrder")  # fmt: skip
+
+
+def _named(names: tuple[str, ...], code: int, what: str, part: str) -> str:
+    if not 0 <= code < len(names):
+        raise PackageError(f"{part}: {what} {code}, which there is not")
+    return names[code]
+
+
+def pattern_xml(pattern: int | None, front: Color | None, back: Color | None, part: str) -> str:
+    """A pattern fill: its pattern's number (``None`` for none given) and its colors."""
+    kind = "" if pattern is None else f' patternType="{_named(_PATTERNS, pattern, "fill", part)}"'
+    inner = "" if front is None else front.xml("fgColor")
+    inner += "" if back is None else back.xml("bgColor")
+    return f"<patternFill{kind}>{inner}</patternFill>" if inner else f"<patternFill{kind}/>"
+
+
+def gradient_xml(
+    path: bool,
+    angle: float,
+    box: tuple[float, float, float, float],
+    stops: list[tuple[float, Color | None]],
+) -> str:
+    """A gradient fill: along an angle, or (``path``) out of a box (left, right, top, bottom)."""
+    out = ' type="path"' if path else ""
+    if angle:
+        out += f' degree="{angle!r}"'
+    for name, value in zip(("left", "right", "top", "bottom"), box, strict=True):
+        if value:
+            out += f' {name}="{value!r}"'
+    inner = "".join(
+        f'<stop position="{at!r}">{"<color/>" if color is None else color.xml()}</stop>'
+        for at, color in stops
+    )
+    return f"<gradientFill{out}>{inner}</gradientFill>"
+
+
+def border_xml(
+    sides: dict[str, tuple[int, Color | None]], *, up: bool, down: bool, part: str
+) -> str:
+    """A border: each side it has, its line's number and its color."""
+    out = "<border" + (' diagonalUp="1"' if up else "") + (' diagonalDown="1"' if down else "")
+    out += ">"
+    for name in _SIDES:
+        if name not in sides:
+            continue
+        line, color = sides[name]
+        style = _named(_LINES, line, "line", part)
+        if not line:
+            out += f"<{name}/>"
+        else:
+            out += f'<{name} style="{style}">{"" if color is None else color.xml()}</{name}>'
+    return out + "</border>"
+
+
+def alignment_xml(place: dict[str, int], part: str) -> str:
+    """An alignment, from the parts of it that are set."""
+    out = "<alignment"
+    for name in _PLACES:
+        if name in place:
+            value: int | str = place[name]
+            if name == "horizontal":
+                value = _named(_HORIZONTAL, place[name], "alignment", part)
+            elif name == "vertical":
+                value = _named(_VERTICAL, place[name], "alignment", part)
+            out += f' {name}="{value}"'
+    return out + "/>"
+
+
+def protection_xml(locked: int | None, hidden: int | None) -> str:
+    """A protection, or nothing where neither part of it is set."""
+    if locked is None and hidden is None:
+        return ""
+    out = "" if locked is None else f' locked="{int(bool(locked))}"'
+    out += "" if hidden is None else f' hidden="{int(bool(hidden))}"'
+    return f"<protection{out}/>"
 
 
 class NotRead:

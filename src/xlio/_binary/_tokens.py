@@ -260,7 +260,9 @@ class Decoder:
                     if k:
                         node.append(",")
                     node.append(argument)
-                node.append(")")
+                node.append(closing + ")")
+                length += len(closing)
+                closing = ""
                 push(node, length)
             elif token == 0x17:
                 text, at = self._stored(tokens, at, short=True)
@@ -274,7 +276,8 @@ class Decoder:
                     if at > end:
                         raise IndexError
                 elif flags & 0x10:
-                    push(["SUM(", stack.pop(), ")"], 5)
+                    push(["SUM(", stack.pop(), closing + ")"], 5 + len(closing))
+                    closing = ""
                 elif flags & 0x40:
                     space = ("\n" if value & 1 else " ") * (value >> 8)
                     where = value & 0xFF
@@ -519,7 +522,8 @@ class Decoder:
             return f"{name}[]"
         if len(items) == 1 and shown != 2:
             return name + items[0]
-        return f"{name}[{(', ' if flags & 0x0100 else ',').join(items)}]"
+        inner = (", " if flags & 0x0100 else ",").join(items)
+        return f"{name}[ {inner} ]" if flags & 0x0080 else f"{name}[{inner}]"
 
 
 def _whole(column: int) -> int:

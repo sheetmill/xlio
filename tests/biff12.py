@@ -83,8 +83,48 @@ def font(label: str = "Calibri", *, height: int = 220, flags: int = 0, weight: i
 
 
 def cell_format(parent: int = 0, number: int = 0, font: int = 0, bits: int = 0x1010,
-                applied: int = 0) -> bytes:  # fmt: skip
-    return record(47, struct.pack("<HHHHHBBHH", parent, number, font, 0, 0, 0, 0, bits, applied))
+applied: int = 0,
+                rotation: int = 0, indent: int = 0, fill: int = 0,
+                border: int = 0) -> bytes:  # fmt: skip
+    return record(47, struct.pack("<HHHHHBBHH", parent, number, font, fill, border, rotation,
+    indent,
+                                  bits, applied))  # fmt: skip
+
+
+def color(kind: int, index: int = 0xFF, *, rgb: str = "000000", tint: float = 0.0) -> bytes:
+    """A color: 0 automatic, 1 of the palette, 2 by value, 3 of the theme."""
+    head = struct.pack("<BBh", kind << 1 | 1, index, round(tint * 0x7FFF))
+    return head + bytes.fromhex(rgb) + b"\xff"
+
+
+def fill(
+    pattern: int,
+    front: bytes = color(1, 0x40),
+    back: bytes = color(1, 0x41),
+    *,
+    path: bool = False,
+    angle: float = 0.0,
+    edges: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0),
+    stops: list[tuple[bytes, float]] | None = None,
+) -> bytes:
+    """A fill; ``edges`` are a gradient's left, right, top and bottom."""
+    held = stops or []
+    data = struct.pack("<I", pattern) + front + back + struct.pack("<Iddddd", path, angle, *edges)
+    data += struct.pack("<I", len(held))
+    return record(45, data + b"".join(c + struct.pack("<d", at) for c, at in held))
+
+
+def border(lines: int, **sides: tuple[int, bytes]) -> bytes:
+    """A border; ``lines`` says which diagonals: 1 down, 2 up."""
+    none = (0, color(0))
+    held = [sides.get(s, none) for s in ("top", "bottom", "left", "right", "diagonal")]
+    return record(46, bytes([lines]) + b"".join(struct.pack("<H", k) + c for k, c in held))
+
+
+def differential(*properties: tuple[int, bytes]) -> bytes:
+    """A differential format: each property a type and its data."""
+    held = b"".join(struct.pack("<HH", k, 4 + len(d)) + d for k, d in properties)
+    return record(507, struct.pack("<HHH", 0x8000, 0, len(properties)) + held)
 
 
 def sheet(cells: bytes, after: bytes = b"", before: bytes = b"") -> bytes:

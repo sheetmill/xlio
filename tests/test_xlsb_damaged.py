@@ -19,6 +19,34 @@ from xlio import PackageError
 from xlio._binary._records import MAX_RECORD, records
 
 
+def _look() -> bytes:
+    """The styles' further records: fills, borders, named styles, formats, table styles, colors."""
+    blue = b.color(2, rgb="0000FF")
+    real = struct.pack("<d", 0.5)
+    formats = b.differential(
+        (0x00, b"\1"), (0x01, blue), (0x02, blue), (0x05, blue), (0x06, blue + b"\1\0"), (0x0D,
+        b"\1"),
+        (0x0E, b"\1"), (0x0F, b"\2"), (0x12, b"\3\0"), (0x17, b"\1"), (0x18, b"\1\0A\0"),
+        (0x19, b"\xbc\2"), (0x1A, b"\1\0"), (0x1B, b"\1\0"), (0x1C, b"\1"), (0x22, b"\1"), (0x23,
+        b"\1"),
+        (0x24, b"\xdc\0\0\0"), (0x25, b"\1"), (0x26, b"\1\0A\0"), (0x29, b"\xa4\0"), (0x2A,
+        b"\1\0"),
+        (0x2B, b"\0"), (0x2C, b"\1"),
+    ) + b.differential((0x03, b"\0" * 4 + real * 5), (0x04, b"\0\0" + real + blue))  # fmt: skip
+    return b"".join((
+        b.record(603), b.fill(3, blue, blue), b.fill(0x28, stops=[(blue, 0.0), (blue, 1.0)]),
+        b.record(604), b.record(613), b.border(1, top=(1, blue)), b.record(614), b.record(619),
+        b.record(48, b"\0" * 4 + b"\1\0\1\2" + b.text("Level")), b.record(620), b.record(505),
+        formats,
+        b.record(506), b.record(508, struct.pack("<I", 1) + b.text("T") + b.text(None)),
+        b.record(510, b"\6\0" + struct.pack("<I", 1) + b.text("T")),
+        b.record(512, struct.pack("<III", 5, 2, 0)), b.record(511), b.record(509), b.record(473),
+        b.record(565), b.record(475, b"\1\2\3\0"), b.record(566), b.record(569), b.record(572,
+        blue),
+        b.record(570), b.record(474),
+    ))  # fmt: skip
+
+
 def whole() -> dict[str, bytes]:
     """A workbook's parts, with every record that is converted and most kinds of token."""
     area = struct.pack("<BHIIHH", 0x3B, 0, 0, 3, 0, 1)
@@ -69,7 +97,7 @@ def whole() -> dict[str, bytes]:
     look = b.styles(
         fonts=b.font("Arial"), formats=b.record(44, struct.pack("<H", 164) + b.text("0.0")),
         cells=b.record(37, struct.pack("<HIH", 1, 15, 0)[:6]) + b.record(38)
-        + b.cell_format(number=164, font=1, applied=3),
+        + b.cell_format(number=164, font=1, applied=3), after=_look(),
     )  # fmt: skip
     metadata = b"".join((
         b.record(332), b.record(334, struct.pack("<I", 2)),
@@ -77,9 +105,9 @@ def whole() -> dict[str, bytes]:
         b.record(335, struct.pack("<II", 0, 0) + b.text("XLRICHVALUE")), b.record(336),
         b.record(339, struct.pack("<I", 1) + b.text("XLDAPR")), b.record(52), b.record(35,
         b"\0" * 4),
-        b.record(4096, b"\0" * 4), b.record(4097), b.record(36), b.record(53), b.record(340),
+        b.record(4096), b.record(4097, b"\1\0"), b.record(36), b.record(53), b.record(340),
         b.record(339, struct.pack("<I", 1) + b.text("XLRICHVALUE")), b.record(52),
-        b.record(5002, b"\0" * 8), b.record(5003), b.record(53), b.record(340),
+        b.record(5002), b.record(5003, b"\0" * 8), b.record(53), b.record(340),
         b.record(337, struct.pack("<II", 1, 1)), b.record(51, struct.pack("<III", 1, 1, 0)),
         b.record(338), b.record(333),
     ))  # fmt: skip

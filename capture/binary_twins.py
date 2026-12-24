@@ -13,20 +13,29 @@ their accounts anonymous (``fixtures.strip``), and per source the outcome and ea
   fonts, merged ranges, hidden sheets, 1900 dates.
 - ``functions``: every worksheet function a formula calls by number, once, with the fewest
   arguments it takes; those of a fixed count are the ones whose count the format leaves out.
-- ``references``: sheet names that need quotes and not, references to several sheets, whole rows
-  and columns, unions, intersections, spaces and line breaks, constants, names of the workbook and
-  of a sheet, one shadowing the other, relative names, print areas and titles.
+- ``sheets``: sheet names that need quotes in a formula and names that do not.
+- ``references``: references to several sheets, whole rows and columns, unions, intersections,
+  spaces and line breaks, constants of every kind.
+- ``names``: names of the workbook and of a sheet, one shadowing the other, used from both; relative
+  names, print areas and titles, a filter.
 - ``arrays``: array formulas, dynamic arrays and what they spill, one blocked, ``LET`` and
   ``LAMBDA``, and a formula filled down past two blocks of 64 rows.
 - ``tables``: references to tables, by column, by part and by this row, from inside and outside.
 - ``settings``: 1904 dates, manual calculation.
+- ``styles``: a styles part written by hand, a cell in each format: every fill pattern and gradient,
+  every line of a border and its diagonals, every alignment and protection, colors by value, theme
+  and palette, tinted and not, named styles built in, changed and new, differential formats that
+  conditional formats use, table styles.
+- ``palette``: a workbook with colors of its own in the palette, and recently used ones.
 """
 
 from __future__ import annotations
 
 import datetime
 import hashlib
+import re
 import subprocess
+import zipfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -88,16 +97,25 @@ FORMULAS = [
     "A1 + A2", " A1", "SUM( A1 , A2 )", "( A1 )", "SUM(A1,\nA2)", "IF(A1>1,\"y\",\"n\")",
     "IF(A1,)", "IF(A1,,2)", "CHOOSE(2,A1,A2,A3)", "IFERROR(1/0,\"div\")", "#REF!", "#N/A",
     "#DIV/0!", "#REF!+A1", "TRUE", "FALSE", "TRUE()", "0.1", "1E+20", "1E+15", "123456789012345",
-    "0.0001", "0.00001", "1.5E-10", "65535", "65536", "1.7976931348623157E+308", "2.5%", "\"\"",
+    "0.0001", "0.00001", "1.5E-10", "65535", "65536", "9.99999999999999E+307", "2.5%", "\"\"",
     "MAX(-1,{1,2;3,4})", "SUM({1.5,-2})", "{\"a\",TRUE,#N/A}", "INDEX(A1:B3,2,1):B3",
-    "SUM(OFFSET(A1,0,0):B2)", "Rate*2", "SUM(Block)", "Twice", "Shadow", "'Other sheet'!Shadow",
-    "'Other sheet'!OnlyThere", "Left", "Const", "SUM('Data:Other sheet'!A1)", "SUM(TRUE:C!A1)",
+    "SUM(OFFSET(A1,0,0):B2)",
+    "SUM('Data:Other sheet'!A1)", "SUM('TRUE:C'!A1)",
     "SUM('_under:a.b'!A1:B2)", "'Other sheet'!A:A", "_xlfn.CONCAT(A1,A2)", "ROW()",
     "COLUMNS(A1:C1)",
 ]  # fmt: skip
+NAMES = [
+    ("Rate", "=Data!$A$2"), ("Block", "=Data!$A$1:$B$3"), ("Twice", "=Data!$A$2*2"),
+    ("Shadow", "=Data!$A$1"), ("Data!Shadow", "=Data!$A$3"), ("Const", "=3.5"),
+    ("'Other sheet'!Shadow", "='Other sheet'!$B$2"), ("Left", "=Data!XFD1"),
+    ("Below", "=Data!A2"), ("'Other sheet'!OnlyThere", "='Other sheet'!$A$1:$A$2"),
+]  # fmt: skip
+NAMED = ["Rate*2", "SUM(Block)", "Twice", "Shadow", "'Other sheet'!Shadow", "Data!Shadow",
+         "SUM('Other sheet'!OnlyThere)", "Left", "Below", "Const"]  # fmt: skip
 MODERN = [
     "_xlfn.SEQUENCE(3)", "_xlfn._xlws.SORT(A1:A5)", "_xlfn._xlws.FILTER(A1:A5,A1:A5>2)",
-    "_xlfn.UNIQUE(A1:A5)", "_xlfn.XLOOKUP(3,A1:A5,B1:B5)", "_xlfn.LET(_xlpm.x,A1,_xlpm.x*2)",
+    "_xlfn._xlws.FILTER(A1:A5,A1:A5>99)", "_xlfn.UNIQUE(A1:A5)", "_xlfn.XLOOKUP(3,A1:A5,B1:B5)",
+    "_xlfn.LET(_xlpm.x,A1,_xlpm.x*2)",
     "_xlfn.LAMBDA(_xlpm.a,_xlpm.b,_xlpm.a+_xlpm.b)(1,2)",
     "_xlfn.MAP(A1:A3,_xlfn.LAMBDA(_xlpm.v,_xlpm.v+1))", "_xlfn.TEXTJOIN(\",\",TRUE,A1:A5)",
     "SUM(_xlfn.ANCHORARRAY(D1))", "A1:A3*2", "_xlfn.IFS(A1>0,1,TRUE,2)",
@@ -169,22 +187,37 @@ def functions(path: Path) -> None:
     wb.close()
 
 
-def references(path: Path) -> None:
+def _sheets(path: Path) -> Any:
+    """A workbook of a sheet by each name, each with numbers."""
     wb = _book(path)
-    for k, name in enumerate(SHEETS):
-        ws = wb.add_worksheet(name)
-        _grid(ws)
-        ws.write_formula(0, 4, "='" + SHEETS[k - 1].replace("'", "''") + "'!$A$1+Data!A2")
+    for name in SHEETS:
+        _grid(wb.add_worksheet(name))
+    return wb
+
+
+def sheets(path: Path) -> None:
+    wb = _sheets(path)
+    for ws, before in zip(wb.worksheets(), [SHEETS[-1], *SHEETS], strict=False):
+        ws.write_formula(0, 4, "='" + before.replace("'", "''") + "'!$A$1+Data!A2")
+    wb.close()
+
+
+def references(path: Path) -> None:
+    wb = _sheets(path)
     data = wb.get_worksheet_by_name("Data")
     for r, text in enumerate(FORMULAS):
         data.write_formula(r, 6, "=" + text)
-    for name, text in (
-        ("Rate", "=Data!$A$2"), ("Block", "=Data!$A$1:$B$3"), ("Twice", "=Data!$A$2*2"),
-        ("Shadow", "=Data!$A$1"), ("Data!Shadow", "=Data!$A$3"), ("Const", "=3.5"),
-        ("'Other sheet'!Shadow", "='Other sheet'!$B$2"), ("Left", "=Data!XFD1"),
-        ("'Other sheet'!OnlyThere", "='Other sheet'!$A$1:$A$2"),
-    ):  # fmt: skip
+    wb.close()
+
+
+def names(path: Path) -> None:
+    wb = _sheets(path)
+    data = wb.get_worksheet_by_name("Data")
+    for name, text in NAMES:
         wb.define_name(name, text)
+    for r, text in enumerate(NAMED):
+        data.write_formula(r, 6, "=" + text)
+        wb.get_worksheet_by_name("Other sheet").write_formula(r, 6, "=" + text)
     data.print_area("A1:C5")
     data.repeat_rows(0, 1)
     data.repeat_columns("A:B")
@@ -247,9 +280,223 @@ def settings(path: Path) -> None:
     wb.close()
 
 
+_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+PATTERNS = ["none", "gray125", "solid", "mediumGray", "darkGray", "lightGray", "darkHorizontal",
+            "darkVertical", "darkDown", "darkUp", "darkGrid", "darkTrellis", "lightHorizontal",
+            "lightVertical", "lightDown", "lightUp", "lightGrid", "lightTrellis",
+            "gray0625"]  # fmt: skip
+LINES = ["thin", "medium", "dashed", "dotted", "thick", "double", "hair", "mediumDashed", "dashDot",
+         "mediumDashDot", "dashDotDot", "mediumDashDotDot", "slantDashDot"]  # fmt: skip
+COLORS = ['rgb="FFFF0000"', 'rgb="FF00B050"', 'theme="4"', 'theme="4" tint="0.39997558519241921"',
+          'theme="9" tint="-0.499984740745262"', 'theme="0" tint="-0.14999847407452621"',
+          'indexed="10"', 'indexed="40"', 'indexed="64"', 'indexed="65"', 'auto="1"',
+          'rgb="FF123456" tint="0.25"', 'indexed="12" tint="-0.5"']  # fmt: skip
+ALIGNMENTS = [
+    *(f'horizontal="{h}"' for h in ("general", "left", "center", "right", "fill", "justify",
+                                    "centerContinuous", "distributed")),
+    *(f'vertical="{v}"' for v in ("top", "center", "bottom", "justify", "distributed")),
+    *(f'textRotation="{r}"' for r in (45, 90, 91, 135, 180, 255)),
+    'horizontal="left" indent="3"', 'horizontal="right" vertical="top" indent="15"',
+    'wrapText="1"', 'shrinkToFit="1"', 'horizontal="distributed" justifyLastLine="1"',
+    'readingOrder="1"', 'readingOrder="2"', 'horizontal="center" vertical="center" wrapText="1"',
+]  # fmt: skip
+DXFS = [
+    '<font><b/><i val="0"/><color rgb="FF9C0006"/></font><fill><patternFill>'
+    '<bgColor rgb="FFFFC7CE"/></patternFill></fill>',
+    "<font><b val=\"0\"/><i/><strike/><u/><color theme=\"5\" tint=\"0.39997558519241921\"/></font>",
+    '<font><u val="double"/><strike val="0"/></font><numFmt numFmtId="170" '
+    'formatCode="0.0&quot;x&quot;"/>',
+    '<numFmt numFmtId="14" formatCode="m/d/yyyy"/>',
+    '<fill><patternFill patternType="lightUp"><fgColor theme="7"/><bgColor indexed="13"/>'
+    "</patternFill></fill>",
+    '<fill><gradientFill degree="90"><stop position="0"><color theme="0"/></stop><stop '
+    'position="1">'
+    '<color theme="4"/></stop></gradientFill></fill>',
+    '<border><left style="thin"><color rgb="FFFF0000"/></left><right style="dotted"><color '
+    'auto="1"/>'
+    '</right><top style="hair"><color theme="6"/></top><bottom style="dashed"><color indexed="12"/>'
+    "</bottom></border>",
+    '<font><color auto="1"/></font><border><top/><bottom/></border>',
+]  # fmt: skip
+TABLE_DXFS = [
+    '<font><b/><color theme="0"/></font><fill><patternFill patternType="solid"><fgColor theme="4"/>'
+    '<bgColor theme="4"/></patternFill></fill>',
+    '<border><left style="medium"><color theme="4"/></left><right style="medium"><color theme="4"/>'
+    '</right><top style="medium"><color theme="4"/></top><bottom style="medium"><color theme="4"/>'
+    '</bottom><vertical style="thin"><color theme="4"/></vertical><horizontal style="thin">'
+    '<color theme="4" tint="0.79998168889431442"/></horizontal></border>',
+    '<fill><patternFill patternType="solid"><fgColor theme="4" tint="0.79998168889431442"/>'
+    '<bgColor theme="4" tint="0.79998168889431442"/></patternFill></fill>',
+]  # fmt: skip
+
+
+def _styled(path: Path, style_sheet: str, formats: int, extra: str = "") -> None:
+    """A workbook of one sheet with a cell in each format, its styles part ``style_sheet``."""
+    wb = _book(path)
+    ws = wb.add_worksheet("Data")
+    ws.write_number(0, 0, 1)
+    wb.close()
+    with zipfile.ZipFile(path) as z:
+        parts = {n: z.read(n) for n in z.namelist()}
+    rows = "".join(
+        f'<row r="{k + 1}"><c r="A{k + 1}" s="{k}"><v>{k}</v></c><c r="B{k + 1}" s="{k}"/></row>'
+        for k in range(formats)
+    )
+    body = parts["xl/worksheets/sheet1.xml"].decode()
+    body = re.sub(r"<dimension[^>]*/>", "", body)
+    body = re.sub(r"<sheetData>.*</sheetData>", f"<sheetData>{rows}</sheetData>{extra}", body)
+    parts["xl/worksheets/sheet1.xml"] = body.encode()
+    parts["xl/styles.xml"] = style_sheet.encode()
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in parts.items():
+            z.writestr(name, data)
+
+
+def _list(name: str, items: list[str]) -> str:
+    return f'<{name} count="{len(items)}">{"".join(items)}</{name}>'
+
+
+def _color(name: str, k: int) -> str:
+    return f"<{name} {COLORS[k % len(COLORS)]}/>"
+
+
+def styles(path: Path) -> None:
+    calibri = '<name val="Calibri"/><family val="2"/>'
+    fonts = [f'<font><sz val="11"/><color theme="1"/>{calibri}<scheme val="minor"/></font>']
+    fonts += [
+        f'<font><sz val="{9 + k / 2}"/><color {c}/>{calibri}</font>' for k, c in enumerate(COLORS)
+    ]
+    fills = [f'<fill><patternFill patternType="{p}"/></fill>' for p in PATTERNS]
+    fills += [f'<fill>'
+              f'<patternFill patternType="{p}">{_color("fgColor", k)}{_color("bgColor", k + 3)}'
+              "</patternFill></fill>" for k, p in enumerate(PATTERNS[2:])]  # fmt: skip
+    fills += [f'<fill><patternFill patternType="solid"><fgColor {c}/><bgColor indexed="64"/>'
+              "</patternFill></fill>" for c in COLORS]  # fmt: skip
+    fills += [f"<fill><gradientFill{how}>" + "".join(
+        f'<stop position="{at}"><color {c}/></stop>' for at, c in stops) + "</gradientFill></fill>"
+        for how, stops in (
+            (' degree="45"', [(0, 'theme="0"'), (1, 'theme="4"')]),
+            ("", [(0, 'rgb="FFFF0000"'), (1, 'rgb="FF0000FF"')]),
+            (' degree="90"', [(0, 'theme="0"'), (0.5, COLORS[3]), (1, 'theme="0"')]),
+            (' type="path" left="0.5" right="0.5" top="0.5" bottom="0.5"',
+             [(0, 'theme="0"'), (1, 'theme="5"')]),
+            (' type="path" left="1" right="1"', [(0, 'theme="0"'), (1, 'theme="6"')]),
+            (' type="path"', [(0, 'theme="0"'), (1, 'theme="7"')]),
+        )]  # fmt: skip
+    borders = ["<border><left/><right/><top/><bottom/><diagonal/></border>"]
+    for k, line in enumerate(LINES):
+        borders.append(
+            f'<border><left style="{line}">{_color("color", k)}</left><right/><top style="thin">'
+            f'{_color("color", k + 1)}</top><bottom style="{line}"><color auto="1"/></bottom>'
+            "<diagonal/></border>"
+        )
+    borders += [f'<border {how}><left/><right style="thin"><color indexed="64"/></right><top/>'
+                f'<bottom/>'
+                '<diagonal style="thin"><color theme="5"/></diagonal></border>'
+                for how in ('diagonalUp="1"', 'diagonalDown="1"',
+                            'diagonalUp="1" diagonalDown="1"')]  # fmt: skip
+    own = [
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>',
+        '<xf numFmtId="0" fontId="2" fillId="21" borderId="0" applyNumberFormat="0" '
+        'applyBorder="0" '
+        'applyAlignment="0" applyProtection="0"/>',
+        '<xf numFmtId="9" fontId="0" fillId="0" borderId="0" applyFont="0" applyFill="0" '
+        'applyBorder="0" applyAlignment="0" applyProtection="0"/>',
+        '<xf numFmtId="4" fontId="3" fillId="22" borderId="2"><alignment horizontal="center" '
+        'textRotation="30"/><protection locked="0"/></xf>',
+        '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" '
+        'applyBorder="0" applyAlignment="0" applyProtection="0"/>',
+        '<xf numFmtId="0" fontId="5" fillId="23" borderId="0" applyNumberFormat="0"/>',
+    ]  # fmt: skip
+    named = [
+        '<cellStyle name="Normal" xfId="0" builtinId="0"/>',
+        '<cellStyle name="Good" xfId="1" builtinId="26"/>',
+        '<cellStyle name="Percent" xfId="2" builtinId="5"/>',
+        '<cellStyle name="Mine &amp; yours" xfId="3"/>',
+        '<cellStyle name="RowLevel_2" xfId="4" builtinId="1" iLevel="1"/>',
+        '<cellStyle name="Bad" xfId="5" builtinId="27" customBuiltin="1"/>',
+    ]
+    cells = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>']
+    cells += [f'<xf numFmtId="0" fontId="{k}" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+              for k in range(1, len(fonts))]  # fmt: skip
+    cells += [f'<xf numFmtId="0" fontId="0" fillId="{k}" borderId="0" xfId="0" applyFill="1"/>'
+              for k in range(1, len(fills))]  # fmt: skip
+    cells += [f'<xf numFmtId="0" fontId="0" fillId="0" borderId="{k}" xfId="0" applyBorder="1"/>'
+              for k in range(1, len(borders))]  # fmt: skip
+    cells += ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1">'
+              f"<alignment {a}/></xf>" for a in ALIGNMENTS]  # fmt: skip
+    cells += ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyProtection="1">'
+              f"<protection {p}/></xf>" for p in ('locked="0"', 'hidden="1"',
+                                                  'locked="0" hidden="1"')]  # fmt: skip
+    cells += [
+        '<xf numFmtId="0" fontId="2" fillId="21" borderId="0" xfId="1"/>',
+        '<xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="2" applyFont="1"/>',
+        '<xf numFmtId="4" fontId="3" fillId="22" borderId="2" xfId="3"><alignment horizontal='
+        '"center" textRotation="30"/><protection locked="0"/></xf>',
+        '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="4"/>',
+        '<xf numFmtId="0" fontId="5" fillId="23" borderId="0" xfId="5"/>',
+        '<xf numFmtId="164" fontId="1" fillId="25" borderId="3" xfId="0" quotePrefix="1" '
+        'applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>',
+    ]
+    dxfs = [f"<dxf>{d}</dxf>" for d in (*DXFS, *TABLE_DXFS)]
+    n = len(DXFS)
+    tables = (
+        '<tableStyles count="2" defaultTableStyle="Mine" defaultPivotStyle="PivotStyleLight16">'
+        '<tableStyle name="Mine" pivot="0" count="5">'
+        f'<tableStyleElement type="wholeTable" dxfId="{n + 1}"/>'
+        f'<tableStyleElement type="headerRow" dxfId="{n}"/>'
+        f'<tableStyleElement type="lastColumn" dxfId="{n + 2}"/>'
+        f'<tableStyleElement type="firstRowStripe" size="2" dxfId="{n + 2}"/>'
+        '<tableStyleElement type="secondRowStripe" size="3"/></tableStyle>'
+        '<tableStyle name="Pivots" table="0" count="4">'
+        f'<tableStyleElement type="headerRow" dxfId="{n}"/>'
+        f'<tableStyleElement type="firstSubtotalRow" dxfId="{n + 2}"/>'
+        f'<tableStyleElement type="blankRow" dxfId="{n + 2}"/>'
+        f'<tableStyleElement type="pageFieldValues" dxfId="{n + 2}"/></tableStyle></tableStyles>'
+    )
+    rules = "".join(
+        f'<conditionalFormatting sqref="A{k + 1}"><cfRule type="cellIs" dxfId="{k}" '
+        f'priority="{k + 1}" operator="greaterThan"><formula>{k}</formula></cfRule>'
+        "</conditionalFormatting>"
+        for k in range(n)
+    )
+    sheet = "".join((
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="{_MAIN}">',
+        '<numFmts count="1"><numFmt numFmtId="164" formatCode="0.0;[Red]\\-0.0"/></numFmts>',
+        _list("fonts", fonts), _list("fills", fills), _list("borders", borders),
+        _list("cellStyleXfs", own), _list("cellXfs", cells), _list("cellStyles", named),
+        _list("dxfs", dxfs), tables, "</styleSheet>",
+    ))  # fmt: skip
+    _styled(path, sheet, len(cells), rules)
+
+
+def palette(path: Path) -> None:
+    colors = "".join(f'<rgbColor rgb="00{k * 3:02X}{255 - k:02X}{k:02X}"/>' for k in range(64))
+    sheet = (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="{_MAIN}">'
+        '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><sz val="11"/>'
+        '<color indexed="20"/><name val="Calibri"/></font></fonts><fills count="3"><fill>'
+        "<patternFill "
+        'patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill>'
+        '<patternFill patternType="solid"><fgColor indexed="30"/><bgColor indexed="64"/>'
+        "</patternFill>"
+        '</fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/>'
+        "</border>"
+        '</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>'
+        '</cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" '
+        "xfId="
+        '"0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" '
+        'applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" '
+        f'builtinId="0"/></cellStyles><colors><indexedColors>{colors}</indexedColors><mruColors>'
+        '<color rgb="FF112233"/><color rgb="FF445566"/></mruColors></colors></styleSheet>'
+    )
+    _styled(path, sheet, 2)
+
+
 SOURCES: dict[str, Callable[[Path], None]] = {
-    "cells": cells, "functions": functions, "references": references, "arrays": arrays,
-    "tables": tables, "settings": settings,
+    "cells": cells, "functions": functions, "sheets": sheets, "references": references,
+    "names": names, "arrays": arrays,
+    "tables": tables, "settings": settings, "styles": styles, "palette": palette,
 }  # fmt: skip
 
 
@@ -278,7 +525,7 @@ def _save(src: Path, twins: list[Path]) -> str:
 def mac() -> Path:
     """The capture: ``tests/files/binary`` and ``tests/captures/binary_twins.tsv``."""
     refuse_open_workbooks()
-    version = excel_version()
+    version, edition = excel_version(), edition_line()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     FILES.mkdir(parents=True, exist_ok=True)
     lines = []
@@ -301,7 +548,7 @@ def mac() -> Path:
                 path.unlink(missing_ok=True)
     head = [
         f"# suite: {SUITE} (capture/binary_twins.py mac); Excel {version} for Mac",
-        edition_line(),
+        edition,
         "# locale (macOS's regional settings, as given in CAPTURE_LOCALE): " + regional_settings(),
         f"# captured: {datetime.date.today()}; method: each source built by "
         "capture/binary_twins.py, opened once and saved in both formats through AppleScript "

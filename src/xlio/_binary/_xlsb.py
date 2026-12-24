@@ -20,18 +20,19 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
 from xlio import ns
+from xlio._binary._kinds import kinds, opened, within
 from xlio._binary._markup import (
     HEAD,
     NAMESPACES,
-    CellFormat,
-    Color,
     Font,
     NotRead,
     attribute,
     escaped,
     preserved,
 )
-from xlio._binary._records import Fields, records, utf16
+from xlio._binary._records import LONGEST_NAME, Fields, double, limited, records, utf16
+from xlio._binary._styles import font as read_font
+from xlio._binary._styles import styles_xml
 from xlio._binary._tokens import BIFF12, ERRORS, Decoder, UnreadError, letters
 from xlio._package import _ASCII_LOWER, Package, PackageError, _Guarded, _Inflated
 from xlio._quote import quoted, stands_plain
@@ -42,10 +43,8 @@ _CHUNK = 1 << 16
 _CELLS_AT_ONCE = 1024
 _LAST_ROW = 1_048_575
 _LAST_COLUMN = 16_383
-_LONGEST_NAME = 255  # characters of a sheet's, a defined name's or a font's name
 _MOST_RUNS = 0x7FFF
 _WORKBOOK = 0xFFFFFFFF  # the scope of a name that is no sheet's
-_NO_PARENT = 0xFFFF
 _EXP = 0x01  # the token of a formula kept with another cell
 
 _CELL = struct.Struct("<II")
@@ -77,57 +76,6 @@ _BINARY_EVERYWHERE = frozenset(
 # Parts nothing is said of: two that only say again, for speed, what the sheets say, and those an
 # element of the workbook or the sheet names (externalReferences, pivotCaches, tableParts).
 _SAID = frozenset({"calcChain", "xlBinaryIndex", "externalLink", "pivotCacheDefinition", "table"})
-
-# What a record stands for that is not converted: the path an xlsx file has it at, below the
-# part's root. A block ends with the record given; what is inside it goes with it.
-_FUTURE = {35: ("extLst", 36)}  # records of versions after the format's first
-_BLOCKS: dict[str, dict[int, tuple[str, int]]] = {
-    "worksheet": _FUTURE | {
-        133: ("sheetViews", 134), 139: ("sheetViews", 140), 390: ("cols", 391),
-        500: ("scenarios", 501), 161: ("autoFilter", 162), 530: ("sortState", 531),
-        495: ("dataConsolidate", 496), 422: ("customSheetViews", 425),
-        653: ("customSheetViews", 654), 461: ("conditionalFormatting", 462),
-        573: ("dataValidations", 574), 479: ("headerFooter", 480), 392: ("rowBreaks", 393),
-        394: ("colBreaks", 395), 605: ("cellWatches", 606), 648: ("ignoredErrors", 650),
-        594: ("smartTags", 595), 638: ("oleObjects", 640), 643: ("controls", 645),
-        554: ("webPublishItems", 555), 660: ("tableParts", 662),
-    },
-    "workbook": _FUTURE | {
-        135: ("bookViews", 136), 664: ("functionGroups", 666), 384: ("pivotCaches", 385),
-        597: ("smartTagTypes", 598), 554: ("webPublishObjects", 555),
-        608: ("crashErrors", 609),
-    },
-    "styleSheet": _FUTURE | {473: ("colors", 474)},
-    "metadata": {380: ("metadataStrings", 381), 372: ("mdxMetadata", 373)},
-}  # fmt: skip
-_SINGLE: dict[str, dict[int, str]] = {
-    "worksheet": {
-        147: "sheetPr", 651: "sheetPr", 485: "sheetFormatPr", 663: "sheetCalcPr",
-        536: "protectedRanges", 680: "protectedRanges", 678: "sheetProtection",
-        669: "sheetProtection", 679: "sheetProtection", 537: "phoneticPr", 494: "hyperlinks",
-        477: "printOptions", 476: "pageMargins", 478: "pageSetup", 652: "pageSetup",
-        625: "customProperties", 550: "drawing", 551: "legacyDrawing", 552: "legacyDrawingHF",
-        562: "picture",
-    },
-    "workbook": {
-        548: "fileSharing", 676: "fileSharing", 534: "workbookProtection",
-        677: "workbookProtection", 549: "oleSize", 397: "customWorkbookViews", 154: "smartTagPr",
-        553: "webPublishing",
-    },
-    "styleSheet": {},
-    "metadata": {},
-}  # fmt: skip
-_SILENT: dict[str, frozenset[int]] = {
-    # Alternate content (37, 38) is read as what stands around it. 3072 is a record's unique id,
-    # 1024 and 1045 the font's descent, kept to place the text of a row Excel has not laid out.
-    "worksheet": frozenset({37, 38, 129, 1024, 1045, 3072}),
-    # 155 asks for a repair, 2071 is the folder the file was saved in, 3073 a document's revision.
-    "workbook": frozenset({37, 38, 131, 143, 144, 155, 353, 354, 2071, 3072, 3073}),
-    # The records that open and close lists, and 1025, the fonts Excel knows.
-    "styleSheet": frozenset({37, 38, 278, 505, 506, 508, 509, 511, 512, 603, 604, 611, 612, 613,
-                             614, 615, 616, 619, 620, 1025, 3072}),
-    "metadata": frozenset({37, 38, 332, 334, 336, 338, 340}),
-}  # fmt: skip
 
 
 @dataclass(slots=True)
@@ -191,12 +139,6 @@ class _Made(io.RawIOBase):
         return size
 
 
-def _limited(name: str, part: str, what: str) -> str:
-    if len(name) > _LONGEST_NAME:
-        raise PackageError(f"{part}: {what} of {len(name)} characters")
-    return name
-
-
 def _box(data: bytes, part: str) -> str:
     """A range's reference: its rows, then its columns, 0-based."""
     first, last, left, right = _BOX.unpack_from(data, 0)
@@ -206,12 +148,6 @@ def _box(data: bytes, part: str) -> str:
     return start if (first, left) == (last, right) else f"{start}:{letters(right)}{last + 1}"
 
 
-def _double(value: float, part: str) -> str:
-    if value - value != 0:  # NaN or an infinity
-        raise PackageError(f"{part}: a number that is none")
-    return repr(value)
-
-
 def _short_number(raw: int) -> float:
     """A number kept in 32 bits (``RkNumber``)."""
     if raw & 2:
@@ -219,63 +155,6 @@ def _short_number(raw: int) -> float:
     else:
         value = _F64.unpack(b"\0\0\0\0" + _U32.pack(raw & 0xFFFFFFFC))[0]
     return value / 100 if raw & 1 else value
-
-
-def _color(f: Fields) -> Color | None:
-    """A color's 8 bytes; ``None`` for the automatic one."""
-    kind = f.u8() >> 1
-    index = f.u8()
-    tint = f.i16() / 0x7FFF
-    red, green, blue, alpha = f.take(4)
-    if kind == 1:
-        return Color("indexed", str(index), tint)
-    if kind == 2:
-        return Color("rgb", f"{alpha:02X}{red:02X}{green:02X}{blue:02X}", tint)
-    if kind == 3:
-        return Color("theme", str(index), tint)
-    return None
-
-
-def _font(data: bytes, part: str) -> Font:
-    f = Fields(data, part)
-    height, flags, weight, raised = f.u16(), f.u16(), f.u16(), f.u16()
-    underline, family, charset = f.u8(), f.u8(), f.u8()
-    f.skip(1)
-    color = _color(f)
-    scheme = f.u8()
-    return Font(
-        _limited(f.text(), part, "a font's name"), height / 20, weight >= 700, bool(flags & 0x02),
-        bool(flags & 0x08), bool(flags & 0x10), bool(flags & 0x20), bool(flags & 0x40),
-        bool(flags & 0x80), underline, raised, family, charset, scheme, color,
-    )  # fmt: skip
-
-
-_APPLIED = ("applyNumberFormat", "applyFont", "applyAlignment", "applyBorder", "applyFill",
-            "applyProtection")  # fmt: skip
-_WRITTEN = ("applyNumberFormat", "applyFont", "applyFill", "applyBorder", "applyAlignment",
-            "applyProtection")  # fmt: skip
-
-
-def _cell_format(data: bytes, part: str) -> tuple[CellFormat, bool, bool]:
-    """A format, and whether it has an alignment or a protection, which are not converted."""
-    f = Fields(data, part)
-    parent, number, font = f.u16(), f.u16(), f.u16()
-    f.skip(4)  # the fill and the border
-    rotation, indent = f.u8(), f.u8()
-    bits, set_bits = f.u16(), f.u16()
-    own = parent == _NO_PARENT  # a style's own format, where a set bit leaves a part out
-    applied = {
-        name: not own for k, name in enumerate(_APPLIED) if set_bits >> k & 1
-    }  # what an xlsx file writes too: in a cell's format "1", in a style's "0"
-    return (
-        CellFormat(
-            number, font, None if own else parent,
-            tuple((name, applied[name]) for name in _WRITTEN if name in applied),
-            bool(bits & 0x8000), bool(bits & 0x4000),
-        ),
-        bool(rotation or indent or bits & 0x0DFF != 0x0010),
-        bits & 0x3000 != 0x1000,
-    )  # fmt: skip
 
 
 class BinaryPackage(Package):
@@ -472,7 +351,7 @@ class BinaryPackage(Package):
         part = self._workbook
         book = _Book()
         out = book.left_out
-        blocks, single, silent = _maps("workbook")
+        blocks, single, silent = kinds("workbook")
         head: list[str] = []
         books = 0
         ended = False
@@ -480,12 +359,12 @@ class BinaryPackage(Package):
         try:
             for kind, data in self._records(part):
                 if inside is not None:
-                    inside = _within(inside, kind)
+                    inside = within(inside, kind)
                 elif kind == 156:
                     f = Fields(data, part)
                     state, number = f.u32(), f.u32()
                     rid = f.text()
-                    name = _limited(f.text(), part, "a sheet's name")
+                    name = limited(f.text(), part, "a sheet's name")
                     states = ("visible", "hidden", "veryHidden")
                     book.sheets.append((name, states[min(state, 2)], number, rid))
                 elif kind == 39:
@@ -510,7 +389,7 @@ class BinaryPackage(Package):
                 elif kind == 361:
                     if not book.links:
                         raise PackageError(f"{part}: a name behind no link")
-                    name = _limited(Fields(data, part).text(), part, "a name")
+                    name = limited(Fields(data, part).text(), part, "a name")
                     book.links[-1].names.append(name)
                 elif kind == 362:
                     count = Fields(data, part).u32()
@@ -520,7 +399,7 @@ class BinaryPackage(Package):
                 elif kind == 132:
                     ended = True
                 elif kind in blocks:
-                    inside = _opened(blocks, kind, out)
+                    inside = opened(blocks, kind, out)
                 elif kind in single:
                     out.add(single[kind])
                 elif kind not in silent:
@@ -549,6 +428,8 @@ class BinaryPackage(Package):
         for defined in book.names:
             if defined.flags & _Name.FUTURE or defined.name.startswith("_xlfn."):
                 continue  # how the format calls a function newer than it: no name of the workbook
+            if not defined.tokens and not defined.flags & _Name.MACRO:
+                continue  # a table's name, which stands here too (capture binary_twins)
             if defined.flags & _Name.MACRO:
                 left_out.add("definedNames/definedName")
             try:
@@ -661,7 +542,7 @@ class BinaryPackage(Package):
         """The styles' fonts, which a string's runs name by number."""
         for kind, target, external in self._related.values():
             if kind.endswith("/styles") and not external and self._zip_has(target):
-                return [_font(d, target) for k, d in self._records(target) if k == 43]
+                return [read_font(d, target) for k, d in self._records(target) if k == 43]
         return []
 
     def _zip_has(self, part: str) -> bool:
@@ -679,94 +560,15 @@ class BinaryPackage(Package):
             found = self._run_fonts[number] = self._fonts[number].xml("rFont")
         return found
 
-    # Styles -----------------------------------------------------------------------------------
-
     def _styles_xml(self, part: str) -> Iterator[str]:
-        out = NotRead("styleSheet")
-        blocks, single, silent = _maps("styleSheet")
-        formats: dict[int, str] = {}
-        fonts: list[Font] = []
-        lists: dict[int, list[CellFormat]] = {617: [], 626: []}
-        cells: list[CellFormat] | None = None
-        counts = dict.fromkeys((45, 46, 48, 507, 510), 0)
-        newer = False  # inside alternate content that Excel 2016 and later read
-        ended = False
-        inside: tuple[int, int, int] | None = None
-        for kind, data in self._records(part):
-            if inside is not None:
-                inside = _within(inside, kind)
-            elif kind == 44:
-                f = Fields(data, part)
-                number = f.u16()
-                code = f.text()
-                if not newer or number not in formats:
-                    formats[number] = code
-            elif kind == 43:
-                fonts.append(_font(data, part))
-            elif kind in lists:
-                cells = lists[kind]
-            elif kind in (618, 627):
-                cells = None
-            elif kind == 47:
-                if cells is None:
-                    raise PackageError(f"{part}: a cell format outside its list")
-                cell_format, aligned, protected = _cell_format(data, part)
-                cells.append(cell_format)
-                if aligned:
-                    out.add("cellXfs/xf/alignment")
-                if protected:
-                    out.add("cellXfs/xf/protection")
-            elif kind in counts:
-                counts[kind] += 1
-            elif kind == 37:
-                f = Fields(data, part)
-                newer = any(f.u32() & 0xFFFF > 0x1000 for _ in range(f.u16()))
-            elif kind == 38:
-                newer = False
-            elif kind == 279:
-                ended = True
-            elif kind in blocks:
-                inside = _opened(blocks, kind, out)
-            elif kind in single:
-                out.add(single[kind])
-            elif kind not in silent:
-                out.add("record")
-        if not ended or inside is not None:
-            raise PackageError(f"{part}: the part ends before the styles do")
-        # the first two fills, the first border and one named style are in every workbook
-        for kind, path, usual in (
-            (45, "fills", 2), (46, "borders", 1), (48, "cellStyles", 1), (507, "dxfs", 0),
-            (510, "tableStyles", 0),
-        ):  # fmt: skip
-            if counts[kind] > usual:
-                out.add(path, counts[kind] - usual)
-        yield f"{HEAD}<styleSheet {NAMESPACES}>"
-        if formats:
-            yield f'<numFmts count="{len(formats)}">'
-            for number, code in formats.items():
-                yield f'<numFmt numFmtId="{number}" formatCode="{attribute(code)}"/>'
-            yield "</numFmts>"
-        yield f'<fonts count="{len(fonts)}">'
-        for font in fonts:
-            yield f"<font>{font.xml()}</font>"
-        yield (
-            '</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill>'
-            '<patternFill patternType="gray125"/></fill></fills><borders count="1"><border>'
-            "<left/><right/><top/><bottom/><diagonal/></border></borders>"
-        )
-        for kind, name in ((626, "cellStyleXfs"), (617, "cellXfs")):
-            yield f'<{name} count="{len(lists[kind])}">'
-            for cell_format in lists[kind]:
-                yield cell_format.xml()
-            yield f"</{name}>"
-        yield out.xml() + "</styleSheet>"
+        return styles_xml(self._records(part), part)
 
     # Metadata ---------------------------------------------------------------------------------
 
     def _metadata_xml(self, part: str) -> Iterator[str]:
         """What cells say beside their value: a dynamic array's formula, a rich value."""
         out = NotRead("metadata")
-        blocks, _, silent = _maps("metadata")
+        blocks, _, silent = kinds("metadata")
         xda = "http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray"
         xlrd = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata"
         yield f'{HEAD}<metadata {NAMESPACES} xmlns:xda="{xda}" xmlns:xlrd="{xlrd}"><metadataTypes>'
@@ -775,7 +577,7 @@ class BinaryPackage(Package):
         inside: tuple[int, int, int] | None = None
         for kind, data in self._records(part):
             if inside is not None:
-                inside = _within(inside, kind)
+                inside = within(inside, kind)
             elif kind == 335:
                 if not types_open:
                     raise PackageError(f"{part}: a type of metadata after the types")
@@ -806,11 +608,17 @@ class BinaryPackage(Package):
             elif kind == 53 and block == "bk":
                 yield "</extLst></bk>"
                 block = ""
-            elif kind == 4096 and block == "bk":
-                yield '<ext><xda:dynamicArrayProperties fDynamic="1"/></ext>'
-            elif kind == 5002 and block == "bk":
+            elif kind == 4097 and block == "bk":
+                # Excel writes what these two pairs of records say in the closing one (capture
+                # binary_twins); [MS-XLSB] 2.4.60 and 2.4.195 describe the opening one so
+                flags = Fields(data, part).u16()
+                yield (
+                    f'<ext><xda:dynamicArrayProperties fDynamic="{flags & 1}" '
+                    f'fCollapsed="{flags >> 1 & 1}"/></ext>'
+                )
+            elif kind == 5003 and block == "bk":
                 yield f'<ext><xlrd:rvb i="{Fields(data, part, 4).u32()}"/></ext>'
-            elif kind in (35, 36, 4097, 5003):
+            elif kind in (35, 36, 4096, 5002):
                 continue
             elif kind == 51 and block and block != "bk":
                 f = Fields(data, part)
@@ -820,7 +628,7 @@ class BinaryPackage(Package):
             elif kind == 333:
                 ended = True
             elif kind in blocks:
-                inside = _opened(blocks, kind, out)
+                inside = opened(blocks, kind, out)
             elif kind not in silent:
                 out.add("record")
         if not ended or future or block or inside is not None:
@@ -854,7 +662,7 @@ class BinaryPackage(Package):
         yield f"{out.xml()}</{root}>"
 
     def _sheet_body(self, part: str, out: NotRead) -> Iterator[str]:
-        blocks, single, silent = _maps("worksheet")
+        blocks, single, silent = kinds("worksheet")
         text_of = self._decoder.text
         sheet = self._positions.get(part)
         columns: dict[int, str] = {}
@@ -871,6 +679,7 @@ class BinaryPackage(Package):
         tag = formula = value = ""
         kept: tuple[int, int] | None = None
         own = (0, 0)
+        always = ""  # what the cell's formula says of being calculated on every pass
         # where a formula is kept -> the number of a shared one, None for an array's, -1 for one
         # that is not read
         anchors: dict[tuple[int, int], int | None] = {}
@@ -889,14 +698,14 @@ class BinaryPackage(Package):
                 if number == -1:
                     out.add("sheetData/row/c/f")
                 elif number is not None:
-                    formula = f'<f t="shared" si="{number}"/>'
+                    formula = f'<f t="shared"{always} si="{number}"/>'
                 kept = None
             add(f"{tag}{formula}{value}")
             tag = formula = ""
 
         for kind, data in self._records(part):
             if inside is not None:
-                inside = _within(inside, kind)
+                inside = within(inside, kind)
                 continue
             if kind <= 11 or kind == 62:
                 if stage != 1:
@@ -939,11 +748,11 @@ class BinaryPackage(Package):
                     value = f"<v>{_U32.unpack_from(data, 8)[0]}</v></c>"
                 elif kind == 5:
                     tag += ">"
-                    value = f"<v>{_double(_F64.unpack_from(data, 8)[0], part)}</v></c>"
+                    value = f"<v>{double(_F64.unpack_from(data, 8)[0], part)}</v></c>"
                 elif kind == 2:
                     tag += ">"
                     value = (
-                        f"<v>{_double(_short_number(_U32.unpack_from(data, 8)[0]), part)}</v></c>"
+                        f"<v>{double(_short_number(_U32.unpack_from(data, 8)[0]), part)}</v></c>"
                     )
                 elif kind == 1:
                     tag += ">"
@@ -969,13 +778,13 @@ class BinaryPackage(Package):
                         value = f"<v>{ERRORS[code]}</v></c>"
                     elif kind == 9:
                         tag += ">"
-                        value = f"<v>{_double(f.f64(), part)}</v></c>"
+                        value = f"<v>{double(f.f64(), part)}</v></c>"
                     else:
                         text = f.text()
                         tag += ' t="str">'
                         value = f"<v{preserved(text)}>{escaped(text)}</v></c>"
                     if kind >= 8:
-                        always = ' ca="1"' if f.u16() & 2 else ""
+                        always = ' ca="1"' if f.u16() & 2 else ""  # the cell's own
                         tokens, extra = f.formula()
                         if tokens[:1] == b"\x01":
                             kept = _U32.unpack_from(tokens, 1)[0], _U32.unpack_from(extra, 0)[0]
@@ -993,16 +802,16 @@ class BinaryPackage(Package):
                     raise PackageError(f"{part}: a formula for several cells after none of them")
                 where = _box(data, part)
                 f = Fields(data, part, 16)
-                always = ' ca="1"' if kind == 426 and f.u8() & 1 else ""
+                whole = ' aca="1"' if kind == 426 and f.u8() & 1 else ""
                 tokens, extra = f.formula()
                 try:
                     if kind == 426:
                         text = text_of(tokens, extra, sheet=sheet)
-                        form = f't="array" ref="{where}"{always}'
+                        form = f't="array" ref="{where}"{whole}{always}'
                         anchors[own] = None
                     else:
                         text = text_of(tokens, extra, sheet=sheet, base=own)
-                        form = f't="shared" ref="{where}" si="{shared}"'
+                        form = f't="shared" ref="{where}"{always} si="{shared}"'
                         anchors[own] = shared
                         shared += 1
                     formula = f"<f {form}{preserved(text)}>{escaped(text)}</f>"
@@ -1018,7 +827,7 @@ class BinaryPackage(Package):
             elif kind in (49, 50):
                 number = _U32.unpack_from(data, 0)[0]
                 metadata += f' {"cm" if kind == 49 else "vm"}="{number}"'
-                if len(metadata) > _LONGEST_NAME:
+                if len(metadata) > LONGEST_NAME:
                     raise PackageError(f"{part}: a cell with its metadata given again")
             elif kind == 145:
                 if stage:
@@ -1058,7 +867,7 @@ class BinaryPackage(Package):
                 if any(data[2:6]):  # Excel writes the record for a sheet that is not protected too
                     out.add("sheetProtection")
             elif kind in blocks:
-                inside = _opened(blocks, kind, out)
+                inside = opened(blocks, kind, out)
             elif kind in single:
                 out.add(single[kind])
             elif kind not in silent:
@@ -1072,34 +881,12 @@ def _rels(part: str) -> str:
     return posixpath.join(folder, "_rels", f"{base}.rels")
 
 
-def _maps(
-    root: str,
-) -> tuple[dict[int, tuple[str, int]], dict[int, str], frozenset[int]]:
-    return _BLOCKS[root], _SINGLE[root], _SILENT[root]
-
-
-def _opened(blocks: dict[int, tuple[str, int]], kind: int, out: NotRead) -> tuple[int, int, int]:
-    """A block that is left out, from its first record: its first and last, and how deep."""
-    path, last = blocks[kind]
-    out.add(path)
-    return kind, last, 1
-
-
-def _within(inside: tuple[int, int, int], kind: int) -> tuple[int, int, int] | None:
-    first, last, depth = inside
-    if kind == first:
-        return first, last, depth + 1
-    if kind != last:
-        return inside
-    return (first, last, depth - 1) if depth > 1 else None
-
-
 def _defined_name(data: bytes, part: str) -> _Name:
     f = Fields(data, part)
     flags = f.u32()
     f.skip(1)  # a macro's shortcut key
     scope = f.u32()
-    name = _limited(f.text(), part, "a defined name")
+    name = limited(f.text(), part, "a defined name")
     tokens, extra = f.formula()
     comment = f.wide()
     if flags & _Name.BUILT_IN and not name.startswith("_xlnm."):
@@ -1172,7 +959,7 @@ def _calculation(data: bytes, part: str) -> str:
     if count != 100:
         out += f' iterateCount="{count}"'
     if delta != 0.001:
-        out += f' iterateDelta="{_double(delta, part)}"'
+        out += f' iterateDelta="{double(delta, part)}"'
     for bit, name, on in (
         (0x08, "fullPrecision", False), (0x10, "calcCompleted", True),
         (0x20, "calcOnSave", False), (0x100, "forceFullCalc", True),
@@ -1305,11 +1092,9 @@ class _Names:
                         raise UnreadError("a link to another program (DDE or OLE)")
                 elif kind == 359:
                     f = Fields(data, part)
-                    sheets.extend(
-                        _limited(f.text(), part, "a sheet's name") for _ in range(f.u32())
-                    )
+                    sheets.extend(limited(f.text(), part, "a sheet's name") for _ in range(f.u32()))
                 elif kind == 577:
-                    names.append(_limited(Fields(data, part).text(), part, "a name"))
+                    names.append(limited(Fields(data, part).text(), part, "a name"))
             found = self._books[link.number] = _External(sheets, names)
         return found
 
@@ -1339,10 +1124,10 @@ class _Names:
                     number = f.u32()
                     f.skip(40)
                     f.wide()
-                    name = _limited(f.text(), part, "a table's name")
+                    name = limited(f.text(), part, "a table's name")
                 elif kind == 347:
                     f = Fields(data, part, 24)
                     f.wide()
-                    columns.append(_limited(f.text(), part, "a table column's name"))
+                    columns.append(limited(f.text(), part, "a table column's name"))
             out[number] = name, tuple(columns)
         return out

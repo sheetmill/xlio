@@ -81,7 +81,7 @@ def test_a_style_a_phonetic_flag_and_metadata():
         b.record(335, struct.pack("<II", 0, 120000) + b.text("XLDAPR")), b.record(336),
         b.record(339, struct.pack("<I", 1) + b.text("XLDAPR")), b.record(52), b.record(35,
         b"\0" * 4),
-        b.record(4096, b"\0" * 4), b.record(4097), b.record(36), b.record(53), b.record(340),
+        b.record(4096), b.record(4097, b"\1\0"), b.record(36), b.record(53), b.record(340),
         b.record(337, struct.pack("<II", 1, 1)), b.record(51, struct.pack("<III", 1, 1, 0)),
         b.record(338), b.record(333),
     ))  # fmt: skip
@@ -128,6 +128,8 @@ def test_an_array_formula():
     with opened(b.package(data)) as wb:
         first, second = wb[0].cells()
     assert (first.formula.text, first.formula.kind, first.formula.ref) == ("C1*3", "array", "A1:A2")
+    assert first.formula.attributes["aca"] == "1"
+    assert "ca" not in first.formula.attributes
     assert (second.value, second.formula) == (2.0, None)
 
 
@@ -175,6 +177,7 @@ def test_sheets_names_and_settings():
         + b.record(362, struct.pack("<I", 1) + struct.pack("<Iii", 0, 0, 0)) + b.record(354),
         names=b.name("_xlfn.XLOOKUP", b.ERROR_NAME, flags=0x2000B)
         + b.name("Block", area, comment="a <note>")
+        + b.name("ATable", b"")
         + b.name("Local", b"\x1f" + struct.pack("<d", 3.5), scope=1, flags=1)
         + b.name("Print_Area", area, scope=0, flags=0x20),
     )  # fmt: skip
@@ -212,6 +215,165 @@ def test_merges_dimension_and_formats():
         assert look.font.color.rgb == "FFFF0000"
         assert look.font.color.tint == pytest.approx(0.5, abs=1e-4)
         assert look.quote_prefix
+
+
+def styled(**parts) -> xlio.Styles:
+    with opened(b.package(b.sheet(b""), look=b.styles(**parts))) as wb:
+        return wb.styles
+
+
+def test_fills():
+    theme, window = b.color(3, 4, tint=0.4), b.color(1, 0x41)
+    stops = [(b.color(3, 0), 0.0), (b.color(2, rgb="0000FF"), 1.0)]
+    found = styled(after=b"".join((
+        b.record(603), b.fill(0), b.fill(1, b.color(2, rgb="FFFF00"), window),
+        b.fill(14, theme, b.color(1, 13)), b.fill(0x28, stops=stops, angle=45.0),
+        b.fill(0x28, stops=stops, path=True, edges=(0.5, 0.5, 0.25, 0.75)), b.record(604),
+    ))).fills  # fmt: skip
+    assert [f.pattern for f in found[:3]] == ["none", "solid", "lightUp"]
+    assert found[0].foreground is found[0].background is None
+    assert (found[1].foreground.rgb, found[1].background) == ("FFFFFF00", None)
+    assert (found[2].foreground.theme, found[2].background.indexed) == (4, 13)
+    assert found[2].foreground.tint == pytest.approx(0.4, abs=1e-4)
+    line, path = found[3:]
+    assert (line.type, line.degree) == ("linear", 45.0)
+    assert [(s.position, s.color.theme, s.color.rgb) for s in line.stops] == [
+        (0.0, 0, None), (1.0, None, "FF0000FF")
+    ]  # fmt: skip
+    assert (path.type, path.left, path.right, path.top, path.bottom) == (
+        "path",
+        0.5,
+        0.5,
+        0.25,
+        0.75,
+    )
+
+
+def test_borders():
+    red = b.color(2, rgb="FF0000")
+    (found,) = styled(after=b.border(3, top=(1, red), bottom=(6, b.color(0)), left=(13, red),
+                                     diagonal=(7, b.color(3, 5)))).borders  # fmt: skip
+    sides = [found.top, found.bottom, found.left, found.right, found.diagonal]
+    assert [s.style for s in sides] == ["thin", "double", "slantDashDot", "none", "hair"]
+    assert (found.top.color.rgb, found.bottom.color.auto, found.right.color) == (
+        "FFFF0000", True, None
+    )  # fmt: skip
+    assert (found.diagonal_up, found.diagonal_down, found.vertical) == (True, True, None)
+
+
+def test_alignment_protection_and_named_styles():
+    style = b"\x03\0\0\0\x05\0\x1a\0" + b.text("Good")
+    level = b"\0\0\0\0\x03\0\x01\x02" + b.text("RowLevel_3")
+    bits = 2 | 1 << 3 | 1 << 6 | 1 << 7 | 1 << 8 | 2 << 10 | 1 << 13
+    found = styled(cells=b.cell_format(bits=bits, applied=0x24, rotation=45, indent=2, fill=3,
+    border=4),
+                   after=b.record(619) + b.record(48, style) + b.record(48,
+                   level) + b.record(620))  # fmt: skip
+    usual, look = found.cell_formats
+    assert (usual.alignment, usual.protection) == (None, None)
+    a = look.alignment
+    assert (a.horizontal, a.vertical, a.text_rotation, a.indent) == ("center", "center", 45, 2)
+    assert (a.wrap_text, a.justify_last_line, a.shrink_to_fit, a.reading_order) == (
+        True, True, True, 2
+    )  # fmt: skip
+    assert (look.protection.locked, look.protection.hidden) == (False, True)
+    assert (look.fill_id, look.border_id) == (3, 4)
+    assert (look.apply_alignment, look.apply_protection, look.apply_font) == (True, True, None)
+    assert [(s.name, s.xf_id, s.builtin_id, s.hidden,
+    s.custom_builtin) for s in found.cell_styles] == [
+        ("Good", 3, 26, False, True), ("RowLevel_3", 0, 1, True, False)
+    ]  # fmt: skip
+
+
+def test_differential_formats():
+    blue = b.color(2, rgb="0000FF")
+    look = b.differential(
+        (0x19, struct.pack("<H", 400)), (0x1C, b"\1"), (0x1D, b"\0"), (0x1A, b"\x22\0"),
+        (0x1B, b"\1\0"), (0x24, struct.pack("<I", 210)), (0x18, b"\2\0A\0b\0"), (0x05, blue),
+        (0x25, b"\1"), (0x22, b"\2"), (0x23, b"\3"), (0x00, b"\1"), (0x02, blue),
+        (0x06, blue + b"\1\0"), (0x0B, blue + b"\7\0"), (0x0D, b"\1"), (0x0F, b"\2"), (0x12,
+        b"\3\0"),
+        (0x2A, b"\xff\xff"), (0x2B, b"\0"), (0x26, b"\1\x000\0"), (0x29, b"\xa4\0"),
+    )  # fmt: skip
+    steps = b.differential(
+        (0x03, struct.pack("<Iddddd", 0, 90.0, 0, 0, 0, 0)),
+        (0x04, b"\0\0" + struct.pack("<d", 0.0) + blue), (0x04, b"\0\0" + struct.pack("<d",
+        1.0) + blue),
+    )  # fmt: skip
+    first, second = styled(after=b.record(505) + look + steps + b.record(506)).differential_formats
+    f = first.font
+    assert (f.bold, f.italic, f.strike, f.underline, f.vert_align) == (
+        False, True, False, "doubleAccounting", "superscript"
+    )  # fmt: skip
+    assert (f.size, f.name, f.color.rgb, f.scheme, f.charset, f.family) == (
+        10.5, "Ab", "FF0000FF", "major", 2, 3
+    )  # fmt: skip
+    assert (first.fill.pattern, first.fill.foreground, first.fill.background.rgb) == (
+        "solid", None, "FF0000FF"
+    )  # fmt: skip
+    assert (first.border.top.style, first.border.vertical.style, first.border.left) == (
+        "thin", "hair", None
+    )  # fmt: skip
+    assert first.border.diagonal_up
+    a = first.alignment
+    assert (a.horizontal, a.vertical, a.indent, a.relative_indent) == ("center", None, 3, -1)
+    assert (first.protection.locked, first.protection.hidden) == (False, False)
+    assert (first.number_format_id, first.number_format) == (164, "0")
+    assert (second.fill.degree, [s.position for s in second.fill.stops]) == (90.0, [0.0, 1.0])
+    assert (second.font, second.border, second.alignment, second.protection) == (None,) * 4
+
+
+def test_a_differential_format_written_for_two_versions_is_one():
+    def alternate(record: bytes) -> bytes:
+        return b.record(37, struct.pack("<HI", 1, 0x0E02)) + record + b.record(38)
+
+    old, new, own = (b.differential((0x1C, bytes([k]))) for k in (0, 1, 0))
+    found = styled(after=b.record(505) + alternate(old) + alternate(new) + own + b.record(506))
+    assert [d.font.italic for d in found.differential_formats] == [True, False]
+
+
+def test_table_styles_and_colors():
+    head = struct.pack("<I", 1) + b.text("Mine") + b.text(None)
+    style = b"\x04\0" + struct.pack("<I", 2) + b.text("Mine")
+    look = b.record(505) + b.differential((0x1C, b"\1")) + b.record(506) + b.record(508, head)
+    look += b.record(510, style) + b.record(512, struct.pack("<III", 5, 2, 0))
+    look += b.record(512, struct.pack("<III", 27, 1, b.NONE)) + b.record(511) + b.record(509)
+    look += b.record(473) + b.record(565) + b.record(475, b"\x11\x22\x33\0") + b.record(566)
+    look += b.record(569) + b.record(572, b.color(2, rgb="445566")) + b.record(570) + b.record(474)
+    found = styled(after=look)
+    assert found.table_styles.default_table_style == "Mine"
+    (mine,) = found.table_styles.styles
+    assert (mine.name, mine.pivot, mine.table) == ("Mine", False, True)
+    assert [(e.type, e.size, e.dxf_id) for e in mine.elements] == [
+        ("firstRowStripe", 2, 0), ("pageFieldValues", 1, None)
+    ]  # fmt: skip
+    assert found.indexed_colors == ("00112233",)
+    assert [c.rgb for c in found.mru_colors] == ["FF445566"]
+    assert found.unparsed == ()
+
+
+@pytest.mark.parametrize(
+    ("record", "message"),
+    [
+        (b.fill(19), "fill 19"),
+        (b.fill(1, b.color(5)), "color of kind 5"),
+        (
+            b.record(45, struct.pack("<I", 0x28) + b"\0" * 60 + b"\xff" * 4),
+            "gradient of 4294967295",
+        ),
+        (b.border(0, top=(14, b.color(0))), "line 14"),
+        (b.differential((0x7F, b"")), "property of type 127"),
+        (b.differential((0x1A, b"\5\0")), "property of 5"),
+        (b.record(507, b"\0\0\0\0\1\0\x1c\0\3\0"), "shorter than its fields"),
+        (b.record(507, b"\0\0\0\0\xff\xff"), "shorter than its fields"),
+        (b.record(512, b"\0" * 12), "outside a style"),
+        (b.record(47, b"\0" * 16), "outside its list"),
+        (b.record(617) + b.cell_format(bits=0x1028) + b.record(618), "alignment 5"),
+    ],
+)
+def test_a_damaged_style(record, message):
+    with pytest.raises(PackageError, match=message):
+        styled(after=record)
 
 
 def test_the_package_gives_its_parts_as_an_xlsx_file_has_them():
@@ -299,27 +461,14 @@ def test_what_a_sheet_has_that_is_not_read_is_listed():
 def test_what_the_workbook_and_the_styles_have_that_is_not_read_is_listed():
     after = b.record(384) + b.record(386) + b.record(387) + b.record(385) + b.record(534)
     book = b.workbook(("S", 0), after=b.record(135) + b.record(158) + b.record(136) + after)
-    look = b.styles(
-        cells=b.cell_format(bits=0x1011) + b.cell_format(bits=0x0010),
-        after=b"".join((
-            b.record(603), b.record(45) * 3, b.record(604), b.record(613), b.record(46),
-            b.record(614),
-            b.record(619), b.record(48) * 4, b.record(620), b.record(505), b.record(507),
-            b.record(506),
-            b.record(473), b.record(475), b.record(474),
-        )),
-    )  # fmt: skip
+    look = b.styles(after=b.record(35, b"\0" * 4) + b.record(1131) + b.record(36) + b.record(9999))
     with opened(b.package(b.sheet(b""), book=book, look=look)) as wb:
         assert left_out(wb.unparsed) == {
             "workbook/bookViews": 1, "workbook/pivotCaches": 1, "workbook/workbookProtection": 1
         }  # fmt: skip
         assert wb.protection is None
         assert wb.views == ()
-        assert left_out(wb.styles.unparsed) == {
-            "styleSheet/cellXfs/xf/alignment": 1, "styleSheet/cellXfs/xf/protection": 1,
-            "styleSheet/colors": 1, "styleSheet/fills": 1, "styleSheet/cellStyles": 3,
-            "styleSheet/dxfs": 1,
-        }  # fmt: skip
+        assert left_out(wb.styles.unparsed) == {"styleSheet/extLst": 1, "styleSheet/record": 1}
 
 
 def test_a_formula_that_is_not_read_is_listed_and_its_value_kept():

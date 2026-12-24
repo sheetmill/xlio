@@ -199,7 +199,8 @@ def local(tag: str) -> str:
 
 NOT_READ = "urn:xlio:not-read"
 """The namespace of the elements that stand, in a part converted from a binary workbook, for what
-the conversion leaves out. Their ``path`` says where an xlsx file has it."""
+the conversion leaves out. Their ``path`` says where an xlsx file has it and ``count`` how many
+there are; they stand for binary records and hold nothing of what the file says."""
 
 
 def not_read(element: ET.Element) -> Unparsed | None:
@@ -290,8 +291,9 @@ class Unparsed:
     Attributes:
         path: Where it stands, as local names from the part's root (``worksheet/phoneticPr``).
         element: The element and everything inside it. For what a binary workbook holds and xlio
-            does not read, an element of xlio's own (namespace ``urn:xlio:not-read``) whose
-            ``count`` says how many there are.
+            does not read, an element of xlio's own (namespace ``urn:xlio:not-read``) with two
+            attributes: ``path``, as above, and ``count``, how many there are. It stands for
+            binary records and holds none of the file's content: there is nothing in it to parse.
     """
 
     path: str
