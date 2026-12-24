@@ -13,13 +13,23 @@ import math
 import re
 import xml.etree.ElementTree as ET
 import xml.parsers.expat
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import BinaryIO, Literal, TypeVar
 
 from xlio._package import PackageError
 from xlio._tables import TableStyle, TableStyles, read_table_styles
-from xlio._types import Color, Unparsed, choice, finite, flag, integer, local, unsigned
+from xlio._types import (
+    Color,
+    Unparsed,
+    choice,
+    finite,
+    flag,
+    integer,
+    local,
+    not_read,
+    unsigned,
+)
 
 __all__ = [
     "Alignment",
@@ -174,7 +184,7 @@ def _val_flag(element: ET.Element | None) -> bool | None:
     return None if element is None else flag(element.get("val"), True)
 
 
-def _children(element: ET.Element) -> dict[str, ET.Element]:
+def _children(element: Iterable[ET.Element]) -> dict[str, ET.Element]:
     found: dict[str, ET.Element] = {}
     for child in element:
         found.setdefault(local(child.tag), child)
@@ -999,7 +1009,8 @@ def read_styles(root: ET.Element, part: str) -> Styles:
     Raises:
         PackageError: A font size Excel refuses.
     """
-    c = _children(root)
+    left_out = {e: u for e in root if (u := not_read(e)) is not None}
+    c = _children(e for e in root if e not in left_out)
     formats: dict[int, str] = {}
     if "numFmts" in c:
         for fmt in c["numFmts"]:
@@ -1045,7 +1056,9 @@ def read_styles(root: ET.Element, part: str) -> Styles:
         elif name == "mruColors":
             mru.extend(Color.read(e) for e in group)
     unparsed = tuple(
-        Unparsed(f"styleSheet/{local(e.tag)}", e) for e in root if local(e.tag) not in _MODELED
+        left_out.get(e) or Unparsed(f"styleSheet/{local(e.tag)}", e)
+        for e in root
+        if e in left_out or local(e.tag) not in _MODELED
     )
     return Styles(
         formats,

@@ -36,6 +36,7 @@ from xlio._types import (
     flag,
     integer,
     local,
+    not_read,
     outline_level,
     ranges,
     sheet_outline_level,
@@ -763,6 +764,10 @@ def _records(
     printing: dict[str, ET.Element] = {}
     extensions: list[Extension] = []
     for i, child in enumerate(children):
+        left_out = not_read(child)
+        if left_out is not None:
+            unparsed.append(left_out)
+            continue
         name = local(child.tag)
         if name in _HEAD and i in after:
             # Excel refuses a head record written after the cells (capture views).

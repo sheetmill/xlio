@@ -80,8 +80,8 @@ Only when asked:
 
 `patch` raises before writing anything, and the target is left as it was, when:
 
-- the source is one {func}`xlio.open` refuses (not a package, encrypted, a binary workbook, a DTD,
-  past the limits given);
+- the source is one {func}`xlio.open` refuses (not a package, encrypted, a DTD, past the limits
+  given), or a binary workbook (`.xlsb`), which `xlio.open` reads;
 - a sheet it must rewrite has two conditional-formatting extensions, which Excel refuses (capture
   `cf_ext_twice`), or has no `sheetData`, or a part it must rewrite is not UTF-8;
 - `metadata.xml` cannot be extended for a rich-value error (another namespace bound to its

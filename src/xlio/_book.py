@@ -130,6 +130,16 @@ def _attr(element: object, local: str) -> str | None:
     return None
 
 
+def _main_part(package: Package) -> str:
+    """The workbook part, by the package's own relationships."""
+    for kind, target, external in package.relationships("").values():
+        if kind.endswith("/officeDocument") and not external:
+            if target not in package.names:
+                break
+            return target
+    raise PackageError("the package has no workbook part")
+
+
 class Book:
     """An xlsx workbook opened for reading. Use as a context manager, or ``close`` it."""
 
@@ -137,8 +147,12 @@ class Book:
         self,
         source: str | os.PathLike[str] | BinaryIO,
         limits: ReadLimits | None = None,
+        *,
+        binary: bool = False,
     ) -> None:
+        """``binary``: a binary workbook (``.xlsb``) is read, converted; else it is refused."""
         self._package = Package(source, limits or ReadLimits())
+        self._binary = binary
         try:
             self._load()
         except BaseException:
@@ -169,17 +183,16 @@ class Book:
 
     def _load(self) -> None:
         package = self._package
-        root_rels = package.relationships("")
-        workbook = next(
-            (
-                t
-                for typ, t, ext in root_rels.values()
-                if typ.endswith("/officeDocument") and not ext
-            ),
-            None,
-        )
-        if workbook is None or workbook not in package.names:
-            raise PackageError("the package has no workbook part")
+        workbook = _main_part(package)
+        if workbook.lower().endswith(".bin"):
+            if not self._binary:
+                raise PackageError(
+                    "a binary workbook (.xlsb), which xlio reads (xlio.open) and does not change"
+                )
+            from xlio._binary._xlsb import BinaryPackage
+
+            package = self._package = BinaryPackage(package, workbook)
+            workbook = _main_part(package)
         self.workbook_part = workbook
         rels = package.relationships(workbook)
         root = package.xml(workbook)

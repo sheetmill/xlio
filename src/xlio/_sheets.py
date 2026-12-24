@@ -57,6 +57,7 @@ from xlio._book import Book
 from xlio._edit import PackageEdit
 from xlio._layout import SheetFormat, new_format
 from xlio._package import ReadLimits
+from xlio._quote import quoted as _quoted
 from xlio._restyle import ColorSpec, color_element
 from xlio._write import attribute_escape, formula_escape, with_attrs
 from xlio.ns import DRAWING
@@ -1047,24 +1048,6 @@ class BookEdit:
             app = _app(edit.read("docProps/app.xml"), shown, ranges, charts)
             if app != edit.read("docProps/app.xml"):
                 edit.set("docProps/app.xml", app)
-
-
-def _quoted(sheet: str) -> str:
-    r"""A sheet's name as Excel titles a name scoped to it in ``docProps/app.xml``.
-
-    Plain when it starts with a letter (any script's) or ``_`` and holds only letters, digits,
-    ``_`` and ``.``, and is no cell reference in A1 or R1C1 form; otherwise quoted, a quote in it
-    doubled (capture ``name_titles``, both platforms: ``'Other sheet'``, ``'O''Neil'``, ``'1st'``,
-    ``'A1'``, ``'R2C3'``, ``'Tab-x'``; ``Ünïcode``, ``_under``, ``a.b`` plain). A leading ``\``
-    is taken as plain, as a defined name may start with one; not captured.
-    """
-    plain = re.fullmatch(r"[^\W\d][\w.]*|\\[\w.]*", sheet) is not None
-    a1 = re.fullmatch(r"([A-Za-z]{1,3})(\d+)", sheet)
-    if a1 and _letters_value(a1[1]) <= _COLUMN_LIMIT and 1 <= int(a1[2]) <= _ROW_LIMIT:
-        plain = False
-    if re.fullmatch(r"[Rr]\d*(?:[Cc]\d*)?|[Cc]\d*", sheet):
-        plain = False
-    return sheet if plain else "'" + sheet.replace("'", "''") + "'"
 
 
 def _is_selected(stream: BinaryIO) -> bool:

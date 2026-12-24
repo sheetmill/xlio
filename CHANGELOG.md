@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `xlio.open` and `xlio.check` read binary workbooks (`.xlsb`), as the xlsx file of the same workbook
+  reads: sheets with their names and states, every kind of cell, formulas (shared, array and data
+  table ones, references to other sheets and workbooks, table references, functions newer than the
+  format), shared strings with their runs and phonetic guides, number formats, fonts, defined names,
+  merged ranges, calculation settings and the metadata of dynamic arrays and rich values. The parts
+  are converted as they are read, so memory stays flat, and what is read and what it becomes both
+  count against `ReadLimits`. Fills, borders, alignment, sizes, views, conditional formats,
+  validation, hyperlinks, notes, tables, drawings, charts and pivot tables are not read yet: each
+  is listed in `Sheet.unparsed`, `Workbook.unparsed` or `Styles.unparsed` by the path an xlsx file
+  has it at. `xlio.edit` and `xlio.patch` refuse a binary workbook, as before.
+
+### Changed
+- A package is taken for a binary workbook by what its relationships say its workbook part is, no
+  longer by holding a part named `xl/workbook.bin`.
+
 ## [0.12.0] - 2026-12-21
 
 A dependent pinned to `xlio==0.11.*` moves to `xlio==0.12.*` to use what is added below: what

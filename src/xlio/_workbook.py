@@ -68,7 +68,7 @@ from xlio._structure import (
 from xlio._styles import Styles, check_font_sizes, count_cell_formats, read_styles
 from xlio._tables import AutoFilter, SortState, Table, read_table
 from xlio._theme import Theme, read_theme
-from xlio._types import Unparsed, choice, flag, integer, local, unsigned
+from xlio._types import Unparsed, choice, flag, integer, local, not_read, unsigned
 
 __all__ = [
     "BookView",
@@ -285,7 +285,7 @@ class Parts:
 
     def __iter__(self) -> Iterator[str]:
         """Part names in archive order."""
-        return (info.filename for info in self._package.infos())
+        return iter(self._package.order())
 
     def __len__(self) -> int:
         return len(self._package.names)
@@ -297,7 +297,7 @@ class Parts:
         """A part's decompressed size, as the archive states it (and reading verifies)."""
         if name not in self._package.names:
             raise KeyError(name)
-        return next(i.file_size for i in self._package.infos() if i.filename == name)
+        return self._package.size(name)
 
     def open(self, name: str) -> BinaryIO:
         """A part as a stream; ``KeyError`` when there is none by that name."""
@@ -1106,16 +1106,17 @@ class Workbook:
     @functools.cached_property
     def unparsed(self) -> tuple[Unparsed, ...]:
         """The workbook part's elements xlio does not model, whole and in file order."""
+        left_out = {e: u for e in self._book.root if (u := not_read(e)) is not None}
         return tuple(
-            Unparsed(f"workbook/{local(e.tag)}", e)
+            left_out.get(e) or Unparsed(f"workbook/{local(e.tag)}", e)
             for e in self._book.root
-            if local(e.tag) not in _WORKBOOK_MODELED
+            if e in left_out or local(e.tag) not in _WORKBOOK_MODELED
         )
 
     @functools.cached_property
     def protection(self) -> WorkbookProtection | None:
         """The workbook's protection (``workbookProtection``), or ``None``."""
-        found = [e for e in self._book.root if local(e.tag) == "workbookProtection"]
+        found = self._children("workbookProtection")
         return read_workbook_protection(found[0]) if found else None
 
     def _pivot_cache(self, part: str) -> PivotCache:
@@ -1310,7 +1311,7 @@ class Workbook:
         return read_styles(self.parts.xml(part), part) if part is not None else Styles()
 
     def _children(self, name: str) -> list[ET.Element]:
-        return [e for e in self._book.root if local(e.tag) == name]
+        return [e for e in self._book.root if local(e.tag) == name and not_read(e) is None]
 
     def _related(self, suffix: str) -> str | None:
         for r in self.parts.relationships(self.workbook_part):
@@ -1374,10 +1375,18 @@ class Workbook:
 def open(  # noqa: A001 - the module-level open() of zipfile's neighbors gzip and tarfile
     source: str | os.PathLike[str] | BinaryIO, *, limits: ReadLimits | None = None
 ) -> Workbook:
-    """Open an xlsx, xlsm, xltx or xltm file for reading.
+    """Open an xlsx, xlsm, xltx, xltm or xlsb file for reading.
 
     The package is checked before anything is parsed (part count and sizes, compression
     methods, encryption, names used twice); then the workbook part is read.
+
+    A binary workbook (``.xlsb``) is read as the xlsx file of the same workbook would be: its
+    binary parts are converted to XML ones as they are read, and :attr:`Workbook.parts` gives them
+    so, under an xlsx file's names. Read are its sheets with their cells, formulas and merged
+    ranges, the shared strings, number formats, fonts, defined names and calculation settings.
+    What else it holds is listed as not read: :attr:`Sheet.unparsed`, :attr:`Workbook.unparsed` and
+    ``Styles.unparsed`` name each such thing by the path an xlsx file has it at
+    (``worksheet/conditionalFormatting``). ``xlio.edit`` and :func:`patch` refuse such a workbook.
 
     Args:
         source: A path, or a binary file open for reading and seekable (left open).
@@ -1388,7 +1397,7 @@ def open(  # noqa: A001 - the module-level open() of zipfile's neighbors gzip an
             file included), or a part is refused.
         LimitError: The package exceeds ``limits``.
     """
-    return Workbook(Book(source, limits))
+    return Workbook(Book(source, limits, binary=True))
 
 
 def check(source: str | os.PathLike[str] | BinaryIO, *, limits: ReadLimits | None = None) -> None:
@@ -1406,13 +1415,14 @@ def check(source: str | os.PathLike[str] | BinaryIO, *, limits: ReadLimits | Non
     Known limits: xlio does not parse formulas, so a file Excel repairs because a formula does
     not parse (a conditional format's, for one: Excel removes the format) passes this check; and
     chart parts are not read, so one Excel refuses passes too (a ``scatterStyle`` of ``none``,
-    capture ``chart_left_out``).
+    capture ``chart_left_out``). Of a binary workbook (``.xlsb``) what xlio reads is checked; what
+    Excel refuses in one was not captured.
 
     Raises:
         PackageError: The file is refused, or Excel would repair it.
         LimitError: The package exceeds ``limits``.
     """
-    with Book(source, limits) as book:
+    with Book(source, limits, binary=True) as book:
         package = book.package
         for name in sorted(package.names):
             with package.part(name) as f:

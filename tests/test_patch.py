@@ -8,11 +8,12 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from capture import vba
+from capture import binary_parts, fixtures, vba
 from capture.identity import allowed, identities
 from capture.paths import HOME_PATH, LOGIN
 
 import xlio
+from tests import biff12
 from tests.test_read import package
 from tests.test_write import ROWS, raw_entries, sheet_xml
 
@@ -117,7 +118,9 @@ def test_a_file_saved_by_excel_keeps_every_other_part(tmp_path):
 
 # Committed workbooks ----------------------------------------------------------------------------
 
-COMMITTED = sorted(p for x in ("*.xlsx", "*.xlsm") for p in Path(__file__).parent.rglob(x))
+COMMITTED = sorted(
+    p for x in ("*.xlsx", "*.xlsm", "*.xlsb") for p in Path(__file__).parent.rglob(x)
+)
 TOOLS = {b"", b"openpyxl", b"XlsxWriter"}  # creators that name a library, not a person
 PLACEHOLDER = b"Writer"
 
@@ -137,6 +140,8 @@ def problems(data: bytes) -> list[str]:
             texts = [(name, body)]
             if body.startswith(vba.SIGNATURE):
                 texts += [(f"{name} {stream}", text) for stream, text in vba.texts(body)]
+            # A binary workbook's text, and some of a VBA project's, is UTF-16.
+            texts += [(f"{name} (UTF-16)", text) for text in binary_parts.narrowed(body)]
             for where, text in texts:
                 if HOME_PATH.search(text):
                     found.append(f"{where}: a home-directory path")
@@ -170,7 +175,7 @@ def problems(data: bytes) -> list[str]:
                 for a in re.findall(rb"<author>([^<]*)</author>", body)
                 if a not in (b"", PLACEHOLDER) and not a.startswith(b"tc={")
             ]
-    return found
+    return found + binary_parts.people(data)
 
 
 def test_every_committed_workbook_is_checked():
@@ -194,3 +199,26 @@ def test_a_real_name_is_caught():
     assert problems(out.getvalue()) == [
         "xl/persons/person.xml: a person other than the placeholder"
     ]
+
+
+def test_a_path_and_a_person_in_binary_parts_are_caught_and_taken_out():
+    folder = biff12.record(37) + biff12.record(2071, biff12.text("/Users/x/Books/"))
+    folder += biff12.record(38)
+    notes = biff12.record(630) + biff12.record(632, biff12.text("Pat Example")) + biff12.record(631)
+    data = biff12.package(
+        biff12.sheet(biff12.row(0) + biff12.number(0, 1.0)),
+        book=biff12.workbook(("S", 0), after=folder),
+        parts={"xl/comments1.bin": notes},
+    )
+    assert problems(data) == [
+        "xl/workbook.bin (UTF-16): a home-directory path",
+        "xl/workbook.bin: absPath",
+        "xl/comments1.bin: author 'Pat Example'",
+    ]
+    kept = fixtures.strip(data)
+    assert problems(kept) == []
+    with zipfile.ZipFile(io.BytesIO(data)) as a, zipfile.ZipFile(io.BytesIO(kept)) as b:
+        assert b.namelist() == a.namelist()
+        name = "xl/worksheets/sheet1.bin"
+        assert b.read(name) == a.read(name)
+        assert b.read("xl/workbook.bin") == biff12.workbook(("S", 0))

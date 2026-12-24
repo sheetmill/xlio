@@ -247,12 +247,12 @@ class _Inflated(io.RawIOBase):
 class _Guarded(io.RawIOBase):
     """A part's decompressed bytes, counted, with the DTD check on the prolog."""
 
-    def __init__(self, raw: io.RawIOBase, name: str, package: Package) -> None:
+    def __init__(self, raw: io.RawIOBase, name: str, package: Package, *, xml: bool = True) -> None:
         self._raw = raw
         self._name = name
         self._package = package
         self._count = 0
-        self._prolog: _Prolog | None = _Prolog(name)
+        self._prolog: _Prolog | None = _Prolog(name) if xml else None
 
     def readable(self) -> bool:
         return True
@@ -325,8 +325,6 @@ class Package:
             raise LimitError(f"more than {self.limits.max_parts} parts")
         if len({i.filename for i in infos}) != len(infos):
             raise PackageError("the package names a part twice")
-        if any(i.filename == "xl/workbook.bin" for i in infos):
-            raise PackageError("a binary workbook (.xlsb), which xlio does not read")
         total = 0
         for info in infos:
             if info.file_size > self.limits.max_part_bytes:
@@ -370,15 +368,22 @@ class Package:
         if self._total > self.limits.max_total_bytes:
             raise LimitError(f"more than {self.limits.max_total_bytes} bytes in all")
 
-    def part(self, name: str) -> BinaryIO:
-        """A part for streaming, buffered and bounded."""
+    def order(self) -> list[str]:
+        """The parts' names, in archive order."""
+        return self._zip.namelist()
+
+    def part(self, name: str, *, xml: bool = True) -> BinaryIO:
+        """A part for streaming, buffered and bounded.
+
+        ``xml=False`` leaves out the look for a DTD, for a part of a binary workbook's records.
+        """
         name = self.name(name)
         if name not in self.names:
             raise KeyError(name)
         fp = self._zip.fp
         assert fp is not None
         raw = _Inflated(fp, self._zip.getinfo(name))
-        return io.BufferedReader(_Guarded(raw, name, self), _CHUNK)
+        return io.BufferedReader(_Guarded(raw, name, self, xml=xml), _CHUNK)
 
     def read(self, name: str) -> bytes:
         with self.part(name) as f:

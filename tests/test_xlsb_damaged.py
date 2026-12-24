@@ -1,0 +1,235 @@
+"""Binary workbooks cut short and altered: each reads, or is refused as a package is.
+
+A workbook that holds every record xlio converts is damaged one record at a time. Nothing may
+come out but a value or a ``PackageError``, within the watchdog's memory and time.
+"""
+
+from __future__ import annotations
+
+import io
+import struct
+import zipfile
+
+import pytest
+
+import xlio
+from tests import biff12 as b
+from tests.watchdog import bounded
+from xlio import PackageError
+from xlio._binary._records import MAX_RECORD, records
+
+
+def whole() -> dict[str, bytes]:
+    """A workbook's parts, with every record that is converted and most kinds of token."""
+    area = struct.pack("<BHIIHH", 0x3B, 0, 0, 3, 0, 1)
+    far = struct.pack("<BHIIHH", 0x3B, 1, 0, 3, 0, 1)
+    column = b"\x18\x19" + struct.pack("<HHIHH", 0, 1, 7, 1, 0)
+    links = b"".join((
+        b.record(353), b.record(357), b.record(355, b.text("rId80")), b.record(667),
+        b.record(361, b.text("ADDIN")), b.record(358), b.record(361, b.text("Here")),
+        b.record(362, struct.pack("<I", 4) + struct.pack("<Iii", 0, 0, 0)
+                 + struct.pack("<Iii", 1, 0, 0) + struct.pack("<Iii", 2, -2, -2)
+                 + struct.pack("<Iii", 1, -2, -2)),
+        b.record(354),
+    ))  # fmt: skip
+    names = (
+        b.name("_xlfn.XLOOKUP", b.ERROR_NAME, flags=0x2000B)
+        + b.name("Block", area, comment="note") + b.name("Local", area, scope=0)
+        + b.name("Mac", area, flags=8)
+    )  # fmt: skip
+    call = b"\x23\x01\0\0\0" + b.ref(0, 1) + b"\x42\x02\xff\0"
+    array = struct.pack("<II", 1, 2) + b"\0" + struct.pack("<d", 1.0) + b"\x01\x01\0x\0"
+    moved = struct.pack("<BIH", 0x4C, 0xFFFFFFFF, 0xC001)
+    kept = b.record(427, b.box(1, 2, 0, 0) + b.formula(moved))
+    several = b.record(426, b.box(1, 2, 1, 1) + b"\0" + b.formula(area))
+    first = b"".join((
+        b.row(0), b.cell(1, 0, style=1), b.cell(2, 1, struct.pack("<I", 7)), b.cell(3, 2, b"\x07"),
+        b.cell(4, 3, b"\x01"), b.number(4, 1.5), b.cell(6, 5, b.text("inline")),
+        b.cell(7, 6, struct.pack("<I", 1)), b.cell(62, 7, b"\0" + b.text("rich")),
+        b.cell(8, 8, b.text("t") + b"\0\0" + b.formula(call)), b.computed(9, 1.0, far),
+        b.cell(10, 10, b"\1\0\0" + b.formula(b"\x17\x02\0a\0b\0")),
+        b.cell(11, 11, b"\x2a\0\0" + b.formula(b"\x43\x03\0\0\0")),
+        b.computed(12, 1.0, b"\x60" + b"\0" * 14, array), b.computed(13, 1.0, column),
+        b.computed(14, 1.0, b"\x59\x02\0\x01\0\0\0" + b.ref(0, 0) + b"\x42\x02\xff\0"),
+        b.computed(15, 1.0, b"\x59\x03\0\x01\0\0\0"),
+        b.record(49, struct.pack("<I", 1)), b.number(16, 2.0),
+    ))  # fmt: skip
+    second = b"".join((
+        b.row(1), b.kept_with(0, 1.0, (1, 0)), kept, b.kept_with(1, 1.0, (1, 1)), several,
+        b.number(2, 1.0), b.record(428, b.box(1, 2, 2, 2) + struct.pack("<IIIIB", 0, 5, 0, 6, 3)),
+        b.row(2), b.kept_with(0, 1.0, (1, 0)), b.kept_with(1, 1.0, (1, 1)),
+    ))  # fmt: skip
+    after = b.record(177, struct.pack("<I", 1)) + b.record(176, b.box(4, 5, 0, 1)) + b.record(178)
+    after += b.record(461) + b.record(463, b"\0" * 9) + b.record(462) + b.record(535, b"\0" * 66)
+    sheet = b.sheet(
+        first + second, after, b.record(147, b"\0" * 9) + b.record(148, b.box(0, 5, 0, 9))
+    )
+    rich = b"\x03" + b.text("onetwo") + struct.pack("<IHHHH", 2, 2, 1, 4, 0)
+    rich += b.text("ab") + struct.pack("<IHHHHH", 1, 0, 1, 2, 1, 0x0A)
+    look = b.styles(
+        fonts=b.font("Arial"), formats=b.record(44, struct.pack("<H", 164) + b.text("0.0")),
+        cells=b.record(37, struct.pack("<HIH", 1, 15, 0)[:6]) + b.record(38)
+        + b.cell_format(number=164, font=1, applied=3),
+    )  # fmt: skip
+    metadata = b"".join((
+        b.record(332), b.record(334, struct.pack("<I", 2)),
+        b.record(335, struct.pack("<II", 0, 0) + b.text("XLDAPR")),
+        b.record(335, struct.pack("<II", 0, 0) + b.text("XLRICHVALUE")), b.record(336),
+        b.record(339, struct.pack("<I", 1) + b.text("XLDAPR")), b.record(52), b.record(35,
+        b"\0" * 4),
+        b.record(4096, b"\0" * 4), b.record(4097), b.record(36), b.record(53), b.record(340),
+        b.record(339, struct.pack("<I", 1) + b.text("XLRICHVALUE")), b.record(52),
+        b.record(5002, b"\0" * 8), b.record(5003), b.record(53), b.record(340),
+        b.record(337, struct.pack("<II", 1, 1)), b.record(51, struct.pack("<III", 1, 1, 0)),
+        b.record(338), b.record(333),
+    ))  # fmt: skip
+    external = b.record(360, b"\0\0" + b.text("rId1") + b.text(None))
+    external += b.record(359, struct.pack("<I", 1) + b.text("Far")) + b.record(577, b.text("Name"))
+    listed = b.record(
+        343, b"\0" * 20 + struct.pack("<I", 7) + b"\0" * 40 + b.text(None) + b.text("T")
+    )
+    for column_name in ("k", "v"):
+        listed += b.record(347, b"\0" * 24 + b.text(None) + b.text(column_name))
+    data = b.package(
+        sheet,
+        book=b.workbook(("S", 0), links=links, names=names),
+        shared=b.strings(b.plain("one"), rich),
+        look=look,
+        parts={
+            "xl/externalLinks/externalLink1.bin": external + b.record(588),
+            "xl/tables/table1.bin": listed + b.record(344),
+            "xl/metadata.bin": metadata,
+            "xl/worksheets/_rels/sheet1.bin.rels": b.related(
+                ("rId1", "table", "../tables/table1.bin")),
+        },
+        more=(("rId80", "externalLink", "externalLinks/externalLink1.bin"),
+              ("rId81", "sheetMetadata", "metadata.bin")),
+    )  # fmt: skip
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        return {n: z.read(n) for n in z.namelist()}
+
+
+def read_all(parts: dict[str, bytes]) -> xlio.Workbook:
+    """Everything of the workbook that comes from a converted part."""
+    wb = xlio.open(io.BytesIO(b.packed(parts)), limits=xlio.ReadLimits.UNTRUSTED)
+    _ = wb.styles, wb.unparsed, wb.cell_metadata, wb.defined_names, wb.rich_strings
+    for sheet in wb.sheets:
+        _ = sheet.unparsed, sheet.merges, sheet.views, sheet.relationships
+        for _ in sheet.cells(rich=True):
+            pass
+        for _ in sheet.formulas():
+            pass
+    return wb
+
+
+PARTS = sorted(n for n in whole() if n.endswith(".bin"))
+
+
+def split(data: bytes) -> list[tuple[int, bytes]]:
+    return list(records(io.BytesIO(data), "part"))
+
+
+def test_the_workbook_reads_whole_before_it_is_damaged():
+    wb = read_all(whole())
+    formulas = [c.formula.text for c in wb[0].cells() if c.formula and c.formula.text]
+    assert formulas == [
+        "_xlfn.XLOOKUP(B1)", "[1]Far!$A$1:$B$4", '"ab"', "Local", '{1,"x"}', "T[v]", "ADDIN(A1)",
+        "[1]!Name", "B1", "S!$A$1:$B$4",
+    ]  # fmt: skip
+    assert wb.cell_metadata.dynamic_arrays == {1}
+
+
+def outcome(parts: dict[str, bytes]) -> str:
+    try:
+        read_all(parts)
+    except PackageError:
+        return "refused"
+    return "read"
+
+
+@pytest.mark.parametrize("part", PARTS)
+@bounded
+def test_a_part_cut_short(part):
+    parts = whole()
+    data = parts[part]
+    # an external workbook's part and a table's are read for the names they hold, to their end
+    names_only = "external" in part or "table" in part
+    for end in range(len(data)):
+        found = outcome({**parts, part: data[:end]})
+        assert found == "refused" or names_only, end
+
+
+@pytest.mark.parametrize("part", PARTS)
+@bounded
+def test_a_record_cut_short_or_emptied(part):
+    parts = whole()
+    held = split(parts[part])
+    refused = 0
+    for k, (kind, data) in enumerate(held):
+        for size in range(len(data)):
+            changed = [*held[:k], (kind, data[:size]), *held[k + 1 :]]
+            body = b"".join(b.record(*r) for r in changed)
+            refused += outcome({**parts, part: body}) == "refused"
+    assert refused
+
+
+@pytest.mark.parametrize("part", PARTS)
+@bounded
+def test_a_record_with_a_byte_altered(part):
+    parts = whole()
+    held = split(parts[part])
+    for k, (kind, data) in enumerate(held):
+        for at in range(len(data)):
+            for value in (0x00, 0x7F, 0xFF, data[at] ^ 0x01, data[at] ^ 0x80):
+                if value == data[at]:
+                    continue
+                altered = data[:at] + bytes([value]) + data[at + 1 :]
+                changed = [*held[:k], (kind, altered), *held[k + 1 :]]
+                outcome({**parts, part: b"".join(b.record(*r) for r in changed)})
+
+
+@pytest.mark.parametrize("part", PARTS)
+@bounded
+def test_a_record_left_out_given_twice_or_of_another_type(part):
+    parts = whole()
+    held = split(parts[part])
+    for k, (kind, data) in enumerate(held):
+        for instead in (
+            [], [held[k]] * 2, [(kind ^ 1, data)], [(kind + 1, data)], [(0, data)], [(35, data)],
+            [(16_383, data)], [*held[k : k + 2][::-1]],
+        ):  # fmt: skip
+            rest = (
+                held[k + 2 :]
+                if instead and instead[0] is not held[k] and len(instead) == 2
+                else held[k + 1 :]
+            )
+            changed = [*held[:k], *instead, *rest]
+            outcome({**parts, part: b"".join(b.record(*r) for r in changed)})
+
+
+@bounded
+def test_sizes_a_record_only_claims():
+    parts = whole()
+    for part in PARTS:
+        for head in (
+            b"\x01\xff\xff\xff\x7f",
+            b"\x27\x80\x80\x80\x08",
+            b"\x01\xff\xff\xff\xff",
+            b"\x81",
+        ):
+            for at in (0, len(parts[part]) // 2):
+                body = parts[part][:at] + head + parts[part][at:]
+                outcome({**parts, part: body})
+    sheet = parts["xl/worksheets/sheet1.bin"]
+    long = sheet[:3] + b"\x93\x01\xff\xff\xff\x7f" + b"\0" * (MAX_RECORD + 9)
+    with pytest.raises(PackageError, match="longer than any there is"):
+        read_all({**parts, "xl/worksheets/sheet1.bin": long})
+
+
+@bounded
+def test_a_part_of_empty_records_is_read_in_little_memory():
+    """32 MiB of records that say nothing: what they cost is time, by the byte."""
+    parts = whole()
+    many = b.record(1024) * (8 << 20 >> 2) + b.sheet(b.row(0) + b.number(0, 1.0))[3:]
+    wb = read_all({**parts, "xl/worksheets/sheet1.bin": b.record(129) + many})
+    assert [c.value for c in wb[0].cells()] == [1.0]

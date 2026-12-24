@@ -36,7 +36,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from capture import cli, vba
+from capture import binary_parts, cli, vba
 from capture.excel import refuse_open_workbooks
 from capture.identity import anonymous_package
 from capture.paths import HOME_PATH, LOGIN
@@ -738,14 +738,18 @@ def strip(data: bytes) -> bytes:
     """
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
+        binary = "xl/workbook.bin" in src.namelist()
         for info in src.infolist():
             body = src.read(info)
+            if binary and binary_parts.holds_records(info.filename):
+                body = binary_parts.cleaned(info.filename, body)
             body = re.sub(rb"<x15ac:absPath\b[^>]*/>", b"", body)
             body = re.sub(rb"<cp:lastModifiedBy>[^<]*</cp:lastModifiedBy>", b"", body)
             body = re.sub(rb"<cp:lastModifiedBy\s*/>", b"", body)
             texts = [("", body)]
             if body.startswith(vba.SIGNATURE):  # a VBA project's text is compressed
                 texts += vba.texts(body)
+            texts += [("(UTF-16)", text) for text in binary_parts.narrowed(body)]
             for stream, text in texts:
                 if HOME_PATH.search(text):
                     raise SystemExit(f"{info.filename} {stream}: a home-directory path is left")

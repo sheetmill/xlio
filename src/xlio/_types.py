@@ -197,6 +197,18 @@ def local(tag: str) -> str:
     return tag.rpartition("}")[2]
 
 
+NOT_READ = "urn:xlio:not-read"
+"""The namespace of the elements that stand, in a part converted from a binary workbook, for what
+the conversion leaves out. Their ``path`` says where an xlsx file has it."""
+
+
+def not_read(element: ET.Element) -> Unparsed | None:
+    """What an element of :data:`NOT_READ` stands for; ``None`` for any other element."""
+    if not element.tag.startswith("{" + NOT_READ + "}"):
+        return None
+    return Unparsed(element.get("path", ""), element)
+
+
 @dataclass(frozen=True, slots=True)
 class Color:
     """A color as SpreadsheetML gives it (``CT_Color``): one of RGB, theme, palette or automatic.
@@ -277,7 +289,9 @@ class Unparsed:
 
     Attributes:
         path: Where it stands, as local names from the part's root (``worksheet/phoneticPr``).
-        element: The element and everything inside it.
+        element: The element and everything inside it. For what a binary workbook holds and xlio
+            does not read, an element of xlio's own (namespace ``urn:xlio:not-read``) whose
+            ``count`` says how many there are.
     """
 
     path: str

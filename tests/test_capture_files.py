@@ -44,19 +44,27 @@ import re  # noqa: E402
 import subprocess  # noqa: E402
 import zipfile  # noqa: E402
 
+from capture.binary_parts import narrowed, people  # noqa: E402
 from capture.identity import ANONYMOUS, allowed, anonymous, identities  # noqa: E402
 from capture.paths import LOGIN  # noqa: E402
 
 ROOT = Path(__file__).parents[1]
 EVERY_CAPTURE = sorted((ROOT / "tests" / "captures").rglob("*.tsv"))
 WORKBOOKS = sorted(p for p in (ROOT / "tests" / "files").rglob("*") if p.suffix in
-                   (".xlsx", ".xlsm", ".xltx", ".xltm"))  # fmt: skip
+                   (".xlsx", ".xlsm", ".xltx", ".xltm", ".xlsb"))  # fmt: skip
 
 
 def _xml_parts(path: Path) -> list[tuple[str, str]]:
     with zipfile.ZipFile(path) as z:
         return [(n, z.read(n).decode("utf-8", "replace")) for n in z.namelist()
                 if n.endswith((".xml", ".vml"))]  # fmt: skip
+
+
+def _binary_text(path: Path) -> list[tuple[str, str]]:
+    """The UTF-16 text of a workbook's binary parts."""
+    with zipfile.ZipFile(path) as z:
+        return [(n, text.decode("latin-1")) for n in z.namelist() if n.endswith(".bin")
+                for text in narrowed(z.read(n))]  # fmt: skip
 
 
 @pytest.mark.parametrize("path", EVERY_CAPTURE, ids=[p.name for p in EVERY_CAPTURE])
@@ -68,6 +76,7 @@ def test_a_capture_names_no_account(path):
 
 @pytest.mark.parametrize("path", WORKBOOKS, ids=[p.name for p in WORKBOOKS])
 def test_a_committed_workbook_names_no_account(path):
+    assert people(path.read_bytes()) == []
     for part, text in _xml_parts(path):
         for field, value in identities(text):
             assert allowed(field, value), (path.name, part, field)
@@ -91,7 +100,7 @@ def test_the_account_running_this_is_in_no_capture_or_workbook():
         text = path.read_text(encoding="utf-8")
         assert pattern.search(text) is None, path.name
     for path in WORKBOOKS:
-        for part, text in _xml_parts(path):
+        for part, text in [*_xml_parts(path), *_binary_text(path)]:
             assert pattern.search(text) is None, (path.name, part)
 
 

@@ -160,6 +160,7 @@ from xlio._pivot_write import (
 )
 from xlio._protection import SheetProtection, WorkbookProtection, workbook_element
 from xlio._protection import sheet_stage as protection_stage
+from xlio._quote import quoted as _quoted_sheet
 from xlio._restyle import Change, ColorSpec, StylesEdit, differential
 from xlio._richdata import SpillAt
 from xlio._sheets import (
@@ -178,7 +179,6 @@ from xlio._sheets import (
     _check_sheet_name,
     check_name,
 )
-from xlio._sheets import _quoted as _quoted_sheet
 from xlio._sheets import _Sheet as _SheetEntry
 from xlio._slicers import CrossFilter, SlicerSort
 from xlio._sparkline_write import prepare as prepare_sparklines

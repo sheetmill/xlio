@@ -55,10 +55,10 @@ def test_an_ole_compound_file_is_refused(tmp_path):
         xlio.open(path)
 
 
-def test_a_binary_workbook_is_refused():
-    data = package(extra_parts={"xl/workbook.bin": b"\0"})
-    with pytest.raises(xlio.PackageError, match=r"\.xlsb"):
-        opened(data)
+def test_a_workbook_is_what_the_package_says_it_is():
+    """A binary part beside the workbook part does not make the workbook a binary one."""
+    with opened(package(extra_parts={"xl/workbook.bin": b"\0"})) as wb:
+        assert wb.workbook_part == "xl/workbook.xml"
 
 
 def test_stated_sizes_are_checked_before_anything_is_read():
