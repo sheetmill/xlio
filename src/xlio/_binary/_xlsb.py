@@ -33,7 +33,7 @@ from xlio._binary._markup import (
 )
 from xlio._binary._records import Fields, records, utf16
 from xlio._binary._tokens import BIFF12, ERRORS, Decoder, UnreadError, letters
-from xlio._package import Package, PackageError, _Guarded
+from xlio._package import _ASCII_LOWER, Package, PackageError, _Guarded, _Inflated
 from xlio._quote import quoted, stands_plain
 
 __all__ = ["BinaryPackage"]
@@ -329,7 +329,7 @@ class BinaryPackage(Package):
         self.names = frozenset(self._order)
         folded: dict[str, list[str]] = {}
         for stored in self.names:
-            folded.setdefault(stored.lower(), []).append(stored)
+            folded.setdefault(stored.translate(_ASCII_LOWER), []).append(stored)
         self._folded = {k: v[0] for k, v in folded.items() if len(v) == 1}
         self._source = package
         self._book  # noqa: B018 - a damaged workbook part is refused on opening, as an xlsx file's is
@@ -398,8 +398,6 @@ class BinaryPackage(Package):
 
     def _source_part(self, part: str) -> io.BufferedReader:
         """The binary part as stored, which :attr:`names` no longer lists."""
-        from xlio._package import _Inflated
-
         info = self._zip.getinfo(part)
         fp = self._zip.fp
         if fp is None:

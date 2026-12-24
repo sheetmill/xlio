@@ -242,6 +242,19 @@ def test_a_workbook_part_may_have_any_name():
     assert [s.name for s in opened(data)] == ["S"]
 
 
+def test_a_part_is_found_whatever_the_case_of_its_ascii_letters():
+    data = b.package(
+        b.sheet(b.row(0) + b.number(0, 1.0)),
+        parts={"xl/_rels/workbook.bin.rels": b.related(
+            ("rId1", "worksheet", "Worksheets/SHEET1.BIN"), ("rId2", "styles", "styles.bin"))},
+    )  # fmt: skip
+    with opened(data) as wb:
+        assert [c.value for c in wb[0].cells()] == [1.0]
+        assert wb.parts.read("XL/Worksheets/sheet1.xml") == wb.parts.read(
+            "xl/worksheets/sheet1.xml"
+        )
+
+
 # What is not read -------------------------------------------------------------------------------
 
 
