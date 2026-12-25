@@ -219,7 +219,7 @@ class BookLists(_Listed):
         super().__init__(part, out, lists)
         self._records = {
             **{kind: self._list(kind) for kind in (1070, 1113, 2075, 2083, 2080, 5095)},
-            384: lambda _: (self._lists.leave() + "<pivotCaches>", "</pivotCaches>"),
+            384: lambda _: ("<pivotCaches>", "</pivotCaches>"),
             386: self._cache, 1072: self._reference("x14:slicerCache"),
             2076: self._reference("x14:slicerCache"),
             2085: self._reference("x15:timelineCacheRef"), 1133: self._numbered,

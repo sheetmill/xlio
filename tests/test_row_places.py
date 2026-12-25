@@ -26,7 +26,7 @@ FILES = Path(__file__).with_name("files")
 CONTROLS = FILES / "excel" / "controls.xlsx"
 PART = "xl/worksheets/sheet1.xml"
 XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
-BOOKS = archives.every_workbook((".xlsx", ".xlsm"), archives.TESTS)
+BOOKS = archives.every_workbook((".xlsx", ".xlsm", ".xlsb"), archives.TESTS)
 PROPERTIES = sorted(
     name
     for name, member in vars(xlio.Sheet).items()

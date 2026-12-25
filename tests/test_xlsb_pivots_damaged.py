@@ -241,3 +241,71 @@ def test_no_part_names_who_refreshed_a_cache_but_as_the_captures_do():
                 texts = re.findall(r"[\x20-\x7e]{3,}", body.decode("utf-16-le", "replace"))
                 texts += re.findall(r"[\x20-\x7e]{3,}", body[1:].decode("utf-16-le", "replace"))
                 assert {t for t in texts if not t.startswith("rId")} <= {"user"}, path.name
+
+
+def _header(link: str) -> bytes:
+    """A later version's header that names a relationship."""
+    return struct.pack("<IH", 8, len(link)) + link.encode("utf-16-le")
+
+
+def _one(kind: int, data: bytes, last: int) -> list[tuple[int, bytes]]:
+    return [(kind, data), (last, b"")]
+
+
+_LATER = (35, b"\2\x0e\0\0")
+_AREA = [
+    (247, struct.pack("<iBBH", -1, 2, 0b1100_0001, 0) + b.box(0, 1, 0, 1)),
+    (249, b"\1\0\0\0"), (251, struct.pack("<IIHB", 0, 1, 2, 1)), *_one(382, b"\0\0\0\0", 383),
+    (252, b""), (250, b""), (248, b""),
+]  # fmt: skip
+_SELECTED = struct.pack("<IBB8IH", 3, 0b1110, 1, 1, 2, 3, 4, 5, 6, 7, 8, 1) + b.text("rId1")
+_GONE = struct.pack("<HI", 0, 0)
+MADE = {
+    "selection": ("xl/worksheets/sheet2.bin", 137, [(307, _SELECTED), *_AREA, (308, b"")]),
+    "items": ("xl/pivotCache/pivotCacheDefinition1.bin", 189, [
+        (27, _GONE), (29, b"\1" + _GONE), (32, struct.pack("<HHBBBB", 2024, 2, 3, 4, 5, 6) + _GONE),
+    ]),
+    "needed": ("xl/pivotCache/pivotCacheDefinition1.bin", 244, [
+        _LATER, (5111, b""), (5113, b"\0" * 4 + b.text("Something")), (5112, b""), (36, b""),
+    ]),
+    "slicer pivots": ("xl/workbook.bin", 157, [
+        _LATER, (1113, b""), *_one(1133, _header("rId1") + b"\7\0\0\0", 1134), (1114, b""),
+        (36, b""),
+    ]),
+    "timeline pivots": ("xl/workbook.bin", 157, [
+        _LATER, (2080, b""), (2082, _header("rId1") + b"\7\0\0\0"), (2081, b""), (36, b""),
+    ]),
+}  # fmt: skip
+"""The records no file Excel saved holds, as [MS-XLSB] describes them: their part, the record they
+follow, and they."""
+
+
+def test_the_records_made_are_those_no_file_holds():
+    made: dict[str, set[int]] = {name: set() for name in KINDS}
+    for part, _, held in MADE.values():
+        made[sort_of(part)] |= {kind for kind, _ in held} - {35, 36, 5111, 5112}
+    assert made == UNSEEN
+
+
+@pytest.mark.parametrize("name", MADE)
+@bounded
+def test_a_record_made_cut_short_altered_or_out_of_its_place(name):
+    parts = parts_of("calc_items-c_subfn.xlsb")
+    part, after, held = MADE[name]
+    before = split(parts[part])
+    at = 1 + next(k for k, (kind, _) in enumerate(before) if kind == after)
+
+    def tried(records: list[tuple[int, bytes]]) -> str:
+        return outcome(parts, part, [*before[:at], *records, *before[at:]])
+
+    assert tried(held) == "read"
+    refused = 0
+    for k, (kind, data) in enumerate(held):
+        for size in range(len(data)):
+            refused += tried([*held[:k], (kind, data[:size]), *held[k + 1 :]]) == "refused"
+            for value in {0x00, 0x7F, 0xFF, data[size] ^ 0x01, data[size] ^ 0x80} - {data[size]}:
+                altered = data[:size] + bytes([value]) + data[size + 1 :]
+                tried([*held[:k], (kind, altered), *held[k + 1 :]])
+        tried([*held[:k], *held[k + 1 :]])
+        tried([*held[: k + 1], *held[k:]])
+    assert refused
