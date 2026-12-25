@@ -175,7 +175,7 @@ class Decoder:
         *,
         sheet: int | None = None,
         base: _Base = None,
-        name: bool = False,
+        elsewhere: _Base = None,
     ) -> str:
         """The formula's text, without ``=``.
 
@@ -184,7 +184,8 @@ class Decoder:
             extra: The data that goes with some of them (array constants).
             sheet: The place among the workbook's sheets of the one the formula stands on.
             base: The cell, 0-based, that a shared formula's relative references count from.
-            name: The formula is a defined name's: references to other sheets count from A1.
+            elsewhere: The cell its relative references to other sheets count from: A1 for a
+                defined name's, the base for a rule's; ``None`` where they are not counted.
 
         Raises:
             PackageError: The tokens are damaged.
@@ -193,7 +194,7 @@ class Decoder:
         if not 0 < len(tokens) <= MAX_TOKENS:
             raise PackageError(f"a formula of {len(tokens)} bytes")
         try:
-            return self._text(tokens, extra, sheet, base, (0, 0) if name else None)
+            return self._text(tokens, extra, sheet, base, elsewhere)
         except (struct.error, IndexError, UnicodeDecodeError):
             raise PackageError("a formula shorter than what it holds") from None
 

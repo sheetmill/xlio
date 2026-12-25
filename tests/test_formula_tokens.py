@@ -125,7 +125,7 @@ def test_relative_references_count_from_the_cell_and_wrap():
     assert WIDE.text(struct.pack("<BiHiH"[:4], 0x4C, 2, 3), base=(4, 1)) == "$D$3"
     areas = struct.pack("<BiiHH", 0x4D, 0, 1, 0 | REL, 0 | REL)
     assert WIDE.text(areas, base=(4, 1)) == "B5:B6"
-    assert WIDE.text(b"\x5a\0\0" + back[1:], name=True) == "Data!XFD1048576"
+    assert WIDE.text(b"\x5a\0\0" + back[1:], elsewhere=(0, 0)) == "Data!XFD1048576"
 
 
 def test_the_older_format():

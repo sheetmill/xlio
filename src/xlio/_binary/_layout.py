@@ -50,7 +50,8 @@ def _cell(row: int, column: int, part: str) -> str:
 def cell_ranges(f: Fields, count: int | None = None) -> tuple[str, tuple[int, int]]:
     """A list of ranges, behind its count (``UncheckedSqRfX``) unless ``count`` gives it.
 
-    With them, the first cell of the first range, its row and column 0-based.
+    With them, the corner a rule's formulas count from: the topmost row and the leftmost column
+    of all the ranges, 0-based (capture ``binary_twins``).
     """
     count = f.u32() if count is None else count
     top = (0, 0)
@@ -61,7 +62,7 @@ def cell_ranges(f: Fields, count: int | None = None) -> tuple[str, tuple[int, in
     out: list[str] = []
     for _ in range(count):
         first, last, left, right = f.u32(), f.u32(), f.u32(), f.u32()
-        top = top if out else (first, left)
+        top = (min(top[0], first), min(top[1], left)) if out else (first, left)
         if first > last or left > right:
             raise PackageError(f"{f.part}: a range that ends before it starts")
         start, end = _cell(first, left, f.part), _cell(last, right, f.part)
@@ -427,14 +428,15 @@ class Layout:
 
     # Protection -------------------------------------------------------------------------------
 
-    def _locks(self, f: Fields, names: tuple[str, ...]) -> tuple[bool, str]:
+    def _locks(self, f: Fields, names: tuple[str, ...], password: bool) -> tuple[bool, str]:
         """What a protected sheet forbids. After ``fLocked``, 1 in a sheet's record allows."""
         locked = bool(f.u32())
+        said = locked or password
         out = ' sheet="1"' if locked and not self._chart else ""
         out += ' content="1"' if locked and self._chart else ""
         for name in names:
             forbidden = not f.u32() if not self._chart else bool(f.u32())
-            if locked and forbidden == (name in _FREE):
+            if said and forbidden == (name in _FREE):
                 out += f' {name}="{int(forbidden)}"'
         return locked, out
 
@@ -442,13 +444,13 @@ class Layout:
         password = f.u16()
         if self._protected:
             return ""
-        locked, flags = self._locks(f, names)
+        locked, flags = self._locks(f, names, bool(password))
         legacy = f' password="{password:04X}"' if password else ""
         return f"<sheetProtection{legacy}{flags}/>" if locked or legacy else ""
 
     def _guard_iso(self, f: Fields, names: tuple[str, ...]) -> str:
         spins = f.u32()
-        _, flags = self._locks(f, names)
+        _, flags = self._locks(f, names, True)
         self._protected = True
         out = _password(f, spins, _ISO) + flags
         return f"<sheetProtection{out}/>" if out else ""

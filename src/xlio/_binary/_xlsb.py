@@ -450,7 +450,7 @@ class BinaryPackage(Package):
                 text = ""
                 if defined.tokens:
                     text = self._decoder.text(
-                        defined.tokens, defined.extra, sheet=defined.scope, name=True
+                        defined.tokens, defined.extra, sheet=defined.scope, elsewhere=(0, 0)
                     )
             except UnreadError:
                 left_out.add("definedNames/definedName")
@@ -684,7 +684,7 @@ class BinaryPackage(Package):
         laid_out = Layout.KINDS
 
         def written(tokens: bytes, extra: bytes, base: tuple[int, int]) -> str:
-            return text_of(tokens, extra, sheet=sheet, base=base)
+            return text_of(tokens, extra, sheet=sheet, base=base, elsewhere=base)
 
         rules = Rules(part, out, written, lists)
         ruled = Rules.KINDS
@@ -710,6 +710,7 @@ class BinaryPackage(Package):
         # that is not read
         anchors: dict[tuple[int, int], int | None] = {}
         shared = 0
+        waiting: tuple[tuple[int, int], str] | None = None  # a data table before its first cell
 
         def finish() -> None:
             """Write the cell that waits."""
@@ -770,6 +771,10 @@ class BinaryPackage(Package):
                         raise PackageError(f"{part}: column {column + 1} is off the sheet")
                     name = columns[column] = letters(column)
                 tag = f'<c r="{name}{shown}"'
+                if waiting is not None:
+                    if waiting[0] != (row, column):
+                        raise PackageError(f"{part}: a data table before another's cell")
+                    formula, waiting = waiting[1], None
                 if style:
                     if style & 0xFFFFFF:
                         tag += f' s="{style & 0xFFFFFF}"'
@@ -855,10 +860,15 @@ class BinaryPackage(Package):
                     anchors[own] = -1
                 kept = None
             elif kind == 428:
-                if not tag:
-                    raise PackageError(f"{part}: a data table after no cell")
-                formula = _data_table(data, part)
-                kept = None
+                # Excel writes it before the table's first cell (capture binary_twins)
+                corner = _BOX.unpack_from(data, 0)[0], _BOX.unpack_from(data, 0)[2]
+                table = _data_table(data, part)
+                if tag and (row, column) == corner:
+                    formula, kept = table, None
+                elif stage == 1 and waiting is None:
+                    waiting = corner, table
+                else:
+                    raise PackageError(f"{part}: a data table out of its place")
             elif kind in (49, 50):
                 number = _U32.unpack_from(data, 0)[0]
                 metadata += f' {"cm" if kind == 49 else "vm"}="{number}"'
@@ -874,6 +884,8 @@ class BinaryPackage(Package):
                     raise PackageError(f"{part}: the cells end before they start")
                 if tag:
                     finish()
+                if waiting is not None:
+                    raise PackageError(f"{part}: a data table before no cell")
                 stage = 2
                 yield "".join(cells) + ("</row>" if row >= 0 else "") + "</sheetData>"
                 cells.clear()
@@ -1027,20 +1039,17 @@ def _data_table(data: bytes, part: str) -> str:
     f = Fields(data, part, 16)
     first_row, first_column, second_row, second_column = f.u32(), f.u32(), f.u32(), f.u32()
     flags = f.u8()
-    out = f'<f t="dataTable" ref="{where}"'
-    if flags & 0x02:
-        out += ' dt2D="1"'
-    if flags & 0x01:
-        out += ' dtr="1"'
+    both = flags & 0x02
+    out = f'<f t="dataTable" ref="{where}" dt2D="{int(bool(both))}" dtr="{flags & 1}"'
     inputs = [(1, first_row, first_column, 0x04)]
-    if flags & 0x02:
+    if both:
         inputs.append((2, second_row, second_column, 0x08))
     for number, row, column, deleted in inputs:
         if flags & deleted:
             out += f' del{number}="1"'
         elif row > _LAST_ROW or column > _LAST_COLUMN:
             raise PackageError(f"{part}: a data table's input off the sheet")
-        else:
+        if row <= _LAST_ROW and column <= _LAST_COLUMN:
             out += f' r{number}="{letters(column)}{row + 1}"'
     if flags & 0x10:
         out += ' ca="1"'

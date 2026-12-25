@@ -157,9 +157,25 @@ def test_a_data_table():
     with opened(b.package(data)) as wb:
         found = [c.formula.attributes for c in wb[0].cells()]
     assert found == [
-        {"t": "dataTable", "ref": "B2:B4", "r1": "F1"},
-        {"t": "dataTable", "ref": "C2:D4", "dt2D": "1", "dtr": "1", "r1": "F1", "del2": "1"},
-    ]
+        {"t": "dataTable", "ref": "B2:B4", "dt2D": "0", "dtr": "0", "r1": "F1"},
+        {"t": "dataTable", "ref": "C2:D4", "dt2D": "1", "dtr": "1", "r1": "F1", "del2": "1",
+         "r2": "I8"},
+    ]  # fmt: skip
+
+
+def test_a_data_table_before_its_first_cell():
+    """Where Excel writes it."""
+    table = b.record(428, b.box(1, 3, 1, 1) + struct.pack("<IIIIB", 0, 5, 0, 0, 0))
+    with opened(b.package(b.sheet(b.row(1) + b.number(0, 1.0) + table + b.number(1, 2.0)))) as wb:
+        first, second = wb[0].cells()
+    assert (first.formula, second.formula.ref) == (None, "B2:B4")
+    for after in (b"", b.number(2, 2.0)):
+        body = b.sheet(b.row(1) + b.number(0, 1.0) + table + after)
+        with (
+            opened(b.package(body)) as wb,
+            pytest.raises(PackageError, match="a data table before"),
+        ):
+            list(wb[0].cells())
 
 
 def test_rich_text_and_phonetic_guides():

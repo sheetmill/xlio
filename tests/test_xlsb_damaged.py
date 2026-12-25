@@ -104,7 +104,8 @@ def _rules() -> bytes:
     icons = b.record(1052, later + struct.pack("<IH", 17, 7)) + b.value14(4, 33, above=True)
     icons += b.record(1112, later + struct.pack("<II", 19, 4)) + b.record(1155)
     scale = b.record(1157) + b.value14(2) + colors + b.record(1158)
-    look = b.record(1171, b"\0" * 6 + struct.pack("<HHHHH", 0, 1, 0x19, 6, 700))
+    look = b"\0" * 6 + struct.pack("<HHHHH", 0, 1, 0x19, 6, 700)
+    look = b.record(505, later) + b.record(507, look) + b.record(506)
     out += b.extension(b.formats14(
         where, b.rule14(3, priority=-1, guid=guid, inside=bar), b.rule14(4, inside=icons),
         b.rule14(2, inside=scale), b.rule14(8, words="a", formulas=(one, two), inside=look),

@@ -19,12 +19,28 @@ CAPTURE = Path(__file__).with_name("captures") / "binary_twins.tsv"
 CASES = sorted(p.stem for p in FILES.glob("*.xlsb"))
 
 
+def sheets(twins) -> list[tuple[xlio.Sheet, xlio.Sheet]]:
+    """The sheets of cells, in pairs."""
+    pairs = zip(*twins, strict=True)
+    return [(a, b) for a, b in pairs if a.kind == "worksheet"]
+
+
 def rows() -> list[list[str]]:
     lines = [x for x in CAPTURE.read_text(encoding="utf-8").splitlines() if not x.startswith("#")]
     return [x.split("\t") for x in lines[1:]]
 
 
-_PLACES = {"source", "font_id", "fill_id", "border_id", "xf_id", "part", "unparsed", "dxf_id"}
+_PLACES = {
+    "source",
+    "font_id",
+    "fill_id",
+    "border_id",
+    "xf_id",
+    "part",
+    "unparsed",
+    "dxf_id",
+    "relationship_id",
+}
 
 
 def content(value):
@@ -65,8 +81,7 @@ def test_the_workbook_is_the_same(twins):
 
 
 def test_every_cell_is_the_same(twins):
-    xml, binary = twins
-    for a, b in zip(xml, binary, strict=True):
+    for a, b in sheets(twins):
         expected, found = ({(c.row, c.column): c for c in s.cells(rich=True)} for s in (a, b))
         assert found.keys() == expected.keys()
         for at, cell in expected.items():
@@ -78,7 +93,7 @@ def test_every_cell_is_the_same(twins):
 
 def test_every_cell_looks_the_same(twins):
     xml, binary = twins
-    for a, b in zip(xml, binary, strict=True):
+    for a, b in sheets(twins):
         for one, other in zip(a.cells(), b.cells(), strict=True):
             expected, found = (
                 content(w.styles.cell_formats[c.style]) for w, c in ((xml, one), (binary, other))
@@ -150,6 +165,20 @@ def test_the_rules_and_the_links_are_the_same(twins):
             assert content(getattr(b, name)) == content(getattr(a, name)), (a.name, name)
 
 
+def test_protected_ranges_are_listed_alike():
+    with (
+        xlio.open(FILES / "protection.xlsx") as xml,
+        xlio.open(FILES / "protection.xlsb") as binary,
+    ):
+        for name, count in (("Ranges", 3), ("Ranges alone", 1)):
+            expected, found = (
+                [[dict(r.attrib) for r in u.element] for u in wb[name].unparsed]
+                for wb in (xml, binary)
+            )
+            assert found == expected
+            assert [len(ranges) for ranges in found] == [count]
+
+
 def test_the_merged_ranges_are_the_same(twins):
     xml, binary = twins
     assert [s.merges for s in binary] == [s.merges for s in xml]
@@ -157,8 +186,7 @@ def test_the_merged_ranges_are_the_same(twins):
 
 
 def test_the_formula_cells_alone_are_the_same(twins):
-    xml, binary = twins
-    for a, b in zip(xml, binary, strict=True):
+    for a, b in sheets(twins):
         assert list(b.formulas()) == list(a.formulas())
 
 

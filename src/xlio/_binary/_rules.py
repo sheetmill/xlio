@@ -62,17 +62,17 @@ class Rules:
         461: (462, ""), 463: (464, "format"), 465: (466, "rule"), 467: (468, "rule"),
         469: (470, "rule"), 573: (574, ""), 1135: (1136, ""), 1046: (1047, "formats"),
         1048: (1049, "format14"), 1051: (1156, "rule14"), 1052: (1155, "rule14"),
-        1157: (1158, "rule14"), 1054: (1154, ""),
+        1157: (1158, "rule14"), 1054: (1154, ""), 505: (506, "rule14"),
     }  # fmt: skip
     """The records that open a list: the record that closes it, and the list it is in."""
     _NAMES: ClassVar[dict[int, str]] = {
         461: "format", 463: "rule", 465: "values", 467: "values", 469: "values", 573: "checks",
         1135: "formats", 1046: "format14", 1048: "rule14", 1051: "values14", 1052: "values14",
-        1157: "values14", 1054: "checks14",
+        1157: "values14", 1054: "checks14", 505: "looks",
     }  # fmt: skip
     _INSIDE: ClassVar[dict[int, str]] = {
         471: "values", 564: "values", 64: "checks", 1050: "values14", 1055: "values14",
-        1112: "values14", 1053: "checks14", 1146: "rule", 494: "", 1171: "rule14",
+        1112: "values14", 1053: "checks14", 1146: "rule", 494: "", 507: "looks", 1171: "rule14",
     }  # fmt: skip
     _ENDS = frozenset(end for end, _ in _LISTS.values())
     KINDS = frozenset(_LISTS) | _ENDS | frozenset(_INSIDE)
@@ -95,7 +95,8 @@ class Rules:
             1135: self._formats, 1046: self._format14, 1048: self._rule14, 1052: self._icons14,
             1051: self._bar14, 1050: self._value14, 1055: self._color14, 1112: self._icon14,
             1157: lambda _: ("<x14:colorScale>", "</x14:colorScale>"),
-            1171: self._look14, 1054: self._checks14, 1053: self._check14,
+            505: lambda _: ("", ""), 507: self._look14,
+        1171: self._look14, 1054: self._checks14, 1053: self._check14,
         }  # fmt: skip
 
     @property
@@ -138,7 +139,7 @@ class Rules:
         return "" if text is None else f"<{name}{preserved(text)}>{escaped(text)}</{name}>"
 
     def _placed(self, f: Fields) -> str:
-        """The ranges a list is for; its formulas are written for their first cell."""
+        """The ranges a list is for; its formulas count from their corner."""
         where, first = cell_ranges(f)
         self._base = first
         return where
@@ -177,8 +178,10 @@ class Rules:
 
     def _said(self, f: Fields, *, base: bool) -> tuple[str, list[bool], int]:
         """A rule's attributes, which formulas it has, and its template."""
-        _, template, look, priority = f.u32(), f.u32(), f.u32(), f.i32()
+        kinds, template, look, priority = f.u32(), f.u32(), f.u32(), f.i32()
         self._own = priority != -1
+        if not self._own and kinds == 4:
+            template = 3  # Excel writes 0 for what a data bar says more (capture binary_twins)
         value = f.u32()
         f.skip(8)
         flags = f.u16()
@@ -285,7 +288,9 @@ class Rules:
         head, _, template = self._said(f, base=False)
         f.skip(4)
         guid, has = f.take(16), f.u32()
-        text = f.wide()
+        # Excel writes no string for a rule that has none (capture binary_twins); one that has it is
+        # read by the specification, not captured
+        text = f.wide() if f.at < len(f.data) else None
         if text is not None and template == 8:
             head += f' text="{attribute(text.decode("utf-16-le", "surrogatepass"))}"'
         head += f' id="{_guid(guid)}"' if has else ""
@@ -294,6 +299,11 @@ class Rules:
         return f"<x14:cfRule{head}>{inside}", "</x14:cfRule>"
 
     def _look14(self, f: Fields) -> tuple[str, str]:
+        """Its format.
+
+        Excel writes the older kind of record, in a list of one (capture ``binary_twins``); the
+        kind of its own that [MS-XLSB] 2.4.360 describes (1171) is read as described, not captured.
+        """
         return f"<x14:dxf>{differential(f.data, f.part, 6)}</x14:dxf>", ""
 
     def _value14(self, f: Fields) -> tuple[str, str]:
@@ -321,7 +331,9 @@ class Rules:
         flags = f.u16()
         out = f' minLength="{shortest}"' if shortest != 10 else ""
         out += f' maxLength="{longest}"' if longest != 90 else ""
-        out += ' showValue="0"' if not shown else ""
+        # what a rule of the first version says itself, Excel does not say again (capture
+        # binary_twins); that a rule of the extension alone says it is not captured
+        out += ' showValue="0"' if self._own and not shown else ""
         out += ' border="1"' if flags & 1 else ""
         out += ' gradient="0"' if not flags & 2 else ""
         if way:

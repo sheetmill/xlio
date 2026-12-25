@@ -61,7 +61,8 @@ def test_several_ranges_and_a_pivot_tables_format():
     first = b.record(461, struct.pack("<III", 1, 1, 2) + D5 + A1) + b.rule(1, formulas=(LEFT,))
     (found,) = sheet(first + b.record(462)).conditional_formats
     assert (found.sqref, found.pivot) == ("D5:D9 A1", True)
-    assert found.rules[0].formulas == ("C5",)
+    # counted from the corner of them all, A1
+    assert found.rules[0].formulas == ("XFD1",)
 
 
 def test_scales_bars_and_icons():
@@ -128,6 +129,10 @@ def test_rules_only_the_extension_has():
     assert second.sqref == "A1 D5:D9"
     assert second.rules[0].formulas == ("XFD1",)
     assert second.rules[0].dxf.font.bold
+    listed = b.record(505, b"\0" * 4) + b.record(507, look) + b.record(506)
+    differ = b.rule14(1, formulas=(ONE,), inside=listed)
+    (found,) = sheet(b.extension(b.formats14(D5, differ))).conditional_formats
+    assert found.rules[0].dxf.font.bold
 
 
 def test_extensions_that_are_not_read_are_listed_beside_those_that_are():
