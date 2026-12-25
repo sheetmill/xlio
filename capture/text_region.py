@@ -1,14 +1,16 @@
 """What a region's settings make of a text: typed, pasted, or a field of a CSV file.
 
-    uv run python -m capture.text_region cases                             # list the inputs
+    uv run python -m capture.text_region cases REGION                      # list the inputs
     uv run python -m capture.text_region write ROUTE REGION JOB_ID OUT_DIR  # a Windows job
     uv run python -m capture.text_region read ROUTE REGION JOB_DIR RESULT_DIR
     uv run python -m capture.text_region mac REGION [ROUTE...]    # on the Mac, all or these
 
 Regions (:data:`REGIONS`): ``de``, Germany's settings; ``en``, en-US, the control; ``iso``,
-Germany's with the short date ``yyyy-MM-dd`` (Windows only). A Windows job names its region in its
-manifest; on the Mac, Excel is started under the region by whoever runs this script, who gives the
-settings in ``CAPTURE_LOCALE``, copied into the header. The language of Excel stays English.
+Germany's with the short date ``yyyy-MM-dd`` (Windows only); ``es``, Spain's; ``mx``, Mexico's.
+``es`` and ``mx`` have the same inputs, with Spanish names and marks. A Windows job names its
+region in its manifest; on the Mac, Excel is started under the region by whoever runs this script,
+who gives the settings in ``CAPTURE_LOCALE``, copied into the header. The language of Excel stays
+English.
 
 Routes: ``keys`` types each input into its cell in edit mode, ending with Enter; ``paste`` pastes it
 at the cell with Ctrl+V (Command+V); ``csv`` opens files as a person does (``Workbooks.Open`` with
@@ -45,6 +47,8 @@ REGIONS: dict[str, dict[str, object]] = {
     "en": {},
     "iso": {"region": "de-DE",
             "regional_settings": {"sShortDate": "yyyy-MM-dd", "sDate": "-", "iDate": "2"}},
+    "es": {"region": "es-ES"},
+    "mx": {"region": "es-MX"},
 }  # fmt: skip
 ROUTES = ("keys", "paste", "csv")
 GENERAL = [
@@ -91,14 +95,72 @@ FORMATTED = {
     "fixed2": ["1,5", "1.005", "5 €", "1/2", "12,5%"],
     "text": ["1,5", "1.2.2026"],
 }
+# The same for Spanish: the forms of German with Spain's and Mexico's names, marks and currencies.
+SPANISH = [
+    # numbers
+    "1.5", "1,5", "1.234", "1,234", "1.234,5", "1,234.5", "1.234.567", "1,234,567", "1.23",
+    "1,23", "1.2345", "1,2345", "12.34.56", "-1,5", "-1.5", "-1,234", "-1.234", "1,5-", "1.5-",
+    "(1,5)", "(1.5)", "(1.234,5)", "(1,234.5)", "+1,5", ",5", ".5", "5,", "5.", "1,5E3", "1.5E3",
+    "1 234,5", "1 234.5", "1'234,5", "1.0", "2.00", "1 1/2",
+    # percentages
+    "12,5%", "12.5%", "%12,5", "%12.5", "12,5 %", "12.5 %", "1.000%", "1,000%", "-12,5%",
+    # currency
+    "5 €", "€5", "5€", "€ 5", "-5 €", "-€5", "€-5", "5- €", "5 €-", "(5 €)", "(€5)", "+5 €",
+    "1.234 €", "1.234,50 €", "1,234.50 €", "€1.234,50", "€1,234.50", "$5", "$ 5", "5 $", "5$",
+    "-$5", "$-5", "($5)", "-$1,234.5", "-5 $", "$1,234.50", "$1.234,50", "1,50 €", "$1.50",
+    "5 EUR", "EUR 5", "5 MXN", "MXN 5", "$5 MXN", "£5", "5 £", "5 pts",
+    # dates in figures
+    "1/2/2026", "13/1/2026", "1/13/2026", "1-2-2026", "13-1-2026", "1.2.2026", "13.1.2026",
+    "1/2/26", "1/2/3", "1.2.3", "1/2/", "31/12/2026", "12/31/2026", "2026-02-01", "2026/02/01",
+    "2026.2.1", "26-02-01", "1-2/2026", "1.2", "31.12", "1/2", "31/12", "2/13", "13/2", "1/32",
+    "12/32", "2/00", "2/0", "1/0", "1-2", "2.0", "1/2/49", "1/2/50", "29/2/1900", "2/29/1900",
+    "30/2/2026",
+    # dates with a month's name
+    "5 de marzo de 2026", "5 de marzo", "5 marzo 2026", "5 mar 2026", "5-mar-2026", "5-mar-26",
+    "5-mar", "5/mar/2026", "5. marzo 2026", "5.mar.2026", "5 mayo", "5-mayo", "5 mayo 26",
+    "mayo 2026", "mayo de 2026", "mayo 26", "mayo-26", "mayo 5", "mayo-5", "mayo 5, 2026",
+    "mar 2026", "mar-26", "ene-26", "ene 2", "ene 2, 2026", "Jan-26", "Jan 2, 2026",
+    "January 2, 2026", "2-Jan-2026", "2 January 2026", "enero 2026", "January 2026", "2 ene",
+    "2 Jan", "5-dic-2026", "5-Dec-2026", "5-abr-2026", "5-Apr-2026", "5-ago-2026", "5-Aug-2026",
+    "5-sep-2026", "5-sept-2026", "5-septi-2026", "5-Sept-2026", "5-en-2026", "5-febr-2026",
+    "5-octu-2026", "5-setiembre-2026", "5 ene. 2026", "2026 ene 5", "5-ENE-2026",
+    "jueves, 5 de marzo de 2026", "jue, 5 mar 2026", "jueves 5 de marzo de 2026",
+    "Thursday, March 5, 2026",
+    # times
+    "13:45", "1:45 PM", "1:45 AM", "1:45 p", "1:45 p. m.", "1:45 p.m.", "1:45 pm",
+    "1:45 a. m.", "1:45 a.m.", "1:45 p.\u00a0m.", "1:45 p.\u202fm.", "1:45:30 p. m.",
+    "13:45:30,5", "13:45:30.5", "13.45", "13:45 h", "1/2/2026 13:45", "1/2/2026 1:45 PM",
+    "1/2/2026 1:45 p. m.", "1/2/2026 1:45 p.m.", "1-2-2026 13:45", "5 mayo 2026 13:45",
+    "2-ene 13:45", "13:45 1/2/2026",
+    # formulas
+    "=1,5+1", "=1.5+1", "=SUM(1;2)", "=SUM(1,2)", "=SUM(1,5;2)", "=SUM(1.5,2)", "=SUM(1.5;2)",
+    "={1;2}", "={1\\2}", "={1,2}", "={1.2}", "=SUM({1,5;2})", '=TEXT(1,5;"0,0;x")',
+    '=TEXT(1.5,"0.0;x")', "=SUM(A1;B1)", "=SUM(A1,B1)", "+1,5+1", "-1,5+1", "-1.5+1", '=1,5&""',
+    '=1.5&""', "=-,5+1", "=1.234,5+1", "=SUM((A1;B1))", "=SUM((A1,B1))",
+    # logicals and errors
+    "TRUE", "VERDADERO", "FALSO", "#N/A", "#N/D", "#¡VALOR!", "abc",
+]  # fmt: skip
+SPANISH_FORMATTED = {
+    "percent": ["0,5", "0.5", "50,5", "50.5", "5%", "12abc", "1/2", "1/2/2026", "abc", "-0.5",
+                "-0,5", "1.5"],
+    "date": ["1/2/2026", "1/2", "13:45", "1,5", "1.5", "5 €", "$5", "1:45 p. m."],
+    "fixed2": ["1,5", "1.005", "5 €", "$5", "1/2", "12,5%", "12.5%"],
+    "text": ["1,5", "1/2/2026"],
+}  # fmt: skip
 SAVED = ("type", "value", "formula", "format_id", "number_format", "quote_prefix", "box")
 """What a saved copy stores in an input's cell, and whether Excel asked something first."""
 
 
-def inputs() -> list[Input]:
-    """Every input, its target format and its cell."""
-    pairs = [("general", t) for t in GENERAL]
-    pairs += [(target, t) for target, texts in FORMATTED.items() for t in texts]
+def general(region: str) -> list[str]:
+    """The texts entered into General cells, and the fields of the CSV route's first file."""
+    return SPANISH if region in ("es", "mx") else GENERAL
+
+
+def inputs(region: str = "de") -> list[Input]:
+    """Every input of a region, its target format and its cell."""
+    formatted = SPANISH_FORMATTED if region in ("es", "mx") else FORMATTED
+    pairs = [("general", t) for t in general(region)]
+    pairs += [(target, t) for target, texts in formatted.items() for t in texts]
     return [
         Input(f"r{k:03d}", target, text, f"{TARGETS[target][0]}{2 + 2 * k}")
         for k, (target, text) in enumerate(pairs)
@@ -109,12 +171,12 @@ def _field(text: str) -> str:
     return '"' + text.replace('"', '""') + '"' if re.search('[,;"\t]', text) else text
 
 
-def files() -> dict[str, tuple[str, bytes]]:
+def files(region: str = "de") -> dict[str, tuple[str, bytes]]:
     """Case -> (file name, bytes) of the CSV route."""
     mark = b"\xef\xbb\xbf"
     words = "ä;ö,ß;é\r\n"
     out: dict[str, bytes] = {
-        "fields": mark + "".join(_field(t) + "\r\n" for t in GENERAL).encode("utf-8"),
+        "fields": mark + "".join(_field(t) + "\r\n" for t in general(region)).encode("utf-8"),
         "split": b'a;b,c\td\r\n1,5;2.5\r\n"x;y";"x,y"\r\n"a""b";c\r\n"1,5","2.5"\r\nx"y;z"\r\n',
         "words windows-1252": words.encode("cp1252"),
         "words mac roman": words.encode("mac_roman"),
@@ -150,7 +212,7 @@ def manifest(route: str, region: str, job_id: str) -> dict[str, object]:
     """The Windows job of one route under one region."""
     books: list[dict[str, object]] = []
     if route == "csv":
-        for k, (name, _) in enumerate(files().values()):
+        for k, (name, _) in enumerate(files(region).values()):
             save = {"op": "save_as", "name": f"case{k:02d}.saved.xlsx", "format": "xlsx"}
             books.append({"file": name, "steps": [{"op": "open", "local": True}, save]})
     else:
@@ -158,7 +220,7 @@ def manifest(route: str, region: str, job_id: str) -> dict[str, object]:
         for column, code in TARGETS.values():
             if code is not None:
                 steps.append({"op": "format", "range": f"{column}:{column}", "number_format": code})
-        for item in inputs():
+        for item in inputs(region):
             asks = {"alerts": True} if item.text[0] in "=+-(" else {}
             if route == "keys":
                 steps.append({"op": "type_keys", "id": item.key, "range": item.ref,
@@ -189,7 +251,7 @@ def write(route: str, region: str, job_id: str, out: Path) -> Path:
     text = json.dumps(manifest(route, region, job_id), indent=1, ensure_ascii=False)
     (folder / "job.json").write_text(text + "\n", encoding="utf-8")
     if route == "csv":
-        for name, data in files().values():
+        for name, data in files(region).values():
             (folder / "files" / name).write_bytes(data)
     return folder
 
@@ -233,13 +295,13 @@ def read(route: str, region: str, job: Path, result: Path) -> Path:
         sys.exit("the result's manifest_sha256 is not this job's manifest")
     lines: list[str] = []
     if route == "csv":
-        for k, case in enumerate(files()):
+        for k, case in enumerate(files(region)):
             lines += csv_rows(case, result / "artifacts" / f"case{k:02d}.saved.xlsx")
     else:
         steps = {s.get("id"): s for s in outcome["workbooks"][0]["steps"]}
         copy = (result / "artifacts" / f"{suite(route, region)}.xlsx").read_bytes()
         with xlio.open(io.BytesIO(copy)) as book:
-            for item in inputs():
+            for item in inputs(region):
                 step = steps[item.key]
                 if step.get("status") != "ok":
                     sys.exit(f"{item.key} {item.text!r}: {step.get('status')} {step.get('error')}")
@@ -310,7 +372,7 @@ def _mac_entries(route: str, region: str) -> list[str]:
         made = _osascript("\n".join([*setup, "end tell"]))
         if made.returncode:
             sys.exit(made.stderr.strip())
-        for item in inputs():
+        for item in inputs(region):
             picked = _osascript(
                 'tell application "Microsoft Excel"\nactivate\n'
                 f"select range {_quoted(item.ref)} of active sheet\ndelay 0.15\n"
@@ -337,16 +399,16 @@ def _mac_entries(route: str, region: str) -> list[str]:
                    "workbook saving no\nset display alerts to true\nend tell")  # fmt: skip
     with xlio.open(copy) as book:
         lines = ["\t".join([i.key, i.target, escape(i.text), *saved(book, i),
-                            str(boxes.get(i.key, 0))]) for i in inputs()]  # fmt: skip
+                            str(boxes.get(i.key, 0))]) for i in inputs(region)]  # fmt: skip
     copy.unlink(missing_ok=True)
     return lines
 
 
-def _mac_files() -> list[str]:
+def _mac_files(region: str) -> list[str]:
     """Every CSV file opened in Excel for Mac, read from its saved copy."""
     lines: list[str] = []
     copy = CONTAINER / "xlio_region_copy.xlsx"
-    for case, (name, data) in files().items():
+    for case, (name, data) in files(region).items():
         src = CONTAINER / name
         try:
             src.write_bytes(data)
@@ -363,13 +425,13 @@ def mac(region: str, routes: str) -> None:
     """The routes (all when none is named) in Excel for Mac, already started under ``region``."""
     given = os.environ.get("CAPTURE_LOCALE")
     if region == "iso" or given is None:
-        sys.exit("the regions are de and en, the settings given in CAPTURE_LOCALE")
+        sys.exit("the regions are de, en, es and mx, the settings given in CAPTURE_LOCALE")
     refuse_open_workbooks()
     version = excel_version()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     for route in routes.split() or ("csv", "paste", "keys"):
         started = time.monotonic()
-        lines = _mac_files() if route == "csv" else _mac_entries(route, region)
+        lines = _mac_files(region) if route == "csv" else _mac_entries(route, region)
         out = _write(route, region, CAPTURES, [
             f"# suite: {suite(route, region)} (capture/text_region.py mac {region}); "
             f"Excel {version} for Mac",
@@ -382,18 +444,19 @@ def mac(region: str, routes: str) -> None:
         print(out.name, len(lines), flush=True)
 
 
-def cases() -> None:
-    for item in inputs():
+def cases(region: str) -> None:
+    for item in inputs(region):
         print(item.key, item.target, item.ref, json.dumps(item.text, ensure_ascii=False), sep="\t")
-    print(f"{len(inputs())} inputs, {len(files())} files")
+    print(f"{len(inputs(region))} inputs, {len(files(region))} files")
 
 
 if __name__ == "__main__":
     cli.main(__doc__, {
-        "cases": (cases, [], "list the inputs"),
-        "write": (write, ["route=keys|paste|csv", "region=de|en|iso", "job_id", "out:path"],
+        "cases": (cases, ["region=de|en|iso|es|mx"], "list the inputs"),
+        "write": (write, ["route=keys|paste|csv", "region=de|en|iso|es|mx", "job_id", "out:path"],
                   "write a route's Windows job"),
-        "read": (read, ["route=keys|paste|csv", "region=de|en|iso", "job:path", "result:path"],
+        "read": (read, ["route=keys|paste|csv", "region=de|en|iso|es|mx", "job:path",
+                        "result:path"],
                  "read a route's result"),
-        "mac": (mac, ["region=de|en", "routes*"], "run the routes in Excel for Mac"),
+        "mac": (mac, ["region=de|en|es|mx", "routes*"], "run the routes in Excel for Mac"),
     })  # fmt: skip
