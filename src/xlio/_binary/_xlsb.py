@@ -1065,8 +1065,9 @@ class _Names:
     def name_elsewhere(self, link: int, index: int, sheet: int | None) -> str:
         """A name behind a link: an add-in's function, another workbook's name."""
         to, first, _ = self._place(link)
-        if to.kind == "self":
-            return self.name(index, sheet)
+        if to.kind == "self":  # one written with its sheet, its own sheet's too
+            shown = self.name(index, None)
+            return shown if "!" in shown else f"[0]!{shown}"
         names = to.names if to.kind == "add-in" else None
         if to.kind == "book":
             names = self._external(to).names

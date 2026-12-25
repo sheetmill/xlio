@@ -103,6 +103,23 @@ def test_a_style_a_phonetic_flag_and_metadata():
         assert wb.cell_metadata.dynamic_arrays == {1}
 
 
+def test_names_of_a_sheet_and_of_the_workbook():
+    one = b"\x1e\1\0"
+    book = b.workbook(
+        ("Data", 0), ("TRUE", 0),
+        links=b.record(353) + b.record(357)
+        + b.record(362, struct.pack("<I", 1) + struct.pack("<Iii", 0, -2, -2)) + b.record(354),
+        names=b.name("Both", one) + b.name("Both", one, scope=0) + b.name("There", one, scope=1),
+    )  # fmt: skip
+    tokens = [b"\x43" + struct.pack("<I", k) for k in (1, 2, 3)]
+    tokens += [b"\x59\0\0" + struct.pack("<I", k) for k in (1, 2, 3)]
+    body = b.sheet(b.row(0) + b"".join(b.computed(c, 1.0, t) for c, t in enumerate(tokens)))
+    with opened(b.package(body, b.sheet(b""), book=book)) as wb:
+        assert [c.formula.text for c in wb[0].cells()] == [
+            "[0]!Both", "Both", "'TRUE'!There", "[0]!Both", "Data!Both", "'TRUE'!There"
+        ]  # fmt: skip
+
+
 def test_a_shared_formula_in_blocks():
     """Excel writes one filled down in blocks of 64 rows, each cell naming its block's first."""
     moved = struct.pack("<BIH", 0x4C, 0, 0xFFFF)  # the cell one column to the left

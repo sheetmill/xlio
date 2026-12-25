@@ -6,7 +6,8 @@
 XlsxWriter builds each source (``SOURCES``); Excel for Mac opens it and saves it in both formats
 (``save_twins.applescript``), so that what the two hold is one workbook, and reading the
 ``.xlsb`` can be held to reading the ``.xlsx``. A source Excel would repair fails to open with
-alerts off, and is recorded so. Kept: both files, without the folder they were saved in and with
+alerts off, and is recorded so; of ``references`` the formulas refused are found by halves, recorded
+and left out. Kept: both files, without the folder they were saved in and with
 their accounts anonymous (``fixtures.strip``), and per source the outcome and each file's SHA-256.
 
 - ``cells``: every kind of cell, numbers and texts at their edges, rich text, number formats,
@@ -36,7 +37,7 @@ import hashlib
 import re
 import subprocess
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -202,10 +203,10 @@ def sheets(path: Path) -> None:
     wb.close()
 
 
-def references(path: Path) -> None:
+def references(path: Path, formulas: Sequence[str] = FORMULAS) -> None:
     wb = _sheets(path)
     data = wb.get_worksheet_by_name("Data")
-    for r, text in enumerate(FORMULAS):
+    for r, text in enumerate(formulas):
         data.write_formula(r, 6, "=" + text)
     wb.close()
 
@@ -522,6 +523,23 @@ def _save(src: Path, twins: list[Path]) -> str:
     return "saved" if run.returncode == 0 else run.stderr.strip().rpartition("(")[2].rstrip(")")
 
 
+def _refused(formulas: list[str]) -> list[str]:
+    """The formulas of ``references`` Excel does not open, found by halves."""
+    src = CONTAINER / "xlio_refused_source.xlsx"
+    twins = [CONTAINER / f"xlio_refused_twin.{kind}" for kind in KINDS]
+    try:
+        references(src, formulas)
+        if _save(src, twins) == "saved":
+            return []
+    finally:
+        for path in (src, *twins):
+            path.unlink(missing_ok=True)
+    if len(formulas) == 1:
+        return formulas
+    half = len(formulas) // 2
+    return _refused(formulas[:half]) + _refused(formulas[half:])
+
+
 def mac() -> Path:
     """The capture: ``tests/files/binary`` and ``tests/captures/binary_twins.tsv``."""
     refuse_open_workbooks()
@@ -537,6 +555,11 @@ def mac() -> Path:
         make(src)
         try:
             outcome = _save(src, twins)
+            if name == "references" and outcome != "saved":
+                refused = _refused(FORMULAS)
+                lines += [f"{name}\trefused\t\t{text!r}" for text in refused]
+                references(src, [f for f in FORMULAS if f not in refused])
+                outcome = _save(src, twins)
             lines.append(f"{name}\toutcome\t\t{outcome}")
             for path in twins if outcome == "saved" else []:
                 kept = strip(path.read_bytes())

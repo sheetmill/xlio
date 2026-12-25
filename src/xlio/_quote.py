@@ -26,10 +26,12 @@ def stands_plain(sheet: str) -> bool:
     It starts with a letter (any script's) or ``_``, holds only letters, digits, ``_`` and ``.``,
     and is no cell reference in A1 or R1C1 form (capture ``name_titles``, both platforms: quoted
     are ``Other sheet``, ``O'Neil``, ``1st``, ``A1``, ``R2C3``, ``Tab-x``; plain ``Ünïcode``,
-    ``_under``, ``a.b``). A leading ``\`` is taken as plain, as a defined name may start with one;
-    not captured.
+    ``_under``, ``a.b``) and neither ``TRUE`` nor ``FALSE`` (as Excel quotes them in a formula).
+    A leading ``\`` is taken as plain, as a defined name may start with one; not captured.
     """
     if _PLAIN.fullmatch(sheet) is None or _R1C1.fullmatch(sheet) is not None:
+        return False
+    if sheet.upper() in ("TRUE", "FALSE"):
         return False
     a1 = _A1.fullmatch(sheet)
     return a1 is None or not (_column(a1[1]) <= _LAST_COLUMN and 1 <= int(a1[2]) <= _LAST_ROW)
