@@ -239,14 +239,18 @@ def _number_formats(
     if not wanted:
         return {}, {}
     from xlio._book import Book
-    from xlio._restyle import Change, StylesEdit
+    from xlio._restyle import PIVOT_PART, Change, StylesEdit, pivot_renumbered
 
     current: dict[tuple[str, tuple[int, int]], int] = {}
     with Book(source, limits) as book:
         rels = book.package.relationships(book.workbook_part)
         part = next(t for typ, t, ext in rels.values() if typ.endswith("/styles") and not ext)
-        styles = StylesEdit(book.package.read(part))
+        moves: list[tuple[int, int]] = []
+        styles = StylesEdit(
+            book.package.read(part), moved=lambda old, new: moves.append((old, new))
+        )
         before = styles.data()
+        pivots = {n: book.package.read(n) for n in book.package.names if PIVOT_PART.search(n)}
         for sheet in {s for s, _ in wanted}:
             for cell in book.cells(book.sheet(sheet)):
                 if (sheet, (cell.row, cell.column)) in wanted:
@@ -258,4 +262,11 @@ def _number_formats(
         for key, code in wanted.items()
     }
     after = styles.data()
-    return found, ({part: after} if after != before else {})
+    replace = {part: after} if after != before else {}
+    for name, data in pivots.items():
+        made = data
+        for old, new in moves:
+            made = pivot_renumbered(made, old, new)
+        if made != data:
+            replace[name] = made
+    return found, replace

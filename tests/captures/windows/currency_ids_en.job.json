@@ -1,0 +1,371 @@
+{
+ "schema": 1,
+ "job_id": "xlio-20261224-200244-currency-ids-en",
+ "package": "xlio",
+ "purpose": "the codes beside currency ids once an amount is typed, region en",
+ "requires": {
+  "excel_build_min": {
+   "windows": "16.0.20527.0"
+  },
+  "edition": "Microsoft 365"
+ },
+ "limits": {
+  "job_seconds": 900,
+  "step_seconds": 120
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "dollar.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "a_before",
+     "range": "Sheet1!A1:A8",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "c_before",
+     "range": "Sheet1!C1:C2",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "dollar.saved.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_1",
+     "range": "Sheet1!C1",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_2",
+     "range": "Sheet1!C2",
+     "text": [
+      "$1.50",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "a_after",
+     "range": "Sheet1!A1:A8",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "c_after",
+     "range": "Sheet1!C1:C2",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "saved",
+     "sheet": "Sheet1",
+     "select": "C3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "euro.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "a_before",
+     "range": "Sheet1!A1:A8",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "c_before",
+     "range": "Sheet1!C1:C2",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "euro.saved.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_1",
+     "range": "Sheet1!C1",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_2",
+     "range": "Sheet1!C2",
+     "text": [
+      "$1.50",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "a_after",
+     "range": "Sheet1!A1:A8",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "c_after",
+     "range": "Sheet1!C1:C2",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "saved",
+     "sheet": "Sheet1",
+     "select": "C3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "bare.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "a_before",
+     "range": "Sheet1!A1:A8",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "c_before",
+     "range": "Sheet1!C1:C2",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "bare.saved.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_1",
+     "range": "Sheet1!C1",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_2",
+     "range": "Sheet1!C2",
+     "text": [
+      "$1.50",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "a_after",
+     "range": "Sheet1!A1:A8",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "c_after",
+     "range": "Sheet1!C1:C2",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "saved",
+     "sheet": "Sheet1",
+     "select": "C3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "none.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "a_before",
+     "range": "Sheet1!A1:A8",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "c_before",
+     "range": "Sheet1!C1:C2",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "none.saved.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_1",
+     "range": "Sheet1!C1",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "typed_2",
+     "range": "Sheet1!C2",
+     "text": [
+      "$1.50",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "read",
+     "id": "a_after",
+     "range": "Sheet1!A1:A8",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "read",
+     "id": "c_after",
+     "range": "Sheet1!C1:C2",
+     "props": [
+      "text",
+      "number_format"
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "saved",
+     "sheet": "Sheet1",
+     "select": "C3",
+     "keys": [
+      {
+       "chord": [
+        "ctrl",
+        "s"
+       ]
+      },
+      {
+       "wait": 3
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

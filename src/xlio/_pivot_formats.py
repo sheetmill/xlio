@@ -1386,10 +1386,8 @@ def restyle(styles: Any, xf: str, dxf: str, outer: frozenset[str] = frozenset(_S
                 raise ValueError("a pivot format's number format without a code")
             from xml.sax.saxutils import unescape
 
-            from xlio._restyle import _builtin_code
-
             text = unescape(code[1], {"&quot;": '"'})
-            builtin = _builtin_code(text)  # as a dxf writes one, its id there another
+            builtin = styles.builtin_code(text)  # as a dxf writes one, its id there another
             number = styles.number_format_id(text) if builtin is None else styles.builtin(builtin)
             attrs["numFmtId"] = str(number)
             attrs["applyNumberFormat"] = "1"

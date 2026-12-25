@@ -160,7 +160,16 @@ from xlio._pivot_write import (
 )
 from xlio._protection import SheetProtection, WorkbookProtection, workbook_element
 from xlio._protection import sheet_stage as protection_stage
-from xlio._restyle import Change, ColorSpec, StylesEdit, differential
+from xlio._restyle import (
+    PIVOT_PART,
+    RECORDED_FORMATS,
+    Change,
+    ColorSpec,
+    StylesEdit,
+    as_stored,
+    differential,
+    pivot_renumbered,
+)
 from xlio._richdata import SpillAt
 from xlio._sheets import (
     Activate,
@@ -318,8 +327,10 @@ class Styles:
         data: bytes,
         platform: Platform = "windows",
         theme_fonts: Callable[[], tuple[str, str] | None] | None = None,
+        recorded: Mapping[int, str] = RECORDED_FORMATS,
+        moved: Callable[[int, int], None] | None = None,
     ) -> None:
-        self._edit = StylesEdit(data)
+        self._edit = StylesEdit(data, recorded, moved)
         self._platform: Platform = platform
         self._theme_fonts = theme_fonts
 
@@ -5446,7 +5457,9 @@ class Package:
         limits: ReadLimits | None,
         *,
         platform: Platform = "windows",
+        builtin_formats: Mapping[int, str] | None = None,
     ) -> None:
+        self._builtin_formats = _currency_codes(builtin_formats)
         self._source = source
         self._limits = limits
         self._book = Book(source, limits)
@@ -6050,9 +6063,21 @@ class Package:
             if part is None:
                 raise KeyError("the workbook has no styles part")
             self._styles_part = part
-            self._styles = Styles(self._edit.read(part), self.platform, self._theme_fonts)
+            self._styles = Styles(
+                self._edit.read(part), self.platform, self._theme_fonts,
+                self._builtin_formats, self._number_format_moved,
+            )  # fmt: skip
             _changed()  # from now on the styles part is written from it (deflated)
         return self._styles
+
+    def _number_format_moved(self, old: int, new: int) -> None:
+        """Have the pivot tables and caches name ``new``, the id the code beside ``old`` took."""
+        for name in self._edit._names():
+            if PIVOT_PART.search(name):
+                data = self._edit.read(name)
+                made = pivot_renumbered(data, old, new)
+                if made != data:
+                    self._edit.set(name, made)
 
     def _hidden_line_width(self) -> int:
         """Insert > Chart's hidden series line width for this workbook (``hidden_line_width``)."""
@@ -8077,6 +8102,7 @@ def open(  # noqa: A001 (as xlio.open)
     *,
     limits: ReadLimits | None = None,
     platform: object = None,
+    builtin_formats: Mapping[int, str] | None = None,
 ) -> Iterator[Package]:
     """Open a workbook for editing: ``with xlio.edit.open(path) as package: ...``.
 
@@ -8095,16 +8121,48 @@ def open(  # noqa: A001 (as xlio.open)
             whether hiding the active sheet when it is the first tab shown also scrolls the tabs
             (``firstSheet``), as Excel for Windows does and Excel for Mac does not (capture
             ``book_ops``).
+        builtin_formats: The codes to write beside the currency formats' ids (5 to 8 and 41 to
+            44), by id, as Excel writes those of the region it runs in. xlformat gives them, as
+            ``{n: xlformat.builtin_format(n, regional_settings=...) for n in (6, 8)}`` does. An
+            id not given has en-US's code, as all have without a mapping. A code is written as
+            Excel spells it in a file, given so or as Excel shows it (``#,##0 €``). **A code in a
+            file wins for every later viewer**, whatever their region: they see that currency in
+            that layout, with their own separators. Where the workbook has another code beside an id
+            this edit uses, that code takes a custom id (from 164), and the cell formats, cell
+            styles and pivot tables that name the id go with it, as Excel does: the cells there
+            keep their look (captures ``currency_ids_de`` and ``currency_ids_en``, both
+            platforms).
 
     Raises:
         xlio.PackageError: The source is refused.
-        ValueError: ``platform`` is not ``None``, ``"mac"`` or ``"windows"``, nor has such a name.
+        TypeError: ``builtin_formats`` is no mapping, or one of its codes no text.
+        ValueError: ``platform`` is not ``None``, ``"mac"`` or ``"windows"``, nor has such a name,
+            or ``builtin_formats`` gives another id than those, or an empty code.
     """
-    package = Package(source, limits, platform=_which(platform))
+    package = Package(source, limits, platform=_which(platform), builtin_formats=builtin_formats)
     try:
         yield package
     finally:
         package.close()
+
+
+def _currency_codes(given: Mapping[int, str] | None) -> dict[int, str]:
+    """The code written beside each currency format's id: those ``given``, else en-US's."""
+    if given is None:
+        return dict(RECORDED_FORMATS)
+    if not isinstance(given, Mapping):
+        raise TypeError(f"builtin_formats must be a mapping of ids to codes: {given!r}")
+    for number, code in given.items():
+        if type(number) is not int or number not in RECORDED_FORMATS:
+            raise ValueError(
+                f"builtin_formats takes the ids {', '.join(map(str, RECORDED_FORMATS))}, beside "
+                f"which Excel writes a code: {number!r}"
+            )
+        if not isinstance(code, str):
+            raise TypeError(f"builtin_formats[{number}] must be a text: {code!r}")
+        if not code:
+            raise ValueError(f"builtin_formats[{number}] is empty")
+    return {**RECORDED_FORMATS, **{n: as_stored(code) for n, code in given.items()}}
 
 
 # A remembered write -----------------------------------------------------------------------------
