@@ -39,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Mac under Germany's settings (captures `region_keys`, `region_paste`, `region_csv`); a fixed-width
   field is read by the same rules, not captured. Without it every text is read as en-US, as before.
 
+- `xlio.edit.open(..., builtin_formats={6: code, ...})`: the codes written beside the currency
+  formats' ids (5 to 8 and 41 to 44), where Excel writes those of the region it runs in. Without it
+  they are en-US's, as before, so `5 €`, which gets id 6 under Germany's settings, would show
+  dollars. Any other id is refused. xlformat's `builtin_format(id, regional_settings=...)` gives a
+  region's codes (captures `currency_ids_de`, `currency_ids_en`, on both platforms).
+
 ### Changed
 - A package is taken for a binary workbook by what its relationships say its workbook part is, no
   longer by holding a part named `xl/workbook.bin`.
@@ -48,6 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is taken as before.
 
 ### Fixed
+- An amount given the built-in currency format in a workbook that has another code beside that id
+  showed the other currency: `$5` as euros in a file saved in Germany. As Excel does, `xlio.edit`
+  and `patch` now give the other code an id of its own, and the cells, cell styles and pivot tables
+  that used it keep their look.
 - `read_csv` obeys a first line `sep=;`, as Excel does: it names the delimiter and is no row. It was
   read as a row, and the file split at commas.
 - `read_csv` splits a file with a UTF-16 mark at tabs, as Excel does, not at commas.

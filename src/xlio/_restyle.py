@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import os
 import re
+import unicodedata
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -48,7 +49,16 @@ from xlio._styles import (
 from xlio._types import Color
 from xlio._write import Restyle, write
 
-__all__ = ["Change", "StyleChange", "StylesEdit", "color_element", "restyle"]
+__all__ = [
+    "PIVOT_PART",
+    "Change",
+    "StyleChange",
+    "StylesEdit",
+    "as_stored",
+    "color_element",
+    "pivot_renumbered",
+    "restyle",
+]
 
 # Built-in number formats that do not depend on the locale (ECMA-376 Part 1, 18.8.30, whose
 # "mmss.0" for 47 Excel takes as a custom code: tests/captures/windows/style_builtin.tsv). Excel
@@ -249,6 +259,40 @@ def _children(record: str) -> list[tuple[str, str]]:
     return [(m[1], m[0]) for m in re.finditer(r"<(\w+)\b[^>]*?(?:/>|>.*?</\1>)", inner[1], re.S)]
 
 
+_CODE_TOKEN = re.compile(r'"([^"]*)"|\\(.)|([_*].|\[[^\]]*\])|([ ()-])|(.)', re.S)
+
+
+def as_stored(code: str) -> str:
+    """A currency format's code as Excel spells it in a file.
+
+    Excel shows a code (``NumberFormat``) with its spaces, signs and parentheses bare; in a file
+    each has a backslash, and a currency's sign quotes (captures ``currency_ids_de`` and
+    ``currency_ids_en``).
+    """
+    out = ""
+    for m in _CODE_TOKEN.finditer(code):
+        if m[4]:
+            out += "\\" + m[4]
+        elif m[5] and unicodedata.category(m[5]) == "Sc":
+            out += f'"{m[5]}"'
+        else:
+            out += m[0]
+    return out
+
+
+def same_code(one: str, other: str) -> bool:
+    """Whether two codes are one format, however each writes its literal characters."""
+
+    def told(code: str) -> list[str]:
+        out: list[str] = []
+        for m in _CODE_TOKEN.finditer(as_stored(code)):
+            literal = m[1] if m[1] is not None else m[2]
+            out += [f"'{c}" for c in literal] if literal is not None else [m[0]]
+        return out
+
+    return one == other or told(one) == told(other)
+
+
 def _builtin_code(code: str) -> int | None:
     """The built-in format ``code`` names, or ``None`` for a custom one."""
     if code in BUILTIN_FORMATS:
@@ -277,7 +321,15 @@ def _number(value: float) -> str:
 class StylesEdit:
     """``styles.xml`` with records appended; :meth:`data` gives the part as edited."""
 
-    def __init__(self, data: bytes) -> None:
+    def __init__(
+        self,
+        data: bytes,
+        recorded: Mapping[int, str] = RECORDED_FORMATS,
+        moved: Callable[[int, int], None] | None = None,
+    ) -> None:
+        self.recorded = recorded
+        """The code written beside each id of :data:`RECORDED_FORMATS`."""
+        self._moved = moved  # told of an id whose code took another: what else names it follows
         self._stored = data
         self._text = unprefixed(data).decode("utf-8")
         self.records: dict[str, list[str]] = {}
@@ -287,6 +339,7 @@ class StylesEdit:
             self.records[name] = re.findall(rf"<{tag}\b[^>]*?/>|<{tag}\b[^>]*?>.*?</{tag}>", body,
                                             re.S)  # fmt: skip
         self._added: dict[str, list[str]] = {name: [] for name in _LISTS}
+        self._whole: set[str] = set()  # lists written again, a record of theirs changed
         self._sorted: set[str] = set()  # lists written again in order (numFmts by id,
         # cellStyles by name)
 
@@ -333,15 +386,16 @@ class StylesEdit:
             return BUILTIN_FORMATS[code]
         if code in _BY_ID_ONLY:
             return _BY_ID_ONLY[code]
-        for number, recorded in RECORDED_FORMATS.items():
+        for number, recorded in self.recorded.items():
             if code == recorded:
                 return self.builtin(number)
         ids = []
         for record in self.records["numFmts"]:
             attrs = dict(_ATTR.findall(record))
-            ids.append(int(attrs.get("numFmtId", "0")))
+            number = int(attrs.get("numFmtId", "0"))
+            ids.append(number)
             if _unescape(attrs.get("formatCode", "")) == code:
-                return int(attrs["numFmtId"])
+                return self._make_way(number, code) if number in self.recorded else number
         new = max([163, *ids]) + 1
         self._index("numFmts", f'<numFmt numFmtId="{new}" formatCode="{_escape(code)}"/>')
         return new
@@ -354,9 +408,11 @@ class StylesEdit:
         id the part's formats and dxfs use, not added to ``numFmts`` (capture ``dxf_ids``,
         case ``cf 0.000``).
         """
-        number = _builtin_code(code)
+        number = self.builtin_code(code)
         if number is not None and number in DXF_FORMATS:
             dxf_id, dxf_code = DXF_FORMATS[number]
+            if number in self.recorded and self.recorded[number] != RECORDED_FORMATS[number]:
+                dxf_code = self.recorded[number]  # another region's (its id not captured)
             if dxf_code is None:  # the platform's code, as Excel formats it: a space escaped
                 dxf_code = re.sub(r"(?<!\\) ", r"\\ ", code)
             return dxf_id, dxf_code
@@ -370,13 +426,60 @@ class StylesEdit:
             ids.extend(int(n) for n in re.findall(r'<numFmt\b[^>]*?numFmtId="(\d+)"', dxf))
         return max([163, *ids]) + 1, code
 
+    def builtin_code(self, code: str) -> int | None:
+        """The built-in format ``code`` names here, or ``None`` for a custom one."""
+        for number, recorded in self.recorded.items():
+            if code == recorded:
+                return number
+        found = _builtin_code(code)
+        if (
+            found is not None
+            and found in self.recorded
+            and self.recorded[found] != RECORDED_FORMATS[found]
+        ):
+            return None  # en-US's code, where the id has another region's
+        return found
+
+    def _make_way(self, number: int, code: str) -> int:
+        """Give ``code``, which the part holds beside the built-in id ``number``, an id of its own.
+
+        The cell formats that name ``number`` go with it, so what they show stays, as Excel does
+        with a code that is not its region's (captures ``currency_ids_de``, ``currency_ids_en``).
+        """
+        ids = [_record_id(r) for r in self.records["numFmts"]]
+        new = next(
+            (_record_id(r) for r in self.records["numFmts"] if _record_id(r) != number
+             and _unescape(dict(_ATTR.findall(r)).get("formatCode", "")) == code),
+            None,
+        )  # fmt: skip
+        held = [r for r in self.records["numFmts"] if _record_id(r) != number]
+        if new is None:
+            new = max([163, *ids]) + 1
+            held.append(f'<numFmt numFmtId="{new}" formatCode="{_escape(code)}"/>')
+        self.records["numFmts"][:] = held
+        for name in ("cellStyleXfs", "cellXfs"):
+            self.records[name][:] = [
+                re.sub(rf'^(<xf\b[^>]*?\snumFmtId=)"{number}"', rf'\g<1>"{new}"', r)
+                for r in self.records[name]
+            ]
+        self._whole |= {"numFmts", "cellStyleXfs", "cellXfs"}
+        if self._moved is not None:
+            self._moved(number, new)
+        return new
+
     def builtin(self, number: int) -> int:
-        """A built-in format's id, its ``numFmt`` record added where Excel writes one."""
-        code = RECORDED_FORMATS.get(number)
+        """A built-in format's id, its ``numFmt`` record added where Excel writes one.
+
+        A code the part holds beside the id that is not the one written makes way for it.
+        """
+        code = self.recorded.get(number)
         if code is not None:
             held = {
-                int(dict(_ATTR.findall(r)).get("numFmtId", "-1")) for r in self.records["numFmts"]
+                _record_id(r): _unescape(dict(_ATTR.findall(r)).get("formatCode", ""))
+                for r in self.records["numFmts"]
             }
+            if not same_code(held.get(number, code), code):
+                self._make_way(number, held.pop(number))
             if number not in held:
                 self._index(
                     "numFmts", f'<numFmt numFmtId="{number}" formatCode="{_escape(code)}"/>'
@@ -555,11 +658,11 @@ class StylesEdit:
 
     def data(self) -> bytes:
         """The part with the added records at the end of their lists, and the counts updated."""
-        if not any(self._added.values()):
+        if not any(self._added.values()) and not self._whole:
             return self._stored
         text = self._text
         for name, added in self._added.items():
-            if not added:
+            if not added and name not in self._whole:
                 continue
             total = len(self.records[name])
             m = re.search(rf"<(\w+:)?{name}\b([^>]*?)(/?)>", text)
@@ -590,12 +693,29 @@ class StylesEdit:
                 body = "".join(sorted(self.records[name], key=_SORT_KEYS[name]))
                 text = text[: m.start()] + head + body + text[close:]
                 continue
+            if name in self._whole:
+                body = "".join(self.records[name])
+                text = text[: m.start()] + head + body + text[close:]
+                continue
             text = text[: m.start()] + head + text[m.end() : close] + "".join(added) + text[close:]
         return text.encode("utf-8")
 
 
 def _record_id(record: str) -> int:
     return int(dict(_ATTR.findall(record)).get("numFmtId", "0"))
+
+
+PIVOT_PART = re.compile(r"(?:^|/)pivot(?:Table|CacheDefinition)[^/]*\.xml$")
+"""The names of the parts whose fields name number formats."""
+
+
+def pivot_renumbered(part: bytes, old: int, new: int) -> bytes:
+    """A pivot table's or cache's part whose fields name the number format ``new``, not ``old``."""
+    return re.sub(
+        rb'(<(?:\w+:)?(?:pivotField|dataField|cacheField)\b[^>]*?\snumFmtId=)"%d"' % old,
+        rb'\g<1>"%d"' % new,
+        part,
+    )
 
 
 def _style_name(record: str) -> str:
