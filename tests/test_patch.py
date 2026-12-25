@@ -199,6 +199,18 @@ def test_a_real_name_is_caught():
     ]
 
 
+def test_a_persons_view_and_a_connection_are_caught():
+    view = biff12.record(397, biff12.text("Pat Example - Personal View"))
+    data = biff12.package(
+        biff12.sheet(biff12.row(0) + biff12.number(0, 1.0)),
+        book=biff12.workbook(("S", 0), after=view),
+        parts={"xl/connections.bin": biff12.record(201, biff12.text("Server=x"))},
+    )
+    assert problems(data) == [
+        "xl/workbook.bin: a person's view", "xl/connections.bin: a connection",
+    ]  # fmt: skip
+
+
 def test_a_path_and_a_person_in_binary_parts_are_caught_and_taken_out():
     folder = biff12.record(37) + biff12.record(2071, biff12.text("/Users/x/Books/"))
     folder += biff12.record(38)

@@ -2,7 +2,9 @@
 
 Excel writes into an ``.xlsb`` what it writes into an ``.xlsx``: the folder the workbook was saved
 in (``BrtAbsPath15``), the author of each note (``BrtCommentAuthor``), who has the file open for
-writing (``BrtFileSharing``), who refreshed a pivot cache (``BrtBeginPivotCacheDef``). There they
+writing (``BrtFileSharing``), who refreshed a pivot cache (``BrtBeginPivotCacheDef``), whose view of
+a shared workbook it keeps (``BrtUserBookView``), how a connection signs in
+(``BrtBeginExtConnection``). There they
 are UTF-16 text inside records, which a search for the text itself passes over.
 :func:`narrowed` gives such text to a search, :func:`people` names the accounts, and
 :func:`cleaned` gives a part without them.
@@ -23,6 +25,8 @@ _FOLDER = 2071
 _AUTHOR = 632
 _SHARING = (548, 676)
 _PIVOT_CACHE = 179
+_NAMING = {397: "a person's view", 201: "a connection"}
+"""Records that may name an account or a machine, which no capture has a use for."""
 _NAMED = 16  # where a pivot cache's record says whether it names who refreshed it, by its first bit
 _NAME = 21  # and where the name stands
 REFRESHED = "user"
@@ -85,6 +89,8 @@ def people(workbook: bytes, authors: Collection[str] = SCRIPT_AUTHORS) -> list[s
                 found.append(f"{name}: absPath")
             elif kind == _AUTHOR and not author_kept(_wide(body), (*authors, "", ANONYMOUS)):
                 found.append(f"{name}: author {_wide(body)!r}")
+            elif kind in _NAMING:
+                found.append(f"{name}: {_NAMING[kind]}")
             elif kind in _SHARING:
                 found.append(f"{name}: fileSharing")
             elif kind == _PIVOT_CACHE and _refreshed(body) not in ("", REFRESHED, ANONYMOUS):

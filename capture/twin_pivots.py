@@ -183,6 +183,10 @@ EDITED: dict[str, Callable[[Path], None]] = {
        for k in (0, 3)},
     "cache_unsaved": _edited(_ROWS, cache=_with("pivotCacheDefinition", ['saveData="0"'])),
     "cache_on_load": _edited(_ROWS, cache=_with("pivotCacheDefinition", ['refreshOnLoad="1"'])),
+    "cache_auto": _edited(_ROWS, cache=_swapped(("<extLst>",
+        '<extLst><ext uri="{DA1E1B2C-A1EE-400B-A0BD-712935E3C959}" xmlns:xlpar='
+        '"http://schemas.microsoft.com/office/spreadsheetml/2024/pivotAutoRefresh">'
+        "<xlpar:autoRefresh>1</xlpar:autoRefresh></ext>"))),
     "consolidated": _edited(_ROWS, cache=lambda text: re.sub(
         "<cacheSource.*</cacheSource>", _CONSOLIDATED, text)),
     "source_name": _edited(_ROWS, cache=lambda text: re.sub(
