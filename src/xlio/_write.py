@@ -631,7 +631,7 @@ def patch_cells(
     in_c = False
     # Rows and cells are matched by name only in <sheetData>, outside an <extLst> there: a form
     # control's place is written <xdr:row>, after the cells.
-    in_data = False
+    in_rows = False
     skipped = 0  # the depth of an <extLst> among the rows and cells
     c_start = c_tag_end = 0
     c_name = ""
@@ -708,7 +708,7 @@ def patch_cells(
     def start(qname: str, attrs: dict[str, str]) -> None:
         nonlocal safe, row, col, prefix, in_c, c_start, c_tag_end, c_name, c_attrs
         nonlocal f_attrs, f_start, f_end, f_text, v_start, v_end, v_text, v_preserve, collect
-        nonlocal held, depth, descent, dropping, ac_prefix, in_data, skipped
+        nonlocal held, depth, descent, dropping, ac_prefix, in_rows, skipped
         index = p.CurrentByteIndex
         # Where the start tag ends, and whether it is an empty element (inline: once per element).
         end = buf.index(b">", index - base) + 1
@@ -762,17 +762,15 @@ def patch_cells(
                 raise PackageError(
                     f"{name}: two conditional-formatting extensions, which Excel refuses"
                 )
-        if n == "sheetData" and depth == 2:
-            in_data = True
-            prefix = qname.rpartition(":")[0].encode()
-            prefix = prefix + b":" if prefix else b""
-            if empty and remaining.next_row() is not None:
-                tag = bytes(buf[index - base : end - 2 - base]).rstrip() + b">"
-                patches.append((index, end, tag + new_rows(None) + b"</" + qname.encode() + b">"))
-        elif not in_data or skipped:
-            pass
-        elif n == "extLst":
-            skipped = depth
+        if not in_rows:
+            if n == "sheetData" and depth == 2:
+                in_rows = True
+                prefix = qname.rpartition(":")[0].encode()
+                prefix = prefix + b":" if prefix else b""
+                if empty and remaining.next_row() is not None:
+                    tag = bytes(buf[index - base : end - 2 - base]).rstrip() + b">"
+                    tag += new_rows(None) + b"</" + qname.encode() + b">"
+                    patches.append((index, end, tag))
         elif n == "c" and not in_c:
             ref = attrs.get("r")
             if ref:
@@ -824,9 +822,11 @@ def patch_cells(
             v_text = []
             v_preserve = attrs.get("xml:space") == "preserve"
             collect = 1
+        elif n == "extLst":
+            in_rows, skipped = False, depth
 
     def end(qname: str) -> None:
-        nonlocal safe, in_c, f_end, v_end, collect, count, held, depth, in_data, skipped
+        nonlocal safe, in_c, f_end, v_end, collect, count, held, depth, in_rows, skipped
         index = p.CurrentByteIndex
         empty = empties.pop()
         depth -= 1
@@ -846,14 +846,14 @@ def patch_cells(
             return
         if skipped:
             if depth < skipped:
-                skipped = 0
+                in_rows, skipped = True, 0
             if not in_c:
                 safe = index
             return
-        in_row = in_data
-        if depth == 1 and n == "sheetData":
-            in_data = False
         if not in_c:
+            in_row = in_rows
+            if depth == 1 and n == "sheetData":
+                in_rows = False
             if not editing:
                 pass
             elif depth == 0:  # the worksheet's end tag: no element after mergeCells
