@@ -17,6 +17,7 @@ their accounts anonymous (``fixtures.strip``), and per source the outcome and ea
 - ``sheets``: sheet names that need quotes in a formula and names that do not.
 - ``references``: references to several sheets, whole rows and columns, unions, intersections,
   spaces and line breaks, constants of every kind.
+- ``constants``: numbers in formulas, at every power of ten around where an exponent begins.
 - ``names``: names of the workbook and of a sheet, one shadowing the other, used from both; relative
   names, print areas and titles, a filter.
 - ``arrays``: array formulas, dynamic arrays and what they spill, one blocked, ``LET`` and
@@ -99,11 +100,17 @@ FORMULAS = [
     "IF(A1,)", "IF(A1,,2)", "CHOOSE(2,A1,A2,A3)", "IFERROR(1/0,\"div\")", "#REF!", "#N/A",
     "#DIV/0!", "#REF!+A1", "TRUE", "FALSE", "TRUE()", "0.1", "1E+20", "1E+15", "123456789012345",
     "0.0001", "0.00001", "1.5E-10", "65535", "65536", "9.99999999999999E+307", "2.5%", "\"\"",
-    "MAX(-1,{1,2;3,4})", "SUM({1.5,-2})", "{\"a\",TRUE,#N/A}", "INDEX(A1:B3,2,1):B3",
+    "MAX(-1,{1,2;3,4})", "SUM({1.5,-2})", "{\"a\",TRUE,#N/A}",
+    "COUNTA({\"a\",TRUE,#N/A})", "INDEX(A1:B3,2,1):B3",
     "SUM(OFFSET(A1,0,0):B2)",
     "SUM('Data:Other sheet'!A1)", "SUM('TRUE:C'!A1)",
     "SUM('_under:a.b'!A1:B2)", "'Other sheet'!A:A", "_xlfn.CONCAT(A1,A2)", "ROW()",
     "COLUMNS(A1:C1)",
+]  # fmt: skip
+CONSTANTS = [
+    *(f"{m}E{p}" for m in ("1", "-1", "1.5", "1.23456789012345", "9.99999999999999")
+      for p in (*range(-32, -3), *range(12, 33), 100, -100)),
+    "SUM({1E+20,0.00001,1E+25,1E-25})",
 ]  # fmt: skip
 NAMES = [
     ("Rate", "=Data!$A$2"), ("Block", "=Data!$A$1:$B$3"), ("Twice", "=Data!$A$2*2"),
@@ -208,6 +215,14 @@ def references(path: Path, formulas: Sequence[str] = FORMULAS) -> None:
     data = wb.get_worksheet_by_name("Data")
     for r, text in enumerate(formulas):
         data.write_formula(r, 6, "=" + text)
+    wb.close()
+
+
+def constants(path: Path) -> None:
+    wb = _book(path)
+    ws = wb.add_worksheet("Data")
+    for r, text in enumerate(CONSTANTS):
+        ws.write_formula(r, 0, "=" + text)
     wb.close()
 
 
@@ -496,7 +511,7 @@ def palette(path: Path) -> None:
 
 SOURCES: dict[str, Callable[[Path], None]] = {
     "cells": cells, "functions": functions, "sheets": sheets, "references": references,
-    "names": names, "arrays": arrays,
+    "constants": constants, "names": names, "arrays": arrays,
     "tables": tables, "settings": settings, "styles": styles, "palette": palette,
 }  # fmt: skip
 

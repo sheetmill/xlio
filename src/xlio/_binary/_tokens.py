@@ -411,12 +411,19 @@ class Decoder:
         return self._column(column, base) + self._row(row, column, base)
 
     def _area(self, area: tuple[int, int, int, int], base: _Base) -> str:
+        """An area; every column of some rows is those rows, and the other way round.
+
+        Excel writes it so whatever the area was typed as (``A1:A1048576`` as ``A:A``). A part
+        counted from a cell (``base``) is an offset, which says nothing of where it leads.
+        """
         first, last, left, right = area
         top, bottom = self._row(first, left, base), self._row(last, right, base)
-        if left == _whole(left) and right == _whole(right) | self.form.last_column:
-            return f"{top}:{bottom}"  # every column: whole rows
+        flags = 0 if base is None else left | right
+        every_column = not left & _COLUMN and right & _COLUMN == self.form.last_column
+        if every_column and not flags & _COLUMN_RELATIVE:
+            return f"{top}:{bottom}"
         start, stop = self._column(left, base), self._column(right, base)
-        if first == 0 and last == self.form.last_row and not (left | right) & _ROW_RELATIVE:
+        if first == 0 and last == self.form.last_row and not flags & _ROW_RELATIVE:
             return f"{start}:{stop}"
         return f"{start}{top}:{stop}{bottom}"
 
@@ -524,11 +531,6 @@ class Decoder:
             return name + items[0]
         inner = (", " if flags & 0x0100 else ",").join(items)
         return f"{name}[ {inner} ]" if flags & 0x0080 else f"{name}[{inner}]"
-
-
-def _whole(column: int) -> int:
-    """A column's flags where it is the first column, not a relative one."""
-    return column & _ROW_RELATIVE
 
 
 def _known(called: _Node) -> _Node:
