@@ -131,6 +131,60 @@ def sheet(cells: bytes, after: bytes = b"", before: bytes = b"") -> bytes:
     return b"".join((record(129), before, record(145), cells, record(146), after, record(130)))
 
 
+def selected(pane: int, row: int, column: int, *ranges: bytes, which: int = 0) -> bytes:
+    """A selection: its pane (0 to 3), its active cell, its ranges."""
+    data = struct.pack("<IIIII", pane, row, column, which, len(ranges))
+    return record(152, data + b"".join(ranges))
+
+
+def view(
+    *inside: bytes,
+    flags: int = 0x39C,
+    kind: int = 0,
+    top: tuple[int, int] = (0, 0),
+    grid: int = 64,
+    zooms: tuple[int, int, int, int] = (100, 0, 0, 0),
+    window: int = 0,
+) -> bytes:
+    """A window's view of a sheet: ``flags`` as Excel writes them for a new one."""
+    data = struct.pack("<HIIIBBHHHHHI", flags, kind, *top, grid, 0, 0, *zooms, window)
+    return record(137, data) + b"".join(inside) + record(138)
+
+
+def views(*items: bytes) -> bytes:
+    return record(133) + b"".join(items) + record(134)
+
+
+def usual(height: int = 300, *, width: int = NONE, base: int = 8, flags: int = 0,
+          levels: tuple[int, int] = (0, 0)) -> bytes:  # fmt: skip
+    """A sheet's default sizes: the row height in twentieths of a point."""
+    return record(485, struct.pack("<IHHHBB", width, base, height, flags, *levels))
+
+
+def columns(*items: tuple[int, int, int, int, int]) -> bytes:
+    """Column ranges, each its first and last column, width in 256ths, style and flags."""
+    held = b"".join(record(60, struct.pack("<IIIIH", *i)) for i in items)
+    return record(390) + held + record(391)
+
+
+def sheet_properties(flags: int = 0x204C9, tab: bytes = b"\1" + b"\0" * 7,
+                     code: str = "") -> bytes:  # fmt: skip
+    rest = tab + struct.pack("<II", NONE, NONE) + text(code)
+    return record(147, struct.pack("<I", flags)[:3] + rest)
+
+
+def iso(hashed: bytes, salt: bytes = b"salt", algorithm: str = "SHA-512") -> bytes:
+    """A password's hash, its salt and its algorithm."""
+    parts = (struct.pack("<I", len(p)) + p for p in (hashed, salt))
+    return b"".join(parts) + text(algorithm)
+
+
+def protected(password: int = 0, locked: int = 1, allowed: tuple[int, ...] = ()) -> bytes:
+    """A sheet's protection: ``allowed`` are the permissions (0 to 14) that are given."""
+    held = [locked, *(int(k in allowed) for k in range(15))]
+    return record(535, struct.pack("<H16I", password, *held))
+
+
 def styles(
     fonts: bytes = b"", formats: bytes = b"", cells: bytes = b"", after: bytes = b""
 ) -> bytes:

@@ -47,6 +47,38 @@ def _look() -> bytes:
     ))  # fmt: skip
 
 
+def _layout() -> tuple[bytes, bytes, bytes]:
+    """The records of a sheet's layout, before its cells and after, and the workbook's."""
+    pane = b.record(151, struct.pack("<ddIIIB", 1.0, 2.0, 2, 1, 0, 2))
+    before = b.sheet_properties(0x5021, b.color(2, rgb="0000FF"), "Code")
+    before += b.record(148, b.box(0, 5, 0, 9))
+    before += b.views(
+        b.view(pane, b.selected(0, 3, 3, b.box(3, 4, 3, 3), b.box(9, 9, 0, 0)), kind=2,
+               flags=0x43, top=(1, 1), grid=5, zooms=(75, 80, 85, 90)))  # fmt: skip
+    before += b.usual(310, width=2560, base=9, flags=0xF, levels=(1, 2))
+    before += b.columns((0, 1, 2600, 1, 0x1207), (3, 3, 0, 0, 1))
+    hashed = b.iso(b"hash")
+    flags = struct.pack("<16I", 1, *[0, 1] * 7, 0)
+    named = struct.pack("<I", 1) + b.box(0, 1, 0, 1) + b.text("Open")
+    after = b.record(678, struct.pack("<I", 9) + flags + hashed) + b.protected()
+    after += b.record(680, struct.pack("<I", 9) + named + b"\2\0\0\0ab" + hashed)
+    after += b.record(536, b"\0\0" + named + b"\0" * 4)
+    after += b.record(536, b"\x1a\xcc" + named + b"\0" * 4)
+    after += b.record(477, b"\x0f\0") + b.record(476, struct.pack("<6d", *[0.5] * 6))
+    after += b.record(
+        478, struct.pack("<5IiIIH", 9, 80, 300, 300, 2, -1, 2, 0, 0x3BB) + b.text("rId1")
+    )
+    headers = b"".join(b.text(t) for t in ("&Ca", None, "b", "", "c", "d"))
+    after += b.record(479, b"\3\0" + headers) + b.record(480)
+    for kind in (392, 394):
+        after += b.record(kind, b"\1\0\0\0" * 2)
+        after += b.record(396, struct.pack("<5I", 5, 1, 9, 1, 1)) + b.record(kind + 1)
+    windows = b.record(677, struct.pack("<IIH", 9, 9, 7) + hashed * 2)
+    windows += b.record(534, struct.pack("<HHH", 1, 2, 7)) + b.record(135)
+    windows += b.record(158, struct.pack("<iiIIIIIB", -5, 5, 900, 800, 500, 0, 0, 0x07))
+    return before, after, windows + b.record(136)
+
+
 def whole() -> dict[str, bytes]:
     """A workbook's parts, with every record that is converted and most kinds of token."""
     area = struct.pack("<BHIIHH", 0x3B, 0, 0, 3, 0, 1)
@@ -88,10 +120,9 @@ def whole() -> dict[str, bytes]:
         b.row(2), b.kept_with(0, 1.0, (1, 0)), b.kept_with(1, 1.0, (1, 1)),
     ))  # fmt: skip
     after = b.record(177, struct.pack("<I", 1)) + b.record(176, b.box(4, 5, 0, 1)) + b.record(178)
-    after += b.record(461) + b.record(463, b"\0" * 9) + b.record(462) + b.record(535, b"\0" * 66)
-    sheet = b.sheet(
-        first + second, after, b.record(147, b"\0" * 9) + b.record(148, b.box(0, 5, 0, 9))
-    )
+    after += b.record(461) + b.record(463, b"\0" * 9) + b.record(462)
+    before, further, windows = _layout()
+    sheet = b.sheet(first + second, further + after, before)
     rich = b"\x03" + b.text("onetwo") + struct.pack("<IHHHH", 2, 2, 1, 4, 0)
     rich += b.text("ab") + struct.pack("<IHHHHH", 1, 0, 1, 2, 1, 0x0A)
     look = b.styles(
@@ -120,7 +151,7 @@ def whole() -> dict[str, bytes]:
         listed += b.record(347, b"\0" * 24 + b.text(None) + b.text(column_name))
     data = b.package(
         sheet,
-        book=b.workbook(("S", 0), links=links, names=names),
+        book=b.workbook(("S", 0), links=links, names=names, after=windows),
         shared=b.strings(b.plain("one"), rich),
         look=look,
         parts={
@@ -140,9 +171,11 @@ def whole() -> dict[str, bytes]:
 def read_all(parts: dict[str, bytes]) -> xlio.Workbook:
     """Everything of the workbook that comes from a converted part."""
     wb = xlio.open(io.BytesIO(b.packed(parts)), limits=xlio.ReadLimits.UNTRUSTED)
+    _ = wb.views, wb.protection
     _ = wb.styles, wb.unparsed, wb.cell_metadata, wb.defined_names, wb.rich_strings
     for sheet in wb.sheets:
         _ = sheet.unparsed, sheet.merges, sheet.views, sheet.relationships
+        _ = sheet.page_setup, sheet.protection, sheet.row_breaks, sheet.rows, sheet.columns
         for _ in sheet.cells(rich=True):
             pass
         for _ in sheet.formulas():

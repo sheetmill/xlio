@@ -14,17 +14,16 @@ __all__ = ["kinds", "opened", "within"]
 _FUTURE = {35: ("extLst", 36)}  # records of versions after the format's first
 _BLOCKS: dict[str, dict[int, tuple[str, int]]] = {
     "worksheet": _FUTURE | {
-        133: ("sheetViews", 134), 139: ("sheetViews", 140), 390: ("cols", 391),
+        307: ("sheetViews/sheetView/pivotSelection", 308),
         500: ("scenarios", 501), 161: ("autoFilter", 162), 530: ("sortState", 531),
         495: ("dataConsolidate", 496), 422: ("customSheetViews", 425),
         653: ("customSheetViews", 654), 461: ("conditionalFormatting", 462),
-        573: ("dataValidations", 574), 479: ("headerFooter", 480), 392: ("rowBreaks", 393),
-        394: ("colBreaks", 395), 605: ("cellWatches", 606), 648: ("ignoredErrors", 650),
+        573: ("dataValidations", 574), 605: ("cellWatches", 606), 648: ("ignoredErrors", 650),
         594: ("smartTags", 595), 638: ("oleObjects", 640), 643: ("controls", 645),
         554: ("webPublishItems", 555), 660: ("tableParts", 662),
     },
     "workbook": _FUTURE | {
-        135: ("bookViews", 136), 664: ("functionGroups", 666), 384: ("pivotCaches", 385),
+        664: ("functionGroups", 666), 384: ("pivotCaches", 385),
         597: ("smartTagTypes", 598), 554: ("webPublishObjects", 555),
         608: ("crashErrors", 609),
     },
@@ -33,17 +32,13 @@ _BLOCKS: dict[str, dict[int, tuple[str, int]]] = {
 }  # fmt: skip
 _SINGLE: dict[str, dict[int, str]] = {
     "worksheet": {
-        147: "sheetPr", 651: "sheetPr", 485: "sheetFormatPr", 663: "sheetCalcPr",
-        536: "protectedRanges", 680: "protectedRanges", 678: "sheetProtection",
-        669: "sheetProtection", 679: "sheetProtection", 537: "phoneticPr", 494: "hyperlinks",
-        477: "printOptions", 476: "pageMargins", 478: "pageSetup", 652: "pageSetup",
+        663: "sheetCalcPr", 537: "phoneticPr", 494: "hyperlinks",
         625: "customProperties", 550: "drawing", 551: "legacyDrawing", 552: "legacyDrawingHF",
         562: "picture",
     },
     "workbook": {
-        548: "fileSharing", 676: "fileSharing", 534: "workbookProtection",
-        677: "workbookProtection", 549: "oleSize", 397: "customWorkbookViews", 154: "smartTagPr",
-        553: "webPublishing",
+        548: "fileSharing", 676: "fileSharing", 549: "oleSize",
+        397: "customWorkbookViews", 154: "smartTagPr", 553: "webPublishing",
     },
     "styleSheet": {},
     "metadata": {},

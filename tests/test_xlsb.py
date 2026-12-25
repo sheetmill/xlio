@@ -445,8 +445,9 @@ def test_what_a_sheet_has_that_is_not_read_is_listed():
         b.record(176),
         b.record(36), b.record(550), b.record(9999), b.record(535, b"\0" * 66),
     ))  # fmt: skip
-    before = b.record(147) + b.record(390) + b.record(60) + b.record(391)
-    body = b.sheet(b.row(0, b"\0\x10\0") + b.number(0, 1.0) + b.row(1), after, before)
+    picked = b.record(307) + b.record(9998) + b.record(308)
+    before = b.views(b.view(picked))
+    body = b.sheet(b.row(0) + b.number(0, 1.0) + b.row(1), after, before)
     data = b.package(
         body,
         parts={
@@ -462,8 +463,8 @@ def test_what_a_sheet_has_that_is_not_read_is_listed():
     )  # fmt: skip
     with opened(data) as wb:
         assert left_out(wb[0].unparsed) == {
-            "worksheet/comments": 1, "worksheet/sheetPr": 1, "worksheet/cols": 1,
-            "worksheet/sheetData/row": 1, "worksheet/conditionalFormatting": 2,
+            "worksheet/comments": 1, "worksheet/sheetViews/sheetView/pivotSelection": 1,
+            "worksheet/conditionalFormatting": 2,
             "worksheet/hyperlinks": 2, "worksheet/tableParts": 1, "worksheet/extLst": 1,
             "worksheet/drawing": 1, "worksheet/record": 1,
         }  # fmt: skip
@@ -476,15 +477,13 @@ def test_what_a_sheet_has_that_is_not_read_is_listed():
 
 
 def test_what_the_workbook_and_the_styles_have_that_is_not_read_is_listed():
-    after = b.record(384) + b.record(386) + b.record(387) + b.record(385) + b.record(534)
-    book = b.workbook(("S", 0), after=b.record(135) + b.record(158) + b.record(136) + after)
+    after = b.record(384) + b.record(386) + b.record(387) + b.record(385) + b.record(397)
+    book = b.workbook(("S", 0), after=after)
     look = b.styles(after=b.record(35, b"\0" * 4) + b.record(1131) + b.record(36) + b.record(9999))
     with opened(b.package(b.sheet(b""), book=book, look=look)) as wb:
         assert left_out(wb.unparsed) == {
-            "workbook/bookViews": 1, "workbook/pivotCaches": 1, "workbook/workbookProtection": 1
+            "workbook/pivotCaches": 1, "workbook/customWorkbookViews": 1
         }  # fmt: skip
-        assert wb.protection is None
-        assert wb.views == ()
         assert left_out(wb.styles.unparsed) == {"styleSheet/extLst": 1, "styleSheet/record": 1}
 
 

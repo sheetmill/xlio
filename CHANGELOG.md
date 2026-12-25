@@ -16,11 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (number formats, fonts, fills, borders, alignment, protection, named styles, differential formats,
   table styles, palette). Checked against the `.xlsx` Excel saved of the same workbooks (capture
   `binary_twins`). The parts are converted as they are read, so memory stays flat, and what is read
-  and what it becomes both count against `ReadLimits`. Sizes, views, page setup, sheet and workbook
-  protection, conditional formats, validation, hyperlinks, notes, tables, drawings, charts and pivot
-  tables are not read yet: each is listed in `Sheet.unparsed`, `Workbook.unparsed` or
-  `Styles.unparsed` by the path an xlsx file has it at. `xlio.edit` and `xlio.patch` refuse a binary
-  workbook, as before.
+  and what it becomes both count against `ReadLimits`. A sheet's layout is read too: row and column
+  sizes, outlines, views, panes and selections, tab colors, page setup, headers and footers, breaks,
+  sheet and workbook protection, and the workbook's windows. Conditional formats, validation,
+  hyperlinks, notes, tables, drawings, charts and pivot tables are not read yet: each is listed in
+  `Sheet.unparsed`, `Workbook.unparsed` or `Styles.unparsed` by the path an xlsx file has it at.
+  `xlio.edit` and `xlio.patch` refuse a binary workbook, as before.
 
 ### Changed
 - A package is taken for a binary workbook by what its relationships say its workbook part is, no

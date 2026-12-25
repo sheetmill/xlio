@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 
 from xlio import ns
 from xlio._binary._kinds import kinds, opened, within
+from xlio._binary._layout import Layout, book_protection, book_view, row_look
 from xlio._binary._markup import (
     HEAD,
     NAMESPACES,
@@ -41,6 +42,7 @@ __all__ = ["BinaryPackage"]
 
 _CHUNK = 1 << 16
 _CELLS_AT_ONCE = 1024
+_LOOKS_KEPT = 4096
 _LAST_ROW = 1_048_575
 _LAST_COLUMN = 16_383
 _MOST_RUNS = 0x7FFF
@@ -354,7 +356,7 @@ class BinaryPackage(Package):
         blocks, single, silent = kinds("workbook")
         head: list[str] = []
         books = 0
-        ended = False
+        ended = viewing = protected = False
         inside: tuple[int, int, int] | None = None  # a block left out: its first and last, depth
         try:
             for kind, data in self._records(part):
@@ -373,6 +375,17 @@ class BinaryPackage(Package):
                     head.append(_file_version(data, part))
                 elif kind == 153:
                     head.append(_workbook_properties(data, part))
+                elif kind in (534, 677):
+                    if not protected:  # the older form comes after the newer, and says less
+                        head.append(book_protection(kind, data, part))
+                    protected = kind == 677
+                elif kind in (135, 136):
+                    if (kind == 135) == viewing:
+                        raise PackageError(f"{part}: a list of windows out of place")
+                    viewing = kind == 135
+                    head.append("<bookViews>" if viewing else "</bookViews>")
+                elif kind == 158 and viewing:
+                    head.append(book_view(data, part))
                 elif kind == 157:
                     book.tail += _calculation(data, part)
                 elif kind == 357:
@@ -406,7 +419,7 @@ class BinaryPackage(Package):
                     out.add("record")
         except (struct.error, IndexError):
             raise PackageError(f"{part}: a record shorter than its fields") from None
-        if not ended or inside is not None:
+        if not ended or viewing or inside is not None:
             raise PackageError(f"{part}: the part ends before the workbook does")
         book.head = "".join(head)
         self._kept(self._related, out)
@@ -656,15 +669,18 @@ class BinaryPackage(Package):
             spaces += f' xmlns:xm="{ns.XM}"'
         yield f"{HEAD}<{root} {spaces}>"
         try:
-            yield from self._sheet_body(part, out)
+            yield from self._sheet_body(part, out, chart=sheet_kind == "chartsheet")
         except (struct.error, IndexError):
             raise PackageError(f"{part}: a record shorter than its fields") from None
         yield f"{out.xml()}</{root}>"
 
-    def _sheet_body(self, part: str, out: NotRead) -> Iterator[str]:
+    def _sheet_body(self, part: str, out: NotRead, *, chart: bool) -> Iterator[str]:
         blocks, single, silent = kinds("worksheet")
         text_of = self._decoder.text
         sheet = self._positions.get(part)
+        layout = Layout(part, out, chart)
+        laid_out = layout.KINDS
+        looks: dict[bytes, str] = {}  # a row's bytes -> its attributes
         columns: dict[int, str] = {}
         cells: list[str] = []
         add = cells.append
@@ -719,9 +735,12 @@ class BinaryPackage(Package):
                     if row > _LAST_ROW:
                         raise PackageError(f"{part}: row {row + 1} is off the sheet")
                     shown = str(row + 1)
-                    if data[10] & 0x03 or data[11] & 0x7F or data[12] & 0x01:
-                        out.add("sheetData/row")
-                    add(f'<row r="{shown}">')
+                    look = looks.get(data[4:13])
+                    if look is None:
+                        if len(looks) >= _LOOKS_KEPT:
+                            looks.clear()
+                        look = looks[data[4:13]] = row_look(data, layout.usual)
+                    add(f'<row r="{shown}"{look}>')
                     if len(cells) >= _CELLS_AT_ONCE:
                         yield "".join(cells)
                         cells.clear()
@@ -830,8 +849,8 @@ class BinaryPackage(Package):
                 if len(metadata) > LONGEST_NAME:
                     raise PackageError(f"{part}: a cell with its metadata given again")
             elif kind == 145:
-                if stage:
-                    raise PackageError(f"{part}: a second list of cells")
+                if stage or layout.open:
+                    raise PackageError(f"{part}: a second list of cells, or one inside a list")
                 stage = 1
                 yield "<sheetData>"
             elif kind == 146:
@@ -850,10 +869,10 @@ class BinaryPackage(Package):
                     yield "".join(cells)
                     cells.clear()
             elif kind == 177:
-                if stage != 2 or merging:
+                if stage != 2 or merging or layout.open:
                     raise PackageError(f"{part}: a list of merged ranges out of place")
                 merging = True
-                add("<mergeCells>")
+                add(layout.finish() + "<mergeCells>")
             elif kind == 178 and merging:
                 yield "".join(cells) + "</mergeCells>"
                 cells.clear()
@@ -863,16 +882,18 @@ class BinaryPackage(Package):
                     yield f'<dimension ref="{_box(data, part)}"/>'
             elif kind == 130:
                 ended = True
-            elif kind == 535:
-                if any(data[2:6]):  # Excel writes the record for a sheet that is not protected too
-                    out.add("sheetProtection")
+                yield layout.finish()
+            elif kind in laid_out:
+                if merging or stage == 1 or (stage and kind in Layout.HEAD):
+                    raise PackageError(f"{part}: a record of type {kind} out of its place")
+                yield layout.take(kind, data)
             elif kind in blocks:
                 inside = opened(blocks, kind, out)
             elif kind in single:
                 out.add(single[kind])
             elif kind not in silent:
                 out.add("record")
-        if not ended or stage == 1 or merging or inside is not None:
+        if not ended or stage == 1 or merging or layout.open or inside is not None:
             raise PackageError(f"{part}: the part ends before the sheet does")
 
 

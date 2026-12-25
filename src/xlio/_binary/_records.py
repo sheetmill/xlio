@@ -26,6 +26,7 @@ LONGEST_NAME = 255
 _U16 = struct.Struct("<H")
 _I16 = struct.Struct("<h")
 _U32 = struct.Struct("<I")
+_I32 = struct.Struct("<i")
 _F64 = struct.Struct("<d")
 _NULL = 0xFFFFFFFF
 
@@ -117,6 +118,10 @@ class Fields:
     def u32(self) -> int:
         """An unsigned 32-bit integer."""
         return self._one(_U32)
+
+    def i32(self) -> int:
+        """A signed 32-bit integer."""
+        return self._one(_I32)
 
     def f64(self) -> float:
         """A double."""

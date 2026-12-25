@@ -26,7 +26,7 @@ from xlio._binary._markup import (
 from xlio._binary._records import Fields, double, limited
 from xlio._package import PackageError
 
-__all__ = ["font", "styles_xml"]
+__all__ = ["font", "read_color", "styles_xml"]
 
 _OWN = 0xFFFF  # the parent of a style's own format, which has none
 _NONE = 0xFFFFFFFF
@@ -53,7 +53,7 @@ ELEMENTS = (
 """A table style's elements, by the number they have in the format ([MS-XLSB] 2.5.150)."""
 
 
-def _color(f: Fields) -> Color | None:
+def read_color(f: Fields) -> Color | None:
     """A color's 8 bytes (``BrtColor``, ``XFPropColor``); ``None`` where none is set."""
     kind = f.u8() >> 1
     index = f.u8()
@@ -78,7 +78,7 @@ def font(data: bytes, part: str) -> Font:
     height, flags, weight, raised = f.u16(), f.u16(), f.u16(), f.u16()
     underline, family, charset = f.u8(), f.u8(), f.u8()
     f.skip(1)
-    color = _color(f)
+    color = read_color(f)
     if color is not None and color.kind == "auto":
         color = None  # Excel writes no color for a font in the automatic one
     scheme = f.u8()
@@ -105,7 +105,7 @@ def _real(f: Fields) -> float:
 def _fill(data: bytes, part: str) -> str:
     f = Fields(data, part)
     pattern = f.u32()
-    front, back = _color(f), _color(f)
+    front, back = read_color(f), read_color(f)
     if pattern != _GRADIENT:
         if front == Color("indexed", str(_WINDOW_TEXT)):
             front = None
@@ -119,7 +119,7 @@ def _fill(data: bytes, part: str) -> str:
         raise PackageError(f"{part}: a gradient of {count} stops")
     stops = []
     for _ in range(count):
-        color = _color(f)
+        color = read_color(f)
         stops.append((_real(f), color))
     return _gradient(head, stops)
 
@@ -130,7 +130,7 @@ def _border(data: bytes, part: str) -> str:
     sides = {}
     for side in _SIDES:
         style = f.u16() & 0xFF
-        sides[side] = style, _color(f)
+        sides[side] = style, read_color(f)
     return border_xml(sides, up=bool(lines & 2), down=bool(lines & 1), part=part)
 
 
@@ -228,21 +228,21 @@ def differential(data: bytes, part: str, at: int = 2) -> str:
         if kind == 0x00:
             pattern, filled = p.u8(), True
         elif kind == 0x01:
-            front, filled = _color(p), True
+            front, filled = read_color(p), True
         elif kind == 0x02:
-            back, filled = _color(p), True
+            back, filled = read_color(p), True
         elif kind == 0x03:
             gradient = p
         elif kind == 0x04:
             p.skip(2)
             position = _real(p)
-            stops.append((position, _color(p)))
+            stops.append((position, read_color(p)))
         elif kind == 0x05:
-            color = _color(p)
+            color = read_color(p)
             if color is not None:
                 look["color"] = color.xml()
         elif kind in _EDGES:
-            color = _color(p)
+            color = read_color(p)
             sides[_EDGES[kind]] = p.u16(), color
         elif kind == 0x0D:
             up = bool(p.u8())
@@ -439,5 +439,5 @@ def _indexed(data: bytes, part: str) -> str:
 
 
 def _recent(data: bytes, part: str) -> str:
-    color = _color(Fields(data, part))
+    color = read_color(Fields(data, part))
     return "<color/>" if color is None else color.xml()
