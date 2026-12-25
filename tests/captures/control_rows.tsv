@@ -1,0 +1,49 @@
+# suite: control_rows (capture/control_rows.py mac); Excel 16.115 for Mac
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-24; method: each workbook opened with alerts off, its shapes' top, left, height and width read, and saved as a copy, read for where each stands
+case	what	name	value
+whole	opened		yes
+whole	sheet	Button 1	from col2 row1 to col4 row3
+whole	sheet	Check Box 2	from col2 row4 to col4 row6
+whole	sheet	Option Button 3	from col2 row7 to col4 row9
+whole	sheet	Drop Down 4	from col2 row10 to col4 row12
+whole	sheet	List Box 5	from col2 row13 to col4 row15
+whole	sheet	List Box 6	from col2 row16 to col4 row18
+whole	sheet	Spinner 7	from col2 row19 to col4 row21
+whole	sheet	Scroll Bar 8	from col2 row22 to col4 row24
+whole	sheet	Group Box 9	from col2 row25 to col4 row27
+whole	sheet	Label 10	from col2 row28 to col4 row30
+whole	drawing	Button 1	from col2 row1 to col4 row3
+whole	drawing	Check Box 2	from col2 row4 to col4 row6
+whole	drawing	Option Button 3	from col2 row7 to col4 row9
+whole	drawing	Drop Down 4	from col2 row10 to col4 row12
+whole	drawing	List Box 5	from col2 row13 to col4 row15
+whole	drawing	List Box 6	from col2 row16 to col4 row18
+whole	drawing	Spinner 7	from col2 row19 to col4 row21
+whole	drawing	Scroll Bar 8	from col2 row22 to col4 row24
+whole	drawing	Group Box 9	from col2 row25 to col4 row27
+whole	drawing	Label 10	from col2 row28 to col4 row30
+whole	vml	_x0000_s1025	2,0,1,0,4,0,3,0
+whole	vml	_x0000_s1026	2,0,4,0,4,0,6,0
+whole	vml	_x0000_s1027	2,0,7,0,4,0,9,0
+whole	vml	_x0000_s1028	2,0,10,0,4,0,12,0
+whole	vml	_x0000_s1029	2,0,13,0,4,0,15,0
+whole	vml	_x0000_s1030	2,0,16,0,4,0,18,0
+whole	vml	_x0000_s1031	2,0,19,0,4,0,21,0
+whole	vml	_x0000_s1032	2,0,22,0,4,0,24,0
+whole	vml	_x0000_s1033	2,0,25,0,4,0,27,0
+whole	vml	_x0000_s1034	2,0,28,0,4,0,30,0
+whole	cells		10
+whole	parts	controls	10
+whole	shape	Button 1	15.0 106.0 30.0 106.0
+whole	shape	Check Box 2	60.0 106.0 30.0 106.0
+whole	shape	Option Button 3	105.0 106.0 30.0 106.0
+whole	shape	Drop Down 4	150.0 106.0 30.0 106.0
+whole	shape	List Box 5	195.0 106.0 30.0 106.0
+whole	shape	List Box 6	240.0 106.0 30.0 106.0
+whole	shape	Spinner 7	285.0 106.0 30.0 106.0
+whole	shape	Scroll Bar 8	330.0 106.0 30.0 106.0
+whole	shape	Group Box 9	375.0 106.0 30.0 106.0
+whole	shape	Label 10	420.0 106.0 30.0 106.0
+one	opened		refused Parameter error. (-50)
+all	opened		refused Parameter error. (-50)
