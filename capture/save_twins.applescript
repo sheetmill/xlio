@@ -15,7 +15,7 @@ on run argv
 		end repeat
 		set display alerts to false
 		try
-			open workbook workbook file name xlPath
+			open workbook workbook file name xlPath update links do not update links
 			save workbook as (workbook xlName) filename xlTwin file format workbook normal file format
 			save workbook as (workbook xlTwinName) filename xlBinary file format Excel binary file format
 			close workbook xlBinaryName saving no

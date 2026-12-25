@@ -35,7 +35,7 @@ their accounts anonymous (``fixtures.strip``), and per source the outcome and ea
   layout and the workbook's windows and protection (``capture/twin_layouts.py``).
 - ``formats``, ``formats_2010``, ``validation``, ``links``: conditional formats, data validation and
   hyperlinks (``capture/twin_rules.py``).
-- ``filters``, ``table_parts``, ``linked``, ``drawn``, ``settings_more``, and nine workbooks Excel
+- ``filters``, the tables, ``linked``, ``drawn``, ``settings_more``, and nine workbooks Excel
   saved: what stands beside the cells (``capture/twin_objects.py``).
 """
 

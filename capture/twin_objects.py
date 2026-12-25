@@ -2,8 +2,9 @@
 
 - ``filters``: filters of every kind, their buttons hidden or shown, and sorts by value, color, icon
   and list, in a filter and outside one.
-- ``table_parts``: tables without a header, with totals of every kind, with formats, a description,
-  a filter, a sort and formulas in their columns.
+- ``table_totals``, ``table_lines``, ``table_worked``: tables without a header, with totals of every
+  kind, with names of several lines, with formats, a description, a filter, a sort and formulas in
+  their columns.
 - ``linked``: a workbook that refers to two others, with the values and names kept of them.
 - ``drawn``: a chart, a picture, a text box, a shape with a link, a sparkline of every kind, a
   picture behind the cells and one in the header.
@@ -111,6 +112,15 @@ def filters(path: Path) -> None:
     written(path, [
         ("Values", "", rows, values), ("Custom", "", rows, custom), ("Ranked", "", rows, ranked),
         *((f"Dynamic {k}", "", rows, dynamic(*kinds[10 * k : 10 * k + 10])) for k in range(4)),
+        ("Numbers", "", rows, on(*(
+            f'colId="{k}"><customFilters><customFilter operator="lessThan" val="{a}"/>'
+            f'<customFilter operator="greaterThan" val="{b}"/></customFilters>'
+            for k, (a, b) in enumerate((
+                ("0.0001", "0.00001"), ("0.00012345", "0.1234567890123"),
+                ("1234567890", "12345678901"),
+                ("123456789012", "1E+15"), ("1E+20", "1.5E+22"), ("0.333333333333333", "-0.00002"),
+                ("99999999999.5", "-1234567.891"), ("1E+100", "0.000000123"),
+            ))))),
         ("Bare", "", rows, on()),
         ("Sorted in", "", rows, on(sort=f'<sortState ref="A2:J20">{keys}</sortState>')),
         ("Sorted", "", rows, f'<sortState caseSensitive="1" ref="A2:J20">{keys}</sortState>'),
@@ -120,15 +130,20 @@ def filters(path: Path) -> None:
     _styled(path)
 
 
-def table_parts(path: Path) -> None:
+def _tables(path: Path) -> tuple[Any, Any]:
     import xlsxwriter  # type: ignore[import-untyped]
 
     wb = xlsxwriter.Workbook(str(path))
     wb.set_properties({"created": datetime.datetime(2026, 1, 1)})
     ws = wb.add_worksheet("Data")
-    totals = ("average", "count", "count_nums", "max", "min", "sum", "std_dev", "var")
     for r in range(1, 5):
         ws.write_row(r, 0, [r * (c + 1) for c in range(9)])
+    return wb, ws
+
+
+def table_totals(path: Path) -> None:
+    wb, ws = _tables(path)
+    totals = ("average", "count", "count_nums", "max", "min", "sum", "std_dev", "var")
     ws.add_table(0, 0, 5, 8, {"name": "Every", "total_row": True, "columns": [
         {"header": "Label", "total_string": "All <of> it"},
         *({"header": t, "total_function": t} for t in totals)]})  # fmt: skip
@@ -137,24 +152,34 @@ def table_parts(path: Path) -> None:
     ws.add_table(10, 0, 13, 2, {"name": "NoHeader", "header_row": False, "banded_rows": False,
                                 "banded_columns": True, "first_column": True, "last_column": True,
                                 "style": None})  # fmt: skip
-    for r in range(17, 22):
-        ws.write_row(r, 0, [r, r % 3, r % 2])
-    ws.add_table(16, 0, 21, 4, {"name": "Worked", "style": "Table Style Dark 3", "columns": [
-        {"header": "First"}, {"header": "Two\nlines"}, {"header": "It's [#1]"},
-        {"header": "Of the row", "formula": "=[@First]*2+$A$18"},
-        {"header": "Beside", "formula": "=A18+Every[[#Totals],[sum]]"}]})  # fmt: skip
+    wb.close()
+
+
+def table_lines(path: Path) -> None:
+    wb, ws = _tables(path)
+    ws.add_table(0, 0, 4, 2, {"name": "Named", "autofilter": False, "columns": [
+        {"header": "Two\nlines"}, {"header": "It's [#1]"}, {"header": "a & <b>"}]})  # fmt: skip
+    wb.close()
+
+
+def table_worked(path: Path) -> None:
+    wb, ws = _tables(path)
+    ws.add_table(0, 0, 4, 3, {"name": "Worked", "style": "Table Style Dark 3", "columns": [
+        {"header": "First"}, {"header": "Second"},
+        {"header": "Of the row", "formula": "=[@[First]]*2+$A$2"},
+        {"header": "Beside", "formula": "=B2+SUM(Worked[Second])"}]})  # fmt: skip
     wb.close()
 
     def worked(text: str) -> str:
-        text = re.sub(r'<table [^>]*?name="Worked"', lambda m: m[0] + ' comment="A &lt;note&gt;" '
-                      'headerRowDxfId="1" dataDxfId="0"', text)  # fmt: skip
+        text = text.replace(' displayName="Worked"', ' displayName="Worked" comment="A &lt;note&gt;'
+                            '" headerRowDxfId="1" dataDxfId="0"')  # fmt: skip
         text = text.replace('<tableColumn id="1" name="First"', '<tableColumn id="1" name="First" '
-                            'dataDxfId="2" headerRowDxfId="0" totalsRowDxfId="1"')  # fmt: skip
+                            'dataDxfId="2" headerRowDxfId="0"')  # fmt: skip
         text = text.replace(
-            '<autoFilter ref="A17:E22"/>',
-            '<autoFilter ref="A17:E22"><filterColumn colId="1"><filters><filter val="1"/>'
-            '</filters></filterColumn></autoFilter><sortState ref="A18:E22"><sortCondition '
-            'descending="1" ref="A18:A22"/></sortState>',
+            '<autoFilter ref="A1:D5"/>',
+            '<autoFilter ref="A1:D5"><filterColumn colId="1"><filters><filter val="4"/>'
+            '</filters></filterColumn></autoFilter><sortState ref="A2:D5"><sortCondition '
+            'descending="1" ref="A2:A5"/></sortState>',
         )
         described = (
             '<extLst><ext uri="{504A1905-F514-4f6f-8877-14C23A59335A}" xmlns:x14="http://schemas.'
@@ -163,7 +188,7 @@ def table_parts(path: Path) -> None:
         )
         return text.replace("</table>", described)
 
-    rewrite(path, {"xl/tables/table3.xml": worked})
+    rewrite(path, {"xl/tables/table1.xml": worked})
     _styled(path)
 
 
@@ -357,6 +382,7 @@ def _saved(name: str) -> Callable[[Path], None]:
 
 
 SOURCES: dict[str, Callable[[Path], None]] = {
-    "filters": filters, "table_parts": table_parts, "linked": linked, "drawn": drawn,
-    "settings_more": settings_more, **{case: _saved(name) for case, name in SAVED.items()},
+    "filters": filters, "table_totals": table_totals, "table_lines": table_lines,
+    "table_worked": table_worked, "drawn": drawn, "settings_more": settings_more,
+    **{case: _saved(name) for case, name in SAVED.items()}, "linked": linked,
 }  # fmt: skip

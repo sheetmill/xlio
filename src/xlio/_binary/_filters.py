@@ -84,7 +84,8 @@ class Filters(Converter):
 
     def _icon(self, f: Fields) -> tuple[str, str]:
         icons, number = f.u32(), f.u32()
-        name = "NoIcons" if icons == _NONE else self._one(ICONS, icons, "icon set")
+        # for no icon, Excel names the first set in an xlsx file (capture binary_twins)
+        name = ICONS[0] if icons == _NONE else self._one(ICONS, icons, "icon set")
         shown = "" if number == _NONE else f' iconId="{number}"'
         return f'<iconFilter iconSet="{name}"{shown}/>', ""
 
