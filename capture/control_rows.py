@@ -4,6 +4,8 @@
     uv run python -m capture.control_rows read JOB_DIR RESULT_DIR
     uv run python -m capture.control_rows mac
     uv run python -m capture.control_rows mac_repair  # Excel's question answered
+    uv run python -m capture.control_rows write_repair CASE JOB_ID OUT_DIR  # by a person, Windows
+    uv run python -m capture.control_rows read_repair JOB_DIR RESULT_DIR NOTE...
 
 A sheet says where a form control stands in ``<controls>``, by ``<xdr:col>`` and ``<xdr:row>``; its
 drawing part and its VML say it too. xlio 0.9.0 to 0.12.0, unhiding or resetting rows below the
@@ -16,7 +18,9 @@ Excel says of the shape while the file is open.
 
 ``mac_repair`` opens the damaged files as by a double click, alerts on, and answers Yes to Excel's
 question whether to recover the content: rows give what each box says and its buttons, and where
-each control stands in the repaired workbook, saved. In Windows the question needs a person.
+each control stands in the repaired workbook, saved. In Windows a person answers it: the job
+(``write_repair``) opens one file, waits, then reads the cells, saves a copy and pictures the sheet;
+``read_repair`` takes the words the person reports of Excel's dialogs.
 """
 
 from __future__ import annotations
@@ -291,6 +295,63 @@ def mac_repair() -> Path:
     return out
 
 
+def write_repair(case: str, job_id: str, out: Path) -> Path:
+    """The Windows job that opens one damaged file and has a person answer Excel."""
+    folder = out / job_id
+    (folder / "files").mkdir(parents=True)
+    name = f"{case}.xlsx"
+    (folder / "files" / name).write_bytes(damaged(SOURCE.read_bytes(), CASES[case]))
+    job = {
+        "schema": 1, "job_id": job_id, "package": "xlio",
+        "purpose": "form controls that lost their rows: Excel's repair, answered by a person",
+        "requires": REQUIRES, "needs_person": True,
+        "limits": {"job_seconds": 3600, "step_seconds": 1800}, "audit": False,
+        "workbooks": [{"file": name, "steps": [
+            {"op": "open", "repair": "person",
+             "message": f"Excel will open {name} in the Windows VM.",
+             "expect": "Excel asks whether to recover the content: click Yes. A second dialog says "
+                       "what was repaired or removed: copy or photograph its words, then click "
+                       "Close. If Excel says something else, note its words and click OK"},
+            {"op": "read", "id": "cells", "range": "A1:D30", "props": ["formula2", "text"]},
+            {"op": "save_as", "name": f"{case}.saved.xlsx", "format": "xlsx"},
+            {"op": "press_keys", "id": "look", "select": "A1",
+             "keys": [{"picture": f"{case}_repaired"}]},
+        ]}],
+    }  # fmt: skip
+    (folder / "job.json").write_text(json.dumps(job, indent=1) + "\n", encoding="utf-8")
+    return folder
+
+
+def read_repair(job: Path, result: Path, notes: list[str]) -> Path:
+    """``tests/captures/windows/control_rows_repair.tsv`` and its job; ``notes``: each dialog's
+    words, as the person gives them."""
+    outcome = json.loads((result / "result.json").read_text(encoding="utf-8"))
+    header = outcome["header"]
+    if header["manifest_sha256"] != hashlib.sha256((job / "job.json").read_bytes()).hexdigest():
+        sys.exit("the result's manifest_sha256 is not this job's manifest")
+    (book,) = outcome["workbooks"]
+    case = book["file"].removesuffix(".xlsx")
+    lines = ["\t".join([case, "box", "", " ".join(note.split())]) for note in notes]
+    copy = result / "artifacts" / f"{case}.saved.xlsx"
+    first = book["steps"][0]
+    lines += _rows(case, copy if copy.exists() else None,
+                   _said(first.get("result") or first.get("error")))  # fmt: skip
+    text = json.dumps(header, indent=1, sort_keys=True, ensure_ascii=False)
+    out = CAPTURES / "windows" / f"{REPAIR}.tsv"
+    write_capture(out, [
+        f"# suite: {REPAIR}",
+        "# generator: capture/control_rows.py",
+        "# method: the job beside this file opens the damaged workbook as by a double click; a",
+        "#   person answers Excel (Yes, then Close) and gives a dialog's words (box); what is",
+        "#   then open is saved as a copy, read for where each control stands",
+        "# header (the job's result, copied whole):",
+        *("#   " + line for line in text.splitlines()),
+        "\t".join(COLUMNS), *lines,
+    ])  # fmt: skip
+    out.with_suffix(".job.json").write_bytes((job / "job.json").read_bytes())
+    return out
+
+
 def _shapes() -> list[list[str]]:
     """What Excel says of each shape of the open workbook: its name and place in points."""
     script = (
@@ -356,5 +417,9 @@ if __name__ == "__main__":
         "write": (write, ["job_id", "out:path"], "write the Windows job"),
         "read": (read, ["job:path", "result:path"], "read the job's result"),
         "mac": (mac, [], "run the capture in Excel for Mac"),
+        "write_repair": (write_repair, ["case=one|all", "job_id", "out:path"],
+                         "write the repair's Windows job, which needs a person"),
+        "read_repair": (read_repair, ["job:path", "result:path", "notes..."],
+                        "read the repair job's result, with the dialogs' words"),
         "mac_repair": (mac_repair, [], "answer the repair in Excel for Mac"),
     })  # fmt: skip
