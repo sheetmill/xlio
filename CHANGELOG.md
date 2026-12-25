@@ -75,7 +75,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `convert_text` and `read_csv` gave a formula for a text Excel keeps as text: `=SUM(1;2)`, `-1,5` or
   `=1,5+1`, an array whose rows differ in length. A text typed into a percentage that is no number
   gets the sign Excel's automatic percent entry adds (`12abc%`), and euros entered into a cell with
-  a date's format take their own.
+  a built-in date format take their own.
+- `convert_text` gives a cell another number format only where Excel does. A custom format is always
+  kept: an amount, a time or a percentage entered over `yyyy-mm-dd` gave the cell a new one. A
+  built-in date, time, fraction or percentage gives way to every entry of another kind: `1/2/2026`
+  over `h:mm` kept the time's format, and `$5` over `# ?/?` the fraction's. An amount, a date or a
+  time typed into a percentage is a text where it begins with a digit (`5 €%`, `13:45%`), as Excel's
+  automatic percent entry leaves it, and `$5` typed there is 5, no longer 0.05 (captures
+  `over_keys_en`, `over_paste_en`, `over_keys_de` and `over_paste_de`, on both platforms).
 - **A save could silently damage a sheet with form controls, and Excel's repair of such a file empties
   the sheet.** Unhiding or resetting rows below the sheet's last row (`xlio.edit`'s `set_rows` with
   only `hidden=False`, or `reset_rows`) took the `<xdr:row>` tags out of the controls' places in the

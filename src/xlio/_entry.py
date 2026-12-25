@@ -123,38 +123,67 @@ def entered(
         value = (value[0], value[1], _CURRENCY_IDS[value[2]])
     if value is None or kind == "general":
         return value, False
-    # Excel's automatic percent entry adds the sign to what starts with a digit, before reading it
-    percent_sign = ""
-    if kind == "percent" and entry == "typed" and text[:1].isdigit():
-        percent_sign = text if text.endswith("%") else text + "%"
+    percent = kind == "percent" and entry == "typed"
+    m = _FRACTION.fullmatch(text.strip(" "))
+    if value[0] == "n" and entry == "typed" and kind != "date" and m and int(m[3]) != 0:
+        # 1/2 is a fraction here, not a date
+        return ("n", int(m[2]) / int(m[3]) / (100 if percent else 1), None), False
+    if percent and re.match(r"-?\d", text):
+        return _percent_entry(text, value, platform, cell_format, rules), False
     if value[0] != "n":
-        if percent_sign and value[0] == "str":
-            return ("str", percent_sign, None), False
         return (value[0], value[1], None), False
     number, fmt = float(value[1]), value[2]  # type: ignore[arg-type]
-    if kind == "percent" and entry == "typed" and platform == "mac" and fmt in (9, 10):
-        # Excel for Mac's automatic percent entry adds its own sign to one typed
-        return ("str", text + "%", None), False
-    m = _FRACTION.fullmatch(text.strip(" "))
-    if kind in ("number", "percent") and entry == "typed" and m and int(m[3]) != 0:
-        number, fmt = int(m[2]) / int(m[3]) * (-1 if m[1] else 1), 12  # a fraction, not a date
-    elif percent_sign and fmt in _DATE_IDS:  # 1.5% is no date where 1.5 is one
-        return ("str", percent_sign, None), False
-    if kind == "percent" and entry == "typed" and fmt not in (9, 10):
-        number /= 100  # Excel's automatic percent entry
-    if kind == "date" and (_is_time_or_percent(fmt) or _is_money(fmt)):
-        return ("n", number, fmt), False
-    if kind == "percent" and entry == "pasted" and not _is_time_or_percent(fmt) and fmt != 0:
-        return ("n", number, fmt), False  # a date pasted into a percentage takes its format
-    return ("n", number, None), False
+    if percent and fmt in _PLAIN:
+        number /= 100
+    return ("n", number, fmt if _gives_way(cell_format, fmt) else None), False
 
 
-def _is_money(fmt: int | str) -> bool:
-    return fmt in (6, 8) or (isinstance(fmt, str) and "€" in fmt)
+def _percent_entry(
+    text: str, value: Value, platform: str, cell_format: int | str, rules: Rules
+) -> Entered:
+    """A text typed into a percentage that begins with a digit, or a minus and one.
+
+    Excel's automatic percent entry adds the sign at its end, before anything is read: a number is
+    divided by 100, and what is no number with the sign after it (a date, a time, an amount of
+    money) is a text that ends with it.
+    """
+    if value[0] == "n" and value[2] in _PLAIN:
+        fmt = 11 if value[2] == 11 and _gives_way(cell_format, 11) else None
+        return "n", float(value[1]) / 100, fmt  # type: ignore[arg-type]
+    if value[0] == "n" and value[2] in (9, 10):
+        if platform == "windows":
+            return "n", value[1], None  # no second sign, which Excel for Mac adds
+        if text[0] == "-":
+            return "f", _text._formula(text + "%", rules), None  # -5%% is one
+    if value[0] == "f":
+        return "f", value[1], None
+    if text[0] == "-":  # -5 €% is a formula Excel does not take: it asks, the text is as written
+        return "str", text, None
+    return "str", text if value[0] == "str" and text.endswith("%") else text + "%", None
 
 
-def _is_time_or_percent(fmt: int | str) -> bool:
-    return fmt in (9, 10, 18, 19, 20, 21, 45, 46, 47)
+# Kinds of built-in formats, of a cell and of what is entered: plain numbers, with or without
+# thousands separators; percentages; scientific; fractions; dates, with a time or without; times.
+_KINDS: dict[int | str, str] = {
+    **dict.fromkeys((9, 10), "percent"), 11: "scientific", **dict.fromkeys((12, 13), "fraction"),
+    **dict.fromkeys((14, 15, 16, 17, 22), "date"),
+    **dict.fromkeys((18, 19, 20, 21, 45, 46, 47), "time"),
+}  # fmt: skip
+_PLAIN = (0, 3, 4, 11, 12, 13, _ARABIC_FORMAT)
+"""The formats of numbers that a typed percentage divides by 100."""
+
+
+def _gives_way(cell_format: int | str, fmt: int | str) -> bool:
+    """Whether a cell's number format gives way to that of what is entered into it.
+
+    A custom format never does, and a built-in number format does not; a built-in date, time,
+    fraction or percentage gives way to an entry of another kind, but not to a plain number
+    (captures ``over_keys_en``, ``over_paste_en``, ``over_keys_de`` and ``over_paste_de``).
+    """
+    if isinstance(cell_format, str) or fmt in (0, 3, 4, _ARABIC_FORMAT):
+        return False
+    held = _KINDS.get(cell_format)
+    return held not in (None, "scientific") and _KINDS.get(fmt, "money") != held
 
 
 class TextValue(NamedTuple):
@@ -204,10 +233,12 @@ def convert_text(
             ``"windows"``. Excel for Mac's automatic percent entry makes ``5%``, typed into a
             percentage, the text ``5%%``.
         cell_format: The cell's number format beforehand, a built-in format's id or a code: a
-            Text cell keeps any text as text, a date, number or percentage keeps its format but
-            for a time, a percentage or an amount of money entered into a date, a
-            typed number in a percentage is divided by 100, and ``1/2`` there or in a number is a
-            fraction. ``"opened"`` takes General only.
+            Text cell keeps any text as text. A custom format, a code, is kept whatever is
+            entered, and so is a built-in number format; a built-in date, time, fraction or
+            percentage gives way to an entry of another kind that has a format of its own. A
+            number typed into a percentage is divided by 100, an amount, a date or a time that
+            begins with a digit is a text there (``5 €%``), and ``1/2`` typed there or into a
+            number is a fraction. ``"opened"`` takes General only.
         regional_settings: The regional settings the text is read by: any object
             with the fields they are read by (``decimal_separator``, ``thousands_separator``,
             ``list_separator``, ``short_date``, ``long_date``, ``am_pm``, ``month_names``,

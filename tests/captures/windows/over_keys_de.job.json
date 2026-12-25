@@ -1,0 +1,4400 @@
+{
+ "schema": 1,
+ "job_id": "xlio-20261225-140000-over-keys-de",
+ "package": "xlio",
+ "purpose": "texts entered over number formats: route keys, region de",
+ "requires": {
+  "excel_build_min": {
+   "windows": "16.0.20527.0"
+  },
+  "edition": "Microsoft 365"
+ },
+ "limits": {
+  "job_seconds": 3000,
+  "step_seconds": 300
+ },
+ "audit": false,
+ "region": "de-DE",
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "format",
+     "range": "A:A",
+     "number_format": "m/d/yyyy"
+    },
+    {
+     "op": "format",
+     "range": "B:B",
+     "number_format": "d-mmm-yy"
+    },
+    {
+     "op": "format",
+     "range": "C:C",
+     "number_format": "h:mm"
+    },
+    {
+     "op": "format",
+     "range": "D:D",
+     "number_format": "m/d/yyyy h:mm"
+    },
+    {
+     "op": "format",
+     "range": "E:E",
+     "number_format": "yyyy-mm-dd"
+    },
+    {
+     "op": "format",
+     "range": "F:F",
+     "number_format": "dddd, mmmm d"
+    },
+    {
+     "op": "format",
+     "range": "G:G",
+     "number_format": "[$-409]d-mmm-yy;@"
+    },
+    {
+     "op": "format",
+     "range": "H:H",
+     "number_format": "hh:mm"
+    },
+    {
+     "op": "format",
+     "range": "I:I",
+     "number_format": "#,##0.00"
+    },
+    {
+     "op": "format",
+     "range": "J:J",
+     "number_format": "0.000"
+    },
+    {
+     "op": "format",
+     "range": "K:K",
+     "number_format": "0%"
+    },
+    {
+     "op": "format",
+     "range": "L:L",
+     "number_format": "0.00%"
+    },
+    {
+     "op": "format",
+     "range": "M:M",
+     "number_format": "0.0%"
+    },
+    {
+     "op": "format",
+     "range": "N:N",
+     "number_format": "0%;[Red]-0%"
+    },
+    {
+     "op": "format",
+     "range": "O:O",
+     "number_format": "[$€-2] #,##0"
+    },
+    {
+     "op": "format",
+     "range": "P:P",
+     "number_format": "# ?/?"
+    },
+    {
+     "op": "type_keys",
+     "id": "o000",
+     "range": "A2",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o001",
+     "range": "A4",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o002",
+     "range": "A6",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o003",
+     "range": "A8",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o004",
+     "range": "A10",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o005",
+     "range": "A12",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o006",
+     "range": "A14",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o007",
+     "range": "A16",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o008",
+     "range": "A18",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o009",
+     "range": "A20",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o010",
+     "range": "A22",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o011",
+     "range": "A24",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o012",
+     "range": "A26",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o013",
+     "range": "A28",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o014",
+     "range": "A30",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o015",
+     "range": "A32",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o016",
+     "range": "A34",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o017",
+     "range": "A36",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o018",
+     "range": "A38",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o019",
+     "range": "A40",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o020",
+     "range": "A42",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o021",
+     "range": "A44",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o022",
+     "range": "A46",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o023",
+     "range": "A48",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o024",
+     "range": "B50",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o025",
+     "range": "B52",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o026",
+     "range": "B54",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o027",
+     "range": "B56",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o028",
+     "range": "B58",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o029",
+     "range": "B60",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o030",
+     "range": "B62",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o031",
+     "range": "B64",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o032",
+     "range": "B66",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o033",
+     "range": "B68",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o034",
+     "range": "B70",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o035",
+     "range": "B72",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o036",
+     "range": "B74",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o037",
+     "range": "B76",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o038",
+     "range": "B78",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o039",
+     "range": "B80",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o040",
+     "range": "B82",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o041",
+     "range": "B84",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o042",
+     "range": "B86",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o043",
+     "range": "B88",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o044",
+     "range": "B90",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o045",
+     "range": "B92",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o046",
+     "range": "B94",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o047",
+     "range": "B96",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o048",
+     "range": "C98",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o049",
+     "range": "C100",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o050",
+     "range": "C102",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o051",
+     "range": "C104",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o052",
+     "range": "C106",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o053",
+     "range": "C108",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o054",
+     "range": "C110",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o055",
+     "range": "C112",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o056",
+     "range": "C114",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o057",
+     "range": "C116",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o058",
+     "range": "C118",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o059",
+     "range": "C120",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o060",
+     "range": "C122",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o061",
+     "range": "C124",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o062",
+     "range": "C126",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o063",
+     "range": "C128",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o064",
+     "range": "C130",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o065",
+     "range": "C132",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o066",
+     "range": "C134",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o067",
+     "range": "C136",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o068",
+     "range": "C138",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o069",
+     "range": "C140",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o070",
+     "range": "C142",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o071",
+     "range": "C144",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o072",
+     "range": "D146",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o073",
+     "range": "D148",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o074",
+     "range": "D150",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o075",
+     "range": "D152",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o076",
+     "range": "D154",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o077",
+     "range": "D156",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o078",
+     "range": "D158",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o079",
+     "range": "D160",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o080",
+     "range": "D162",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o081",
+     "range": "D164",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o082",
+     "range": "D166",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o083",
+     "range": "D168",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o084",
+     "range": "D170",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o085",
+     "range": "D172",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o086",
+     "range": "D174",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o087",
+     "range": "D176",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o088",
+     "range": "D178",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o089",
+     "range": "D180",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o090",
+     "range": "D182",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o091",
+     "range": "D184",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o092",
+     "range": "D186",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o093",
+     "range": "D188",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o094",
+     "range": "D190",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o095",
+     "range": "D192",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o096",
+     "range": "E194",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o097",
+     "range": "E196",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o098",
+     "range": "E198",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o099",
+     "range": "E200",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o100",
+     "range": "E202",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o101",
+     "range": "E204",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o102",
+     "range": "E206",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o103",
+     "range": "E208",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o104",
+     "range": "E210",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o105",
+     "range": "E212",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o106",
+     "range": "E214",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o107",
+     "range": "E216",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o108",
+     "range": "E218",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o109",
+     "range": "E220",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o110",
+     "range": "E222",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o111",
+     "range": "E224",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o112",
+     "range": "E226",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o113",
+     "range": "E228",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o114",
+     "range": "E230",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o115",
+     "range": "E232",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o116",
+     "range": "E234",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o117",
+     "range": "E236",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o118",
+     "range": "E238",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o119",
+     "range": "E240",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o120",
+     "range": "F242",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o121",
+     "range": "F244",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o122",
+     "range": "F246",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o123",
+     "range": "F248",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o124",
+     "range": "F250",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o125",
+     "range": "F252",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o126",
+     "range": "F254",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o127",
+     "range": "F256",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o128",
+     "range": "F258",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o129",
+     "range": "F260",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o130",
+     "range": "F262",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o131",
+     "range": "F264",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o132",
+     "range": "F266",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o133",
+     "range": "F268",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o134",
+     "range": "F270",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o135",
+     "range": "F272",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o136",
+     "range": "F274",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o137",
+     "range": "F276",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o138",
+     "range": "F278",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o139",
+     "range": "F280",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o140",
+     "range": "F282",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o141",
+     "range": "F284",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o142",
+     "range": "F286",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o143",
+     "range": "F288",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o144",
+     "range": "G290",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o145",
+     "range": "G292",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o146",
+     "range": "G294",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o147",
+     "range": "G296",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o148",
+     "range": "G298",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o149",
+     "range": "G300",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o150",
+     "range": "G302",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o151",
+     "range": "G304",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o152",
+     "range": "G306",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o153",
+     "range": "G308",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o154",
+     "range": "G310",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o155",
+     "range": "G312",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o156",
+     "range": "G314",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o157",
+     "range": "G316",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o158",
+     "range": "G318",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o159",
+     "range": "G320",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o160",
+     "range": "G322",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o161",
+     "range": "G324",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o162",
+     "range": "G326",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o163",
+     "range": "G328",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o164",
+     "range": "G330",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o165",
+     "range": "G332",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o166",
+     "range": "G334",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o167",
+     "range": "G336",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o168",
+     "range": "H338",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o169",
+     "range": "H340",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o170",
+     "range": "H342",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o171",
+     "range": "H344",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o172",
+     "range": "H346",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o173",
+     "range": "H348",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o174",
+     "range": "H350",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o175",
+     "range": "H352",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o176",
+     "range": "H354",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o177",
+     "range": "H356",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o178",
+     "range": "H358",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o179",
+     "range": "H360",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o180",
+     "range": "H362",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o181",
+     "range": "H364",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o182",
+     "range": "H366",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o183",
+     "range": "H368",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o184",
+     "range": "H370",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o185",
+     "range": "H372",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o186",
+     "range": "H374",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o187",
+     "range": "H376",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o188",
+     "range": "H378",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o189",
+     "range": "H380",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o190",
+     "range": "H382",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o191",
+     "range": "H384",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o192",
+     "range": "I386",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o193",
+     "range": "I388",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o194",
+     "range": "I390",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o195",
+     "range": "I392",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o196",
+     "range": "I394",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o197",
+     "range": "I396",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o198",
+     "range": "I398",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o199",
+     "range": "I400",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o200",
+     "range": "I402",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o201",
+     "range": "I404",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o202",
+     "range": "I406",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o203",
+     "range": "I408",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o204",
+     "range": "I410",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o205",
+     "range": "I412",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o206",
+     "range": "I414",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o207",
+     "range": "I416",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o208",
+     "range": "I418",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o209",
+     "range": "I420",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o210",
+     "range": "I422",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o211",
+     "range": "I424",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o212",
+     "range": "I426",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o213",
+     "range": "I428",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o214",
+     "range": "I430",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o215",
+     "range": "I432",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o216",
+     "range": "J434",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o217",
+     "range": "J436",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o218",
+     "range": "J438",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o219",
+     "range": "J440",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o220",
+     "range": "J442",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o221",
+     "range": "J444",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o222",
+     "range": "J446",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o223",
+     "range": "J448",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o224",
+     "range": "J450",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o225",
+     "range": "J452",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o226",
+     "range": "J454",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o227",
+     "range": "J456",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o228",
+     "range": "J458",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o229",
+     "range": "J460",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o230",
+     "range": "J462",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o231",
+     "range": "J464",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o232",
+     "range": "J466",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o233",
+     "range": "J468",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o234",
+     "range": "J470",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o235",
+     "range": "J472",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o236",
+     "range": "J474",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o237",
+     "range": "J476",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o238",
+     "range": "J478",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o239",
+     "range": "J480",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o240",
+     "range": "K482",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o241",
+     "range": "K484",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o242",
+     "range": "K486",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o243",
+     "range": "K488",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o244",
+     "range": "K490",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o245",
+     "range": "K492",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o246",
+     "range": "K494",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o247",
+     "range": "K496",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o248",
+     "range": "K498",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o249",
+     "range": "K500",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o250",
+     "range": "K502",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o251",
+     "range": "K504",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o252",
+     "range": "K506",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o253",
+     "range": "K508",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o254",
+     "range": "K510",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o255",
+     "range": "K512",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o256",
+     "range": "K514",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o257",
+     "range": "K516",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o258",
+     "range": "K518",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o259",
+     "range": "K520",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o260",
+     "range": "K522",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o261",
+     "range": "K524",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o262",
+     "range": "K526",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o263",
+     "range": "K528",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o264",
+     "range": "L530",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o265",
+     "range": "L532",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o266",
+     "range": "L534",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o267",
+     "range": "L536",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o268",
+     "range": "L538",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o269",
+     "range": "L540",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o270",
+     "range": "L542",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o271",
+     "range": "L544",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o272",
+     "range": "L546",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o273",
+     "range": "L548",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o274",
+     "range": "L550",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o275",
+     "range": "L552",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o276",
+     "range": "L554",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o277",
+     "range": "L556",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o278",
+     "range": "L558",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o279",
+     "range": "L560",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o280",
+     "range": "L562",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o281",
+     "range": "L564",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o282",
+     "range": "L566",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o283",
+     "range": "L568",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o284",
+     "range": "L570",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o285",
+     "range": "L572",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o286",
+     "range": "L574",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o287",
+     "range": "L576",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o288",
+     "range": "M578",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o289",
+     "range": "M580",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o290",
+     "range": "M582",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o291",
+     "range": "M584",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o292",
+     "range": "M586",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o293",
+     "range": "M588",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o294",
+     "range": "M590",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o295",
+     "range": "M592",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o296",
+     "range": "M594",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o297",
+     "range": "M596",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o298",
+     "range": "M598",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o299",
+     "range": "M600",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o300",
+     "range": "M602",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o301",
+     "range": "M604",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o302",
+     "range": "M606",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o303",
+     "range": "M608",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o304",
+     "range": "M610",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o305",
+     "range": "M612",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o306",
+     "range": "M614",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o307",
+     "range": "M616",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o308",
+     "range": "M618",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o309",
+     "range": "M620",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o310",
+     "range": "M622",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o311",
+     "range": "M624",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o312",
+     "range": "N626",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o313",
+     "range": "N628",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o314",
+     "range": "N630",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o315",
+     "range": "N632",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o316",
+     "range": "N634",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o317",
+     "range": "N636",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o318",
+     "range": "N638",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o319",
+     "range": "N640",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o320",
+     "range": "N642",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o321",
+     "range": "N644",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o322",
+     "range": "N646",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o323",
+     "range": "N648",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o324",
+     "range": "N650",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o325",
+     "range": "N652",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o326",
+     "range": "N654",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o327",
+     "range": "N656",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o328",
+     "range": "N658",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o329",
+     "range": "N660",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o330",
+     "range": "N662",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o331",
+     "range": "N664",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o332",
+     "range": "N666",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o333",
+     "range": "N668",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o334",
+     "range": "N670",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o335",
+     "range": "N672",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o336",
+     "range": "O674",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o337",
+     "range": "O676",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o338",
+     "range": "O678",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o339",
+     "range": "O680",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o340",
+     "range": "O682",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o341",
+     "range": "O684",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o342",
+     "range": "O686",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o343",
+     "range": "O688",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o344",
+     "range": "O690",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o345",
+     "range": "O692",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o346",
+     "range": "O694",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o347",
+     "range": "O696",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o348",
+     "range": "O698",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o349",
+     "range": "O700",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o350",
+     "range": "O702",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o351",
+     "range": "O704",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o352",
+     "range": "O706",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o353",
+     "range": "O708",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o354",
+     "range": "O710",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o355",
+     "range": "O712",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o356",
+     "range": "O714",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o357",
+     "range": "O716",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o358",
+     "range": "O718",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o359",
+     "range": "O720",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o360",
+     "range": "P722",
+     "text": [
+      "1,5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o361",
+     "range": "P724",
+     "text": [
+      "-1,5",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o362",
+     "range": "P726",
+     "text": [
+      "1.234",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o363",
+     "range": "P728",
+     "text": [
+      "1,5E3",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o364",
+     "range": "P730",
+     "text": [
+      "1 1/2",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o365",
+     "range": "P732",
+     "text": [
+      "5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o366",
+     "range": "P734",
+     "text": [
+      "12,5%",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o367",
+     "range": "P736",
+     "text": [
+      "-5%",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o368",
+     "range": "P738",
+     "text": [
+      "5 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o369",
+     "range": "P740",
+     "text": [
+      "5,50 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o370",
+     "range": "P742",
+     "text": [
+      "-5 €",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o371",
+     "range": "P744",
+     "text": [
+      "(5 €)",
+      {
+       "key": "enter"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "type_keys",
+     "id": "o372",
+     "range": "P746",
+     "text": [
+      "1.234 €",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o373",
+     "range": "P748",
+     "text": [
+      "€5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o374",
+     "range": "P750",
+     "text": [
+      "$5",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o375",
+     "range": "P752",
+     "text": [
+      "13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o376",
+     "range": "P754",
+     "text": [
+      "1:45 PM",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o377",
+     "range": "P756",
+     "text": [
+      "13:45:30",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o378",
+     "range": "P758",
+     "text": [
+      "2.1.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o379",
+     "range": "P760",
+     "text": [
+      "2.1.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o380",
+     "range": "P762",
+     "text": [
+      "2-Jan-2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o381",
+     "range": "P764",
+     "text": [
+      "Jan-26",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o382",
+     "range": "P766",
+     "text": [
+      "2.1.2026 13:45",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "o383",
+     "range": "P768",
+     "text": [
+      "abc",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "over_keys_de.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

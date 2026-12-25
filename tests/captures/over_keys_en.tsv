@@ -1,0 +1,405 @@
+# suite: over_keys_en (capture/text_over.py mac en); Excel 16.115 for Mac
+# edition: Microsoft 365 Subscription, update channel Current
+# locale (the regional settings Excel ran under, as given in CAPTURE_LOCALE): {"decimal": ".", "first_weekday": 1, "full_date": "EEEE, MMMM d, y", "languages": ["en-US"], "long_date": "MMMM d, y", "medium_date": "MMM d, y", "name": "en_US", "overrides": {"date_formats": null, "first_weekday": null, "number_symbols": null}, "pattern_syntax": "icu", "short_date": "M/d/yy", "thousands": ",", "time_zone": "America/Los_Angeles"}
+# captured: 2026-12-25; method: route keys in Excel for Mac in 385 s, the saved .xlsx copy read for what it stores
+key	target	input	type	value	formula	format_id	number_format	quote_prefix	box
+o000	date	1.5	n	1.5		14		0	0
+o001	date	-1.5	n	-1.5		14		0	0
+o002	date	1,234	n	1234.0		14		0	0
+o003	date	1.5E3	n	1500.0		11		0	0
+o004	date	1 1/2	n	1.5		12		0	0
+o005	date	5%	n	0.05		9		0	0
+o006	date	12.5%	n	0.125		10		0	0
+o007	date	-5%	n	-0.05		9		0	0
+o008	date	$5	n	5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o009	date	$5.50	n	5.5		8	"$"#,##0.00_);[Red]\\("$"#,##0.00\\)	0	0
+o010	date	-$5	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o011	date	($5)	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o012	date	$1,234	n	1234.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o013	date	€5	n	5.0		14		0	0
+o014	date	5 €	n	5.0		172	#,##0\\ [$€-1];[Red]\\-#,##0\\ [$€-1]	0	0
+o015	date	13:45	n	0.5729166666666666		20		0	0
+o016	date	1:45 PM	n	0.5729166666666666		18		0	0
+o017	date	13:45:30	n	0.5732638888888889		21		0	0
+o018	date	13:45:30.5	n	0.5732696759259259		47		0	0
+o019	date	1/2/2026	n	46024.0		14		0	0
+o020	date	1/2	n	46024.0		14		0	0
+o021	date	2-Jan-2026	n	46024.0		14		0	0
+o022	date	Jan-26	n	46048.0		14		0	0
+o023	date	1/2/2026 13:45	n	46024.572916666664		14		0	0
+o024	date	abc	s	'abc'		14		0	0
+o025	date_name	1.5	n	1.5		15		0	0
+o026	date_name	-1.5	n	-1.5		15		0	0
+o027	date_name	1,234	n	1234.0		15		0	0
+o028	date_name	1.5E3	n	1500.0		11		0	0
+o029	date_name	1 1/2	n	1.5		12		0	0
+o030	date_name	5%	n	0.05		9		0	0
+o031	date_name	12.5%	n	0.125		10		0	0
+o032	date_name	-5%	n	-0.05		9		0	0
+o033	date_name	$5	n	5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o034	date_name	$5.50	n	5.5		8	"$"#,##0.00_);[Red]\\("$"#,##0.00\\)	0	0
+o035	date_name	-$5	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o036	date_name	($5)	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o037	date_name	$1,234	n	1234.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o038	date_name	€5	n	5.0		15		0	0
+o039	date_name	5 €	n	5.0		172	#,##0\\ [$€-1];[Red]\\-#,##0\\ [$€-1]	0	0
+o040	date_name	13:45	n	0.5729166666666666		20		0	0
+o041	date_name	1:45 PM	n	0.5729166666666666		18		0	0
+o042	date_name	13:45:30	n	0.5732638888888889		21		0	0
+o043	date_name	13:45:30.5	n	0.5732696759259259		47		0	0
+o044	date_name	1/2/2026	n	46024.0		15		0	0
+o045	date_name	1/2	n	46024.0		15		0	0
+o046	date_name	2-Jan-2026	n	46024.0		15		0	0
+o047	date_name	Jan-26	n	46048.0		15		0	0
+o048	date_name	1/2/2026 13:45	n	46024.572916666664		15		0	0
+o049	date_name	abc	s	'abc'		15		0	0
+o050	time	1.5	n	1.5		20		0	0
+o051	time	-1.5	n	-1.5		20		0	0
+o052	time	1,234	n	1234.0		20		0	0
+o053	time	1.5E3	n	1500.0		11		0	0
+o054	time	1 1/2	n	1.5		12		0	0
+o055	time	5%	n	0.05		9		0	0
+o056	time	12.5%	n	0.125		10		0	0
+o057	time	-5%	n	-0.05		9		0	0
+o058	time	$5	n	5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o059	time	$5.50	n	5.5		8	"$"#,##0.00_);[Red]\\("$"#,##0.00\\)	0	0
+o060	time	-$5	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o061	time	($5)	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o062	time	$1,234	n	1234.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o063	time	€5	n	5.0		20		0	0
+o064	time	5 €	n	5.0		172	#,##0\\ [$€-1];[Red]\\-#,##0\\ [$€-1]	0	0
+o065	time	13:45	n	0.5729166666666666		20		0	0
+o066	time	1:45 PM	n	0.5729166666666666		20		0	0
+o067	time	13:45:30	n	0.5732638888888889		20		0	0
+o068	time	13:45:30.5	n	0.5732696759259259		20		0	0
+o069	time	1/2/2026	n	46024.0		14		0	0
+o070	time	1/2	n	46024.0		16		0	0
+o071	time	2-Jan-2026	n	46024.0		15		0	0
+o072	time	Jan-26	n	46048.0		16		0	0
+o073	time	1/2/2026 13:45	n	46024.572916666664		22		0	0
+o074	time	abc	s	'abc'		20		0	0
+o075	date_time	1.5	n	1.5		22		0	0
+o076	date_time	-1.5	n	-1.5		22		0	0
+o077	date_time	1,234	n	1234.0		22		0	0
+o078	date_time	1.5E3	n	1500.0		11		0	0
+o079	date_time	1 1/2	n	1.5		12		0	0
+o080	date_time	5%	n	0.05		9		0	0
+o081	date_time	12.5%	n	0.125		10		0	0
+o082	date_time	-5%	n	-0.05		9		0	0
+o083	date_time	$5	n	5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o084	date_time	$5.50	n	5.5		8	"$"#,##0.00_);[Red]\\("$"#,##0.00\\)	0	0
+o085	date_time	-$5	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o086	date_time	($5)	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o087	date_time	$1,234	n	1234.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o088	date_time	€5	n	5.0		22		0	0
+o089	date_time	5 €	n	5.0		172	#,##0\\ [$€-1];[Red]\\-#,##0\\ [$€-1]	0	0
+o090	date_time	13:45	n	0.5729166666666666		20		0	0
+o091	date_time	1:45 PM	n	0.5729166666666666		18		0	0
+o092	date_time	13:45:30	n	0.5732638888888889		21		0	0
+o093	date_time	13:45:30.5	n	0.5732696759259259		47		0	0
+o094	date_time	1/2/2026	n	46024.0		22		0	0
+o095	date_time	1/2	n	46024.0		22		0	0
+o096	date_time	2-Jan-2026	n	46024.0		22		0	0
+o097	date_time	Jan-26	n	46048.0		22		0	0
+o098	date_time	1/2/2026 13:45	n	46024.572916666664		22		0	0
+o099	date_time	abc	s	'abc'		22		0	0
+o100	own_date	1.5	n	1.5		164	yyyy\\-mm\\-dd	0	0
+o101	own_date	-1.5	n	-1.5		164	yyyy\\-mm\\-dd	0	0
+o102	own_date	1,234	n	1234.0		164	yyyy\\-mm\\-dd	0	0
+o103	own_date	1.5E3	n	1500.0		164	yyyy\\-mm\\-dd	0	0
+o104	own_date	1 1/2	n	1.5		164	yyyy\\-mm\\-dd	0	0
+o105	own_date	5%	n	0.05		164	yyyy\\-mm\\-dd	0	0
+o106	own_date	12.5%	n	0.125		164	yyyy\\-mm\\-dd	0	0
+o107	own_date	-5%	n	-0.05		164	yyyy\\-mm\\-dd	0	0
+o108	own_date	$5	n	5.0		164	yyyy\\-mm\\-dd	0	0
+o109	own_date	$5.50	n	5.5		164	yyyy\\-mm\\-dd	0	0
+o110	own_date	-$5	n	-5.0		164	yyyy\\-mm\\-dd	0	0
+o111	own_date	($5)	n	-5.0		164	yyyy\\-mm\\-dd	0	0
+o112	own_date	$1,234	n	1234.0		164	yyyy\\-mm\\-dd	0	0
+o113	own_date	€5	n	5.0		164	yyyy\\-mm\\-dd	0	0
+o114	own_date	5 €	n	5.0		164	yyyy\\-mm\\-dd	0	0
+o115	own_date	13:45	n	0.5729166666666666		164	yyyy\\-mm\\-dd	0	0
+o116	own_date	1:45 PM	n	0.5729166666666666		164	yyyy\\-mm\\-dd	0	0
+o117	own_date	13:45:30	n	0.5732638888888889		164	yyyy\\-mm\\-dd	0	0
+o118	own_date	13:45:30.5	n	0.5732696759259259		164	yyyy\\-mm\\-dd	0	0
+o119	own_date	1/2/2026	n	46024.0		164	yyyy\\-mm\\-dd	0	0
+o120	own_date	1/2	n	46024.0		164	yyyy\\-mm\\-dd	0	0
+o121	own_date	2-Jan-2026	n	46024.0		164	yyyy\\-mm\\-dd	0	0
+o122	own_date	Jan-26	n	46048.0		164	yyyy\\-mm\\-dd	0	0
+o123	own_date	1/2/2026 13:45	n	46024.572916666664		164	yyyy\\-mm\\-dd	0	0
+o124	own_date	abc	s	'abc'		164	yyyy\\-mm\\-dd	0	0
+o125	own_date_name	1.5	n	1.5		165	dddd\\,\\ mmmm\\ d	0	0
+o126	own_date_name	-1.5	n	-1.5		165	dddd\\,\\ mmmm\\ d	0	0
+o127	own_date_name	1,234	n	1234.0		165	dddd\\,\\ mmmm\\ d	0	0
+o128	own_date_name	1.5E3	n	1500.0		165	dddd\\,\\ mmmm\\ d	0	0
+o129	own_date_name	1 1/2	n	1.5		165	dddd\\,\\ mmmm\\ d	0	0
+o130	own_date_name	5%	n	0.05		165	dddd\\,\\ mmmm\\ d	0	0
+o131	own_date_name	12.5%	n	0.125		165	dddd\\,\\ mmmm\\ d	0	0
+o132	own_date_name	-5%	n	-0.05		165	dddd\\,\\ mmmm\\ d	0	0
+o133	own_date_name	$5	n	5.0		165	dddd\\,\\ mmmm\\ d	0	0
+o134	own_date_name	$5.50	n	5.5		165	dddd\\,\\ mmmm\\ d	0	0
+o135	own_date_name	-$5	n	-5.0		165	dddd\\,\\ mmmm\\ d	0	0
+o136	own_date_name	($5)	n	-5.0		165	dddd\\,\\ mmmm\\ d	0	0
+o137	own_date_name	$1,234	n	1234.0		165	dddd\\,\\ mmmm\\ d	0	0
+o138	own_date_name	€5	n	5.0		165	dddd\\,\\ mmmm\\ d	0	0
+o139	own_date_name	5 €	n	5.0		165	dddd\\,\\ mmmm\\ d	0	0
+o140	own_date_name	13:45	n	0.5729166666666666		165	dddd\\,\\ mmmm\\ d	0	0
+o141	own_date_name	1:45 PM	n	0.5729166666666666		165	dddd\\,\\ mmmm\\ d	0	0
+o142	own_date_name	13:45:30	n	0.5732638888888889		165	dddd\\,\\ mmmm\\ d	0	0
+o143	own_date_name	13:45:30.5	n	0.5732696759259259		165	dddd\\,\\ mmmm\\ d	0	0
+o144	own_date_name	1/2/2026	n	46024.0		165	dddd\\,\\ mmmm\\ d	0	0
+o145	own_date_name	1/2	n	46024.0		165	dddd\\,\\ mmmm\\ d	0	0
+o146	own_date_name	2-Jan-2026	n	46024.0		165	dddd\\,\\ mmmm\\ d	0	0
+o147	own_date_name	Jan-26	n	46048.0		165	dddd\\,\\ mmmm\\ d	0	0
+o148	own_date_name	1/2/2026 13:45	n	46024.572916666664		165	dddd\\,\\ mmmm\\ d	0	0
+o149	own_date_name	abc	s	'abc'		165	dddd\\,\\ mmmm\\ d	0	0
+o150	own_date_tag	1.5	n	1.5		166	[$-409]d\\-mmm\\-yy;@	0	0
+o151	own_date_tag	-1.5	n	-1.5		166	[$-409]d\\-mmm\\-yy;@	0	0
+o152	own_date_tag	1,234	n	1234.0		166	[$-409]d\\-mmm\\-yy;@	0	0
+o153	own_date_tag	1.5E3	n	1500.0		166	[$-409]d\\-mmm\\-yy;@	0	0
+o154	own_date_tag	1 1/2	n	1.5		166	[$-409]d\\-mmm\\-yy;@	0	0
+o155	own_date_tag	5%	n	0.05		166	[$-409]d\\-mmm\\-yy;@	0	0
+o156	own_date_tag	12.5%	n	0.125		166	[$-409]d\\-mmm\\-yy;@	0	0
+o157	own_date_tag	-5%	n	-0.05		166	[$-409]d\\-mmm\\-yy;@	0	0
+o158	own_date_tag	$5	n	5.0		166	[$-409]d\\-mmm\\-yy;@	0	0
+o159	own_date_tag	$5.50	n	5.5		166	[$-409]d\\-mmm\\-yy;@	0	0
+o160	own_date_tag	-$5	n	-5.0		166	[$-409]d\\-mmm\\-yy;@	0	0
+o161	own_date_tag	($5)	n	-5.0		166	[$-409]d\\-mmm\\-yy;@	0	0
+o162	own_date_tag	$1,234	n	1234.0		166	[$-409]d\\-mmm\\-yy;@	0	0
+o163	own_date_tag	€5	n	5.0		166	[$-409]d\\-mmm\\-yy;@	0	0
+o164	own_date_tag	5 €	n	5.0		166	[$-409]d\\-mmm\\-yy;@	0	0
+o165	own_date_tag	13:45	n	0.5729166666666666		166	[$-409]d\\-mmm\\-yy;@	0	0
+o166	own_date_tag	1:45 PM	n	0.5729166666666666		166	[$-409]d\\-mmm\\-yy;@	0	0
+o167	own_date_tag	13:45:30	n	0.5732638888888889		166	[$-409]d\\-mmm\\-yy;@	0	0
+o168	own_date_tag	13:45:30.5	n	0.5732696759259259		166	[$-409]d\\-mmm\\-yy;@	0	0
+o169	own_date_tag	1/2/2026	n	46024.0		166	[$-409]d\\-mmm\\-yy;@	0	0
+o170	own_date_tag	1/2	n	46024.0		166	[$-409]d\\-mmm\\-yy;@	0	0
+o171	own_date_tag	2-Jan-2026	n	46024.0		166	[$-409]d\\-mmm\\-yy;@	0	0
+o172	own_date_tag	Jan-26	n	46048.0		166	[$-409]d\\-mmm\\-yy;@	0	0
+o173	own_date_tag	1/2/2026 13:45	n	46024.572916666664		166	[$-409]d\\-mmm\\-yy;@	0	0
+o174	own_date_tag	abc	s	'abc'		166	[$-409]d\\-mmm\\-yy;@	0	0
+o175	own_time	1.5	n	1.5		167	hh:mm	0	0
+o176	own_time	-1.5	n	-1.5		167	hh:mm	0	0
+o177	own_time	1,234	n	1234.0		167	hh:mm	0	0
+o178	own_time	1.5E3	n	1500.0		167	hh:mm	0	0
+o179	own_time	1 1/2	n	1.5		167	hh:mm	0	0
+o180	own_time	5%	n	0.05		167	hh:mm	0	0
+o181	own_time	12.5%	n	0.125		167	hh:mm	0	0
+o182	own_time	-5%	n	-0.05		167	hh:mm	0	0
+o183	own_time	$5	n	5.0		167	hh:mm	0	0
+o184	own_time	$5.50	n	5.5		167	hh:mm	0	0
+o185	own_time	-$5	n	-5.0		167	hh:mm	0	0
+o186	own_time	($5)	n	-5.0		167	hh:mm	0	0
+o187	own_time	$1,234	n	1234.0		167	hh:mm	0	0
+o188	own_time	€5	n	5.0		167	hh:mm	0	0
+o189	own_time	5 €	n	5.0		167	hh:mm	0	0
+o190	own_time	13:45	n	0.5729166666666666		167	hh:mm	0	0
+o191	own_time	1:45 PM	n	0.5729166666666666		167	hh:mm	0	0
+o192	own_time	13:45:30	n	0.5732638888888889		167	hh:mm	0	0
+o193	own_time	13:45:30.5	n	0.5732696759259259		167	hh:mm	0	0
+o194	own_time	1/2/2026	n	46024.0		167	hh:mm	0	0
+o195	own_time	1/2	n	46024.0		167	hh:mm	0	0
+o196	own_time	2-Jan-2026	n	46024.0		167	hh:mm	0	0
+o197	own_time	Jan-26	n	46048.0		167	hh:mm	0	0
+o198	own_time	1/2/2026 13:45	n	46024.572916666664		167	hh:mm	0	0
+o199	own_time	abc	s	'abc'		167	hh:mm	0	0
+o200	number	1.5	n	1.5		4		0	0
+o201	number	-1.5	n	-1.5		4		0	0
+o202	number	1,234	n	1234.0		4		0	0
+o203	number	1.5E3	n	1500.0		4		0	0
+o204	number	1 1/2	n	1.5		4		0	0
+o205	number	5%	n	0.05		4		0	0
+o206	number	12.5%	n	0.125		4		0	0
+o207	number	-5%	n	-0.05		4		0	0
+o208	number	$5	n	5.0		4		0	0
+o209	number	$5.50	n	5.5		4		0	0
+o210	number	-$5	n	-5.0		4		0	0
+o211	number	($5)	n	-5.0		4		0	0
+o212	number	$1,234	n	1234.0		4		0	0
+o213	number	€5	n	5.0		4		0	0
+o214	number	5 €	n	5.0		4		0	0
+o215	number	13:45	n	0.5729166666666666		4		0	0
+o216	number	1:45 PM	n	0.5729166666666666		4		0	0
+o217	number	13:45:30	n	0.5732638888888889		4		0	0
+o218	number	13:45:30.5	n	0.5732696759259259		4		0	0
+o219	number	1/2/2026	n	46024.0		4		0	0
+o220	number	1/2	n	0.5		4		0	0
+o221	number	2-Jan-2026	n	46024.0		4		0	0
+o222	number	Jan-26	n	46048.0		4		0	0
+o223	number	1/2/2026 13:45	n	46024.572916666664		4		0	0
+o224	number	abc	s	'abc'		4		0	0
+o225	own_number	1.5	n	1.5		168	0.000	0	0
+o226	own_number	-1.5	n	-1.5		168	0.000	0	0
+o227	own_number	1,234	n	1234.0		168	0.000	0	0
+o228	own_number	1.5E3	n	1500.0		168	0.000	0	0
+o229	own_number	1 1/2	n	1.5		168	0.000	0	0
+o230	own_number	5%	n	0.05		168	0.000	0	0
+o231	own_number	12.5%	n	0.125		168	0.000	0	0
+o232	own_number	-5%	n	-0.05		168	0.000	0	0
+o233	own_number	$5	n	5.0		168	0.000	0	0
+o234	own_number	$5.50	n	5.5		168	0.000	0	0
+o235	own_number	-$5	n	-5.0		168	0.000	0	0
+o236	own_number	($5)	n	-5.0		168	0.000	0	0
+o237	own_number	$1,234	n	1234.0		168	0.000	0	0
+o238	own_number	€5	n	5.0		168	0.000	0	0
+o239	own_number	5 €	n	5.0		168	0.000	0	0
+o240	own_number	13:45	n	0.5729166666666666		168	0.000	0	0
+o241	own_number	1:45 PM	n	0.5729166666666666		168	0.000	0	0
+o242	own_number	13:45:30	n	0.5732638888888889		168	0.000	0	0
+o243	own_number	13:45:30.5	n	0.5732696759259259		168	0.000	0	0
+o244	own_number	1/2/2026	n	46024.0		168	0.000	0	0
+o245	own_number	1/2	n	0.5		168	0.000	0	0
+o246	own_number	2-Jan-2026	n	46024.0		168	0.000	0	0
+o247	own_number	Jan-26	n	46048.0		168	0.000	0	0
+o248	own_number	1/2/2026 13:45	n	46024.572916666664		168	0.000	0	0
+o249	own_number	abc	s	'abc'		168	0.000	0	0
+o250	percent	1.5	n	0.015		9		0	0
+o251	percent	-1.5	n	-0.015		9		0	0
+o252	percent	1,234	n	12.34		9		0	0
+o253	percent	1.5E3	n	15.0		11		0	0
+o254	percent	1 1/2	n	0.015		9		0	0
+o255	percent	5%	s	'5%%'		9		0	0
+o256	percent	12.5%	s	'12.5%%'		9		0	0
+o257	percent	-5%	n	-0.0005	-5%%	9		0	0
+o258	percent	$5	n	5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o259	percent	$5.50	n	5.5		8	"$"#,##0.00_);[Red]\\("$"#,##0.00\\)	0	0
+o260	percent	-$5	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o261	percent	($5)	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o262	percent	$1,234	n	1234.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o263	percent	€5	n	0.05		9		0	0
+o264	percent	5 €	s	'5 €%'		9		0	0
+o265	percent	13:45	s	'13:45%'		9		0	0
+o266	percent	1:45 PM	s	'1:45 PM%'		9		0	0
+o267	percent	13:45:30	s	'13:45:30%'		9		0	0
+o268	percent	13:45:30.5	s	'13:45:30.5%'		9		0	0
+o269	percent	1/2/2026	s	'1/2/2026%'		9		0	0
+o270	percent	1/2	n	0.005		9		0	0
+o271	percent	2-Jan-2026	s	'2-Jan-2026%'		9		0	0
+o272	percent	Jan-26	n	46048.0		16		0	0
+o273	percent	1/2/2026 13:45	s	'1/2/2026 13:45%'		9		0	0
+o274	percent	abc	s	'abc'		9		0	0
+o275	percent_cents	1.5	n	0.015		10		0	0
+o276	percent_cents	-1.5	n	-0.015		10		0	0
+o277	percent_cents	1,234	n	12.34		10		0	0
+o278	percent_cents	1.5E3	n	15.0		11		0	0
+o279	percent_cents	1 1/2	n	0.015		10		0	0
+o280	percent_cents	5%	s	'5%%'		10		0	0
+o281	percent_cents	12.5%	s	'12.5%%'		10		0	0
+o282	percent_cents	-5%	n	-0.0005	-5%%	10		0	0
+o283	percent_cents	$5	n	5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o284	percent_cents	$5.50	n	5.5		8	"$"#,##0.00_);[Red]\\("$"#,##0.00\\)	0	0
+o285	percent_cents	-$5	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o286	percent_cents	($5)	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o287	percent_cents	$1,234	n	1234.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o288	percent_cents	€5	n	0.05		10		0	0
+o289	percent_cents	5 €	s	'5 €%'		10		0	0
+o290	percent_cents	13:45	s	'13:45%'		10		0	0
+o291	percent_cents	1:45 PM	s	'1:45 PM%'		10		0	0
+o292	percent_cents	13:45:30	s	'13:45:30%'		10		0	0
+o293	percent_cents	13:45:30.5	s	'13:45:30.5%'		10		0	0
+o294	percent_cents	1/2/2026	s	'1/2/2026%'		10		0	0
+o295	percent_cents	1/2	n	0.005		10		0	0
+o296	percent_cents	2-Jan-2026	s	'2-Jan-2026%'		10		0	0
+o297	percent_cents	Jan-26	n	46048.0		16		0	0
+o298	percent_cents	1/2/2026 13:45	s	'1/2/2026 13:45%'		10		0	0
+o299	percent_cents	abc	s	'abc'		10		0	0
+o300	own_percent	1.5	n	0.015		169	0.0%	0	0
+o301	own_percent	-1.5	n	-0.015		169	0.0%	0	0
+o302	own_percent	1,234	n	12.34		169	0.0%	0	0
+o303	own_percent	1.5E3	n	15.0		169	0.0%	0	0
+o304	own_percent	1 1/2	n	0.015		169	0.0%	0	0
+o305	own_percent	5%	s	'5%%'		169	0.0%	0	0
+o306	own_percent	12.5%	s	'12.5%%'		169	0.0%	0	0
+o307	own_percent	-5%	n	-0.0005	-5%%	169	0.0%	0	0
+o308	own_percent	$5	n	5.0		169	0.0%	0	0
+o309	own_percent	$5.50	n	5.5		169	0.0%	0	0
+o310	own_percent	-$5	n	-5.0		169	0.0%	0	0
+o311	own_percent	($5)	n	-5.0		169	0.0%	0	0
+o312	own_percent	$1,234	n	1234.0		169	0.0%	0	0
+o313	own_percent	€5	n	0.05		169	0.0%	0	0
+o314	own_percent	5 €	s	'5 €%'		169	0.0%	0	0
+o315	own_percent	13:45	s	'13:45%'		169	0.0%	0	0
+o316	own_percent	1:45 PM	s	'1:45 PM%'		169	0.0%	0	0
+o317	own_percent	13:45:30	s	'13:45:30%'		169	0.0%	0	0
+o318	own_percent	13:45:30.5	s	'13:45:30.5%'		169	0.0%	0	0
+o319	own_percent	1/2/2026	s	'1/2/2026%'		169	0.0%	0	0
+o320	own_percent	1/2	n	0.005		169	0.0%	0	0
+o321	own_percent	2-Jan-2026	s	'2-Jan-2026%'		169	0.0%	0	0
+o322	own_percent	Jan-26	n	46048.0		169	0.0%	0	0
+o323	own_percent	1/2/2026 13:45	s	'1/2/2026 13:45%'		169	0.0%	0	0
+o324	own_percent	abc	s	'abc'		169	0.0%	0	0
+o325	own_percent_signs	1.5	n	0.015		170	0%;[Red]\\-0%	0	0
+o326	own_percent_signs	-1.5	n	-0.015		170	0%;[Red]\\-0%	0	0
+o327	own_percent_signs	1,234	n	12.34		170	0%;[Red]\\-0%	0	0
+o328	own_percent_signs	1.5E3	n	15.0		170	0%;[Red]\\-0%	0	0
+o329	own_percent_signs	1 1/2	n	0.015		170	0%;[Red]\\-0%	0	0
+o330	own_percent_signs	5%	s	'5%%'		170	0%;[Red]\\-0%	0	0
+o331	own_percent_signs	12.5%	s	'12.5%%'		170	0%;[Red]\\-0%	0	0
+o332	own_percent_signs	-5%	n	-0.0005	-5%%	170	0%;[Red]\\-0%	0	0
+o333	own_percent_signs	$5	n	5.0		170	0%;[Red]\\-0%	0	0
+o334	own_percent_signs	$5.50	n	5.5		170	0%;[Red]\\-0%	0	0
+o335	own_percent_signs	-$5	n	-5.0		170	0%;[Red]\\-0%	0	0
+o336	own_percent_signs	($5)	n	-5.0		170	0%;[Red]\\-0%	0	0
+o337	own_percent_signs	$1,234	n	1234.0		170	0%;[Red]\\-0%	0	0
+o338	own_percent_signs	€5	n	0.05		170	0%;[Red]\\-0%	0	0
+o339	own_percent_signs	5 €	s	'5 €%'		170	0%;[Red]\\-0%	0	0
+o340	own_percent_signs	13:45	s	'13:45%'		170	0%;[Red]\\-0%	0	0
+o341	own_percent_signs	1:45 PM	s	'1:45 PM%'		170	0%;[Red]\\-0%	0	0
+o342	own_percent_signs	13:45:30	s	'13:45:30%'		170	0%;[Red]\\-0%	0	0
+o343	own_percent_signs	13:45:30.5	s	'13:45:30.5%'		170	0%;[Red]\\-0%	0	0
+o344	own_percent_signs	1/2/2026	s	'1/2/2026%'		170	0%;[Red]\\-0%	0	0
+o345	own_percent_signs	1/2	n	0.005		170	0%;[Red]\\-0%	0	0
+o346	own_percent_signs	2-Jan-2026	s	'2-Jan-2026%'		170	0%;[Red]\\-0%	0	0
+o347	own_percent_signs	Jan-26	n	46048.0		170	0%;[Red]\\-0%	0	0
+o348	own_percent_signs	1/2/2026 13:45	s	'1/2/2026 13:45%'		170	0%;[Red]\\-0%	0	0
+o349	own_percent_signs	abc	s	'abc'		170	0%;[Red]\\-0%	0	0
+o350	own_currency	1.5	n	1.5		171	[$€-2]\\ #,##0	0	0
+o351	own_currency	-1.5	n	-1.5		171	[$€-2]\\ #,##0	0	0
+o352	own_currency	1,234	n	1234.0		171	[$€-2]\\ #,##0	0	0
+o353	own_currency	1.5E3	n	1500.0		171	[$€-2]\\ #,##0	0	0
+o354	own_currency	1 1/2	n	1.5		171	[$€-2]\\ #,##0	0	0
+o355	own_currency	5%	n	0.05		171	[$€-2]\\ #,##0	0	0
+o356	own_currency	12.5%	n	0.125		171	[$€-2]\\ #,##0	0	0
+o357	own_currency	-5%	n	-0.05		171	[$€-2]\\ #,##0	0	0
+o358	own_currency	$5	n	5.0		171	[$€-2]\\ #,##0	0	0
+o359	own_currency	$5.50	n	5.5		171	[$€-2]\\ #,##0	0	0
+o360	own_currency	-$5	n	-5.0		171	[$€-2]\\ #,##0	0	0
+o361	own_currency	($5)	n	-5.0		171	[$€-2]\\ #,##0	0	0
+o362	own_currency	$1,234	n	1234.0		171	[$€-2]\\ #,##0	0	0
+o363	own_currency	€5	n	5.0		171	[$€-2]\\ #,##0	0	0
+o364	own_currency	5 €	n	5.0		171	[$€-2]\\ #,##0	0	0
+o365	own_currency	13:45	n	0.5729166666666666		171	[$€-2]\\ #,##0	0	0
+o366	own_currency	1:45 PM	n	0.5729166666666666		171	[$€-2]\\ #,##0	0	0
+o367	own_currency	13:45:30	n	0.5732638888888889		171	[$€-2]\\ #,##0	0	0
+o368	own_currency	13:45:30.5	n	0.5732696759259259		171	[$€-2]\\ #,##0	0	0
+o369	own_currency	1/2/2026	n	46024.0		171	[$€-2]\\ #,##0	0	0
+o370	own_currency	1/2	n	0.5		171	[$€-2]\\ #,##0	0	0
+o371	own_currency	2-Jan-2026	n	46024.0		171	[$€-2]\\ #,##0	0	0
+o372	own_currency	Jan-26	n	46048.0		171	[$€-2]\\ #,##0	0	0
+o373	own_currency	1/2/2026 13:45	n	46024.572916666664		171	[$€-2]\\ #,##0	0	0
+o374	own_currency	abc	s	'abc'		171	[$€-2]\\ #,##0	0	0
+o375	fraction	1.5	n	1.5		12		0	0
+o376	fraction	-1.5	n	-1.5		12		0	0
+o377	fraction	1,234	n	1234.0		12		0	0
+o378	fraction	1.5E3	n	1500.0		11		0	0
+o379	fraction	1 1/2	n	1.5		12		0	0
+o380	fraction	5%	n	0.05		9		0	0
+o381	fraction	12.5%	n	0.125		10		0	0
+o382	fraction	-5%	n	-0.05		9		0	0
+o383	fraction	$5	n	5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o384	fraction	$5.50	n	5.5		8	"$"#,##0.00_);[Red]\\("$"#,##0.00\\)	0	0
+o385	fraction	-$5	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o386	fraction	($5)	n	-5.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o387	fraction	$1,234	n	1234.0		6	"$"#,##0_);[Red]\\("$"#,##0\\)	0	0
+o388	fraction	€5	n	5.0		12		0	0
+o389	fraction	5 €	n	5.0		172	#,##0\\ [$€-1];[Red]\\-#,##0\\ [$€-1]	0	0
+o390	fraction	13:45	n	0.5729166666666666		20		0	0
+o391	fraction	1:45 PM	n	0.5729166666666666		18		0	0
+o392	fraction	13:45:30	n	0.5732638888888889		21		0	0
+o393	fraction	13:45:30.5	n	0.5732696759259259		47		0	0
+o394	fraction	1/2/2026	n	46024.0		14		0	0
+o395	fraction	1/2	n	0.5		12		0	0
+o396	fraction	2-Jan-2026	n	46024.0		15		0	0
+o397	fraction	Jan-26	n	46048.0		16		0	0
+o398	fraction	1/2/2026 13:45	n	46024.572916666664		22		0	0
+o399	fraction	abc	s	'abc'		12		0	0
