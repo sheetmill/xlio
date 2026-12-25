@@ -16,7 +16,7 @@ from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from typing import TYPE_CHECKING, BinaryIO
 
-from xlio._cells import _column
+from xlio._cells import SheetData, _column
 
 if TYPE_CHECKING:
     from xlio._write import Cell, Fill
@@ -210,10 +210,16 @@ class Extent:
                     return
                 has_cells = True
                 cols = _widen(cols, col, col)
+            elif n == "extLst":
+                has_cells = True  # the row holds something: it is not dropped
+                data.skip()
 
         def end(qname: str) -> None:
             nonlocal rows
-            if qname.rpartition(":")[2] != "row":
+            n = qname.rpartition(":")[2]
+            if n == "sheetData":
+                data.leave()
+            if n != "row":
                 return
             if has_cells or row_counts(row_attrs):
                 rows = _widen(rows, row, row)
@@ -221,7 +227,7 @@ class Extent:
                 emptied.add(row)  # its cells taken, or its attributes cleared, by the edit
 
         p = xml.parsers.expat.ParserCreate()
-        p.StartElementHandler, p.EndElementHandler = start, end
+        data = SheetData(p, start, end)
         try:
             while chunk := source.read(_HEAD):
                 p.Parse(chunk, False)

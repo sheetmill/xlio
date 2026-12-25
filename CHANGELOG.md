@@ -32,6 +32,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A package is taken for a binary workbook by what its relationships say its workbook part is, no
   longer by holding a part named `xl/workbook.bin`.
 
+### Fixed
+- A save could damage a sheet with form controls: `xlio.edit`'s `reset_rows`, or a `set_rows` that
+  only takes something away (`hidden=False`, say), on a row the file does not hold, removed the row
+  from a control's place (`<xdr:row>` in its anchor), once for each such row, up to two for each
+  control below the sheet's last row. The part after the cells is now copied as it was. A sheet
+  saved so by an earlier version has anchors in its `<controls>` with fewer `<xdr:row>` than
+  `<xdr:col>`.
+- `Sheet.rows` depended on what was read first: after a whole pass of `Sheet.cells` over a sheet with
+  form controls, it also listed rows the file does not hold, two for each control, counted on from
+  the last row, each with an empty `RowFormat`. A caller that takes the rows listed as part of the
+  sheet saw it end that much lower. None of them was hidden or had a height or a format. Now a row
+  is one in the sheet's cells (`<sheetData>`), whatever else is named `row`, and every property of
+  a sheet answers the same before and after its cells.
+- A sheet with form controls and a cell in the last rows was refused (`row 1048577 is off the
+  sheet`) by `Sheet.cells` and `xlio.check`.
+- What an extension (`<extLst>`) in a row or a cell holds is not read as rows, cells or formulas,
+  even where its elements have the same names, and a save copies it as it is.
+
 ## [0.12.0] - 2026-12-21
 
 A dependent pinned to `xlio==0.11.*` moves to `xlio==0.12.*` to use what is added below: what

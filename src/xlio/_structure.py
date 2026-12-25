@@ -661,21 +661,33 @@ def read_structure(
     rows: dict[int, RowFormat] = {}
     builder: ET.TreeBuilder | None = None
     level = 0
+    skipped = 0  # the level of an <extLst> among the cells: what it holds is no row
     in_data = seen_data = False
     after: list[int] = []  # indexes in children of the records written after <sheetData>
     row = empty_row = 0
     root = ""
 
+    class Names(dict[str, str]):
+        def __missing__(self, name: str) -> str:
+            self[name] = found = name.rpartition("}")[2]
+            return found
+
+    names = Names()  # an element's name -> its local part, split once
+
     def clark(name: str) -> str:
         return "{" + name if "}" in name else name
 
     def start(name: str, attrs: dict[str, str]) -> None:
-        nonlocal builder, level, in_data, seen_data, row, root, empty_row
+        nonlocal builder, level, in_data, seen_data, row, root, empty_row, skipped
         level += 1
         if level == 1:
             root = clark(name)
         if in_data:
-            if level == 3 and name.rpartition("}")[2] == "row":
+            # Read as read_cells reads them: a row anywhere in <sheetData> but in an <extLst>.
+            local_name = names[name]
+            if skipped:
+                pass
+            elif local_name == "row":
                 r = attrs.get("r")
                 row = _row(r) if r else row + 1
                 if row > 1_048_576:
@@ -684,8 +696,10 @@ def read_structure(
                     rows[row] = row_format(attrs)
                 else:
                     empty_row = row  # recorded at its end if it holds no cell
-            elif level == 4 and name.rpartition("}")[2] == "c":
+            elif local_name == "c":
                 empty_row = 0
+            elif local_name == "extLst":
+                skipped = level
             return
         if level == 2:
             if name.rpartition("}")[2] == "sheetData":
@@ -699,12 +713,15 @@ def read_structure(
             builder.start(clark(name), {clark(k): v for k, v in attrs.items()})
 
     def end(name: str) -> None:
-        nonlocal builder, level, in_data, empty_row
+        nonlocal builder, level, in_data, empty_row, skipped
         level -= 1
         if in_data:
             if level == 1:
                 in_data = False
-            elif level == 2 and empty_row:  # a row without format attributes or cells
+            elif skipped:
+                if level < skipped:
+                    skipped = 0
+            elif empty_row and names[name] == "row":  # a row without format attributes or cells
                 rows[empty_row] = RowFormat()
                 empty_row = 0
             return

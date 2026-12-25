@@ -15,7 +15,19 @@ import xml.parsers.expat
 from collections.abc import Iterator
 from typing import BinaryIO, NamedTuple
 
-from xlio._cells import _MAX_COL, _MAX_ROW, Formula, _codes, _column, _index, _row, unescape
+from xlio._cells import (
+    _EXT_LST,
+    _MAX_COL,
+    _MAX_ROW,
+    _SHEET_DATA,
+    Formula,
+    SheetData,
+    _codes,
+    _column,
+    _index,
+    _row,
+    unescape,
+)
 from xlio._package import PackageError
 
 __all__ = ["FormulaCell", "NotPlainError", "read_formulas", "scan_formulas"]
@@ -432,6 +444,8 @@ def read_formulas(stream: BinaryIO, cms: int | None = None) -> Iterator[FormulaC
             r = attrs.get("r")
             row = _row(r) if r else row + 1
             col = 0
+        elif code == _EXT_LST:
+            data.skip()
 
     def end(name: str) -> None:
         nonlocal collect, f_text
@@ -455,6 +469,8 @@ def read_formulas(stream: BinaryIO, cms: int | None = None) -> Iterator[FormulaC
             collect = 0
         elif code == 3:
             collect = 0
+        elif code == _SHEET_DATA:
+            data.leave()
 
     def text(data: str) -> None:
         nonlocal v_text
@@ -465,7 +481,8 @@ def read_formulas(stream: BinaryIO, cms: int | None = None) -> Iterator[FormulaC
 
     p = xml.parsers.expat.ParserCreate()
     p.buffer_text = True
-    p.StartElementHandler, p.EndElementHandler, p.CharacterDataHandler = start, end, text
+    p.CharacterDataHandler = text
+    data = SheetData(p, start, end)
     while chunk := stream.read(_CHUNK):
         p.Parse(chunk, False)
         yield from out
