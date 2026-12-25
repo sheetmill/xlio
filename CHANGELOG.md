@@ -36,11 +36,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   settings of the region Excel runs in, not only en-US's. It takes any object with the fields a text
   is read by (`decimal_separator`, `thousands_separator`, `list_separator`, `short_date`,
   `long_date`, `am_pm`, `month_names`, `short_month_names`, `currency`, `currency_pattern`,
-  `two_digit_year_max`), each filled in: one that is `None` is refused with an error that names it.
+  `negative_currency_pattern`, `two_digit_year_max`), each filled in: one that is `None` is refused
+  with an error that names it.
   Under Germany's settings `1,5` is 1.5, `1.234` is 1234, `1.2.2026` is 1 February and `=SUM(1,5;2)`
   is stored as `SUM(1.5,2)`, and a CSV file is split at `;`. Checked against Excel for Windows and
-  Mac under Germany's settings (captures `region_keys`, `region_paste`, `region_csv`); a fixed-width
-  field is read by the same rules, not captured. Without it every text is read as en-US, as before.
+  Mac under the settings of Germany, Spain and Mexico (captures `region_keys`, `region_paste`,
+  `region_csv`); a fixed-width field is read by the same rules, not captured. The space in `p. m.` is
+  an ordinary one or a no-break one alike on the Mac, and only the settings' own on Windows (not
+  captured there for settings with a no-break space). Without it every text is read as en-US, as
+  before.
 
 - `xlio.edit.open(..., builtin_formats={6: code, ...})`: the codes written beside the currency
   formats' ids (5 to 8 and 41 to 44), where Excel writes those of the region it runs in. Without it

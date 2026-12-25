@@ -120,14 +120,14 @@ def mac(region: str, routes: str) -> None:
     if given is None:
         sys.exit("the settings are given in CAPTURE_LOCALE")
     refuse_open_workbooks()
-    version = excel_version()
+    version, edition = excel_version(), edition_line()
     CONTAINER.mkdir(parents=True, exist_ok=True)
     for route in routes.split() or ROUTES:
         started, name = time.monotonic(), suite(route, region)
         lines = mac_entries(route, name, inputs(region), TARGETS)
         out = _write(name, CAPTURES, [
             f"# suite: {name} (capture/text_over.py mac {region}); Excel {version} for Mac",
-            edition_line(),
+            edition,
             "# locale (the regional settings Excel ran under, as given in CAPTURE_LOCALE): "
             + json.dumps(json.loads(given), sort_keys=True, ensure_ascii=False),
             f"# captured: {datetime.date.today()}; method: route {route} in Excel for Mac in "

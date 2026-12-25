@@ -1,0 +1,711 @@
+# suite: region_keys_es
+# generator: capture/text_region.py
+# method: the job beside this file, under the region it names; each saved .xlsx copy read
+#   for what it stores (a currency format's code is en-US's layout in a job's copy)
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ",",
+#       "list": ";"
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96,
+#       "usable_pt": [
+#        1920,
+#        863.25
+#       ]
+#      },
+#      "found": {
+#       "excel_window_points": [
+#        -5.0,
+#        -6.0,
+#        1932.0,
+#        1056.0
+#       ],
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96,
+#       "usable_pt": [
+#        1920.0,
+#        863.25
+#       ]
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ",",
+#      "list": ";",
+#      "long_date": "dddd, d' de 'MMMM' de 'yyyy",
+#      "name": "es-ES",
+#      "oem_code_page": 437,
+#      "short_date": "dd/MM/yyyy",
+#      "sort_locale": "es-ES",
+#      "sort_version": {
+#       "custom": "2b000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "H:mm:ss",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       210.0,
+#       297.0
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {},
+#    "job_id": "xlio-20261225-135340-region-keys-es",
+#    "manifest_sha256": "e6b091c284838ea83610a227528970fa66c5b7684c4d755df93c5460f1457e97",
+#    "region": {
+#     "excel": {
+#      "end": [
+#       1.0,
+#       34.0,
+#       ",",
+#       ".",
+#       ";",
+#       "R",
+#       "C",
+#       "r",
+#       "c",
+#       "[",
+#       "]",
+#       "{",
+#       "}",
+#       "\\",
+#       ";",
+#       "@",
+#       "/",
+#       ":",
+#       "a",
+#       "m",
+#       "d",
+#       "h",
+#       "m",
+#       "s",
+#       "€",
+#       "Estándar",
+#       2.0,
+#       1.0,
+#       2.0,
+#       3.0,
+#       3.0,
+#       1.0,
+#       true,
+#       false,
+#       true,
+#       true,
+#       false,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       false,
+#       false,
+#       "en-US"
+#      ],
+#      "start": [
+#       1.0,
+#       34.0,
+#       ",",
+#       ".",
+#       ";",
+#       "R",
+#       "C",
+#       "r",
+#       "c",
+#       "[",
+#       "]",
+#       "{",
+#       "}",
+#       "\\",
+#       ";",
+#       "@",
+#       "/",
+#       ":",
+#       "a",
+#       "m",
+#       "d",
+#       "h",
+#       "m",
+#       "s",
+#       "€",
+#       "Estándar",
+#       2.0,
+#       1.0,
+#       2.0,
+#       3.0,
+#       3.0,
+#       1.0,
+#       true,
+#       false,
+#       true,
+#       true,
+#       false,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       false,
+#       false,
+#       "en-US"
+#      ]
+#     },
+#     "excel_differs": [],
+#     "name": "es-ES",
+#     "regional_settings": {},
+#     "values": {
+#      "Locale": "00000C0A",
+#      "LocaleName": "es-ES",
+#      "NumShape": "1",
+#      "iCalendarType": "1",
+#      "iCountry": "34",
+#      "iCurrDigits": "2",
+#      "iCurrency": "3",
+#      "iDate": "1",
+#      "iDigits": "2",
+#      "iFirstDayOfWeek": "0",
+#      "iFirstWeekOfYear": "2",
+#      "iLZero": "1",
+#      "iMeasure": "0",
+#      "iNegCurr": "8",
+#      "iNegNumber": "1",
+#      "iPaperSize": "9",
+#      "iTLZero": "0",
+#      "iTime": "1",
+#      "iTimePrefix": "0",
+#      "s1159": "",
+#      "s2359": "",
+#      "sCurrency": "€",
+#      "sDate": "/",
+#      "sDecimal": ",",
+#      "sGrouping": "3;0",
+#      "sLanguage": "ESN",
+#      "sList": ";",
+#      "sLongDate": "dddd, d' de 'MMMM' de 'yyyy",
+#      "sMonDecimalSep": ",",
+#      "sMonGrouping": "3;0",
+#      "sMonThousandSep": ".",
+#      "sNativeDigits": "0123456789",
+#      "sNegativeSign": "-",
+#      "sPositiveSign": "",
+#      "sShortDate": "dd/MM/yyyy",
+#      "sShortTime": "H:mm",
+#      "sThousand": ".",
+#      "sTime": ":",
+#      "sTimeFormat": "H:mm:ss",
+#      "sYearMonth": "MMMM' de 'yyyy"
+#     }
+#    },
+#    "runner_version": "0.1.135"
+#   }
+key	target	input	type	value	formula	format_id	number_format	quote_prefix	box
+r000	general	1.5	s	'1.5'		0		0	0
+r001	general	1,5	n	1.5		0		0	0
+r002	general	1.234	n	1234.0		3		0	0
+r003	general	1,234	n	1.234		0		0	0
+r004	general	1.234,5	n	1234.5		4		0	0
+r005	general	1,234.5	s	'1,234.5'		0		0	0
+r006	general	1.234.567	n	1234567.0		3		0	0
+r007	general	1,234,567	s	'1,234,567'		0		0	0
+r008	general	1.23	s	'1.23'		0		0	0
+r009	general	1,23	n	1.23		0		0	0
+r010	general	1.2345	n	12345.0		3		0	0
+r011	general	1,2345	n	1.2345		0		0	0
+r012	general	12.34.56	s	'12.34.56'		0		0	0
+r013	general	-1,5	n	-1.5		0		0	0
+r014	general	-1.5	blank						1
+r015	general	-1,234	n	-1.234		0		0	0
+r016	general	-1.234	n	-1234.0		3		0	0
+r017	general	1,5-	s	'1,5-'		0		0	0
+r018	general	1.5-	s	'1.5-'		0		0	0
+r019	general	(1,5)	n	-1.5		0		0	0
+r020	general	(1.5)	s	'(1.5)'		0		0	0
+r021	general	(1.234,5)	n	-1234.5		4		0	0
+r022	general	(1,234.5)	s	'(1,234.5)'		0		0	0
+r023	general	+1,5	n	1.5		0		0	0
+r024	general	,5	n	0.5		0		0	0
+r025	general	.5	s	'.5'		0		0	0
+r026	general	5,	n	5.0		0		0	0
+r027	general	5.	s	'5.'		0		0	0
+r028	general	1,5E3	n	1500.0		11		0	0
+r029	general	1.5E3	s	'1.5E3'		0		0	0
+r030	general	1 234,5	s	'1 234,5'		0		0	0
+r031	general	1 234.5	s	'1 234.5'		0		0	0
+r032	general	1'234,5	s	"1'234,5"		0		0	0
+r033	general	1.0	s	'1.0'		0		0	0
+r034	general	2.00	s	'2.00'		0		0	0
+r035	general	1 1/2	n	1.5		12		0	0
+r036	general	12,5%	n	0.125		10		0	0
+r037	general	12.5%	s	'12.5%'		0		0	0
+r038	general	%12,5	n	0.125		10		0	0
+r039	general	%12.5	s	'%12.5'		0		0	0
+r040	general	12,5 %	n	0.125		10		0	0
+r041	general	12.5 %	s	'12.5 %'		0		0	0
+r042	general	1.000%	n	10.0		9		0	0
+r043	general	1,000%	n	0.01		10		0	0
+r044	general	-12,5%	n	-0.125		10		0	0
+r045	general	5 €	n	5.0		6	"€"#,##0_);[Red]\\("€"#,##0\\)	0	0
+r046	general	€5	n	5.0		164	[$€-2]\\ #,##0;[Red]\\-[$€-2]\\ #,##0	0	0
+r047	general	5€	n	5.0		6	"€"#,##0_);[Red]\\("€"#,##0\\)	0	0
+r048	general	€ 5	n	5.0		164	[$€-2]\\ #,##0;[Red]\\-[$€-2]\\ #,##0	0	0
+r049	general	-5 €	n	-5.0		6	"€"#,##0_);[Red]\\("€"#,##0\\)	0	0
+r050	general	-€5	n	-5.0		164	[$€-2]\\ #,##0;[Red]\\-[$€-2]\\ #,##0	0	0
+r051	general	€-5	n	-5.0		164	[$€-2]\\ #,##0;[Red]\\-[$€-2]\\ #,##0	0	0
+r052	general	5- €	s	'5- €'		0		0	0
+r053	general	5 €-	s	'5 €-'		0		0	0
+r054	general	(5 €)	n	-5.0		6	"€"#,##0_);[Red]\\("€"#,##0\\)	0	0
+r055	general	(€5)	n	-5.0		164	[$€-2]\\ #,##0;[Red]\\-[$€-2]\\ #,##0	0	0
+r056	general	+5 €	n	5.0		6	"€"#,##0_);[Red]\\("€"#,##0\\)	0	0
+r057	general	1.234 €	n	1234.0		6	"€"#,##0_);[Red]\\("€"#,##0\\)	0	0
+r058	general	1.234,50 €	n	1234.5		8	"€"#,##0.00_);[Red]\\("€"#,##0.00\\)	0	0
+r059	general	1,234.50 €	s	'1,234.50 €'		0		0	0
+r060	general	€1.234,50	n	1234.5		165	[$€-2]\\ #,##0.00;[Red]\\-[$€-2]\\ #,##0.00	0	0
+r061	general	€1,234.50	s	'€1,234.50'		0		0	0
+r062	general	$5	s	'$5'		0		0	0
+r063	general	$ 5	s	'$ 5'		0		0	0
+r064	general	5 $	s	'5 $'		0		0	0
+r065	general	5$	s	'5$'		0		0	0
+r066	general	-$5	blank						1
+r067	general	$-5	s	'$-5'		0		0	0
+r068	general	($5)	s	'($5)'		0		0	0
+r069	general	-$1,234.5	blank						1
+r070	general	-5 $	blank						1
+r071	general	$1,234.50	s	'$1,234.50'		0		0	0
+r072	general	$1.234,50	s	'$1.234,50'		0		0	0
+r073	general	1,50 €	n	1.5		8	"€"#,##0.00_);[Red]\\("€"#,##0.00\\)	0	0
+r074	general	$1.50	s	'$1.50'		0		0	0
+r075	general	5 EUR	s	'5 EUR'		0		0	0
+r076	general	EUR 5	s	'EUR 5'		0		0	0
+r077	general	5 MXN	s	'5 MXN'		0		0	0
+r078	general	MXN 5	s	'MXN 5'		0		0	0
+r079	general	$5 MXN	s	'$5 MXN'		0		0	0
+r080	general	£5	s	'£5'		0		0	0
+r081	general	5 £	s	'5 £'		0		0	0
+r082	general	5 pts	s	'5 pts'		0		0	0
+r083	general	1/2/2026	n	46054.0		14		0	0
+r084	general	13/1/2026	n	46035.0		14		0	0
+r085	general	1/13/2026	s	'1/13/2026'		0		0	0
+r086	general	1-2-2026	n	46054.0		14		0	0
+r087	general	13-1-2026	n	46035.0		14		0	0
+r088	general	1.2.2026	s	'1.2.2026'		0		0	0
+r089	general	13.1.2026	s	'13.1.2026'		0		0	0
+r090	general	1/2/26	n	46054.0		14		0	0
+r091	general	1/2/3	n	37653.0		14		0	0
+r092	general	1.2.3	s	'1.2.3'		0		0	0
+r093	general	1/2/	s	'1/2/'		0		0	0
+r094	general	31/12/2026	n	46387.0		14		0	0
+r095	general	12/31/2026	s	'12/31/2026'		0		0	0
+r096	general	2026-02-01	n	46054.0		14		0	0
+r097	general	2026/02/01	n	46054.0		14		0	0
+r098	general	2026.2.1	s	'2026.2.1'		0		0	0
+r099	general	26-02-01	n	36948.0		14		0	0
+r100	general	1-2/2026	n	46054.0		14		0	0
+r101	general	1.2	s	'1.2'		0		0	0
+r102	general	31.12	s	'31.12'		0		0	0
+r103	general	1/2	n	46054.0		16		0	0
+r104	general	31/12	n	46387.0		16		0	0
+r105	general	2/13	n	41306.0		17		0	0
+r106	general	13/2	n	46066.0		16		0	0
+r107	general	1/32	n	48214.0		17		0	0
+r108	general	12/32	n	48549.0		17		0	0
+r109	general	2/00	s	'2/00'		0		0	0
+r110	general	2/0	s	'2/0'		0		0	0
+r111	general	1/0	s	'1/0'		0		0	0
+r112	general	1-2	n	46054.0		16		0	0
+r113	general	2.0	s	'2.0'		0		0	0
+r114	general	1/2/49	n	54455.0		14		0	0
+r115	general	1/2/50	n	18295.0		14		0	0
+r116	general	29/2/1900	n	60.0		14		0	0
+r117	general	2/29/1900	s	'2/29/1900'		0		0	0
+r118	general	30/2/2026	s	'30/2/2026'		0		0	0
+r119	general	5 de marzo de 2026	s	'5 de marzo de 2026'		0		0	0
+r120	general	5 de marzo	s	'5 de marzo'		0		0	0
+r121	general	5 marzo 2026	n	46086.0		15		0	0
+r122	general	5 mar 2026	n	46086.0		15		0	0
+r123	general	5-mar-2026	n	46086.0		15		0	0
+r124	general	5-mar-26	n	46086.0		15		0	0
+r125	general	5-mar	n	46086.0		16		0	0
+r126	general	5/mar/2026	n	46086.0		15		0	0
+r127	general	5. marzo 2026	s	'5. marzo 2026'		0		0	0
+r128	general	5.mar.2026	s	'5.mar.2026'		0		0	0
+r129	general	5 mayo	n	46147.0		16		0	0
+r130	general	5-mayo	n	46147.0		16		0	0
+r131	general	5 mayo 26	n	46147.0		15		0	0
+r132	general	mayo 2026	n	46143.0		17		0	0
+r133	general	mayo de 2026	s	'mayo de 2026'		0		0	0
+r134	general	mayo 26	n	46143.0		17		0	0
+r135	general	mayo-26	n	46143.0		17		0	0
+r136	general	mayo 5	n	38473.0		17		0	0
+r137	general	mayo-5	n	38473.0		17		0	0
+r138	general	mayo 5, 2026	s	'mayo 5, 2026'		0		0	0
+r139	general	mar 2026	n	46082.0		17		0	0
+r140	general	mar-26	n	46082.0		17		0	0
+r141	general	ene-26	n	46023.0		17		0	0
+r142	general	ene 2	n	37257.0		17		0	0
+r143	general	ene 2, 2026	s	'ene 2, 2026'		0		0	0
+r144	general	Jan-26	s	'Jan-26'		0		0	0
+r145	general	Jan 2, 2026	s	'Jan 2, 2026'		0		0	0
+r146	general	January 2, 2026	s	'January 2, 2026'		0		0	0
+r147	general	2-Jan-2026	s	'2-Jan-2026'		0		0	0
+r148	general	2 January 2026	s	'2 January 2026'		0		0	0
+r149	general	enero 2026	n	46023.0		17		0	0
+r150	general	January 2026	s	'January 2026'		0		0	0
+r151	general	2 ene	n	46024.0		16		0	0
+r152	general	2 Jan	s	'2 Jan'		0		0	0
+r153	general	5-dic-2026	n	46361.0		15		0	0
+r154	general	5-Dec-2026	s	'5-Dec-2026'		0		0	0
+r155	general	5-abr-2026	n	46117.0		15		0	0
+r156	general	5-Apr-2026	s	'5-Apr-2026'		0		0	0
+r157	general	5-ago-2026	n	46239.0		15		0	0
+r158	general	5-Aug-2026	s	'5-Aug-2026'		0		0	0
+r159	general	5-sep-2026	n	46270.0		15		0	0
+r160	general	5-sept-2026	n	46270.0		15		0	0
+r161	general	5-septi-2026	n	46270.0		15		0	0
+r162	general	5-Sept-2026	n	46270.0		15		0	0
+r163	general	5-en-2026	s	'5-en-2026'		0		0	0
+r164	general	5-febr-2026	n	46058.0		15		0	0
+r165	general	5-octu-2026	n	46300.0		15		0	0
+r166	general	5-setiembre-2026	s	'5-setiembre-2026'		0		0	0
+r167	general	5 ene. 2026	s	'5 ene. 2026'		0		0	0
+r168	general	2026 ene 5	s	'2026 ene 5'		0		0	0
+r169	general	5-ENE-2026	n	46027.0		15		0	0
+r170	general	jueves, 5 de marzo de 2026	s	'jueves, 5 de marzo de 2026'		0		0	0
+r171	general	jue, 5 mar 2026	s	'jue, 5 mar 2026'		0		0	0
+r172	general	jueves 5 de marzo de 2026	s	'jueves 5 de marzo de 2026'		0		0	0
+r173	general	Thursday, March 5, 2026	s	'Thursday, March 5, 2026'		0		0	0
+r174	general	13:45	n	0.5729166666666666		20		0	0
+r175	general	1:45 PM	n	0.5729166666666666		18		0	0
+r176	general	1:45 AM	n	0.07291666666666667		18		0	0
+r177	general	1:45 p	n	0.5729166666666666		18		0	0
+r178	general	1:45 p. m.	s	'1:45 p. m.'		0		0	0
+r179	general	1:45 p.m.	s	'1:45 p.m.'		0		0	0
+r180	general	1:45 pm	n	0.5729166666666666		18		0	0
+r181	general	1:45 a. m.	s	'1:45 a. m.'		0		0	0
+r182	general	1:45 a.m.	s	'1:45 a.m.'		0		0	0
+r183	general	1:45 p. m.	s	'1:45 p.\\xa0m.'		0		0	0
+r184	general	1:45 p. m.	s	'1:45 p.\\u202fm.'		0		0	0
+r185	general	1:45:30 p. m.	s	'1:45:30 p. m.'		0		0	0
+r186	general	13:45:30,5	n	0.5732696759259259		47		0	0
+r187	general	13:45:30.5	s	'13:45:30.5'		0		0	0
+r188	general	13.45	s	'13.45'		0		0	0
+r189	general	13:45 h	s	'13:45 h'		0		0	0
+r190	general	1/2/2026 13:45	n	46054.572916666664		22		0	0
+r191	general	1/2/2026 1:45 PM	n	46054.572916666664		22		0	0
+r192	general	1/2/2026 1:45 p. m.	s	'1/2/2026 1:45 p. m.'		0		0	0
+r193	general	1/2/2026 1:45 p.m.	s	'1/2/2026 1:45 p.m.'		0		0	0
+r194	general	1-2-2026 13:45	n	46054.572916666664		22		0	0
+r195	general	5 mayo 2026 13:45	n	46147.572916666664		22		0	0
+r196	general	2-ene 13:45	n	46024.572916666664		22		0	0
+r197	general	13:45 1/2/2026	n	46054.572916666664		22		0	0
+r198	general	=1,5+1	n	2.5	1.5+1	0		0	0
+r199	general	=1.5+1	blank						1
+r200	general	=SUM(1;2)	n	3.0	SUM(1,2)	0		0	0
+r201	general	=SUM(1,2)	n	1.2	SUM(1.2)	0		0	0
+r202	general	=SUM(1,5;2)	n	3.5	SUM(1.5,2)	0		0	0
+r203	general	=SUM(1.5,2)	blank						1
+r204	general	=SUM(1.5;2)	blank						1
+r205	general	={1;2}	n	1.0	{1;2}	0		0	0
+r206	general	={1\\2}	n	1.0	{1,2}	0		0	0
+r207	general	={1,2}	n	1.2	{1.2}	0		0	0
+r208	general	={1.2}	blank						1
+r209	general	=SUM({1,5;2})	n	3.5	SUM({1.5;2})	0		0	0
+r210	general	=TEXT(1,5;"0,0;x")	str	'1,5'	TEXT(1.5,"0,0;x")	0		0	0
+r211	general	=TEXT(1.5,"0.0;x")	blank						1
+r212	general	=SUM(A1;B1)	n	0.0	SUM(A1,B1)	0		0	0
+r213	general	=SUM(A1,B1)	blank						1
+r214	general	+1,5+1	n	2.5	1.5+1	0		0	0
+r215	general	-1,5+1	n	-0.5	-1.5+1	0		0	0
+r216	general	-1.5+1	blank						1
+r217	general	=1,5&""	str	'1,5'	1.5&""	0		0	0
+r218	general	=1.5&""	blank						1
+r219	general	=-,5+1	n	0.5	-0.5+1	0		0	0
+r220	general	=1.234,5+1	blank						1
+r221	general	=SUM((A1;B1))	n	0.0	SUM((A1,B1))	0		0	0
+r222	general	=SUM((A1,B1))	blank						1
+r223	general	TRUE	b	True		0		0	0
+r224	general	VERDADERO	s	'VERDADERO'		0		0	0
+r225	general	FALSO	s	'FALSO'		0		0	0
+r226	general	#N/A	e	ErrorCode.NA		0		0	0
+r227	general	#N/D	s	'#N/D'		0		0	0
+r228	general	#¡VALOR!	s	'#¡VALOR!'		0		0	0
+r229	general	abc	s	'abc'		0		0	0
+r230	percent	0,5	n	0.005		9		0	0
+r231	percent	0.5	s	'0.5%'		9		0	0
+r232	percent	50,5	n	0.505		9		0	0
+r233	percent	50.5	s	'50.5%'		9		0	0
+r234	percent	5%	n	0.05		9		0	0
+r235	percent	12abc	s	'12abc%'		9		0	0
+r236	percent	1/2	n	0.005		9		0	0
+r237	percent	1/2/2026	s	'1/2/2026%'		9		0	0
+r238	percent	abc	s	'abc'		9		0	0
+r239	percent	-0.5	blank						1
+r240	percent	-0,5	n	-0.005		9		0	0
+r241	percent	1.5	s	'1.5%'		9		0	0
+r242	date	1/2/2026	n	46054.0		14		0	0
+r243	date	1/2	n	46054.0		14		0	0
+r244	date	13:45	n	0.5729166666666666		20		0	0
+r245	date	1,5	n	1.5		14		0	0
+r246	date	1.5	s	'1.5'		14		0	0
+r247	date	5 €	n	5.0		6	"€"#,##0_);[Red]\\("€"#,##0\\)	0	0
+r248	date	$5	s	'$5'		14		0	0
+r249	date	1:45 p. m.	s	'1:45 p. m.'		14		0	0
+r250	fixed2	1,5	n	1.5		2		0	0
+r251	fixed2	1.005	n	1005.0		2		0	0
+r252	fixed2	5 €	n	5.0		2		0	0
+r253	fixed2	$5	s	'$5'		2		0	0
+r254	fixed2	1/2	n	0.5		2		0	0
+r255	fixed2	12,5%	n	0.125		2		0	0
+r256	fixed2	12.5%	s	'12.5%'		2		0	0
+r257	text	1,5	s	'1,5'		49		0	0
+r258	text	1/2/2026	s	'1/2/2026'		49		0	0

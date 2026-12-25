@@ -18,7 +18,7 @@ __all__ = ["EN_US", "FIELDS", "Rules", "rules_of"]
 
 FIELDS = ("decimal_separator", "thousands_separator", "list_separator", "short_date", "long_date",
           "am_pm", "month_names", "short_month_names", "currency", "currency_pattern",
-          "two_digit_year_max")  # fmt: skip
+          "negative_currency_pattern", "two_digit_year_max")  # fmt: skip
 """The fields read, of those a settings object has: the others decide nothing about a text."""
 _PATTERNS = ("$n", "n$", "$ n", "n $")
 _CODE_TOKENS = re.compile(r'"[^"]*"|\\.|\[[^\]]*\]|([dmy])\1*', re.I)
@@ -39,6 +39,7 @@ class _Settings(NamedTuple):
     short_month_names: tuple[str, ...]
     currency: str
     currency_pattern: str
+    negative_currency_pattern: str
     two_digit_year_max: int
 
 
@@ -64,7 +65,7 @@ def _date_separator(code: str) -> str:
 class Rules:
     """How texts are read under one set of regional settings."""
 
-    def __init__(self, s: _Settings) -> None:
+    def __init__(self, s: _Settings, platform: str = "windows") -> None:
         self.settings = s
         self.decimal, self.thousands, self.list = s.decimal, s.thousands, s.list_separator
         d, t = re.escape(s.decimal), re.escape(s.thousands)
@@ -79,14 +80,16 @@ class Rules:
         self.parentheses = re.compile(rf"\({amount}\)")
         self._currency(re.escape(s.currency), amount)
         self._dates(s)
-        marks = "|".join(re.escape(x) for x in dict.fromkeys((*s.am_pm, "AM", "PM")) if x)
+        marks = "|".join(_mark(x, platform) for x in dict.fromkeys((*s.am_pm, "AM", "PM")) if x)
         # Where the dates' separator is the decimal separator, a time has no fraction.
         fraction = "(?!)" if self.date_separator == s.decimal else rf"{d}\d+"
         self.time = re.compile(
             rf"(\d{{1,4}}):(\d{{2}})(?::(\d{{2}})({fraction})?)?(?: ?({marks}))?", re.I
         )
-        self.afternoon = {x.lower() for x in (*s.am_pm[1:], "PM") if x}
-        self.en_us_currency = s.currency == "$" and s.currency_pattern == "$n"
+        self._afternoon = {_spaced(x).lower() for x in (*s.am_pm[1:], "PM") if x}
+        # Mexico's $ stands where en-US's does, and differs in a negative amount alone: -$n.
+        self.en_us_currency = (s.currency, s.currency_pattern, s.negative_currency_pattern) == (
+            "$", "$n", "($n)")  # fmt: skip
 
     def _currency(self, own: str, amount: str) -> None:
         def before(sign: str) -> re.Pattern[str]:
@@ -102,6 +105,10 @@ class Rules:
             ("before", before("€")),
             ("after", after("€")),
         ]
+
+    def is_afternoon(self, mark: str) -> bool:
+        """Whether a mark :attr:`time` took is that of the afternoon."""
+        return _spaced(mark).lower() in self._afternoon
 
     def money(self, s: str) -> tuple[str, str, bool] | None:
         """An amount of money: whose it is, its digits and whether it is negative.
@@ -273,6 +280,27 @@ class Rules:
         return "".join(out), i
 
 
+_SPACES = re.compile("[ \u00a0\u202f]")
+
+
+def _spaced(mark: str) -> str:
+    return _SPACES.sub(" ", mark)
+
+
+def _mark(mark: str, platform: str) -> str:
+    """The pattern of a mark for a half of the day, the space in ``p. m.`` as Excel takes it.
+
+    Excel for Mac takes an ordinary space and either no-break space alike, whichever the settings
+    have (captures ``region_keys_es`` and ``region_keys_spaced``, and those pasted and opened).
+    Excel for Windows, whose settings have an ordinary space, takes that alone (captures
+    ``windows/region_keys_mx.tsv`` and the others). Not captured: settings with a no-break space on
+    Windows, where it is taken as only itself.
+    """
+    if platform != "mac":
+        return re.escape(mark)
+    return "[ \u00a0\u202f]".join(re.escape(x) for x in _SPACES.split(mark))
+
+
 _OPERATORS = tuple("+-*/^&=<>")
 _ROW = re.compile(r"\$\d+")
 _WORD = re.compile(r"[^\W\d][\w.]*")
@@ -300,13 +328,13 @@ _MONTHS = ("January", "February", "March", "April", "May", "June", "July", "Augu
            "October", "November", "December")  # fmt: skip
 EN_US = Rules(
     _Settings(".", ",", ",", "m/d/yyyy", "dddd, mmmm d, yyyy", ("AM", "PM"), _MONTHS,
-              tuple(name[:3] for name in _MONTHS), "$", "$n", 2049)
+              tuple(name[:3] for name in _MONTHS), "$", "$n", "($n)", 2049)
 )  # fmt: skip
 """The rules of en-US, the same on both platforms (their short dates differ in the year alone)."""
 
 
-def rules_of(settings: object) -> Rules:
-    """The rules of an object that has :data:`FIELDS`; ``None`` is en-US."""
+def rules_of(settings: object, platform: str) -> Rules:
+    """The rules of an object that has :data:`FIELDS` on a platform; ``None`` is en-US."""
     if settings is None:
         return EN_US
     values: list[object] = []
@@ -341,9 +369,9 @@ def rules_of(settings: object) -> Rules:
             "regional_settings.decimal_separator and thousands_separator are the same: "
             f"{made.decimal!r}"
         )
-    return _made(made)
+    return _made(made, platform)
 
 
 @functools.lru_cache(maxsize=32)
-def _made(settings: _Settings) -> Rules:
-    return EN_US if settings == EN_US.settings else Rules(settings)
+def _made(settings: _Settings, platform: str) -> Rules:
+    return EN_US if settings == EN_US.settings else Rules(settings, platform)

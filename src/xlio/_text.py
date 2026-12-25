@@ -358,7 +358,7 @@ def _time(s: str, rules: Rules = EN_US) -> tuple[float, int] | None:
     if m[5]:
         if not 1 <= hours <= 12:
             return None
-        hours = hours % 12 + (12 if m[5].lower() in rules.afternoon else 0)
+        hours = hours % 12 + (12 if rules.is_afternoon(m[5]) else 0)
         fmt = 19 if m[3] else 18
     elif m[4]:
         fmt = 47
@@ -699,8 +699,8 @@ def read_csv(
             with the fields they are read by (``decimal_separator``, ``thousands_separator``,
             ``list_separator``, ``short_date``, ``long_date``, ``am_pm``, ``month_names``,
             ``short_month_names``, ``currency``, ``currency_pattern``,
-            ``two_digit_year_max``), each filled in: the list separator splits
-            the file, and the others read its fields; ``None`` is en-US.
+            ``negative_currency_pattern``, ``two_digit_year_max``), each filled in:
+            the list separator splits the file, and the others read its fields; ``None`` is en-US.
 
     Returns:
         The workbook, one sheet built by xlio (in memory, or in a temporary file past 8 MiB,
@@ -715,7 +715,7 @@ def read_csv(
         ValueError: ``platform`` is not ``None``, ``"mac"`` or ``"windows"``, nor has such a
             name, or a field of ``regional_settings`` is ``None`` or not of its kind.
     """
-    which, rules = _which(platform), rules_of(regional_settings)
+    which, rules = _which(platform), rules_of(regional_settings, _which(platform))
     options = options or CsvOptions()
     limits = limits or ReadLimits()
     name, data = _source(source, options, limits)
@@ -982,7 +982,8 @@ def read_fixed_width(
             with the fields they are read by (``decimal_separator``, ``thousands_separator``,
             ``list_separator``, ``short_date``, ``long_date``, ``am_pm``, ``month_names``,
             ``short_month_names``, ``currency``, ``currency_pattern``,
-            ``two_digit_year_max``), each filled in, as for :func:`read_csv`; ``None`` is en-US.
+            ``negative_currency_pattern``, ``two_digit_year_max``), each filled in, as for
+            :func:`read_csv`; ``None`` is en-US.
 
     Returns:
         The workbook, built by xlio as :func:`read_csv` builds one.
@@ -993,7 +994,7 @@ def read_fixed_width(
         ValueError: ``platform`` is not ``None``, ``"mac"`` or ``"windows"``, nor has such a
             name, or a field of ``regional_settings`` is ``None`` or not of its kind.
     """
-    which, rules = _which(platform), rules_of(regional_settings)
+    which, rules = _which(platform), rules_of(regional_settings, _which(platform))
     options = options or FixedWidthOptions()
     limits = limits or ReadLimits()
     name, data = _source(source, options, limits)

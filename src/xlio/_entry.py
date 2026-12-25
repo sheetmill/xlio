@@ -212,7 +212,8 @@ def convert_text(
             with the fields they are read by (``decimal_separator``, ``thousands_separator``,
             ``list_separator``, ``short_date``, ``long_date``, ``am_pm``, ``month_names``,
             ``short_month_names``, ``currency``, ``currency_pattern``,
-            ``two_digit_year_max``), each filled in for the platform; ``None`` is en-US.
+            ``negative_currency_pattern``, ``two_digit_year_max``), each filled in for the
+            platform; ``None`` is en-US.
             The formula and the number format are Excel's stored forms, English whatever the
             region: ``=SUM(1,5;2)`` typed in Germany is ``SUM(1.5,2)``. An amount in the
             region's own currency gets the built-in currency format by id (6 or 8), whose code
@@ -238,8 +239,9 @@ def convert_text(
         raise ValueError("a field Excel opens has no number format beforehand")
     options = options or ValueOptions()
     today = options.today or _fresh.today()
-    rules = rules_of(regional_settings)
-    value, prefix = entered(text, options, today, entry, _text._which(platform), cell_format, rules)
+    which = _text._which(platform)
+    rules = rules_of(regional_settings, which)
+    value, prefix = entered(text, options, today, entry, which, cell_format, rules)
     if value is None:
         return TextValue(None, None, None if entry != "opened" else 0, prefix)
     kind, data, fmt = value

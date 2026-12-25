@@ -1,0 +1,880 @@
+# suite: region_csv_es
+# generator: capture/text_region.py
+# method: the job beside this file, under the region it names; each saved .xlsx copy read
+#   for what it stores (a currency format's code is en-US's layout in a job's copy)
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ",",
+#       "list": ";"
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96,
+#       "usable_pt": [
+#        1920,
+#        863.25
+#       ]
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ",",
+#      "list": ";",
+#      "long_date": "dddd, d' de 'MMMM' de 'yyyy",
+#      "name": "es-ES",
+#      "oem_code_page": 437,
+#      "short_date": "dd/MM/yyyy",
+#      "sort_locale": "es-ES",
+#      "sort_version": {
+#       "custom": "2b000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "H:mm:ss",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       210.0,
+#       297.0
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "xlio_region_00.csv": {
+#      "bytes": 2396,
+#      "sha256": "b2b00118ad9b110ca76112d2910fd2c0b4108f4d501979db358ac530a0a60726"
+#     },
+#     "xlio_region_01.csv": {
+#      "bytes": 62,
+#      "sha256": "456a164e9ea87608e23bab93a97436bba9d95b75e31185450c84b59a30dd9550"
+#     },
+#     "xlio_region_02.csv": {
+#      "bytes": 9,
+#      "sha256": "29f970fed2e206f48cc5dc1d790ef98a3355a05e31875a8dfc7c75d7a171318d"
+#     },
+#     "xlio_region_03.csv": {
+#      "bytes": 9,
+#      "sha256": "32ab1abc3012e479bc3430836914cbe53cd15d7d5915c8108c4eef2c5c764462"
+#     },
+#     "xlio_region_04.csv": {
+#      "bytes": 13,
+#      "sha256": "c6dd20ca4dad44fe9cc843000b1d4810d59303caaa9557b08349078d5a53b5c9"
+#     },
+#     "xlio_region_05.csv": {
+#      "bytes": 16,
+#      "sha256": "438fe3f37b7a80612d76283a254a6dc9ae447103bf357ff7af60eab6c5fbb5a3"
+#     },
+#     "xlio_region_06.csv": {
+#      "bytes": 20,
+#      "sha256": "28d69cffc0dd24967b1f264d6782753222168f1c76fb52139464aa7947776791"
+#     },
+#     "xlio_region_07.csv": {
+#      "bytes": 31,
+#      "sha256": "a5c69d55447e91bf6cc89b27ad210464de1605bf0cda3552fc93f261f026533b"
+#     },
+#     "xlio_region_08.csv": {
+#      "bytes": 31,
+#      "sha256": "92c8ff139be7daa38d8984e064eb1ec32a68c71afb00a50f7fbd9ed265452638"
+#     },
+#     "xlio_region_09.csv": {
+#      "bytes": 31,
+#      "sha256": "aa0b2a9498163b40ea197431d9194604d9d5901e6ca5d1ac17c1b39bc058da75"
+#     },
+#     "xlio_region_10.csv": {
+#      "bytes": 31,
+#      "sha256": "996a3d8a4bfac160dbc443c57695cd4d6f410bed670e3b7ad6a46a768ec319fe"
+#     },
+#     "xlio_region_11.csv": {
+#      "bytes": 31,
+#      "sha256": "4ac9ff9f034babf56abf52ccf53eca1405938cd76d1e248fe7c1c3cd330b065b"
+#     },
+#     "xlio_region_12.csv": {
+#      "bytes": 31,
+#      "sha256": "f553f514d96b9fd3f9c072e1138518eccc3264fe91e21e0cb3d0a0f986a34fd9"
+#     },
+#     "xlio_region_13.csv": {
+#      "bytes": 32,
+#      "sha256": "83ce45e85410daa4ca54826c32860e28438fefb6a30a18044668b65ec15cd333"
+#     },
+#     "xlio_region_14.csv": {
+#      "bytes": 33,
+#      "sha256": "6f81334270d3304cdcb7609b0927eca654b74b456bf7e5dcad63b19cec87672f"
+#     },
+#     "xlio_region_15.csv": {
+#      "bytes": 33,
+#      "sha256": "be0a718d23282107b269cb56e5f6644e1fde8f93c9203fa352737a0053fa918a"
+#     },
+#     "xlio_region_16.csv": {
+#      "bytes": 30,
+#      "sha256": "5fee1573359b2c3afc01c94a72fbb8a2a8bdff61d35e7fc5eb4c03685e5bad7e"
+#     },
+#     "xlio_region_17.csv": {
+#      "bytes": 32,
+#      "sha256": "fda5b857b726686dfce033032236b501011e820a9c093f422dc76529c5dba3fe"
+#     },
+#     "xlio_region_18.csv": {
+#      "bytes": 33,
+#      "sha256": "32910db32ffa1a4529644e763cc9d912099f198d86122e6cc02543b43d0ff865"
+#     },
+#     "xlio_region_19.csv": {
+#      "bytes": 31,
+#      "sha256": "e781aa3602d05e634d1deaf264e80812bc284b25727bfba984f8f4837c422595"
+#     },
+#     "xlio_region_20.csv": {
+#      "bytes": 31,
+#      "sha256": "dd08313e5e7081e5132b342a4d4e2267d54c020702b857f7d0bff4e5de0fbe45"
+#     },
+#     "xlio_region_21.csv": {
+#      "bytes": 36,
+#      "sha256": "398df749699bb41eb71032ba7cbb7dcdaafda0039acdab04489ce2d1dfd77b8f"
+#     },
+#     "xlio_region_22.csv": {
+#      "bytes": 38,
+#      "sha256": "d480629cf614da59170b74fdbfe8b97a947c3806b9ff0bdf8733029da170695c"
+#     },
+#     "xlio_region_23.csv": {
+#      "bytes": 30,
+#      "sha256": "370e2f8e5ba72be5eaab0604d4168d96267518724c341ff85f4bc33f2777ad22"
+#     },
+#     "xlio_region_24.csv": {
+#      "bytes": 14,
+#      "sha256": "42890c165be0fcd58ee80f5eb5ee35b200010f7386180acf7874a1238d35585c"
+#     },
+#     "xlio_region_25.csv": {
+#      "bytes": 34,
+#      "sha256": "57af0e6d5834f60660d1f00c51f247b95a3193e3e9c3084d0146d27f538cdc12"
+#     },
+#     "xlio_region_26.csv": {
+#      "bytes": 64,
+#      "sha256": "df881988c7b62be1c42955402cd03c8e93d89ac46904628326b35c7fde6a674f"
+#     },
+#     "xlio_region_27.csv": {
+#      "bytes": 5,
+#      "sha256": "4bd94cf2120e89025db1449a5a50daf24b03ef3860466e455e53ede36d4ab839"
+#     }
+#    },
+#    "job_id": "xlio-20261225-135340-region-csv-es",
+#    "manifest_sha256": "1ae17f39bd0e3a1b21e59c4c7126248927bb1fbcd8aea9fb44da9c698feca233",
+#    "region": {
+#     "excel": {
+#      "end": [
+#       1.0,
+#       34.0,
+#       ",",
+#       ".",
+#       ";",
+#       "R",
+#       "C",
+#       "r",
+#       "c",
+#       "[",
+#       "]",
+#       "{",
+#       "}",
+#       "\\",
+#       ";",
+#       "@",
+#       "/",
+#       ":",
+#       "a",
+#       "m",
+#       "d",
+#       "h",
+#       "m",
+#       "s",
+#       "€",
+#       "Estándar",
+#       2.0,
+#       1.0,
+#       2.0,
+#       3.0,
+#       3.0,
+#       1.0,
+#       true,
+#       false,
+#       true,
+#       true,
+#       false,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       false,
+#       false,
+#       "en-US"
+#      ],
+#      "start": [
+#       1.0,
+#       34.0,
+#       ",",
+#       ".",
+#       ";",
+#       "R",
+#       "C",
+#       "r",
+#       "c",
+#       "[",
+#       "]",
+#       "{",
+#       "}",
+#       "\\",
+#       ";",
+#       "@",
+#       "/",
+#       ":",
+#       "a",
+#       "m",
+#       "d",
+#       "h",
+#       "m",
+#       "s",
+#       "€",
+#       "Estándar",
+#       2.0,
+#       1.0,
+#       2.0,
+#       3.0,
+#       3.0,
+#       1.0,
+#       true,
+#       false,
+#       true,
+#       true,
+#       false,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       false,
+#       false,
+#       "en-US"
+#      ]
+#     },
+#     "excel_differs": [],
+#     "name": "es-ES",
+#     "regional_settings": {},
+#     "values": {
+#      "Locale": "00000C0A",
+#      "LocaleName": "es-ES",
+#      "NumShape": "1",
+#      "iCalendarType": "1",
+#      "iCountry": "34",
+#      "iCurrDigits": "2",
+#      "iCurrency": "3",
+#      "iDate": "1",
+#      "iDigits": "2",
+#      "iFirstDayOfWeek": "0",
+#      "iFirstWeekOfYear": "2",
+#      "iLZero": "1",
+#      "iMeasure": "0",
+#      "iNegCurr": "8",
+#      "iNegNumber": "1",
+#      "iPaperSize": "9",
+#      "iTLZero": "0",
+#      "iTime": "1",
+#      "iTimePrefix": "0",
+#      "s1159": "",
+#      "s2359": "",
+#      "sCurrency": "€",
+#      "sDate": "/",
+#      "sDecimal": ",",
+#      "sGrouping": "3;0",
+#      "sLanguage": "ESN",
+#      "sList": ";",
+#      "sLongDate": "dddd, d' de 'MMMM' de 'yyyy",
+#      "sMonDecimalSep": ",",
+#      "sMonGrouping": "3;0",
+#      "sMonThousandSep": ".",
+#      "sNativeDigits": "0123456789",
+#      "sNegativeSign": "-",
+#      "sPositiveSign": "",
+#      "sShortDate": "dd/MM/yyyy",
+#      "sShortTime": "H:mm",
+#      "sThousand": ".",
+#      "sTime": ":",
+#      "sTimeFormat": "H:mm:ss",
+#      "sYearMonth": "MMMM' de 'yyyy"
+#     }
+#    },
+#    "runner_version": "0.1.135"
+#   }
+case	outcome	error	sheet	cell	value	format	font
+fields	opened		xlio_region_00	A1	s:1.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A2	n:1.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A3	n:1234	builtin 3	Aptos Narrow 11
+fields	opened		xlio_region_00	A4	n:1.234	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A5	n:1234.5	builtin 4	Aptos Narrow 11
+fields	opened		xlio_region_00	A6	s:1,234.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A7	n:1234567	builtin 3	Aptos Narrow 11
+fields	opened		xlio_region_00	A8	s:1,234,567	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A9	s:1.23	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A10	n:1.23	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A11	n:12345	builtin 3	Aptos Narrow 11
+fields	opened		xlio_region_00	A12	n:1.2344999999999999	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A13	s:12.34.56	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A14	n:-1.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A15	s:-1.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A16	n:-1.234	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A17	n:-1234	builtin 3	Aptos Narrow 11
+fields	opened		xlio_region_00	A18	s:1,5-	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A19	s:1.5-	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A20	n:-1.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A21	s:(1.5)	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A22	n:-1234.5	builtin 4	Aptos Narrow 11
+fields	opened		xlio_region_00	A23	s:(1,234.5)	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A24	n:1.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A25	n:0.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A26	s:.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A27	n:5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A28	s:5.	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A29	n:1500	builtin 11	Aptos Narrow 11
+fields	opened		xlio_region_00	A30	s:1.5E3	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A31	s:1 234,5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A32	s:1 234.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A33	s:1'234,5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A34	s:1.0	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A35	s:2.00	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A36	n:1.5	builtin 12	Aptos Narrow 11
+fields	opened		xlio_region_00	A37	n:0.125	builtin 10	Aptos Narrow 11
+fields	opened		xlio_region_00	A38	s:12.5%	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A39	n:0.125	builtin 10	Aptos Narrow 11
+fields	opened		xlio_region_00	A40	s:%12.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A41	n:0.125	builtin 10	Aptos Narrow 11
+fields	opened		xlio_region_00	A42	s:12.5 %	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A43	n:10	builtin 9	Aptos Narrow 11
+fields	opened		xlio_region_00	A44	n:0.01	builtin 10	Aptos Narrow 11
+fields	opened		xlio_region_00	A45	n:-0.125	builtin 10	Aptos Narrow 11
+fields	opened		xlio_region_00	A46	n:5	"€"#,##0_);[Red]\("€"#,##0\)	Aptos Narrow 11
+fields	opened		xlio_region_00	A47	n:5	[$€-2]\ #,##0;[Red]\-[$€-2]\ #,##0	Aptos Narrow 11
+fields	opened		xlio_region_00	A48	n:5	"€"#,##0_);[Red]\("€"#,##0\)	Aptos Narrow 11
+fields	opened		xlio_region_00	A49	n:5	[$€-2]\ #,##0;[Red]\-[$€-2]\ #,##0	Aptos Narrow 11
+fields	opened		xlio_region_00	A50	n:-5	"€"#,##0_);[Red]\("€"#,##0\)	Aptos Narrow 11
+fields	opened		xlio_region_00	A51	n:-5	[$€-2]\ #,##0;[Red]\-[$€-2]\ #,##0	Aptos Narrow 11
+fields	opened		xlio_region_00	A52	n:-5	[$€-2]\ #,##0;[Red]\-[$€-2]\ #,##0	Aptos Narrow 11
+fields	opened		xlio_region_00	A53	s:5- €	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A54	s:5 €-	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A55	n:-5	"€"#,##0_);[Red]\("€"#,##0\)	Aptos Narrow 11
+fields	opened		xlio_region_00	A56	n:-5	[$€-2]\ #,##0;[Red]\-[$€-2]\ #,##0	Aptos Narrow 11
+fields	opened		xlio_region_00	A57	n:5	"€"#,##0_);[Red]\("€"#,##0\)	Aptos Narrow 11
+fields	opened		xlio_region_00	A58	n:1234	"€"#,##0_);[Red]\("€"#,##0\)	Aptos Narrow 11
+fields	opened		xlio_region_00	A59	n:1234.5	"€"#,##0.00_);[Red]\("€"#,##0.00\)	Aptos Narrow 11
+fields	opened		xlio_region_00	A60	s:1,234.50 €	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A61	n:1234.5	[$€-2]\ #,##0.00;[Red]\-[$€-2]\ #,##0.00	Aptos Narrow 11
+fields	opened		xlio_region_00	A62	s:€1,234.50	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A63	s:$5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A64	s:$ 5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A65	s:5 $	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A66	s:5$	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A67	s:-$5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A68	s:$-5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A69	s:($5)	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A70	s:-$1,234.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A71	s:-5 $	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A72	s:$1,234.50	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A73	s:$1.234,50	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A74	n:1.5	"€"#,##0.00_);[Red]\("€"#,##0.00\)	Aptos Narrow 11
+fields	opened		xlio_region_00	A75	s:$1.50	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A76	s:5 EUR	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A77	s:EUR 5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A78	s:5 MXN	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A79	s:MXN 5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A80	s:$5 MXN	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A81	s:£5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A82	s:5 £	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A83	s:5 pts	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A84	n:46054	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A85	n:46035	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A86	s:1/13/2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A87	n:46054	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A88	n:46035	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A89	s:1.2.2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A90	s:13.1.2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A91	n:46054	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A92	n:37653	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A93	s:1.2.3	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A94	s:1/2/	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A95	n:46387	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A96	s:12/31/2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A97	n:46054	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A98	n:46054	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A99	s:2026.2.1	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A100	n:36948	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A101	n:46054	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A102	s:1.2	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A103	s:31.12	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A104	n:46054	builtin 16	Aptos Narrow 11
+fields	opened		xlio_region_00	A105	n:46387	builtin 16	Aptos Narrow 11
+fields	opened		xlio_region_00	A106	n:41306	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A107	n:46066	builtin 16	Aptos Narrow 11
+fields	opened		xlio_region_00	A108	n:48214	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A109	n:48549	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A110	s:2/00	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A111	s:2/0	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A112	s:1/0	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A113	n:46054	builtin 16	Aptos Narrow 11
+fields	opened		xlio_region_00	A114	s:2.0	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A115	n:54455	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A116	n:18295	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A117	n:60	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A118	s:2/29/1900	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A119	s:30/2/2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A120	s:5 de marzo de 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A121	s:5 de marzo	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A122	n:46086	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A123	n:46086	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A124	n:46086	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A125	n:46086	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A126	n:46086	builtin 16	Aptos Narrow 11
+fields	opened		xlio_region_00	A127	n:46086	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A128	s:5. marzo 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A129	s:5.mar.2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A130	n:46147	builtin 16	Aptos Narrow 11
+fields	opened		xlio_region_00	A131	n:46147	builtin 16	Aptos Narrow 11
+fields	opened		xlio_region_00	A132	n:46147	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A133	n:46143	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A134	s:mayo de 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A135	n:46143	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A136	n:46143	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A137	n:38473	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A138	n:38473	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A139	s:mayo 5, 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A140	n:46082	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A141	n:46082	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A142	n:46023	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A143	n:37257	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A144	s:ene 2, 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A145	s:Jan-26	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A146	s:Jan 2, 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A147	s:January 2, 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A148	s:2-Jan-2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A149	s:2 January 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A150	n:46023	builtin 17	Aptos Narrow 11
+fields	opened		xlio_region_00	A151	s:January 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A152	n:46024	builtin 16	Aptos Narrow 11
+fields	opened		xlio_region_00	A153	s:2 Jan	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A154	n:46361	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A155	s:5-Dec-2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A156	n:46117	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A157	s:5-Apr-2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A158	n:46239	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A159	s:5-Aug-2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A160	n:46270	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A161	n:46270	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A162	n:46270	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A163	n:46270	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A164	s:5-en-2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A165	n:46058	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A166	n:46300	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A167	s:5-setiembre-2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A168	s:5 ene. 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A169	s:2026 ene 5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A170	n:46027	builtin 15	Aptos Narrow 11
+fields	opened		xlio_region_00	A171	s:jueves, 5 de marzo de 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A172	s:jue, 5 mar 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A173	s:jueves 5 de marzo de 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A174	s:Thursday, March 5, 2026	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A175	n:0.57291666666666663	builtin 20	Aptos Narrow 11
+fields	opened		xlio_region_00	A176	n:0.57291666666666663	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A177	n:7.2916666666666671E-2	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A178	n:0.57291666666666663	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A179	s:1:45 p. m.	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A180	s:1:45 p.m.	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A181	n:0.57291666666666663	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A182	s:1:45 a. m.	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A183	s:1:45 a.m.	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A184	s:1:45 p. m.	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A185	s:1:45 p. m.	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A186	s:1:45:30 p. m.	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A187	n:0.57326967592592593	builtin 47	Aptos Narrow 11
+fields	opened		xlio_region_00	A188	s:13:45:30.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A189	s:13.45	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A190	s:13:45 h	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A191	n:46054.572916666664	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A192	n:46054.572916666664	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A193	s:1/2/2026 1:45 p. m.	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A194	s:1/2/2026 1:45 p.m.	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A195	n:46054.572916666664	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A196	n:46147.572916666664	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A197	n:46024.572916666664	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A198	n:46054.572916666664	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A199	n:=1.5+1 -> 2.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A200	s:=1.5+1	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A201	n:=SUM(1,2) -> 3	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A202	n:=SUM(1.2) -> 1.2	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A203	n:=SUM(1.5,2) -> 3.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A204	s:=SUM(1.5,2)	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A205	s:=SUM(1.5;2)	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A206	n:={1;2} -> 1	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A207	n:={1,2} -> 1	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A208	n:={1.2} -> 1.2	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A209	s:={1.2}	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A210	n:=SUM({1.5;2}) -> 3.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A211	str:=TEXT(1.5,"0,0;x") -> 1,5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A212	s:=TEXT(1.5,"0.0;x")	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A213	n:=SUM(A1,B1) -> 0	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A214	s:=SUM(A1,B1)	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A215	n:=1.5+1 -> 2.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A216	n:=-1.5+1 -> -0.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A217	s:-1.5+1	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A218	str:=1.5&"" -> 1,5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A219	s:=1.5&""	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A220	n:=-0.5+1 -> 0.5	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A221	s:=1.234,5+1	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A222	n:=SUM((A1,B1)) -> 0	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A223	s:=SUM((A1,B1))	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A224	b:1	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A225	s:VERDADERO	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A226	s:FALSO	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A227	e:#N/A	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A228	s:#N/D	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A229	s:#¡VALOR!	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A230	s:abc	builtin 0	Aptos Narrow 11
+split	opened		xlio_region_01	A1	s:a	builtin 0	Aptos Narrow 11
+split	opened		xlio_region_01	B1	s:b,c\td	builtin 0	Aptos Narrow 11
+split	opened		xlio_region_01	A2	n:1.5	builtin 0	Aptos Narrow 11
+split	opened		xlio_region_01	B2	s:2.5	builtin 0	Aptos Narrow 11
+split	opened		xlio_region_01	A3	s:x;y	builtin 0	Aptos Narrow 11
+split	opened		xlio_region_01	B3	s:x,y	builtin 0	Aptos Narrow 11
+split	opened		xlio_region_01	A4	s:a"b	builtin 0	Aptos Narrow 11
+split	opened		xlio_region_01	B4	s:c	builtin 0	Aptos Narrow 11
+split	opened		xlio_region_01	A5	s:1,5,"2.5"	builtin 0	Aptos Narrow 11
+split	opened		xlio_region_01	A6	s:x"y	builtin 0	Aptos Narrow 11
+split	opened		xlio_region_01	B6	s:z"	builtin 0	Aptos Narrow 11
+words windows-1252	opened		xlio_region_02	A1	s:ä	builtin 0	Aptos Narrow 11
+words windows-1252	opened		xlio_region_02	B1	s:ö,ß	builtin 0	Aptos Narrow 11
+words windows-1252	opened		xlio_region_02	C1	s:é	builtin 0	Aptos Narrow 11
+words mac roman	opened		xlio_region_03	A1	s:Š	builtin 0	Aptos Narrow 11
+words mac roman	opened		xlio_region_03	B1	s:š,§	builtin 0	Aptos Narrow 11
+words mac roman	opened		xlio_region_03	C1	s:Ž	builtin 0	Aptos Narrow 11
+words utf-8	opened		xlio_region_04	A1	s:Ã¤	builtin 0	Aptos Narrow 11
+words utf-8	opened		xlio_region_04	B1	s:Ã¶,ÃŸ	builtin 0	Aptos Narrow 11
+words utf-8	opened		xlio_region_04	C1	s:Ã©	builtin 0	Aptos Narrow 11
+words utf-8 mark	opened		xlio_region_05	A1	s:ä	builtin 0	Aptos Narrow 11
+words utf-8 mark	opened		xlio_region_05	B1	s:ö,ß	builtin 0	Aptos Narrow 11
+words utf-8 mark	opened		xlio_region_05	C1	s:é	builtin 0	Aptos Narrow 11
+words utf-16-le mark	opened		xlio_region_06	A1	s:ä;ö,ß;é	builtin 0	Aptos Narrow 11
+sep semicolon	opened		xlio_region_07	A1	n:1.5	builtin 0	Aptos Narrow 11
+sep semicolon	opened		xlio_region_07	B1	s:2.5|3\t4 5	builtin 0	Aptos Narrow 11
+sep semicolon	opened		xlio_region_07	A2	s:x	builtin 0	Aptos Narrow 11
+sep semicolon	opened		xlio_region_07	B2	s:y,z|w	builtin 0	Aptos Narrow 11
+sep comma	opened		xlio_region_08	A1	n:1	builtin 0	Aptos Narrow 11
+sep comma	opened		xlio_region_08	B1	s:5;2.5|3\t4 5	builtin 0	Aptos Narrow 11
+sep comma	opened		xlio_region_08	A2	s:x;y	builtin 0	Aptos Narrow 11
+sep comma	opened		xlio_region_08	B2	s:z|w	builtin 0	Aptos Narrow 11
+sep tab	opened		xlio_region_09	A1	s:1,5;2.5|3	builtin 0	Aptos Narrow 11
+sep tab	opened		xlio_region_09	B1	s:4 5	builtin 0	Aptos Narrow 11
+sep tab	opened		xlio_region_09	A2	s:x;y,z|w	builtin 0	Aptos Narrow 11
+sep pipe	opened		xlio_region_10	A1	s:1,5;2.5	builtin 0	Aptos Narrow 11
+sep pipe	opened		xlio_region_10	B1	s:3\t4 5	builtin 0	Aptos Narrow 11
+sep pipe	opened		xlio_region_10	A2	s:x;y,z	builtin 0	Aptos Narrow 11
+sep pipe	opened		xlio_region_10	B2	s:w	builtin 0	Aptos Narrow 11
+sep space	opened		xlio_region_11	A1	s:1,5;2.5|3	builtin 0	Aptos Narrow 11
+sep space	opened		xlio_region_11	B1	s:4 5	builtin 0	Aptos Narrow 11
+sep space	opened		xlio_region_11	A2	s:x;y,z|w	builtin 0	Aptos Narrow 11
+sep capitals	opened		xlio_region_12	A1	s:1,5;2.5	builtin 0	Aptos Narrow 11
+sep capitals	opened		xlio_region_12	B1	s:3\t4 5	builtin 0	Aptos Narrow 11
+sep capitals	opened		xlio_region_12	A2	s:x;y,z	builtin 0	Aptos Narrow 11
+sep capitals	opened		xlio_region_12	B2	s:w	builtin 0	Aptos Narrow 11
+sep two	opened		xlio_region_13	A1	s:sep=|;	builtin 0	Aptos Narrow 11
+sep two	opened		xlio_region_13	A2	s:1,5;2.5|3	builtin 0	Aptos Narrow 11
+sep two	opened		xlio_region_13	B2	s:4 5	builtin 0	Aptos Narrow 11
+sep two	opened		xlio_region_13	A3	s:x;y,z|w	builtin 0	Aptos Narrow 11
+sep trailing	opened		xlio_region_14	A1	s:sep=|||	builtin 0	Aptos Narrow 11
+sep trailing	opened		xlio_region_14	A2	s:1,5;2.5|3	builtin 0	Aptos Narrow 11
+sep trailing	opened		xlio_region_14	B2	s:4 5	builtin 0	Aptos Narrow 11
+sep trailing	opened		xlio_region_14	A3	s:x;y,z|w	builtin 0	Aptos Narrow 11
+sep quoted	opened		xlio_region_15	A1	s:1,5;2.5	builtin 0	Aptos Narrow 11
+sep quoted	opened		xlio_region_15	B1	s:3\t4 5	builtin 0	Aptos Narrow 11
+sep quoted	opened		xlio_region_15	A2	s:x;y,z	builtin 0	Aptos Narrow 11
+sep quoted	opened		xlio_region_15	B2	s:w	builtin 0	Aptos Narrow 11
+sep none	opened		xlio_region_16	A1	s:1,5;2.5|3	builtin 0	Aptos Narrow 11
+sep none	opened		xlio_region_16	B1	s:4 5	builtin 0	Aptos Narrow 11
+sep none	opened		xlio_region_16	A2	s:x;y,z|w	builtin 0	Aptos Narrow 11
+sep indented	opened		xlio_region_17	A1	s:1,5;2.5	builtin 0	Aptos Narrow 11
+sep indented	opened		xlio_region_17	B1	s:3\t4 5	builtin 0	Aptos Narrow 11
+sep indented	opened		xlio_region_17	A2	s:x;y,z	builtin 0	Aptos Narrow 11
+sep indented	opened		xlio_region_17	B2	s:w	builtin 0	Aptos Narrow 11
+sep spaced	opened		xlio_region_18	A1	s:1,5;2.5	builtin 0	Aptos Narrow 11
+sep spaced	opened		xlio_region_18	B1	s:3\t4 5	builtin 0	Aptos Narrow 11
+sep spaced	opened		xlio_region_18	A2	s:x;y,z	builtin 0	Aptos Narrow 11
+sep spaced	opened		xlio_region_18	B2	s:w	builtin 0	Aptos Narrow 11
+sep letter	opened		xlio_region_19	A1	s:1,5;2.5|3\t4 5	builtin 0	Aptos Narrow 11
+sep letter	opened		xlio_region_19	B2	s:;y,z|w	builtin 0	Aptos Narrow 11
+sep quote	opened		xlio_region_20	A1	s:1,5;2.5|3\t4 5	builtin 0	Aptos Narrow 11
+sep quote	opened		xlio_region_20	A2	s:x;y,z|w	builtin 0	Aptos Narrow 11
+sep second line	opened		xlio_region_21	A1	s:a|b	builtin 0	Aptos Narrow 11
+sep second line	opened		xlio_region_21	A2	s:sep=|	builtin 0	Aptos Narrow 11
+sep second line	opened		xlio_region_21	A3	n:1.5	builtin 0	Aptos Narrow 11
+sep second line	opened		xlio_region_21	B3	s:2.5|3\t4 5	builtin 0	Aptos Narrow 11
+sep second line	opened		xlio_region_21	A4	s:x	builtin 0	Aptos Narrow 11
+sep second line	opened		xlio_region_21	B4	s:y,z|w	builtin 0	Aptos Narrow 11
+sep twice	opened		xlio_region_22	A1	s:sep=;	builtin 0	Aptos Narrow 11
+sep twice	opened		xlio_region_22	A2	s:1,5;2.5	builtin 0	Aptos Narrow 11
+sep twice	opened		xlio_region_22	B2	s:3\t4 5	builtin 0	Aptos Narrow 11
+sep twice	opened		xlio_region_22	A3	s:x;y,z	builtin 0	Aptos Narrow 11
+sep twice	opened		xlio_region_22	B3	s:w	builtin 0	Aptos Narrow 11
+sep line feed	opened		xlio_region_23	A1	s:1,5;2.5	builtin 0	Aptos Narrow 11
+sep line feed	opened		xlio_region_23	B1	s:3\t4 5	builtin 0	Aptos Narrow 11
+sep line feed	opened		xlio_region_23	A2	s:x;y,z	builtin 0	Aptos Narrow 11
+sep line feed	opened		xlio_region_23	B2	s:w	builtin 0	Aptos Narrow 11
+sep return	opened		xlio_region_24	A1	n:1	builtin 0	Aptos Narrow 11
+sep return	opened		xlio_region_24	B1	n:2	builtin 0	Aptos Narrow 11
+sep return	opened		xlio_region_24	A2	n:3	builtin 0	Aptos Narrow 11
+sep return	opened		xlio_region_24	B2	n:4	builtin 0	Aptos Narrow 11
+sep utf-8 mark	opened		xlio_region_25	A1	s:1,5;2.5	builtin 0	Aptos Narrow 11
+sep utf-8 mark	opened		xlio_region_25	B1	s:3\t4 5	builtin 0	Aptos Narrow 11
+sep utf-8 mark	opened		xlio_region_25	A2	s:x;y,z	builtin 0	Aptos Narrow 11
+sep utf-8 mark	opened		xlio_region_25	B2	s:w	builtin 0	Aptos Narrow 11
+sep utf-16-le mark	opened		xlio_region_26	A1	s:1,5;2.5	builtin 0	Aptos Narrow 11
+sep utf-16-le mark	opened		xlio_region_26	B1	s:3\t4 5	builtin 0	Aptos Narrow 11
+sep utf-16-le mark	opened		xlio_region_26	A2	s:x;y,z	builtin 0	Aptos Narrow 11
+sep utf-16-le mark	opened		xlio_region_26	B2	s:w	builtin 0	Aptos Narrow 11
