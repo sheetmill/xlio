@@ -41,6 +41,7 @@ _APPLIED = ("applyNumberFormat", "applyFont", "applyAlignment", "applyBorder", "
 _WRITTEN = ("applyNumberFormat", "applyFont", "applyFill", "applyBorder", "applyAlignment",
             "applyProtection")  # fmt: skip
 
+# by the specification, not captured: table style elements beyond the captured ones
 ELEMENTS = (
     "wholeTable", "headerRow", "totalRow", "firstColumn", "lastColumn", "firstRowStripe",
     "secondRowStripe", "firstColumnStripe", "secondColumnStripe", "firstHeaderCell",
@@ -184,6 +185,7 @@ _SWITCHES = {
 _PLACES = {
     0x0F: "horizontal", 0x10: "vertical", 0x11: "textRotation", 0x12: "indent",
     0x13: "readingOrder", 0x14: "wrapText", 0x15: "justifyLastLine", 0x16: "shrinkToFit",
+    # by the specification, not captured: a relative indent in a differential format
     0x2A: "relativeIndent",
 }  # fmt: skip
 _EDGES = {
@@ -392,6 +394,7 @@ def styles_xml(stream: Iterator[tuple[int, bytes]], part: str) -> Iterator[str]:
             tables[-1][1].append(_element(data, part))
         elif kind == 37:
             f = Fields(data, part)
+            # by the specification, not captured: a differential format written twice
             newer = any(f.u32() & 0xFFFF > _NEWER for _ in range(f.u16()))
             alternate = True
         elif kind == 38:

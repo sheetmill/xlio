@@ -93,6 +93,7 @@ class Font:
     strike: bool = False
     outline: bool = False
     shadow: bool = False
+    # by the specification, not captured: fonts condensed, extended or of a character set
     condense: bool = False
     extend: bool = False
     underline: int = 0
@@ -143,6 +144,7 @@ class CellFormat:
     parent: int | None
     applied: tuple[tuple[str, bool], ...] = ()
     quote_prefix: bool = False
+    # by the specification, not captured: a pivot table's button in a cell format
     pivot_button: bool = False
     fill: int = 0
     border: int = 0

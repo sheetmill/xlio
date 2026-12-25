@@ -48,3 +48,19 @@ def test_every_file_the_documentation_includes_ships_in_the_sdist():
     }
     assert included
     assert included <= listed
+
+
+def test_what_is_read_by_the_specification_alone_is_marked_and_listed():
+    """Each reading no capture confirms has a mark in the source, and a line in the docs."""
+    root = Path(__file__).parents[1]
+    mark = "# by the specification, not captured: "
+    marked = [
+        line.partition(mark)[2]
+        for path in sorted((root / "src/xlio/_binary").glob("*.py"))
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if mark in line
+    ]
+    page = (root / "docs/binary.md").read_text(encoding="utf-8")
+    listed = [x[2:].partition(": ")[0] for x in page.splitlines() if x.startswith("- ")]
+    assert sorted(listed) == sorted(marked)
+    assert len(set(marked)) == len(marked)

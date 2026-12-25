@@ -130,6 +130,7 @@ def row_look(data: bytes, usual: int) -> str:
     if flags & 7:
         out += f' outlineLevel="{flags & 7}"'
     out += _on(flags, (3, "collapsed")) + _on(edges, (0, "thickTop"), (1, "thickBot"))
+    # by the specification, not captured: a row that shows phonetic guides
     return out + _on(phonetic, (0, "ph"))
 
 
@@ -140,6 +141,7 @@ def book_view(data: bytes, part: str) -> str:
     width, height, ratio, first, active, flags = (
         f.u32(), f.u32(), f.u32(), f.u32(), f.u32(), f.u8()
     )  # fmt: skip
+    # by the specification, not captured: hidden and minimized windows
     out = "<workbookView"
     if flags & 3:
         out += f' visibility="{"veryHidden" if flags & 2 else "hidden"}"'
@@ -160,6 +162,7 @@ def book_protection(kind: int, data: bytes, part: str) -> str:
     """The workbook's protection (``BrtBookProtection``, ``BrtBookProtectionIso``), if any."""
     f = Fields(data, part)
     if kind == 677:
+        # by the specification, not captured: the protection of revisions
         spins = f.u32(), f.u32()
         flags = f.u16()
         out = ""
@@ -256,6 +259,7 @@ class Layout:
         out = "<sheetPr" + _on(flags, (12, "syncHorizontal"), (13, "syncVertical"))
         if row != _NONE and column != _NONE:
             out += f' syncRef="{_cell(row, column, f.part)}"'
+        # by the specification, not captured: sheet properties beyond the captured ones
         out += _on(flags, (14, "transitionEvaluation"), (15, "transitionEntry"))
         out += _off(flags, (3, "published"))
         out += f' codeName="{attribute(name)}"' if name else ""
@@ -420,6 +424,7 @@ class Layout:
         return out
 
     def _break(self, f: Fields) -> str:
+        # by the specification, not captured: page breaks a pivot table makes
         at, first, last, manual, pivot = (f.u32() for _ in range(5))
         out = f'<brk id="{at}"'
         out += f' min="{first}"' if first else ""
@@ -469,6 +474,7 @@ class Layout:
 
     def _named_range(self, f: Fields) -> str:
         out = f' sqref="{cell_ranges(f)[0]}" name="{attribute(f.text())}"'
+        # by the specification, not captured: who may change a protected range without its password
         if f.take(f.u32()):  # who may change the range without its password, in Windows's form
             self._out.add("protectedRanges/protectedRange/securityDescriptor")
         return out

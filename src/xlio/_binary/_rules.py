@@ -39,12 +39,14 @@ _KINDS = {0: "cellIs", 1: "expression", 2: "colorScale", 3: "dataBar", 4: "iconS
 """The rules by their template (``CFTemp``); 8 is one about text, 15 to 24 are ones about dates."""
 _VALUES = {1: "num", 2: "min", 3: "max", 4: "percent", 5: "percentile", 7: "formula",
            8: "autoMin", 9: "autoMax"}  # fmt: skip
+# by the specification, not captured: icon sets beyond the captured ones
 _ICONS = ("3Arrows", "3ArrowsGray", "3Flags", "3TrafficLights1", "3TrafficLights2", "3Signs",
           "3Symbols", "3Symbols2", "4Arrows", "4ArrowsGray", "4RedToBlack", "4Rating",
           "4TrafficLights", "5Arrows", "5ArrowsGray", "5Rating", "5Quarters", "3Stars",
           "3Triangles", "5Boxes")  # fmt: skip
 _CHECKS = ("none", "whole", "decimal", "list", "date", "time", "textLength", "custom")
 _STYLES = ("stop", "warning", "information")
+# by the specification, not captured: input modes beyond the captured ones
 _INPUT = ("noControl", "on", "off", "disabled", "hiragana", "fullKatakana", "halfKatakana",
           "fullAlpha", "halfAlpha", "fullHangul", "halfHangul")  # fmt: skip
 _BAR_COLORS = ("fillColor", "borderColor", "negativeFillColor", "negativeBorderColor",
@@ -288,8 +290,8 @@ class Rules:
         head, _, template = self._said(f, base=False)
         f.skip(4)
         guid, has = f.take(16), f.u32()
-        # Excel writes no string for a rule that has none (capture binary_twins); one that has it is
-        # read by the specification, not captured
+        # Excel writes no string for a rule that has none (capture binary_twins)
+        # by the specification, not captured: the text of a rule only the extension has
         text = f.wide() if f.at < len(f.data) else None
         if text is not None and template == 8:
             head += f' text="{attribute(text.decode("utf-16-le", "surrogatepass"))}"'
@@ -298,11 +300,12 @@ class Rules:
         inside = "".join(self._wrapped("xm:f", *held, said) for held in formulas)
         return f"<x14:cfRule{head}>{inside}", "</x14:cfRule>"
 
+    # by the specification, not captured: an extension's format in a record of its own kind
     def _look14(self, f: Fields) -> tuple[str, str]:
         """Its format.
 
         Excel writes the older kind of record, in a list of one (capture ``binary_twins``); the
-        kind of its own that [MS-XLSB] 2.4.360 describes (1171) is read as described, not captured.
+        kind of its own that [MS-XLSB] 2.4.360 describes (1171) is read as described.
         """
         return f"<x14:dxf>{differential(f.data, f.part, 6)}</x14:dxf>", ""
 
@@ -332,7 +335,8 @@ class Rules:
         out = f' minLength="{shortest}"' if shortest != 10 else ""
         out += f' maxLength="{longest}"' if longest != 90 else ""
         # what a rule of the first version says itself, Excel does not say again (capture
-        # binary_twins); that a rule of the extension alone says it is not captured
+        # binary_twins)
+        # by the specification, not captured: a data bar only the extension has, without its values
         out += ' showValue="0"' if self._own and not shown else ""
         out += ' border="1"' if flags & 1 else ""
         out += ' gradient="0"' if not flags & 2 else ""

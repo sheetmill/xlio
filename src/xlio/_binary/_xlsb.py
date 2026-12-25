@@ -393,6 +393,7 @@ class BinaryPackage(Package):
                     book.links.append(_Link("self"))
                 elif kind == 358:
                     book.links.append(_Link("same sheet"))
+                # by the specification, not captured: the functions of an add-in
                 elif kind == 667:
                     book.links.append(_Link("add-in"))
                 elif kind == 355:
@@ -526,6 +527,7 @@ class BinaryPackage(Package):
             out.append((start, font))
         return out
 
+    # by the specification, not captured: phonetic guides in a string
     def _phonetics(self, f: Fields) -> str:
         data = f.wide() or b""
         count = f.u32()
@@ -797,6 +799,7 @@ class BinaryPackage(Package):
                 elif kind == 1:
                     tag += ">"
                     value = "</c>"
+                # by the specification, not captured: texts kept in their cell
                 elif kind in (6, 62):
                     tag += ' t="inlineStr">'
                     f = Fields(data, part, 8)
@@ -964,6 +967,7 @@ def _defined_name(data: bytes, part: str) -> _Name:
 
 def _name_xml(name: _Name, text: str) -> str:
     out = f'<definedName name="{attribute(name.name)}"'
+    # by the specification, not captured: a defined name's comment
     if name.comment:
         out += f' comment="{attribute(name.comment)}"'
     if name.scope is not None:
@@ -990,6 +994,7 @@ def _workbook_properties(data: bytes, part: str) -> str:
     out = "<workbookPr"
     if flags & 0x0001:
         out += ' date1904="1"'
+    # by the specification, not captured: workbook settings beyond the date system
     shown = flags >> 13 & 3
     if shown:
         out += f' showObjects="{"placeholders" if shown == 1 else "none"}"'
@@ -1013,6 +1018,7 @@ def _calculation(data: bytes, part: str) -> str:
     f.skip(4)
     flags = f.u16()
     out = f'<calcPr calcId="{engine}"'
+    # by the specification, not captured: calculation settings beyond manual calculation
     if mode != 1:
         out += f' calcMode="{"manual" if mode == 0 else "autoNoTable"}"'
     if flags & 0x01:
@@ -1099,6 +1105,7 @@ class _Names:
             names, book = self._external(to).sheets, f"[{to.number}]"
         else:
             raise UnreadError(f"a reference through a link of kind {to.kind!r}")
+        # by the specification, not captured: a reference to a sheet deleted since
         if first == -1 or last == -1:
             return f"{book}#REF!"  # a sheet deleted since
         if not 0 <= first <= last < len(names):

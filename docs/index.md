@@ -91,6 +91,7 @@ as captured.
 :maxdepth: 2
 
 api
+binary
 writing
 quirks
 changelog
