@@ -7,9 +7,8 @@ from typing import ClassVar
 from xlio._binary._convert import Converter
 from xlio._binary._layout import cell_ranges
 from xlio._binary._markup import NotRead, attribute
-from xlio._binary._records import Fields, double
+from xlio._binary._records import Fields, double, stored
 from xlio._binary._rules import ICONS
-from xlio._binary._tokens import constant
 from xlio._package import PackageError
 
 __all__ = ["Filters"]
@@ -115,9 +114,7 @@ class Filters(Converter):
         kind, how = f.u8(), f.u8()
         value = f.take(8)
         if kind == 4:
-            number = Fields(value, f.part).f64()
-            double(number, f.part)
-            text = constant(number)
+            text = stored(Fields(value, f.part).f64(), f.part)
         elif kind == 6:
             text = f.text()
         elif kind == 8:

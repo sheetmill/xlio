@@ -58,6 +58,19 @@ def test_comparisons():
 
 
 @pytest.mark.parametrize(
+    ("value", "text"),
+    [(7.5, "7.5"), (3.0, "3"), (0.0, "0"), (-0.01, "-0.01"), (0.1, "0.1"), (99999.99, "99999.99"),
+     (0.0001, "1E-4"), (1e15, "1000000000000000"),
+     (1e16, "1E+16"), (1e-5, "1.0000000000000001E-5"), (1e100, "1E+100"),
+     (0.1234567890123, "0.12345678901230001"), (-1234567.891, "-1234567.8910000001")],
+)  # fmt: skip
+def test_a_number_a_filter_compares_with_is_written_as_excel_writes_one(value, text):
+    held = b.record(174, b"\4\2" + struct.pack("<d", value))
+    (found,) = column(b.record(172, b"\0" * 4), held, b.record(173)).custom
+    assert found.value == text
+
+
+@pytest.mark.parametrize(
     ("record", "name", "value"),
     [
         (b.record(170, b"\5" + struct.pack("<dd", 5, 8)), "top10", xlio.Top10(True, False, 5, 8)),

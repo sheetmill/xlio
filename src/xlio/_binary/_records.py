@@ -13,7 +13,16 @@ from typing import BinaryIO
 
 from xlio._package import PackageError
 
-__all__ = ["LONGEST_NAME", "MAX_RECORD", "Fields", "double", "limited", "records", "utf16"]
+__all__ = [
+    "LONGEST_NAME",
+    "MAX_RECORD",
+    "Fields",
+    "double",
+    "limited",
+    "records",
+    "stored",
+    "utf16",
+]
 
 _CHUNK = 1 << 18
 MAX_RECORD = 1 << 24
@@ -29,6 +38,7 @@ _U32 = struct.Struct("<I")
 _I32 = struct.Struct("<i")
 _F64 = struct.Struct("<d")
 _NULL = 0xFFFFFFFF
+_MOST_HUNDREDTHS = (1 << 29) / 100
 
 
 def records(stream: BinaryIO, part: str) -> Iterator[tuple[int, bytes]]:
@@ -171,6 +181,25 @@ def limited(name: str, part: str, what: str) -> str:
     if len(name) > LONGEST_NAME:
         raise PackageError(f"{part}: {what} of {len(name)} characters")
     return name
+
+
+def stored(value: float, part: str) -> str:
+    """A number as Excel writes it into an xlsx file, for where its text is read.
+
+    Seventeen digits, with an exponent below 0.1 and from 1E+16 on; the shortest text for a
+    number of hundredths that a record holds in 32 bits, 0.1 for one (capture ``binary_twins``:
+    ``constants``, ``cells``, ``filters``).
+    """
+    text = double(value, part)
+    if abs(value) < _MOST_HUNDREDTHS and round(value * 100) / 100 == value:
+        return text.removesuffix(".0")
+    digits, _, power = f"{value:.16e}".partition("e")
+    place = int(power)
+    if value and not -2 < place < 16:
+        head = digits.rstrip("0").rstrip(".")
+        return f"{head}E{place:+d}"
+    text = f"{value:.{max(16 - place, 0)}f}"
+    return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 def double(value: float, part: str) -> str:

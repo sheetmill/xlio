@@ -441,12 +441,14 @@ class Rules(Converter):
             if color is not None
         )
         if formulas:
+            self._base = (0, 0)
             said = "extLst/ext/sparklineGroups/sparklineGroup/f"
             inside += self._wrapped("xm:f", *formulas[0], said)
         return f"<x14:sparklineGroup{out}>{inside}", "</x14:sparklineGroup>"
 
     def _line(self, f: Fields) -> tuple[str, str]:
         where, formulas = self._announced(f)
+        self._base = (0, 0)  # the data is where the formula says (capture binary_twins)
         said = "extLst/ext/sparklineGroups/sparklineGroup/sparklines/sparkline/f"
         text = self._wrapped("xm:f", *formulas[0], said) if formulas else ""
         return f"<x14:sparkline>{text}<xm:sqref>{where}</xm:sqref></x14:sparkline>", ""

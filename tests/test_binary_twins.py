@@ -7,12 +7,15 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import re
+import zipfile
 from pathlib import Path
 
 import pytest
 from capture.archives import folder
 
 import xlio
+from xlio._binary._records import stored
 
 FILES = folder(Path(__file__).with_name("files") / "binary")
 CAPTURE = Path(__file__).with_name("captures") / "binary_twins.tsv"
@@ -69,6 +72,23 @@ def test_the_files_are_the_ones_recorded():
     assert held == recorded
     outcomes = {case: value for case, kind, _, value in rows() if kind == "outcome"}
     assert outcomes == dict.fromkeys(CASES, "saved")
+
+
+def test_numbers_are_written_as_excel_writes_them():
+    """Every number the .xlsx twins' cells hold, from its value."""
+    texts = set()
+    for path in FILES.glob("*.xlsx"):
+        with zipfile.ZipFile(path) as z:
+            for name in z.namelist():
+                if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", name):
+                    for kind, text in re.findall(
+                        r"<c ([^>]*)>(?:<f[^>]*/>|<f[^>]*>[^<]*</f>)?<v>([^<]*)</v>",
+                        z.read(name).decode(),
+                    ):
+                        if ' t="' not in kind:
+                            texts.add(text)
+    assert len(texts) > 600
+    assert {text: stored(float(text), "") for text in texts} == {text: text for text in texts}
 
 
 def test_the_workbook_is_the_same(twins):

@@ -134,6 +134,9 @@ def formats(path: Path) -> None:
             f"percent {round(100 * k / int(name[0]))}" for k in range(int(name[0]))))))
           for c, name in zip("ABCDEF", ("3Arrows", "4Rating", "5Quarters", "3Symbols2", "4Arrows",
                                         "5ArrowsGray"), strict=True)),
+        on("J1:J9", scale(_values("num 0.1", "num 0.0001", "num 0.333333333333333"),
+                          red + blue + red)),
+        on("K1:K9", bar("", _values("num 1E+20", "percent 12.3"))),
         on("H1:H9", icons('showValue="0" reverse="1"', three)),
         on("I1:I9", icons('iconSet="3Flags" percent="0"', '<cfvo type="num" val="0"/>'
                           '<cfvo type="num" val="2.5" gte="0"/>'

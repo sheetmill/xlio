@@ -582,6 +582,7 @@ SOURCES: dict[str, Callable[[Path], None]] = {
 LISTED = {
     "references": (references, FORMULAS), "names": (names, NAMED),
     "protection": (twin_layouts.protection, list(twin_layouts.protections())),
+    "table_worked": (twin_objects.table_worked, list(twin_objects.WORKED)),
 }  # fmt: skip
 """The sources whose formulas, or sheets, are left out one by one where Excel refuses them."""
 
@@ -647,6 +648,8 @@ def mac() -> Path:
                 by_list(src, [f for f in formulas if f not in refused])
                 outcome = _save(src, twins)
             lines.append(f"{name}\toutcome\t\t{outcome}")
+            if outcome == "time limit":  # a prompt is up: Excel answers nothing more
+                break
             for path in twins if outcome == "saved" else []:
                 try:
                     kept = archives.plain(strip(path.read_bytes()))

@@ -23,7 +23,7 @@ import shutil
 import struct
 import zipfile
 import zlib
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -162,7 +162,29 @@ def table_lines(path: Path) -> None:
     wb.close()
 
 
-def table_worked(path: Path) -> None:
+WORKED = {
+    "formats": lambda text: text.replace(' displayName="Worked"', ' displayName="Worked" '
+                                         'headerRowDxfId="1" dataDxfId="0"'),
+    "column formats": lambda text: text.replace(
+        '<tableColumn id="1" name="First"',
+        '<tableColumn id="1" name="First" dataDxfId="2" headerRowDxfId="0"'),
+    "comment": lambda text: text.replace(' displayName="Worked"', ' displayName="Worked" '
+                                         'comment="A &lt;note&gt;"'),
+    "filter": lambda text: text.replace(
+        '<autoFilter ref="A1:D5"/>', '<autoFilter ref="A1:D5"><filterColumn colId="1"><filters>'
+        '<filter val="4"/></filters></filterColumn></autoFilter>'),
+    "sort": lambda text: text.replace(
+        "<tableColumns ", '<sortState ref="A2:D5"><sortCondition descending="1" ref="A2:A5"/>'
+        "</sortState><tableColumns "),
+    "description": lambda text: text.replace(
+        "</table>", '<extLst><ext uri="{504A1905-F514-4f6f-8877-14C23A59335A}" xmlns:x14="http://'
+        'schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:table altText="Alt" '
+        'altTextSummary="What it shows"/></ext></extLst></table>'),
+}  # fmt: skip
+"""What ``table_worked`` adds to its table, each by itself where Excel refuses them together."""
+
+
+def table_worked(path: Path, only: Sequence[str] = tuple(WORKED)) -> None:
     wb, ws = _tables(path)
     ws.add_table(0, 0, 4, 3, {"name": "Worked", "style": "Table Style Dark 3", "columns": [
         {"header": "First"}, {"header": "Second"},
@@ -171,22 +193,9 @@ def table_worked(path: Path) -> None:
     wb.close()
 
     def worked(text: str) -> str:
-        text = text.replace(' displayName="Worked"', ' displayName="Worked" comment="A &lt;note&gt;'
-                            '" headerRowDxfId="1" dataDxfId="0"')  # fmt: skip
-        text = text.replace('<tableColumn id="1" name="First"', '<tableColumn id="1" name="First" '
-                            'dataDxfId="2" headerRowDxfId="0"')  # fmt: skip
-        text = text.replace(
-            '<autoFilter ref="A1:D5"/>',
-            '<autoFilter ref="A1:D5"><filterColumn colId="1"><filters><filter val="4"/>'
-            '</filters></filterColumn></autoFilter><sortState ref="A2:D5"><sortCondition '
-            'descending="1" ref="A2:A5"/></sortState>',
-        )
-        described = (
-            '<extLst><ext uri="{504A1905-F514-4f6f-8877-14C23A59335A}" xmlns:x14="http://schemas.'
-            'microsoft.com/office/spreadsheetml/2009/9/main"><x14:table altText="Alt" '
-            'altTextSummary="What it shows"/></ext></extLst></table>'
-        )
-        return text.replace("</table>", described)
+        for name in only:
+            text = WORKED[name](text)
+        return text
 
     rewrite(path, {"xl/tables/table1.xml": worked})
     _styled(path)
@@ -335,8 +344,7 @@ def settings_more(path: Path) -> None:
     written(path, sheets)
 
     def book(text: str) -> str:
-        text = re.sub("<workbookPr[^>]*/>", '<fileSharing readOnlyRecommended="1" userName="Reader"'
-                      ' reservationPassword="CC1A"/><workbookPr showObjects="placeholders" '
+        text = re.sub("<workbookPr[^>]*/>", '<workbookPr showObjects="placeholders" '
                       'filterPrivacy="1" backupFile="1" updateLinks="never" '
                       'defaultThemeVersion="124226"/>', text)  # fmt: skip
         names = (
@@ -383,6 +391,7 @@ def _saved(name: str) -> Callable[[Path], None]:
 
 SOURCES: dict[str, Callable[[Path], None]] = {
     "filters": filters, "table_totals": table_totals, "table_lines": table_lines,
-    "table_worked": table_worked, "drawn": drawn, "settings_more": settings_more,
+    "table_worked": table_worked, "drawn": drawn,
     **{case: _saved(name) for case, name in SAVED.items()}, "linked": linked,
+    "settings_more": settings_more,
 }  # fmt: skip
