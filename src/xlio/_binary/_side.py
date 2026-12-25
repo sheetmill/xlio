@@ -6,7 +6,7 @@ from collections.abc import Callable, Iterator
 
 from xlio._binary._convert import guid
 from xlio._binary._filters import Filters
-from xlio._binary._kinds import opened, within
+from xlio._binary._kinds import extension, opened, within
 from xlio._binary._layout import cell_ranges
 from xlio._binary._markup import HEAD, NAMESPACES, NotRead, attribute, escaped, preserved
 from xlio._binary._records import Fields, limited, stored
@@ -60,7 +60,7 @@ def table_xml(stream: Stream, part: str, text_of: Text, out: NotRead) -> Iterato
             inside = within(inside, kind)
         elif later and kind != 1111:
             later = False
-            inside = within(opened(_BLOCKS, 35, out), kind)
+            inside = extension(kind, out)
         elif kind == 343:
             if started:
                 raise PackageError(f"{part}: a second table")

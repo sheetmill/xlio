@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 from typing import ClassVar
 
-from xlio._binary._kinds import kinds, opened, within
+from xlio._binary._kinds import extension, kinds, opened, within
 from xlio._binary._markup import (
     HEAD,
     NAMESPACES,
@@ -365,7 +365,7 @@ def styles_xml(stream: Iterator[tuple[int, bytes]], part: str) -> Iterator[str]:
             inside = within(inside, kind)
         elif later and kind not in _Shown.OPENING:
             later = False
-            inside = within(opened(blocks, 35, out), kind)
+            inside = extension(kind, out)
         elif kind == 35:
             later = True
         elif kind == 36 and extended:

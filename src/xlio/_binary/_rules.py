@@ -84,6 +84,7 @@ class Rules(Converter):
         self._text_of = text_of
         self._lists = lists
         self._base = (0, 0)  # the cell a format's formulas are written for
+        self._where = ""  # the ranges it is for
         self._own = True  # the rule is one by itself, not more of one of the first version
         self._colors: list[str] = []  # the names of a data bar's colors to come
         self._records = {
@@ -106,7 +107,7 @@ class Rules(Converter):
         try:
             return self._text_of(tokens, extra, self._base)
         except UnreadError:
-            self._out.add(path)
+            self._out.add_ranges(path, self._where)
             return None
 
     def _wrapped(self, name: str, tokens: bytes, extra: bytes, path: str) -> str:
@@ -116,7 +117,7 @@ class Rules(Converter):
     def _placed(self, f: Fields) -> str:
         """The ranges a list is for; its formulas count from their corner."""
         where, first = cell_ranges(f)
-        self._base = first
+        self._base, self._where = first, where
         return where
 
     def _announced(self, f: Fields) -> tuple[str, list[tuple[bytes, bytes]]]:
@@ -439,7 +440,7 @@ class Rules(Converter):
             if color is not None
         )
         if formulas:
-            self._base = (0, 0)
+            self._base, self._where = (0, 0), ""
             said = "extLst/ext/sparklineGroups/sparklineGroup/f"
             inside += self._wrapped("xm:f", *formulas[0], said)
         return f"<x14:sparklineGroup{out}>{inside}", "</x14:sparklineGroup>"

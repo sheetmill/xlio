@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 import struct
+import zipfile
 
 import pytest
 
@@ -14,6 +15,7 @@ import xlio
 import xlio.edit
 from tests import biff12 as b
 from xlio import ErrorCode, PackageError
+from xlio._binary._markup import NotRead
 
 
 def opened(data: bytes, limits: xlio.ReadLimits | None = None) -> xlio.Workbook:
@@ -473,7 +475,8 @@ def test_a_part_is_found_whatever_the_case_of_its_ascii_letters():
 def test_what_a_sheet_has_that_is_not_read_is_listed():
     after = b"".join((
         b.record(500), b.record(502), b.record(501), b.record(422), b.record(425), b.record(422),
-        b.record(425), b.record(625), b.record(625), b.record(638), b.record(639), b.record(640),
+        b.record(425), b.record(625), b.record(625), b.record(638), b.record(639), b.record(639),
+        b.record(640), b.record(643), b.record(644), b.record(644), b.record(644), b.record(645),
         b.record(35, b"\0" * 4), b.record(1100), b.record(35, b"\0" * 4), b.record(36),
         b.record(176), b.record(36), b.record(9999), b.record(535, b"\0" * 66),
     ))  # fmt: skip
@@ -495,7 +498,8 @@ def test_what_a_sheet_has_that_is_not_read_is_listed():
         assert left_out(wb[0].unparsed) == {
             "worksheet/queryTable": 1,
             "worksheet/scenarios": 1, "worksheet/customSheetViews": 2,
-            "worksheet/customProperties": 2, "worksheet/oleObjects": 1, "worksheet/extLst": 1,
+            "worksheet/customProperties": 2, "worksheet/oleObjects": 2, "worksheet/controls": 3,
+            "worksheet/extLst": 1,
             "worksheet/record": 1,
         }  # fmt: skip
         assert [(r.id, r.target) for r in wb[0].relationships] == [
@@ -528,8 +532,57 @@ def test_a_formula_that_is_not_read_is_listed_and_its_value_kept():
             (9.0, None),
         ]
         assert left_out(wb[0].unparsed) == {"worksheet/sheetData/row/c/f": 3}
+        assert wb[0].unparsed[0].element.get("sqref") == "A1 B1:B2"
         assert [n.name for n in wb.defined_names] == ["Even"]
         assert left_out(wb.unparsed) == {"workbook/definedNames/definedName": 1}
+
+
+def test_an_extension_that_is_not_read_comes_with_its_record_and_its_uri():
+    def later(kind: int) -> bytes:
+        return b.record(35, b"\0" * 4) + b.record(kind) + b.record(36)
+
+    after = b"".join(later(kind) for kind in (1169, 9999, 1169, 1103))
+    book = b.workbook(("S", 0), after=later(2091))
+    look = b.styles(after=later(9998))
+    with opened(b.package(b.sheet(b"", after), book=book, look=look)) as wb:
+        assert [
+            [
+                (u.path, *map(u.element.get, ("count", "record", "uri")))
+                for u in held
+                if u.path.endswith("extLst")
+            ]
+            for held in (wb[0].unparsed, wb.unparsed, wb.styles.unparsed)
+        ] == [
+            [
+                ("worksheet/extLst", "2", "1169", "{01252117-D84E-4E92-8308-4BE1C098FCBB}"),
+                ("worksheet/extLst", "1", "9999", None),
+                ("worksheet/extLst", "1", "1103", "{FC87AEE6-9EDD-4A0A-B7FB-166176984837}"),
+            ],
+            [("workbook/extLst", "1", "2091", "{140A7094-0E35-4892-8432-C4D2E57EDEB5}")],
+            [("styleSheet/extLst", "1", "9998", None)],
+        ]
+
+
+def test_the_cells_listed_are_bounded_and_all_are_counted(monkeypatch):
+    monkeypatch.setattr(NotRead, "MOST_RANGES", 2)
+    out = NotRead("worksheet")
+    for row, column in ((0, 0), (0, 2), (0, 4), (1, 0), (1, 4)):
+        out.add_cell("f", row, column)
+    assert 'count="5" sqref="A1:A2 C1"' in out.xml()
+
+
+def test_the_format_is_told_by_the_content(tmp_path):
+    named = tmp_path / "binary.xlsx"
+    named.write_bytes(b.package(b.sheet(b"")))
+    with xlio.open(named) as wb:
+        assert wb.format == "xlsb"
+        with zipfile.ZipFile(tmp_path / "xml.xlsb", "w") as out:
+            for part in wb.parts:
+                out.writestr(part, wb.parts.read(part))
+    with xlio.open(tmp_path / "xml.xlsb") as wb:
+        assert wb.format == "xlsx"
+    with xlio.read_csv(io.BytesIO(b"1,2")) as wb:
+        assert wb.format == "xlsx"
 
 
 def test_nothing_is_listed_of_a_sheet_that_has_nothing_more():

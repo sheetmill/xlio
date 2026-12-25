@@ -16,7 +16,7 @@ from typing import ClassVar
 
 from xlio._binary._convert import Converter, Read
 from xlio._binary._filters import Filters
-from xlio._binary._kinds import opened, within
+from xlio._binary._kinds import extension, opened, within
 from xlio._binary._layout import cell_ranges
 from xlio._binary._markup import HEAD, NAMESPACES, NotRead, attribute
 from xlio._binary._records import Fields, stored
@@ -258,7 +258,7 @@ class Part(Areas):
             if later:
                 later = False
                 if kind not in self.EXTENSIONS:
-                    inside = within(opened(blocks, 35, out), kind)
+                    inside = extension(kind, out)
                     continue
                 uri, spaces = self.EXTENSIONS[kind]
                 pieces.append("" if listing else "<extLst>")

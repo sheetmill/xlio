@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from xlio._binary._markup import NotRead
 
-__all__ = ["kinds", "opened", "within"]
+__all__ = ["counted", "extension", "kinds", "opened", "within"]
 
 # What a record stands for that is not converted: the path an xlsx file has it at, below the
 # part's root. A block ends with the record given; what is inside it goes with it.
@@ -28,6 +28,17 @@ _BLOCKS: dict[str, dict[int, tuple[str, int]]] = {
     "styleSheet": _FUTURE,
     "metadata": {380: ("metadataStrings", 381), 372: ("mdxMetadata", 373)},
 }  # fmt: skip
+_COUNTED = {639: "oleObjects", 644: "controls"}
+"""The things a list is counted by, where it is not the list that counts: the path of each."""
+_LISTS = frozenset({638, 643})  # the lists of those
+_URIS = {
+    1103: "{FC87AEE6-9EDD-4A0A-B7FB-166176984837}",  # protected ranges
+    1104: "{FC87AEE6-9EDD-4A0A-B7FB-166176984837}",
+    1169: "{01252117-D84E-4E92-8308-4BE1C098FCBB}",  # errors not to be marked
+    2068: "{F7C9EE02-42E1-4005-9D12-6889AFFD525C}",  # web extensions
+    2091: "{140A7094-0E35-4892-8432-C4D2E57EDEB5}",  # the workbook's properties of Excel 2013
+}
+"""The URI an xlsx file has an extension under that is not converted, by its first record."""
 _SINGLE: dict[str, dict[int, str]] = {
     "worksheet": {625: "customProperties"},
     "workbook": {397: "customWorkbookViews", 154: "smartTagPr", 553: "webPublishing"},
@@ -56,8 +67,26 @@ def kinds(
 def opened(blocks: dict[int, tuple[str, int]], kind: int, out: NotRead) -> tuple[int, int, int]:
     """A block that is left out, from its first record: its first and last, and how deep."""
     path, last = blocks[kind]
-    out.add(path)
+    if kind not in _LISTS:
+        out.add(path)
     return kind, last, 1
+
+
+def counted(inside: tuple[int, int, int], kind: int, out: NotRead) -> None:
+    """Say a record of the block left out, if it is what the block's list is counted by."""
+    path = _COUNTED.get(kind)
+    if path is not None and inside[0] in _LISTS:
+        out.add(path)
+
+
+def extension(kind: int, out: NotRead) -> tuple[int, int, int] | None:
+    """A later version's block that is left out, from the first record in it."""
+    path, last = _FUTURE[35]
+    if kind == last:
+        out.add(path)
+        return None
+    out.add_extension(path, kind, _URIS.get(kind))
+    return within((35, last, 1), kind)
 
 
 def within(inside: tuple[int, int, int], kind: int) -> tuple[int, int, int] | None:

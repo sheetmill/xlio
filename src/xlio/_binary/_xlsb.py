@@ -18,10 +18,11 @@ import posixpath
 import struct
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
+from typing import ClassVar, Literal
 
 from xlio import ns
 from xlio._binary._filters import Filters
-from xlio._binary._kinds import kinds, opened, within
+from xlio._binary._kinds import counted, extension, kinds, opened, within
 from xlio._binary._layout import (
     Layout,
     Lists,
@@ -186,6 +187,8 @@ def _short_number(raw: int) -> float:
 
 class BinaryPackage(Package):
     """An ``.xlsb`` package that gives its binary parts as an xlsx file's."""
+
+    format: ClassVar[Literal["xlsx", "xlsb"]] = "xlsb"
 
     def __init__(self, package: Package, workbook: str) -> None:
         """``package`` as opened, its workbook part ``workbook``; it is this one's from here on."""
@@ -467,7 +470,7 @@ class BinaryPackage(Package):
                 elif later:
                     later = False
                     if kind not in BookLists.EXTENSIONS:
-                        inside = within(opened(blocks, 35, out), kind)
+                        inside = extension(kind, out)
                     else:
                         extended = True
                         book.extensions.append(listed.take(kind, data))
@@ -528,7 +531,7 @@ class BinaryPackage(Package):
     def _workbook_xml(self) -> Iterator[str]:
         book = self._book
         left_out = NotRead("workbook")
-        left_out.found.update(book.left_out.found)
+        left_out.include(book.left_out)
         yield f"{HEAD}<workbook {NAMESPACES}>{book.head}<sheets>"
         for name, state, number, rid in book.sheets:
             hidden = f' state="{state}"' if state != "visible" else ""
@@ -885,7 +888,7 @@ class BinaryPackage(Package):
                         f"{part}: a formula kept with a cell that holds none"
                     ) from None
                 if number == -1:
-                    out.add("sheetData/row/c/f")
+                    out.add_cell("sheetData/row/c/f", *own)
                 elif number is not None:
                     formula = f'<f t="shared"{always} si="{number}"/>'
                 kept = None
@@ -894,12 +897,13 @@ class BinaryPackage(Package):
 
         for kind, data in self._records(part):
             if inside is not None:
+                counted(inside, kind, out)
                 inside = within(inside, kind)
                 continue
             if later:
                 later = False
                 if kind not in Rules.EXTENSIONS and kind not in SheetLists.EXTENSIONS:
-                    inside = within(opened(blocks, 35, out), kind)
+                    inside = extension(kind, out)
                     continue
                 extended += 1
             if kind <= 11 or kind == 62:
@@ -997,7 +1001,7 @@ class BinaryPackage(Package):
                                 text = text_of(tokens, extra, sheet=sheet)
                                 formula = f"<f{always}{preserved(text)}>{escaped(text)}</f>"
                             except UnreadError:
-                                out.add("sheetData/row/c/f")
+                                out.add_cell("sheetData/row/c/f", row, column)
             elif kind in (37, 38, 1024):  # what comes before each row
                 continue
             elif kind in (426, 427):
@@ -1019,7 +1023,7 @@ class BinaryPackage(Package):
                         shared += 1
                     formula = f"<f {form}{preserved(text)}>{escaped(text)}</f>"
                 except UnreadError:
-                    out.add("sheetData/row/c/f")
+                    out.add_cell("sheetData/row/c/f", *own)
                     anchors[own] = -1
                 kept = None
             elif kind == 428:

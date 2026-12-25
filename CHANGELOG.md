@@ -26,9 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fields and items, and their caches with the records; so are slicers, of pivot tables and of tables,
   and timelines (capture `binary_pivots`). What is not read (scenarios, custom views, embedded objects
   and others, on the documentation's page on binary workbooks) is listed in `Sheet.unparsed`,
-  `Workbook.unparsed` and the others by the path an xlsx file has it at. What is read by the format's
+  `Workbook.unparsed` and the others by the path an xlsx file has it at and how many there are: an
+  extension with its first record's type and, where known, its URI, a formula with its cells. What is read by the format's
   specification alone, no file of Excel's confirming it, is listed on that page too.
   `xlio.edit` and `xlio.patch` refuse a binary workbook, as before.
+- `Workbook.format`: `"xlsx"` or `"xlsb"`, the kind of file that was opened, by what it holds and not
+  by its name. A macro-enabled file or a template is `"xlsx"`, and `Workbook.kind` tells it apart.
 - `regional_settings=` on `convert_text`, `read_csv` and `read_fixed_width`: a text is read by the
   settings of the region Excel runs in, not only en-US's. It takes any object with the fields a text
   is read by (`decimal_separator`, `thousands_separator`, `list_separator`, `short_date`,

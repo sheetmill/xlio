@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass
 
 from xlio import ns
+from xlio._binary._tokens import letters
 from xlio._package import PackageError
 from xlio._types import NOT_READ
 
@@ -262,18 +263,69 @@ class NotRead:
     :class:`~xlio._types.Unparsed` under that path: nothing goes missing unsaid.
     """
 
+    MOST_RANGES = 10_000
+    """The most ranges of cells listed at one path; what is past them is only counted."""
+
     def __init__(self, root: str) -> None:
         self.root = root
         self.found: dict[str, int] = {}
+        self._extensions: dict[tuple[str, int, str | None], int] = {}
+        self._cells: dict[str, list[list[int]]] = {}  # runs down a column: it, first, last row
+        self._last: dict[tuple[str, int], list[int]] = {}  # a column's last run
+        self._ranges: dict[str, dict[str, None]] = {}
 
     def add(self, path: str, count: int = 1) -> None:
         """``path`` below the part's root: ``conditionalFormatting``, ``sheetData/row``."""
         self.found[path] = self.found.get(path, 0) + count
 
+    def add_extension(self, path: str, record: int, uri: str | None) -> None:
+        """An extension, by the type of its first record and its URI in an xlsx file, if known."""
+        key = path, record, uri
+        self._extensions[key] = self._extensions.get(key, 0) + 1
+
+    def add_cell(self, path: str, row: int, column: int) -> None:
+        """What a cell holds, 0-based; the cells of a column come from the top down."""
+        self.add(path)
+        run = self._last.get((path, column))
+        if run is not None and run[2] == row - 1:
+            run[2] = row
+            return
+        runs = self._cells.setdefault(path, [])
+        if len(runs) < self.MOST_RANGES:
+            runs.append([column, row, row])
+            self._last[path, column] = runs[-1]
+
+    def add_ranges(self, path: str, ranges: str) -> None:
+        """What a rule for ``ranges`` holds."""
+        self.add(path)
+        held = self._ranges.setdefault(path, {})
+        if len(held) < self.MOST_RANGES:
+            held.update(dict.fromkeys(ranges.split()[: self.MOST_RANGES - len(held)]))
+
+    def include(self, other: NotRead) -> None:
+        """List what ``other``, of the same root, lists."""
+        for path, count in other.found.items():
+            self.add(path, count)
+        for key, count in other._extensions.items():
+            self._extensions[key] = self._extensions.get(key, 0) + count
+
+    def _where(self, path: str) -> str:
+        out = [
+            f"{letters(column)}{first + 1}"
+            + (f":{letters(column)}{last + 1}" if last > first else "")
+            for column, first, last in self._cells.get(path, ())
+        ]
+        out += self._ranges.get(path, ())
+        return f' sqref="{" ".join(out)}"' if out else ""
+
     def xml(self) -> str:
         """The elements."""
+        out = [(path, count, self._where(path)) for path, count in self.found.items()]
+        for (path, record, uri), count in self._extensions.items():
+            known = "" if uri is None else f' uri="{uri}"'
+            out.append((path, count, f'{known} record="{record}"'))
         return "".join(
             f'<n:{path.rpartition("/")[2]} xmlns:n="{NOT_READ}" path="{self.root}/{path}" '
-            f'count="{count}"/>'
-            for path, count in self.found.items()
+            f'count="{count}"{more}/>'
+            for path, count, more in out
         )

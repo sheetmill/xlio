@@ -207,6 +207,7 @@ def test_a_formula_that_is_not_read_is_listed_with_its_rule():
         "worksheet/conditionalFormatting/cfRule/formula",
         "worksheet/dataValidations/dataValidation/formula1",
     ]
+    assert [u.element.get("sqref") for u in found.unparsed] == ["D5:D9", "D5:D9"]
 
 
 @pytest.mark.parametrize(

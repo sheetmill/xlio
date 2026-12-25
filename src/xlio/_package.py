@@ -20,7 +20,7 @@ import xml.parsers.expat
 import zipfile
 import zlib
 from dataclasses import dataclass
-from typing import IO, BinaryIO, ClassVar
+from typing import IO, BinaryIO, ClassVar, Literal
 
 __all__ = ["LimitError", "Package", "PackageError", "ReadLimits"]
 
@@ -281,6 +281,9 @@ class _Guarded(io.RawIOBase):
 
 class Package:
     """An open xlsx package. ``part`` and ``read`` give bounded access to its parts."""
+
+    format: ClassVar[Literal["xlsx", "xlsb"]] = "xlsx"
+    """The kind of file it was opened from."""
 
     def __init__(self, source: str | os.PathLike[str] | BinaryIO, limits: ReadLimits) -> None:
         self.limits = limits

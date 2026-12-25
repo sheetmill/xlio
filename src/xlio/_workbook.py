@@ -1030,6 +1030,11 @@ class Workbook:
         self.kind: WorkbookKind = _WORKBOOK_KINDS.get(content_type, "workbook")
         """``workbook``, ``macro-enabled``, ``template`` or ``macro-enabled template``, from the
         workbook part's content type (``workbook`` when it names none of them)."""
+        self.format: Literal["xlsx", "xlsb"] = book.package.format
+        """What kind of file was opened, ``xlsb`` for a binary workbook, ``xlsx`` for the
+        others (macro-enabled files and templates, which :attr:`kind` tells apart, and what
+        :func:`read_csv` and :func:`read_fixed_width` build). By what the file holds, never by its
+        name."""
         self.has_vba: bool = any(
             r.type.endswith("/vbaProject") for r in self.parts.relationships(book.workbook_part)
         )

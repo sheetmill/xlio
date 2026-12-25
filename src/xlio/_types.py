@@ -291,9 +291,13 @@ class Unparsed:
     Attributes:
         path: Where it stands, as local names from the part's root (``worksheet/phoneticPr``).
         element: The element and everything inside it. For what a binary workbook holds and xlio
-            does not read, an element of xlio's own (namespace ``urn:xlio:not-read``) with two
-            attributes: ``path``, as above, and ``count``, how many there are. It stands for
-            binary records and holds none of the file's content: there is nothing in it to parse.
+            does not read, an element of xlio's own (namespace ``urn:xlio:not-read``) with the
+            attributes ``path``, as above, and ``count``, how many there are. An extension's has
+            ``record`` as well, the type of its first binary record, and ``uri``, the one an xlsx
+            file has it under, where xlio knows it. A cell's formula or a rule's has ``sqref``, the
+            cells it stands in or the ranges the rule is for (``B2 D4:D9``; the first 10,000,
+            ``count`` counts all). It stands for binary records and holds none of the file's
+            content: there is nothing in it to parse.
     """
 
     path: str

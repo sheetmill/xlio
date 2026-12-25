@@ -1,7 +1,8 @@
 # Binary workbooks
 
 `xlio.open` reads a binary workbook (`.xlsb`) as the xlsx file of the same workbook: each binary part
-is converted as it is read. What it reads follows Excel's own files: the same workbooks saved by
+is converted as it is read. `Workbook.format` says which of the two was opened, `"xlsb"` or `"xlsx"`,
+by what the file holds and not by its name. What it reads follows Excel's own files: the same workbooks saved by
 Excel for Mac in both formats, which xlio reads alike (captures `binary_twins` and, for pivot tables,
 slicers and timelines, `binary_pivots`). Where those files and the format's description, [\[MS-XLSB\]](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xlsb/),
 disagree, xlio follows the files.
@@ -15,7 +16,10 @@ and a form control's properties (`Sheet.controls`), whose shape is still in `She
 ## What is not read
 
 These are listed in the `unparsed` of the sheet, the workbook or the pivot table they belong to, by
-the path an `.xlsx` has them at, with their number; what they hold is not given:
+the path an `.xlsx` has them at, with their number (`count`); what they hold is not given. Embedded
+objects and ActiveX controls are counted one by one. An extension comes with the type of its first
+binary record (`record`) and, where xlio knows it, the URI an `.xlsx` has it under (`uri`). A formula
+that is not read comes with the cells it stands in, or the ranges its rule is for (`sqref`):
 
 - of a sheet: scenarios, custom views, embedded objects (OLE) and ActiveX controls, the settings of
   data consolidation, custom properties, web publishing, smart tags, and what a version of Excel
