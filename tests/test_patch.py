@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from capture import binary_parts, fixtures, vba
+from capture import archives, binary_parts, fixtures, vba
 from capture.identity import allowed, identities
 from capture.paths import HOME_PATH, LOGIN
 
@@ -118,9 +118,7 @@ def test_a_file_saved_by_excel_keeps_every_other_part(tmp_path):
 
 # Committed workbooks ----------------------------------------------------------------------------
 
-COMMITTED = sorted(
-    p for x in ("*.xlsx", "*.xlsm", "*.xlsb") for p in Path(__file__).parent.rglob(x)
-)
+COMMITTED = archives.every_workbook((".xlsx", ".xlsm", ".xlsb"), archives.TESTS)
 TOOLS = {b"", b"openpyxl", b"XlsxWriter"}  # creators that name a library, not a person
 PLACEHOLDER = b"Writer"
 
@@ -179,10 +177,10 @@ def problems(data: bytes) -> list[str]:
 
 
 def test_every_committed_workbook_is_checked():
-    assert len(COMMITTED) == 761
+    assert len(COMMITTED) == 783
 
 
-@pytest.mark.parametrize("path", COMMITTED, ids=lambda p: str(p.relative_to(Path(__file__).parent)))
+@pytest.mark.parametrize("path", COMMITTED, ids=archives.label)
 def test_committed_workbooks_carry_no_paths_or_people(path):
     assert problems(path.read_bytes()) == []
 

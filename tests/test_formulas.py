@@ -10,6 +10,7 @@ import io
 from pathlib import Path
 
 import pytest
+from capture import archives
 
 import xlio
 from tests.test_read import DOC, MAIN, PKG, REL, package
@@ -278,7 +279,7 @@ def test_formula_cells_past_the_cell_limit_are_refused():
 @bounded
 def test_every_committed_workbook():
     found = 0
-    for path in sorted(FILES.rglob("*.xls[xm]")):
+    for path in archives.every_workbook((".xlsx", ".xlsm")):
         with xlio.open(path) as wb:
             for s in wb.sheets:
                 if s.kind in ("worksheet", "macrosheet"):

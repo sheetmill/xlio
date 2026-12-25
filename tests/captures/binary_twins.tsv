@@ -1,0 +1,39 @@
+# suite: binary_twins (capture/binary_twins.py mac); Excel 16.115 for Mac
+# edition: Microsoft 365 Subscription, update channel Current
+# locale (macOS's regional settings, as given in CAPTURE_LOCALE): {"decimal":".","first_weekday":1,"full_date":"EEEE, MMMM d, y","languages":["en-US"],"long_date":"MMMM d, y","medium_date":"MMM d, y","name":"en_US","overrides":{"date_formats":null,"first_weekday":null,"number_symbols":null},"pattern_syntax":"icu","short_date":"M/d/yy","thousands":","}
+# captured: 2026-12-24; method: each source built by capture/binary_twins.py, opened once and saved in both formats through AppleScript (save_twins.applescript); its parts then stored uncompressed (capture/archives.py), the SHA-256 of the file so stored
+case	kind	file	value
+cells	outcome		saved
+cells	file	cells.xlsx	1f0489d962479e417f47a60a3da245ff2ae43f7cb76b2a15e22e273043be5644
+cells	file	cells.xlsb	55668e8ad0a53cfc2e8f6104c19be28c579fed58019042182c0576b7c249fd5d
+functions	outcome		saved
+functions	file	functions.xlsx	2915643f9783313ffa1dede954ed8f30af4cddafb5529f6ad55c97f626868234
+functions	file	functions.xlsb	69e6ffd1317e1d6f4813382cc6eeb6d6e9c4a9a34e03aa9babc8e67d7a18ed46
+sheets	outcome		saved
+sheets	file	sheets.xlsx	e4251b03786f833bfd95e8dd4ef58d99c2a80bb267ea09f8c2fb42fbf3427791
+sheets	file	sheets.xlsb	71a21e1685b315b01fd1a836fa5ea099c900ba154c713885c95e4f5e8811b178
+references	refused		'{"a",TRUE,#N/A}'
+references	outcome		saved
+references	file	references.xlsx	604b46d08657734540708f922692370483bfc6f0af982c9a0d156511b2d7524c
+references	file	references.xlsb	e18ee89fed0594639edda4d7f0dfff8aed81aec0fea00389b598923c45916a61
+constants	outcome		saved
+constants	file	constants.xlsx	2d4de7ff5c6f9db450835919d27736970c2b9c8e24c921279b7d6a9e16bee75d
+constants	file	constants.xlsb	770708a23364100f7ba0f0b4bdeb6a2bd42e412ab98c97867ed3bf2ef8b08818
+names	outcome		saved
+names	file	names.xlsx	92a8ec1826199f84100afa549249a9905280757f75a2648ab25d05f762eabd95
+names	file	names.xlsb	3d1b3325de7578197bf88b6cef056e2ceddbbd5f17471b2deb0daec1c31cfa98
+arrays	outcome		saved
+arrays	file	arrays.xlsx	089b59baa92c1b552e5801183143b52ee2ff2cf40c9cc725fc0bb4733cb0fb4e
+arrays	file	arrays.xlsb	8ea334cbcffd19369342bcd11d0eb380ae161130eb7ef17c9e939d4029576472
+tables	outcome		saved
+tables	file	tables.xlsx	a1966ef018ca5ecbb616929c61fc69843c328a29d6327cc745137f051a3b3daa
+tables	file	tables.xlsb	7c5d54dfa728d7f8b2359b04b0da4da1f39027fac46cfb8effeaac5793118441
+settings	outcome		saved
+settings	file	settings.xlsx	b18e084581801e389554bd1c04510e681b33c8b4bce565980ea9ddeecc7eabe6
+settings	file	settings.xlsb	b58908b741f58325495862c2c434e617acbb5f505bd85f026edca3e1504093e9
+styles	outcome		saved
+styles	file	styles.xlsx	148028bfc2735062d792e4c2eb521a608b489be8c48dec0fbb2def58875ea5f9
+styles	file	styles.xlsb	9851d96db58e03b39cfb36495884582c79903bd94ef1a7a4c8b2651d909dd0fd
+palette	outcome		saved
+palette	file	palette.xlsx	bb1e78e66da620b063bc25f9a906e4d381b8cdb84d5f959e4395fe154297faef
+palette	file	palette.xlsb	dd49f3916b61ce344f9cdd6583296142c7bdd681a1467a78eb1e04d094bee6cc

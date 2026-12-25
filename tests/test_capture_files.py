@@ -44,14 +44,14 @@ import re  # noqa: E402
 import subprocess  # noqa: E402
 import zipfile  # noqa: E402
 
+from capture import archives  # noqa: E402
 from capture.binary_parts import narrowed, people  # noqa: E402
 from capture.identity import ANONYMOUS, allowed, anonymous, identities  # noqa: E402
 from capture.paths import LOGIN  # noqa: E402
 
 ROOT = Path(__file__).parents[1]
 EVERY_CAPTURE = sorted((ROOT / "tests" / "captures").rglob("*.tsv"))
-WORKBOOKS = sorted(p for p in (ROOT / "tests" / "files").rglob("*") if p.suffix in
-                   (".xlsx", ".xlsm", ".xltx", ".xltm", ".xlsb"))  # fmt: skip
+WORKBOOKS = archives.every_workbook()
 
 
 def _xml_parts(path: Path) -> list[tuple[str, str]]:

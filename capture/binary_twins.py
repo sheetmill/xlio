@@ -1,7 +1,7 @@
 """The same workbook saved by Excel as ``.xlsx`` and as ``.xlsb``, in one session.
 
     uv run python -m capture.binary_twins build OUT_DIR   # the sources only, without Excel
-    uv run python -m capture.binary_twins mac             # tests/files/binary, binary_twins.tsv
+    uv run python -m capture.binary_twins mac             # binary.tar.xz, binary_twins.tsv
 
 XlsxWriter builds each source (``SOURCES``); Excel for Mac opens it and saves it in both formats
 (``save_twins.applescript``), so that what the two hold is one workbook, and reading the
@@ -42,7 +42,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from capture import cli
+from capture import archives, cli
 from capture.chart_theme_version import regional_settings
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
@@ -556,7 +556,7 @@ def _refused(formulas: list[str]) -> list[str]:
 
 
 def mac() -> Path:
-    """The capture: ``tests/files/binary`` and ``tests/captures/binary_twins.tsv``."""
+    """The capture: ``tests/files/binary.tar.xz`` and ``tests/captures/binary_twins.tsv``."""
     refuse_open_workbooks()
     version, edition = excel_version(), edition_line()
     CONTAINER.mkdir(parents=True, exist_ok=True)
@@ -577,7 +577,7 @@ def mac() -> Path:
                 outcome = _save(src, twins)
             lines.append(f"{name}\toutcome\t\t{outcome}")
             for path in twins if outcome == "saved" else []:
-                kept = strip(path.read_bytes())
+                kept = archives.plain(strip(path.read_bytes()))
                 (FILES / f"{name}{path.suffix}").write_bytes(kept)
                 digest = hashlib.sha256(kept).hexdigest()
                 lines.append(f"{name}\tfile\t{name}{path.suffix}\t{digest}")
@@ -590,11 +590,12 @@ def mac() -> Path:
         "# locale (macOS's regional settings, as given in CAPTURE_LOCALE): " + regional_settings(),
         f"# captured: {datetime.date.today()}; method: each source built by "
         "capture/binary_twins.py, opened once and saved in both formats through AppleScript "
-        "(save_twins.applescript)",
+        "(save_twins.applescript), its parts then stored uncompressed",
         "case\tkind\tfile\tvalue",
     ]
     path = CAPTURES / f"{SUITE}.tsv"
     write_capture(path, head + lines)
+    archives.pack(FILES)
     return path
 
 

@@ -8,16 +8,15 @@ workbook and on crafted parts.
 from __future__ import annotations
 
 import io
-from pathlib import Path
 
 import pytest
+from capture import archives
 
 import xlio
 from xlio._cells import _STYLES, _index, read_cells
 from xlio._styles import count_cell_formats
 
-FILES = Path(__file__).with_name("files")
-WORKBOOKS = sorted(FILES.rglob("*.xls[xm]"))
+WORKBOOKS = archives.every_workbook((".xlsx", ".xlsm"))
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 
 

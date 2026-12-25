@@ -15,6 +15,7 @@ from __future__ import annotations
 import struct
 from collections.abc import Callable
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any, Protocol
 
 from xlio._binary._functions import ARGUMENTS, FUNCTIONS, USER_DEFINED
@@ -47,6 +48,7 @@ _COLUMN_RELATIVE = 0x4000
 _ROW_RELATIVE = 0x8000
 _COLUMN = 0x3FFF
 _WHOLE = 1e15  # a whole number below it is written with all its digits
+_MOST_DIGITS = 21
 _PREFIX = "_xlfn."
 
 _Node = Any  # a str, or a list of nodes read one after the other
@@ -130,15 +132,23 @@ def letters(column: int) -> str:
 
 
 def _number(value: float) -> str:
+    """A constant as Excel writes it (capture ``binary_twins``, its ``constants``).
+
+    In digits while they take 21 characters, the sign not counted; else with an exponent of two
+    digits or more (``1.5E-09``).
+    """
     if value != value or value in (float("inf"), float("-inf")):
         raise UnreadError("a number that is none")
     if value == int(value) and abs(value) < _WHOLE:
         return str(int(value))
-    text = repr(value)
-    if "e" not in text:
-        return text
-    digits, _, power = text.partition("e")
-    return f"{digits}E{'-' if power[0] == '-' else '+'}{power.lstrip('+-').lstrip('0')}"
+    sign = "-" if value < 0 else ""
+    number = Decimal(repr(abs(value))).normalize()
+    text = format(number, "f")
+    if len(text) <= _MOST_DIGITS:
+        return sign + text
+    _, digits, _ = number.as_tuple()
+    head = str(digits[0]) + ("." if len(digits) > 1 else "") + "".join(map(str, digits[1:]))
+    return f"{sign}{head}E{number.adjusted():+03d}"
 
 
 def _string(text: str) -> str:
