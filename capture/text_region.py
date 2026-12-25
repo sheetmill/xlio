@@ -31,7 +31,9 @@ import os
 import re
 import sys
 import time
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 from capture import cli
 from capture.csv_job import COLUMNS, REQUIRES, _open_on_the_mac
@@ -208,6 +210,25 @@ def suite(route: str, region: str) -> str:
     return f"region_{route}_{region}"
 
 
+def entry_steps(
+    route: str, name: str, items: list[Input], targets: Mapping[str, tuple[str, str | None]]
+) -> list[dict[str, object]]:
+    """A job's steps: a new workbook, its columns formatted, each input entered, a copy saved."""
+    steps: list[dict[str, object]] = [{"op": "new_workbook"}]
+    for column, code in targets.values():
+        if code is not None:
+            steps.append({"op": "format", "range": f"{column}:{column}", "number_format": code})
+    for item in items:
+        asks = {"alerts": True} if item.text[0] in "=+-(" else {}
+        if route == "keys":
+            steps.append({"op": "type_keys", "id": item.key, "range": item.ref,
+                          "text": [item.text, {"key": "enter"}], **asks})  # fmt: skip
+        else:
+            steps.append({"op": "press_keys", "id": item.key, "select": item.ref,
+                          "keys": [{"paste": item.text}], **asks})  # fmt: skip
+    return [*steps, {"op": "save_as", "name": f"{name}.xlsx", "format": "xlsx"}]
+
+
 def manifest(route: str, region: str, job_id: str) -> dict[str, object]:
     """The Windows job of one route under one region."""
     books: list[dict[str, object]] = []
@@ -216,20 +237,7 @@ def manifest(route: str, region: str, job_id: str) -> dict[str, object]:
             save = {"op": "save_as", "name": f"case{k:02d}.saved.xlsx", "format": "xlsx"}
             books.append({"file": name, "steps": [{"op": "open", "local": True}, save]})
     else:
-        steps: list[dict[str, object]] = [{"op": "new_workbook"}]
-        for column, code in TARGETS.values():
-            if code is not None:
-                steps.append({"op": "format", "range": f"{column}:{column}", "number_format": code})
-        for item in inputs(region):
-            asks = {"alerts": True} if item.text[0] in "=+-(" else {}
-            if route == "keys":
-                steps.append({"op": "type_keys", "id": item.key, "range": item.ref,
-                              "text": [item.text, {"key": "enter"}], **asks})  # fmt: skip
-            else:
-                steps.append({"op": "press_keys", "id": item.key, "select": item.ref,
-                              "keys": [{"paste": item.text}], **asks})  # fmt: skip
-        steps.append({"op": "save_as", "name": f"{suite(route, region)}.xlsx", "format": "xlsx"})
-        books.append({"steps": steps})
+        books.append({"steps": entry_steps(route, suite(route, region), inputs(region), TARGETS)})
     return {
         "schema": 1,
         "job_id": job_id,
@@ -276,6 +284,24 @@ def saved(book: object, item: Input) -> list[str]:
     ]
 
 
+def entry_lines(outcome: dict[str, Any], result: Path, name: str, items: list[Input]) -> list[str]:
+    """What a job's saved copy holds of each input, and whether Excel asked something."""
+    import xlio
+
+    lines: list[str] = []
+    steps = {s.get("id"): s for s in outcome["workbooks"][0]["steps"]}
+    copy = (result / "artifacts" / f"{name}.xlsx").read_bytes()
+    with xlio.open(io.BytesIO(copy)) as book:
+        for item in items:
+            step = steps[item.key]
+            if step.get("status") != "ok":
+                sys.exit(f"{item.key} {item.text!r}: {step.get('status')} {step.get('error')}")
+            asked = step["result"].get("dialogs") or step["result"].get("boxes")
+            lines.append("\t".join([item.key, item.target, escape(item.text),
+                                    *saved(book, item), str(int(bool(asked)))]))  # fmt: skip
+    return lines
+
+
 def _write(route: str, region: str, folder: Path, head: list[str], lines: list[str]) -> Path:
     first = COLUMNS if route == "csv" else ["key", "target", "input", *SAVED]
     out = folder / f"{suite(route, region)}.tsv"
@@ -285,8 +311,6 @@ def _write(route: str, region: str, folder: Path, head: list[str], lines: list[s
 
 def read(route: str, region: str, job: Path, result: Path) -> Path:
     """``tests/captures/windows/region_<route>_<region>.tsv`` and its job."""
-    import xlio
-
     outcome = json.loads((result / "result.json").read_text(encoding="utf-8"))
     if outcome.get("status") != "ok":
         sys.exit(f"the job did not end ok: {outcome.get('status')!r}")
@@ -298,16 +322,7 @@ def read(route: str, region: str, job: Path, result: Path) -> Path:
         for k, case in enumerate(files(region)):
             lines += csv_rows(case, result / "artifacts" / f"case{k:02d}.saved.xlsx")
     else:
-        steps = {s.get("id"): s for s in outcome["workbooks"][0]["steps"]}
-        copy = (result / "artifacts" / f"{suite(route, region)}.xlsx").read_bytes()
-        with xlio.open(io.BytesIO(copy)) as book:
-            for item in inputs(region):
-                step = steps[item.key]
-                if step.get("status") != "ok":
-                    sys.exit(f"{item.key} {item.text!r}: {step.get('status')} {step.get('error')}")
-                asked = step["result"].get("dialogs") or step["result"].get("boxes")
-                lines.append("\t".join([item.key, item.target, escape(item.text),
-                                        *saved(book, item), str(int(bool(asked)))]))  # fmt: skip
+        lines = entry_lines(outcome, result, suite(route, region), inputs(region))
     text = json.dumps(header, indent=1, sort_keys=True, ensure_ascii=False)
     out = _write(route, region, CAPTURES / "windows", [
         f"# suite: {suite(route, region)}",
@@ -355,24 +370,26 @@ def _declined() -> int:
     sys.exit("a box does not close")
 
 
-def _mac_entries(route: str, region: str) -> list[str]:
+def mac_entries(
+    route: str, name: str, items: list[Input], targets: Mapping[str, tuple[str, str | None]]
+) -> list[str]:
     """Every input entered in Excel for Mac, and what the saved copy stores."""
     import xlio
 
-    copy = CONTAINER / f"xlio_{suite(route, region)}.xlsx"
+    copy = CONTAINER / f"xlio_{name}.xlsx"
     copy.unlink(missing_ok=True)
     setup = ['tell application "Microsoft Excel"', "set display alerts to true",
              "set enable autocomplete to false", "activate", "make new workbook",
              "delay 1"]  # fmt: skip
     setup += [f'set number format of range "{column}:{column}" of active sheet to '
-              f"{_quoted('m/d/yy' if code == 'm/d/yyyy' else code)}"
-              for column, code in TARGETS.values() if code is not None]  # fmt: skip
+              f"{_quoted(code.replace('m/d/yyyy', 'm/d/yy'))}"
+              for column, code in targets.values() if code is not None]  # fmt: skip
     boxes: dict[str, int] = {}
     try:
         made = _osascript("\n".join([*setup, "end tell"]))
         if made.returncode:
             sys.exit(made.stderr.strip())
-        for item in inputs(region):
+        for item in items:
             picked = _osascript(
                 'tell application "Microsoft Excel"\nactivate\n'
                 f"select range {_quoted(item.ref)} of active sheet\ndelay 0.15\n"
@@ -399,7 +416,7 @@ def _mac_entries(route: str, region: str) -> list[str]:
                    "workbook saving no\nset display alerts to true\nend tell")  # fmt: skip
     with xlio.open(copy) as book:
         lines = ["\t".join([i.key, i.target, escape(i.text), *saved(book, i),
-                            str(boxes.get(i.key, 0))]) for i in inputs(region)]  # fmt: skip
+                            str(boxes.get(i.key, 0))]) for i in items]  # fmt: skip
     copy.unlink(missing_ok=True)
     return lines
 
@@ -431,7 +448,11 @@ def mac(region: str, routes: str) -> None:
     CONTAINER.mkdir(parents=True, exist_ok=True)
     for route in routes.split() or ("csv", "paste", "keys"):
         started = time.monotonic()
-        lines = _mac_files(region) if route == "csv" else _mac_entries(route, region)
+        lines = (
+            _mac_files(region)
+            if route == "csv"
+            else mac_entries(route, suite(route, region), inputs(region), TARGETS)
+        )
         out = _write(route, region, CAPTURES, [
             f"# suite: {suite(route, region)} (capture/text_region.py mac {region}); "
             f"Excel {version} for Mac",
