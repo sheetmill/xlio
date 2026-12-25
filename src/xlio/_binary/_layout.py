@@ -149,10 +149,10 @@ def book_view(data: bytes, part: str) -> str:
     width, height, ratio, first, active, flags = (
         f.u32(), f.u32(), f.u32(), f.u32(), f.u32(), f.u8()
     )  # fmt: skip
-    # by the specification, not captured: hidden and minimized windows
     out = "<workbookView"
     if flags & 3:
         out += f' visibility="{"veryHidden" if flags & 2 else "hidden"}"'
+    # by the specification, not captured: minimized windows
     out += _on(flags, (2, "minimized"))
     out += _off(flags, (3, "showHorizontalScroll"), (4, "showVerticalScroll"),
                 (5, "showSheetTabs"))  # fmt: skip
@@ -290,7 +290,7 @@ class Layout:
         out = "<sheetPr" + _on(flags, (12, "syncHorizontal"), (13, "syncVertical"))
         if row != _NONE and column != _NONE:
             out += f' syncRef="{_cell(row, column, f.part)}"'
-        # by the specification, not captured: sheet properties beyond the captured ones
+        # by the specification, not captured: a sheet's scrolling, filter and formatting flags
         out += _on(flags, (14, "transitionEvaluation"), (15, "transitionEntry"))
         out += _off(flags, (3, "published"))
         out += f' codeName="{attribute(name)}"' if name else ""
@@ -469,12 +469,12 @@ class Layout:
         return lambda f: f'<{name} r:id="{attribute(f.text())}"/>'
 
     def _recalculation(self, f: Fields) -> str:
+        # by the specification, not captured: a sheet calculated on opening
         return '<sheetCalcPr fullCalcOnLoad="1"/>' if f.u8() & 1 else ""
 
     def _phonetic(self, f: Fields) -> str:
         font, kind, place = f.u16(), f.u32(), f.u32()
         out = f' fontId="{font}"'
-        # by the specification, not captured: how a sheet shows phonetic guides
         kinds = ("halfwidthKatakana", "fullwidthKatakana", "Hiragana", "noConversion")
         places = ("noControl", "left", "center", "distributed")
         out += f' type="{self._one(kinds, kind, "alphabet")}"' if kind != 1 else ""
@@ -482,7 +482,6 @@ class Layout:
         return f"<phoneticPr{out}/>"
 
     def _watch(self, f: Fields) -> str:
-        # by the specification, not captured: watched cells
         return f'<cellWatch r="{_cell(f.u32(), f.u32(), f.part)}"/>'
 
     def _ignored(self, f: Fields) -> str:

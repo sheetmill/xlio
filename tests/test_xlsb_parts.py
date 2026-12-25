@@ -221,7 +221,7 @@ def test_a_link_with_its_sheets_names_and_values():
         sheets, names, cells = book
         assert [s.get("val") for s in sheets] == ["One", "It's"]
         assert [(n.get("name"), n.get("refersTo"), n.get("sheetId")) for n in names] == [
-            ("Cell", "=One!$B$2", None), ("Area", "='One:It''s'!A1:$C$9", "1"),
+            ("Cell", "='One'!$B$2", None), ("Area", "='One:It''s'!A1:$C$9", "1"),
             ("Gone", "=#REF!", None), ("Lost", "=#REF!", None), ("None", None, None),
         ]  # fmt: skip
         first, second = cells

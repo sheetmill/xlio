@@ -15,7 +15,7 @@ from xlio import ns
 from xlio._binary._convert import Converter, guid
 from xlio._binary._layout import Lists, cell_ranges
 from xlio._binary._markup import NotRead, attribute, escaped, preserved
-from xlio._binary._records import Fields, double
+from xlio._binary._records import Fields, double, stored
 from xlio._binary._styles import differential, read_color
 from xlio._binary._tokens import UnreadError, constant
 from xlio._package import PackageError
@@ -41,14 +41,12 @@ _KINDS = {0: "cellIs", 1: "expression", 2: "colorScale", 3: "dataBar", 4: "iconS
 """The rules by their template (``CFTemp``); 8 is one about text, 15 to 24 are ones about dates."""
 _VALUES = {1: "num", 2: "min", 3: "max", 4: "percent", 5: "percentile", 7: "formula",
            8: "autoMin", 9: "autoMax"}  # fmt: skip
-# by the specification, not captured: icon sets beyond the captured ones
 ICONS = ("3Arrows", "3ArrowsGray", "3Flags", "3TrafficLights1", "3TrafficLights2", "3Signs",
           "3Symbols", "3Symbols2", "4Arrows", "4ArrowsGray", "4RedToBlack", "4Rating",
           "4TrafficLights", "5Arrows", "5ArrowsGray", "5Rating", "5Quarters", "3Stars",
           "3Triangles", "5Boxes")  # fmt: skip
 _CHECKS = ("none", "whole", "decimal", "list", "date", "time", "textLength", "custom")
 _STYLES = ("stop", "warning", "information")
-# by the specification, not captured: input modes beyond the captured ones
 _INPUT = ("noControl", "on", "off", "disabled", "hiragana", "fullKatakana", "halfKatakana",
           "fullAlpha", "halfAlpha", "fullHangul", "halfHangul")  # fmt: skip
 _BAR_COLORS = ("fillColor", "borderColor", "negativeFillColor", "negativeBorderColor",
@@ -213,8 +211,7 @@ class Rules(Converter):
         if size:
             value = self._formula(*f.formula(), "conditionalFormatting/cfRule/cfvo")
         elif name not in ("min", "max"):
-            double(number, f.part)
-            value = constant(number)
+            value = stored(number, f.part)
         shown = "" if value is None else f' val="{attribute(value)}"'
         shown += ' gte="0"' if above else ""
         return f'<cfvo type="{name}"{shown}/>', ""
@@ -293,6 +290,7 @@ class Rules(Converter):
             inside = self._wrapped("xm:f", *formulas[0], said)
         elif name in ("num", "percent", "percentile"):
             double(number, f.part)
+            # by the specification, not captured: how an extension's rule writes a number
             inside = f"<xm:f>{constant(number)}</xm:f>"
         head = f'<x14:cfvo type="{name}"' + (' gte="0"' if above else "")
         return f"{head}>{inside}</x14:cfvo>" if inside else f"{head}/>", ""

@@ -17,7 +17,6 @@ _NONE = 0xFFFFFFFF
 _COMPARED = ("", "lessThan", "", "lessThanOrEqual", "greaterThan", "notEqual",
              "greaterThanOrEqual")  # fmt: skip
 """A custom filter's comparisons by their number; 2, equal, is what an xlsx file leaves out."""
-# by the specification, not captured: dynamic filters beyond the captured ones
 _DYNAMIC = {
     0: "null", 1: "aboveAverage", 2: "belowAverage", 8: "tomorrow", 9: "today", 10: "yesterday",
     11: "nextWeek", 12: "thisWeek", 13: "lastWeek", 14: "nextMonth", 15: "thisMonth",

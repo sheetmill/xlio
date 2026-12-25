@@ -198,6 +198,23 @@ def test_rich_text_and_phonetic_guides():
     assert [(g.text, g.start, g.end) for g in found.rich.phonetic] == [("ab", 1, 3)]
 
 
+def test_phonetic_guides_as_excel_writes_them():
+    """Their font and look once after them all, and none for one over the whole string."""
+    several = b"\2" + b.text("abcd") + b.text("xyz") + struct.pack("<I6H", 2, 0, 0, 2, 1, 3, 1)
+    whole = b"\2" + b.text("ab") + b.text("xy") + struct.pack("<I", 0)
+    look = struct.pack("<HH", 1, 0x3E)
+    shared = b.strings(several + look, whole + look, b"\2" + b.text("ab") + b.text("") + look[:0]
+                       + struct.pack("<I", 0) + look)  # fmt: skip
+    body = b.sheet(b.row(0) + b"".join(b.cell(7, k, struct.pack("<I", k)) for k in range(3)))
+    with opened(b.package(body, shared=shared)) as wb:
+        first, second, third = (c.rich for c in wb[0].cells(rich=True))
+    assert [(p.text, p.start, p.end) for p in first.phonetic] == [("x", 0, 2), ("yz", 3, 4)]
+    assert [(p.text, p.start, p.end) for p in second.phonetic] == [("xy", 0, 2)]
+    assert second.phonetic_properties.type == "Hiragana"
+    assert second.phonetic_properties.alignment == "distributed"
+    assert third is None or third.phonetic == ()
+
+
 # The workbook -----------------------------------------------------------------------------------
 
 

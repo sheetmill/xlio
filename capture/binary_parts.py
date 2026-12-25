@@ -15,7 +15,7 @@ import struct
 import zipfile
 from collections.abc import Collection, Iterator
 
-from capture.identity import ANONYMOUS, SCRIPT_AUTHORS
+from capture.identity import ANONYMOUS, SCRIPT_AUTHORS, author_kept
 from xlio._binary._records import records
 
 _CONTENT, _CONTENT_END = 37, 38  # BrtACBegin, BrtACEnd
@@ -74,7 +74,7 @@ def people(workbook: bytes, authors: Collection[str] = SCRIPT_AUTHORS) -> list[s
         for kind, body in records(io.BytesIO(data), name):
             if kind == _FOLDER:
                 found.append(f"{name}: absPath")
-            elif kind == _AUTHOR and _wide(body) not in (*authors, "", ANONYMOUS):
+            elif kind == _AUTHOR and not author_kept(_wide(body), (*authors, "", ANONYMOUS)):
                 found.append(f"{name}: author {_wide(body)!r}")
             elif kind in _SHARING:
                 found.append(f"{name}: fileSharing")
@@ -95,7 +95,7 @@ def cleaned(name: str, data: bytes, authors: Collection[str] = SCRIPT_AUTHORS) -
             or (kind == _CONTENT_END and k - 1 in folders)
         ):
             continue
-        if kind == _AUTHOR and _wide(body) not in authors:
+        if kind == _AUTHOR and _wide(body) and not author_kept(_wide(body), authors):
             body = _text(ANONYMOUS)
         out.append(_record(kind, body))
     return b"".join(out)

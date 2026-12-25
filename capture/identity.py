@@ -31,7 +31,8 @@ _PERSON = re.compile(r"<(?:[\w.-]+:)?person\b[^>]*>")
 _PERSON_ATTRS = re.compile(r'\b(displayName|userId|providerId)="([^"]*)"')
 
 
-def _author_kept(name: str, authors: Collection[str]) -> bool:
+def author_kept(name: str, authors: Collection[str]) -> bool:
+    """Whether a note's author names no account: a script's, or a threaded comment's stand-in."""
     return name in authors or name.startswith("tc=")
 
 
@@ -39,7 +40,7 @@ def anonymous(text: str, *, authors: Collection[str] = SCRIPT_AUTHORS) -> str:
     """``text`` (XML, or a capture's line of it) with every account recorded as anonymous."""
     text = _ELEMENTS.sub(lambda m: f"<{m[1]}>{ANONYMOUS}</{m[1]}>" if m[2] else m[0], text)
     text = _AUTHOR.sub(
-        lambda m: m[0] if _author_kept(m[2], authors) else f"<{m[1]}>{ANONYMOUS}</{m[1]}>", text
+        lambda m: m[0] if author_kept(m[2], authors) else f"<{m[1]}>{ANONYMOUS}</{m[1]}>", text
     )
 
     def person(m: re.Match[str]) -> str:
@@ -65,7 +66,7 @@ def identities(text: str) -> list[tuple[str, str]]:
 def allowed(field: str, value: str, authors: Collection[str] = SCRIPT_AUTHORS) -> bool:
     """Whether a value :func:`identities` found is one :func:`anonymous` leaves."""
     if field == "author":
-        return value == ANONYMOUS or _author_kept(value, authors)
+        return value == ANONYMOUS or author_kept(value, authors)
     if field == "providerId":
         return value == "None"
     if field in ("displayName", "userId"):

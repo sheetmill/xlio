@@ -144,7 +144,6 @@ class CellFormat:
     parent: int | None
     applied: tuple[tuple[str, bool], ...] = ()
     quote_prefix: bool = False
-    # by the specification, not captured: a pivot table's button in a cell format
     pivot_button: bool = False
     fill: int = 0
     border: int = 0

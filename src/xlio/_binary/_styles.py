@@ -42,7 +42,6 @@ _APPLIED = ("applyNumberFormat", "applyFont", "applyAlignment", "applyBorder", "
 _WRITTEN = ("applyNumberFormat", "applyFont", "applyFill", "applyBorder", "applyAlignment",
             "applyProtection")  # fmt: skip
 
-# by the specification, not captured: table style elements beyond the captured ones
 ELEMENTS = (
     "wholeTable", "headerRow", "totalRow", "firstColumn", "lastColumn", "firstRowStripe",
     "secondRowStripe", "firstColumnStripe", "secondColumnStripe", "firstHeaderCell",
@@ -539,6 +538,7 @@ class _Shown:
         return f"<extLst>{''.join(self._out)}</extLst>" if self._out else ""
 
 
+# by the specification, not captured: slicer style elements without data or under the pointer
 _SLICER_PARTS = {28 + k: name for k, name in enumerate((
     "unselectedItemWithData", "unselectedItemWithNoData", "selectedItemWithData",
     "selectedItemWithNoData", "hoveredUnselectedItemWithData", "hoveredSelectedItemWithData",

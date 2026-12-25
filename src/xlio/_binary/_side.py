@@ -9,7 +9,7 @@ from xlio._binary._filters import Filters
 from xlio._binary._kinds import opened, within
 from xlio._binary._layout import cell_ranges
 from xlio._binary._markup import HEAD, NAMESPACES, NotRead, attribute, escaped, preserved
-from xlio._binary._records import Fields, double, limited
+from xlio._binary._records import Fields, limited, stored
 from xlio._binary._tokens import ERRORS, UnreadError, letters
 from xlio._package import PackageError
 
@@ -87,6 +87,7 @@ def table_xml(stream: Stream, part: str, text_of: Text) -> Iterator[str]:
             base = base[0], base[1] + 1
             yield "</tableColumn>"
         elif kind in (351, 352) and column:
+            # by the specification, not captured: a total's own formula, a column's array formula
             name = "calculatedColumnFormula" if kind == 351 else "totalsRowFormula"
             array = ' array="1"' if f.u8() & 2 else ""
             try:
@@ -140,6 +141,7 @@ def _table(f: Fields) -> tuple[str, tuple[int, int]]:
             raise PackageError(f"{f.part}: a table of type {kind}")
         out += f' tableType="{found}"'
     out += ' headerRowCount="0"' if not header else ""
+    # by the specification, not captured: a table's row for new data, its cell styles and borders
     out += ' insertRow="1"' if flags & 4 else ""
     out += ' insertRowShift="1"' if flags & 8 else ""
     out += ' totalsRowCount="1"' if totals else ""
@@ -153,6 +155,7 @@ def _table(f: Fields) -> tuple[str, tuple[int, int]]:
 
 def _column(f: Fields) -> str:
     number, total, head, body, foot, query = (f.u32() for _ in range(6))
+    # by the specification, not captured: a column of a query or of XML, its cell styles
     unique = _texts(f, "uniqueName")
     name = limited(f.text(), f.part, "a table column's name")
     label = _texts(f, "totalsRowLabel")
@@ -192,7 +195,9 @@ def comments_xml(stream: Stream, part: str, string: Callable[[Fields], str]) -> 
             author = f.u32()
             where, _ = cell_ranges(f, 1)
             noted = True
-            uid = f' xmlns:xr="{_XR}" xr:uid="{guid(f.take(16))}"'
+            named = f.take(16)
+            # Excel names no note in an .xlsb (capture binary_twins)
+            uid = f' xmlns:xr="{_XR}" xr:uid="{guid(named)}"' if any(named) else ""
             yield f'<comment ref="{where}" authorId="{author}"{uid}>'
         elif kind == 637 and noted:
             yield f"<text>{string(f)}</text>"
@@ -322,7 +327,7 @@ def _kept(kind: int, f: Fields, row: int, metadata: str) -> str:
     if kind == 367:
         return f"{head}{metadata}/>"
     if kind == 368:
-        return f"{head}{metadata}><v>{double(f.f64(), f.part)}</v></cell>"
+        return f"{head}{metadata}><v>{stored(f.f64(), f.part)}</v></cell>"
     if kind == 369:
         return f'{head} t="b"{metadata}><v>{int(bool(f.u8()))}</v></cell>'
     if kind == 370:
@@ -336,8 +341,6 @@ def _kept(kind: int, f: Fields, row: int, metadata: str) -> str:
 
 def _refers(f: Fields, sheets: list[str]) -> str:
     """What a name of another workbook refers to: a cell, an area, an error."""
-    from xlio._quote import quoted
-
     if not f.u32():
         return ""
     token = f.u8()
@@ -354,7 +357,8 @@ def _refers(f: Fields, sheets: list[str]) -> str:
     elif not first <= last < len(sheets):
         raise PackageError(f"{f.part}: a name refers to a sheet there is not")
     elif first == last:
-        where = quoted(sheets[first]) + "!"
+        # quoted always, as Excel writes it here (capture binary_twins)
+        where = "'" + sheets[first].replace("'", "''") + "'!"
     else:
         where = "'" + f"{sheets[first]}:{sheets[last]}".replace("'", "''") + "'!"
     if token in (0x3C, 0x3D):

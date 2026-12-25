@@ -431,6 +431,7 @@ class BinaryPackage(Package):
                     head.append(file_sharing(kind, data, part) if not shared else "")
                     shared = kind == 676
                 elif kind == 549:
+                    # by the specification, not captured: the range an embedded workbook shows
                     book.tail += f'<oleSize ref="{_box(data, part)}"/>'
                 elif later:
                     later = False
@@ -577,7 +578,7 @@ class BinaryPackage(Package):
             text = utf16(data)
             out.append(f"<t{preserved(text)}>{escaped(text)}</t>")
         if flags & 2:
-            out.append(self._phonetics(f))
+            out.append(self._phonetics(f, len(data) // 2))
         return "".join(out)
 
     def _runs(self, f: Fields, length: int) -> list[tuple[int, int | None]]:
@@ -592,30 +593,33 @@ class BinaryPackage(Package):
             out.append((start, font))
         return out
 
-    # by the specification, not captured: phonetic guides in a string
-    def _phonetics(self, f: Fields) -> str:
+    def _phonetics(self, f: Fields, length: int) -> str:
+        """The phonetic guides of a string of ``length`` characters."""
         data = f.wide() or b""
         count = f.u32()
         if count > _MOST_RUNS:
             raise PackageError(f"{f.part}: a string of {count} phonetic runs")
-        runs = list(struct.iter_unpack("<HHHHH", f.take(10 * count)))
-        if not runs:
-            return ""  # a text over no character: nothing to show
+        # where a run's text starts, and the characters it is over; the font and the look come once,
+        # after them all, not with each as [MS-XLSB] 2.5.103 has them (capture binary_twins)
+        runs = list(struct.iter_unpack("<HHH", f.take(6 * count)))
+        if not data:
+            return ""
+        if not runs:  # one guide over the whole string (capture binary_twins)
+            runs = [(0, 0, length)]
         out = []
         ends = [r[0] for r in runs[1:]] + [len(data) // 2]
-        for (start, base, length, _, _), end in zip(runs, ends, strict=True):
+        for (start, base, over), end in zip(runs, ends, strict=True):
             if end < start:
                 raise PackageError(f"{f.part}: a string's phonetic runs out of order")
             text = utf16(data[2 * start : 2 * end])
             shown = f"<t{preserved(text)}>{escaped(text)}</t>"
-            out.append(f'<rPh sb="{base}" eb="{base + length}">{shown}</rPh>')
-        font, look = runs[0][3], runs[0][4]
+            out.append(f'<rPh sb="{base}" eb="{base + over}">{shown}</rPh>')
+        font, look = f.u16(), f.u16()
         kinds = ("halfwidthKatakana", "fullwidthKatakana", "Hiragana", "noConversion")
         places = ("noControl", "left", "center", "distributed")
-        out.append(
-            f'<phoneticPr fontId="{font}" type="{kinds[look & 3]}" '
-            f'alignment="{places[look >> 2 & 3]}"/>'
-        )
+        shown = f' type="{kinds[look & 3]}"' if look & 3 != 1 else ""
+        shown += f' alignment="{places[look >> 2 & 3]}"' if look >> 2 & 3 != 1 else ""
+        out.append(f'<phoneticPr fontId="{font}"{shown}/>')
         return "".join(out)
 
     @functools.cached_property
@@ -1059,7 +1063,6 @@ def _defined_name(data: bytes, part: str) -> _Name:
 
 def _name_xml(name: _Name, text: str) -> str:
     out = f'<definedName name="{attribute(name.name)}"'
-    # by the specification, not captured: a defined name's comment
     if name.comment:
         out += f' comment="{attribute(name.comment)}"'
     if name.scope is not None:
@@ -1086,7 +1089,6 @@ def _workbook_properties(data: bytes, part: str) -> str:
     out = "<workbookPr"
     if flags & 0x0001:
         out += ' date1904="1"'
-    # by the specification, not captured: workbook settings beyond the date system
     shown = flags >> 13 & 3
     if shown:
         out += f' showObjects="{"placeholders" if shown == 1 else "none"}"'
@@ -1110,9 +1112,9 @@ def _calculation(data: bytes, part: str) -> str:
     f.skip(4)
     flags = f.u16()
     out = f'<calcPr calcId="{engine}"'
-    # by the specification, not captured: calculation settings beyond manual calculation
     if mode != 1:
         out += f' calcMode="{"manual" if mode == 0 else "autoNoTable"}"'
+    # by the specification, not captured: every formula calculated on opening
     if flags & 0x01:
         out += ' fullCalcOnLoad="1"'
     if not flags & 0x02:
