@@ -212,7 +212,7 @@ EDITED: dict[str, Callable[[Path], None]] = {
         ("Price*Qty", "'1st'*'a.b'+'B2'-a_b"))),
     # items of every kind, and what a data field shows
     **{f"item_{name}": _edited(_ROWS, cache=_swapped((
-        '<sharedItems count="3"><s v="A"/>', f'<sharedItems {flags} count="3">{item}')))
+        '<sharedItems count="3"><s v="East"/>', f'<sharedItems {flags} count="3">{item}')))
        for name, flags, item in (
         ("bool", 'containsMixedTypes="1"', '<b v="1"/>'),
         ("bool_gone", 'containsMixedTypes="1"', '<b v="0" u="1"/>'),
@@ -287,9 +287,16 @@ def _to_cache_fields(options: Sequence[str]) -> Callable[[str], str]:
     return change
 
 
-def _to_selection(options: Sequence[str]) -> Callable[[str], str]:
-    given = " ".join(('data="1"', 'axis="axisRow"', *options, 'r:id="rId1"'))
-    return _swapped(('<sheetView workbookViewId="0"/>', _SELECTED.format(given)))
+def _to_x14(options: Sequence[str]) -> Callable[[str], str]:
+    return lambda text: text.replace(
+        "<x14:pivotTableDefinition ", f"<x14:pivotTableDefinition {' '.join(options)} "
+    )
+
+
+def _to_layout(options: Sequence[str]) -> Callable[[str], str]:
+    return lambda text: text.replace(
+        "<xpdl:pivotTableDefinition16", f"<xpdl:pivotTableDefinition16 {' '.join(options)}"
+    )
 
 
 LISTED: dict[str, tuple[Callable[[Path, Sequence[str]], None], list[str]]] = {
@@ -299,9 +306,25 @@ LISTED: dict[str, tuple[Callable[[Path, Sequence[str]], None], list[str]]] = {
         _each(_ROWS, "cache", lambda options: _with("pivotCacheDefinition", options)), list(KEPT)),
     "cache_fields": (_each(_ROWS, "cache", _to_cache_fields), [
         'uniqueList="0"', 'caption="How many"', 'sqlType="4"', 'serverField="1"']),
-    "selected_data": (_each(_ROWS, "sheet", _to_selection), [
-        'extendable="1"', 'dimension="1"', 'start="2"', 'min="1"', 'max="4"', 'activeRow="5"',
-        'activeCol="1"', 'previousRow="6"', 'previousCol="1"', 'click="1"']),
+    "described": (_each(_ROWS, "table", _to_x14), [
+        'altText="A title"', 'altTextSummary="What it shows"']),
+    "described_more": (_each(_ROWS, "table", _to_x14), [
+        'altTextSummary="A summary alone"', 'fillDownLabelsDefault="1"', 'enableEdit="1"',
+        'visualTotalsForSets="1"', 'calculatedMembersInFilters="1"', 'autoApply="1"']),
+    "new_fields": (_each(_ROWS, "table", _to_layout), [
+        'EnabledSubtotalsDefault="0"', 'InsertBlankRowDefault="1"']),
+    "new_fields_top": (_each(_ROWS, "table", _to_layout), ['SubtotalsOnTopDefault="0"']),
+    "styled": (_each(_ROWS, "table", lambda options: _with("pivotTableDefinition", options)), [
+        'autoFormatId="4"', 'applyNumberFormats="1"', 'applyFontFormats="1"',
+        'pageStyle="Normal"']),
+    "styled_more": (
+        _each(_ROWS, "table", lambda options: _with("pivotTableDefinition", options)), [
+        'applyBorderFormats="1"', 'applyPatternFormats="1"', 'applyFontFormats="1"',
+        'pivotTableStyle="Normal"']),
+    "styled_last": (
+        _each(_ROWS, "table", lambda options: _with("pivotTableDefinition", options)), [
+        'applyAlignmentFormats="1"', 'applyPatternFormats="1"', 'applyWidthHeightFormats="0"',
+        'vacatedStyle="Normal"']),
     "slicer_locked": (_each(_SLICED, "slicer", lambda options: _with("slicer", options)), [
         'lockedPosition="1"', 'level="1"']),
 }  # fmt: skip
