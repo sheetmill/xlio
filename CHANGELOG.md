@@ -46,12 +46,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `=1,5+1`, an array whose rows differ in length. A text typed into a percentage that is no number
   gets the sign Excel's automatic percent entry adds (`12abc%`), and euros entered into a cell with
   a date's format take their own.
-- A save could damage a sheet with form controls: `xlio.edit`'s `reset_rows`, or a `set_rows` that
-  only takes something away (`hidden=False`, say), on a row the file does not hold, removed the row
-  from a control's place (`<xdr:row>` in its anchor), once for each such row, up to two for each
-  control below the sheet's last row. The part after the cells is now copied as it was. A sheet
-  saved so by an earlier version has anchors in its `<controls>` with fewer `<xdr:row>` than
-  `<xdr:col>`.
+- **A save could silently damage a sheet with form controls, and Excel's repair of such a file empties
+  the sheet.** Unhiding or resetting rows below the sheet's last row (`xlio.edit`'s `set_rows` with
+  only `hidden=False`, or `reset_rows`) took the `<xdr:row>` tags out of the controls' places in the
+  sheet, one for each such row, up to two for each control. 0.9.0, 0.10.0, 0.11.0 and 0.12.0 do so;
+  0.8.0 does not. Excel finds a problem in such a file, with one tag gone as with all: on the Mac it
+  offers to repair it, and the repaired sheet has none of its cells and none of its controls; Excel for
+  Windows doesn't open it through automation with alerts off (captures `control_rows`, on both
+  platforms, and `control_rows_repair`, on the Mac). To recognize one: in the sheet's part, the
+  `<controls>` hold fewer `<xdr:row>` than `<xdr:col>`. The cells are still in the file, and so is
+  each lost row's number, as loose text after `</xdr:colOff>`: the tag put back around it gives the
+  place again, so don't save over the file with what the repair leaves. Rows are now looked for in the
+  sheet's cells alone, and the part after them is copied as it was.
 - `Sheet.rows` depended on what was read first: after a whole pass of `Sheet.cells` over a sheet with
   form controls, it also listed rows the file does not hold, two for each control, counted on from
   the last row, each with an empty `RowFormat`. A caller that takes the rows listed as part of the

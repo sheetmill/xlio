@@ -1,0 +1,16 @@
+# suite: control_rows_repair (capture/control_rows.py mac_repair); Excel 16.115 for Mac
+# edition: Microsoft 365 Subscription, update channel Current
+# captured: 2026-12-24; method: each workbook opened as by a double click, Excel's boxes read and answered Yes, then Delete (the log), what is then open saved as a copy, read for where each control stands
+case	what	name	value
+one	box	Yes|No	We found a problem with some content in 'xlio_one.xlsx'. Do you want us to try to recover as much as we can? If you trust the source of this workbook, click Yes.
+one	box	View|Delete	Excel was able to open the file by repairing or removing the unreadable content.
+one	workbooks		1
+one	opened		yes
+one	cells		none
+one	parts	controls	0
+all	box	Yes|No	We found a problem with some content in 'xlio_all.xlsx'. Do you want us to try to recover as much as we can? If you trust the source of this workbook, click Yes.
+all	box	View|Delete	Excel was able to open the file by repairing or removing the unreadable content.
+all	workbooks		1
+all	opened		yes
+all	cells		none
+all	parts	controls	0

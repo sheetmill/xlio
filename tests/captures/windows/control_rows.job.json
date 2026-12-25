@@ -1,0 +1,90 @@
+{
+ "schema": 1,
+ "job_id": "xlio-20261224-225308-control-rows",
+ "package": "xlio",
+ "purpose": "form controls whose place in the sheet has lost its rows, opened and saved",
+ "requires": {
+  "excel_build_min": {
+   "windows": "16.0.20527.0"
+  },
+  "edition": "Microsoft 365"
+ },
+ "limits": {
+  "job_seconds": 600,
+  "step_seconds": 120
+ },
+ "audit": false,
+ "on_refused_open": "record",
+ "control": "control.xlsx",
+ "workbooks": [
+  {
+   "file": "whole.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "look",
+     "select": "A1",
+     "keys": [
+      {
+       "picture": "whole"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "whole.saved.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "file": "one.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "look",
+     "select": "A1",
+     "keys": [
+      {
+       "picture": "one"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "one.saved.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  },
+  {
+   "file": "all.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "press_keys",
+     "id": "look",
+     "select": "A1",
+     "keys": [
+      {
+       "picture": "all"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "all.saved.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}
