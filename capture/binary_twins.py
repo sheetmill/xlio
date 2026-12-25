@@ -6,8 +6,8 @@
 XlsxWriter builds each source (``SOURCES``); Excel for Mac opens it and saves it in both formats
 (``save_twins.applescript``), so that what the two hold is one workbook, and reading the
 ``.xlsb`` can be held to reading the ``.xlsx``. A source Excel would repair fails to open with
-alerts off, and is recorded so; of ``references`` the formulas refused are found by halves, recorded
-and left out. Kept: both files, without the folder they were saved in and with
+alerts off, and is recorded so; of ``references`` and ``names`` the formulas refused are found by
+halves, recorded and left out. Kept: both files, without the folder they were saved in and with
 their accounts anonymous (``fixtures.strip``), and per source the outcome and each file's SHA-256.
 
 - ``cells``: every kind of cell, numbers and texts at their edges, rich text, number formats,
@@ -29,6 +29,10 @@ their accounts anonymous (``fixtures.strip``), and per source the outcome and ea
   and palette, tinted and not, named styles built in, changed and new, differential formats that
   conditional formats use, table styles.
 - ``palette``: a workbook with colors of its own in the palette, and recently used ones.
+- ``words``: sheets named ``true`` and ``False``, in formulas.
+- ``what_if``: data tables.
+- ``sizes``, ``views``, ``windows``, ``printing``, ``protection``, ``locked``, ``charts``: a sheet's
+  layout and the workbook's windows and protection (``capture/twin_layouts.py``).
 """
 
 from __future__ import annotations
@@ -42,13 +46,14 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from capture import archives, cli
+from capture import archives, cli, twin_layouts
 from capture.chart_theme_version import regional_settings
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
 from capture.fixtures import strip
 from capture.paths import write_capture
 from capture.probe import CAPTURES, CONTAINER, HERE, TIME_LIMIT, excel_version
+from capture.twin_layouts import rewrite
 
 SUITE = "binary_twins"
 FILES = CAPTURES.parent / "files" / "binary"
@@ -90,7 +95,7 @@ CHANGING = ("RAND", "NOW", "TODAY", "RANDBETWEEN", "INFO", "CELL")
 """Functions whose value is not the same twice: the formula says only whether it is a number."""
 
 SHEETS = ["Data", "Other sheet", "O'Neil", "1st", "A1", "R2C3", "Tab-x", "Ünïcode", "_under", "a.b",
-          "TRUE", "日本", "C", "XFE1"]  # fmt: skip
+          "TRUE", "FALSE", "日本", "C", "XFE1"]  # fmt: skip
 FORMULAS = [
     "A1+A2", "A1-A2*A3/A4^A5", "-A1^2", "+A1", "A1%", "(A1+A2)*A3", "((A1))", "A1&\"x\"\"y\"",
     "A1=A2", "A1<>A2", "A1<=A2", "A1>=A2", "A1<A2", "A1>A2", "$A$1+$A2+A$3", "SUM(A:A)",
@@ -105,7 +110,8 @@ FORMULAS = [
     "SUM(OFFSET(A1,0,0):B2)",
     "SUM('Data:Other sheet'!A1)", "SUM('TRUE:C'!A1)",
     "SUM('_under:a.b'!A1:B2)", "'Other sheet'!A:A", "_xlfn.CONCAT(A1,A2)", "ROW()",
-    "COLUMNS(A1:C1)",
+    "COLUMNS(A1:C1)", "SUM('FALSE'!A1:B2)", "#REF!A1", "SUM(#REF!$A$1:$B$2)", "Data!#REF!",
+    "NOSUCHFUNCTION(A1,2)",
 ]  # fmt: skip
 CONSTANTS = [
     *(f"{m}E{p}" for m in ("1", "-1", "1.5", "1.23456789012345", "9.99999999999999")
@@ -119,7 +125,8 @@ NAMES = [
     ("Below", "=Data!A2"), ("'Other sheet'!OnlyThere", "='Other sheet'!$A$1:$A$2"),
 ]  # fmt: skip
 NAMED = ["Rate*2", "SUM(Block)", "Twice", "Shadow", "'Other sheet'!Shadow", "Data!Shadow",
-         "SUM('Other sheet'!OnlyThere)", "Left", "Below", "Const"]  # fmt: skip
+         "SUM('Other sheet'!OnlyThere)", "Left", "Below", "Const",
+         "[0]!Shadow", "[0]!Rate"]  # fmt: skip
 MODERN = [
     "_xlfn.SEQUENCE(3)", "_xlfn._xlws.SORT(A1:A5)", "_xlfn._xlws.FILTER(A1:A5,A1:A5>2)",
     "_xlfn._xlws.FILTER(A1:A5,A1:A5>99)", "_xlfn.UNIQUE(A1:A5)", "_xlfn.XLOOKUP(3,A1:A5,B1:B5)",
@@ -226,12 +233,12 @@ def constants(path: Path) -> None:
     wb.close()
 
 
-def names(path: Path) -> None:
+def names(path: Path, formulas: Sequence[str] = NAMED) -> None:
     wb = _sheets(path)
     data = wb.get_worksheet_by_name("Data")
     for name, text in NAMES:
         wb.define_name(name, text)
-    for r, text in enumerate(NAMED):
+    for r, text in enumerate(formulas):
         data.write_formula(r, 6, "=" + text)
         wb.get_worksheet_by_name("Other sheet").write_formula(r, 6, "=" + text)
     data.print_area("A1:C5")
@@ -283,6 +290,36 @@ def tables(path: Path) -> None:
         ws.write_formula(r, 7, "=" + text)
     ws.write_formula("H20", "=1")
     wb.close()
+
+
+def words(path: Path) -> None:
+    """Sheets named as the logical values are, in other cases than ``sheets`` has them."""
+    wb = _book(path)
+    for name in ("Data", "true", "False"):
+        _grid(wb.add_worksheet(name))
+    data = wb.get_worksheet_by_name("Data")
+    for r, text in enumerate(("'true'!A1", "'False'!A1", "SUM('true:False'!A1)")):
+        data.write_formula(r, 4, "=" + text)
+    wb.close()
+
+
+def what_if(path: Path) -> None:
+    """Data tables: by a row, by a column, by both, and one whose input is deleted."""
+    wb = _book(path)
+    _grid(wb.add_worksheet("Data"), 20, 9)
+    wb.close()
+    tables = {
+        "B3": 'ref="B3:D3" dt2D="0" dtr="1" r1="A1"', "B6": 'ref="B6:B9" dt2D="0" dtr="0" r1="A2"',
+        "B12": 'ref="B12:D14" dt2D="1" dtr="1" r1="A1" r2="A2"',
+        "B17": 'ref="B17:B18" dt2D="0" dtr="0" del1="1" r1="A1"',
+    }  # fmt: skip
+
+    def put(text: str) -> str:
+        for cell, table in tables.items():
+            text = text.replace(f'<c r="{cell}">', f'<c r="{cell}"><f t="dataTable" {table}/>')
+        return text
+
+    rewrite(path, {"xl/worksheets/sheet1.xml": put})
 
 
 def settings(path: Path) -> None:
@@ -513,7 +550,10 @@ SOURCES: dict[str, Callable[[Path], None]] = {
     "cells": cells, "functions": functions, "sheets": sheets, "references": references,
     "constants": constants, "names": names, "arrays": arrays,
     "tables": tables, "settings": settings, "styles": styles, "palette": palette,
+    "words": words, "what_if": what_if, **twin_layouts.SOURCES,
 }  # fmt: skip
+LISTED = {"references": (references, FORMULAS), "names": (names, NAMED)}
+"""The sources whose formulas are left out one by one where Excel refuses them."""
 
 
 def build(out: Path) -> None:
@@ -538,12 +578,12 @@ def _save(src: Path, twins: list[Path]) -> str:
     return "saved" if run.returncode == 0 else run.stderr.strip().rpartition("(")[2].rstrip(")")
 
 
-def _refused(formulas: list[str]) -> list[str]:
-    """The formulas of ``references`` Excel does not open, found by halves."""
+def _refused(make: Callable[[Path, Sequence[str]], None], formulas: list[str]) -> list[str]:
+    """The formulas of a source (``make``) that Excel does not open, found by halves."""
     src = CONTAINER / "xlio_refused_source.xlsx"
     twins = [CONTAINER / f"xlio_refused_twin.{kind}" for kind in KINDS]
     try:
-        references(src, formulas)
+        make(src, formulas)
         if _save(src, twins) == "saved":
             return []
     finally:
@@ -552,7 +592,7 @@ def _refused(formulas: list[str]) -> list[str]:
     if len(formulas) == 1:
         return formulas
     half = len(formulas) // 2
-    return _refused(formulas[:half]) + _refused(formulas[half:])
+    return _refused(make, formulas[:half]) + _refused(make, formulas[half:])
 
 
 def mac() -> Path:
@@ -570,10 +610,11 @@ def mac() -> Path:
         make(src)
         try:
             outcome = _save(src, twins)
-            if name == "references" and outcome != "saved":
-                refused = _refused(FORMULAS)
+            if name in LISTED and outcome != "saved":
+                by_list, formulas = LISTED[name]
+                refused = _refused(by_list, formulas)
                 lines += [f"{name}\trefused\t\t{text!r}" for text in refused]
-                references(src, [f for f in FORMULAS if f not in refused])
+                by_list(src, [f for f in formulas if f not in refused])
                 outcome = _save(src, twins)
             lines.append(f"{name}\toutcome\t\t{outcome}")
             for path in twins if outcome == "saved" else []:
