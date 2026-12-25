@@ -1,0 +1,3351 @@
+{
+  "schema": 1,
+  "job_id": "xlio-20261225-100906-windows-twins",
+  "package": "xlio",
+  "purpose": "windows_twins: open each workbook and save it as xlsx and as xlsb",
+  "requires": {
+    "excel_build_min": {
+      "windows": "16.0.20527.0"
+    },
+    "edition": "Microsoft 365"
+  },
+  "limits": {
+    "job_seconds": 3600,
+    "step_seconds": 300
+  },
+  "on_refused_open": "record",
+  "control": "control.xlsx",
+  "audit": false,
+  "workbooks": [
+    {
+      "file": "cells.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "cells.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "cells.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "functions.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "functions.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "functions.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "sheets.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "sheets.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "sheets.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "references.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "references.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "references.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "constants.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "constants.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "constants.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "arrays.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "arrays.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "arrays.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "tables.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "tables.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "tables.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "settings.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "settings.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "settings.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "styles.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "styles.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "styles.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "palette.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "palette.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "palette.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "words.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "words.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "words.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "what_if.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "what_if.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "what_if.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "sizes.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "sizes.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "sizes.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "views.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "views.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "views.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "windows.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "windows.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "windows.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "small_window.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "small_window.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "small_window.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "printing.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "printing.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "printing.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "protection.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "protection.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "protection.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "locked.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "locked.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "locked.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "locked_strong.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "locked_strong.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "locked_strong.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "charts.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "charts.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "charts.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "formats.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "formats.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "formats.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "formats_2010.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_2010.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_2010.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "validation.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "validation.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "validation.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "links.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "links.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "links.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "filters.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "filters.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "filters.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "table_totals.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "table_totals.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "table_totals.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "table_lines.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "table_lines.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "table_lines.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "table_worked.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "table_worked.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "table_worked.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "drawn.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "drawn.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "drawn.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "notes.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "notes.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "notes.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "threads.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "threads.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "threads.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "excel_tables.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "excel_tables.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "excel_tables.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "drawings.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "drawings.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "drawings.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "shapes.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "shapes.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "shapes.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "shape_text.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "shape_text.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "shape_text.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "controls.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "controls.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "controls.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicer_styles.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_styles.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_styles.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "timeline_styles.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "timeline_styles.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "timeline_styles.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "settings_more.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "settings_more.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "settings_more.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "set_filters.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "set_filters.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "set_filters.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "bare-page.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "bare-page.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "bare-page.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "build_options-empty_off_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-empty_off_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-empty_off_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "build_options-error_text_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-error_text_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-error_text_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "build_options-fn_stdev_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-fn_stdev_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-fn_stdev_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "build_options-fn_stdevp_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-fn_stdevp_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-fn_stdevp_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "build_options-fn_var_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-fn_var_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-fn_var_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "build_options-fn_varp_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-fn_varp_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-fn_varp_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "build_options-merge_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-merge_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-merge_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "build_options-repeat_labels_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-repeat_labels_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "build_options-repeat_labels_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc-win2_w_show.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc-win2_w_show.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc-win2_w_show.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc-win3_h_rc.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc-win3_h_rc.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc-win3_h_rc.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc_edits-item_add_shared_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_edits-item_add_shared_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_edits-item_add_shared_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc_items-a_page.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-a_page.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-a_page.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc_items-c_cnum.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-c_cnum.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-c_cnum.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc_items-c_prod.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-c_prod.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-c_prod.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc_items-c_subfn.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-c_subfn.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-c_subfn.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc_items-s_col.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-s_col.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-s_col.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc_items-s_diff.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-s_diff.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-s_diff.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc_items-s_index.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-s_index.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-s_index.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc_items-s_parent.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-s_parent.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-s_parent.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc_items-s_rank.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-s_rank.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-s_rank.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "calc_items-v_sort_rc.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-v_sort_rc.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "calc_items-v_sort_rc.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "captions-column_property.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "captions-column_property.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "captions-column_property.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "captions-grand_property.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "captions-grand_property.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "captions-grand_property.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "captions-row_property.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "captions-row_property.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "captions-row_property.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "chart_unlink-nest.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "chart_unlink-nest.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "chart_unlink-nest.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "combos-nest_col_after.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "combos-nest_col_after.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "combos-nest_col_after.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "conditions-two.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "conditions-two.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "conditions-two.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "conditions_selected-alone.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "conditions_selected-alone.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "conditions_selected-alone.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "conditions_written-beside.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "conditions_written-beside.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "conditions_written-beside.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "field_moves-filters.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "field_moves-filters.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "field_moves-filters.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "field_moves-one.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "field_moves-one.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "field_moves-one.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "field_moves-settings.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "field_moves-settings.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "field_moves-settings.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "field_moves-tabular.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "field_moves-tabular.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "field_moves-tabular.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "field_moves-values.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "field_moves-values.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "field_moves-values.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "formats-o_bot_item.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "formats-o_bot_item.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "formats-o_bot_item.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "formats-whole.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "formats-whole.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "formats-whole.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "formats_columns-win1_cv_c_both_nox.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_columns-win1_cv_c_both_nox.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_columns-win1_cv_c_both_nox.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "formats_rows-d0_v__rpvy_tn.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_rows-d0_v__rpvy_tn.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_rows-d0_v__rpvy_tn.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "formats_rows-d1_r__rvp_o.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_rows-d1_r__rvp_o.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_rows-d1_r__rvp_o.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "formats_rows-l0_p__vrpS_c.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_rows-l0_p__vrpS_c.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_rows-l0_p__vrpS_c.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "formats_rows-l0_rs__rvy_o.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_rows-l0_rs__rvy_o.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_rows-l0_rs__rvy_o.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "formats_rows-pg_v__pgrv_c.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_rows-pg_v__pgrv_c.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "formats_rows-pg_v__pgrv_c.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "functions-average_after.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "functions-average_after.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "functions-average_after.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "group-numbers_fixed_grouped.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "group-numbers_fixed_grouped.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "group-numbers_fixed_grouped.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "grouped_slicers-timeline_years_1.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "grouped_slicers-timeline_years_1.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "grouped_slicers-timeline_years_1.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "header_labels-cmp_all_not_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "header_labels-cmp_all_not_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "header_labels-cmp_all_not_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "items_gone-page.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "items_gone-page.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "items_gone-page.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "join-dressed.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "join-dressed.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "join-dressed.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "label_formats-date_columns.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "label_formats-date_columns.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "label_formats-date_columns.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "layouts-columns_built.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "layouts-columns_built.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "layouts-columns_built.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "null_string-x_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "null_string-x_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "null_string-x_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "null_string-zero_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "null_string-zero_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "null_string-zero_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "off_base-percent_difference.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "off_base-percent_difference.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "off_base-percent_difference.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "off_refresh-button.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "off_refresh-button.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "off_refresh-button.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "options-ct.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "options-ct.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "options-ct.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "options-tie.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "options-tie.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "options-tie.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "pages-page_after.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "pages-page_after.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "pages-page_after.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "refresh-order_after.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "refresh-order_after.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "refresh-order_after.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "regions-blank_compact.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "regions-blank_compact.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "regions-blank_compact.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "regions-flags_off_compact.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "regions-flags_off_compact.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "regions-flags_off_compact.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "regions-no_headers_compact.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "regions-no_headers_compact.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "regions-no_headers_compact.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "regions-pages_over.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "regions-pages_over.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "regions-pages_over.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "regroup-dates.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "regroup-dates.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "regroup-dates.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicer_edits-add_beside_choice_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_edits-add_beside_choice_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_edits-add_beside_choice_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicer_filters-label_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_filters-label_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_filters-label_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicer_states-dates_gone_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_states-dates_gone_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_states-dates_gone_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicers-copied_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicers-copied_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicers-copied_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicers-label_other_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicers-label_other_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicers-label_other_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicers-page_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicers-page_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicers-page_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicers-timeline_beside_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicers-timeline_beside_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicers-timeline_beside_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicers-timeline_none_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicers-timeline_none_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicers-timeline_none_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "spill-column_after.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "spill-column_after.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "spill-column_after.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "three_fields-columns_compact_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "three_fields-columns_compact_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "three_fields-columns_compact_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "two_filters-label_top_before.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "two_filters-label_top_before.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "two_filters-label_top_before.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "ungrouped-blank_days.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "ungrouped-blank_days.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "ungrouped-blank_days.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "ungrouped-by_hand.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "ungrouped-by_hand.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "ungrouped-by_hand.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "ungrouped-filter_numbers.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "ungrouped-filter_numbers.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "ungrouped-filter_numbers.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "view_0.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "view_0.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "view_0.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "view_1.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "view_1.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "view_1.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "view_2.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "view_2.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "view_2.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "view_3.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "view_3.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "view_3.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "view_4.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "view_4.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "view_4.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "view_5.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "view_5.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "view_5.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "cache_0.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_0.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_0.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "cache_3.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_3.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_3.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "cache_unsaved.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_unsaved.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_unsaved.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "cache_on_load.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_on_load.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_on_load.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "cache_auto.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_auto.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_auto.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "consolidated.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "consolidated.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "consolidated.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "source_name.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "source_name.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "source_name.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "dates_1904.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "dates_1904.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "dates_1904.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_a_chain.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_a_chain.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_a_chain.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_a_pos.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_a_pos.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_a_pos.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_a_qnorm.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_a_qnorm.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_a_qnorm.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_numbers.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_numbers.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_numbers.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_u_pm.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_u_pm.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_u_pm.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_u_q.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_u_q.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_u_q.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_c_off_plus.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_c_off_plus.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_c_off_plus.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_calculated.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_calculated.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_calculated.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_win1_s_fn.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_win1_s_fn.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_win1_s_fn.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_items.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_items.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_items.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_words.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_words.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_words.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_letters.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_letters.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_letters.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_fields.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_fields.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_fields.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "names_fields_more.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "names_fields_more.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "names_fields_more.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "item_bool.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "item_bool.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "item_bool.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "item_bool_gone.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "item_bool_gone.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "item_bool_gone.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "item_error.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "item_error.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "item_error.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "item_blank_gone.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "item_blank_gone.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "item_blank_gone.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "item_number_gone.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "item_number_gone.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "item_number_gone.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "item_date_gone.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "item_date_gone.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "item_date_gone.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "items_long.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "items_long.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "items_long.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "items_numbers.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "items_numbers.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "items_numbers.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "shown_percentOfParentRow.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "shown_percentOfParentRow.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "shown_percentOfParentRow.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "shown_percentOfParentCol.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "shown_percentOfParentCol.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "shown_percentOfParentCol.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "shown_percentOfParent.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "shown_percentOfParent.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "shown_percentOfParent.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "shown_percentOfRunningTotal.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "shown_percentOfRunningTotal.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "shown_percentOfRunningTotal.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "shown_rankAscending.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "shown_rankAscending.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "shown_rankAscending.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "by_seconds.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "by_seconds.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "by_seconds.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "by_minutes.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "by_minutes.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "by_minutes.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "by_hours.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "by_hours.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "by_hours.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "format_blank.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "format_blank.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "format_blank.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "selected_label.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "selected_label.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "selected_label.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicer_shown.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_shown.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_shown.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicer_down.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_down.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_down.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicer_lists.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_lists.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_lists.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicer_missing.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_missing.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_missing.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicer_hides.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_hides.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_hides.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "fields_0.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "fields_0.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "fields_0.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "fields_1.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "fields_1.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "fields_1.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "fields_2.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "fields_2.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "fields_2.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "cache_options.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_options.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_options.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "cache_fields.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_fields.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "cache_fields.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "described.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "described.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "described.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "described_more.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "described_more.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "described_more.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "new_fields.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "new_fields.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "new_fields.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "new_fields_top.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "new_fields_top.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "new_fields_top.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "styled.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "styled.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "styled.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "styled_more.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "styled_more.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "styled_more.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "styled_last.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "styled_last.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "styled_last.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "slicer_locked.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_locked.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "slicer_locked.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    },
+    {
+      "file": "table_slicers.xlsx",
+      "steps": [
+        {
+          "op": "open"
+        },
+        {
+          "op": "save_as",
+          "name": "table_slicers.saved.xlsx",
+          "format": "xlsx"
+        },
+        {
+          "op": "save_as",
+          "name": "table_slicers.saved.xlsb",
+          "format": "xlsb"
+        }
+      ]
+    }
+  ]
+}

@@ -3,13 +3,14 @@
 `xlio.open` reads a binary workbook (`.xlsb`) as the xlsx file of the same workbook: each binary part
 is converted as it is read. `Workbook.format` says which of the two was opened, `"xlsb"` or `"xlsx"`,
 by what the file holds and not by its name. What it reads follows Excel's own files: the same workbooks saved by
-Excel for Mac in both formats, which xlio reads alike (captures `binary_twins` and, for pivot tables,
-slicers and timelines, `binary_pivots`). Where those files and the format's description, [\[MS-XLSB\]](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xlsb/),
+Excel for Mac and by Excel for Windows in both formats, which xlio reads alike (captures `binary_twins`
+and, for pivot tables, slicers and timelines, `binary_pivots`; on Windows `windows_twins`). Where those files and the format's description, [\[MS-XLSB\]](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xlsb/),
 disagree, xlio follows the files.
 
 ## What Excel leaves out
 
-Three things an `.xlsx` holds are not in the `.xlsb` that Excel for Mac saves of the same workbook, so
+Three things an `.xlsx` holds are not in the `.xlsb` that Excel saves of the same workbook, on either
+platform, so
 xlio does not find them there: a row's flag for showing phonetic guides, the id of a note (`Comment.uid`),
 and a form control's properties (`Sheet.controls`), whose shape is still in `Sheet.legacy_drawing`.
 
@@ -36,7 +37,7 @@ No file Excel saved holds these, so they are read as [MS-XLSB] describes them; E
 otherwise. Each is marked so in the source, where it is read.
 
 - the protection of revisions: `lockRevision` and the password of its own (`revisionsPassword`, `revisionsHashValue`)
-- a row that shows phonetic guides: Excel for Mac leaves the flag out of the `.xlsb`
+- a row that shows phonetic guides: Excel leaves the flag out of the `.xlsb`
 - page breaks a pivot table makes: `pt`
 - who may change a protected range without its password: the security descriptor, which is listed as not read
 - fonts condensed, extended or of a character set: `condense`, `extend`, `charset`

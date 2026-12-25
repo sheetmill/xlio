@@ -14,8 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   than the format), shared strings with their runs and phonetic guides, defined names, merged
   ranges, calculation settings, the metadata of dynamic arrays and rich values, and styles in full
   (number formats, fonts, fills, borders, alignment, protection, named styles, differential formats,
-  table styles, palette). Checked against the `.xlsx` Excel saved of the same workbooks (capture
-  `binary_twins`). The parts are converted as they are read, so memory stays flat, and what is read
+  table styles, palette). Checked against the `.xlsx` Excel saved of the same workbooks, on both
+  platforms (captures `binary_twins`, `windows_twins`). The parts are converted as they are read, so memory stays flat, and what is read
   and what it becomes both count against `ReadLimits`. A sheet's layout is read too: row and column
   sizes, outlines, views, panes and selections, tab colors, page setup, headers and footers, breaks,
   sheet and workbook protection, and the workbook's windows; and so are conditional formats and data

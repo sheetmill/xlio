@@ -1,0 +1,1678 @@
+# suite: windows_twins
+# generator: capture/windows_twins.py
+# method: the job beside this file (windows_twins.job.json) opens each source and saves it in
+#   both formats; the parts of each copy are then stored uncompressed
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ".",
+#       "list": ","
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Arial",
+#       "head_revision": 7.07001,
+#       "style": "Bold",
+#       "version": "Version 7.07"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Arial",
+#       "head_revision": 7.07001,
+#       "style": "Bold Italic",
+#       "version": "Version 7.07"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Arial",
+#       "head_revision": 7.07001,
+#       "style": "Italic",
+#       "version": "Version 7.07"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Arial",
+#       "head_revision": 7.07001,
+#       "style": "Regular",
+#       "version": "Version 7.07"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Bold Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.98,
+#       "style": "Italic",
+#       "version": "Version 6.98"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Cambria",
+#       "head_revision": 6.99001,
+#       "style": "Regular",
+#       "version": "Version 6.99"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Tahoma",
+#       "head_revision": 7.05,
+#       "style": "Bold",
+#       "version": "Version 7.05"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Tahoma",
+#       "head_revision": 7.05,
+#       "style": "Regular",
+#       "version": "Version 7.05"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Times New Roman",
+#       "head_revision": 7.13,
+#       "style": "Bold",
+#       "version": "Version 7.13"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Times New Roman",
+#       "head_revision": 7.13,
+#       "style": "Bold Italic",
+#       "version": "Version 7.13"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Times New Roman",
+#       "head_revision": 7.13,
+#       "style": "Italic",
+#       "version": "Version 7.13"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Times New Roman",
+#       "head_revision": 7.13,
+#       "style": "Regular",
+#       "version": "Version 7.13"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96,
+#       "usable_pt": [
+#        1920,
+#        863.25
+#       ]
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ".",
+#      "list": ",",
+#      "long_date": "dddd, MMMM d, yyyy",
+#      "name": "en-US",
+#      "oem_code_page": 437,
+#      "short_date": "M/d/yyyy",
+#      "sort_locale": "en-US",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "h:mm:ss tt",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       210.0,
+#       297.0
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "arrays.xlsx": {
+#      "bytes": 10609,
+#      "sha256": "7253679f527bcbb768720efda47ce1f23d11a9b938963a58ad6f0c26fdb412d8"
+#     },
+#     "bare-page.xlsx": {
+#      "bytes": 12496,
+#      "sha256": "b3efb0106d1c47c7cb4284650628cf9dcb866d2a39ea9190c21334425a0fd4ea"
+#     },
+#     "build_options-empty_off_before.xlsx": {
+#      "bytes": 11451,
+#      "sha256": "05a5990119deff89d64b3b8e647764e468e64a8e0246efd44f1b10c80b8ffe01"
+#     },
+#     "build_options-error_text_before.xlsx": {
+#      "bytes": 11919,
+#      "sha256": "4bb25d355b19ffdd0605f327eb16cf682944e1179b2c29aea4a8ff34ef066774"
+#     },
+#     "build_options-fn_stdev_before.xlsx": {
+#      "bytes": 11535,
+#      "sha256": "75c58f30e5f4e810ddc4ed25b7590b26980bad3d7f82ff9927227c3bf6257d6b"
+#     },
+#     "build_options-fn_stdevp_before.xlsx": {
+#      "bytes": 11491,
+#      "sha256": "9a9481a77a3c0801c1e1bab81820232458d45bc8abdbbdc220c777bf599904fc"
+#     },
+#     "build_options-fn_var_before.xlsx": {
+#      "bytes": 11461,
+#      "sha256": "12c703d7f6007c99ea3e718ef3ddf0f62032122fa2b540274d0ebf44f35b5d69"
+#     },
+#     "build_options-fn_varp_before.xlsx": {
+#      "bytes": 11455,
+#      "sha256": "fab37efda823bb71b9bdfb72fd18ab3bb6195caaa3ed858a019052e48c63ccce"
+#     },
+#     "build_options-merge_before.xlsx": {
+#      "bytes": 11654,
+#      "sha256": "0e37d65653cde4b3bfcc0febd9eb25b4b91c2abdd18ac911a02946ef7ef00b52"
+#     },
+#     "build_options-repeat_labels_before.xlsx": {
+#      "bytes": 11543,
+#      "sha256": "e522692441be49767e730349777dfeb2e81fdd92157f8a90e5507657cdb40bd6"
+#     },
+#     "by_hours.xlsx": {
+#      "bytes": 12389,
+#      "sha256": "21ac428bb4b40247cb5db29c89401a05263dda069cc9db843364280830c9bb9f"
+#     },
+#     "by_minutes.xlsx": {
+#      "bytes": 12390,
+#      "sha256": "a35b7def3a21705aa24b2f6c197aa18f32cca4fe53e32aba33439372948e8e56"
+#     },
+#     "by_seconds.xlsx": {
+#      "bytes": 12391,
+#      "sha256": "19612af3c82390321ebd0e90f4e4ee905606f01b40aaad97f3fbf43e52265efc"
+#     },
+#     "cache_0.xlsx": {
+#      "bytes": 11295,
+#      "sha256": "f2db027e22c899771e862aba65dfbafcf09acf10f09ad2c1126e328c0f103827"
+#     },
+#     "cache_3.xlsx": {
+#      "bytes": 11270,
+#      "sha256": "35426dfcd389b14b420d96d600afe3148e413b9d4436a3ad247ad1f147bc1ab3"
+#     },
+#     "cache_auto.xlsx": {
+#      "bytes": 11296,
+#      "sha256": "bda9f37f4f9570d61619b80471b1b98b4f4faee56e620b2a496affa3e802bfcf"
+#     },
+#     "cache_fields.xlsx": {
+#      "bytes": 11267,
+#      "sha256": "45c1f22936a33a26c58693bc492f295b82851610eb12fff688f45b4ecc5e5dd8"
+#     },
+#     "cache_on_load.xlsx": {
+#      "bytes": 11253,
+#      "sha256": "9559504fe47a87c00e0d02ae85a33374489fa8ff51ea3c3b2b56b3101ec161cb"
+#     },
+#     "cache_options.xlsx": {
+#      "bytes": 11317,
+#      "sha256": "e970fd0e23a6729ffa8ec1ca7e9629e23f28be985b56d983a421be62b81e5656"
+#     },
+#     "cache_unsaved.xlsx": {
+#      "bytes": 11252,
+#      "sha256": "12022004ee3afebc07cffd8ea581ea89ba3e94bc78f52a14ae0e84e0884c6e5e"
+#     },
+#     "calc-win2_w_show.xlsx": {
+#      "bytes": 11396,
+#      "sha256": "c32dc4b4a21b887e20c1fdbbb915d9ed5c793cd5fe0acfde5e894d9db7944e94"
+#     },
+#     "calc-win3_h_rc.xlsx": {
+#      "bytes": 11713,
+#      "sha256": "85319f41d928922ecd8f7509e1fcd2ae75f6c7bec106a51c598db5cef8f3eed9"
+#     },
+#     "calc_edits-item_add_shared_before.xlsx": {
+#      "bytes": 14282,
+#      "sha256": "655ec1c262095061505b2a7806b8617a002910556b4ddb91ba8d681393d60f62"
+#     },
+#     "calc_items-a_page.xlsx": {
+#      "bytes": 11176,
+#      "sha256": "48c15bcd1ec0394dfb5f2b5787ed5ec52a80a1eeee94dcafe5e9ed40c77e560e"
+#     },
+#     "calc_items-c_cnum.xlsx": {
+#      "bytes": 11163,
+#      "sha256": "3af8764f4ce4acd390fb344eb3cdcc9e7bdb27df7813fb7e37332c1d9224c4d7"
+#     },
+#     "calc_items-c_prod.xlsx": {
+#      "bytes": 11136,
+#      "sha256": "d1819033b6738df0a1943b3a59a57338c5bf39ecb5c808fb6061b717b5e6bb71"
+#     },
+#     "calc_items-c_subfn.xlsx": {
+#      "bytes": 11244,
+#      "sha256": "31d38d9e1edeaf0e5df15d821456a8e7759a1c6c809e065eced3933fc5232b31"
+#     },
+#     "calc_items-s_col.xlsx": {
+#      "bytes": 11240,
+#      "sha256": "4324643ed1d2c2cfabc13f3190ae6cf7b5b18b9b811a78eae964bf03835ae635"
+#     },
+#     "calc_items-s_diff.xlsx": {
+#      "bytes": 11120,
+#      "sha256": "a9fa4721974d7955912e2b5efef5d25a75c438a406a6a789a1ccc8c05147c22c"
+#     },
+#     "calc_items-s_index.xlsx": {
+#      "bytes": 11235,
+#      "sha256": "638061aa359460528c6f606b9daed8a32e5339b07c195104f50030ddd8153dc1"
+#     },
+#     "calc_items-s_parent.xlsx": {
+#      "bytes": 11270,
+#      "sha256": "ffb5ddce2a5639547bda24c66ebae812a659f769a266ee66c4aa60c2090cd4d8"
+#     },
+#     "calc_items-s_rank.xlsx": {
+#      "bytes": 11185,
+#      "sha256": "768bd9edcf9b14568102967abdaea547de442f576935ecded47e833ec618122e"
+#     },
+#     "calc_items-v_sort_rc.xlsx": {
+#      "bytes": 11333,
+#      "sha256": "7290fd5039605d1c38f420d7faafa73979971bbd5988d89430a8dd0f7bec1656"
+#     },
+#     "captions-column_property.xlsx": {
+#      "bytes": 24695,
+#      "sha256": "6d1664a373378ed8d98cd831dbc4c60540bfd69061b25da11717b4ad96b90ea9"
+#     },
+#     "captions-grand_property.xlsx": {
+#      "bytes": 24716,
+#      "sha256": "05adfe59396fb945061cb231802030ff44306e3cc2cbfaeb575e31d1da736a25"
+#     },
+#     "captions-row_property.xlsx": {
+#      "bytes": 24703,
+#      "sha256": "f929419965858c6d1f8ec4a4ce3739bbb4942098e570f6a2aa9e165670c7d2b3"
+#     },
+#     "cells.xlsx": {
+#      "bytes": 8281,
+#      "sha256": "49c9ca8ed71bb3978edd0ed408a1e3bdabd476ab68fd9e8b5d60b12134f9a332"
+#     },
+#     "chart_unlink-nest.xlsx": {
+#      "bytes": 16216,
+#      "sha256": "9a24faf64e7076e048afbe0fd762299ddbe240617c115ebcf6372cd6dde5a3db"
+#     },
+#     "charts.xlsx": {
+#      "bytes": 14013,
+#      "sha256": "bb93a602101985b397811c47eabab4a8787d310859591320e4974af5f663d14b"
+#     },
+#     "combos-nest_col_after.xlsx": {
+#      "bytes": 11729,
+#      "sha256": "2b947c030ccbbed65900c567489707f740e8b50731f6eec5a8919bdc87722daa"
+#     },
+#     "conditions-two.xlsx": {
+#      "bytes": 15619,
+#      "sha256": "38a392bc474ef2227e6f77ce04cb01ea8ad2c66332b274eafaee4af828acbcbd"
+#     },
+#     "conditions_selected-alone.xlsx": {
+#      "bytes": 14020,
+#      "sha256": "8d059d0cb944b5eb0c1915172a7402d001b872809aa969542264a8e1c62163d5"
+#     },
+#     "conditions_written-beside.xlsx": {
+#      "bytes": 16271,
+#      "sha256": "9cfa72b427b5746809079605e5c6155ea920f322d5957544b7fe09bfc505e646"
+#     },
+#     "consolidated.xlsx": {
+#      "bytes": 11318,
+#      "sha256": "47f41b56ddbc500fc11d50544747c0bc9a6d1895dd90f696978379afc0fc38b5"
+#     },
+#     "constants.xlsx": {
+#      "bytes": 7126,
+#      "sha256": "0b30a9bf3115bcc23d7be8d472287a6ad943bfdedcce280fd68feb5192783f7c"
+#     },
+#     "control.xlsx": {
+#      "bytes": 4903,
+#      "sha256": "7bd551980ec211b7577c1dc96880a49488e2b4ad68e9abfcbccda685e2a93cce"
+#     },
+#     "controls.xlsx": {
+#      "bytes": 13346,
+#      "sha256": "0d30a731ff3ef65597b6e72cf6d95c9ff4b37b12db54dfd438d1566cc2db88bc"
+#     },
+#     "dates_1904.xlsx": {
+#      "bytes": 14957,
+#      "sha256": "8cef66231dafa3bb441e16ed00cd95f9bc00f8350eec0fd82335ac22ec367131"
+#     },
+#     "described.xlsx": {
+#      "bytes": 11274,
+#      "sha256": "e125471d40e594cf4c3f108ca8a7ba30484b37a4db3fe996babb6fc096d2c749"
+#     },
+#     "described_more.xlsx": {
+#      "bytes": 11319,
+#      "sha256": "57392eba30929555eff64f70963e33c06dc84def99e8bd7d76e2815c453e8cfe"
+#     },
+#     "drawings.xlsx": {
+#      "bytes": 9010,
+#      "sha256": "aace5f046d372db38cacb6bbd71d7784252e2cd304a193f5e417dd5817efd60a"
+#     },
+#     "drawn.xlsx": {
+#      "bytes": 12440,
+#      "sha256": "a4c1beb2cb23f2e173590630d15060a3fb169978f4afac484941ef6aeae1c096"
+#     },
+#     "excel_tables.xlsx": {
+#      "bytes": 8680,
+#      "sha256": "5d64aa74291bb05635bd7be7f9ae89c0a3443cce53a4c52ab2c0d9bee47539af"
+#     },
+#     "field_moves-filters.xlsx": {
+#      "bytes": 13059,
+#      "sha256": "787a50d554d99348627386e0a18ac89f7f5a72246d6d37c3b7a71c205cc4f8c2"
+#     },
+#     "field_moves-one.xlsx": {
+#      "bytes": 14351,
+#      "sha256": "1bc70ba98f2730fbff389dc2cc8c1eced295bf8ac882dbdbcf531c5decc81bbd"
+#     },
+#     "field_moves-settings.xlsx": {
+#      "bytes": 13428,
+#      "sha256": "541bb0a4da7ef80a1039f354eeab96f41e520452a9f227c33ebacd5d5a585e31"
+#     },
+#     "field_moves-tabular.xlsx": {
+#      "bytes": 14525,
+#      "sha256": "60a346be430f3adc7963bfcc26824a65a67920a64bae31e2ef7e1618b67bcdb7"
+#     },
+#     "field_moves-values.xlsx": {
+#      "bytes": 13062,
+#      "sha256": "9d17bac4837bede45ef4eb1dea967212cbfb8d94fb009f07ab955ef0f5a01869"
+#     },
+#     "fields_0.xlsx": {
+#      "bytes": 11318,
+#      "sha256": "1c0e828c25d94e25c210f9e72d01d251d2fe7b4c2e6d6f7c9baa9c7feb65de86"
+#     },
+#     "fields_1.xlsx": {
+#      "bytes": 11311,
+#      "sha256": "d9f71c78798de84ceec7e239b268c5d2006a29a0e67e77770ec0db09323da242"
+#     },
+#     "fields_2.xlsx": {
+#      "bytes": 11340,
+#      "sha256": "15465029d6477b9345c7c6ff444693f4db95db1d03bbae5033d8dc9c058cf974"
+#     },
+#     "filters.xlsx": {
+#      "bytes": 21192,
+#      "sha256": "8295b4829961bc0a067b8f79d0c3833dc6d88a63cf371243afc0834b6dd4eff1"
+#     },
+#     "format_blank.xlsx": {
+#      "bytes": 12342,
+#      "sha256": "76285ebd2415ff33c8860493c2119b1e4bd8df5d5c3314610b592c4e00354744"
+#     },
+#     "formats-o_bot_item.xlsx": {
+#      "bytes": 12265,
+#      "sha256": "c4cb479296fcee464e88345858d967230212c7c73b3049838dc201105530cce7"
+#     },
+#     "formats-whole.xlsx": {
+#      "bytes": 12334,
+#      "sha256": "50435a3799921ae3f88444b0bac7ff2f76a5f50b928df41032dcb5c5aed61590"
+#     },
+#     "formats.xlsx": {
+#      "bytes": 10088,
+#      "sha256": "aac6558ef925c6854ab6ef0ed6d3ac464777e137986d5f233dab943d496c017a"
+#     },
+#     "formats_2010.xlsx": {
+#      "bytes": 7431,
+#      "sha256": "65064ef664bc7be0fb72c006bfcbe7166a7dbf74a78a930dbdb9f89406f49778"
+#     },
+#     "formats_columns-win1_cv_c_both_nox.xlsx": {
+#      "bytes": 11925,
+#      "sha256": "fb27fba4efdef96d494653c3c093b093f3ad673b9a8fdee35b7cf7d601b419ea"
+#     },
+#     "formats_rows-d0_v__rpvy_tn.xlsx": {
+#      "bytes": 11985,
+#      "sha256": "eb37637b041379c6d23921fb4c5c96e3c8e2ad039c5b9ead76bed1ec475467da"
+#     },
+#     "formats_rows-d1_r__rvp_o.xlsx": {
+#      "bytes": 12087,
+#      "sha256": "d05daec124d1765ff219c7ffc3985fd73f068aabe3524b6dcc648dd8e789ffef"
+#     },
+#     "formats_rows-l0_p__vrpS_c.xlsx": {
+#      "bytes": 11939,
+#      "sha256": "f21467f3406755762201f6b10ff42130ceaa7ee6e87e91d9a6d3d19e91fcd3fd"
+#     },
+#     "formats_rows-l0_rs__rvy_o.xlsx": {
+#      "bytes": 12005,
+#      "sha256": "88871e5dd43a2261d029f1e560f7c02cbd01aa8e0a079a837be2121b4fd0d7e4"
+#     },
+#     "formats_rows-pg_v__pgrv_c.xlsx": {
+#      "bytes": 11953,
+#      "sha256": "ea8298f84bd6c1eeffef7afedb56420f982e437cd0a811b8b42605878fc79e0e"
+#     },
+#     "functions-average_after.xlsx": {
+#      "bytes": 11426,
+#      "sha256": "3ff2aedb701c174f6c3d88f7a2ead40bc59ec83eb1e5e97e71169319d12624b8"
+#     },
+#     "functions.xlsx": {
+#      "bytes": 8784,
+#      "sha256": "484f777d57dc7c6570fa3952d0f3f931bc890107cd2f5d268302744a3159cacd"
+#     },
+#     "group-numbers_fixed_grouped.xlsx": {
+#      "bytes": 11619,
+#      "sha256": "b1f131987c445a35a358c69063545ffeb41631cf2fbe6dd0933a3f42cf8db994"
+#     },
+#     "grouped_slicers-timeline_years_1.xlsx": {
+#      "bytes": 16347,
+#      "sha256": "5f00ac2942fcfe193a2620c68aaf0bfd7faa3fafa59da77b9d38cf6507a55c40"
+#     },
+#     "header_labels-cmp_all_not_before.xlsx": {
+#      "bytes": 11744,
+#      "sha256": "dd35d71075180628d95cfd37670121ea118a592cb574935a0cd00c9d889a610b"
+#     },
+#     "item_blank_gone.xlsx": {
+#      "bytes": 11253,
+#      "sha256": "4c0adabfa84e0360cbb54303e5f25f1af848f93b6aedcee2abec8bc7cc471606"
+#     },
+#     "item_bool.xlsx": {
+#      "bytes": 11254,
+#      "sha256": "d20d5c4d4536e95911fd2dc9dafdd63acd588671ce9be482a4eb3ccc7c4506f6"
+#     },
+#     "item_bool_gone.xlsx": {
+#      "bytes": 11258,
+#      "sha256": "71c25e974d219899574422f6189e91676ca09b4f7cce9ae71900b8552ce927d3"
+#     },
+#     "item_date_gone.xlsx": {
+#      "bytes": 11280,
+#      "sha256": "9b921eb817def388485606d60da2544bbc78126abbe449f90edcf819a2618ca7"
+#     },
+#     "item_error.xlsx": {
+#      "bytes": 11258,
+#      "sha256": "7c742fc462e53438816af1c43652d643c9619f64369566b6fae0e7e689db9175"
+#     },
+#     "item_number_gone.xlsx": {
+#      "bytes": 11267,
+#      "sha256": "4530d7c23f3ba5c26fac4b0a59dc78a3f23494001b2294729bfef740a11c9a78"
+#     },
+#     "items_gone-page.xlsx": {
+#      "bytes": 10717,
+#      "sha256": "94991088ddb55e9e3df86a8801ab9f53ef2b52ed2e9e00cbed16d9d515f65879"
+#     },
+#     "items_long.xlsx": {
+#      "bytes": 11263,
+#      "sha256": "427ec0d609c3a0a3b14ea130b308a76c9823159a1e7896c16ef88228b4c24e89"
+#     },
+#     "items_numbers.xlsx": {
+#      "bytes": 11254,
+#      "sha256": "8dc9a7be8872b7dd0eed9091b57921b2fda277b148ae3d7e80e8d498a3478a96"
+#     },
+#     "join-dressed.xlsx": {
+#      "bytes": 13310,
+#      "sha256": "960535cf11b83d8c1599c2e1eb3ed9180e0887a6c942d7185b2b83cb3cd0edbb"
+#     },
+#     "label_formats-date_columns.xlsx": {
+#      "bytes": 10026,
+#      "sha256": "b9efc1d8ef7518762adbdc001445747f88cceeea9ddb0b5f9e4b47ba7039d0dc"
+#     },
+#     "layouts-columns_built.xlsx": {
+#      "bytes": 11378,
+#      "sha256": "3cfb8bb0f72d88fca28c01638a87d8c6ba2a8e4951df83a405f514aacbf980c5"
+#     },
+#     "links.xlsx": {
+#      "bytes": 6525,
+#      "sha256": "02164d4371c54c163d27eb8d6c90a85912891554d1ab70efd86a479f1a2b429a"
+#     },
+#     "locked.xlsx": {
+#      "bytes": 4933,
+#      "sha256": "04bdf3fa491c114e41ec2613916bf589579d088096000b2ad1a08491eae3dd84"
+#     },
+#     "locked_strong.xlsx": {
+#      "bytes": 5063,
+#      "sha256": "3a15627f238ae28c5950df2eab9048e08843012ab8bfa148e0c5f73caa9956e2"
+#     },
+#     "names.xlsx": {
+#      "bytes": 13205,
+#      "sha256": "2ba9d776439cc27216c55ce84ee0e96196df71a1068ee46df5357b7b8de8160b"
+#     },
+#     "names_a_chain.xlsx": {
+#      "bytes": 11154,
+#      "sha256": "e19b87371242c620497aaeb06a3237c934d7f97837ebee2821977aa15f09ec55"
+#     },
+#     "names_a_pos.xlsx": {
+#      "bytes": 11117,
+#      "sha256": "d8621d8c90d0a678894723e5c7f673a7c43e5aae7660d8530fdcb2cb27899927"
+#     },
+#     "names_a_qnorm.xlsx": {
+#      "bytes": 11102,
+#      "sha256": "6aef371c91820254b871ce96610754080f65b948ef9c3d26feca1faf9dfd0412"
+#     },
+#     "names_c_off_plus.xlsx": {
+#      "bytes": 11100,
+#      "sha256": "6d412e86136077b85f11781b815b5738c6b957a18d11d5ac07775936ed305e35"
+#     },
+#     "names_calculated.xlsx": {
+#      "bytes": 13532,
+#      "sha256": "baafa93cd11234ea129ca1b98b470f951ce5f346bc93955176c9d7dd47e5e008"
+#     },
+#     "names_fields.xlsx": {
+#      "bytes": 11407,
+#      "sha256": "bfe5b448e7f6617c420e36796a755d8518d7a4ad0c0a0b075f34c194a2443ea6"
+#     },
+#     "names_fields_more.xlsx": {
+#      "bytes": 11410,
+#      "sha256": "e8236a510a5cd5843a3773f39df3095f69fcd380f2feb833b58100045a3dde72"
+#     },
+#     "names_items.xlsx": {
+#      "bytes": 11135,
+#      "sha256": "336a9ea8f65fa79b2e082083589a5b81f8ffec02f5cf722df11f55206afbdd79"
+#     },
+#     "names_letters.xlsx": {
+#      "bytes": 11137,
+#      "sha256": "73502fd22199aab4ec3fe97870da607a08c7fe95fd11eb8cd3954d4d65deb114"
+#     },
+#     "names_numbers.xlsx": {
+#      "bytes": 11034,
+#      "sha256": "86db2d340ce2acaaa794fdfc158e4b34895495474a94b52d317dab5c2528bb19"
+#     },
+#     "names_u_pm.xlsx": {
+#      "bytes": 11103,
+#      "sha256": "10dabf659c6338812508af8d8910aacc862f35363d45cdae1e97332f8da1d2e8"
+#     },
+#     "names_u_q.xlsx": {
+#      "bytes": 11101,
+#      "sha256": "5e6e93df961fdffafe7a511b10dd43dc7ac7ee38f788a55d900a0858c0e4e55b"
+#     },
+#     "names_win1_s_fn.xlsx": {
+#      "bytes": 12518,
+#      "sha256": "800dd752fde55e141626ee73e85e093e84397802df6afa45a8665dc81381054e"
+#     },
+#     "names_words.xlsx": {
+#      "bytes": 11127,
+#      "sha256": "3055b882a7f29143e226ffa3bb2adb4d5e67aca4dafd38f72ebb3a10f1a83e6c"
+#     },
+#     "new_fields.xlsx": {
+#      "bytes": 11268,
+#      "sha256": "c374fe93478819594dc22f96fdc382d917313d5a5735531ef7fa3706f220c8d2"
+#     },
+#     "new_fields_top.xlsx": {
+#      "bytes": 11257,
+#      "sha256": "c29d1899875290a49e41274446b649d53dac9e6b4ec69f23a6af685df1f1805e"
+#     },
+#     "notes.xlsx": {
+#      "bytes": 7749,
+#      "sha256": "12513a61ee88cd728787d9536d06d9c9018258c615bb2bd13a219411ad1fca75"
+#     },
+#     "null_string-x_before.xlsx": {
+#      "bytes": 11465,
+#      "sha256": "d5372495cf2c1fc9533040bef3568557be9931e21fe69654b147641afa954b4e"
+#     },
+#     "null_string-zero_before.xlsx": {
+#      "bytes": 11450,
+#      "sha256": "a990f15e001b921a2f54b8a71d5ef712c44555271348eeb49ef2e4352a20e805"
+#     },
+#     "off_base-percent_difference.xlsx": {
+#      "bytes": 13467,
+#      "sha256": "ba9da7614ce5b60bb267c992c151faccf6829510529ea29aaa2445c7d38629bb"
+#     },
+#     "off_refresh-button.xlsx": {
+#      "bytes": 13439,
+#      "sha256": "bdc5b3f6eb622bad979391f8bc1b568dcc098975c959c8b047c18c9cc113eabd"
+#     },
+#     "options-ct.xlsx": {
+#      "bytes": 11751,
+#      "sha256": "48026733f9311cd99144caa87b7e439f27ca6594bce05840df4c8e8ad21e4dd7"
+#     },
+#     "options-tie.xlsx": {
+#      "bytes": 11089,
+#      "sha256": "382cfc6a50744d3e98597aae5e5d4e863c53434b77ba7a237ffc1e2ee3e0e187"
+#     },
+#     "pages-page_after.xlsx": {
+#      "bytes": 11468,
+#      "sha256": "a518c835754202635d141cb50e4fff75e3b1157eeb998b762663f015def27208"
+#     },
+#     "palette.xlsx": {
+#      "bytes": 5358,
+#      "sha256": "a5f32f6530e626edccc22823a9262a754b260672b8ee0b9b356d9c7655871805"
+#     },
+#     "printing.xlsx": {
+#      "bytes": 22742,
+#      "sha256": "45e54768b0266733015ea120955c549bcf4c81e28f81be4e1b8d71541b5f9033"
+#     },
+#     "protection.xlsx": {
+#      "bytes": 14324,
+#      "sha256": "9724d177a48df0a7ef37bea2f7a6f2ebb7c9be6c09ed42a9c6ccddc8534ffd59"
+#     },
+#     "references.xlsx": {
+#      "bytes": 13568,
+#      "sha256": "886f6b491cbd0b534bf02b82f1b612eb70c6a5c2f97b40bed9261b59dadbdbe1"
+#     },
+#     "refresh-order_after.xlsx": {
+#      "bytes": 12236,
+#      "sha256": "d44ce1a797cdded77c04e674a52999d2af8a7d45e9ee1507a896f1a27bb00eb1"
+#     },
+#     "regions-blank_compact.xlsx": {
+#      "bytes": 13743,
+#      "sha256": "bc63a2684bee34484cf9ad1a5800d111fb888bdbf2b692f2faf7f7a9e5730b19"
+#     },
+#     "regions-flags_off_compact.xlsx": {
+#      "bytes": 13665,
+#      "sha256": "27768129f0e11c509e870592957cec4720a670db79ad7600f0e7a90abfc99418"
+#     },
+#     "regions-no_headers_compact.xlsx": {
+#      "bytes": 13636,
+#      "sha256": "1f171640ef498ea0bb5335ed2ee53a9416ec17505df8fe0be5e4c911f3afe2b8"
+#     },
+#     "regions-pages_over.xlsx": {
+#      "bytes": 13829,
+#      "sha256": "aa2c1f25e6398901a4db167a9160654bdeb186f0a52a48d9567e2136d96d4dbb"
+#     },
+#     "regroup-dates.xlsx": {
+#      "bytes": 14949,
+#      "sha256": "0480bc76fcddc03e69e199207b75994ae42a4be7e502b74f9a4caf0b215588be"
+#     },
+#     "selected_label.xlsx": {
+#      "bytes": 11378,
+#      "sha256": "e42ccea53d02624bd83a2016dee008f5cd75f8add8217f3547549035debda503"
+#     },
+#     "set_filters.xlsx": {
+#      "bytes": 266367,
+#      "sha256": "440d4f86acba3945b6bb4918a0b8f6c85b13428b17598504d3a1bfb7d6bbc251"
+#     },
+#     "settings.xlsx": {
+#      "bytes": 5026,
+#      "sha256": "ea738bfcf581686dd7745c873adbc40a1303ca720d3a5f4141ff8ff6993d24d0"
+#     },
+#     "settings_more.xlsx": {
+#      "bytes": 6558,
+#      "sha256": "46c8902f52a508f265d50fdafa1922517ffdd4d5c4ee0918d83813a48352b9fb"
+#     },
+#     "shape_text.xlsx": {
+#      "bytes": 7965,
+#      "sha256": "7fa15d7626580fea11a520e987389c9c31f685755aca3d08d6554b54d6fc6c6e"
+#     },
+#     "shapes.xlsx": {
+#      "bytes": 8811,
+#      "sha256": "d728fad181b72758c9ea1c8ce6790c5a7bb97a5a360cbda7f608bdbc377b782f"
+#     },
+#     "sheets.xlsx": {
+#      "bytes": 13165,
+#      "sha256": "23b065070eff10199936968f25b29423eaee04bc8a89b2e0071044a88314bc8f"
+#     },
+#     "shown_percentOfParent.xlsx": {
+#      "bytes": 11185,
+#      "sha256": "5c849f73b1588b08dc73decfc39c819ebe0c51e9ce9f7dc20421ad7ce5c9755a"
+#     },
+#     "shown_percentOfParentCol.xlsx": {
+#      "bytes": 11186,
+#      "sha256": "281468206d583cf684c2c4982191c5e5c80cae9af57f871ddec1918fb3e5176d"
+#     },
+#     "shown_percentOfParentRow.xlsx": {
+#      "bytes": 11186,
+#      "sha256": "9b1ca6573ec72f1d22c9b85ca7414daa877255b341134f26afd62f323c126755"
+#     },
+#     "shown_percentOfRunningTotal.xlsx": {
+#      "bytes": 11191,
+#      "sha256": "fdd5a806152be53aa76b12911a35281bf273d4e1f53c406887a1eba41a784d83"
+#     },
+#     "shown_rankAscending.xlsx": {
+#      "bytes": 11184,
+#      "sha256": "cf13fffd054772f10ff7dc83f4f41ce31e93bd2e8987710c27612382dfb7e5f9"
+#     },
+#     "sizes.xlsx": {
+#      "bytes": 8307,
+#      "sha256": "934a215f622b9b3b9e190601158bb59d98a4210f92f24824ad64b91232762843"
+#     },
+#     "slicer_down.xlsx": {
+#      "bytes": 14355,
+#      "sha256": "f1e8dc392be74be51f65d80a054cab43f5edf5619013811acd07dd6732eec895"
+#     },
+#     "slicer_edits-add_beside_choice_before.xlsx": {
+#      "bytes": 14161,
+#      "sha256": "e889bb29b8d0a8dea906b1411fd8ec3f05b9cb621c0e3f1acdf2d143e9c8d623"
+#     },
+#     "slicer_filters-label_before.xlsx": {
+#      "bytes": 14341,
+#      "sha256": "2e5231e1c699053a7d4c38ad60f940820df7b32197f4561b5c9206be367246d3"
+#     },
+#     "slicer_hides.xlsx": {
+#      "bytes": 14412,
+#      "sha256": "15a3456a199f539298a99b6c6d2a9f6f1ff2e59ac2805b717f34297a535ba89d"
+#     },
+#     "slicer_lists.xlsx": {
+#      "bytes": 14366,
+#      "sha256": "ea8e3e862e015bb163bb410efe542452be53d78616df60226a4f00a9bfef4457"
+#     },
+#     "slicer_locked.xlsx": {
+#      "bytes": 14338,
+#      "sha256": "777c4a3dab29d5f187dd3b8e707ff0339258d884b177963b1f40aeddc880c85c"
+#     },
+#     "slicer_missing.xlsx": {
+#      "bytes": 14338,
+#      "sha256": "6ff0e92122619cd5c0c46e4e4b9a2f5d670049d94e9238e7e5686c5f34067806"
+#     },
+#     "slicer_shown.xlsx": {
+#      "bytes": 14366,
+#      "sha256": "c65459d0727bda59b09614bb301d0805639c103be563cdeed9c10822c68bbec4"
+#     },
+#     "slicer_states-dates_gone_before.xlsx": {
+#      "bytes": 14737,
+#      "sha256": "f64a2ddea0d3e5adeb9d6d7d3040cd31a549d9b73232fe3b06cfb0b4fb557739"
+#     },
+#     "slicer_styles.xlsx": {
+#      "bytes": 14427,
+#      "sha256": "5e35943b8f3b4ee915c945042d08154710fc21906b665159e562ce55e82f444d"
+#     },
+#     "slicers-copied_before.xlsx": {
+#      "bytes": 20160,
+#      "sha256": "f844a39293e5e098274daf24cb93250c590aa4ffb3c2d15fd55dbfff58ed7941"
+#     },
+#     "slicers-label_other_before.xlsx": {
+#      "bytes": 14282,
+#      "sha256": "85d20e727a4d8a289107897415277fa3f37ee25ad82d50faa57b1eb5c21c6160"
+#     },
+#     "slicers-page_before.xlsx": {
+#      "bytes": 14327,
+#      "sha256": "f3070da7c1fa9b206a0c3e7398dd2926c8f2363d9df0b77b073fa79f8662e24d"
+#     },
+#     "slicers-timeline_beside_before.xlsx": {
+#      "bytes": 18298,
+#      "sha256": "a546d841ce1da849257e2f42935fbf9076d9538dff63258d42f7f9898aeef1c2"
+#     },
+#     "slicers-timeline_none_before.xlsx": {
+#      "bytes": 15661,
+#      "sha256": "cead90cab40ea0ffafb10ae9275178d8b49745ae5bb71124c7f39f7f87fe17be"
+#     },
+#     "small_window.xlsx": {
+#      "bytes": 4923,
+#      "sha256": "db090c5ca4c7b1a24c89f796922c601743f6aa494c834b50d943e57ccc67951f"
+#     },
+#     "source_name.xlsx": {
+#      "bytes": 11238,
+#      "sha256": "505fe6a0ecc8d677e07a4686406d527e0e3db1806e7c84e9defdeb695e99463b"
+#     },
+#     "spill-column_after.xlsx": {
+#      "bytes": 13207,
+#      "sha256": "aa54859bc82f83b47f7c30989643425f3ae48132785ea925a0eb47a662da3531"
+#     },
+#     "styled.xlsx": {
+#      "bytes": 11267,
+#      "sha256": "4b08e6a92b163b5a95938f30ce684d4412939c83ea304d5b5ec8e1a25dd6817e"
+#     },
+#     "styled_last.xlsx": {
+#      "bytes": 11258,
+#      "sha256": "4b7a0c1f68ed4152f662cb770c7af171223cbbce178e42136d4849960e2a0bc1"
+#     },
+#     "styled_more.xlsx": {
+#      "bytes": 11259,
+#      "sha256": "ffb7cebaeb2e8098a88c6bf8e7c4c77359ce9576982d2ffc57e9344aebe4c89b"
+#     },
+#     "styles.xlsx": {
+#      "bytes": 9009,
+#      "sha256": "8d96ac8c3f93d7207a7804c3af66e8548626daf12d671c501a4a170a2578fe7d"
+#     },
+#     "table_lines.xlsx": {
+#      "bytes": 6246,
+#      "sha256": "d4d26a8d8acb1dba3aeb3161d785cbca2be02087882f0e7b9e8f447c929827f8"
+#     },
+#     "table_slicers.xlsx": {
+#      "bytes": 8640,
+#      "sha256": "966936cc46f96e133b1bfae54cf8a7ef249ce4d9c6dc2e009123261dbd6fb7d6"
+#     },
+#     "table_totals.xlsx": {
+#      "bytes": 6951,
+#      "sha256": "aeab49ec78c5e71e2bc107c99c39749d8d7c95b75889559ef4a8883674f9fefe"
+#     },
+#     "table_worked.xlsx": {
+#      "bytes": 6659,
+#      "sha256": "7bc5e963b83b24daaf788ecbd3bf3211edbf7d6a21a2c9d00f6b774514583698"
+#     },
+#     "tables.xlsx": {
+#      "bytes": 6506,
+#      "sha256": "2afe48a4c31eb5d6b2f0d53f662c56767a560c2f5c40e97a629750c3c5408787"
+#     },
+#     "threads.xlsx": {
+#      "bytes": 8414,
+#      "sha256": "25dc9753020410b0963fe3920b4dceb201cc5bb1522ba02e66adb90c4cd057b4"
+#     },
+#     "three_fields-columns_compact_before.xlsx": {
+#      "bytes": 12001,
+#      "sha256": "dbb312707c37963950a4b9f54832b56c6cea68bdc4b722166cde2030b3c268fb"
+#     },
+#     "timeline_styles.xlsx": {
+#      "bytes": 6516,
+#      "sha256": "956c9a7a92bf6caf10c0ffd86024f1c3c10913ed132872412c03e2afcda93fba"
+#     },
+#     "two_filters-label_top_before.xlsx": {
+#      "bytes": 14349,
+#      "sha256": "63c27d9422d64f40213d7521b0d4d2f2c11f79497701dce11fc90f221c8e87f8"
+#     },
+#     "ungrouped-blank_days.xlsx": {
+#      "bytes": 11578,
+#      "sha256": "7044bf74a32421d89d25e0c76e46e7482dd28b9d63d71b7b98803e6f4ccc3fe5"
+#     },
+#     "ungrouped-by_hand.xlsx": {
+#      "bytes": 10150,
+#      "sha256": "43208cbdbc3d14829461ae9a3eb784dce484d7758640d3041c07c685a6c1e3ea"
+#     },
+#     "ungrouped-filter_numbers.xlsx": {
+#      "bytes": 13190,
+#      "sha256": "2f1c1ae6cce1dfbc79da7e179920635fac0da410b29770a11cb0c2abbd4a5185"
+#     },
+#     "validation.xlsx": {
+#      "bytes": 7977,
+#      "sha256": "2228629cce3bd47e0642f64eb0bbdfb134bdc482e53effc2937e00ddd96e0fc6"
+#     },
+#     "view_0.xlsx": {
+#      "bytes": 11423,
+#      "sha256": "59b280f1d1d8815293175059fb6aeaf59c574b2d1735504cf4fdb64bfa81a63e"
+#     },
+#     "view_1.xlsx": {
+#      "bytes": 11415,
+#      "sha256": "c7a94b4a401ca6ee6171d9091d0eb2b231fdd9297e3746c1131ac8e38cffad17"
+#     },
+#     "view_2.xlsx": {
+#      "bytes": 11414,
+#      "sha256": "1871b933742558d17b48664f478b09f9502eda32d3e2ad2d93dd76c434d669c1"
+#     },
+#     "view_3.xlsx": {
+#      "bytes": 11427,
+#      "sha256": "d99e03e3f869be743edfef5624c8e6257e209e8d390207de541ffb1182e293fa"
+#     },
+#     "view_4.xlsx": {
+#      "bytes": 11357,
+#      "sha256": "6c42bd4a79cfcdfb19ec9890f34e0db34dcfa2e1b4e4b551f700d7c48c407644"
+#     },
+#     "view_5.xlsx": {
+#      "bytes": 11355,
+#      "sha256": "dcf081012d86babde161bf9ff723f75c0a7021c094c883b1c22e52eede3af5ef"
+#     },
+#     "views.xlsx": {
+#      "bytes": 17498,
+#      "sha256": "191a3eef08cbbe15668a5d2fb26abe7f0bb23d54ae720528d50dd0d3c2796ac3"
+#     },
+#     "what_if.xlsx": {
+#      "bytes": 5827,
+#      "sha256": "13b9e4ca7cdcdf8fce1d50d2254903f3514fb7df8780ed4b00a146b9a9f41c0e"
+#     },
+#     "windows.xlsx": {
+#      "bytes": 5880,
+#      "sha256": "355f5033fc502861121d79b3a9f591fdc3b4db1fbadf413e296f17e3376684d7"
+#     },
+#     "words.xlsx": {
+#      "bytes": 6168,
+#      "sha256": "6a04a8742dfdf2efdcbfa26a75196ae13f16d73425144ae4fb86a754bbd9304f"
+#     }
+#    },
+#    "job_id": "xlio-20261225-100906-windows-twins",
+#    "manifest_sha256": "4b7087c83833afb1ceab83fe95fa2d71b2651fea35b35686087ef5755311658b",
+#    "runner_version": "0.1.135"
+#   }
+case	kind	file	value
+cells	outcome		saved
+cells	file	cells.xlsx	5cf02dc4a9ae60544dc164639143c9fdb00f5888408717c45c4d9fc462fae71b
+cells	file	cells.xlsb	7c63b8f6bc0e01032c6084cae90577402c958d9df7ce897e43e290a72a1d14e5
+functions	outcome		saved
+functions	file	functions.xlsx	6948ccfc8043b191b7832c98c728a7b5454c5a1381de5f167aecdebf4790ddde
+functions	file	functions.xlsb	9859382393fb811e5bdcc276213510adaa67d9dc7fbe82bebebe473efa2ba5c5
+sheets	outcome		saved
+sheets	file	sheets.xlsx	559a289d22c8cf9f4dad8a877477323cb4b37ac5715d031ee55dd91a20360220
+sheets	file	sheets.xlsb	73989fd65dd0c60d78f59fc9738cc6982293143a149a83c8bb22a2651401738b
+references	outcome		saved
+references	file	references.xlsx	2228f161109610c21f9427641d240640e636116898c03730ac8a6fd8f393360a
+references	file	references.xlsb	54d0c54a487c85563a354b10b5e60c38b6949a439941a287642c9e6761815032
+constants	outcome		saved
+constants	file	constants.xlsx	d6b073b05a81ace6211d8001712f1a0a6492773d636f06cf53f03d794e0fd13c
+constants	file	constants.xlsb	af4f878568df74a6f19c36ccf20eaccf4f638d5b2a8de72b8fc547b28c2688ab
+names	outcome		saved
+names	file	names.xlsx	a6560454648782d4742e1f4a4ed2dbeb64b0e4d6a6743dc85f4acd7b8ed1de4d
+names	file	names.xlsb	bccadd8bc60467913ec29c7ab6608a1d2ef4608da05974e2fbc502d3e926798f
+arrays	outcome		saved
+arrays	file	arrays.xlsx	c1850bd60284d2681f5e82ee071fe557afcf522a9d17da466b640a5389ad44bb
+arrays	file	arrays.xlsb	f30c4366fe1a3f12c46522e1653ad6e5b9555748b7714467c62b31777c70575f
+tables	outcome		saved
+tables	file	tables.xlsx	4289c8ea97a568b636c41e4ea8d793ba353ee823843932672ee2016ca0939118
+tables	file	tables.xlsb	d64f188cd42de1805e4b42c2db99ffc3ece13c61cd71460d1dd106c021aad594
+settings	outcome		saved
+settings	file	settings.xlsx	725c5607515c78c7a05740e2ab4ca912c7a38c9d90674da13cdf31be36f47a8f
+settings	file	settings.xlsb	77bc20f9e3367882815d865202a0a5ba33ffab0218570782ef4a211f7f4bba15
+styles	outcome		saved
+styles	file	styles.xlsx	9f50268fcd373b1ce1095db9e9028922bcedc72b5f44febb5843937b0a49fea0
+styles	file	styles.xlsb	6b72ecfa9df8e42831c8819723fba943ac3b505205598c55d566dca92012927c
+palette	outcome		saved
+palette	file	palette.xlsx	288bbb7f4ef9b87f2f6e9776ea25d812e8e006a7dbef48f127841cc06a9f708f
+palette	file	palette.xlsb	7560369872db542dd9ba89e80af52d9476725de612c111ec67fa14ba53741cdd
+words	outcome		saved
+words	file	words.xlsx	2ec5e78486950a7f5d9022941ee1216d72487d0c9253873d4c8066109f34b3cb
+words	file	words.xlsb	4fc1fd6c79a501866fe1cc51b0aca620ca3d7bd0bbd340a609a3838389164328
+what_if	outcome		saved
+what_if	file	what_if.xlsx	e87998515c38dab1aa67105f2ab6e2c12d0f47e83c2b6fea8e2c32aa47203e54
+what_if	file	what_if.xlsb	08b9dbec22a6ac3108570225a3fa038c9fd64da1a6a39eb703de69248d0f9fd3
+sizes	outcome		saved
+sizes	file	sizes.xlsx	a754845d765dfe9cb242936ff21723007eae424ac28550ffc4ddd231a656e824
+sizes	file	sizes.xlsb	df952ef2eeb10fb674f8fe9ec883381302ebaf6ab9b8e7a4f8e6be96ad1be9f9
+views	outcome		saved
+views	file	views.xlsx	99c0cb8bfda4aa9791c145469e2bf41a92c9973dc86084b109df9003418dae31
+views	file	views.xlsb	1bd8d94e11a344baf67d770e1f5ba5c8f3bc0d72ad2640810adbffe871617ba1
+windows	outcome		saved
+windows	file	windows.xlsx	7f1b1dbb9b5766f0df46ed6a8afc2099b005d5d00cc889eabd8f019727807e91
+windows	file	windows.xlsb	f69361da356b96a04917354f29061eeaca12a8cada7fd72f62564d3fa97177d4
+small_window	outcome		saved
+small_window	file	small_window.xlsx	c7f3f25f3771d32701962426c26fa98dba6af885cdaa781a5de8edaeebd22913
+small_window	file	small_window.xlsb	b5901646ebf4abf8543caffe0bfd4e7d59c6b244ec243a4d51d9e87a50e102aa
+printing	outcome		saved
+printing	file	printing.xlsx	10dcb85d99c2faf9f38fc1c4b3288c23dec66bb4cb0832a1fb1dd39daab9e0ba
+printing	file	printing.xlsb	fd053e187051d8252a4cf704e866d6501d12e8d15543997bf0256d710268a459
+protection	outcome		saved
+protection	file	protection.xlsx	e4e6076d9c7c685e43f92c3667cbbdfcd8ee4e429174f2ba2689216e45d9c40e
+protection	file	protection.xlsb	47c02a2191281d5cf8be32b0ce65c247b9e32bcdcc86e914dcdd7fa7fe9864be
+locked	outcome		saved
+locked	file	locked.xlsx	88e6170cfc77de4f12429ee9576af6c5be1b12e7a6266dfaff9b76b72d3be589
+locked	file	locked.xlsb	f655545c88af76a53067cb4d832d00747d833ef8cd239780942e86325ddf96c8
+locked_strong	outcome		saved
+locked_strong	file	locked_strong.xlsx	03266e8640d11a6f25887028287a1d42ef84ab48cd4f5b17a226d73b1170d1cb
+locked_strong	file	locked_strong.xlsb	7892737d21fc6fd9644e57314c085b906384a8fe7d35eeef2d68a51544e7152a
+charts	outcome		saved
+charts	file	charts.xlsx	bc08abe6ebf7cbd5e53b1327b54f9ebbaa7797136e10d4fe7a7204f0f44add02
+charts	file	charts.xlsb	1ff1e8dea7d13d34ecf048f28d7ef8b2292a892237a04acaf4b251fbd0073a12
+formats	outcome		saved
+formats	file	formats.xlsx	424076e16a9109a7389120ad4e4b6576e336707cba5085691dbaa249f6f9b65d
+formats	file	formats.xlsb	b1235afca74fda561937b0c11dd11ab039059c9acce9fd367e4699d21e4b5dc4
+formats_2010	outcome		saved
+formats_2010	file	formats_2010.xlsx	08659181b5f81f59a566c9ab1a0ad9ee6fae6a85aa71e8d0a546ea21bb79e7f5
+formats_2010	file	formats_2010.xlsb	87490678674ad375326662ba33e54629e18d98ef170c02fcdd967d780f89cd1e
+validation	outcome		saved
+validation	file	validation.xlsx	1e7fea3ee34334a68a8e2129991d6ec856c70de8aeabfc14ec0a8666d29788c0
+validation	file	validation.xlsb	bf05cf137a69cb63c2d5379a79d194760821cd6809b4f93b95938dec67c030aa
+links	outcome		saved
+links	file	links.xlsx	3a8038d43b9f2010ac5123ca57713c8f1aeae01783eaf4eb5174ff0ca5b8d480
+links	file	links.xlsb	de54a245f575aa48c693311b33ca184fb9ac9fe4b74b15d0b99e4f5bb0d607ea
+filters	outcome		saved
+filters	file	filters.xlsx	29a7fd8ebfa070f7eada86f286063a9db569e7ef69d050ba8c730f4e22682e74
+filters	file	filters.xlsb	9bc258f6d16e91ee70290cae0282303919473ecb840d46c85763c1330625b1f2
+table_totals	outcome		saved
+table_totals	file	table_totals.xlsx	bdc03a47e7b718de1fbf962414565518a9ee21942c7f993e92be9efc7cc10100
+table_totals	file	table_totals.xlsb	2c107cc20a9e0558fff577f0c28672a8cac8574ec3eeff511a3a3aa04aa02b7e
+table_lines	outcome		saved
+table_lines	file	table_lines.xlsx	6910d19a28468b23fba18d03a5404ed64fcebc30ad467cc9aa96bf24f44c8a4f
+table_lines	file	table_lines.xlsb	5117b8f4de6d3ca2e939a003eb0c3a4a0df8bde8d7df14d1bc35fb6bf01b128d
+table_worked	outcome		saved
+table_worked	file	table_worked.xlsx	fcdb53a77dc0280c7be1b82834b729b5d75babc670e5c0c7cd17ee0a0df38e43
+table_worked	file	table_worked.xlsb	1c886cdd8c3b4755aa523769b5e9ef14db266ab9165fdf2af43a815555044e0b
+drawn	outcome		saved
+drawn	file	drawn.xlsx	bdd0ee48b9818677f3d42f43be81b5b64956da3e16b11a4100ddddfb7d7d2d28
+drawn	file	drawn.xlsb	99e82cc4a79c5114db3c26a88fcbdcdba07b8817b4b961da69748394803424d5
+notes	outcome		saved
+notes	file	notes.xlsx	3d4f99ea584fe6741694e65df3af4adc95f7c888c3955b50bd507368ce2267a7
+notes	file	notes.xlsb	e5013c5fa27da800467dfbf7baabab136287d74c9b57486dca7c79eeb977cae8
+threads	outcome		saved
+threads	file	threads.xlsx	1652d7f90421c4116f93a7dff602355827cf0321cd4435edceb3b0b4de46bdd1
+threads	file	threads.xlsb	3feffa4bd989e2e51db76f6a207d60be2845d1d2322ce411778b4bb0d0b974c9
+excel_tables	outcome		saved
+excel_tables	file	excel_tables.xlsx	15c13c27274164c840c759d0bffc76aa70d6371a526575f5e1f97c919a9edc4c
+excel_tables	file	excel_tables.xlsb	a8fb5fdbc733a4338b223c5804f7d4d6e493c7a93dd3892e7678453b82e7b2ae
+drawings	outcome		saved
+drawings	file	drawings.xlsx	dcd61bfdd9e6ba4be02246ed20615cbd1d61179a9347b4cde12ae6363e3cd1a7
+drawings	file	drawings.xlsb	f166f830926e4e2c93ede015fd60f928942ae9acd12eddfd17edd6e278642c7e
+shapes	outcome		saved
+shapes	file	shapes.xlsx	48e347564073274792582a05f1e85c535653342674746f299ae4388bc7d0b01c
+shapes	file	shapes.xlsb	2337261ebe35b73f28c592196d4d87d76083be4a7e88dcb37297c131f94cd735
+shape_text	outcome		saved
+shape_text	file	shape_text.xlsx	7d8f2235787756e6b1a275e589d949b1435556161790d822faba2838409d80e8
+shape_text	file	shape_text.xlsb	54ae09f6907c296ce92277872d0489bb2460636edbbab7f41b7df7dd43bf2d0c
+controls	outcome		saved
+controls	file	controls.xlsx	983e9bbf6b10a51aeedc4a048bd94a39924c5946646b88a50992714b4a01f22d
+controls	file	controls.xlsb	a6597f8f5cab1dc54860ee6cf02fd22b22af504b9ac4d043e698fb7f2dde23bf
+slicer_styles	outcome		saved
+slicer_styles	file	slicer_styles.xlsx	3a211c55710333e04a28ebe98ae6424feea39de2bd921f036f3f0fc606ddea8b
+slicer_styles	file	slicer_styles.xlsb	2f4411cf32a2fc3b9fd5499c627032aa2781561c11be537c3156fafc38442f90
+timeline_styles	outcome		saved
+timeline_styles	file	timeline_styles.xlsx	f56e4d363366735e8ed4d32e218bb37072a90d766b0447407802551df57a640b
+timeline_styles	file	timeline_styles.xlsb	361cb4b505cae83a668f0117d1a90f5da1949dbb113fcf0413ccbf0f90078ac9
+settings_more	outcome		saved
+settings_more	file	settings_more.xlsx	1d29c2efe4a1af78a5a6b00baac9652780fe40d8d36dd8ed1242b521caa34992
+settings_more	file	settings_more.xlsb	dba6a246931ae19c00320ebea8bdfd5f87eb90bbb0408b6b316ca9e0ce573e28
+set_filters	outcome		saved
+set_filters	file	set_filters.xlsx	b7d38c7a39b2f14f836d1a0695908292542258cdf357c9f0d4e4138143408604
+set_filters	file	set_filters.xlsb	f85ced422726f7494d7c74dca865a9b1ff3f1689fce29967b1a32e470736acd1
+bare-page	outcome		saved
+bare-page	file	bare-page.xlsx	d326cb2e227be751910a1babbacf0d2b25464ffb725a96e3dfa02ceac730b1bf
+bare-page	file	bare-page.xlsb	03037b55ee739dec6a42f61fe387f0768d72db04f588a5bb842d5197b7ce36a3
+build_options-empty_off_before	outcome		saved
+build_options-empty_off_before	file	build_options-empty_off_before.xlsx	0ba223672241693c052b9696331850e260d56d377fdc037f52b7808da439af73
+build_options-empty_off_before	file	build_options-empty_off_before.xlsb	a4272f8074fb05679a015efd3f5e5524917e51a60cdc05fa751f3a2c41b4b2b9
+build_options-error_text_before	outcome		saved
+build_options-error_text_before	file	build_options-error_text_before.xlsx	d68d620b8fa14ad7b79e9997d393640906c954e0b7eed1c6c42402219ab88217
+build_options-error_text_before	file	build_options-error_text_before.xlsb	00eeb3801b6a0e5cec334b0f3c3d56f3530bb060c4f0a907e54b1a264c9913c0
+build_options-fn_stdev_before	outcome		saved
+build_options-fn_stdev_before	file	build_options-fn_stdev_before.xlsx	40474f58ea92a3b2a3af41523d189f6f612b631604d1927b9e4d1be53c105dc0
+build_options-fn_stdev_before	file	build_options-fn_stdev_before.xlsb	5124109c296e4f658d87bb98e3830dc87ee675b1290dd18722001de071497eef
+build_options-fn_stdevp_before	outcome		saved
+build_options-fn_stdevp_before	file	build_options-fn_stdevp_before.xlsx	f2a7148a3f82fc1e47ed99146a2a0a4a85cbf73a90737969839d8c3df08a7cfb
+build_options-fn_stdevp_before	file	build_options-fn_stdevp_before.xlsb	a89a00459a900537412ebc37e746907b633a4eaae020de0c537f1f47cbd6aee5
+build_options-fn_var_before	outcome		saved
+build_options-fn_var_before	file	build_options-fn_var_before.xlsx	a1947ffb24946b6d1136407dc61604b13de4c4c10ad132aa0a3d0517fef2b69c
+build_options-fn_var_before	file	build_options-fn_var_before.xlsb	15ba77e0426ba7a02f991f928d34a870aa1b463c9afd7df43340476e99216ace
+build_options-fn_varp_before	outcome		saved
+build_options-fn_varp_before	file	build_options-fn_varp_before.xlsx	5e5e7d47b567ba4a93b894b7e746424706b4c89069ee9e730766efdd9faaf403
+build_options-fn_varp_before	file	build_options-fn_varp_before.xlsb	93b2d4f0a1d7ed6485375b769b7d9e39c28fdcbf6ee4cc66929f9c2335e28302
+build_options-merge_before	outcome		saved
+build_options-merge_before	file	build_options-merge_before.xlsx	e7adaf0b66b8cecd37e369364de765dba367c445f1512047351e39f6a3e80c15
+build_options-merge_before	file	build_options-merge_before.xlsb	836d489b707ddb6afe343d321948a474015fc2aa34c77a44268c248ec441b2da
+build_options-repeat_labels_before	outcome		saved
+build_options-repeat_labels_before	file	build_options-repeat_labels_before.xlsx	5b4ad45ef8bb9eb5ad3fb0efcccbf69f65b84a44e90f98287fea01bc035168f9
+build_options-repeat_labels_before	file	build_options-repeat_labels_before.xlsb	501aa19d70d25fb51ad95dd97ffd5c0bdcda8bd8e27455660065f1bc0c3266d2
+calc-win2_w_show	outcome		saved
+calc-win2_w_show	file	calc-win2_w_show.xlsx	ff22113eb2a157102bcb538db4f876f84d09a3f61108522f0bf04a843cd30e3a
+calc-win2_w_show	file	calc-win2_w_show.xlsb	fc26592480a103d0c30b0cf17f74640a9b5767a3992878142d6d2531c24fcc6c
+calc-win3_h_rc	outcome		saved
+calc-win3_h_rc	file	calc-win3_h_rc.xlsx	f42464d0fc44e27925ebf1d00d4deb96388091b34594cbc209f2a618582a7192
+calc-win3_h_rc	file	calc-win3_h_rc.xlsb	aa52bb368e4932922358c271f6fbb745ee116c7b786cfa2bfff593df04488ef6
+calc_edits-item_add_shared_before	outcome		saved
+calc_edits-item_add_shared_before	file	calc_edits-item_add_shared_before.xlsx	2352bd8d54879d40f125070e61bf7d6b4190c8b6cb2e15a032ec061620bc65b9
+calc_edits-item_add_shared_before	file	calc_edits-item_add_shared_before.xlsb	e49e063875aca05b4d016017cb709f22d801e08382bddcd7b956b6f00cd49e31
+calc_items-a_page	outcome		saved
+calc_items-a_page	file	calc_items-a_page.xlsx	a2209e72d0d08fa9112980ba475fb30168c8877b81add89fcc1039d0b7349e73
+calc_items-a_page	file	calc_items-a_page.xlsb	ef895b9f9a40f315c08d451161976b10c63e44b9323c671d93639f447f441b70
+calc_items-c_cnum	outcome		saved
+calc_items-c_cnum	file	calc_items-c_cnum.xlsx	a4f3b498fbcbe3c9bba48e6daa7d16041e1ca67dff48458a3fee282dc9902682
+calc_items-c_cnum	file	calc_items-c_cnum.xlsb	f19a603960fd497d0017546c134615875fc988b6848ef12781c38d0f5ff11685
+calc_items-c_prod	outcome		saved
+calc_items-c_prod	file	calc_items-c_prod.xlsx	b3b43c5704dea2fca1b549ffcec722a7f25b41430385c1436124e6dc2b61e19b
+calc_items-c_prod	file	calc_items-c_prod.xlsb	bd19774fcfefe64631bbb1edc46b05e085336d6a766e90c927df8997c0925a7e
+calc_items-c_subfn	outcome		saved
+calc_items-c_subfn	file	calc_items-c_subfn.xlsx	08b296154e7f22078e0442263e1e2af8ad53c79d3705ae39b09f734270522d65
+calc_items-c_subfn	file	calc_items-c_subfn.xlsb	5d94fd5be4f0ea3c622849364ad3e7b0ce1518ca06617645b958d2cdf2b0058e
+calc_items-s_col	outcome		saved
+calc_items-s_col	file	calc_items-s_col.xlsx	a1801f34e9df33869b2f357ec59ad52f16f6e55b7e3c6389a04e27ded27d91e7
+calc_items-s_col	file	calc_items-s_col.xlsb	9141e86cb4ddf411b6396252a0f23a90814bcddc34e1eb6c95be7f00e4b0f68f
+calc_items-s_diff	outcome		saved
+calc_items-s_diff	file	calc_items-s_diff.xlsx	9a7e919633c8623752f859eb9d34c7af81fb9d5730246c48cf471e145dac080a
+calc_items-s_diff	file	calc_items-s_diff.xlsb	1b491358b145c3861da68fcfdada5b026af7730a961c5c369c7da73e8c8e41f3
+calc_items-s_index	outcome		saved
+calc_items-s_index	file	calc_items-s_index.xlsx	93484566b146751dfb5a8633864ee853cfd68aeaa2b31bf7cc197f67dcf56cab
+calc_items-s_index	file	calc_items-s_index.xlsb	ae79c4107477be0893c6fee9b7b52f60a19e8e272e1d0f66c5814f037b70c211
+calc_items-s_parent	outcome		saved
+calc_items-s_parent	file	calc_items-s_parent.xlsx	07d2ea08576c7562ee2ae5e9fbd4e500109c5318a4df5ad25fc32a5ebf2646c1
+calc_items-s_parent	file	calc_items-s_parent.xlsb	ccfb81ea2639541b92af4c3c0477350b1a2625af2d96a6ba7a2ebb5c990ffbda
+calc_items-s_rank	outcome		saved
+calc_items-s_rank	file	calc_items-s_rank.xlsx	8ba031c22d6f20f7dc9a35deda86e9dc12155ccca2477b7c381f4113a0b62156
+calc_items-s_rank	file	calc_items-s_rank.xlsb	99bf093d108327e0b3c4ea3f013106d731939aac62b46b0cd70eff4e04c89c16
+calc_items-v_sort_rc	outcome		saved
+calc_items-v_sort_rc	file	calc_items-v_sort_rc.xlsx	86ff16c25ccc4c42a349fdf0f0c2d99f0ef2ff72e69bb9e9dd96b561225cbe95
+calc_items-v_sort_rc	file	calc_items-v_sort_rc.xlsb	00aac985882108c2c27b650892c5998012c3ed33e0f6e26cf1eaa52beac6ba73
+captions-column_property	outcome		saved
+captions-column_property	file	captions-column_property.xlsx	34c135f6746322126df3325d5b1d1a0bc166da28fe5c879ef1d7bf9e95eb26c3
+captions-column_property	file	captions-column_property.xlsb	faf50f897df173a5bc7d90ab0187c9f5d37bf0ef6eae8b1bf133d120e4094df6
+captions-grand_property	outcome		saved
+captions-grand_property	file	captions-grand_property.xlsx	219781fa1afeb59aeccb17e0a46ca0efcd8b0bc8d53082e5c13e5e4a7bcb3073
+captions-grand_property	file	captions-grand_property.xlsb	fddcd8c383cdc119f4845e56521c2f4bdaf7aa3c9cd00dbdac8b5e50e38ee0f6
+captions-row_property	outcome		saved
+captions-row_property	file	captions-row_property.xlsx	146f3bd2145cfdbbd4f6bea0519ed7e58152468fb82b4a7c6d05fdbd0624ac43
+captions-row_property	file	captions-row_property.xlsb	e12f54221611de6a715ad5c52a442d963b2ce4058d2c320faa25aa0dafd21f5c
+chart_unlink-nest	outcome		saved
+chart_unlink-nest	file	chart_unlink-nest.xlsx	af8894106b96a98e15dfa7f8a56417eebfb5fbd9c1fdf6ea226eeec577575d17
+chart_unlink-nest	file	chart_unlink-nest.xlsb	7a029e29faa8b555388dfccd11c7c3c0e7148bb236af21f0878c8ab3d2f6f5cf
+combos-nest_col_after	outcome		saved
+combos-nest_col_after	file	combos-nest_col_after.xlsx	4e2cc8ad0cac5cca45d22ce6a40d5ab1ac9bb667dbc7da12832ff5e7b0f5e377
+combos-nest_col_after	file	combos-nest_col_after.xlsb	345f855533bd01a29df4770035225d6beb2792586f64dfbf5277c0670eb81f81
+conditions-two	outcome		saved
+conditions-two	file	conditions-two.xlsx	7e8be3f004e637f907d5da29eba54ea2b61ff3ba0077c1e2568969faf1045df8
+conditions-two	file	conditions-two.xlsb	8da8b1b0e187b9e5860790cd902fd28012c8261c8e417c93ff3a452fc1b81c7c
+conditions_selected-alone	outcome		saved
+conditions_selected-alone	file	conditions_selected-alone.xlsx	14cbc3bfe059a51dd69bd4178064fa2cd116c60239f42feeb347efec80ae299d
+conditions_selected-alone	file	conditions_selected-alone.xlsb	c39987e608ddab81c7deecc202e358d184ea5199e674c0840cdb9bd9ea0a9995
+conditions_written-beside	outcome		saved
+conditions_written-beside	file	conditions_written-beside.xlsx	7ae53eb49da1f06257f36da787037b0dd393559991520f6a02d68552bbf6aff9
+conditions_written-beside	file	conditions_written-beside.xlsb	9be6be7234db37e735ef01b17f4600223cf595c7b2cfafed450b8eee97d437e1
+field_moves-filters	outcome		saved
+field_moves-filters	file	field_moves-filters.xlsx	1544bf6131a3c6fc9c820570940026d12dc28e51883625fa21fd0bcb7820248b
+field_moves-filters	file	field_moves-filters.xlsb	9740a9d8443914acecdd8adc1af04a362a1668e9c55511c7dfe35af8af78e191
+field_moves-one	outcome		saved
+field_moves-one	file	field_moves-one.xlsx	7ae68762c2d9f9d7b3350203a6132978d035297ec27370a574e93a5609fd9bf0
+field_moves-one	file	field_moves-one.xlsb	43ae5d6534fcb483a0cfeb08db80115808d2d5c71678f53e1949f800c005303f
+field_moves-settings	outcome		saved
+field_moves-settings	file	field_moves-settings.xlsx	9388423050f87360eac66c3e75dd612a5ab23bf98e798796a29e4f1a578ffa37
+field_moves-settings	file	field_moves-settings.xlsb	978a41e0cdaddeb12c316ca9abe6270b949b849b57fdafb52bce52ad368b4772
+field_moves-tabular	outcome		saved
+field_moves-tabular	file	field_moves-tabular.xlsx	c14171eea01f4f2c5d8f9bee76c73b4c287c5eeaa6759e764921dd53e249ac06
+field_moves-tabular	file	field_moves-tabular.xlsb	63e4e89a630d81023d5ed14166f34031b6eb361ff677d2a17ad74710fc1bd5c2
+field_moves-values	outcome		saved
+field_moves-values	file	field_moves-values.xlsx	08d43a5fb7e757eb2d6dd1b44dcb7d0dbcf698e62d9d4909a8b912c57123f62c
+field_moves-values	file	field_moves-values.xlsb	2126da84eefd52189f61006685caabfb99f8edb8f0e6347a59dc304c498aadbb
+formats-o_bot_item	outcome		saved
+formats-o_bot_item	file	formats-o_bot_item.xlsx	a5c24c04542d3be8edff089cdaa2943ca96cc72e6a8c1bc60f656c120c22537a
+formats-o_bot_item	file	formats-o_bot_item.xlsb	2adb582b73a23f452a40012189e59dc0a5aa4bee4c177f028a98ee610c964ab8
+formats-whole	outcome		saved
+formats-whole	file	formats-whole.xlsx	d39314692abdfdbef6b36d3886a31d3a1ad00a0651a5d8a70b807578ef8f3b4b
+formats-whole	file	formats-whole.xlsb	8e0c0bf297dc45affad492b3ec5c183c567e0eec7a8cc84a9bccb597e57d19de
+formats_columns-win1_cv_c_both_nox	outcome		saved
+formats_columns-win1_cv_c_both_nox	file	formats_columns-win1_cv_c_both_nox.xlsx	edcaecc57f7475c8b3f7fbd9604d466bdc4ac62493c846b7f01eee93b4d702e4
+formats_columns-win1_cv_c_both_nox	file	formats_columns-win1_cv_c_both_nox.xlsb	cfe2e379f14b3465c9b6fb94a62859db883e0acf07762bd80d6a34fda709bd53
+formats_rows-d0_v__rpvy_tn	outcome		saved
+formats_rows-d0_v__rpvy_tn	file	formats_rows-d0_v__rpvy_tn.xlsx	8d6c42f411fdb4e133f6c6ca2d5cad26dc87317200dd2bfbd50529293c72df38
+formats_rows-d0_v__rpvy_tn	file	formats_rows-d0_v__rpvy_tn.xlsb	e95425dcddb4baf570ef0c16e77fe1ee10ff66dd039bbe346c5f4cda32ae8ea1
+formats_rows-d1_r__rvp_o	outcome		saved
+formats_rows-d1_r__rvp_o	file	formats_rows-d1_r__rvp_o.xlsx	b6b33b0b4e5c1a5c2a4f0764b815ca56b6d6dc98afaf88dea21b077698533a31
+formats_rows-d1_r__rvp_o	file	formats_rows-d1_r__rvp_o.xlsb	ec8a992ca9012b368c123d6eef0b915228e119c80efbd673f0ed2b0cd5fdc790
+formats_rows-l0_p__vrpS_c	outcome		saved
+formats_rows-l0_p__vrpS_c	file	formats_rows-l0_p__vrpS_c.xlsx	202446c10bb8e6fee52a8af7fdb4043b15e54796e8606bc34a97b99de482bb83
+formats_rows-l0_p__vrpS_c	file	formats_rows-l0_p__vrpS_c.xlsb	98fe0da7addc7643f36c613ab90731a5911ab8263a616dab4a2da3a48e5104de
+formats_rows-l0_rs__rvy_o	outcome		saved
+formats_rows-l0_rs__rvy_o	file	formats_rows-l0_rs__rvy_o.xlsx	63297b2bb7240959faa4ebeeb6eb4e9660a8d74b597af7c9d2c4e0868fbfb854
+formats_rows-l0_rs__rvy_o	file	formats_rows-l0_rs__rvy_o.xlsb	2ada07de175abce8b5f0b949ab7d0c82c48ca7e7b6bae59ef4fae4a0935a987d
+formats_rows-pg_v__pgrv_c	outcome		saved
+formats_rows-pg_v__pgrv_c	file	formats_rows-pg_v__pgrv_c.xlsx	8b614e2e0777dc3cedc475f0595e7ee27688d39f1a4cfa24b3eb39a0d5a1d331
+formats_rows-pg_v__pgrv_c	file	formats_rows-pg_v__pgrv_c.xlsb	8907408aada5c56a5034ac3558d7ee30ce3a5ed957aa204e4ce2b95fd2a9968d
+functions-average_after	outcome		saved
+functions-average_after	file	functions-average_after.xlsx	7b04a78e4d279f0c9c11449aaa8cbf9372f05b1839e99b4b8b0a3a4316c84819
+functions-average_after	file	functions-average_after.xlsb	862b86b1bc772636afebb4cddb77f5169d5b200f7117f84ecdc946f6b452d3f6
+group-numbers_fixed_grouped	outcome		saved
+group-numbers_fixed_grouped	file	group-numbers_fixed_grouped.xlsx	5ab120b29e406d3f53612a5fa3dc1b8554bc0cf7e99f67885fc2d14a0a077a62
+group-numbers_fixed_grouped	file	group-numbers_fixed_grouped.xlsb	8d0e529a693da1da5164832f26cf3d8ec7c2235e4abd9d70ac243702393210bd
+grouped_slicers-timeline_years_1	outcome		saved
+grouped_slicers-timeline_years_1	file	grouped_slicers-timeline_years_1.xlsx	7a383dd30bc3815f29cd781c82d094c92ff9760ead0f9b0dd1e075b6f03622bb
+grouped_slicers-timeline_years_1	file	grouped_slicers-timeline_years_1.xlsb	d70f5fdcb95e955a38f2bf4a63e324a58f176196bd44aac26ee9dd402f399933
+header_labels-cmp_all_not_before	outcome		saved
+header_labels-cmp_all_not_before	file	header_labels-cmp_all_not_before.xlsx	e00a2c1c0d32b0a2d63d3bdc22b0b7d45970b2b1da420bb5059d1b96e26af5cc
+header_labels-cmp_all_not_before	file	header_labels-cmp_all_not_before.xlsb	de9900fa216743fc2cd04591039d5c0d56f98ff603ada03c57141135e0da4bd6
+items_gone-page	outcome		saved
+items_gone-page	file	items_gone-page.xlsx	68ca220dcdb48fcc256f5db5f107583bcef0e40ba8a7567877d26b6f6c2fe94a
+items_gone-page	file	items_gone-page.xlsb	0fd6950b120490e902876be0d4cca161e6bab63cc3c917cbddb609a1336952b9
+join-dressed	outcome		saved
+join-dressed	file	join-dressed.xlsx	4b711e4a915a1c1c994e761ec8cb59501df98085524e1e8074af654cd1cf39ab
+join-dressed	file	join-dressed.xlsb	0f295d5578ceac93fa3f5c92a3cb6eea15519b8c3ea544bc286e2272a8bf1b3c
+label_formats-date_columns	outcome		saved
+label_formats-date_columns	file	label_formats-date_columns.xlsx	720d845f08977fff3b194d631cce01d238e75c7ca86cce2845a5ddf5a60a09f4
+label_formats-date_columns	file	label_formats-date_columns.xlsb	9b9f209ddd53c6346788d7bece1908cd96304854398691d8aa90f624afdc1862
+layouts-columns_built	outcome		saved
+layouts-columns_built	file	layouts-columns_built.xlsx	2c52ae4afcf5c5c04c5070d8403dd98e531335431315ce351545b3a460441524
+layouts-columns_built	file	layouts-columns_built.xlsb	ebf121bc6bbc450a6cc439b8940024c5e14aea6fe64f34d97d52308a37f5096e
+null_string-x_before	outcome		saved
+null_string-x_before	file	null_string-x_before.xlsx	6ab91703cd350c6205beee30936ea4a039c3a2c06f844fe00e1425b21817cdc2
+null_string-x_before	file	null_string-x_before.xlsb	723b5a2ce8710bb7b75944ac29703b3de86e6a590d60be3a479464b1f620949c
+null_string-zero_before	outcome		saved
+null_string-zero_before	file	null_string-zero_before.xlsx	bd9b963657af57b43c326f488826388176d0c69e27a4915ad0eaa65ed5337eb5
+null_string-zero_before	file	null_string-zero_before.xlsb	52a664fdabaad86aaf8794ff8f820fc17189e16f661de9bba08b3c9b9a401a39
+off_base-percent_difference	outcome		saved
+off_base-percent_difference	file	off_base-percent_difference.xlsx	46fc5e07d1a32e1f36fbe5157daa8ba0ab143507692b9a2a687352747ef8fdc8
+off_base-percent_difference	file	off_base-percent_difference.xlsb	ce613de7554a09a57e5785fd406bd9940de972e2f5a76dd99a89a9dce9ddc952
+off_refresh-button	outcome		saved
+off_refresh-button	file	off_refresh-button.xlsx	8274d7de909a8689464da441b7f71bc7a808b7f79efc2f9f4cfac72410cb4111
+off_refresh-button	file	off_refresh-button.xlsb	fc82681f2abc5e170bde92e7d6cf918ce734c5bf39965f4dd935eb0b15df6de9
+options-ct	outcome		saved
+options-ct	file	options-ct.xlsx	1dfba0496dc5082c528f630aff06727447283d651db6c816f94c2ef8bff988e1
+options-ct	file	options-ct.xlsb	d6c51c7387ea8e46f234a3e3077a545af7ed8ea11734795ce4d1422f1e657f5a
+options-tie	outcome		saved
+options-tie	file	options-tie.xlsx	9bd66f50d52f0dc99221e21ad11418b34f113c495203f0bc2e5552f7dcafb7af
+options-tie	file	options-tie.xlsb	0d3e393502e564b7e6adddf68f7e842de83c445c736d928a7244c64687d7608e
+pages-page_after	outcome		saved
+pages-page_after	file	pages-page_after.xlsx	bc474f82983417d3a553f1384219bc5746f567de7403d910ed351b3a6de52d7d
+pages-page_after	file	pages-page_after.xlsb	a22c0c02f3f6f55fdae8aad8c584b5809e1eeb2904138ede17280ee275a1c80d
+refresh-order_after	outcome		saved
+refresh-order_after	file	refresh-order_after.xlsx	b8df878c09e3bee2e706ce9c3f2603967fc4abd9b338b4bdf32a2dbb939bd1bc
+refresh-order_after	file	refresh-order_after.xlsb	64b5fec21862a12373e93d51b439425c3a3dfb98028285493b646c48442c9242
+regions-blank_compact	outcome		saved
+regions-blank_compact	file	regions-blank_compact.xlsx	9ca7546d02eaf2d33ccf200054f054c8773c2cf9d9ba34d0d6061790f0b05bf6
+regions-blank_compact	file	regions-blank_compact.xlsb	13ab0c3abf0f5c47e8df43c13c5d10be591090b031a5d3e5989a90a0ab378ef8
+regions-flags_off_compact	outcome		saved
+regions-flags_off_compact	file	regions-flags_off_compact.xlsx	d905226f55c95c3f79ad6e05d7775ad0b44e5872948d90384341635dab8caec7
+regions-flags_off_compact	file	regions-flags_off_compact.xlsb	265fc3d321b082af928e0c119209928fc093e506ac50fd9ad06fdecb3bf34589
+regions-no_headers_compact	outcome		saved
+regions-no_headers_compact	file	regions-no_headers_compact.xlsx	35ec480ea942bb0eb80b009e854488ccce78beb37c8575b8b1b54d0e5d767f4f
+regions-no_headers_compact	file	regions-no_headers_compact.xlsb	ad4908004fab5150e1946b7bfa4e81d6962f66febde63a0078c8076eba9dba18
+regions-pages_over	outcome		saved
+regions-pages_over	file	regions-pages_over.xlsx	d60b79db88a88c29de239c055905867bcbfa15421a54df3e38bf0a97caeffafd
+regions-pages_over	file	regions-pages_over.xlsb	de337a84bf5cd0219d41a76d43c026a1a0d02be91fa9a762b883278cbfbfe9ea
+regroup-dates	outcome		saved
+regroup-dates	file	regroup-dates.xlsx	2913092a96a2205c1d64ca89256b733d291983f9d4631430edca60d6ffd94ec5
+regroup-dates	file	regroup-dates.xlsb	e805672ef72b9e3a0705a293301234bc8daa94a22e31de6a35fee573b4cdc78b
+slicer_edits-add_beside_choice_before	outcome		saved
+slicer_edits-add_beside_choice_before	file	slicer_edits-add_beside_choice_before.xlsx	7980d38c0a15ba9fb57f7c2e261ed749e263912bb9a0e5a92245618c19543947
+slicer_edits-add_beside_choice_before	file	slicer_edits-add_beside_choice_before.xlsb	d157c13ec01172a2b0c7fef7fefaeaaf9e3aee89ad6924fb79b2efca88da82c9
+slicer_filters-label_before	outcome		saved
+slicer_filters-label_before	file	slicer_filters-label_before.xlsx	998a9eae3044daab1aa57fe6fe8403001505f6f36db6a9ab21578f9add0fac8f
+slicer_filters-label_before	file	slicer_filters-label_before.xlsb	aa264b183c980f71f4c8f603781a995469c3d3f7f16ec9e52889df8560ae2ba1
+slicer_states-dates_gone_before	outcome		saved
+slicer_states-dates_gone_before	file	slicer_states-dates_gone_before.xlsx	72d9c0d2365e55a987fd7582874a9662376217c65caf88bc6da7edf40d29a6c0
+slicer_states-dates_gone_before	file	slicer_states-dates_gone_before.xlsb	5069577925e4d6e52c0dac85818b191dbe1167da162d22dbfa3268ca3d37d835
+slicers-copied_before	outcome		saved
+slicers-copied_before	file	slicers-copied_before.xlsx	189d978b35947713200d06ad57bf2a16cc132dc79c4d31985bd4d388e062a9bc
+slicers-copied_before	file	slicers-copied_before.xlsb	a8c237b21b41299aced2540c66ead800b09ab745fb12b8450053bd0b7fb8443f
+slicers-label_other_before	outcome		saved
+slicers-label_other_before	file	slicers-label_other_before.xlsx	3cdae178ea051f6ac390eea14040e675c7762ec20ff8eff4d4e1a04a312b2646
+slicers-label_other_before	file	slicers-label_other_before.xlsb	a2a5945c2153093469b9ad0b99e5c6f825fa6a003e2f1688e78d2538f3adb5bb
+slicers-page_before	outcome		saved
+slicers-page_before	file	slicers-page_before.xlsx	63f346a483e07921d9ab552483b57d51e1fe4712049e1d0eb457acdcd9fc24e4
+slicers-page_before	file	slicers-page_before.xlsb	0af9a9517a24c6e7928f0b84613435ff55e48bfbf2e7db13f5f6b2784132307f
+slicers-timeline_beside_before	outcome		saved
+slicers-timeline_beside_before	file	slicers-timeline_beside_before.xlsx	b47acdd690fb7fcf0fcfe3e943936803e4b90c94f29dcf409809eefdb72888aa
+slicers-timeline_beside_before	file	slicers-timeline_beside_before.xlsb	89f3b3f709434c9df2d4c839b4861fd7966b61595ecceb0bc90bd49ff6f63f9a
+slicers-timeline_none_before	outcome		saved
+slicers-timeline_none_before	file	slicers-timeline_none_before.xlsx	8d9b9b98b9901ddd35d8c54a739c0b0c421795de5ca14c74f1919a80a9bca311
+slicers-timeline_none_before	file	slicers-timeline_none_before.xlsb	2298180a1df176547501e4461a1092b48b780382109fa5ca5af8083dac2a79b6
+spill-column_after	outcome		saved
+spill-column_after	file	spill-column_after.xlsx	993c99f515f43783c6aa2086fa76250b41ee1a4a561b22522222611351d820ae
+spill-column_after	file	spill-column_after.xlsb	61d0c1cae4553672e2335f4e5717f7f80b214ed9c3611539305c39edacb12452
+three_fields-columns_compact_before	outcome		saved
+three_fields-columns_compact_before	file	three_fields-columns_compact_before.xlsx	b3edb5edcb01e3d9c2bad3c8819dce5e6979fe2a7820d06d4dc10ba862d35cfe
+three_fields-columns_compact_before	file	three_fields-columns_compact_before.xlsb	347f99620914b4703c81275f1e1ff5d087daf4ebfd3de76dccc0bc238f41ab5d
+two_filters-label_top_before	outcome		saved
+two_filters-label_top_before	file	two_filters-label_top_before.xlsx	64972fc9707afd19e80638add486bdd0953fdec5a1df46ea6b53cef108f5bb33
+two_filters-label_top_before	file	two_filters-label_top_before.xlsb	b5032e0cf08320aff8168c5ed18c3125ef271a76b194ac4c8fe16e590c9aed89
+ungrouped-blank_days	outcome		saved
+ungrouped-blank_days	file	ungrouped-blank_days.xlsx	a8746b5c9fcb89b7bced8dee95bf2461caa7f2fad5ab27f85a9116c40cc5248e
+ungrouped-blank_days	file	ungrouped-blank_days.xlsb	c345ab8d9b36b91188be6b96faab37826590dacec115d57c7440ed872dcced5f
+ungrouped-by_hand	outcome		saved
+ungrouped-by_hand	file	ungrouped-by_hand.xlsx	c0f45f5c33876d78d73fe6574538b60f240c717e4f79c96387733a5ace69fe66
+ungrouped-by_hand	file	ungrouped-by_hand.xlsb	841805bbad680add610e7a4f1d29182373f16f356333d6883fa6e076d3f78754
+ungrouped-filter_numbers	outcome		saved
+ungrouped-filter_numbers	file	ungrouped-filter_numbers.xlsx	04c650534070c040b89a313cecf325972d5643edb5a405a65f9bbdce8549e034
+ungrouped-filter_numbers	file	ungrouped-filter_numbers.xlsb	309d81e35d97cff92bc474e4981cecd07a21cdb8f3f10e3f438b962462f483c1
+view_0	outcome		saved
+view_0	file	view_0.xlsx	936c2d7b94242f64b6bb3b03b4c85c8cf5c4b77b04de1e7563554b3a1e43e843
+view_0	file	view_0.xlsb	d2dc983877b08d8bf0eae3684350490a5d83c887d16971d8bf9ee12f99ea10aa
+view_1	outcome		saved
+view_1	file	view_1.xlsx	7cb93ee375b16b347a510170315011aeb7632b063dc690ed30c1f53a2a030a8c
+view_1	file	view_1.xlsb	28797cc9f6a0a3949817579dc06bc7cdef2a0a3a5065a66e98057b02b5dfb870
+view_2	outcome		saved
+view_2	file	view_2.xlsx	f4725a45d9de350cf8004da063ad96ed536a0fa3e4c5f944ed3b46de681889d9
+view_2	file	view_2.xlsb	47ae35c505162135572070ecfbe08f800cd8b2fbe8d830af4b28399773f47920
+view_3	outcome		saved
+view_3	file	view_3.xlsx	daa2c6dc63a8a7824a0e6b91b78426cb3472e982b1cf2bde768709f8ff84080a
+view_3	file	view_3.xlsb	3426dc936ba62e30a643a9699372b0f232d1901732bb649741aaa7cfa804137d
+view_4	outcome		saved
+view_4	file	view_4.xlsx	1ef861f2f5ce40f2a6a74b58cffe28ce0fe8806c14ca271af17a38518034f5b4
+view_4	file	view_4.xlsb	5e753ecccfec08886af8bc269a2daf82325514de863d7fb89da30bc360830ea0
+view_5	outcome		saved
+view_5	file	view_5.xlsx	bd7fbb3a0b059573bcfcd368e06d0965d655662efdfbe969f15a1ab12f4d0f36
+view_5	file	view_5.xlsb	525c62ea6aa0a5e8db0f55793e103948320f1aed092eb82a5cd38432722d048e
+cache_0	outcome		saved
+cache_0	file	cache_0.xlsx	2026a7bfc6457b231ede149933799711527767c4a6ce8da7cd7bf152e311edc2
+cache_0	file	cache_0.xlsb	ed1d1e59b383cc0519d64bf642121bcd0dd1dd4ea1bb35e73661c260d69ed017
+cache_3	outcome		saved
+cache_3	file	cache_3.xlsx	8ed2a365ca426507548f2fbe63cf4720505ff247bedb64164d5601815fb28c8f
+cache_3	file	cache_3.xlsb	c73bd1009495340b691ca8ea7b1e4fb9dd6060a416741a465806975c24b471dd
+cache_unsaved	outcome		saved
+cache_unsaved	file	cache_unsaved.xlsx	8b782cf352c0933a79c29d4d0dedb7e10cd754c29cf95b768a25f475726f606f
+cache_unsaved	file	cache_unsaved.xlsb	9071735a0a991bd9341ab02402bf0281bae046e98fb216023278e3c04586138f
+cache_on_load	outcome		saved
+cache_on_load	file	cache_on_load.xlsx	e49f395ddc24bae4de5c3103560fca40994db506c701a86e6f6ab264f2b74dc8
+cache_on_load	file	cache_on_load.xlsb	43b7f32a45c59d53c752681c850146f11517dcad04caca9fa6d06e2274e4e0cd
+cache_auto	outcome		saved
+cache_auto	file	cache_auto.xlsx	17fe27a06f5ae5ec38e7979cab826ce171d1e1877f87a457d171f01cc98e09aa
+cache_auto	file	cache_auto.xlsb	3e911744a95e1023b9f8faec0633ecef2877be5b6405e679f916f7fd1ae597ae
+consolidated	outcome		saved
+consolidated	file	consolidated.xlsx	3be357ed32da5f97fb1a107ce396746c1620b0708e528359274b2aa4184cb0d3
+consolidated	file	consolidated.xlsb	78c67dd7a796f42f7f6e5ba369a80ec182415623f2f8cd18df71d9b41a23dddc
+source_name	outcome		saved
+source_name	file	source_name.xlsx	b80f13f99835734ade52a776014ca5ee42d05868e76c736aeff8ff6670bee33c
+source_name	file	source_name.xlsb	b06ca62d6c060396d4638124104197e8225a74d13645314a98097b50cac229e9
+dates_1904	outcome		saved
+dates_1904	file	dates_1904.xlsx	e076ea52a7cab3a68f432f726266229db9e327587fc0b35983244225ae6801ec
+dates_1904	file	dates_1904.xlsb	3d3f26834f7c0667dfb0fcc1e09f3283b859df77af7575902e0578581e5752b5
+names_a_chain	outcome		saved
+names_a_chain	file	names_a_chain.xlsx	7f639dab810b6cf25a7946a46073072234cc488bb9b2c89b1c87a901ac409903
+names_a_chain	file	names_a_chain.xlsb	1ae7778af31a202379cff660b5e5808f59c8a2411e972b11a3bad88c8d4242ee
+names_a_pos	outcome		saved
+names_a_pos	file	names_a_pos.xlsx	4fdfbd5ae3203f6bd5009d5d8cdb049dbc784de1842637ef1dcd39746a096725
+names_a_pos	file	names_a_pos.xlsb	2111e8e2dad8b6c79aa47728d3fc4a928fe2cdbe34aadd7b750fac67989b56e5
+names_a_qnorm	outcome		saved
+names_a_qnorm	file	names_a_qnorm.xlsx	d0939f7ed1a061dd4744588709e83bcee6835750ef4c85d86727ade202238d82
+names_a_qnorm	file	names_a_qnorm.xlsb	4aee79ad15fc00cc1e7c6af2459684b3fc67759c4f65172fb77ee1a396baee02
+names_numbers	outcome		saved
+names_numbers	file	names_numbers.xlsx	0f2f59971e06318eec2a9ec75e8cd49eff15eb6652678b990560faf998f1f523
+names_numbers	file	names_numbers.xlsb	7bae19b04c36e3d5654bf4ea5a165012f4a54781c7c359840962acc00c7d6d78
+names_u_pm	outcome		saved
+names_u_pm	file	names_u_pm.xlsx	96d258d1b692b53782296e8b2e945a03554d2933ed5fbf279ed24cf6e26e8622
+names_u_pm	file	names_u_pm.xlsb	43e26f039a9bff9005639d75c7d15a3872fa175634a5da6ec5e151670e2c7ee8
+names_u_q	outcome		saved
+names_u_q	file	names_u_q.xlsx	254afe896094d3b9cd0baa910308d4e92e420d826673552b9da357b817cca7a7
+names_u_q	file	names_u_q.xlsb	06bef3ab4605690b65d6c7a1f622f0ff424e78dd1fc5f044ee7cb356bb08061b
+names_c_off_plus	outcome		saved
+names_c_off_plus	file	names_c_off_plus.xlsx	fd6c3e318aa5570771f6aec8449610da907ea55b0fd0c881e521497025883d33
+names_c_off_plus	file	names_c_off_plus.xlsb	98552a3042e4c10188a69608152a625621fe05d3f5ccbf8d3a9b8543b40fb302
+names_calculated	outcome		saved
+names_calculated	file	names_calculated.xlsx	01aed46c6e63afb75fcf5dcbbc95c777782fb9d0b9617bb5f1bfdbcc45aaaef1
+names_calculated	file	names_calculated.xlsb	32c3f4a8b46883d03fd4d3781c4ef88a1e23594ddaa101d39b97292a6f1e87c3
+names_win1_s_fn	outcome		saved
+names_win1_s_fn	file	names_win1_s_fn.xlsx	bbe474949c0e73f4d07bcfbb4273829e43e4264d91b8c284d4f98a8960d8619b
+names_win1_s_fn	file	names_win1_s_fn.xlsb	35c016593728135c5736aa7cb0e7dfa92304f7a53e94da3540111e347dec3376
+names_items	outcome		saved
+names_items	file	names_items.xlsx	b2aa528985b08abf32d9aee1c5a00e035b6757aed15473c7525d164402dd16ea
+names_items	file	names_items.xlsb	674650fe489b598c7c4e54c5e222477e5c3f1c16dfcf457a0b67a66cb860629a
+names_words	outcome		saved
+names_words	file	names_words.xlsx	994a728a22cc21f58b1ee003a0c76bb688b8c685acb7c2d5bb49cfa1b48e6e3a
+names_words	file	names_words.xlsb	5a0f3981c1c83a72fbccb8a97d4f1c99f31cf3f3a7c27d828b1b1ebcb44419c0
+names_letters	outcome		saved
+names_letters	file	names_letters.xlsx	dfe7b851283975efa4cf50ccb9fc99626c1b88f4dc03385bc09f18b6e3cbd7d6
+names_letters	file	names_letters.xlsb	dde9461eb7d3504a9dea958989c118f5fd161f79bbb11dd11978468dfc5664ae
+names_fields	outcome		saved
+names_fields	file	names_fields.xlsx	25373287342684cd0dfc5f74440195e74a1233f6bf39062867f1f8d00abac048
+names_fields	file	names_fields.xlsb	23310f622e13dd751584a54415a3e61052e5a153a3ab38dad78a6cbee8f75b78
+names_fields_more	outcome		saved
+names_fields_more	file	names_fields_more.xlsx	a901f966b5054661647cdb8cb92bfa68fc6bf9b4d364198477838eb2efdb336c
+names_fields_more	file	names_fields_more.xlsb	d8b326f4498401ae5744c340e9b2ea677455672360e746431289d817a32637fd
+item_bool	outcome		open: Open method of Workbooks class failed
+item_bool_gone	outcome		open: Open method of Workbooks class failed
+item_error	outcome		open: Open method of Workbooks class failed
+item_blank_gone	outcome		open: Open method of Workbooks class failed
+item_number_gone	outcome		open: Open method of Workbooks class failed
+item_date_gone	outcome		open: Open method of Workbooks class failed
+items_long	outcome		saved
+items_long	file	items_long.xlsx	6bf73a78f2e5add5f0c3c2d4bf3ebb87a2b0c32f5b72cdc1f9bc9045cead7aa1
+items_long	file	items_long.xlsb	057318c589c5b5fea50b850d24a146dbc5af716a6986a0296ed0e93d42de8209
+items_numbers	outcome		saved
+items_numbers	file	items_numbers.xlsx	9ca5b75425aadd5640e04ec473962ec389e2ea235993a7062192f8c7ccd725ae
+items_numbers	file	items_numbers.xlsb	6ad0022392cb616f52d7f2b98bfc59e111ad2ba55fecf4697ad169c5b4163672
+shown_percentOfParentRow	outcome		saved
+shown_percentOfParentRow	file	shown_percentOfParentRow.xlsx	b509603a01912b165c89f190dc6b5d3490d3dc75278d414fc1e322b7a9756309
+shown_percentOfParentRow	file	shown_percentOfParentRow.xlsb	2e3507ec79cc3364b58058a1d05ab4d031b83eae8d3be9a16d210a52374f9640
+shown_percentOfParentCol	outcome		saved
+shown_percentOfParentCol	file	shown_percentOfParentCol.xlsx	35dc131788b404da84ca3eace861c48d623a3ec803e17ba803504e4f6bec7c18
+shown_percentOfParentCol	file	shown_percentOfParentCol.xlsb	bc5ec92759a00de30c1d0929c95de0f5c45d75ee1748cb449e5e5b3769b89ed5
+shown_percentOfParent	outcome		saved
+shown_percentOfParent	file	shown_percentOfParent.xlsx	bf7fcdfd4b8b640a365c4d257e191e61a7f9ce2928dca0fae0f5c0ec63c5c94e
+shown_percentOfParent	file	shown_percentOfParent.xlsb	9618fbc0cce1f597133ef7117b6a94da34e4a07dd94d61766eac05b840c8ba03
+shown_percentOfRunningTotal	outcome		saved
+shown_percentOfRunningTotal	file	shown_percentOfRunningTotal.xlsx	ea50ba9e150cd6a8a353406f0eee0d4e78f8fa7b2eaccc55c718e19adeda0bd7
+shown_percentOfRunningTotal	file	shown_percentOfRunningTotal.xlsb	73dbc99fd1971afa77e896699351a285ea3418d4c0408fed7cc76d08d126f2cb
+shown_rankAscending	outcome		saved
+shown_rankAscending	file	shown_rankAscending.xlsx	91b57d0baab1b4a72a03964661cea3a551d067eded15f08050f921a9b531de83
+shown_rankAscending	file	shown_rankAscending.xlsb	8072ecf69063e3db6d81e6c444d457c6da5cb1f0631c82af3e560be7e667698e
+by_seconds	outcome		saved
+by_seconds	file	by_seconds.xlsx	6e7c42248b78192aac167e79135be68040e20503c1f2ed543c7f9036947231a0
+by_seconds	file	by_seconds.xlsb	1a89969b692eb56f4a5c1dd78feb486fb9c29dd10bc50bc560f557150ec63983
+by_minutes	outcome		saved
+by_minutes	file	by_minutes.xlsx	b36613c7ebaa9b6bab057b680473aefaef2e7f71ae3fec88c34897a2adcce8b8
+by_minutes	file	by_minutes.xlsb	b04d5ccc3a2e588463248328b6936547b3d2f329e42032edc0c28e303983cdc5
+by_hours	outcome		saved
+by_hours	file	by_hours.xlsx	fb4bb24fc5b91ed861bb0bc3b20468092db952159139de3c991e25026220e05f
+by_hours	file	by_hours.xlsb	0be2c9458c4f3f3054adc351e0b46c2210e07cd5d4b37c5726cf5e989a954e14
+format_blank	outcome		saved
+format_blank	file	format_blank.xlsx	5b206c8dd7a98e99ed860c788d3cea3bd0ec6f0d40d226dca4ff5bee36e70845
+format_blank	file	format_blank.xlsb	62a90797460fb8ff76e8e8503875eb599bc311cf867a64c03d8da7d691727b8b
+selected_label	outcome		saved
+selected_label	file	selected_label.xlsx	9a949d9f7ab94e2796ab2da32378160153107abcd28f369fcaa0983c13503a28
+selected_label	file	selected_label.xlsb	6a7421efaaebf15364b7f25e43416c66a0dae0519769b5db19c4358799965505
+slicer_shown	outcome		saved
+slicer_shown	file	slicer_shown.xlsx	a8dba4ba6603a974d907a1d081aca59cb0121ffe7ac4b3a01b0b3096519fd49b
+slicer_shown	file	slicer_shown.xlsb	0a4eefffb9e000ee5d8824c9d94bb876a1749f0d2a60a2a1c4ffb32b713a69a0
+slicer_down	outcome		saved
+slicer_down	file	slicer_down.xlsx	5a3ff7847334118900267ffecb888d8edd89672944d080310754dc66dc17ae42
+slicer_down	file	slicer_down.xlsb	0f0f64cf5e1be08dfbcccc04b196ccfd59eb079345988de5f4684ada2facb5ca
+slicer_lists	outcome		saved
+slicer_lists	file	slicer_lists.xlsx	cd0d80f92e960796b907e58bc5780dbff51b3e750edecb6a12f579cfb4aa268d
+slicer_lists	file	slicer_lists.xlsb	543fdce077650e944584034b646f7391771af0fbe59f6dcd122796f1f1524241
+slicer_missing	outcome		saved
+slicer_missing	file	slicer_missing.xlsx	8cb548278f944aedc568b9fe74add737ab25af67af8075c6e347190e4fdcc65b
+slicer_missing	file	slicer_missing.xlsb	a210c02a685da2a599dad9b12aa7abe5c02d2d3927431312f608a94301da4f4a
+slicer_hides	outcome		saved
+slicer_hides	file	slicer_hides.xlsx	be00dbea31cfe999840a19122158aeed77b6aeba358a114eb7644a012820f3d6
+slicer_hides	file	slicer_hides.xlsb	74fb8536b459c831bf423ded363bc81bb270c3d0c84d6c406918b362c57c2549
+fields_0	outcome		saved
+fields_0	file	fields_0.xlsx	bd82dd83597079ee58b997482f40ca1af583819bfcb04cbb6cb24ddbdde39f0e
+fields_0	file	fields_0.xlsb	b0eb326689fd563ba8fa9e6f4d2220e97d3b37d440c21755fc0225df3cf73a7c
+fields_1	outcome		saved
+fields_1	file	fields_1.xlsx	22604f3a01e4e5a6c97197d2ef757bd53b680b4985082c271e681d4c5cd9ac93
+fields_1	file	fields_1.xlsb	eef9c17add93c01f6ecba7addac53dfdf0ca6baafe20e445861ab19cca90de46
+fields_2	outcome		saved
+fields_2	file	fields_2.xlsx	892ec4c54dbb1031892eff34c92eaec46ce344aea7d4f3cebc021a617038cbed
+fields_2	file	fields_2.xlsb	2d92f9b95ccf20489876edc4fa0209dc78f118cb390476c8843b996d7b031010
+cache_options	outcome		saved
+cache_options	file	cache_options.xlsx	382a0697d1e8d56386b5dedea9da578af75458c30c728e673b416a9bb547ef10
+cache_options	file	cache_options.xlsb	cd777e45d361a1722d32686e1ee964aea9abcf9262feab3e605f188e3315ab2c
+cache_fields	outcome		saved
+cache_fields	file	cache_fields.xlsx	bf3774d19bb79658dacd334a99c3403bfa9b1a3de4cdb10ec24edb3bb0b4ec82
+cache_fields	file	cache_fields.xlsb	4f9da8561883ba2d7c7803296e8d2859dbfba02e4653251fa601cb258cbdb3fe
+described	outcome		saved
+described	file	described.xlsx	261170dbbce2f5ae665dd9ba529b2d200704817850da71e5537316b30c2f3c3b
+described	file	described.xlsb	b1e5f523ca64a03935f27a7f067608e7ab3f67da63f891150009859f365d5252
+described_more	outcome		saved
+described_more	file	described_more.xlsx	688dc8f443d3e7b3b19ae4976a23f467ab304435245cb7eea5f243b8e11be9de
+described_more	file	described_more.xlsb	7645d46a00c18de6e8ec93d751496e4d6c7322dc5e8b04aec1846ed0758773f5
+new_fields	outcome		saved
+new_fields	file	new_fields.xlsx	ccc1b6484da23b2b44d189f5b711aefb20c74c2cb142c2e39865164ee18c93db
+new_fields	file	new_fields.xlsb	e45e45e05d5dbb2b7773ec69b69b8cd3bbe5d859dd3c6f9f8e3fb3fe661b865d
+new_fields_top	outcome		saved
+new_fields_top	file	new_fields_top.xlsx	7fa267472c9f8a752cf637add345bad66b937d825c452340f7a50b1a5e5c8ae5
+new_fields_top	file	new_fields_top.xlsb	e769dec750cf77ff198b12e1a87f78aac1259a026e04e0590eadb63d81d6fede
+styled	outcome		saved
+styled	file	styled.xlsx	5d5a1879e46c516776c90d61b0e6dfac7bbde213201dc5f6b8b4792f23ff5753
+styled	file	styled.xlsb	90291e5726abe2cdfb9327b2432bab68821ec1153d69c2252fc128f598f0136f
+styled_more	outcome		saved
+styled_more	file	styled_more.xlsx	06132428e63c31d0f8b9f760f81d95e5c5591ee6ab96b659bb06bca8e510de3d
+styled_more	file	styled_more.xlsb	3aadeda43993905573e6f62f1cf3a14f2a410f943e05e31041a827e1df6be82f
+styled_last	outcome		saved
+styled_last	file	styled_last.xlsx	0b0086b7841035fd758ff6676f85b0e6fdddad03dab16fa10e89c3ef6f57546b
+styled_last	file	styled_last.xlsb	6e7d8ed42d12eeba13c02b78795cae058510e3c719926491067f08586f88a69d
+slicer_locked	outcome		saved
+slicer_locked	file	slicer_locked.xlsx	feab7b9e4cc9a48eb190944fdef818ebac2757fbabf96082793aec591787b383
+slicer_locked	file	slicer_locked.xlsb	97af7b4c83195554cf1ff08c997f3944a6811c6f5a25503d213a3e3bf02381b1
+table_slicers	outcome		saved
+table_slicers	file	table_slicers.xlsx	4765effcd0bf8d1f673c330734b2dc03291f49a4f2b1792518482b39ed37c47c
+table_slicers	file	table_slicers.xlsb	82e9a0a5da98905ff5d51e66e8202cfadce11a766b9b521e2061b2661662b0bf

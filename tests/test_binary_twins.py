@@ -2,7 +2,9 @@
 
 The twins are ``capture/binary_twins.py``'s: ``tests/files/binary.tar.xz`` with
 ``binary_twins.tsv``, and those of pivot tables, slicers and timelines,
-``tests/files/binary_pivots.tar.xz`` with ``binary_pivots.tsv``.
+``tests/files/binary_pivots.tar.xz`` with ``binary_pivots.tsv``; and the same workbooks saved by
+Excel for Windows, ``tests/files/windows_twins.tar.xz`` with ``windows/windows_twins.tsv``
+(``capture/windows_twins.py``).
 """
 
 from __future__ import annotations
@@ -23,14 +25,18 @@ from xlio._binary._records import stored
 
 FILES = folder(Path(__file__).with_name("files") / "binary")
 PIVOTS = folder(Path(__file__).with_name("files") / "binary_pivots")
+WINDOWS = folder(Path(__file__).with_name("files") / "windows_twins")
 CAPTURES = Path(__file__).with_name("captures")
 REFUSED = {
     "binary_twins": [],
-    "binary_pivots": [f"item_{kind}" for kind in (
-        "bool", "bool_gone", "error", "blank_gone", "number_gone", "date_gone")],
-}  # fmt: skip
+    "binary_pivots": [
+        f"item_{kind}"
+        for kind in ("bool", "bool_gone", "error", "blank_gone", "number_gone", "date_gone")
+    ],
+}
+REFUSED["windows_twins"] = REFUSED["binary_pivots"]  # fmt: skip
 """The sources Excel did not open."""
-SUITES = {"binary_twins": FILES, "binary_pivots": PIVOTS}
+SUITES = {"binary_twins": FILES, "binary_pivots": PIVOTS, "windows_twins": WINDOWS}
 # by label: the folder an archive is unpacked in has another name in every process
 CASES = sorted(
     (p.with_suffix("") for folder in SUITES.values() for p in folder.glob("*.xlsb")), key=label
@@ -44,7 +50,8 @@ def sheets(twins) -> list[tuple[xlio.Sheet, xlio.Sheet]]:
 
 
 def rows(suite: str) -> list[list[str]]:
-    text = (CAPTURES / f"{suite}.tsv").read_text(encoding="utf-8")
+    where = CAPTURES / "windows" if suite.startswith("windows") else CAPTURES
+    text = (where / f"{suite}.tsv").read_text(encoding="utf-8")
     lines = [x for x in text.splitlines() if not x.startswith("#")]
     return [x.split("\t") for x in lines[1:]]
 
@@ -75,7 +82,7 @@ def content(value):
         return {k: content(v) for k, v in value.items()}
     if isinstance(value, ET.Element):
         return flat(value)
-    if isinstance(value, str) and value.startswith("[xlio_"):
+    if isinstance(value, str) and re.match(r"\[[^\]]*\.xls[xb]\]", value):
         return re.sub(r"\.xls[xb]\]", "]", value)  # a pivot chart names its own file
     return value
 
@@ -97,7 +104,10 @@ def test_the_files_are_the_ones_recorded(suite):
     assert held == recorded
     outcomes = {case: value for case, kind, _, value in rows(suite) if kind == "outcome"}
     saved = {c.name: "saved" for c in CASES if c.parent == files}
-    assert outcomes == saved | dict.fromkeys(REFUSED[suite], "-50")
+    assert outcomes == saved | dict.fromkeys(
+        REFUSED[suite],
+        "open: Open method of Workbooks class failed" if suite == "windows_twins" else "-50",
+    )
 
 
 def test_numbers_are_written_as_excel_writes_them():
@@ -189,13 +199,17 @@ def test_the_layout_is_the_same(twins):
 def test_every_row_has_the_same_format(twins):
     xml, binary = twins
     for a, b in zip(xml, binary, strict=True):
-        # Excel for Mac does not say in the .xlsb it saves that a row shows phonetic guides
+        # Excel does not say in the .xlsb it saves that a row shows phonetic guides
         rows = {n: dataclasses.replace(r, phonetic=False) for n, r in a.rows.items()}
         filled = {c.row for c in a.cells()} if a.kind == "worksheet" else set()
         rows = {n: r for n, r in rows.items() if r != xlio.RowFormat() or n not in filled}
         assert b.rows.keys() == rows.keys(), a.name
         for number, expected in rows.items():
             found = b.rows[number]
+            # Excel for Windows writes 39.950000000000003 where Excel for Mac writes 39.95, and the
+            # .xlsb of neither holds a text; the height is the same
+            if expected.raw_height and float(expected.raw_height) == float(found.raw_height or 0):
+                expected = dataclasses.replace(expected, raw_height=found.raw_height)
             assert dataclasses.replace(found, style=None) == dataclasses.replace(
                 expected, style=None
             ), (a.name, number)
@@ -223,7 +237,7 @@ def test_what_stands_beside_the_cells_is_the_same(twins):
     for a, b in zip(xml, binary, strict=True):
         for name in BESIDE:
             assert content(getattr(b, name)) == content(getattr(a, name)), (a.name, name)
-        # Excel for Mac names no note in the .xlsb, and keeps a control's properties in the .xlsx
+        # Excel names no note in the .xlsb, and keeps a control's properties in the .xlsx
         expected, found = (
             [content(dataclasses.replace(c, uid=None)) for c in s.comments] for s in (a, b)
         )
@@ -350,7 +364,7 @@ def test_the_twins_hold_every_kind_of_thing_beside_the_cells():
 def test_no_folder_of_a_machine_is_in_a_binary_twin():
     """In no part, a record's UTF-16 text and a link's relationships included."""
     home = re.compile(rb"/(?:Users|home|private|var|Volumes)/|file:|[A-Za-z]:\\\\", re.IGNORECASE)
-    for path in (*FILES.iterdir(), *PIVOTS.iterdir()):
+    for path in (*FILES.iterdir(), *PIVOTS.iterdir(), *WINDOWS.iterdir()):
         with zipfile.ZipFile(path) as z:
             for name in z.namelist():
                 data = z.read(name)
