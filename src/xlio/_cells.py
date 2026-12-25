@@ -3,6 +3,11 @@
 Element names are matched by their local part (expat runs without namespace processing, the
 fast path), so prefixed and Strict OOXML files read like transitional ones. Text is
 unescaped from OOXML's ``_xHHHH_`` form.
+
+A local name alone does not say what an element is: a form control's place is written with
+``<xdr:row>`` and ``<xdr:col>``, after the cells. So the readers of a sheet's rows and cells
+(:class:`SheetData`) see only what stands in the worksheet's ``<sheetData>``, outside any
+``<extLst>`` there.
 """
 
 from __future__ import annotations
@@ -23,6 +28,7 @@ __all__ = [
     "Cell",
     "CellType",
     "Formula",
+    "SheetData",
     "read_cells",
     "read_shared_strings",
     "unescape",
@@ -67,7 +73,11 @@ def unescape(text: str) -> str:
     return text.encode("utf-16-le", "surrogatepass").decode("utf-16-le", "surrogatepass")
 
 
-_LOCAL = {"row": 1, "c": 2, "v": 3, "f": 4, "is": 5, "t": 6, "rPh": 7, "si": 8, "r": 9}
+_SHEET_DATA, _EXT_LST = 10, 11
+_LOCAL = {
+    "row": 1, "c": 2, "v": 3, "f": 4, "is": 5, "t": 6, "rPh": 7, "si": 8, "r": 9,
+    "sheetData": _SHEET_DATA, "extLst": _EXT_LST,
+}  # fmt: skip
 
 
 def _codes() -> dict[str, int]:
@@ -80,6 +90,58 @@ def _codes() -> dict[str, int]:
             return code
 
     return Codes()
+
+
+class SheetData:
+    """Gives a parser handlers that see only a sheet's rows and cells.
+
+    ``start`` and ``end`` are the parser's own handlers inside the worksheet's ``<sheetData>`` (a
+    child of the root), so an element there costs nothing more; elsewhere others only count
+    levels. ``start`` calls :meth:`skip` at an ``<extLst>``, whose elements may be named ``row`` or
+    ``c`` too, and ``end`` calls :meth:`leave` at ``</sheetData>``.
+    """
+
+    def __init__(
+        self,
+        parser: xml.parsers.expat.XMLParserType,
+        start: Callable[[str, dict[str, str]], None],
+        end: Callable[[str], None],
+    ) -> None:
+        self._parser = parser
+        self._inside = start, end
+        self._depth = 0
+        self._set(self._outside_start, self._outside_end)
+
+    def _set(
+        self, start: Callable[[str, dict[str, str]], None], end: Callable[[str], None]
+    ) -> None:
+        self._parser.StartElementHandler, self._parser.EndElementHandler = start, end
+
+    def _outside_start(self, name: str, _: dict[str, str]) -> None:
+        self._depth += 1
+        if self._depth == 2 and name.rpartition(":")[2] == "sheetData":
+            self._set(*self._inside)
+
+    def _outside_end(self, _: str) -> None:
+        self._depth -= 1
+
+    def leave(self) -> None:
+        """``<sheetData>`` has ended."""
+        self._depth = 1
+        self._set(self._outside_start, self._outside_end)
+
+    def skip(self) -> None:
+        """An element has started, which is passed over to its end."""
+        self._depth = 1
+        self._set(self._skipped_start, self._skipped_end)
+
+    def _skipped_start(self, _: str, __: dict[str, str]) -> None:
+        self._depth += 1
+
+    def _skipped_end(self, _: str) -> None:
+        self._depth -= 1
+        if self._depth == 0:
+            self._set(*self._inside)
 
 
 def read_shared_strings(stream: BinaryIO) -> list[str]:
@@ -380,6 +442,8 @@ def read_cells(
             buffer.clear()
             collect = 6
             t_preserve = attrs.get("xml:space") == "preserve"
+        elif code == _EXT_LST and not in_is:
+            data.skip()
 
     def finish(cell: Cell) -> Cell:
         """A cell with its runs, or the error its rich value stands for: the rarer cells."""
@@ -444,6 +508,8 @@ def read_cells(
         elif code == 1 and empty_row:
             on_row(empty_row, {})  # type: ignore[misc]  # set only with on_row
             empty_row = 0
+        elif code == _SHEET_DATA:
+            data.leave()
 
     def text(data: str) -> None:
         if collect:
@@ -453,7 +519,8 @@ def read_cells(
 
     p = xml.parsers.expat.ParserCreate()
     p.buffer_text = True
-    p.StartElementHandler, p.EndElementHandler, p.CharacterDataHandler = start, end, text
+    p.CharacterDataHandler = text
+    data = SheetData(p, start, end)
     while chunk := stream.read(_CHUNK):
         p.Parse(chunk, False)
         yield from out

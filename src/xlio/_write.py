@@ -629,6 +629,10 @@ def patch_cells(
     row = col = 0
     prefix = b""
     in_c = False
+    # Rows and cells are matched by name only in <sheetData>, outside an <extLst> there: a form
+    # control's place is written <xdr:row>, after the cells.
+    in_data = False
+    skipped = 0  # the depth of an <extLst> among the rows and cells
     c_start = c_tag_end = 0
     c_name = ""
     c_attrs: dict[str, str] = {}
@@ -704,7 +708,7 @@ def patch_cells(
     def start(qname: str, attrs: dict[str, str]) -> None:
         nonlocal safe, row, col, prefix, in_c, c_start, c_tag_end, c_name, c_attrs
         nonlocal f_attrs, f_start, f_end, f_text, v_start, v_end, v_text, v_preserve, collect
-        nonlocal held, depth, descent, dropping, ac_prefix
+        nonlocal held, depth, descent, dropping, ac_prefix, in_data, skipped
         index = p.CurrentByteIndex
         # Where the start tag ends, and whether it is an empty element (inline: once per element).
         end = buf.index(b">", index - base) + 1
@@ -758,7 +762,18 @@ def patch_cells(
                 raise PackageError(
                     f"{name}: two conditional-formatting extensions, which Excel refuses"
                 )
-        if n == "c" and not in_c:
+        if n == "sheetData" and depth == 2:
+            in_data = True
+            prefix = qname.rpartition(":")[0].encode()
+            prefix = prefix + b":" if prefix else b""
+            if empty and remaining.next_row() is not None:
+                tag = bytes(buf[index - base : end - 2 - base]).rstrip() + b">"
+                patches.append((index, end, tag + new_rows(None) + b"</" + qname.encode() + b">"))
+        elif not in_data or skipped:
+            pass
+        elif n == "extLst":
+            skipped = depth
+        elif n == "c" and not in_c:
             ref = attrs.get("r")
             if ref:
                 row, ref_col = _column(ref)
@@ -800,12 +815,6 @@ def patch_cells(
                     patches.append((index, end, tag))
             elif dropping:
                 patches.append((index, end, b""))
-        elif n == "sheetData":
-            prefix = qname.rpartition(":")[0].encode()
-            prefix = prefix + b":" if prefix else b""
-            if empty and remaining.next_row() is not None:
-                tag = bytes(buf[index - base : end - 2 - base]).rstrip() + b">"
-                patches.append((index, end, tag + new_rows(None) + b"</" + qname.encode() + b">"))
         elif in_c and n == "f":
             f_attrs, f_start, f_end = attrs, index, end
             f_text = []
@@ -817,7 +826,7 @@ def patch_cells(
             collect = 1
 
     def end(qname: str) -> None:
-        nonlocal safe, in_c, f_end, v_end, collect, count, held, depth
+        nonlocal safe, in_c, f_end, v_end, collect, count, held, depth, in_data, skipped
         index = p.CurrentByteIndex
         empty = empties.pop()
         depth -= 1
@@ -835,6 +844,15 @@ def patch_cells(
                     hook(n, whole, at, stop, qname)
                 safe = stop
             return
+        if skipped:
+            if depth < skipped:
+                skipped = 0
+            if not in_c:
+                safe = index
+            return
+        in_row = in_data
+        if depth == 1 and n == "sheetData":
+            in_data = False
         if not in_c:
             if not editing:
                 pass
@@ -843,13 +861,13 @@ def patch_cells(
                 for _, make in inserts.values():
                     patches.append((index, index, make(prefix_of(qname))))
                 inserts.clear()
-            elif n == "row":
+            elif n == "row" and in_row:
                 cells = new_cells(row, None)
                 if dropping and not empty:
                     patches.append((index, end_of(index, empty), b""))
                 elif cells and not empty:
                     patches.append((index, index, cells))
-            elif n == "sheetData" and not empty:
+            elif n == "sheetData" and depth == 1 and not empty:
                 rows = new_rows(None)
                 if rows:
                     patches.append((index, index, rows))
