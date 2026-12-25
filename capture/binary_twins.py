@@ -2,6 +2,7 @@
 
     uv run python -m capture.binary_twins build OUT_DIR   # the sources only, without Excel
     uv run python -m capture.binary_twins mac             # binary.tar.xz, binary_twins.tsv
+    uv run python -m capture.binary_twins pivots          # the same of binary_pivots
 
 XlsxWriter builds each source (``SOURCES``); Excel for Mac opens it and saves it in both formats
 (``save_twins.applescript``), so that what the two hold is one workbook, and reading the
@@ -50,7 +51,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from capture import archives, cli, twin_layouts, twin_objects, twin_rules
+from capture import archives, cli, twin_layouts, twin_objects, twin_pivots, twin_rules
 from capture.chart_theme_version import regional_settings
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
@@ -60,7 +61,9 @@ from capture.probe import CAPTURES, CONTAINER, HERE, TIME_LIMIT, excel_version
 from capture.twin_layouts import rewrite
 
 SUITE = "binary_twins"
+PIVOT_SUITE = "binary_pivots"
 FILES = CAPTURES.parent / "files" / "binary"
+PIVOT_FILES = CAPTURES.parent / "files" / "binary_pivots"
 KINDS = ("xlsx", "xlsb")
 
 NUMBERS = [0, 1, -1, 42, 0.5, -2.25, 3.14159265358979, 1e20, 1e-10, 1e300, 1e-300, 123456789, 2**29,
@@ -628,12 +631,23 @@ def _refused(make: Callable[[Path, Sequence[str]], None], formulas: list[str]) -
 
 def mac() -> Path:
     """The capture: ``tests/files/binary.tar.xz`` and ``tests/captures/binary_twins.tsv``."""
+    return _capture(SOURCES, FILES, SUITE, "mac")
+
+
+def pivots() -> Path:
+    """The capture of pivot tables: ``tests/files/binary_pivots`` and ``binary_pivots.tsv``."""
+    return _capture(twin_pivots.SOURCES, PIVOT_FILES, PIVOT_SUITE, "pivots")
+
+
+def _capture(
+    sources: dict[str, Callable[[Path], None]], files: Path, suite: str, action: str
+) -> Path:
     refuse_open_workbooks()
     version, edition = excel_version(), edition_line()
     CONTAINER.mkdir(parents=True, exist_ok=True)
-    FILES.mkdir(parents=True, exist_ok=True)
+    files.mkdir(parents=True, exist_ok=True)
     lines = []
-    for name, make in SOURCES.items():
+    for name, make in sources.items():
         src = CONTAINER / f"xlio_{name}_source.xlsx"
         twins = [CONTAINER / f"xlio_{name}_twin.{kind}" for kind in KINDS]
         for path in (src, *twins):
@@ -656,14 +670,14 @@ def mac() -> Path:
                 except SystemExit as left:  # a folder of this machine in it: not kept
                     lines.append(f"{name}\tleft out\t{name}{path.suffix}\t{left}")
                     continue
-                (FILES / f"{name}{path.suffix}").write_bytes(kept)
+                (files / f"{name}{path.suffix}").write_bytes(kept)
                 digest = hashlib.sha256(kept).hexdigest()
                 lines.append(f"{name}\tfile\t{name}{path.suffix}\t{digest}")
         finally:
             for path in (src, *twins):
                 path.unlink(missing_ok=True)
     head = [
-        f"# suite: {SUITE} (capture/binary_twins.py mac); Excel {version} for Mac",
+        f"# suite: {suite} (capture/binary_twins.py {action}); Excel {version} for Mac",
         edition,
         "# locale (macOS's regional settings, as given in CAPTURE_LOCALE): " + regional_settings(),
         f"# captured: {datetime.date.today()}; method: each source built by "
@@ -671,9 +685,9 @@ def mac() -> Path:
         "(save_twins.applescript), its parts then stored uncompressed",
         "case\tkind\tfile\tvalue",
     ]
-    path = CAPTURES / f"{SUITE}.tsv"
+    path = CAPTURES / f"{suite}.tsv"
     write_capture(path, head + lines)
-    archives.pack(FILES)
+    archives.pack(files)
     return path
 
 
@@ -681,4 +695,5 @@ if __name__ == "__main__":
     cli.main(__doc__, {
         "build": (build, ["out:path"], "write the sources, without Excel"),
         "mac": (mac, [], "run the capture in Excel for Mac"),
+        "pivots": (pivots, [], "run the capture of pivot tables in Excel for Mac"),
     })  # fmt: skip
