@@ -61,6 +61,7 @@ def test_what_is_read_by_the_specification_alone_is_marked_and_listed():
         if mark in line
     ]
     page = (root / "docs/binary.md").read_text(encoding="utf-8")
-    listed = [x[2:].partition(": ")[0] for x in page.splitlines() if x.startswith("- ")]
+    section = page.partition("\n## Read by the specification")[2]
+    listed = [x[2:].partition(": ")[0] for x in section.splitlines() if x.startswith("- ")]
     assert sorted(listed) == sorted(marked)
     assert len(set(marked)) == len(marked)

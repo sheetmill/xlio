@@ -24,6 +24,9 @@ class Names:
     def name_elsewhere(self, link: int, index: int, sheet: int | None) -> str:
         return f"[1]!Name{index}"
 
+    def pivot_name(self, index: int) -> str:
+        return ("Price", "Region['New York']")[index]
+
     def table(self, number: int) -> tuple[str, tuple[str, ...]]:
         return "T1", ("k", "it's [#1]", "z")
 
@@ -95,6 +98,7 @@ REL = 0xC000
         (b"\x5d\0\0" + b"\0" * 12, "Data!#REF!"),
         (b"\x4a" + b"\0" * 6 + b"\x4b" + b"\0" * 12 + b"\x10", "#REF!,#REF!"),
         (b"\x29\x0b\0" + ONE + TWO + b"\x11", "1:2"),
+        (b"\x18\x1d\0\0\0\0\x18\x1d\x01\0\0\0\x03", "Price+Region['New York']"),
         (table(0), "T1[]"),
         (table(1, 2), "T1[z]"),
         (table(1, 1), "T1['it''s '['#1']]".replace("['it", "[it")),
@@ -172,7 +176,7 @@ def test_damaged_tokens(tokens, message):
 
 @pytest.mark.parametrize(
     "tokens",
-    [b"\x42\0\x05\x80", table(0x2000), b"\x1c\x99", b"\x18\x1d\0\0\0\0", SPACE + b"\x09\0"],
+    [b"\x42\0\x05\x80", table(0x2000), b"\x1c\x99", b"\x18\x01\0\0\0\0", SPACE + b"\x09\0"],
 )
 def test_what_is_not_turned_into_text(tokens):
     with pytest.raises(UnreadError):

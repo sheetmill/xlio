@@ -22,10 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   validation, those of Excel 2010 included, hyperlinks, filters and sorts, tables, notes and threaded
   comments, sparklines, links to other workbooks with the values kept of them, and the styles of
   slicers and timelines. Drawings, charts and pictures, which such a file holds as an xlsx file does,
-  are read as before. Pivot tables, slicers and timelines are not read yet: each is listed in
-  `Sheet.unparsed`, `Workbook.unparsed` or `Styles.unparsed` by the path an xlsx file has it at. What
-  is read by the format's specification alone, no file of Excel's confirming it, is listed on the
-  documentation's page on binary workbooks.
+  are read as before. Pivot tables are read with their fields, lines, filters, formats, calculated
+  fields and items, and their caches with the records; so are slicers, of pivot tables and of tables,
+  and timelines (capture `binary_pivots`). What is not read (scenarios, custom views, embedded objects
+  and others, on the documentation's page on binary workbooks) is listed in `Sheet.unparsed`,
+  `Workbook.unparsed` and the others by the path an xlsx file has it at. What is read by the format's
+  specification alone, no file of Excel's confirming it, is listed on that page too.
   `xlio.edit` and `xlio.patch` refuse a binary workbook, as before.
 
 ### Changed

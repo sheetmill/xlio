@@ -42,9 +42,11 @@ def _texts(f: Fields, *names: str) -> str:
     return out
 
 
-def table_xml(stream: Stream, part: str, text_of: Text) -> Iterator[str]:
-    """A table's part (``BrtBeginList``), its columns, filter and style."""
-    out = NotRead("table")
+def table_xml(stream: Stream, part: str, text_of: Text, out: NotRead) -> Iterator[str]:
+    """A table's part (``BrtBeginList``), its columns, filter and style.
+
+    ``out``: what is said of as not read, the parts the table relates to among it.
+    """
     filters = Filters(part, out)
     ended = columns = column = later = False
     started = False

@@ -118,6 +118,9 @@ class Names(Protocol):
     def name_elsewhere(self, link: int, index: int, sheet: int | None) -> str:
         """The name ``index`` (1-based) of what ``link`` leads to."""
 
+    def pivot_name(self, index: int) -> str:
+        """A field or an item, in a formula of a pivot table's."""
+
     def table(self, number: int) -> tuple[str, tuple[str, ...]]:
         """The name and the columns of the table with that id."""
 
@@ -377,6 +380,11 @@ class Decoder:
                 at += 2
             elif token == 0x18:
                 at += 1
+                if tokens[at - 1] == 0x1D:  # a pivot formula's field or item
+                    text = self.names.pivot_name(_NAME.unpack_from(tokens, at)[0])
+                    at += 4
+                    push(text, len(text))
+                    continue
                 if tokens[at - 1] != 0x19 or not form.wide:
                     raise UnreadError(f"token 18 {tokens[at - 1]:02x}")
                 text = self._table(_TABLE.unpack_from(tokens, at))

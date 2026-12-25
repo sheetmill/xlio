@@ -183,15 +183,19 @@ def limited(name: str, part: str, what: str) -> str:
     return name
 
 
-def stored(value: float, part: str) -> str:
+def stored(value: float, part: str, *, short: bool = True) -> str:
     """A number as Excel writes it into an xlsx file, for where its text is read.
 
     Seventeen digits, with an exponent below 0.1 and from 1E+16 on; the shortest text for a
     number of hundredths that a record holds in 32 bits, 0.1 for one (capture ``binary_twins``:
-    ``constants``, ``cells``, ``filters``).
+    ``constants``, ``cells``, ``filters``). Without ``short``, as in a pivot cache, only where a
+    hundred times the number is whole as computed: -0.1, not 74.99 (capture ``binary_pivots``).
     """
     text = double(value, part)
-    if abs(value) < _MOST_HUNDREDTHS and round(value * 100) / 100 == value:
+    hundredths = value * 100
+    if abs(value) < _MOST_HUNDREDTHS and (
+        round(hundredths) / 100 == value if short else hundredths.is_integer()
+    ):
         return text.removesuffix(".0")
     digits, _, power = f"{value:.16e}".partition("e")
     place = int(power)

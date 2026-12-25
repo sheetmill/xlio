@@ -1,6 +1,8 @@
 """An ``.xlsb`` read against the ``.xlsx`` Excel saved of the same workbook in the same session.
 
-The twins are ``capture/binary_twins.py``'s (``tests/files/binary.tar.xz``, ``binary_twins.tsv``).
+The twins are ``capture/binary_twins.py``'s: ``tests/files/binary.tar.xz`` with
+``binary_twins.tsv``, and those of pivot tables, slicers and timelines,
+``tests/files/binary_pivots.tar.xz`` with ``binary_pivots.tsv``.
 """
 
 from __future__ import annotations
@@ -14,14 +16,25 @@ from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
-from capture.archives import folder
+from capture.archives import folder, label
 
 import xlio
 from xlio._binary._records import stored
 
 FILES = folder(Path(__file__).with_name("files") / "binary")
-CAPTURE = Path(__file__).with_name("captures") / "binary_twins.tsv"
-CASES = sorted(p.stem for p in FILES.glob("*.xlsb"))
+PIVOTS = folder(Path(__file__).with_name("files") / "binary_pivots")
+CAPTURES = Path(__file__).with_name("captures")
+REFUSED = {
+    "binary_twins": [],
+    "binary_pivots": [f"item_{kind}" for kind in (
+        "bool", "bool_gone", "error", "blank_gone", "number_gone", "date_gone")],
+}  # fmt: skip
+"""The sources Excel did not open."""
+SUITES = {"binary_twins": FILES, "binary_pivots": PIVOTS}
+# by label: the folder an archive is unpacked in has another name in every process
+CASES = sorted(
+    (p.with_suffix("") for folder in SUITES.values() for p in folder.glob("*.xlsb")), key=label
+)
 
 
 def sheets(twins) -> list[tuple[xlio.Sheet, xlio.Sheet]]:
@@ -30,8 +43,9 @@ def sheets(twins) -> list[tuple[xlio.Sheet, xlio.Sheet]]:
     return [(a, b) for a, b in pairs if a.kind == "worksheet"]
 
 
-def rows() -> list[list[str]]:
-    lines = [x for x in CAPTURE.read_text(encoding="utf-8").splitlines() if not x.startswith("#")]
+def rows(suite: str) -> list[list[str]]:
+    text = (CAPTURES / f"{suite}.tsv").read_text(encoding="utf-8")
+    lines = [x for x in text.splitlines() if not x.startswith("#")]
     return [x.split("\t") for x in lines[1:]]
 
 
@@ -53,6 +67,7 @@ def content(value):
     Excel may number the styles of the two files differently."""
     if dataclasses.is_dataclass(value):
         kept = {f.name: getattr(value, f.name) for f in dataclasses.fields(value)}
+        kept = {k: v for k, v in kept.items() if not callable(v)}  # what reads a cache's records
         return type(value).__name__, {k: content(v) for k, v in kept.items() if k not in _PLACES}
     if isinstance(value, tuple | list):
         return [content(v) for v in value]
@@ -60,24 +75,29 @@ def content(value):
         return {k: content(v) for k, v in value.items()}
     if isinstance(value, ET.Element):
         return flat(value)
+    if isinstance(value, str) and value.startswith("[xlio_"):
+        return re.sub(r"\.xls[xb]\]", "]", value)  # a pivot chart names its own file
     return value
 
 
-@pytest.fixture(params=CASES)
+@pytest.fixture(params=CASES, ids=lambda case: f"{case.parent.name}/{case.name}")
 def twins(request):
     with (
-        xlio.open(FILES / f"{request.param}.xlsx") as xml,
-        xlio.open(FILES / f"{request.param}.xlsb") as binary,
+        xlio.open(request.param.with_suffix(".xlsx")) as xml,
+        xlio.open(request.param.with_suffix(".xlsb")) as binary,
     ):
         yield xml, binary
 
 
-def test_the_files_are_the_ones_recorded():
-    recorded = {file: value for _, kind, file, value in rows() if kind == "file"}
-    held = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in FILES.iterdir()}
+@pytest.mark.parametrize("suite", SUITES)
+def test_the_files_are_the_ones_recorded(suite):
+    recorded = {file: value for _, kind, file, value in rows(suite) if kind == "file"}
+    files = SUITES[suite]
+    held = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files.iterdir()}
     assert held == recorded
-    outcomes = {case: value for case, kind, _, value in rows() if kind == "outcome"}
-    assert outcomes == dict.fromkeys(CASES, "saved")
+    outcomes = {case: value for case, kind, _, value in rows(suite) if kind == "outcome"}
+    saved = {c.name: "saved" for c in CASES if c.parent == files}
+    assert outcomes == saved | dict.fromkeys(REFUSED[suite], "-50")
 
 
 def test_numbers_are_written_as_excel_writes_them():
@@ -215,6 +235,61 @@ def test_what_stands_beside_the_cells_is_the_same(twins):
             assert content(b.drawing) == content(a.drawing), a.name
 
 
+PIVOT_PART = re.compile(r"xl/(pivotTables|pivotCache|slicers|slicerCaches|timelines|"
+                        r"timelineCaches)/[^/]*\.xml")  # fmt: skip
+UID = "{http://schemas.microsoft.com/office/spreadsheetml/20"
+
+
+def as_written(element):
+    """An element without the ids Excel gives an object for merging copies, which nothing shows."""
+    kept = {k: v for k, v in element.attrib.items()
+            if not k.endswith("}Ignorable")
+            and not (k.startswith(UID) and k.endswith("}uid"))}  # fmt: skip
+    return element.tag, kept, element.text or "", [as_written(child) for child in element]
+
+
+def test_every_pivot_table_cache_and_slicer_is_written_as_excel_writes_it(twins):
+    """Each element and attribute of the parts, those no reader of xlio's looks at included."""
+    xml, binary = twins
+    parts = {part for part in xml.parts if PIVOT_PART.fullmatch(part)}
+    assert parts == {part for part in binary.parts if PIVOT_PART.fullmatch(part)}
+    for part in parts:
+        assert as_written(binary.parts.xml(part)) == as_written(xml.parts.xml(part)), part
+        assert binary.parts.content_type(part) == xml.parts.content_type(part), part
+        expected, found = (
+            {(r.id, r.type, r.target) for r in w.parts.relationships(part)} for w in twins
+        )
+        assert found == expected, part
+
+
+def test_pivot_tables_slicers_and_timelines_are_the_same(twins):
+    xml, binary = twins
+    for name in ("slicer_caches", "timeline_caches"):
+        assert content(getattr(binary, name)) == content(getattr(xml, name)), name
+    for a, b in zip(xml, binary, strict=True):
+        for name in ("slicers", "timelines"):
+            assert content(getattr(b, name)) == content(getattr(a, name)), (a.name, name)
+        # in the order of the sheet's relationships, which differs between the files
+        one_sheet, other_sheet = (
+            sorted(s.pivot_tables, key=lambda table: table.name) for s in (a, b)
+        )
+        assert content(other_sheet) == content(one_sheet), a.name
+        for one, other in zip(one_sheet, other_sheet, strict=True):
+            expected, found = (
+                list(map(repr, t.cache.records())) if t.cache else [] for t in (one, other)
+            )
+            assert found == expected, (a.name, one.name)
+
+
+def test_what_is_selected_of_a_pivot_table_is_the_same(twins):
+    for a, b in sheets(twins):
+        expected, found = (
+            [as_written(e) for e in w.parts.xml(s.part).iter() if e.tag.endswith("}pivotSelection")]
+            for w, s in zip(twins, (a, b), strict=True)
+        )
+        assert found == expected, a.name
+
+
 def flat(element):
     kept = {k: v for k, v in element.attrib.items() if not k.endswith("}Ignorable")}
     return element.tag, kept, element.text, [flat(child) for child in element]
@@ -249,8 +324,8 @@ def test_charts_drawings_and_pictures_come_through_as_stored(twins):
         return  # the .xlsx has two copies of a control's shape, the .xlsb one
     kept = {p for p in xml.parts if p.startswith(AS_STORED) and not p.endswith(".rels")}
     assert kept == {p for p in binary.parts if p.startswith(AS_STORED) and not p.endswith(".rels")}
-    for part in kept:
-        assert binary.parts.read(part) == xml.parts.read(part), part
+    for part in kept:  # a pivot chart names its own file
+        assert binary.parts.read(part).replace(b".xlsb]", b".xlsx]") == xml.parts.read(part), part
     for a, b in zip(xml, binary, strict=True):
         expected, found = (
             {(r.type, r.target) for r in s.relationships if "/xl" not in r.type} for s in (a, b)
@@ -275,7 +350,7 @@ def test_the_twins_hold_every_kind_of_thing_beside_the_cells():
 def test_no_folder_of_a_machine_is_in_a_binary_twin():
     """In no part, a record's UTF-16 text and a link's relationships included."""
     home = re.compile(rb"/(?:Users|home|private|var|Volumes)/|file:|[A-Za-z]:\\\\", re.IGNORECASE)
-    for path in FILES.iterdir():
+    for path in (*FILES.iterdir(), *PIVOTS.iterdir()):
         with zipfile.ZipFile(path) as z:
             for name in z.namelist():
                 data = z.read(name)
@@ -306,6 +381,22 @@ def test_the_merged_ranges_are_the_same(twins):
 def test_the_formula_cells_alone_are_the_same(twins):
     for a, b in sheets(twins):
         assert list(b.formulas()) == list(a.formulas())
+
+
+def test_what_is_not_modeled_is_listed_alike(twins):
+    """But for the revision's number and the folder an .xlsx was saved in."""
+    expected, found = (
+        sorted(
+            u.path
+            for held in (w, w.styles, *w, *w.slicer_caches, *w.timeline_caches, *tables, *caches)
+            for u in held.unparsed
+            if u.path not in ("workbook/revisionPtr", "workbook/AlternateContent")
+        )
+        for w in twins
+        for tables in [[t for s in w for t in s.pivot_tables]]
+        for caches in [[t.cache for t in tables if t.cache]]
+    )
+    assert found == expected
 
 
 def test_nothing_in_the_binary_twin_is_unknown(twins):

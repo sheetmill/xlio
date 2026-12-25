@@ -14,7 +14,6 @@ __all__ = ["kinds", "opened", "within"]
 _FUTURE = {35: ("extLst", 36)}  # records of versions after the format's first
 _BLOCKS: dict[str, dict[int, tuple[str, int]]] = {
     "worksheet": _FUTURE | {
-        307: ("sheetViews/sheetView/pivotSelection", 308),
         500: ("scenarios", 501),
         495: ("dataConsolidate", 496), 422: ("customSheetViews", 425),
         653: ("customSheetViews", 654),
@@ -22,7 +21,7 @@ _BLOCKS: dict[str, dict[int, tuple[str, int]]] = {
         554: ("webPublishItems", 555),
     },
     "workbook": _FUTURE | {
-        664: ("functionGroups", 666), 384: ("pivotCaches", 385),
+        664: ("functionGroups", 666),
         597: ("smartTagTypes", 598), 554: ("webPublishObjects", 555),
         608: ("crashErrors", 609),
     },

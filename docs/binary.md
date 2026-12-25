@@ -2,8 +2,8 @@
 
 `xlio.open` reads a binary workbook (`.xlsb`) as the xlsx file of the same workbook: each binary part
 is converted as it is read. What it reads follows Excel's own files: the same workbooks saved by
-Excel for Mac in both formats, which xlio reads alike (capture `binary_twins`). Where those files and
-the format's description, [\[MS-XLSB\]](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xlsb/),
+Excel for Mac in both formats, which xlio reads alike (captures `binary_twins` and, for pivot tables,
+slicers and timelines, `binary_pivots`). Where those files and the format's description, [\[MS-XLSB\]](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xlsb/),
 disagree, xlio follows the files.
 
 ## What Excel leaves out
@@ -11,6 +11,20 @@ disagree, xlio follows the files.
 Three things an `.xlsx` holds are not in the `.xlsb` that Excel for Mac saves of the same workbook, so
 xlio does not find them there: a row's flag for showing phonetic guides, the id of a note (`Comment.uid`),
 and a form control's properties (`Sheet.controls`), whose shape is still in `Sheet.legacy_drawing`.
+
+## What is not read
+
+These are listed in the `unparsed` of the sheet, the workbook or the pivot table they belong to, by
+the path an `.xlsx` has them at, with their number; what they hold is not given:
+
+- of a sheet: scenarios, custom views, embedded objects (OLE) and ActiveX controls, the settings of
+  data consolidation, custom properties, web publishing, smart tags, and what a version of Excel
+  after 2013 adds in an extension of its own
+- of the workbook: custom views, the settings of web publishing, smart tags, groups of functions, the
+  data model, and the parts of connections, of query tables and of cells mapped to XML
+- of a link to another program (DDE or OLE): what it holds (`ddeLink`)
+- of a pivot table over a data model or an OLAP source: its hierarchies, measures and sets, and what
+  its slicer chooses from
 
 ## Read by the specification, not captured
 
@@ -41,6 +55,20 @@ otherwise. Each is marked so in the source, where it is read.
 - a password to change the file: `fileSharing`
 - how an extension's rule writes a number: a color scale's or an icon set's, `xm:f`
 - a data bar only the extension has, without its values: `showValue`
+- the lines of a pivot table's rarer subtotals: `stdDevP`, `varP` and others
+- what is selected of a pivot table: `pivotSelection`, which Excel for Mac drops from a file
+- a pivot cache of a connection or of scenarios: `connectionId`, `scenario`
+- a blank, a truth value or a date gone from the data: an item's `u`; a text's and a number's are captured
+- the options of a cache of a data model or a database: `backgroundQuery`, `optimizeMemory`, `tupleCache`
+- a cache's field in a data model or a database: `uniqueList`, `serverField`, `hierarchy` and others
+- what a cache's data model supports: `slicerData`, `supportAddCalcMems` and others
+- what a pivot cache needs of Excel: `requiredFeature`
+- the options of a pivot field in a data model: `hiddenLevel`, `showPropCell`, `dataSourceSort` and others
+- a page field's member in a data model: `name`, `cap`
+- a pivot filter by a member's property, its description: `mpFld`, `iMeasureHier`, `description`
+- a measure given twice in a pivot table: `sourceField`, `uniqueName`
+- caches that only slicers or timelines use: `x14:pivotCaches`, `x15:timelineCachePivotCaches`
+- the workbook's settings for pictures: `defaultImageDpi`, `discardImageEditData`, `accuracyVersion`
 - an extension's format in a record of its own kind: `BrtDXF14`, where Excel writes the older record
 
 What Excel does with a damaged binary workbook, and what it refuses in one, is not captured either:

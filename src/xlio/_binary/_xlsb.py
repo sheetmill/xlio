@@ -16,7 +16,7 @@ import functools
 import io
 import posixpath
 import struct
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 
 from xlio import ns
@@ -39,9 +39,12 @@ from xlio._binary._markup import (
     escaped,
     preserved,
 )
+from xlio._binary._pivots import Name, Selection, cache_xml, field_forms, records_xml
+from xlio._binary._pivots import table_xml as pivot_xml
 from xlio._binary._records import LONGEST_NAME, Fields, double, limited, records, utf16
 from xlio._binary._rules import Rules
 from xlio._binary._side import comments_xml, link_xml, table_xml
+from xlio._binary._slicers import BookLists, SheetLists, slicer_cache_xml, slicers_xml
 from xlio._binary._styles import font as read_font
 from xlio._binary._styles import styles_xml
 from xlio._binary._tokens import BIFF12, ERRORS, Decoder, UnreadError, letters
@@ -57,13 +60,8 @@ _LAST_ROW = 1_048_575
 _LAST_COLUMN = 16_383
 _MOST_RUNS = 0x7FFF
 _WORKBOOK = 0xFFFFFFFF  # the scope of a name that is no sheet's
+_PIVOT_CACHES = ("pivot caches", "pivot cache")
 _EXP = 0x01  # the token of a formula kept with another cell
-
-_FEATURES = (
-    '<ext xmlns:xcalcf="http://schemas.microsoft.com/office/spreadsheetml/2018/calcfeatures" '
-    'uri="{B58B0392-4F1F-4190-BB64-5DF3571DCE5F}"><xcalcf:calcFeatures>'
-)
-"""What the workbook's formulas need of Excel."""
 
 _CELL = struct.Struct("<II")
 _U32 = struct.Struct("<I")
@@ -86,6 +84,11 @@ _TYPES = {
     "externalLink": _CONTENT + "externalLink+xml",
     "table": _CONTENT + "table+xml",
     "comments": _CONTENT + "comments+xml",
+    "pivotCacheDefinition": _CONTENT + "pivotCacheDefinition+xml",
+    "pivotCacheRecords": _CONTENT + "pivotCacheRecords+xml",
+    "pivotTable": _CONTENT + "pivotTable+xml",
+    "slicerCache": "application/vnd.ms-excel.slicerCache+xml",
+    "slicer": "application/vnd.ms-excel.slicer+xml",
 }
 """A relationship's kind and its part's content type in an xlsx file, for the parts converted."""
 _SHEETS = ("worksheet", "chartsheet", "dialogsheet", "xlMacrosheet", "xlIntlMacrosheet")
@@ -94,9 +97,8 @@ _BINARY_EVERYWHERE = frozenset(
     {"vbaProject", "printerSettings", "attachedToolbars", "oleObject", "package", "customProperty",
      "activeXControlBinary", "image", "control"}
 )  # fmt: skip
-# Parts nothing is said of: two that only say again, for speed, what the sheets say, and those an
-# element of the workbook names (pivotCaches).
-_SAID = frozenset({"calcChain", "xlBinaryIndex", "pivotCacheDefinition"})
+# Parts nothing is said of: they only say again, for speed, what the sheets say.
+_SAID = frozenset({"calcChain", "xlBinaryIndex"})
 
 
 @dataclass(slots=True)
@@ -136,7 +138,9 @@ class _Book:
     head: str = ""
     links_said: str = ""
     tail: str = ""
-    extensions: str = ""
+    caches: str = ""
+    extensions: list[str] = field(default_factory=list)
+    date1904: bool = False
     left_out: NotRead = field(default_factory=lambda: NotRead("workbook"))
 
 
@@ -218,9 +222,15 @@ class BinaryPackage(Package):
                 make = functools.partial(self._link_xml, target)
             elif name == "sheetMetadata":
                 make = functools.partial(self._metadata_xml, target)
+            elif name == "slicerCache":
+                make = functools.partial(self._slicer_cache_xml, target)
+            elif name == "pivotCacheDefinition":
+                make = functools.partial(self._cache_xml, target)
             else:
                 continue
             self._convert(target, _TYPES[name], make)
+            if name == "pivotCacheDefinition":
+                self._records_beside(target)
             if name in _SHEETS or name == "externalLink":
                 self._relate(target, functools.partial(self._sheet_related, target))
             if name in _SHEETS:
@@ -269,7 +279,7 @@ class BinaryPackage(Package):
         return name
 
     def _beside(self, sheet: str) -> None:
-        """Give the binary parts beside a sheet: its tables and its notes."""
+        """Give the binary parts beside a sheet: its tables, notes, pivot tables and slicers."""
         for kind, target, external in super().relationships(sheet).values():
             name = kind.rpartition("/")[2]
             if external or target in self._made_from or not self._is_binary(target):
@@ -278,9 +288,26 @@ class BinaryPackage(Package):
                 make = functools.partial(self._table_xml, target, sheet)
             elif name == "comments":
                 make = functools.partial(self._comments_xml, target)
+            elif name == "pivotTable":
+                make = functools.partial(self._pivot_xml, target)
+            elif name == "slicer":
+                make = functools.partial(self._slicers_xml, target)
             else:
                 continue
             self._convert(target, _TYPES[name], make)
+            if name in ("pivotTable", "table"):
+                self._relate(target, functools.partial(self._sheet_related, target))
+
+    def _records_beside(self, cache: str) -> None:
+        """Give a pivot cache's records, whose form its definition says."""
+        for kind, target, external in super().relationships(cache).values():
+            name = kind.rpartition("/")[2]
+            if name != "pivotCacheRecords" or external or not self._is_binary(target):
+                continue
+            if target not in self._made_from:
+                make = functools.partial(self._cache_records_xml, target, cache)
+                self._convert(target, _TYPES[name], make)
+        self._relate(cache, functools.partial(self._sheet_related, cache))
 
     def _relate(self, part: str, related: Callable[[], dict[str, tuple[str, str, bool]]]) -> None:
         name = self._made_from[part]
@@ -396,8 +423,11 @@ class BinaryPackage(Package):
         out = book.left_out
         blocks, single, silent = kinds("workbook")
         head: list[str] = []
+        caches: list[str] = []
         books = 0
-        ended = viewing = protected = shared = later = features = False
+        ended = viewing = protected = shared = later = extended = False
+        lists = Lists()
+        listed = BookLists(part, out, lists)
         inside: tuple[int, int, int] | None = None  # a block left out: its first and last, depth
         try:
             for kind, data in self._records(part):
@@ -415,6 +445,7 @@ class BinaryPackage(Package):
                 elif kind == 128:
                     head.append(_file_version(data, part))
                 elif kind == 153:
+                    book.date1904 = bool(Fields(data, part).u32() & 1)
                     head.append(_workbook_properties(data, part))
                 elif kind in (534, 677):
                     if not protected:  # the older form comes after the newer, and says less
@@ -435,20 +466,22 @@ class BinaryPackage(Package):
                     book.tail += f'<oleSize ref="{_box(data, part)}"/>'
                 elif later:
                     later = False
-                    if kind != 5095:
+                    if kind not in BookLists.EXTENSIONS:
                         inside = within(opened(blocks, 35, out), kind)
                     else:
-                        features = True
-                        book.extensions += _FEATURES
+                        extended = True
+                        book.extensions.append(listed.take(kind, data))
+                elif kind == 36 and extended:
+                    extended = False
+                    if listed.open:
+                        book.extensions.append(listed.take(kind, data))
+                elif kind in BookLists.KINDS:
+                    if extended or listed.open in _PIVOT_CACHES or kind == 384:
+                        (book.extensions if extended else caches).append(listed.take(kind, data))
+                    else:
+                        raise PackageError(f"{part}: a record of type {kind} out of its place")
                 elif kind == 35:
                     later = True
-                elif kind == 5097 and features:
-                    f = Fields(data, part, 4)
-                    book.extensions += f'<xcalcf:feature name="{attribute(f.text())}"/>'
-                elif kind == 5096 and features:
-                    book.extensions += "</xcalcf:calcFeatures></ext>"
-                elif kind == 36 and features:
-                    features = False
                 elif kind == 157:
                     book.tail += _calculation(data, part)
                 elif kind == 357:
@@ -484,9 +517,11 @@ class BinaryPackage(Package):
                     out.add("record")
         except (struct.error, IndexError):
             raise PackageError(f"{part}: a record shorter than its fields") from None
-        if not ended or viewing or later or features or inside is not None:
+        if not ended or viewing or later or extended or listed.open or inside is not None:
             raise PackageError(f"{part}: the part ends before the workbook does")
         book.head = "".join(head)
+        book.caches = "".join(caches)
+        book.extensions.append(lists.leave())
         self._kept(self._related, out)
         return book
 
@@ -525,9 +560,8 @@ class BinaryPackage(Package):
                 yield "<definedNames>"
                 opened = True
             yield _name_xml(defined, text)
-        yield ("</definedNames>" if opened else "") + book.tail
-        extended = f"<extLst>{book.extensions}</extLst>" if book.extensions else ""
-        yield extended + left_out.xml() + "</workbook>"
+        yield ("</definedNames>" if opened else "") + book.tail + book.caches
+        yield "".join(book.extensions) + left_out.xml() + "</workbook>"
 
     @functools.cached_property
     def _decoder(self) -> Decoder:
@@ -657,7 +691,44 @@ class BinaryPackage(Package):
         def text_of(tokens: bytes, extra: bytes, base: tuple[int, int]) -> str:
             return self._decoder.text(tokens, extra, sheet=place, base=base)
 
-        return table_xml(self._records(part), part, text_of)
+        left_out = NotRead("table")
+        self._kept(self._stored_related(part), left_out)
+        return table_xml(self._records(part), part, text_of, left_out)
+
+    def _cache_xml(self, part: str) -> Iterator[str]:
+        def formula(tokens: bytes, extra: bytes, names: Sequence[Name]) -> str:
+            return Decoder(BIFF12, _PivotNames(self, names)).text(tokens, extra)
+
+        return self._whole(
+            cache_xml(lambda: self._records(part), part, formula, date1904=self._book.date1904),
+            part,
+        )
+
+    def _cache_records_xml(self, part: str, cache: str) -> Iterator[str]:
+        def made() -> Iterator[str]:
+            yield from records_xml(self._records(part), part, self._forms(cache))
+
+        return self._whole(made(), part)
+
+    def _forms(self, cache: str) -> list[int]:
+        """How a cache's records hold each field's value."""
+        return field_forms(self._records(cache), cache)
+
+    def _pivot_xml(self, part: str) -> Iterator[str]:
+        return self._whole(pivot_xml(self._records(part), part), part)
+
+    def _slicer_cache_xml(self, part: str) -> Iterator[str]:
+        return self._whole(slicer_cache_xml(self._records(part), part), part)
+
+    def _slicers_xml(self, part: str) -> Iterator[str]:
+        return self._whole(slicers_xml(self._records(part), part), part)
+
+    def _whole(self, pieces: Iterator[str], part: str) -> Iterator[str]:
+        """``pieces``, a record shorter than its fields refused."""
+        try:
+            yield from pieces
+        except (struct.error, IndexError):
+            raise PackageError(f"{part}: a record shorter than its fields") from None
 
     def _styles_xml(self, part: str) -> Iterator[str]:
         return styles_xml(self._records(part), part)
@@ -775,6 +846,10 @@ class BinaryPackage(Package):
         ruled = Rules.KINDS
         filters = Filters(part, out)
         filtering = Filters.KINDS
+        listed = SheetLists(part, out, lists)
+        listing = SheetLists.KINDS
+        selected = Selection(part, out)
+        selecting = Selection.KINDS
         later = False  # the record before announced one of a later version of the format
         extended = 0  # how many of the blocks so announced are open, of those that are read
         looks: dict[bytes, str] = {}  # a row's bytes -> its attributes
@@ -823,7 +898,7 @@ class BinaryPackage(Package):
                 continue
             if later:
                 later = False
-                if kind not in Rules.EXTENSIONS:
+                if kind not in Rules.EXTENSIONS and kind not in SheetLists.EXTENSIONS:
                     inside = within(opened(blocks, 35, out), kind)
                     continue
                 extended += 1
@@ -1001,6 +1076,7 @@ class BinaryPackage(Package):
                 yield lists.leave()
             elif kind == 35 and stage == 2:
                 later = True
+                listed.later = data[1:2] > b"\x0e"  # the version of Excel it came with, 14
             elif kind == 36 and extended:
                 extended -= 1
             elif kind in laid_out:
@@ -1008,19 +1084,29 @@ class BinaryPackage(Package):
                     merging
                     or rules.open
                     or filters.open
+                    or listed.open
+                    or selected.open
                     or stage == 1
                     or (stage and kind in Layout.HEAD)
                 ):
                     raise PackageError(f"{part}: a record of type {kind} out of its place")
                 yield layout.take(kind, data)
             elif kind in ruled:
-                if merging or layout.open or filters.open or stage != 2:
+                if merging or layout.open or filters.open or listed.open or stage != 2:
                     raise PackageError(f"{part}: a record of type {kind} out of its place")
                 yield rules.take(kind, data)
             elif kind in filtering:
-                if merging or layout.open or rules.open or stage != 2:
+                if merging or layout.open or rules.open or listed.open or stage != 2:
                     raise PackageError(f"{part}: a record of type {kind} out of its place")
                 yield lists.leave() + filters.take(kind, data)
+            elif kind in listing:
+                if not extended or merging or layout.open or rules.open or filters.open:
+                    raise PackageError(f"{part}: a record of type {kind} out of its place")
+                yield listed.take(kind, data)
+            elif kind in selecting:
+                if layout.open != "sheetView":
+                    raise PackageError(f"{part}: a record of type {kind} out of its place")
+                yield selected.take(kind, data)
             elif kind in blocks:
                 inside = opened(blocks, kind, out)
             elif kind in single:
@@ -1034,6 +1120,8 @@ class BinaryPackage(Package):
             or layout.open
             or rules.open
             or filters.open
+            or listed.open
+            or selected.open
             or later
             or inside is not None
         ):
@@ -1242,6 +1330,10 @@ class _Names:
             return names[index - 1]
         return f"{self._sheets(link) if first >= 0 else f'[{to.number}]!'}{names[index - 1]}"
 
+    def pivot_name(self, index: int) -> str:
+        """A field or an item: in a pivot table's formula only."""
+        raise PackageError("a formula of a cell or a name with a pivot table's field")
+
     def _external(self, link: _Link) -> _External:
         found = self._books.get(link.number)
         if found is None:
@@ -1295,3 +1387,16 @@ class _Names:
                     columns.append(limited(f.text(), part, "a table column's name"))
             out[number] = name, tuple(columns)
         return out
+
+
+class _PivotNames(_Names):
+    """What a calculated field's or item's formula refers to: fields and items as well."""
+
+    def __init__(self, package: BinaryPackage, names: Sequence[Name]) -> None:
+        super().__init__(package)
+        self._pivot = names
+
+    def pivot_name(self, index: int) -> str:
+        if index >= len(self._pivot):
+            raise PackageError(f"a formula refers to pivot name {index}, which there is not")
+        return self._pivot[index]()

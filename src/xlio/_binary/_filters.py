@@ -7,7 +7,7 @@ from typing import ClassVar
 from xlio._binary._convert import Converter
 from xlio._binary._layout import cell_ranges
 from xlio._binary._markup import NotRead, attribute
-from xlio._binary._records import Fields, double, stored
+from xlio._binary._records import Fields, stored
 from xlio._binary._rules import ICONS
 from xlio._package import PackageError
 
@@ -91,8 +91,8 @@ class Filters(Converter):
         flags, value, found = f.u8(), f.f64(), f.f64()
         out = "" if flags & 1 else ' top="0"'
         out += ' percent="1"' if flags & 2 else ""
-        out += f' val="{double(value, f.part)}"'
-        out += f' filterVal="{double(found, f.part)}"' if flags & 4 else ""
+        out += f' val="{stored(value, f.part)}"'
+        out += f' filterVal="{stored(found, f.part)}"' if flags & 4 else ""
         return f"<top10{out}/>", ""
 
     def _dynamic(self, f: Fields) -> tuple[str, str]:
@@ -102,8 +102,8 @@ class Filters(Converter):
             raise PackageError(f"{f.part}: a dynamic filter of type {kind}")
         out = ""
         if flags & 1:
-            out = f' val="{double(value, f.part)}"'
-            out += f' maxVal="{double(most, f.part)}"' if 8 <= kind <= 23 else ""
+            out = f' val="{stored(value, f.part)}"'
+            out += f' maxVal="{stored(most, f.part)}"' if 8 <= kind <= 23 else ""
         return f'<dynamicFilter type="{name}"{out}/>', ""
 
     def _compared(self, f: Fields) -> tuple[str, str]:
