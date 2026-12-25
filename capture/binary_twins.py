@@ -47,7 +47,7 @@ import hashlib
 import re
 import subprocess
 import zipfile
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -631,16 +631,20 @@ def _refused(make: Callable[[Path, Sequence[str]], None], formulas: list[str]) -
 
 def mac() -> Path:
     """The capture: ``tests/files/binary.tar.xz`` and ``tests/captures/binary_twins.tsv``."""
-    return _capture(SOURCES, FILES, SUITE, "mac")
+    return _capture(SOURCES, LISTED, FILES, SUITE, "mac")
 
 
 def pivots() -> Path:
-    """The capture of pivot tables: ``tests/files/binary_pivots`` and ``binary_pivots.tsv``."""
-    return _capture(twin_pivots.SOURCES, PIVOT_FILES, PIVOT_SUITE, "pivots")
+    """The capture of pivot tables: ``tests/files/binary_pivots.tar.xz`` and its ``.tsv``."""
+    return _capture(twin_pivots.SOURCES, twin_pivots.LISTED, PIVOT_FILES, PIVOT_SUITE, "pivots")
 
 
 def _capture(
-    sources: dict[str, Callable[[Path], None]], files: Path, suite: str, action: str
+    sources: Mapping[str, Callable[[Path], None]],
+    listed: Mapping[str, tuple[Callable[[Path, Sequence[str]], None], list[str]]],
+    files: Path,
+    suite: str,
+    action: str,
 ) -> Path:
     refuse_open_workbooks()
     version, edition = excel_version(), edition_line()
@@ -655,8 +659,8 @@ def _capture(
         make(src)
         try:
             outcome = _save(src, twins)
-            if name in LISTED and outcome != "saved":
-                by_list, formulas = LISTED[name]
+            if name in listed and outcome != "saved":
+                by_list, formulas = listed[name]
                 refused = _refused(by_list, formulas)
                 lines += [f"{name}\trefused\t\t{text!r}" for text in refused]
                 by_list(src, [f for f in formulas if f not in refused])

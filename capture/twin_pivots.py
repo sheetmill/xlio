@@ -10,6 +10,7 @@ set, so that no two can be taken for one another; and formulas that name fields 
 
 from __future__ import annotations
 
+import functools
 import re
 import shutil
 from collections.abc import Callable, Sequence
@@ -17,6 +18,7 @@ from pathlib import Path
 
 from capture.probe import CAPTURES
 from capture.twin_layouts import rewrite
+from capture.twin_table_slicers import table_slicers
 
 COMMITTED = CAPTURES.parent / "files"
 ALONE = ("pivot_set_filters",)
@@ -120,7 +122,6 @@ KEPT = (
 """Options of a cache."""
 _ROWS = "calc_items/c_subfn"  # a pivot table of ten fields, two of them on rows
 _SLICED = "slicers/page.before"
-_ITEM = 'formula="[^"]*"'
 
 
 def _edited(base: str, **changes: Callable[[str], str]) -> Callable[[Path], None]:
@@ -154,31 +155,6 @@ def _coded(options: Sequence[str], place: int) -> list[str]:
     return [option for k, option in enumerate(options, 1) if k >> place & 1]
 
 
-def _fields(first: int) -> Callable[[str], str]:
-    """Each field of a table given one option, from ``FIELD[first]`` on."""
-
-    def change(text: str) -> str:
-        left = iter(FIELD[first:])
-
-        def one(found: re.Match[str]) -> str:
-            option = next(left, "")
-            if not option:
-                return found[0]
-            return _with("pivotField", [option])(found[0])
-
-        return re.sub(r"<pivotField\b[^>]*>", one, text)
-
-    return change
-
-
-def _formula(*formulas: str) -> Callable[[str], str]:
-    def change(text: str) -> str:
-        left = iter(formulas)
-        return re.sub(_ITEM, lambda m: f'formula="{next(left, m[0][9:-1])}"', text)
-
-    return change
-
-
 def _swapped(*pairs: tuple[str, str]) -> Callable[[str], str]:
     def change(text: str) -> str:
         for old, new in pairs:
@@ -203,15 +179,10 @@ _CONSOLIDATED = (
 EDITED: dict[str, Callable[[Path], None]] = {
     **{f"view_{k}": _edited(_ROWS, table=_with("pivotTableDefinition", _coded(VIEW, k)))
        for k in range(6)},
-    **{f"fields_{k}": _edited(_ROWS, table=_fields(10 * k)) for k in range(3)},
     **{f"cache_{k}": _edited(_ROWS, cache=_with("pivotCacheDefinition", _coded(KEPT, k)))
-       for k in range(4)},
+       for k in (0, 3)},
     "cache_unsaved": _edited(_ROWS, cache=_with("pivotCacheDefinition", ['saveData="0"'])),
     "cache_on_load": _edited(_ROWS, cache=_with("pivotCacheDefinition", ['refreshOnLoad="1"'])),
-    "cache_field": _edited(_ROWS, cache=_swapped(
-        ('name="Price" numFmtId="0"', 'name="Price" numFmtId="0" uniqueList="0"'),
-        ('name="Qty" numFmtId="0"', 'name="Qty" caption="How many" numFmtId="0" sqlType="4"'),
-        ('name="Sales" numFmtId="0"', 'name="Sales" numFmtId="2" serverField="1"'))),
     "consolidated": _edited(_ROWS, cache=lambda text: re.sub(
         "<cacheSource.*</cacheSource>", _CONSOLIDATED, text)),
     "source_name": _edited(_ROWS, cache=lambda text: re.sub(
@@ -240,13 +211,18 @@ EDITED: dict[str, Callable[[Path], None]] = {
         ('name="Sales"', 'name="B2"'), ('name="Zero"', 'name="a_b"'),
         ("Price*Qty", "'1st'*'a.b'+'B2'-a_b"))),
     # items of every kind, and what a data field shows
-    "items_kinds": _edited(_ROWS, cache=_swapped(
-        ('<sharedItems count="3"><s v="A"/><s v="B"/>',
-         '<sharedItems containsMixedTypes="1" count="3"><b v="1"/><e v="#N/A"/>'))),
-    "items_mixed": _edited(_ROWS, cache=_swapped(
-        ('<sharedItems count="3"><s v="East"/><s v="North"/><s v="West"/>',
-         '<sharedItems containsDate="1" containsBlank="1" containsMixedTypes="1" count="3"><m/>'
-         '<d v="2024-02-03T04:05:06"/><s v="West" u="1"/>'))),
+    **{f"item_{name}": _edited(_ROWS, cache=_swapped((
+        '<sharedItems count="3"><s v="A"/>', f'<sharedItems {flags} count="3">{item}')))
+       for name, flags, item in (
+        ("bool", 'containsMixedTypes="1"', '<b v="1"/>'),
+        ("bool_gone", 'containsMixedTypes="1"', '<b v="0" u="1"/>'),
+        ("error", 'containsMixedTypes="1"', '<e v="#N/A"/>'),
+        ("blank_gone", 'containsBlank="1"', '<m u="1"/>'),
+        ("number_gone", 'containsMixedTypes="1" containsNumber="1" minValue="0.5" maxValue="0.5"',
+         '<n v="0.5" u="1"/>'),
+        ("date_gone", 'containsDate="1" containsMixedTypes="1" minDate="2024-02-03T04:05:06" '
+         'maxDate="2024-02-03T04:05:06"', '<d v="2024-02-03T04:05:06" u="1"/>'),
+    )},
     "items_long": _edited(_ROWS, cache=_swapped(
         ('<sharedItems count="3"><s v="East"/>',
          f'<sharedItems count="3" longText="1"><s v="{"long " * 60}"/>'))),
@@ -262,17 +238,12 @@ EDITED: dict[str, Callable[[Path], None]] = {
         'groupBy="days"', f'groupBy="{by}"').replace(' groupInterval="7"', "")) for by in (
         "seconds", "minutes", "hours")},
     "format_blank": _edited("formats/whole", table=_with("format", ['action="blank"'])),
-    "selected_data": _edited(_ROWS, sheet=_swapped(('<sheetView workbookViewId="0"/>',
-        _SELECTED.format('data="1" extendable="1" axis="axisRow" dimension="1" start="2" min="1" '
-                         'max="4" activeRow="5" activeCol="1" previousRow="6" previousCol="1" '
-                         'click="1" r:id="rId1"')))),
     "selected_label": _edited(_ROWS, sheet=_swapped(('<sheetView workbookViewId="0"/>',
         _SELECTED.format('pane="topLeft" showHeader="1" label="1" axis="axisRow" activeRow="3" '
                          'previousRow="3" click="1" r:id="rId1"')
         .replace('type="data"', 'dataOnly="0" labelOnly="1"')))),
     "slicer_shown": _edited(_SLICED, slicer=_with("slicer", [
         'columnCount="2"', 'showCaption="0"', 'startItem="1"', 'style="SlicerStyleDark2"'])),
-    "slicer_locked": _edited(_SLICED, slicer=_with("slicer", ['lockedPosition="1"', 'level="1"'])),
     "slicer_down": _edited(_SLICED, slicer_cache=_with("tabular", [
         'sortOrder="descending"', 'crossFilter="none"'])),
     "slicer_lists": _edited(_SLICED, slicer_cache=_with("tabular", [
@@ -285,6 +256,58 @@ EDITED: dict[str, Callable[[Path], None]] = {
 }  # fmt: skip
 
 
+def _each(
+    base: str, part: str, change: Callable[[Sequence[str]], Callable[[str], str]]
+) -> Callable[[Path, Sequence[str]], None]:
+    """A source made with some of its options, for those Excel refuses to be left out."""
+    return lambda path, options: _edited(base, **{part: change(options)})(path)
+
+
+def _to_fields(options: Sequence[str]) -> Callable[[str], str]:
+    """Each option given to a field of its own."""
+
+    def change(text: str) -> str:
+        left = iter(options)
+
+        def one(found: re.Match[str]) -> str:
+            option = next(left, "")
+            return _with("pivotField", [option])(found[0]) if option else found[0]
+
+        return re.sub(r"<pivotField\b[^>]*>", one, text)
+
+    return change
+
+
+def _to_cache_fields(options: Sequence[str]) -> Callable[[str], str]:
+    def change(text: str) -> str:
+        for name, option in zip(("Price", "Qty", "Sales", "Zero"), options, strict=False):
+            text = text.replace(f'name="{name}" ', f'name="{name}" {option} ')
+        return text
+
+    return change
+
+
+def _to_selection(options: Sequence[str]) -> Callable[[str], str]:
+    given = " ".join(('data="1"', 'axis="axisRow"', *options, 'r:id="rId1"'))
+    return _swapped(('<sheetView workbookViewId="0"/>', _SELECTED.format(given)))
+
+
+LISTED: dict[str, tuple[Callable[[Path, Sequence[str]], None], list[str]]] = {
+    **{f"fields_{k}": (_each(_ROWS, "table", _to_fields), list(FIELD[10 * k : 10 * k + 10]))
+       for k in range(3)},
+    "cache_options": (
+        _each(_ROWS, "cache", lambda options: _with("pivotCacheDefinition", options)), list(KEPT)),
+    "cache_fields": (_each(_ROWS, "cache", _to_cache_fields), [
+        'uniqueList="0"', 'caption="How many"', 'sqlType="4"', 'serverField="1"']),
+    "selected_data": (_each(_ROWS, "sheet", _to_selection), [
+        'extendable="1"', 'dimension="1"', 'start="2"', 'min="1"', 'max="4"', 'activeRow="5"',
+        'activeCol="1"', 'previousRow="6"', 'previousCol="1"', 'click="1"']),
+    "slicer_locked": (_each(_SLICED, "slicer", lambda options: _with("slicer", options)), [
+        'lockedPosition="1"', 'level="1"']),
+}  # fmt: skip
+"""Sources of options, those Excel refuses left out one by one."""
+
+
 SOURCES: dict[str, Callable[[Path], None]] = (
     {name.removeprefix("pivot_"): _saved(COMMITTED / f"{name}.xlsx") for name in ALONE}
     | {
@@ -293,4 +316,6 @@ SOURCES: dict[str, Callable[[Path], None]] = (
         for name in names.split()
     }
     | EDITED
+    | {name: functools.partial(make, options=options) for name, (make, options) in LISTED.items()}
+    | {"table_slicers": table_slicers}
 )
