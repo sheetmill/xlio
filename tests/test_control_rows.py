@@ -2,7 +2,7 @@
 
 The captures ``control_rows``, on both platforms: ``tests/files/excel/controls.xlsx`` as it is, and
 as xlio 0.9.0 to 0.12.0 saved it with rows below its cells shown (``capture/control_rows.py``); and
-``control_rows_repair``, on the Mac: what Excel offers for the damaged files, and leaves of them.
+``control_rows_repair``, on both: what Excel offers for the damaged files, and leaves of them.
 """
 
 from __future__ import annotations
@@ -76,6 +76,14 @@ def test_excel_s_repair_empties_the_sheet():
         assert ["cells", "", "none"] in held
         assert ["parts", "controls", "0"] in held
         assert not [r for r in held if r[0] in ("sheet", "drawing", "vml", "shape")]
+
+
+def test_the_repair_in_windows_replaces_the_sheet():
+    held = [r[1:] for r in rows("windows/control_rows_repair.tsv")]
+    boxes = " ".join(r[2] for r in held if r[0] == "box")
+    assert "by repairing or removing the unreadable content" in boxes
+    assert "Replaced Part: /xl/worksheets/sheet1.xml part with XML error." in boxes
+    assert held[-3:] == [["opened", "", "yes"], ["cells", "", "none"], ["parts", "controls", "0"]]
 
 
 def test_a_lost_row_s_number_is_still_in_the_sheet():

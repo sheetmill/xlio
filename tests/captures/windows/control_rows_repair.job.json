@@ -1,0 +1,55 @@
+{
+ "schema": 1,
+ "job_id": "xlio-20261225-000857-control-rows-person",
+ "package": "xlio",
+ "purpose": "form controls that lost their rows: Excel's repair, answered by a person",
+ "requires": {
+  "excel_build_min": {
+   "windows": "16.0.20527.0"
+  },
+  "edition": "Microsoft 365"
+ },
+ "needs_person": true,
+ "limits": {
+  "job_seconds": 3600,
+  "step_seconds": 1800
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "one.xlsx",
+   "steps": [
+    {
+     "op": "open",
+     "repair": "person",
+     "message": "Excel will open one.xlsx in the Windows VM.",
+     "expect": "Excel asks whether to recover the content: click Yes. A second dialog says what was repaired or removed: copy or photograph its words, then click Close. If Excel says something else, note its words and click OK"
+    },
+    {
+     "op": "read",
+     "id": "cells",
+     "range": "A1:D30",
+     "props": [
+      "formula2",
+      "text"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "one.saved.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "press_keys",
+     "id": "look",
+     "select": "A1",
+     "keys": [
+      {
+       "picture": "one_repaired"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

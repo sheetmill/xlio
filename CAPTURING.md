@@ -415,8 +415,10 @@ its header copied from the job's result:
   under Germany's settings (`de`), en-US's (`en`) and Germany's with a year-first short date (`iso`),
   with the Mac twins of the first two (`capture/text_region.py mac`), all read in
   `tests/test_region.py`;
-- `control_rows` (`capture/control_rows.py write`, `read`), with its Mac twin (`capture/control_rows.py
-  mac`), both read in `tests/test_control_rows.py`;
+- `control_rows` and `control_rows_repair` (`capture/control_rows.py write`, `read`, `write_repair`,
+  `read_repair`), with their Mac twins (`mac`, `mac_repair`), all read in
+  `tests/test_control_rows.py`; in the second a person answers Excel's question, and one file alone
+  is opened, with one tag gone;
 - `currency_ids_de` and `currency_ids_en` (`capture/currency_ids.py write`, `read`), with their Mac
   twins (`capture/currency_ids.py mac`), all read in `tests/test_currency_ids.py`;
 - `style_more` (`capture/style_more.py write`, `read`), with its

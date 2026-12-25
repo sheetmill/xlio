@@ -73,14 +73,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the sheet.** Unhiding or resetting rows below the sheet's last row (`xlio.edit`'s `set_rows` with
   only `hidden=False`, or `reset_rows`) took the `<xdr:row>` tags out of the controls' places in the
   sheet, one for each such row, up to two for each control. 0.9.0, 0.10.0, 0.11.0 and 0.12.0 do so;
-  0.8.0 does not. Excel finds a problem in such a file, with one tag gone as with all: on the Mac it
-  offers to repair it, and the repaired sheet has none of its cells and none of its controls; Excel for
-  Windows doesn't open it through automation with alerts off (captures `control_rows`, on both
-  platforms, and `control_rows_repair`, on the Mac). To recognize one: in the sheet's part, the
-  `<controls>` hold fewer `<xdr:row>` than `<xdr:col>`. The cells are still in the file, and so is
-  each lost row's number, as loose text after `</xdr:colOff>`: the tag put back around it gives the
-  place again, so don't save over the file with what the repair leaves. Rows are now looked for in the
-  sheet's cells alone, and the part after them is copied as it was.
+  0.8.0 does not. Excel for Windows and Excel for Mac find a problem in such a file, even with a
+  single tag gone, and offer to repair it: the repaired sheet has none of its cells and none of its
+  controls (captures `control_rows` and `control_rows_repair`, on both platforms). To recognize such
+  a file: in the sheet's part, the `<controls>` hold fewer `<xdr:row>` than `<xdr:col>`. Its cells are
+  still in it, and so is each lost row's number, as loose text after `</xdr:colOff>`: the tag put back
+  around it gives the place again, so don't save over the file with what the repair leaves. Rows are
+  now looked for in the sheet's cells alone, and the part after them is copied as it was.
 - `Sheet.rows` depended on what was read first: after a whole pass of `Sheet.cells` over a sheet with
   form controls, it also listed rows the file does not hold, two for each control, counted on from
   the last row, each with an empty `RowFormat`. A caller that takes the rows listed as part of the
