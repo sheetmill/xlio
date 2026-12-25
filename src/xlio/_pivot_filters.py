@@ -142,7 +142,7 @@ def _read(text: str, today: datetime.date, date1904: bool) -> str | None:
         return text
     if (m := _FRACTION.fullmatch(text)) and int(m[3]) != 0:
         return number_text(int(m[2]) / int(m[3]) * (-1 if m[1] else 1))
-    value = _entry._general(text, today, "typed")
+    value = _entry._general(text, today)
     if value is None or value[0] not in "nbe":
         return None
     if value[0] != "n":
