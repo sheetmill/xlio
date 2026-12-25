@@ -231,13 +231,15 @@ def _too_many_digits(text: str) -> bool:
 
 def _number(s: str, keep: bool, rules: Rules = EN_US) -> Value | None:
     """A number Excel converts, with the format it assigns; ``None`` when it is not one."""
+    # Each pattern after the first is tried only on a text with a character it needs: most fields
+    # of a file are none of these.
     number = rules.number
     if rules.plain.fullmatch(s):
         s = number(s)
         if keep and (re.match(r"[+-]?0\d", s) or _too_many_digits(s)):
             return None
         return "n", _fifteen(s) + 0.0, 0
-    if rules.exponent.fullmatch(s):
+    if ("e" in s or "E" in s) and rules.exponent.fullmatch(s):
         written, s = s, number(s)
         value = float(s)
         if value in (float("inf"), float("-inf")) or (
@@ -249,13 +251,13 @@ def _number(s: str, keep: bool, rules: Rules = EN_US) -> Value | None:
         if keep:  # "Don't Convert": an exponent form in range stays text (capture text_launch_dont)
             return None
         return "n", _fifteen(f"{Decimal(s):f}") + 0.0, 11
-    if rules.loose.fullmatch(s):  # 1,2345 too: groups of three or more
+    if rules.thousands in s and rules.loose.fullmatch(s):  # 1,2345 too: groups of three or more
         return "n", _fifteen(number(s)), 4 if rules.decimal in s else 3
-    m = rules.percent.fullmatch(s)
+    m = rules.percent.fullmatch(s) if "%" in s else None
     if m:
         digits = number(m[1] or m[2])
         return "n", _fifteen(digits) / 100, 10 if "." in digits else 9
-    money = rules.money(s)
+    money = rules.money(s) if rules.settings.currency in s or "€" in s else None
     if money is not None:
         kind, digits, negative = money
         cents = "." in digits
@@ -266,12 +268,12 @@ def _number(s: str, keep: bool, rules: Rules = EN_US) -> Value | None:
             fmt = fmt.replace("#,##0", "#,##0.00") if cents else fmt
         value = _fifteen(digits)
         return "n", -value if negative else value, fmt
-    m = rules.parentheses.fullmatch(s)
+    m = rules.parentheses.fullmatch(s) if s[0] == "(" else None
     if m:
         digits = number(m[1])
         grouped = rules.thousands in m[1]
         return "n", -_fifteen(digits), (4 if "." in digits else 3) if grouped else 0
-    m = _FRACTION.fullmatch(s)
+    m = _FRACTION.fullmatch(s) if "/" in s and " " in s else None
     if m and int(m[4]) != 0:
         if keep and m[2] == "0":
             return None
@@ -315,6 +317,10 @@ def _date(s: str, today: datetime.date, rules: Rules = EN_US) -> tuple[int, int]
         m = pattern.fullmatch(s)
         if m is None:
             continue
+        if order == "mdy":  # the form most dates have, in en-US
+            month, day, last = m.groups()
+            serial = _day(rules.year(last), int(month), int(day))
+            return None if serial is None else (serial, fmt)
         part = dict(zip(order, m.groups(), strict=True))
         month = rules.month(part["M"]) if "M" in part else int(part["m"])
         year = rules.year(part["y"]) if "y" in part else today.year
@@ -379,11 +385,14 @@ _DATE_TIME = re.compile(r"(.*) (\d+:.*)")
 _TIME_DATE = re.compile(r"(\d+:[^ ]*) (.*)")
 
 
+_DIGIT = re.compile(r"\d")
 _SHORT_TIME = re.compile(r"(\d{1,2}):(\d{1,2})(?: ?([AaPp]))?")
 
 
 def _when(s: str, today: datetime.date, rules: Rules = EN_US) -> tuple[float, int | str] | None:
     """A date, a time or both, as typed: its serial and format."""
+    if _DIGIT.search(s) is None:  # every form has a figure
+        return None
     date = _date(s, today, rules)
     if date is not None:
         return float(date[0]), date[1]
