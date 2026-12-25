@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Literal
 
 if TYPE_CHECKING:
     from xlio._styles import DifferentialFormat
-from xlio._types import Unparsed, choice, finite, flag, integer, local, unsigned
+from xlio._types import Unparsed, choice, finite, flag, integer, local, not_read, unsigned
 
 __all__ = [
     "AutoFilter",
@@ -592,6 +592,10 @@ def read_table(root: ET.Element, part: str) -> Table:
     style = autofilter = sort = None
     unparsed = []
     for child in root:
+        left_out = not_read(child)
+        if left_out is not None:
+            unparsed.append(left_out)
+            continue
         name = local(child.tag)
         if name == "tableColumns":
             for c in child:

@@ -204,14 +204,111 @@ def whole() -> dict[str, bytes]:
         return {n: z.read(n) for n in z.namelist()}
 
 
+def _beside() -> dict[str, bytes]:
+    """The parts beside a sheet: a table, notes, and a link to another workbook."""
+    one, later = b"\x1e\1\0", b"\0" * 4
+    values = b.column_filter(0, b.record(165, b"\1" + b"\0" * 7), b.record(167, b.text("a")),
+                             b.record(175, struct.pack("<HHIHHHHII", 2024, 3, 5, 7, 8, 9, 0, 0, 5)),
+                             b.record(166), flags=3)  # fmt: skip
+    compared = b.column_filter(1, b.record(172, b"\1\0\0\0"),
+                               b.record(174, b"\4\6" + struct.pack("<d", 7.5)),
+                               b.record(174, b"\6\5" + b"\0" * 8 + b.text("*")),
+                               b.record(174, b"\x08\2\1" + b"\0" * 7), b.record(173))  # fmt: skip
+    others = [b.record(168, struct.pack("<II", 1, 0)), b.record(169, struct.pack("<II", 3, 1)),
+              b.record(170, b"\7" + struct.pack("<dd", 5, 8)),
+              b.record(171, struct.pack("<IBdd", 9, 1, 2.5, 3))]  # fmt: skip
+    sort = b.sorted_by(b.key(0, words="x,y"), b.key(1, flags=3, by=(1, 0)),
+                       b.key(2, flags=6, by=(3, 1)), flags=7)  # fmt: skip
+    filtered = b.filtered(values, compared, *(b.column_filter(2, o) for o in others), sort=sort)
+    columns = b.table_columns(
+        b.table_column(1, "a", total=6, looks=(0, 0, 0)),
+        b.table_column(2, "b", b.record(351, b"\0" + b.formula(one)),
+                       b.record(352, b"\2" + b.formula(one)), total=9, label="L"),
+    )  # fmt: skip
+    ending = b.record(513, b"\x0f\0" + b.text("Mine"))
+    ending += b.record(35, later) + b.record(1111, later + b.text("A") + b.text("B")) + b.record(36)
+    rich = b"\1" + b.text("Ann: hi") + struct.pack("<IHHHH", 2, 0, 0, 5, 0)
+    names = b"".join((
+        b.record(577, b.text("Cell")),
+        b.record(585, struct.pack("<IBhhHH", 9, 0x3A, 0, 0, 1, 1)),
+        b.record(586, struct.pack("<HIB", 0, 1, 0)), b.record(587), b.record(577, b.text("Area")),
+        b.record(585, struct.pack("<IBhhHHHH", 13, 0x3B, 0, 1, 0, 8, 0xC000, 2)), b.record(587),
+    ))  # fmt: skip
+    cells = b"".join((
+        b.record(363, struct.pack("<IB", 0, 1)), b.record(366, struct.pack("<I", 2)),
+        b.record(367, struct.pack("<I", 0)), b.record(368, struct.pack("<Id", 1, 1.5)),
+        b.record(369, struct.pack("<IB", 2, 1)), b.record(370, struct.pack("<IB", 3, 0x2A)),
+        b.record(472, struct.pack("<I", 4)), b.record(371, struct.pack("<I", 4) + b.text("a")),
+        b.record(364),
+    ))  # fmt: skip
+    link = b.record(360, b"\0\0" + b.text("rId1") + b.text(None))
+    link += b.record(359, struct.pack("<I", 2) + b.text("One") + b.text("Two"))
+    return {
+        "xl/tables/table1.bin": b.table(filtered, columns, ending, totals=1, flags=0x1F,
+                                        looks=(0, 0, 0, 0, 0, 0)),
+        "xl/comments1.bin": b.notes(("Ann", "Ben"), b.note(0, 1, rich, 1), b.note(1, 1, rich)),
+        "xl/externalLinks/externalLink1.bin": link + names + cells + b.record(588),
+        "xl/worksheets/_rels/sheet1.bin.rels": b.related(
+            ("rId1", "table", "../tables/table1.bin"), ("rId2", "comments", "../comments1.bin")),
+        "xl/externalLinks/_rels/externalLink1.bin.rels": b.related(
+            ("rId1", "externalLinkPath", "https://x.test/b.xlsx")),
+    }  # fmt: skip
+
+
+def _small() -> bytes:
+    """What stands alone after a sheet's cells, its filter, its sort and its sparklines."""
+    later = b"\0" * 4
+    group = struct.pack("<IH", 0, 0x93FB) + b.color(2, rgb="FF0000") * 8
+    group += struct.pack("<dddI", 9, -5, 2.25, 1)
+    lines = b.record(1056) + b.record(1043, struct.pack("<IIII", 2, 1, 2, 1) + b.box(0, 0, 1, 1))
+    return b"".join((
+        b.record(663, b"\1"), b.filtered(b.column_filter(0)), b.sorted_by(b.key(0)),
+        b.record(537, struct.pack("<HII", 0, 2, 3)), b.record(605),
+        b.record(607, struct.pack("<II", 4, 1)), b.record(606), b.record(648),
+        b.record(649, struct.pack("<II", 0x1FF, 1) + b.box(0, 1, 0, 0)), b.record(650),
+        b.record(660, struct.pack("<I", 1)), b.record(661, b.text("rId1")), b.record(662),
+        b.record(35, later), b.record(1058, later), b.record(1041, group), lines, b.record(1057),
+        b.record(1042), b.record(1059), b.record(36),
+    ))  # fmt: skip
+
+
+def _shown() -> bytes:
+    """The styles of slicers and timelines, with their formats."""
+    later = b"\0" * 4
+    look = b"\0" * 6 + struct.pack("<HHHHH", 0, 1, 0x19, 6, 700)
+    out = b""
+    for first, last, held in (
+        (1131, 1132, (1142, 1128, 1144, 1130, 1145, 1129, 1143)),
+        (2096, 2097, (2098, 2093, 2100, 2095, 2101, 2094, 2099)),
+    ):
+        data = {held[0]: later + b.text("U"), held[1]: later + b.text("M"),
+                held[3]: later + struct.pack("<II", 30 if first == 1131 else 40, 0)}  # fmt: skip
+        inside = b"".join(b.record(k, data.get(k, b"")) for k in held)
+        out += b.record(35, later) + b.record(first) + inside + b.record(last) + b.record(36)
+    for first, last, kind in ((1172, 1173, 1171), (2103, 2104, 2102)):
+        out += b.record(35, later) + b.record(first) + b.record(kind, look) + b.record(last)
+        out += b.record(36)
+    return out
+
+
 def rules() -> dict[str, bytes]:
     """A second workbook: a sheet's layout, its rules, and the workbook's windows."""
     before, after, windows = _layout()
     merged = b.record(177, struct.pack("<I", 1)) + b.record(176, b.box(4, 5, 0, 1))
     row = b.row(0, b"\3\x7b\1") + b.number(0, 1.0)
-    data = b.package(b.sheet(row, after + merged + b.record(178) + _rules(), before),
-                     look=b.styles(cells=b.cell_format()),
-                     book=b.workbook(("S", 0), after=windows))  # fmt: skip
+    after += merged + b.record(178) + _rules() + _small()
+    later = b"\0" * 4
+    windows += b.record(676, struct.pack("<IH", 9, 1) + b.text("Ann") + b.iso(b"hash"))
+    windows += b.record(548, struct.pack("<HH", 1, 1) + b.text("Ann"))
+    windows += b.record(549, b.box(0, 1, 0, 1)) + b.record(35, later) + b.record(5095)
+    windows += b.record(5097, later + b.text("feature")) + b.record(5096) + b.record(36)
+    links = b.record(353) + b.record(355, b.text("rId80")) + b.record(354)
+    data = b.package(
+        b.sheet(row, after, before),
+        look=b.styles(cells=b.cell_format(), fonts=b.font("Arial"), after=_shown()),
+        book=b.workbook(("S", 0), links=links, after=windows), parts=_beside(),
+        more=(("rId80", "externalLink", "externalLinks/externalLink1.bin"),),
+    )  # fmt: skip
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         return {n: z.read(n) for n in z.namelist()}
 
@@ -221,9 +318,12 @@ def read_all(parts: dict[str, bytes]) -> xlio.Workbook:
     wb = xlio.open(io.BytesIO(b.packed(parts)), limits=xlio.ReadLimits.UNTRUSTED)
     _ = wb.views, wb.protection
     _ = wb.styles, wb.unparsed, wb.cell_metadata, wb.defined_names, wb.rich_strings
+    for part in wb.external_links:
+        wb.parts.xml(part)
     for sheet in wb.sheets:
         _ = sheet.unparsed, sheet.merges, sheet.views, sheet.relationships
         _ = sheet.page_setup, sheet.protection, sheet.row_breaks, sheet.rows, sheet.columns
+        _ = sheet.autofilter, sheet.sort_state, sheet.tables, sheet.comments, sheet.sparkline_groups
         _ = sheet.conditional_formats, sheet.data_validations, sheet.hyperlinks
         for _ in sheet.cells(rich=True):
             pass
@@ -233,7 +333,7 @@ def read_all(parts: dict[str, bytes]) -> xlio.Workbook:
 
 
 PARTS = [(whole, n) for n in sorted(whole()) if n.endswith(".bin")]
-PARTS += [(rules, "xl/workbook.bin"), (rules, "xl/worksheets/sheet1.bin")]
+PARTS += [(rules, n) for n in sorted(rules()) if n.endswith(".bin")]
 damaged = pytest.mark.parametrize(
     ("book", "part"), PARTS, ids=[f"{make.__name__}-{n[3:-4]}" for make, n in PARTS]
 )
@@ -256,6 +356,8 @@ def test_the_workbook_reads_whole_before_it_is_damaged():
     assert (len(base.rules), len(own.rules)) == (8, 3)
     assert base.rules[6].x14 is not None
     assert (len(sheet.data_validations), len(sheet.hyperlinks)) == (2, 1)
+    assert (len(sheet.tables), len(sheet.comments), len(sheet.sparkline_groups)) == (1, 2, 1)
+    assert len(sheet.tables[0].autofilter.columns) == 6
     assert (len(sheet.views), len(sheet.columns), len(sheet.row_breaks)) == (1, 2, 1)
 
 
@@ -273,7 +375,7 @@ def test_a_part_cut_short(book, part):
     parts = book()
     data = parts[part]
     # an external workbook's part and a table's are read for the names they hold, to their end
-    names_only = "external" in part or "table" in part
+    names_only = book is whole and ("external" in part or "table" in part)
     for end in range(len(data)):
         found = outcome({**parts, part: data[:end]})
         assert found == "refused" or names_only, end

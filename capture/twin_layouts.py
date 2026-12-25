@@ -7,7 +7,8 @@ the two files Excel saves names what it is about.
   open and collapsed, thick edges, the sheet's own default sizes.
 - ``views``: frozen and split panes, the three views and their zooms, everything a view shows or
   hides, selections of several ranges, tab colors.
-- ``windows``: two windows, each with its own view of the sheets.
+- ``windows``: two windows, each with its own view of the sheets; ``small_window``: hidden and
+  minimized ones.
 - ``printing``: paper, orientation, scaling, order, comments, errors, margins, headers and footers
   of each kind of page, manual breaks.
 - ``protection``: the sheets' protection, with either kind of password and none, each permission by
@@ -208,6 +209,13 @@ def windows(path: Path) -> None:
     )  # fmt: skip
 
 
+def small_window(path: Path) -> None:
+    """A second window that is hidden and a third that is minimized."""
+    size = 'xWindow="0" yWindow="0" windowWidth="9000" windowHeight="8000"'
+    written(path, [("Data", "", ROW, "")], f'<workbookView {size}/><workbookView '
+            f'visibility="hidden" {size}/><workbookView minimized="1" {size}/>')  # fmt: skip
+
+
 def printing(path: Path) -> None:
     margins = '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" '
     margins += 'footer="0.3"/>'
@@ -340,7 +348,8 @@ def charts(path: Path) -> None:
 
 
 SOURCES = {
-    "sizes": sizes, "views": views, "windows": windows, "printing": printing,
+    "sizes": sizes, "views": views, "windows": windows, "small_window": small_window,
+    "printing": printing,
     "protection": protection, "locked": locked,
     "locked_strong": locked_strong, "charts": charts,
 }  # fmt: skip

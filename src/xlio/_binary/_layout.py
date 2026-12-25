@@ -15,7 +15,15 @@ from xlio._binary._styles import read_color
 from xlio._binary._tokens import letters
 from xlio._package import PackageError
 
-__all__ = ["Layout", "Lists", "book_protection", "book_view", "cell_ranges", "row_look"]
+__all__ = [
+    "Layout",
+    "Lists",
+    "book_protection",
+    "book_view",
+    "cell_ranges",
+    "file_sharing",
+    "row_look",
+]
 
 _LAST_ROW = 1_048_575
 _LAST_COLUMN = 16_383
@@ -177,6 +185,21 @@ def book_protection(kind: int, data: bytes, part: str) -> str:
     return f"<workbookProtection{out}/>" if out else ""
 
 
+def file_sharing(kind: int, data: bytes, part: str) -> str:
+    """How the file asks to be shared (``BrtFileSharing``, ``BrtFileSharingIso``)."""
+    # by the specification, not captured: a password to change the file
+    f = Fields(data, part)
+    spins = f.u32() if kind == 676 else 0
+    out = ' readOnlyRecommended="1"' if f.u16() else ""
+    legacy = f.u16() if kind == 548 else 0
+    name = f.text()
+    out += f' userName="{attribute(name)}"' if name else ""
+    out += f' reservationPassword="{legacy:04X}"' if legacy else ""
+    if kind == 676:
+        out += _password(f, spins, _ISO)
+    return f"<fileSharing{out}/>" if out else ""
+
+
 class Layout:
     """Converts a sheet's layout records, one at a time.
 
@@ -200,6 +223,10 @@ class Layout:
             652: self._chart_setup, 479: self._header, 396: self._break, 535: self._protection,
             678: self._protection_iso, 669: self._chart_protection,
             679: self._chart_protection_iso, 536: self._range, 680: self._range_iso,
+            663: self._recalculation, 537: self._phonetic, 607: self._watch, 649: self._ignored,
+            550: self._linked("drawing"), 551: self._linked("legacyDrawing"),
+            552: self._linked("legacyDrawingHF"), 562: self._linked("picture"),
+            661: self._linked("tablePart"),
         }  # fmt: skip
 
     HEAD = frozenset({133, 134, 137, 138, 139, 140, 141, 142, 147, 151, 152, 390, 391, 60, 485,
@@ -210,6 +237,8 @@ class Layout:
         133: ("sheetViews", 134, ""), 139: ("sheetViews", 140, ""), 390: ("cols", 391, ""),
         137: ("sheetView", 138, "sheetViews"), 141: ("sheetView", 142, "sheetViews"),
         392: ("rowBreaks", 393, ""), 394: ("colBreaks", 395, ""), 479: ("headerFooter", 480, ""),
+        605: ("cellWatches", 606, ""), 648: ("ignoredErrors", 650, ""),
+        660: ("tableParts", 662, ""),
     }  # fmt: skip
     """The records that open a list: its element, the record that closes it, the list it is in."""
     _ENDS: ClassVar[dict[int, tuple[str, str]]] = {
@@ -217,9 +246,11 @@ class Layout:
     }
     _INSIDE: ClassVar[dict[int, tuple[str, ...]]] = {
         60: ("cols",), 151: ("sheetView",), 152: ("sheetView",), 396: ("rowBreaks", "colBreaks"),
+        607: ("cellWatches",), 649: ("ignoredErrors",), 661: ("tableParts",),
     }  # fmt: skip
     KINDS = frozenset(_LISTS) | frozenset(_ENDS) | frozenset(
-        {60, 147, 151, 152, 396, 476, 477, 478, 485, 535, 536, 651, 652, 669, 678, 679, 680}
+        {60, 147, 151, 152, 396, 476, 477, 478, 485, 535, 536, 651, 652, 669, 678, 679, 680,
+         663, 537, 607, 649, 550, 551, 552, 562, 661}
     )  # fmt: skip
 
     def take(self, kind: int, data: bytes) -> str:
@@ -430,6 +461,37 @@ class Layout:
         out += f' min="{first}"' if first else ""
         out += f' max="{last}"' if last else ""
         return out + (' man="1"' if manual else "") + (' pt="1"' if pivot else "") + "/>"
+
+    # What stands alone ------------------------------------------------------------------------
+
+    def _linked(self, name: str) -> Callable[[Fields], str]:
+        """An element that names a part."""
+        return lambda f: f'<{name} r:id="{attribute(f.text())}"/>'
+
+    def _recalculation(self, f: Fields) -> str:
+        return '<sheetCalcPr fullCalcOnLoad="1"/>' if f.u8() & 1 else ""
+
+    def _phonetic(self, f: Fields) -> str:
+        font, kind, place = f.u16(), f.u32(), f.u32()
+        out = f' fontId="{font}"'
+        # by the specification, not captured: how a sheet shows phonetic guides
+        kinds = ("halfwidthKatakana", "fullwidthKatakana", "Hiragana", "noConversion")
+        places = ("noControl", "left", "center", "distributed")
+        out += f' type="{self._one(kinds, kind, "alphabet")}"' if kind != 1 else ""
+        out += f' alignment="{self._one(places, place, "place")}"' if place != 1 else ""
+        return f"<phoneticPr{out}/>"
+
+    def _watch(self, f: Fields) -> str:
+        # by the specification, not captured: watched cells
+        return f'<cellWatch r="{_cell(f.u32(), f.u32(), f.part)}"/>'
+
+    def _ignored(self, f: Fields) -> str:
+        flags = f.u32()
+        where, _ = cell_ranges(f)
+        names = ("evalError", "emptyCellReference", "numberStoredAsText", "formulaRange",
+                 "formula", "twoDigitTextYear", "unlockedFormula", "listDataValidation",
+                 "calculatedColumn")  # fmt: skip
+        return f'<ignoredError sqref="{where}"{_on(flags, *enumerate(names))}/>'
 
     # Protection -------------------------------------------------------------------------------
 

@@ -1,25 +1,27 @@
-"""A binary sheet's rules as the XML an xlsx file holds: conditional formats, data validation.
+"""A binary sheet's rules as the XML an xlsx file holds.
 
-Both stand twice in the format, as in an xlsx file: in records of its first version, and in ones
-added later (their names in [MS-XLSB] end in ``14``) for what the first could not say, which become
-the extensions of the sheet's ``extLst``. Hyperlinks are here too, for their list has no record.
+Conditional formats and data validation stand twice in the format, as in an xlsx file: in records of
+its first version, and in ones added later (their names in [MS-XLSB] end in ``14``) for what the
+first could not say, which become the extensions of the sheet's ``extLst``. Sparklines are such an
+extension alone. Hyperlinks are here too, for their list has no record.
 """
 
 from __future__ import annotations
 
-import uuid
 from collections.abc import Callable
 from typing import ClassVar
 
 from xlio import ns
+from xlio._binary._convert import Converter, guid
 from xlio._binary._layout import Lists, cell_ranges
 from xlio._binary._markup import NotRead, attribute, escaped, preserved
 from xlio._binary._records import Fields, double
 from xlio._binary._styles import differential, read_color
 from xlio._binary._tokens import UnreadError, constant
 from xlio._package import PackageError
+from xlio._sparklines import EXT_SPARKLINES
 
-__all__ = ["Rules"]
+__all__ = ["ICONS", "Rules"]
 
 Text = Callable[[bytes, bytes, tuple[int, int]], str]
 """A formula's text, from its tokens, their data and the cell its references count from."""
@@ -40,7 +42,7 @@ _KINDS = {0: "cellIs", 1: "expression", 2: "colorScale", 3: "dataBar", 4: "iconS
 _VALUES = {1: "num", 2: "min", 3: "max", 4: "percent", 5: "percentile", 7: "formula",
            8: "autoMin", 9: "autoMax"}  # fmt: skip
 # by the specification, not captured: icon sets beyond the captured ones
-_ICONS = ("3Arrows", "3ArrowsGray", "3Flags", "3TrafficLights1", "3TrafficLights2", "3Signs",
+ICONS = ("3Arrows", "3ArrowsGray", "3Flags", "3TrafficLights1", "3TrafficLights2", "3Signs",
           "3Symbols", "3Symbols2", "4Arrows", "4ArrowsGray", "4RedToBlack", "4Rating",
           "4TrafficLights", "5Arrows", "5ArrowsGray", "5Rating", "5Quarters", "3Stars",
           "3Triangles", "5Boxes")  # fmt: skip
@@ -53,80 +55,53 @@ _BAR_COLORS = ("fillColor", "borderColor", "negativeFillColor", "negativeBorderC
                "axisColor")  # fmt: skip
 
 
-def _guid(data: bytes) -> str:
-    return "{" + str(uuid.UUID(bytes_le=data)).upper() + "}"
+_LINE_COLORS = ("colorSeries", "colorNegative", "colorAxis", "colorMarkers", "colorFirst",
+                "colorLast", "colorHigh", "colorLow")  # fmt: skip
 
 
-class Rules:
+class Rules(Converter):
     """Converts a sheet's rules, one record at a time (:meth:`take`), as ``Layout`` does."""
 
-    _LISTS: ClassVar[dict[int, tuple[int, str]]] = {
-        461: (462, ""), 463: (464, "format"), 465: (466, "rule"), 467: (468, "rule"),
-        469: (470, "rule"), 573: (574, ""), 1135: (1136, ""), 1046: (1047, "formats"),
-        1048: (1049, "format14"), 1051: (1156, "rule14"), 1052: (1155, "rule14"),
-        1157: (1158, "rule14"), 1054: (1154, ""), 505: (506, "rule14"),
+    LISTS: ClassVar[dict[int, tuple[int, str, tuple[str, ...]]]] = {
+        461: (462, "format", ("",)), 463: (464, "rule", ("format",)),
+        465: (466, "values", ("rule",)), 467: (468, "values", ("rule",)),
+        469: (470, "values", ("rule",)), 573: (574, "checks", ("",)),
+        1135: (1136, "formats", ("",)), 1046: (1047, "format14", ("formats",)),
+        1048: (1049, "rule14", ("format14",)), 1051: (1156, "values14", ("rule14",)),
+        1052: (1155, "values14", ("rule14",)), 1157: (1158, "values14", ("rule14",)),
+        1054: (1154, "checks14", ("",)), 505: (506, "looks", ("rule14",)),
+        1058: (1059, "groups", ("",)), 1041: (1042, "group", ("groups",)),
+        1056: (1057, "lines", ("group",)),
     }  # fmt: skip
-    """The records that open a list: the record that closes it, and the list it is in."""
-    _NAMES: ClassVar[dict[int, str]] = {
-        461: "format", 463: "rule", 465: "values", 467: "values", 469: "values", 573: "checks",
-        1135: "formats", 1046: "format14", 1048: "rule14", 1051: "values14", 1052: "values14",
-        1157: "values14", 1054: "checks14", 505: "looks",
+    ITEMS: ClassVar[dict[int, tuple[str, ...]]] = {
+        471: ("values",), 564: ("values",), 64: ("checks",), 1050: ("values14",),
+        1055: ("values14",), 1112: ("values14",), 1053: ("checks14",), 1146: ("rule",),
+        494: ("",), 507: ("looks",), 1171: ("rule14",), 1043: ("lines",),
     }  # fmt: skip
-    _INSIDE: ClassVar[dict[int, str]] = {
-        471: "values", 564: "values", 64: "checks", 1050: "values14", 1055: "values14",
-        1112: "values14", 1053: "checks14", 1146: "rule", 494: "", 507: "looks", 1171: "rule14",
-    }  # fmt: skip
-    _ENDS = frozenset(end for end, _ in _LISTS.values())
-    KINDS = frozenset(_LISTS) | _ENDS | frozenset(_INSIDE)
-    EXTENSIONS = frozenset({1135, 1054, 1146})
+    EXTENSIONS = frozenset({1135, 1054, 1146, 1058})
     """The records of later versions that are read, each behind a record that announces it."""
 
     def __init__(self, part: str, out: NotRead, text_of: Text, lists: Lists) -> None:
-        self._part = part
-        self._out = out
+        super().__init__(part, out)
         self._text_of = text_of
         self._lists = lists
-        self._open: list[tuple[str, int, str]] = []  # each list open: name, last record, its end
         self._base = (0, 0)  # the cell a format's formulas are written for
         self._own = True  # the rule is one by itself, not more of one of the first version
         self._colors: list[str] = []  # the names of a data bar's colors to come
-        self._records: dict[int, Callable[[Fields], tuple[str, str]]] = {
+        self._records = {
             461: self._format, 463: self._rule, 465: self._icons, 467: self._bar,
             469: lambda _: ("<colorScale>", "</colorScale>"), 471: self._value, 564: self._color,
             573: self._checks, 64: self._check, 494: self._link, 1146: self._identity,
             1135: self._formats, 1046: self._format14, 1048: self._rule14, 1052: self._icons14,
             1051: self._bar14, 1050: self._value14, 1055: self._color14, 1112: self._icon14,
             1157: lambda _: ("<x14:colorScale>", "</x14:colorScale>"),
-            505: lambda _: ("", ""), 507: self._look14,
-        1171: self._look14, 1054: self._checks14, 1053: self._check14,
+            1058: self._groups, 1041: self._group, 1043: self._line,
+            1056: lambda _: ("<x14:sparklines>", "</x14:sparklines>"),
+            505: lambda _: ("", ""), 507: self._look14, 1171: self._look14,
+            1054: self._checks14, 1053: self._check14,
         }  # fmt: skip
 
-    @property
-    def open(self) -> str:
-        """The list that is open, ``""`` for none."""
-        return self._open[-1][0] if self._open else ""
-
-    def take(self, kind: int, data: bytes) -> str:
-        """The XML of a record of :attr:`KINDS`."""
-        if kind in self._ENDS:
-            if not self._open or self._open[-1][1] != kind:
-                raise PackageError(f"{self._part}: a list ends that is not open (type {kind})")
-            return self._open.pop()[2]
-        last, needed = self._LISTS.get(kind, (0, self._INSIDE.get(kind, "")))
-        if self.open != needed:
-            raise PackageError(f"{self._part}: a record of type {kind} out of its place")
-        text, end = self._records[kind](Fields(data, self._part))
-        if last:
-            self._open.append((self._NAMES[kind], last, end))
-            return text
-        return text + end
-
     # What the records share -------------------------------------------------------------------
-
-    def _one(self, names: tuple[str, ...], code: int, what: str) -> str:
-        if code >= len(names):
-            raise PackageError(f"{self._part}: {what} {code}, which there is not")
-        return names[code]
 
     def _formula(self, tokens: bytes, extra: bytes, path: str) -> str | None:
         """A formula's text, or ``None`` for one that is not read, which is said at ``path``."""
@@ -257,7 +232,7 @@ class Rules:
 
     def _set(self, f: Fields) -> tuple[str, int]:
         icons, flags = f.u32(), f.u16()
-        name = "" if icons == _NONE else self._one(_ICONS, icons, "icon set")
+        name = "" if icons == _NONE else self._one(ICONS, icons, "icon set")
         out = f' iconSet="{name}"' if name and name != "3TrafficLights1" else ""
         out += ' showValue="0"' if flags >> 1 & 1 else ""
         return out + (' reverse="1"' if flags >> 2 & 1 else ""), flags
@@ -268,7 +243,7 @@ class Rules:
     def _identity(self, f: Fields) -> tuple[str, str]:
         """What joins a rule to the one in the sheet's extensions that says more of it."""
         f.skip(4)
-        found = _guid(f.take(16))
+        found = guid(f.take(16))
         uri = ns.EXT_CONDITIONAL_FORMATTING_ID
         inside = f'<ext xmlns:x14="{ns.X14}" uri="{uri}"><x14:id>{found}</x14:id></ext>'
         return f"<extLst>{inside}</extLst>", ""
@@ -289,13 +264,13 @@ class Rules:
         _, formulas = self._announced(f)
         head, _, template = self._said(f, base=False)
         f.skip(4)
-        guid, has = f.take(16), f.u32()
+        named, has = f.take(16), f.u32()
         # Excel writes no string for a rule that has none (capture binary_twins)
         # by the specification, not captured: the text of a rule only the extension has
         text = f.wide() if f.at < len(f.data) else None
         if text is not None and template == 8:
             head += f' text="{attribute(text.decode("utf-16-le", "surrogatepass"))}"'
-        head += f' id="{_guid(guid)}"' if has else ""
+        head += f' id="{guid(named)}"' if has else ""
         said = "extLst/ext/conditionalFormattings/conditionalFormatting/cfRule/f"
         inside = "".join(self._wrapped("xm:f", *held, said) for held in formulas)
         return f"<x14:cfRule{head}>{inside}", "</x14:cfRule>"
@@ -360,7 +335,7 @@ class Rules:
     def _icon14(self, f: Fields) -> tuple[str, str]:
         f.skip(4)
         icons, number = f.u32(), f.u32()
-        name = "NoIcons" if icons == _NONE else self._one(_ICONS, icons, "icon set")
+        name = "NoIcons" if icons == _NONE else self._one(ICONS, icons, "icon set")
         return f'<x14:cfIcon iconSet="{name}" iconId="{0 if number == _NONE else number}"/>', ""
 
     # Data validation --------------------------------------------------------------------------
@@ -429,6 +404,52 @@ class Rules:
             inside += f"<x14:{name}>{text}</x14:{name}>" if text else ""
         inside += f"<xm:sqref>{where}</xm:sqref>"
         return f"<x14:dataValidation{head}>{inside}</x14:dataValidation>", ""
+
+    # Sparklines -------------------------------------------------------------------------------
+
+    def _groups(self, f: Fields) -> tuple[str, str]:
+        return self._extension(EXT_SPARKLINES, "x14:sparklineGroups")
+
+    def _group(self, f: Fields) -> tuple[str, str]:
+        _, formulas = self._announced(f)
+        flags = f.u16()
+        colors = [read_color(f) for _ in _LINE_COLORS]
+        most, least, weight, kind = f.f64(), f.f64(), f.f64(), f.u32()
+        out = ""
+        # an axis ends where each sparkline's values do, where the group's do, or at a number
+        for name, limit, own, shared in (("max", most, 11, 13), ("min", least, 12, 14)):
+            if flags >> own & 1:
+                continue
+            if flags >> shared & 1:
+                out += f' {name}AxisType="group"'
+            else:
+                number = double(limit, f.part)
+                out += f' manual{name.title()}="{number}" {name}AxisType="custom"'
+        out += f' lineWeight="{double(weight, f.part)}"' if weight != 0.75 else ""
+        if kind:
+            out += f' type="{self._one(("line", "column", "stacked"), kind, "sparkline")}"'
+        empty = flags >> 1 & 3
+        if empty:
+            out += f' displayEmptyCellsAs="{self._one(("zero", "gap", "span"), empty, "gap")}"'
+        for bit, name in ((0, "dateAxis"), (3, "markers"), (4, "high"), (5, "low"), (6, "first"),
+                          (7, "last"), (8, "negative"), (9, "displayXAxis"),
+                          (10, "displayHidden"), (15, "rightToLeft")):  # fmt: skip
+            out += f' {name}="1"' if flags >> bit & 1 else ""
+        inside = "".join(
+            color.xml(f"x14:{name}")
+            for name, color in zip(_LINE_COLORS, colors, strict=True)
+            if color is not None
+        )
+        if formulas:
+            said = "extLst/ext/sparklineGroups/sparklineGroup/f"
+            inside += self._wrapped("xm:f", *formulas[0], said)
+        return f"<x14:sparklineGroup{out}>{inside}", "</x14:sparklineGroup>"
+
+    def _line(self, f: Fields) -> tuple[str, str]:
+        where, formulas = self._announced(f)
+        said = "extLst/ext/sparklineGroups/sparklineGroup/sparklines/sparkline/f"
+        text = self._wrapped("xm:f", *formulas[0], said) if formulas else ""
+        return f"<x14:sparkline>{text}<xm:sqref>{where}</xm:sqref></x14:sparkline>", ""
 
     # Hyperlinks -------------------------------------------------------------------------------
 

@@ -455,38 +455,34 @@ def test_a_part_is_found_whatever_the_case_of_its_ascii_letters():
 
 def test_what_a_sheet_has_that_is_not_read_is_listed():
     after = b"".join((
-        b.record(648), b.record(649), b.record(650), b.record(648), b.record(650), b.record(537),
-        b.record(537), b.record(660), b.record(661), b.record(662),
+        b.record(500), b.record(502), b.record(501), b.record(422), b.record(425), b.record(422),
+        b.record(425), b.record(625), b.record(625), b.record(638), b.record(639), b.record(640),
         b.record(35, b"\0" * 4), b.record(1100), b.record(35, b"\0" * 4), b.record(36),
-        b.record(176),
-        b.record(36), b.record(550), b.record(9999), b.record(535, b"\0" * 66),
+        b.record(176), b.record(36), b.record(9999), b.record(535, b"\0" * 66),
     ))  # fmt: skip
-    picked = b.record(307) + b.record(9998) + b.record(308)
-    before = b.views(b.view(picked))
+    before = b.views(b.view(b.record(307) + b.record(9998) + b.record(308)))
     body = b.sheet(b.row(0) + b.number(0, 1.0) + b.row(1), after, before)
     data = b.package(
         body,
         parts={
             "xl/worksheets/_rels/sheet1.bin.rels": b.related(
-                ("rId1", "comments", "../comments1.bin"), ("rId2", "hyperlink", "https://x.test/"),
-                ("rId3", "table", "../tables/table1.bin"), ("rId4", "printerSettings", "../p.bin"),
+                ("rId1", "pivotTable", "../pivotTable1.bin"), ("rId2", "hyperlink", "https://x.test/"),
+                ("rId4", "printerSettings", "../p.bin"),
                 ("rId5", "http://schemas.microsoft.com/office/2006/relationships/xlBinaryIndex",
                  "binaryIndex1.bin"),
             ),
-            **dict.fromkeys(("xl/comments1.bin", "xl/tables/table1.bin", "xl/p.bin",
-                             "xl/worksheets/binaryIndex1.bin"), b""),
+            **dict.fromkeys(("xl/pivotTable1.bin", "xl/p.bin", "xl/worksheets/binaryIndex1.bin"),
+                            b""),
         },
     )  # fmt: skip
     with opened(data) as wb:
         assert left_out(wb[0].unparsed) == {
-            "worksheet/comments": 1, "worksheet/sheetViews/sheetView/pivotSelection": 1,
-            "worksheet/ignoredErrors": 2,
-            "worksheet/phoneticPr": 2, "worksheet/tableParts": 1, "worksheet/extLst": 1,
-            "worksheet/drawing": 1, "worksheet/record": 1,
+            "worksheet/pivotTable": 1, "worksheet/sheetViews/sheetView/pivotSelection": 1,
+            "worksheet/scenarios": 1, "worksheet/customSheetViews": 2,
+            "worksheet/customProperties": 2, "worksheet/oleObjects": 1, "worksheet/extLst": 1,
+            "worksheet/record": 1,
         }  # fmt: skip
-        assert wb[0].comments == ()
-        assert wb[0].tables == ()
-        assert wb[0].conditional_formats == ()
+        assert wb[0].pivot_tables == ()
         assert [(r.id, r.target) for r in wb[0].relationships] == [
             ("rId2", "https://x.test/"), ("rId4", "../p.bin")
         ]  # fmt: skip
@@ -494,11 +490,12 @@ def test_what_a_sheet_has_that_is_not_read_is_listed():
 
 def test_what_the_workbook_and_the_styles_have_that_is_not_read_is_listed():
     after = b.record(384) + b.record(386) + b.record(387) + b.record(385) + b.record(397)
+    after += b.record(35, b"\0" * 4) + b.record(1100) + b.record(36)
     book = b.workbook(("S", 0), after=after)
-    look = b.styles(after=b.record(35, b"\0" * 4) + b.record(1131) + b.record(36) + b.record(9999))
-    with opened(b.package(b.sheet(b""), book=book, look=look)) as wb:
+    look = b.record(35, b"\0" * 4) + b.record(1100) + b.record(36) + b.record(9999)
+    with opened(b.package(b.sheet(b""), book=book, look=b.styles(after=look))) as wb:
         assert left_out(wb.unparsed) == {
-            "workbook/pivotCaches": 1, "workbook/customWorkbookViews": 1
+            "workbook/pivotCaches": 1, "workbook/customWorkbookViews": 1, "workbook/extLst": 1
         }  # fmt: skip
         assert left_out(wb.styles.unparsed) == {"styleSheet/extLst": 1, "styleSheet/record": 1}
 

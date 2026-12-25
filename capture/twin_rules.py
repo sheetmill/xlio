@@ -139,11 +139,20 @@ def formats(path: Path) -> None:
                           '<cfvo type="num" val="2.5" gte="0"/>'
                           '<cfvo type="formula" val="$A$3" gte="0"/>')),
     ))  # fmt: skip
+    names = ("3Arrows", "3ArrowsGray", "3Flags", "3TrafficLights1", "3TrafficLights2", "3Signs",
+             "3Symbols", "3Symbols2", "4Arrows", "4ArrowsGray", "4RedToBlack", "4Rating",
+             "4TrafficLights", "5Arrows", "5ArrowsGray", "5Rating", "5Quarters")  # fmt: skip
+    icon_sets = "".join(
+        on(f"A{k}:F{k}", icons(f'iconSet="{name}"', _values(*(
+            f"percent {20 * j}" for j in range(int(name[0]))))))
+        for k, name in enumerate(names, 1)
+    )  # fmt: skip
     written(
         path,
         [
             (name, "", CELLS, tail)
             for name, tail in (
+                ("Icons", icon_sets),
                 ("Compared", compared),
                 ("Formulas", formulas),
                 ("About", about),
@@ -272,9 +281,14 @@ def validation(path: Path) -> None:
     )
     named = f'<x14:dataValidations count="2">{held}</x14:dataValidations>'
     later = f"<extLst>{_extension(CHECKS, named)}</extLst>"
+    modes = ("on", "off", "disabled", "hiragana", "fullKatakana", "halfKatakana", "fullAlpha",
+             "halfAlpha", "fullHangul", "halfHangul")  # fmt: skip
+    entered = "".join(check(f"A{k}", f'type="whole" operator="equal" imeMode="{mode}"', "1")
+                      for k, mode in enumerate(modes, 1))  # fmt: skip
+    entered = f'<dataValidations count="{len(modes)}">{entered}</dataValidations>'
     sheets: list[Sheet] = [
         ("Data", "", CELLS, ""), ("Checks", "", CELLS, first), ("Closed", "", ROW, closed),
-        ("Later", "", ROW, later),
+        ("Later", "", ROW, later), ("Input", "", ROW, entered),
     ]  # fmt: skip
     written(path, sheets)
 

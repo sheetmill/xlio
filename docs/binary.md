@@ -32,6 +32,11 @@ otherwise. Each is marked so in the source, where it is read.
 - workbook settings beyond the date system: `showObjects`, `filterPrivacy`, `backupFile`, `updateLinks`
 - calculation settings beyond manual calculation: `fullCalcOnLoad`, `refMode`, `iterate` and its limits, `fullPrecision`, `forceFullCalc`
 - a reference to a sheet deleted since: `#REF!` for the sheet
+- dynamic filters beyond the captured ones: by their numbers
+- tables of a query or of XML: `tableType`
+- watched cells: `cellWatch`
+- how a sheet shows phonetic guides: `phoneticPr`
+- a password to change the file: `fileSharing`
 - a data bar only the extension has, without its values: `showValue`
 - an extension's format in a record of its own kind: `BrtDXF14`, where Excel writes the older record
 

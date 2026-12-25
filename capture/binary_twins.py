@@ -35,6 +35,8 @@ their accounts anonymous (``fixtures.strip``), and per source the outcome and ea
   layout and the workbook's windows and protection (``capture/twin_layouts.py``).
 - ``formats``, ``formats_2010``, ``validation``, ``links``: conditional formats, data validation and
   hyperlinks (``capture/twin_rules.py``).
+- ``filters``, ``table_parts``, ``linked``, ``drawn``, ``settings_more``, and nine workbooks Excel
+  saved: what stands beside the cells (``capture/twin_objects.py``).
 """
 
 from __future__ import annotations
@@ -48,7 +50,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from capture import archives, cli, twin_layouts, twin_rules
+from capture import archives, cli, twin_layouts, twin_objects, twin_rules
 from capture.chart_theme_version import regional_settings
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
@@ -415,6 +417,24 @@ def _color(name: str, k: int) -> str:
     return f"<{name} {COLORS[k % len(COLORS)]}/>"
 
 
+_TABLE_PARTS = ("wholeTable", "headerRow", "totalRow", "firstColumn", "lastColumn",
+                "firstRowStripe", "secondRowStripe", "firstColumnStripe", "secondColumnStripe",
+                "firstHeaderCell", "lastHeaderCell", "firstTotalCell",
+                "lastTotalCell")  # fmt: skip
+_PIVOT_PARTS = ("wholeTable", "headerRow", "totalRow", "firstColumn", "lastColumn",
+                "firstSubtotalColumn", "secondSubtotalColumn", "thirdSubtotalColumn",
+                "firstSubtotalRow", "secondSubtotalRow", "thirdSubtotalRow", "blankRow",
+                "firstColumnSubheading", "secondColumnSubheading", "thirdColumnSubheading",
+                "firstRowSubheading", "secondRowSubheading", "thirdRowSubheading",
+                "pageFieldLabels", "pageFieldValues")  # fmt: skip
+
+
+def _every_element(name: str, other: str, parts: Sequence[str], look: int) -> str:
+    """A table style, or a pivot table style, with each of its elements."""
+    held = "".join(f'<tableStyleElement type="{p}" dxfId="{look}"/>' for p in parts)
+    return f'<tableStyle name="{name}" {other}="0" count="{len(parts)}">{held}</tableStyle>'
+
+
 def styles(path: Path) -> None:
     calibri = '<name val="Calibri"/><family val="2"/>'
     fonts = [f'<font><sz val="11"/><color theme="1"/>{calibri}<scheme val="minor"/></font>']
@@ -496,7 +516,7 @@ def styles(path: Path) -> None:
     dxfs = [f"<dxf>{d}</dxf>" for d in (*DXFS, *TABLE_DXFS)]
     n = len(DXFS)
     tables = (
-        '<tableStyles count="2" defaultTableStyle="Mine" defaultPivotStyle="PivotStyleLight16">'
+        '<tableStyles count="4" defaultTableStyle="Mine" defaultPivotStyle="PivotStyleLight16">'
         '<tableStyle name="Mine" pivot="0" count="5">'
         f'<tableStyleElement type="wholeTable" dxfId="{n + 1}"/>'
         f'<tableStyleElement type="headerRow" dxfId="{n}"/>'
@@ -507,7 +527,10 @@ def styles(path: Path) -> None:
         f'<tableStyleElement type="headerRow" dxfId="{n}"/>'
         f'<tableStyleElement type="firstSubtotalRow" dxfId="{n + 2}"/>'
         f'<tableStyleElement type="blankRow" dxfId="{n + 2}"/>'
-        f'<tableStyleElement type="pageFieldValues" dxfId="{n + 2}"/></tableStyle></tableStyles>'
+        f'<tableStyleElement type="pageFieldValues" dxfId="{n + 2}"/></tableStyle>'
+        + _every_element("Every table", "pivot", _TABLE_PARTS, n + 2)
+        + _every_element("Every pivot", "table", _PIVOT_PARTS, n + 2)
+        + "</tableStyles>"
     )
     rules = "".join(
         f'<conditionalFormatting sqref="A{k + 1}"><cfRule type="cellIs" dxfId="{k}" '
@@ -554,6 +577,7 @@ SOURCES: dict[str, Callable[[Path], None]] = {
     "tables": tables, "settings": settings, "styles": styles, "palette": palette,
     "words": words, "what_if": what_if, **twin_layouts.SOURCES,
     **twin_rules.SOURCES,
+    **twin_objects.SOURCES,
 }  # fmt: skip
 LISTED = {
     "references": (references, FORMULAS), "names": (names, NAMED),
@@ -624,7 +648,11 @@ def mac() -> Path:
                 outcome = _save(src, twins)
             lines.append(f"{name}\toutcome\t\t{outcome}")
             for path in twins if outcome == "saved" else []:
-                kept = archives.plain(strip(path.read_bytes()))
+                try:
+                    kept = archives.plain(strip(path.read_bytes()))
+                except SystemExit as left:  # a folder of this machine in it: not kept
+                    lines.append(f"{name}\tleft out\t{name}{path.suffix}\t{left}")
+                    continue
                 (FILES / f"{name}{path.suffix}").write_bytes(kept)
                 digest = hashlib.sha256(kept).hexdigest()
                 lines.append(f"{name}\tfile\t{name}{path.suffix}\t{digest}")

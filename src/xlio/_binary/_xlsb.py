@@ -20,8 +20,16 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
 from xlio import ns
+from xlio._binary._filters import Filters
 from xlio._binary._kinds import kinds, opened, within
-from xlio._binary._layout import Layout, Lists, book_protection, book_view, row_look
+from xlio._binary._layout import (
+    Layout,
+    Lists,
+    book_protection,
+    book_view,
+    file_sharing,
+    row_look,
+)
 from xlio._binary._markup import (
     HEAD,
     NAMESPACES,
@@ -33,6 +41,7 @@ from xlio._binary._markup import (
 )
 from xlio._binary._records import LONGEST_NAME, Fields, double, limited, records, utf16
 from xlio._binary._rules import Rules
+from xlio._binary._side import comments_xml, link_xml, table_xml
 from xlio._binary._styles import font as read_font
 from xlio._binary._styles import styles_xml
 from xlio._binary._tokens import BIFF12, ERRORS, Decoder, UnreadError, letters
@@ -49,6 +58,12 @@ _LAST_COLUMN = 16_383
 _MOST_RUNS = 0x7FFF
 _WORKBOOK = 0xFFFFFFFF  # the scope of a name that is no sheet's
 _EXP = 0x01  # the token of a formula kept with another cell
+
+_FEATURES = (
+    '<ext xmlns:xcalcf="http://schemas.microsoft.com/office/spreadsheetml/2018/calcfeatures" '
+    'uri="{B58B0392-4F1F-4190-BB64-5DF3571DCE5F}"><xcalcf:calcFeatures>'
+)
+"""What the workbook's formulas need of Excel."""
 
 _CELL = struct.Struct("<II")
 _U32 = struct.Struct("<I")
@@ -68,6 +83,9 @@ _TYPES = {
     "sharedStrings": _CONTENT + "sharedStrings+xml",
     "styles": _CONTENT + "styles+xml",
     "sheetMetadata": _CONTENT + "sheetMetadata+xml",
+    "externalLink": _CONTENT + "externalLink+xml",
+    "table": _CONTENT + "table+xml",
+    "comments": _CONTENT + "comments+xml",
 }
 """A relationship's kind and its part's content type in an xlsx file, for the parts converted."""
 _SHEETS = ("worksheet", "chartsheet", "dialogsheet", "xlMacrosheet", "xlIntlMacrosheet")
@@ -77,8 +95,8 @@ _BINARY_EVERYWHERE = frozenset(
      "activeXControlBinary", "image", "control"}
 )  # fmt: skip
 # Parts nothing is said of: two that only say again, for speed, what the sheets say, and those an
-# element of the workbook or the sheet names (externalReferences, pivotCaches, tableParts).
-_SAID = frozenset({"calcChain", "xlBinaryIndex", "externalLink", "pivotCacheDefinition", "table"})
+# element of the workbook names (pivotCaches).
+_SAID = frozenset({"calcChain", "xlBinaryIndex", "pivotCacheDefinition"})
 
 
 @dataclass(slots=True)
@@ -116,7 +134,9 @@ class _Book:
     links: list[_Link] = field(default_factory=list)
     places: bytes = b""  # what a reference's link number leads to, 12 bytes each
     head: str = ""
+    links_said: str = ""
     tail: str = ""
+    extensions: str = ""
     left_out: NotRead = field(default_factory=lambda: NotRead("workbook"))
 
 
@@ -194,11 +214,17 @@ class BinaryPackage(Package):
                 make = functools.partial(self._strings_xml, target)
             elif name == "styles":
                 make = functools.partial(self._styles_xml, target)
-            else:
+            elif name == "externalLink":
+                make = functools.partial(self._link_xml, target)
+            elif name == "sheetMetadata":
                 make = functools.partial(self._metadata_xml, target)
+            else:
+                continue
             self._convert(target, _TYPES[name], make)
-            if name in _SHEETS:
+            if name in _SHEETS or name == "externalLink":
                 self._relate(target, functools.partial(self._sheet_related, target))
+            if name in _SHEETS:
+                self._beside(target)
         self._relate(workbook, lambda: self._kept(related))
         self._convert("[Content_Types].xml", "", self._types_xml, "[Content_Types].xml")
         self._convert(
@@ -241,6 +267,20 @@ class BinaryPackage(Package):
         if kind:
             self._kinds[part] = kind
         return name
+
+    def _beside(self, sheet: str) -> None:
+        """Give the binary parts beside a sheet: its tables and its notes."""
+        for kind, target, external in super().relationships(sheet).values():
+            name = kind.rpartition("/")[2]
+            if external or target in self._made_from or not self._is_binary(target):
+                continue
+            if name == "table":
+                make = functools.partial(self._table_xml, target, sheet)
+            elif name == "comments":
+                make = functools.partial(self._comments_xml, target)
+            else:
+                continue
+            self._convert(target, _TYPES[name], make)
 
     def _relate(self, part: str, related: Callable[[], dict[str, tuple[str, str, bool]]]) -> None:
         name = self._made_from[part]
@@ -357,7 +397,7 @@ class BinaryPackage(Package):
         blocks, single, silent = kinds("workbook")
         head: list[str] = []
         books = 0
-        ended = viewing = protected = False
+        ended = viewing = protected = shared = later = features = False
         inside: tuple[int, int, int] | None = None  # a block left out: its first and last, depth
         try:
             for kind, data in self._records(part):
@@ -387,6 +427,27 @@ class BinaryPackage(Package):
                     head.append("<bookViews>" if viewing else "</bookViews>")
                 elif kind == 158 and viewing:
                     head.append(book_view(data, part))
+                elif kind in (548, 676):
+                    head.append(file_sharing(kind, data, part) if not shared else "")
+                    shared = kind == 676
+                elif kind == 549:
+                    book.tail += f'<oleSize ref="{_box(data, part)}"/>'
+                elif later:
+                    later = False
+                    if kind != 5095:
+                        inside = within(opened(blocks, 35, out), kind)
+                    else:
+                        features = True
+                        book.extensions += _FEATURES
+                elif kind == 35:
+                    later = True
+                elif kind == 5097 and features:
+                    f = Fields(data, part, 4)
+                    book.extensions += f'<xcalcf:feature name="{attribute(f.text())}"/>'
+                elif kind == 5096 and features:
+                    book.extensions += "</xcalcf:calcFeatures></ext>"
+                elif kind == 36 and features:
+                    features = False
                 elif kind == 157:
                     book.tail += _calculation(data, part)
                 elif kind == 357:
@@ -400,7 +461,8 @@ class BinaryPackage(Package):
                     books += 1
                     target = self._related.get(Fields(data, part).text())
                     book.links.append(_Link("book", books, target[1] if target else None))
-                    out.add("externalReferences")
+                    rid = attribute(Fields(data, part).text())
+                    book.links_said += f'<externalReference r:id="{rid}"/>'
                 elif kind == 361:
                     if not book.links:
                         raise PackageError(f"{part}: a name behind no link")
@@ -421,7 +483,7 @@ class BinaryPackage(Package):
                     out.add("record")
         except (struct.error, IndexError):
             raise PackageError(f"{part}: a record shorter than its fields") from None
-        if not ended or viewing or inside is not None:
+        if not ended or viewing or later or features or inside is not None:
             raise PackageError(f"{part}: the part ends before the workbook does")
         book.head = "".join(head)
         self._kept(self._related, out)
@@ -439,6 +501,8 @@ class BinaryPackage(Package):
                 f'r:id="{attribute(rid)}"/>'
             )
         yield "</sheets>"
+        if book.links_said:
+            yield f"<externalReferences>{book.links_said}</externalReferences>"
         opened = False
         for defined in book.names:
             if defined.flags & _Name.FUTURE or defined.name.startswith("_xlfn."):
@@ -461,7 +525,8 @@ class BinaryPackage(Package):
                 opened = True
             yield _name_xml(defined, text)
         yield ("</definedNames>" if opened else "") + book.tail
-        yield left_out.xml() + "</workbook>"
+        extended = f"<extLst>{book.extensions}</extLst>" if book.extensions else ""
+        yield extended + left_out.xml() + "</workbook>"
 
     @functools.cached_property
     def _decoder(self) -> Decoder:
@@ -575,6 +640,20 @@ class BinaryPackage(Package):
                 raise PackageError(f"a string in font {number}, which there is not")
             found = self._run_fonts[number] = self._fonts[number].xml("rFont")
         return found
+
+    def _link_xml(self, part: str) -> Iterator[str]:
+        return link_xml(self._records(part), part)
+
+    def _comments_xml(self, part: str) -> Iterator[str]:
+        return comments_xml(self._records(part), part, self._string)
+
+    def _table_xml(self, part: str, sheet: str) -> Iterator[str]:
+        place = self._positions.get(sheet)
+
+        def text_of(tokens: bytes, extra: bytes, base: tuple[int, int]) -> str:
+            return self._decoder.text(tokens, extra, sheet=place, base=base)
+
+        return table_xml(self._records(part), part, text_of)
 
     def _styles_xml(self, part: str) -> Iterator[str]:
         return styles_xml(self._records(part), part)
@@ -690,6 +769,8 @@ class BinaryPackage(Package):
 
         rules = Rules(part, out, written, lists)
         ruled = Rules.KINDS
+        filters = Filters(part, out)
+        filtering = Filters.KINDS
         later = False  # the record before announced one of a later version of the format
         extended = 0  # how many of the blocks so announced are open, of those that are read
         looks: dict[bytes, str] = {}  # a row's bytes -> its attributes
@@ -900,7 +981,7 @@ class BinaryPackage(Package):
                     yield "".join(cells)
                     cells.clear()
             elif kind == 177:
-                if stage != 2 or merging or layout.open or rules.open:
+                if stage != 2 or merging or layout.open or rules.open or filters.open:
                     raise PackageError(f"{part}: a list of merged ranges out of place")
                 merging = True
                 add(lists.leave() + "<mergeCells>")
@@ -919,13 +1000,23 @@ class BinaryPackage(Package):
             elif kind == 36 and extended:
                 extended -= 1
             elif kind in laid_out:
-                if merging or rules.open or stage == 1 or (stage and kind in Layout.HEAD):
+                if (
+                    merging
+                    or rules.open
+                    or filters.open
+                    or stage == 1
+                    or (stage and kind in Layout.HEAD)
+                ):
                     raise PackageError(f"{part}: a record of type {kind} out of its place")
                 yield layout.take(kind, data)
             elif kind in ruled:
-                if merging or layout.open or stage != 2:
+                if merging or layout.open or filters.open or stage != 2:
                     raise PackageError(f"{part}: a record of type {kind} out of its place")
                 yield rules.take(kind, data)
+            elif kind in filtering:
+                if merging or layout.open or rules.open or stage != 2:
+                    raise PackageError(f"{part}: a record of type {kind} out of its place")
+                yield lists.leave() + filters.take(kind, data)
             elif kind in blocks:
                 inside = opened(blocks, kind, out)
             elif kind in single:
@@ -938,6 +1029,7 @@ class BinaryPackage(Package):
             or merging
             or layout.open
             or rules.open
+            or filters.open
             or later
             or inside is not None
         ):

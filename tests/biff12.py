@@ -255,6 +255,59 @@ def check(flags: int, where: bytes, texts: tuple[str | None, ...], *formulas: by
     return record(64, data + b"".join(formula(t) for t in held))
 
 
+def filtered(*columns: bytes, where: bytes = b"", sort: bytes = b"") -> bytes:
+    """A filter over ``where``, each column what :func:`column_filter` gives."""
+    where = where or box(0, 9, 0, 3)
+    return record(161, where) + b"".join(columns) + sort + record(162)
+
+
+def column_filter(number: int, *inside: bytes, flags: int = 0) -> bytes:
+    return record(163, struct.pack("<IH", number, flags)) + b"".join(inside) + record(164)
+
+
+def sorted_by(*keys: bytes, flags: int = 0) -> bytes:
+    """A sort of A2:D10; each key what :func:`key` gives."""
+    return record(530, struct.pack("<H", flags) + box(1, 9, 0, 3)) + b"".join(keys) + record(531)
+
+
+def key(column: int, *, flags: int = 0, by: tuple[int, int] = (0, 0),
+        words: str | None = None) -> bytes:  # fmt: skip
+    data = struct.pack("<H", flags) + box(1, 9, column, column) + struct.pack("<II", *by)
+    return record(532, data + text(words)) + record(533)
+
+
+def table(*inside: bytes, where: bytes = b"", number: int = 7, kind: int = 0, header: int = 1,
+          totals: int = 0, flags: int = 1, looks: tuple[int, ...] = (NONE,) * 6,
+          names: tuple[str | None, ...] = ("T", "T", None, None, None, None)) -> bytes:  # fmt: skip
+    """A table's part, over A1:B4 where no range is given."""
+    head = struct.pack("<IIIII", kind, number, header, totals, flags)
+    head += struct.pack("<7I", *looks, 0) + b"".join(text(n) for n in names)
+    return record(343, (where or box(0, 3, 0, 1)) + head) + b"".join(inside) + record(344)
+
+
+def table_columns(*items: bytes) -> bytes:
+    return record(345, struct.pack("<I", len(items))) + b"".join(items) + record(346)
+
+
+def table_column(number: int, name: str, *inside: bytes, total: int = 0, label: str | None = None,
+                 looks: tuple[int, int, int] = (NONE,) * 3) -> bytes:  # fmt: skip
+    head = struct.pack("<6I", number, total, *looks, 0)
+    texts = (None, name, label, None, None, None)
+    return record(347, head + b"".join(text(t) for t in texts)) + b"".join(inside) + record(348)
+
+
+def notes(authors: tuple[str, ...], *items: bytes) -> bytes:
+    """A sheet's notes: each what :func:`note` gives."""
+    listed = b"".join(record(632, text(a)) for a in authors)
+    head = record(628) + record(630) + listed + record(631) + record(633)
+    return head + b"".join(items) + record(634) + record(629)
+
+
+def note(row: int, column: int, content: bytes, author: int = 0, uid: bytes = b"\0" * 16) -> bytes:
+    head = struct.pack("<I", author) + box(row, row, column, column) + uid
+    return record(635, head) + record(637, content) + record(636)
+
+
 def styles(
     fonts: bytes = b"", formats: bytes = b"", cells: bytes = b"", after: bytes = b""
 ) -> bytes:

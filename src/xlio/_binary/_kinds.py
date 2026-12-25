@@ -15,11 +15,11 @@ _FUTURE = {35: ("extLst", 36)}  # records of versions after the format's first
 _BLOCKS: dict[str, dict[int, tuple[str, int]]] = {
     "worksheet": _FUTURE | {
         307: ("sheetViews/sheetView/pivotSelection", 308),
-        500: ("scenarios", 501), 161: ("autoFilter", 162), 530: ("sortState", 531),
+        500: ("scenarios", 501),
         495: ("dataConsolidate", 496), 422: ("customSheetViews", 425),
-        653: ("customSheetViews", 654), 605: ("cellWatches", 606), 648: ("ignoredErrors", 650),
+        653: ("customSheetViews", 654),
         594: ("smartTags", 595), 638: ("oleObjects", 640), 643: ("controls", 645),
-        554: ("webPublishItems", 555), 660: ("tableParts", 662),
+        554: ("webPublishItems", 555),
     },
     "workbook": _FUTURE | {
         664: ("functionGroups", 666), 384: ("pivotCaches", 385),
@@ -30,18 +30,11 @@ _BLOCKS: dict[str, dict[int, tuple[str, int]]] = {
     "metadata": {380: ("metadataStrings", 381), 372: ("mdxMetadata", 373)},
 }  # fmt: skip
 _SINGLE: dict[str, dict[int, str]] = {
-    "worksheet": {
-        663: "sheetCalcPr", 537: "phoneticPr",
-        625: "customProperties", 550: "drawing", 551: "legacyDrawing", 552: "legacyDrawingHF",
-        562: "picture",
-    },
-    "workbook": {
-        548: "fileSharing", 676: "fileSharing", 549: "oleSize",
-        397: "customWorkbookViews", 154: "smartTagPr", 553: "webPublishing",
-    },
+    "worksheet": {625: "customProperties"},
+    "workbook": {397: "customWorkbookViews", 154: "smartTagPr", 553: "webPublishing"},
     "styleSheet": {},
     "metadata": {},
-}  # fmt: skip
+}
 _SILENT: dict[str, frozenset[int]] = {
     # Alternate content (37, 38) is read as what stands around it. 3072 is a record's unique id,
     # 1024 and 1045 the font's descent, kept to place the text of a row Excel has not laid out.

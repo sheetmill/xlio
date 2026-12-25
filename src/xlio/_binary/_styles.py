@@ -7,6 +7,7 @@ window's own, an alignment's parts where they are the usual ones, an alignment w
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from typing import ClassVar
 
 from xlio._binary._kinds import kinds, opened, within
 from xlio._binary._markup import (
@@ -357,9 +358,23 @@ def styles_xml(stream: Iterator[tuple[int, bytes]], part: str) -> Iterator[str]:
     older = False  # the last differential format is what earlier versions read
     ended = False
     inside: tuple[int, int, int] | None = None
+    shown = _Shown(part, out)
+    later = False
+    extended = 0
     for kind, data in stream:
         if inside is not None:
             inside = within(inside, kind)
+        elif later and kind not in _Shown.OPENING:
+            later = False
+            inside = within(opened(blocks, 35, out), kind)
+        elif kind == 35:
+            later = True
+        elif kind == 36 and extended:
+            extended -= 1
+        elif kind in _Shown.KINDS or shown.open:
+            extended += later
+            later = False
+            shown.take(kind, data)
         elif kind in readers:
             name, read = readers[kind]
             lists[name].append(read(data, part))
@@ -407,7 +422,7 @@ def styles_xml(stream: Iterator[tuple[int, bytes]], part: str) -> Iterator[str]:
             out.add(single[kind])
         elif kind not in silent:
             out.add("record")
-    if not ended or inside is not None:
+    if not ended or later or shown.open or inside is not None:
         raise PackageError(f"{part}: the part ends before the styles do")
     yield f"{HEAD}<styleSheet {NAMESPACES}>"
     if formats:
@@ -433,7 +448,104 @@ def styles_xml(stream: Iterator[tuple[int, bytes]], part: str) -> Iterator[str]:
             yield from lists[name]
             yield f"</{name}>"
         yield "</colors>"
-    yield out.xml() + "</styleSheet>"
+    yield shown.xml() + out.xml() + "</styleSheet>"
+
+
+class _Shown:
+    """The slicers' and the timelines' styles, and the formats they use: the part's extensions."""
+
+    OPENING = frozenset({1131, 1172, 2096, 2103})
+    KINDS = OPENING | {1132, 1173, 2097, 2104}
+    _EXTENSIONS: ClassVar[dict[int, tuple[str, str, str, int]]] = {
+        1172: ("{46F421CA-312F-682f-3DD2-61675219B42D}", "x14", "dxfs", 1173),
+        1131: ("{EB79DEF2-80B8-43e5-95BD-54CBDDF9020C}", "x14", "slicerStyles", 1132),
+        2103: ("{A0A4C193-F2C1-4fcb-8827-314CF55A85BB}", "x15", "dxfs", 2104),
+        2096: ("{9260A510-F301-46a8-8635-F512D64BE5F5}", "x15", "timelineStyles", 2097),
+    }  # fmt: skip
+    _SPACES: ClassVar[dict[str, str]] = {
+        "x14": "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main",
+        "x15": "http://schemas.microsoft.com/office/spreadsheetml/2010/11/main",
+    }
+
+    def __init__(self, part: str, left_out: NotRead) -> None:
+        self._part = part
+        self._left_out = left_out
+        self._out: list[str] = []
+        self.open = 0  # the record that closes the extension that is open
+        self._style = False
+        self._space = ""
+        self._tag = ""
+
+    def take(self, kind: int, data: bytes) -> None:
+        f = Fields(data, self._part)
+        if kind in self._EXTENSIONS:
+            if self.open:
+                raise PackageError(f"{self._part}: an extension inside another")
+            uri, self._space, self._tag, self.open = self._EXTENSIONS[kind]
+            self._out.append(f'<ext xmlns:{self._space}="{self._SPACES[self._space]}" uri="{uri}">')
+            if self._tag == "dxfs":
+                self._out.append(f"<{self._space}:dxfs>")
+        elif not self.open:
+            raise PackageError(f"{self._part}: a record of type {kind} out of its place")
+        elif kind == self.open:
+            if self._style:
+                raise PackageError(f"{self._part}: a style that does not end")
+            end = "</x14:dxfs>" if self._space == "x14" else "</x15:dxfs>"
+            self._out.append((end if self._tag == "dxfs" else "") + "</ext>")
+            self.open = 0
+        elif self._tag == "dxfs":
+            if kind not in (507, 1171, 2102):
+                self._left_out.add("record")
+                return
+            self._out.append(f"<dxf>{differential(data, self._part, 6)}</dxf>")
+        else:
+            self._styles(kind, f)
+
+    def _styles(self, kind: int, f: Fields) -> None:
+        """The styles of slicers, or of timelines, whose records come in the same order."""
+        what = self._tag[:-6]  # slicer, timeline
+        space = self._space
+        first = 1142 if what == "slicer" else 2098
+        one = 1128 if what == "slicer" else 2093
+        element = 1130 if what == "slicer" else 2095
+        if kind in (first, one):
+            f.skip(4)
+            name = attribute(limited(f.text(), f.part, "a style's name"))
+            if kind == first:
+                default = f"default{what.title()}Style"
+                self._out.append(f'<{space}:{what}Styles {default}="{name}">')
+            else:
+                self._style = True
+                head = f'<{space}:{what}Style name="{name}">'
+                self._out.append(f"{head}<{space}:{what}StyleElements>")
+        elif kind == first + 1:
+            self._out.append(f"</{space}:{what}Styles>")
+        elif kind == one + 1:
+            self._style = False
+            self._out.append(f"</{space}:{what}StyleElements></{space}:{what}Style>")
+        elif kind == element:
+            f.skip(4)
+            part, look = f.u32(), f.u32()
+            names = _SLICER_PARTS if what == "slicer" else _TIMELINE_PARTS
+            if part not in names:
+                raise PackageError(f"{f.part}: a style's element {part}")
+            shown = "" if look == _NONE else f' dxfId="{look}"'
+            self._out.append(f'<{space}:{what}StyleElement type="{names[part]}"{shown}/>')
+        elif kind not in (1144, 1145, 2100, 2101, 3072):
+            self._left_out.add("record")
+
+    def xml(self) -> str:
+        """The part's ``extLst``."""
+        return f"<extLst>{''.join(self._out)}</extLst>" if self._out else ""
+
+
+_SLICER_PARTS = {28 + k: name for k, name in enumerate((
+    "unselectedItemWithData", "unselectedItemWithNoData", "selectedItemWithData",
+    "selectedItemWithNoData", "hoveredUnselectedItemWithData", "hoveredSelectedItemWithData",
+    "hoveredUnselectedItemWithNoData", "hoveredSelectedItemWithNoData"))}  # fmt: skip
+_TIMELINE_PARTS = {36 + k: name for k, name in enumerate((
+    "selectionLabel", "timeLevel", "periodLabel1", "periodLabel2", "selectedTimeBlock",
+    "unselectedTimeBlock", "selectedTimeBlockSpace"))}  # fmt: skip
 
 
 def _indexed(data: bytes, part: str) -> str:
