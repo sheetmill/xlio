@@ -1383,11 +1383,12 @@ def open(  # noqa: A001 - the module-level open() of zipfile's neighbors gzip an
     A binary workbook (``.xlsb``) is read as the xlsx file of the same workbook would be: its
     binary parts are converted to XML ones as they are read, and :attr:`Workbook.parts` gives them
     so, under an xlsx file's names. Read are its sheets with their cells, formulas, merged ranges,
-    layout, conditional formats, data validation and hyperlinks, the shared strings, the styles,
-    defined names, the workbook's windows, protection and calculation settings.
+    layout, conditional formats, data validation, hyperlinks, filters, tables, notes, sparklines and
+    drawings with their charts, the shared strings, the styles, defined names, links to other
+    workbooks, the workbook's windows, protection and calculation settings.
     What else it holds is listed as not read: :attr:`Sheet.unparsed`, :attr:`Workbook.unparsed` and
     ``Styles.unparsed`` name each such thing by the path an xlsx file has it at
-    (``worksheet/autoFilter``). ``xlio.edit`` and :func:`patch` refuse such a workbook.
+    (``worksheet/pivotTable``). ``xlio.edit`` and :func:`patch` refuse such a workbook.
 
     Args:
         source: A path, or a binary file open for reading and seekable (left open).

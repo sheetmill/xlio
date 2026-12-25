@@ -8,7 +8,9 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import re
+import xml.etree.ElementTree as ET
 import zipfile
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -54,6 +56,10 @@ def content(value):
         return type(value).__name__, {k: content(v) for k, v in kept.items() if k not in _PLACES}
     if isinstance(value, tuple | list):
         return [content(v) for v in value]
+    if isinstance(value, Mapping):
+        return {k: content(v) for k, v in value.items()}
+    if isinstance(value, ET.Element):
+        return flat(value)
     return value
 
 
@@ -125,7 +131,7 @@ def test_the_styles_no_cell_has_are_the_same(twins):
     expected, found = (w.styles for w in twins)
     assert found.number_formats == expected.number_formats
     for name in ("cell_styles", "differential_formats", "table_styles", "indexed_colors",
-                 "mru_colors"):  # fmt: skip
+                 "mru_colors", "slicer_styles", "timeline_styles"):  # fmt: skip
         assert content(getattr(found, name)) == content(getattr(expected, name)), name
 
 
@@ -144,7 +150,7 @@ def test_the_styles_twins_hold_every_kind_of_style():
         assert any(c.indexed is not None for c in colors)
         assert len(look.cell_styles) == 6
         assert len(look.differential_formats) >= 11
-        assert len(look.table_styles.styles) == 2
+        assert len(look.table_styles.styles) == 4
 
 
 LAYOUT = ("properties", "views", "format", "columns", "page_setup", "row_breaks", "column_breaks",
@@ -163,9 +169,10 @@ def test_the_layout_is_the_same(twins):
 def test_every_row_has_the_same_format(twins):
     xml, binary = twins
     for a, b in zip(xml, binary, strict=True):
-        rows = dict(a.rows)
-        if a.name == "Sized" and rows.pop(10).phonetic:
-            assert 10 not in b.rows  # Excel for Mac does not say it in the .xlsb it saves
+        # Excel for Mac does not say in the .xlsb it saves that a row shows phonetic guides
+        rows = {n: dataclasses.replace(r, phonetic=False) for n, r in a.rows.items()}
+        filled = {c.row for c in a.cells()} if a.kind == "worksheet" else set()
+        rows = {n: r for n, r in rows.items() if r != xlio.RowFormat() or n not in filled}
         assert b.rows.keys() == rows.keys(), a.name
         for number, expected in rows.items():
             found = b.rows[number]
@@ -183,6 +190,97 @@ def test_the_rules_and_the_links_are_the_same(twins):
     for a, b in zip(xml, binary, strict=True):
         for name in ("conditional_formats", "data_validations", "hyperlinks"):
             assert content(getattr(b, name)) == content(getattr(a, name)), (a.name, name)
+
+
+BESIDE = ("autofilter", "sort_state", "tables", "threaded_comments", "sparkline_groups",
+          "legacy_drawing", "background", "charts")  # fmt: skip
+
+
+def test_what_stands_beside_the_cells_is_the_same(twins):
+    xml, binary = twins
+    assert binary.external_books == xml.external_books
+    assert binary.persons == xml.persons
+    for a, b in zip(xml, binary, strict=True):
+        for name in BESIDE:
+            assert content(getattr(b, name)) == content(getattr(a, name)), (a.name, name)
+        # Excel for Mac names no note in the .xlsb, and keeps a control's properties in the .xlsx
+        expected, found = (
+            [content(dataclasses.replace(c, uid=None)) for c in s.comments] for s in (a, b)
+        )
+        assert found == expected, a.name
+        assert not any(c.uid for c in b.comments)
+        if a.controls:
+            assert b.controls == ()
+        else:
+            assert content(b.drawing) == content(a.drawing), a.name
+
+
+def flat(element):
+    kept = {k: v for k, v in element.attrib.items() if not k.endswith("}Ignorable")}
+    return element.tag, kept, element.text, [flat(child) for child in element]
+
+
+def test_the_links_to_other_workbooks_are_the_same(twins):
+    xml, binary = twins
+    for a, b in zip(xml.external_links, binary.external_links, strict=True):
+        assert flat(binary.parts.xml(b)) == flat(xml.parts.xml(a))
+        expected, found = (
+            [(r.type, r.target, r.external) for r in w.parts.relationships(p)]
+            for w, p in ((xml, a), (binary, b))
+        )
+        assert found == expected
+
+
+def test_every_part_that_is_xml_in_both_has_its_content_type(twins):
+    """Charts, drawings, pictures, VML, persons and threaded comments, as stored."""
+    xml, binary = twins
+    for part in binary.parts:
+        if part in xml.parts and not part.endswith(".rels"):
+            assert binary.parts.content_type(part) == xml.parts.content_type(part), part
+
+
+AS_STORED = ("xl/charts/", "xl/drawings/", "xl/media/", "xl/persons/", "xl/threadedComments/",
+             "xl/theme/")  # fmt: skip
+
+
+def test_charts_drawings_and_pictures_come_through_as_stored(twins):
+    xml, binary = twins
+    if any(sheet.controls for sheet in xml):
+        return  # the .xlsx has two copies of a control's shape, the .xlsb one
+    kept = {p for p in xml.parts if p.startswith(AS_STORED) and not p.endswith(".rels")}
+    assert kept == {p for p in binary.parts if p.startswith(AS_STORED) and not p.endswith(".rels")}
+    for part in kept:
+        assert binary.parts.read(part) == xml.parts.read(part), part
+    for a, b in zip(xml, binary, strict=True):
+        expected, found = (
+            {(r.type, r.target) for r in s.relationships if "/xl" not in r.type} for s in (a, b)
+        )
+        named = {(t, x) for t, x in expected if t.endswith(("/drawing", "/vmlDrawing", "/image"))}
+        assert named <= found, a.name
+
+
+def test_the_twins_hold_every_kind_of_thing_beside_the_cells():
+    held = set()
+    for path in FILES.glob("*.xlsb"):
+        with xlio.open(path) as wb:
+            held |= {"external_books"} if wb.external_books else set()
+            for sheet in wb:
+                names = (*BESIDE, "comments", "drawing", "hyperlinks", "data_validations")
+                held |= {name for name in names if getattr(sheet, name)}
+                if sheet.drawing:
+                    held |= {o.kind for o in sheet.drawing.objects}
+    assert held >= {*BESIDE, "comments", "drawing", "external_books", "chart", "picture", "shape"}
+
+
+def test_no_folder_of_a_machine_is_in_a_binary_twin():
+    """In no part, a record's UTF-16 text and a link's relationships included."""
+    home = re.compile(rb"/(?:Users|home|private|var|Volumes)/|file:|[A-Za-z]:\\\\", re.IGNORECASE)
+    for path in FILES.iterdir():
+        with zipfile.ZipFile(path) as z:
+            for name in z.namelist():
+                data = z.read(name)
+                texts = [data] if not name.endswith(".bin") else [data[0::2], data[1::2], data]
+                assert not any(home.search(t) for t in texts), (path.name, name)
 
 
 def test_protected_ranges_are_listed_alike():

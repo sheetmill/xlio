@@ -177,7 +177,7 @@ def problems(data: bytes) -> list[str]:
 
 
 def test_every_committed_workbook_is_checked():
-    assert len(COMMITTED) == 811
+    assert len(COMMITTED) == 845
 
 
 @pytest.mark.parametrize("path", COMMITTED, ids=archives.label)
@@ -203,15 +203,18 @@ def test_a_path_and_a_person_in_binary_parts_are_caught_and_taken_out():
     folder = biff12.record(37) + biff12.record(2071, biff12.text("/Users/x/Books/"))
     folder += biff12.record(38)
     notes = biff12.record(630) + biff12.record(632, biff12.text("Pat Example")) + biff12.record(631)
+    who = b"\x08\x03\x06\x11" + b"\0" * 12 + b"\3" + b"\0" * 4
+    cache = biff12.record(179, who + biff12.text("Pat Example") + biff12.text("rId1"))
     data = biff12.package(
         biff12.sheet(biff12.row(0) + biff12.number(0, 1.0)),
         book=biff12.workbook(("S", 0), after=folder),
-        parts={"xl/comments1.bin": notes},
+        parts={"xl/comments1.bin": notes, "xl/pivotCache/pivotCacheDefinition1.bin": cache},
     )
     assert problems(data) == [
         "xl/workbook.bin (UTF-16): a home-directory path",
         "xl/workbook.bin: absPath",
         "xl/comments1.bin: author 'Pat Example'",
+        "xl/pivotCache/pivotCacheDefinition1.bin: refreshedBy 'Pat Example'",
     ]
     kept = fixtures.strip(data)
     assert problems(kept) == []
@@ -220,3 +223,5 @@ def test_a_path_and_a_person_in_binary_parts_are_caught_and_taken_out():
         name = "xl/worksheets/sheet1.bin"
         assert b.read(name) == a.read(name)
         assert b.read("xl/workbook.bin") == biff12.workbook(("S", 0))
+        said = who + biff12.text("user") + biff12.text("rId1")
+        assert b.read("xl/pivotCache/pivotCacheDefinition1.bin") == biff12.record(179, said)

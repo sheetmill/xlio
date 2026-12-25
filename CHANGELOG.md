@@ -19,9 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and what it becomes both count against `ReadLimits`. A sheet's layout is read too: row and column
   sizes, outlines, views, panes and selections, tab colors, page setup, headers and footers, breaks,
   sheet and workbook protection, and the workbook's windows; and so are conditional formats and data
-  validation, those of Excel 2010 included, and hyperlinks. Filters, notes, tables, drawings, charts
-  and pivot tables are not read yet: each is listed in `Sheet.unparsed`, `Workbook.unparsed` or
-  `Styles.unparsed` by the path an xlsx file has it at.
+  validation, those of Excel 2010 included, hyperlinks, filters and sorts, tables, notes and threaded
+  comments, sparklines, links to other workbooks with the values kept of them, and the styles of
+  slicers and timelines. Drawings, charts and pictures, which such a file holds as an xlsx file does,
+  are read as before. Pivot tables, slicers and timelines are not read yet: each is listed in
+  `Sheet.unparsed`, `Workbook.unparsed` or `Styles.unparsed` by the path an xlsx file has it at. What
+  is read by the format's specification alone, no file of Excel's confirming it, is listed on the
+  documentation's page on binary workbooks.
   `xlio.edit` and `xlio.patch` refuse a binary workbook, as before.
 
 ### Changed

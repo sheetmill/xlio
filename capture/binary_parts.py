@@ -23,6 +23,10 @@ _FOLDER = 2071
 _AUTHOR = 632
 _SHARING = (548, 676)
 _PIVOT_CACHE = 179
+_NAMED = 16  # where a pivot cache's record says whether it names who refreshed it, by its first bit
+_NAME = 21  # and where the name stands
+REFRESHED = "user"
+"""The name the pivot captures give whoever refreshed a cache."""
 
 
 def narrowed(data: bytes) -> list[bytes]:
@@ -40,6 +44,11 @@ def _wide(data: bytes, at: int = 0) -> str:
 def _text(value: str) -> bytes:
     data = value.encode("utf-16-le")
     return struct.pack("<I", len(data) // 2) + data
+
+
+def _refreshed(body: bytes) -> str:
+    """Who refreshed a pivot cache, ``""`` where its record names nobody."""
+    return _wide(body, _NAME) if body[_NAMED] & 1 else ""
 
 
 def _record(kind: int, data: bytes) -> bytes:
@@ -78,8 +87,8 @@ def people(workbook: bytes, authors: Collection[str] = SCRIPT_AUTHORS) -> list[s
                 found.append(f"{name}: author {_wide(body)!r}")
             elif kind in _SHARING:
                 found.append(f"{name}: fileSharing")
-            elif kind == _PIVOT_CACHE:
-                found.append(f"{name}: a pivot cache, whose refreshedBy is not looked at")
+            elif kind == _PIVOT_CACHE and _refreshed(body) not in ("", REFRESHED, ANONYMOUS):
+                found.append(f"{name}: refreshedBy {_refreshed(body)!r}")
     return found
 
 
@@ -97,5 +106,8 @@ def cleaned(name: str, data: bytes, authors: Collection[str] = SCRIPT_AUTHORS) -
             continue
         if kind == _AUTHOR and _wide(body) and not author_kept(_wide(body), authors):
             body = _text(ANONYMOUS)
+        if kind == _PIVOT_CACHE and _refreshed(body) not in ("", REFRESHED):
+            end = _NAME + 4 + len(_refreshed(body).encode("utf-16-le"))
+            body = body[:_NAME] + _text(REFRESHED) + body[end:]
         out.append(_record(kind, body))
     return b"".join(out)
