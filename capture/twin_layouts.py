@@ -10,8 +10,8 @@ the two files Excel saves names what it is about.
 - ``windows``: two windows, each with its own view of the sheets.
 - ``printing``: paper, orientation, scaling, order, comments, errors, margins, headers and footers
   of each kind of page, manual breaks.
-- ``protection``: the workbook's and the sheets' protection, with either kind of password and none,
-  each permission by itself, protected ranges.
+- ``protection``: the sheets' protection, with either kind of password and none, each permission by
+  itself, protected ranges. ``locked``, ``locked_strong``: the workbook's.
 - ``charts``: chart sheets with a tab color, a zoom, a page setup and protection.
 """
 
@@ -19,9 +19,11 @@ from __future__ import annotations
 
 import re
 import zipfile
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
+
+from xlio._protection import password_hash
 
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 RELATED = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -153,6 +155,14 @@ def views(path: Path) -> None:
         "Split rows": seen(inside='<pane ySplit="1800" topLeftCell="A9"/>' + chosen("A2")),
         "Preview": seen('view="pageBreakPreview" zoomScale="60" zoomScaleNormal="85" '
                         'zoomScaleSheetLayoutView="60"'),
+        "Preview larger": seen('view="pageBreakPreview" zoomScale="75" zoomScaleNormal="100" '
+                               'zoomScaleSheetLayoutView="75"'),
+        "Preview before": seen('zoomScaleNormal="100" zoomScaleSheetLayoutView="60"'),
+        "Preview before 75": seen('zoomScaleNormal="100" zoomScaleSheetLayoutView="75"'),
+        "Preview usual": seen('view="pageBreakPreview" zoomScaleNormal="100" '
+                              'zoomScaleSheetLayoutView="100"'),
+        "Layout before": seen('zoomScaleNormal="100" zoomScalePageLayoutView="100"'),
+        "Layout before 60": seen('zoomScaleNormal="100" zoomScalePageLayoutView="60"'),
         "Page layout": seen('view="pageLayout" zoomScale="75" zoomScaleNormal="100" '
                             'zoomScalePageLayoutView="75"'),
         "No ruler": seen('showRuler="0" showWhiteSpace="0" view="pageLayout"'),
@@ -247,17 +257,15 @@ def printing(path: Path) -> None:
     written(path, [(name, head, _rows({}, 60), tail) for name, (head, tail) in cases.items()])
 
 
-def protection(path: Path) -> None:
-    from xlio._protection import password_hash
-
-    strong = password_hash("secret", salt=bytes(range(16)), spin_count=1000)
-    held = SALT.format(hash=strong.hash, salt=strong.salt)
+def protections() -> dict[str, str]:
+    """Each sheet of ``protection``: its name and its elements."""
+    held = strong()
     names = ("objects", "scenarios", "formatCells", "formatColumns", "formatRows",
              "insertColumns", "insertRows", "insertHyperlinks", "deleteColumns", "deleteRows",
              "selectLockedCells", "sort", "autoFilter", "pivotTables",
              "selectUnlockedCells")  # fmt: skip
     on = 'sheet="1" objects="1" scenarios="1"'
-    cases = {
+    return {
         "Usual": f"<sheetProtection {on}/>",
         "Bare": '<sheetProtection sheet="1"/>',
         "Not on": '<sheetProtection password="CC1A" formatCells="0"/>',
@@ -273,13 +281,27 @@ def protection(path: Path) -> None:
            for n in names},
         "Ranges": f"<sheetProtection {on}/><protectedRanges>"
         '<protectedRange sqref="A1:B2 D4" name="Open"/><protectedRange password="CC1A" sqref="C3" '
-        f'name="Old &amp; short"/><protectedRange {held} sqref="E5:E9" name="Strong"/>'
+        f'name="Old and short"/><protectedRange {held} sqref="E5:E9" name="Strong"/>'
         "</protectedRanges>",
         "Ranges alone": '<protectedRanges><protectedRange sqref="A1" name="Alone"/>'
         "</protectedRanges>",
     }  # fmt: skip
-    book = re.sub(r"(?<= )([a-z])", lambda m: "workbook" + m[1].upper(), " " + held)
-    written(path, [(name, "", ROW, tail) for name, tail in cases.items()],
+
+
+def strong() -> str:
+    """The attributes of a password's hash, always the same."""
+    made = password_hash("secret", salt=bytes(range(16)), spin_count=1000)
+    return SALT.format(hash=made.hash, salt=made.salt)
+
+
+def protection(path: Path, only: Sequence[str] = ()) -> None:
+    held = protections()
+    written(path, [(name, "", ROW, held[name]) for name in only or held])
+
+
+def locked_strong(path: Path) -> None:
+    book = re.sub(r"(?<= )([a-z])", lambda m: "workbook" + m[1].upper(), " " + strong())
+    written(path, [("Data", "", ROW, "")],
             protection=f'<workbookProtection{book} lockStructure="1"/>')  # fmt: skip
 
 
@@ -319,5 +341,6 @@ def charts(path: Path) -> None:
 
 SOURCES = {
     "sizes": sizes, "views": views, "windows": windows, "printing": printing,
-    "protection": protection, "locked": locked, "charts": charts,
+    "protection": protection, "locked": locked,
+    "locked_strong": locked_strong, "charts": charts,
 }  # fmt: skip

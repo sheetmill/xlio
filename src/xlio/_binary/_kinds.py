@@ -17,8 +17,7 @@ _BLOCKS: dict[str, dict[int, tuple[str, int]]] = {
         307: ("sheetViews/sheetView/pivotSelection", 308),
         500: ("scenarios", 501), 161: ("autoFilter", 162), 530: ("sortState", 531),
         495: ("dataConsolidate", 496), 422: ("customSheetViews", 425),
-        653: ("customSheetViews", 654), 461: ("conditionalFormatting", 462),
-        573: ("dataValidations", 574), 605: ("cellWatches", 606), 648: ("ignoredErrors", 650),
+        653: ("customSheetViews", 654), 605: ("cellWatches", 606), 648: ("ignoredErrors", 650),
         594: ("smartTags", 595), 638: ("oleObjects", 640), 643: ("controls", 645),
         554: ("webPublishItems", 555), 660: ("tableParts", 662),
     },
@@ -32,7 +31,7 @@ _BLOCKS: dict[str, dict[int, tuple[str, int]]] = {
 }  # fmt: skip
 _SINGLE: dict[str, dict[int, str]] = {
     "worksheet": {
-        663: "sheetCalcPr", 537: "phoneticPr", 494: "hyperlinks",
+        663: "sheetCalcPr", 537: "phoneticPr",
         625: "customProperties", 550: "drawing", 551: "legacyDrawing", 552: "legacyDrawingHF",
         562: "picture",
     },

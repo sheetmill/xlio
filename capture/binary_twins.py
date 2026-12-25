@@ -33,6 +33,8 @@ their accounts anonymous (``fixtures.strip``), and per source the outcome and ea
 - ``what_if``: data tables.
 - ``sizes``, ``views``, ``windows``, ``printing``, ``protection``, ``locked``, ``charts``: a sheet's
   layout and the workbook's windows and protection (``capture/twin_layouts.py``).
+- ``formats``, ``formats_2010``, ``validation``, ``links``: conditional formats, data validation and
+  hyperlinks (``capture/twin_rules.py``).
 """
 
 from __future__ import annotations
@@ -46,7 +48,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from capture import archives, cli, twin_layouts
+from capture import archives, cli, twin_layouts, twin_rules
 from capture.chart_theme_version import regional_settings
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
@@ -551,9 +553,13 @@ SOURCES: dict[str, Callable[[Path], None]] = {
     "constants": constants, "names": names, "arrays": arrays,
     "tables": tables, "settings": settings, "styles": styles, "palette": palette,
     "words": words, "what_if": what_if, **twin_layouts.SOURCES,
+    **twin_rules.SOURCES,
 }  # fmt: skip
-LISTED = {"references": (references, FORMULAS), "names": (names, NAMED)}
-"""The sources whose formulas are left out one by one where Excel refuses them."""
+LISTED = {
+    "references": (references, FORMULAS), "names": (names, NAMED),
+    "protection": (twin_layouts.protection, list(twin_layouts.protections())),
+}  # fmt: skip
+"""The sources whose formulas, or sheets, are left out one by one where Excel refuses them."""
 
 
 def build(out: Path) -> None:
@@ -579,7 +585,7 @@ def _save(src: Path, twins: list[Path]) -> str:
 
 
 def _refused(make: Callable[[Path, Sequence[str]], None], formulas: list[str]) -> list[str]:
-    """The formulas of a source (``make``) that Excel does not open, found by halves."""
+    """What of a source (``make``) Excel does not open, formulas or sheets, found by halves."""
     src = CONTAINER / "xlio_refused_source.xlsx"
     twins = [CONTAINER / f"xlio_refused_twin.{kind}" for kind in KINDS]
     try:

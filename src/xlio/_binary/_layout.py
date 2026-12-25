@@ -15,7 +15,7 @@ from xlio._binary._styles import read_color
 from xlio._binary._tokens import letters
 from xlio._package import PackageError
 
-__all__ = ["Layout", "book_protection", "book_view", "row_look"]
+__all__ = ["Layout", "Lists", "book_protection", "book_view", "cell_ranges", "row_look"]
 
 _LAST_ROW = 1_048_575
 _LAST_COLUMN = 16_383
@@ -47,21 +47,45 @@ def _cell(row: int, column: int, part: str) -> str:
     return f"{letters(column)}{row + 1}"
 
 
-def _ranges(f: Fields) -> str:
-    """A list of ranges behind its count (``UncheckedSqRfX``)."""
-    count = f.u32()
+def cell_ranges(f: Fields, count: int | None = None) -> tuple[str, tuple[int, int]]:
+    """A list of ranges, behind its count (``UncheckedSqRfX``) unless ``count`` gives it.
+
+    With them, the first cell of the first range, its row and column 0-based.
+    """
+    count = f.u32() if count is None else count
+    top = (0, 0)
     if count == _NONE:
-        return ""
+        return "", top
     if 16 * count > len(f.data) - f.at:
         raise f.short()
-    out = []
+    out: list[str] = []
     for _ in range(count):
         first, last, left, right = f.u32(), f.u32(), f.u32(), f.u32()
+        top = top if out else (first, left)
         if first > last or left > right:
             raise PackageError(f"{f.part}: a range that ends before it starts")
         start, end = _cell(first, left, f.part), _cell(last, right, f.part)
         out.append(start if start == end else f"{start}:{end}")
-    return " ".join(out)
+    return " ".join(out), top
+
+
+class Lists:
+    """The lists of a sheet part that the binary format has no record for."""
+
+    def __init__(self) -> None:
+        self._open = ""
+
+    def enter(self, name: str) -> str:
+        """What goes before an item of the list ``name``."""
+        if self._open == name:
+            return ""
+        before, self._open = self.leave(), name
+        return f"{before}<{name}>"
+
+    def leave(self) -> str:
+        """What goes before anything that is in none of them."""
+        name, self._open = self._open, ""
+        return f"</{name}>" if name else ""
 
 
 def _tab(f: Fields) -> str:
@@ -156,12 +180,12 @@ class Layout:
     and close it; ``open`` is the element of the list that is open, ``""`` for none.
     """
 
-    def __init__(self, part: str, out: NotRead, chart: bool) -> None:
+    def __init__(self, part: str, out: NotRead, lists: Lists, chart: bool) -> None:
         self._part = part
         self._out = out
         self._chart = chart
         self.open = ""
-        self._closing = ""
+        self._lists = lists
         self._protected = False  # the record before said it all, by its newer form
         self._range_said = False
         self.usual = -1  # the default row height, in twentieths of a point
@@ -202,7 +226,10 @@ class Layout:
                 raise PackageError(f"{self._part}: a list ends that is not open ({name})")
             self.open = around
             return f"</{name}>"
-        before = self.finish() if kind not in (536, 680) else ""
+        before = ""
+        if kind not in (536, 680):
+            before = self._lists.leave()
+            self._range_said = False
         needed = self._INSIDE.get(kind, ("",))
         if kind in self._LISTS:
             name, _, around = self._LISTS[kind]
@@ -217,12 +244,6 @@ class Layout:
         if kind not in (678, 679):
             self._protected = False
         return before + text
-
-    def finish(self) -> str:
-        """Close the protected ranges, which the format has no list for."""
-        closing, self._closing = self._closing, ""
-        self._range_said = False
-        return closing
 
     # The head ---------------------------------------------------------------------------------
 
@@ -298,9 +319,9 @@ class Layout:
         out += f' colorId="{grid}"' if grid != 64 else ""
         for name, scale, usual in (
             ("zoomScale", zoom, 100), ("zoomScaleNormal", normal, 0),
-            ("zoomScaleSheetLayoutView", breaks, 0), ("zoomScalePageLayoutView", layout, 0),
+            ("zoomScaleSheetLayoutView", breaks, 60), ("zoomScalePageLayoutView", layout, 100),
         ):  # fmt: skip
-            out += f' {name}="{scale}"' if scale != usual else ""
+            out += f' {name}="{scale}"' if scale not in (0, usual) else ""
         return f'{out} workbookViewId="{window}">'
 
     def _chart_view(self, f: Fields) -> str:
@@ -323,18 +344,21 @@ class Layout:
         out += f' topLeftCell="{_cell(row, column, f.part)}"'
         out += f' activePane="{self._one(_PANES, active, "pane")}"'
         if flags & 3:
-            out += f' state="{"frozenSplit" if flags & 1 else "frozen"}"'
+            # Excel sets both bits for panes frozen without a split (capture binary_twins), which
+            # [MS-XLSB] 2.4.723 says no file does
+            out += f' state="{"frozen" if flags & 2 else "frozenSplit"}"'
         return out + "/>"
 
     def _selection(self, f: Fields) -> str:
         pane, row, column, which = f.u32(), f.u32(), f.u32(), f.u32()
         out = f'<selection pane="{self._one(_PANES, pane, "pane")}"'
-        out += f' activeCell="{_cell(row, column, f.part)}"'
+        out += f' activeCell="{_cell(row, column, f.part)}"' if row or column else ""
         out += f' activeCellId="{which}"' if which else ""
-        selected = _ranges(f)
+        selected, _ = cell_ranges(f)
         if (pane, row, column, which, selected) == (_TOP_LEFT, 0, 0, 0, "A1"):
             return ""  # the selection of a sheet nobody has selected anything on
-        return f'{out} sqref="{selected}"/>'
+        out += f' sqref="{selected}"' if selected != "A1" else ""
+        return f"{out}/>"
 
     # Printing ---------------------------------------------------------------------------------
 
@@ -442,7 +466,7 @@ class Layout:
         return self._guard_iso(f, ("objects",))
 
     def _named_range(self, f: Fields) -> str:
-        out = f' sqref="{_ranges(f)}" name="{attribute(f.text())}"'
+        out = f' sqref="{cell_ranges(f)[0]}" name="{attribute(f.text())}"'
         if f.take(f.u32()):  # who may change the range without its password, in Windows's form
             self._out.add("protectedRanges/protectedRange/securityDescriptor")
         return out
@@ -462,6 +486,4 @@ class Layout:
         return self._ranged(_password(f, spins, _ISO) + where)
 
     def _ranged(self, attributes: str) -> str:
-        opening = "" if self._closing else "<protectedRanges>"
-        self._closing = "</protectedRanges>"
-        return f"{opening}<protectedRange{attributes}/>"
+        return f"{self._lists.enter('protectedRanges')}<protectedRange{attributes}/>"

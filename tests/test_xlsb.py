@@ -439,9 +439,9 @@ def test_a_part_is_found_whatever_the_case_of_its_ascii_letters():
 
 def test_what_a_sheet_has_that_is_not_read_is_listed():
     after = b"".join((
-        b.record(461), b.record(463), b.record(464), b.record(462), b.record(461), b.record(462),
-        b.record(494), b.record(494), b.record(660), b.record(661), b.record(662),
-        b.record(35, b"\0" * 4), b.record(1135), b.record(35, b"\0" * 4), b.record(36),
+        b.record(648), b.record(649), b.record(650), b.record(648), b.record(650), b.record(537),
+        b.record(537), b.record(660), b.record(661), b.record(662),
+        b.record(35, b"\0" * 4), b.record(1100), b.record(35, b"\0" * 4), b.record(36),
         b.record(176),
         b.record(36), b.record(550), b.record(9999), b.record(535, b"\0" * 66),
     ))  # fmt: skip
@@ -464,8 +464,8 @@ def test_what_a_sheet_has_that_is_not_read_is_listed():
     with opened(data) as wb:
         assert left_out(wb[0].unparsed) == {
             "worksheet/comments": 1, "worksheet/sheetViews/sheetView/pivotSelection": 1,
-            "worksheet/conditionalFormatting": 2,
-            "worksheet/hyperlinks": 2, "worksheet/tableParts": 1, "worksheet/extLst": 1,
+            "worksheet/ignoredErrors": 2,
+            "worksheet/phoneticPr": 2, "worksheet/tableParts": 1, "worksheet/extLst": 1,
             "worksheet/drawing": 1, "worksheet/record": 1,
         }  # fmt: skip
         assert wb[0].comments == ()
@@ -548,7 +548,7 @@ def test_a_binary_workbook_is_not_edited_or_patched(tmp_path):
         (b.sheet(b.row(0) + b.computed(0, 1.0, b"\x5a" + b"\0" * 8)), "link 0, which there is not"),
         (b.sheet(b"", b.record(176, b.box(0, 1, 0, 1))), "outside the list"),
         (b.sheet(b"", b.record(177) + b.record(176, b.box(1, 0, 0, 1))), "a range off the sheet"),
-        (b.sheet(b"", b.record(461)), "ends before the sheet does"),
+        (b.sheet(b"", b.record(500)), "ends before the sheet does"),
         (b.record(129) + b.record(145) + b.record(146), "ends before the sheet does"),
         (b.sheet(b.record(146)), "the cells end before they start"),
     ],

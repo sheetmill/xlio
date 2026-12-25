@@ -79,6 +79,43 @@ def _layout() -> tuple[bytes, bytes, bytes]:
     return before, after, windows + b.record(136)
 
 
+def _rules() -> bytes:
+    """Conditional formats of both versions, validations of both, hyperlinks."""
+    one, two = b"\x1e\1\0", b.ref(0, 0)
+    where, guid = b.box(4, 8, 3, 3) + b.box(0, 0, 0, 0), bytes(range(16))
+    red = b.color(2, rgb="FF0000")
+    later = b"\0" * 4
+    joined = b.record(35, later) + b.record(1146, later + guid) + b.record(36)
+    scale = b.record(469) + b.value(2) + b.value(7, formula=two) + b.record(564, red) * 2
+    bar = b.record(467, b"\5\x50\0") + b.value(1, -1.5) + b.value(3) + b.record(564, red)
+    icons = b.record(465, struct.pack("<IH", 8, 6)) + b.value(4, 33, above=True)
+    out = b.formats(
+        where, b.rule(0, value=1, formulas=(one, two)), b.rule(8, words="a", formulas=(two,)),
+        b.rule(15, formulas=(one,)), b.rule(5, value=5, flags=0x18), b.rule(30, flags=4),
+        b.rule(2, inside=scale + b.record(470)), b.rule(3, inside=bar + b.record(468) + joined),
+        b.rule(4, inside=icons + b.record(466)),
+    )  # fmt: skip
+    texts = ("t", "u", None, "")
+    out += b.record(573, b"\1\0" + b"\1\0\0\0" * 4) + b.check(0x11C1411, where, texts, one, two)
+    out += b.record(574) + b.record(494, where[:16] + b"".join(b.text(t) for t in "abcd"))
+    colors = b.record(1055, later + red)
+    bar = b.record(1051, later + b"\5\x50\0\1\1\x0d\0") + b.value14(8)
+    bar += b.value14(7, formula=two) + colors * 5 + b.record(1156)
+    icons = b.record(1052, later + struct.pack("<IH", 17, 7)) + b.value14(4, 33, above=True)
+    icons += b.record(1112, later + struct.pack("<II", 19, 4)) + b.record(1155)
+    scale = b.record(1157) + b.value14(2) + colors + b.record(1158)
+    look = b.record(1171, b"\0" * 6 + struct.pack("<HHHHH", 0, 1, 0x19, 6, 700))
+    out += b.extension(b.formats14(
+        where, b.rule14(3, priority=-1, guid=guid, inside=bar), b.rule14(4, inside=icons),
+        b.rule14(2, inside=scale), b.rule14(8, words="a", formulas=(one, two), inside=look),
+    ))  # fmt: skip
+    announced = struct.pack("<IIII", 6, 1, 2, 2) + where + struct.pack("<I", 2)
+    announced += b"".join(struct.pack("<III", 2, len(t), 0) + t for t in (one, two))
+    held = struct.pack("<I", 0x3101411) + b"".join(b.text(t) for t in texts)
+    out += b.record(35, later) + b.record(1054, later + b"\1\0" + b"\1\0\0\0" * 4)
+    return out + b.record(1053, announced + held) + b.record(1154) + b.record(36)
+
+
 def whole() -> dict[str, bytes]:
     """A workbook's parts, with every record that is converted and most kinds of token."""
     area = struct.pack("<BHIIHH", 0x3B, 0, 0, 3, 0, 1)
@@ -120,9 +157,7 @@ def whole() -> dict[str, bytes]:
         b.row(2), b.kept_with(0, 1.0, (1, 0)), b.kept_with(1, 1.0, (1, 1)),
     ))  # fmt: skip
     after = b.record(177, struct.pack("<I", 1)) + b.record(176, b.box(4, 5, 0, 1)) + b.record(178)
-    after += b.record(461) + b.record(463, b"\0" * 9) + b.record(462)
-    before, further, windows = _layout()
-    sheet = b.sheet(first + second, further + after, before)
+    sheet = b.sheet(first + second, after)
     rich = b"\x03" + b.text("onetwo") + struct.pack("<IHHHH", 2, 2, 1, 4, 0)
     rich += b.text("ab") + struct.pack("<IHHHHH", 1, 0, 1, 2, 1, 0x0A)
     look = b.styles(
@@ -151,7 +186,7 @@ def whole() -> dict[str, bytes]:
         listed += b.record(347, b"\0" * 24 + b.text(None) + b.text(column_name))
     data = b.package(
         sheet,
-        book=b.workbook(("S", 0), links=links, names=names, after=windows),
+        book=b.workbook(("S", 0), links=links, names=names),
         shared=b.strings(b.plain("one"), rich),
         look=look,
         parts={
@@ -168,6 +203,18 @@ def whole() -> dict[str, bytes]:
         return {n: z.read(n) for n in z.namelist()}
 
 
+def rules() -> dict[str, bytes]:
+    """A second workbook: a sheet's layout, its rules, and the workbook's windows."""
+    before, after, windows = _layout()
+    merged = b.record(177, struct.pack("<I", 1)) + b.record(176, b.box(4, 5, 0, 1))
+    row = b.row(0, b"\3\x7b\1") + b.number(0, 1.0)
+    data = b.package(b.sheet(row, after + merged + b.record(178) + _rules(), before),
+                     look=b.styles(cells=b.cell_format()),
+                     book=b.workbook(("S", 0), after=windows))  # fmt: skip
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        return {n: z.read(n) for n in z.namelist()}
+
+
 def read_all(parts: dict[str, bytes]) -> xlio.Workbook:
     """Everything of the workbook that comes from a converted part."""
     wb = xlio.open(io.BytesIO(b.packed(parts)), limits=xlio.ReadLimits.UNTRUSTED)
@@ -176,6 +223,7 @@ def read_all(parts: dict[str, bytes]) -> xlio.Workbook:
     for sheet in wb.sheets:
         _ = sheet.unparsed, sheet.merges, sheet.views, sheet.relationships
         _ = sheet.page_setup, sheet.protection, sheet.row_breaks, sheet.rows, sheet.columns
+        _ = sheet.conditional_formats, sheet.data_validations, sheet.hyperlinks
         for _ in sheet.cells(rich=True):
             pass
         for _ in sheet.formulas():
@@ -183,7 +231,11 @@ def read_all(parts: dict[str, bytes]) -> xlio.Workbook:
     return wb
 
 
-PARTS = sorted(n for n in whole() if n.endswith(".bin"))
+PARTS = [(whole, n) for n in sorted(whole()) if n.endswith(".bin")]
+PARTS += [(rules, "xl/workbook.bin"), (rules, "xl/worksheets/sheet1.bin")]
+damaged = pytest.mark.parametrize(
+    ("book", "part"), PARTS, ids=[f"{make.__name__}-{n[3:-4]}" for make, n in PARTS]
+)
 
 
 def split(data: bytes) -> list[tuple[int, bytes]]:
@@ -198,6 +250,12 @@ def test_the_workbook_reads_whole_before_it_is_damaged():
         "[1]!Name", "B1", "S!$A$1:$B$4",
     ]  # fmt: skip
     assert wb.cell_metadata.dynamic_arrays == {1}
+    sheet = read_all(rules())[0]
+    base, own = sheet.conditional_formats
+    assert (len(base.rules), len(own.rules)) == (8, 3)
+    assert base.rules[6].x14 is not None
+    assert (len(sheet.data_validations), len(sheet.hyperlinks)) == (2, 1)
+    assert (len(sheet.views), len(sheet.columns), len(sheet.row_breaks)) == (1, 2, 1)
 
 
 def outcome(parts: dict[str, bytes]) -> str:
@@ -208,10 +266,10 @@ def outcome(parts: dict[str, bytes]) -> str:
     return "read"
 
 
-@pytest.mark.parametrize("part", PARTS)
+@damaged
 @bounded
-def test_a_part_cut_short(part):
-    parts = whole()
+def test_a_part_cut_short(book, part):
+    parts = book()
     data = parts[part]
     # an external workbook's part and a table's are read for the names they hold, to their end
     names_only = "external" in part or "table" in part
@@ -220,10 +278,10 @@ def test_a_part_cut_short(part):
         assert found == "refused" or names_only, end
 
 
-@pytest.mark.parametrize("part", PARTS)
+@damaged
 @bounded
-def test_a_record_cut_short_or_emptied(part):
-    parts = whole()
+def test_a_record_cut_short_or_emptied(book, part):
+    parts = book()
     held = split(parts[part])
     refused = 0
     for k, (kind, data) in enumerate(held):
@@ -234,12 +292,13 @@ def test_a_record_cut_short_or_emptied(part):
     assert refused
 
 
-@pytest.mark.parametrize("part", PARTS)
+@pytest.mark.parametrize("share", range(4))  # a quarter of the records each
+@damaged
 @bounded
-def test_a_record_with_a_byte_altered(part):
-    parts = whole()
+def test_a_record_with_a_byte_altered(book, part, share):
+    parts = book()
     held = split(parts[part])
-    for k, (kind, data) in enumerate(held):
+    for k, (kind, data) in list(enumerate(held))[share::4]:
         for at in range(len(data)):
             for value in (0x00, 0x7F, 0xFF, data[at] ^ 0x01, data[at] ^ 0x80):
                 if value == data[at]:
@@ -249,10 +308,10 @@ def test_a_record_with_a_byte_altered(part):
                 outcome({**parts, part: b"".join(b.record(*r) for r in changed)})
 
 
-@pytest.mark.parametrize("part", PARTS)
+@damaged
 @bounded
-def test_a_record_left_out_given_twice_or_of_another_type(part):
-    parts = whole()
+def test_a_record_left_out_given_twice_or_of_another_type(book, part):
+    parts = book()
     held = split(parts[part])
     for k, (kind, data) in enumerate(held):
         for instead in (
@@ -270,8 +329,8 @@ def test_a_record_left_out_given_twice_or_of_another_type(part):
 
 @bounded
 def test_sizes_a_record_only_claims():
-    parts = whole()
-    for part in PARTS:
+    for book, part in PARTS:
+        parts = book()
         for head in (
             b"\x01\xff\xff\xff\x7f",
             b"\x27\x80\x80\x80\x08",
@@ -281,6 +340,7 @@ def test_sizes_a_record_only_claims():
             for at in (0, len(parts[part]) // 2):
                 body = parts[part][:at] + head + parts[part][at:]
                 outcome({**parts, part: body})
+    parts = whole()
     sheet = parts["xl/worksheets/sheet1.bin"]
     long = sheet[:3] + b"\x93\x01\xff\xff\xff\x7f" + b"\0" * (MAX_RECORD + 9)
     with pytest.raises(PackageError, match="longer than any there is"):

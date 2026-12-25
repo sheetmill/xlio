@@ -185,6 +185,76 @@ def protected(password: int = 0, locked: int = 1, allowed: tuple[int, ...] = ())
     return record(535, struct.pack("<H16I", password, *held))
 
 
+def formats(where: bytes, *rules: bytes) -> bytes:
+    """Conditional formats over ``where``, one range or more of 16 bytes each."""
+    head = struct.pack("<III", len(rules), 0, len(where) // 16) + where
+    return record(461, head) + b"".join(rules) + record(462)
+
+
+def _rule(template: int, value: int, flags: int, look: int, priority: int,
+          formulas: tuple[bytes, ...]) -> bytes:  # fmt: skip
+    kind = {0: 1, 2: 3, 3: 4, 4: 6, 5: 5}.get(template, 2)
+    sizes = [len(t) for t in formulas] + [0] * (3 - len(formulas))
+    return struct.pack("<IIIiIIIHIII", kind, template, look, priority, value, 0, 0, flags, *sizes)
+
+
+def rule(template: int, *, value: int = 0, flags: int = 0, look: int = 0, priority: int = 1,
+         formulas: tuple[bytes, ...] = (), words: str | None = None,
+         inside: bytes = b"") -> bytes:  # fmt: skip
+    """A conditional format's rule: ``template`` says which one ([MS-XLSB] 2.5.16)."""
+    head = _rule(template, value, flags, look, priority, formulas) + text(words)
+    return record(463, head + b"".join(formula(t) for t in formulas)) + inside + record(464)
+
+
+def value(kind: int, number: float = 0.0, *, formula: bytes = b"", above: bool = False) -> bytes:
+    """A point of a scale, a bar or a set of icons; ``above`` leaves the value itself out."""
+    data = struct.pack("<IdIII", kind, number, 1, not above, len(formula))
+    held = struct.pack("<I", len(formula)) + formula + b"\0" * 4 if formula else b""
+    return record(471, data + held)
+
+
+def _announced(formulas: tuple[bytes, ...], where: bytes = b"") -> bytes:
+    """What stands before the fields of a record of a later version."""
+    out = struct.pack("<I", (2 if where else 0) | (4 if formulas else 0))
+    if where:
+        out += struct.pack("<III", 1, 2, len(where) // 16) + where
+    if formulas:
+        out += struct.pack("<I", len(formulas))
+        out += b"".join(struct.pack("<III", 2, len(t), 0) + t for t in formulas)
+    return out
+
+
+def formats14(where: bytes, *rules: bytes) -> bytes:
+    head = _announced((), where) + struct.pack("<II", len(rules), 0)
+    return record(1046, head) + b"".join(rules) + record(1047)
+
+
+def rule14(template: int, *, value: int = 0, flags: int = 0, priority: int = 1,
+           formulas: tuple[bytes, ...] = (), words: str | None = None, guid: bytes = b"",
+           inside: bytes = b"") -> bytes:  # fmt: skip
+    head = _announced(formulas) + _rule(template, value, flags, NONE, priority, formulas)
+    head += b"\0" * 4 + (guid or b"\0" * 16) + struct.pack("<I", bool(guid)) + text(words)
+    return record(1048, head) + inside + record(1049)
+
+
+def value14(kind: int, number: float = 0.0, *, formula: bytes = b"", above: bool = False) -> bytes:
+    data = struct.pack("<IdIII", kind, number, 1, not above, len(formula))
+    return record(1050, _announced((formula,) if formula else ()) + data)
+
+
+def extension(*items: bytes) -> bytes:
+    """The conditional formats of a sheet's extension."""
+    head = record(35, b"\0" * 4) + record(1135, b"\0" * 4)
+    return head + b"".join(items) + record(1136) + record(36)
+
+
+def check(flags: int, where: bytes, texts: tuple[str | None, ...], *formulas: bytes) -> bytes:
+    """A data validation, its type and options in ``flags``."""
+    data = struct.pack("<II", flags, len(where) // 16) + where + b"".join(text(t) for t in texts)
+    held = [*formulas, b"", b""][:2]
+    return record(64, data + b"".join(formula(t) for t in held))
+
+
 def styles(
     fonts: bytes = b"", formats: bytes = b"", cells: bytes = b"", after: bytes = b""
 ) -> bytes:

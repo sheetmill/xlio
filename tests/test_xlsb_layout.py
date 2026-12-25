@@ -88,7 +88,7 @@ def test_a_view_as_excel_writes_it_for_a_new_sheet():
 
 
 def test_everything_a_view_says():
-    before = b.views(b.view(flags=0x423, kind=2, top=(19, 3), grid=10, zooms=(75, 85, 60, 70)),
+    before = b.views(b.view(flags=0x423, kind=2, top=(19, 3), grid=10, zooms=(75, 85, 65, 70)),
                      b.view(kind=1, window=1))  # fmt: skip
     first, second = sheet(before).views
     assert first.window_protection
@@ -104,12 +104,12 @@ def test_everything_a_view_says():
     assert not (first.tab_selected)
     assert (first.view, first.top_left_cell, first.color_id) == ("pageLayout", "D20", 10)
     assert (first.zoom_scale, first.zoom_scale_normal) == (75, 85)
-    assert (first.zoom_scale_sheet_layout_view, first.zoom_scale_page_layout_view) == (60, 70)
+    assert (first.zoom_scale_sheet_layout_view, first.zoom_scale_page_layout_view) == (65, 70)
     assert (second.view, second.workbook_view_id) == ("pageBreakPreview", 1)
 
 
 @pytest.mark.parametrize(
-    ("flags", "state"), [(0, "split"), (1, "frozenSplit"), (2, "frozen")]
+    ("flags", "state"), [(0, "split"), (1, "frozenSplit"), (2, "frozen"), (3, "frozen")]
 )  # fmt: skip
 def test_panes_and_selections(flags, state):
     pane = b.record(151, struct.pack("<ddIIIB", 3.0, 4.0, 6, 4, 0, flags))

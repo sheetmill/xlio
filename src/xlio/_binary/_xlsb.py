@@ -1,8 +1,8 @@
 """An ``.xlsb`` package as the xlsx package that holds the same workbook.
 
 :class:`BinaryPackage` gives the workbook's binary parts ([MS-XLSB]) as XML parts: the workbook,
-its sheets with their cells, formulas and merged ranges, the shared strings, the number formats
-and fonts, the cell metadata. A part is converted as it is read, a record at a time, so reading a
+its sheets with their cells, formulas, layout, rules and links, the shared strings, the styles, the
+cell metadata. A part is converted as it is read, a record at a time, so reading a
 large sheet takes no more memory than reading an xlsx file's; the bytes read and the bytes written
 both count against the :class:`~xlio._package.ReadLimits`.
 
@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 
 from xlio import ns
 from xlio._binary._kinds import kinds, opened, within
-from xlio._binary._layout import Layout, book_protection, book_view, row_look
+from xlio._binary._layout import Layout, Lists, book_protection, book_view, row_look
 from xlio._binary._markup import (
     HEAD,
     NAMESPACES,
@@ -32,6 +32,7 @@ from xlio._binary._markup import (
     preserved,
 )
 from xlio._binary._records import LONGEST_NAME, Fields, double, limited, records, utf16
+from xlio._binary._rules import Rules
 from xlio._binary._styles import font as read_font
 from xlio._binary._styles import styles_xml
 from xlio._binary._tokens import BIFF12, ERRORS, Decoder, UnreadError, letters
@@ -678,8 +679,17 @@ class BinaryPackage(Package):
         blocks, single, silent = kinds("worksheet")
         text_of = self._decoder.text
         sheet = self._positions.get(part)
-        layout = Layout(part, out, chart)
-        laid_out = layout.KINDS
+        lists = Lists()
+        layout = Layout(part, out, lists, chart)
+        laid_out = Layout.KINDS
+
+        def written(tokens: bytes, extra: bytes, base: tuple[int, int]) -> str:
+            return text_of(tokens, extra, sheet=sheet, base=base)
+
+        rules = Rules(part, out, written, lists)
+        ruled = Rules.KINDS
+        later = False  # the record before announced one of a later version of the format
+        extended = 0  # how many of the blocks so announced are open, of those that are read
         looks: dict[bytes, str] = {}  # a row's bytes -> its attributes
         columns: dict[int, str] = {}
         cells: list[str] = []
@@ -723,6 +733,12 @@ class BinaryPackage(Package):
             if inside is not None:
                 inside = within(inside, kind)
                 continue
+            if later:
+                later = False
+                if kind not in Rules.EXTENSIONS:
+                    inside = within(opened(blocks, 35, out), kind)
+                    continue
+                extended += 1
             if kind <= 11 or kind == 62:
                 if stage != 1:
                     raise PackageError(f"{part}: a cell outside the sheet's cells")
@@ -869,10 +885,10 @@ class BinaryPackage(Package):
                     yield "".join(cells)
                     cells.clear()
             elif kind == 177:
-                if stage != 2 or merging or layout.open:
+                if stage != 2 or merging or layout.open or rules.open:
                     raise PackageError(f"{part}: a list of merged ranges out of place")
                 merging = True
-                add(layout.finish() + "<mergeCells>")
+                add(lists.leave() + "<mergeCells>")
             elif kind == 178 and merging:
                 yield "".join(cells) + "</mergeCells>"
                 cells.clear()
@@ -882,18 +898,34 @@ class BinaryPackage(Package):
                     yield f'<dimension ref="{_box(data, part)}"/>'
             elif kind == 130:
                 ended = True
-                yield layout.finish()
+                yield lists.leave()
+            elif kind == 35 and stage == 2:
+                later = True
+            elif kind == 36 and extended:
+                extended -= 1
             elif kind in laid_out:
-                if merging or stage == 1 or (stage and kind in Layout.HEAD):
+                if merging or rules.open or stage == 1 or (stage and kind in Layout.HEAD):
                     raise PackageError(f"{part}: a record of type {kind} out of its place")
                 yield layout.take(kind, data)
+            elif kind in ruled:
+                if merging or layout.open or stage != 2:
+                    raise PackageError(f"{part}: a record of type {kind} out of its place")
+                yield rules.take(kind, data)
             elif kind in blocks:
                 inside = opened(blocks, kind, out)
             elif kind in single:
                 out.add(single[kind])
             elif kind not in silent:
                 out.add("record")
-        if not ended or stage == 1 or merging or layout.open or inside is not None:
+        if (
+            not ended
+            or stage == 1
+            or merging
+            or layout.open
+            or rules.open
+            or later
+            or inside is not None
+        ):
             raise PackageError(f"{part}: the part ends before the sheet does")
 
 

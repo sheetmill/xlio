@@ -21,7 +21,8 @@ from typing import Any, Protocol
 from xlio._binary._functions import ARGUMENTS, FUNCTIONS, USER_DEFINED
 from xlio._package import PackageError
 
-__all__ = ["BIFF8", "BIFF12", "ERRORS", "Decoder", "Form", "Names", "UnreadError", "letters"]
+__all__ = ["BIFF8", "BIFF12", "ERRORS", "Decoder", "Form", "Names", "UnreadError", "constant",
+           "letters"]  # fmt: skip
 
 MAX_TOKENS = 16_384
 """The most bytes of tokens a formula has ([MS-XLSB] 2.5.98.4: ``cce``)."""
@@ -131,7 +132,7 @@ def letters(column: int) -> str:
     return out
 
 
-def _number(value: float) -> str:
+def constant(value: float) -> str:
     """A constant as Excel writes it (capture ``binary_twins``, its ``constants``).
 
     In digits while they take 21 characters, the sign not counted; else with an exponent of two
@@ -238,7 +239,7 @@ class Decoder:
                 at += 2
                 push(text, len(text))
             elif token == 0x1F:
-                text = _number(_F64.unpack_from(tokens, at)[0])
+                text = constant(_F64.unpack_from(tokens, at)[0])
                 at += 8
                 push(text, len(text))
             elif kind in (0x21, 0x22):  # a function of a fixed count of arguments, or of any
@@ -486,7 +487,7 @@ class Decoder:
         kind = data[at]
         at += 1
         if kind == 0:
-            return _number(_F64.unpack_from(data, at)[0]), at + 8
+            return constant(_F64.unpack_from(data, at)[0]), at + 8
         if kind == 1:
             text, at = self._stored(data, at, short=False)
             return _string(text), at
@@ -502,7 +503,7 @@ class Decoder:
         kind = data[at]
         at += 1
         if kind == 1:
-            return _number(_F64.unpack_from(data, at)[0]), at + 8
+            return constant(_F64.unpack_from(data, at)[0]), at + 8
         if kind == 2:
             text, at = self._stored(data, at, short=False)
             return _string(text), at

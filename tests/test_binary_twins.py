@@ -24,7 +24,7 @@ def rows() -> list[list[str]]:
     return [x.split("\t") for x in lines[1:]]
 
 
-_PLACES = {"source", "font_id", "fill_id", "border_id", "xf_id", "part", "unparsed"}
+_PLACES = {"source", "font_id", "fill_id", "border_id", "xf_id", "part", "unparsed", "dxf_id"}
 
 
 def content(value):
@@ -110,6 +110,44 @@ def test_the_styles_twins_hold_every_kind_of_style():
         assert len(look.cell_styles) == 6
         assert len(look.differential_formats) >= 11
         assert len(look.table_styles.styles) == 2
+
+
+LAYOUT = ("properties", "views", "format", "columns", "page_setup", "row_breaks", "column_breaks",
+          "protection")  # fmt: skip
+
+
+def test_the_layout_is_the_same(twins):
+    xml, binary = twins
+    for name in ("views", "protection"):
+        assert content(getattr(binary, name)) == content(getattr(xml, name)), name
+    for a, b in zip(xml, binary, strict=True):
+        for name in LAYOUT:
+            assert content(getattr(b, name)) == content(getattr(a, name)), (a.name, name)
+
+
+def test_every_row_has_the_same_format(twins):
+    xml, binary = twins
+    for a, b in zip(xml, binary, strict=True):
+        rows = dict(a.rows)
+        if a.name == "Sized" and rows.pop(10).phonetic:
+            assert 10 not in b.rows  # Excel for Mac does not say it in the .xlsb it saves
+        assert b.rows.keys() == rows.keys(), a.name
+        for number, expected in rows.items():
+            found = b.rows[number]
+            assert dataclasses.replace(found, style=None) == dataclasses.replace(
+                expected, style=None
+            ), (a.name, number)
+            if expected.custom_format:
+                looks = [w.styles.cell_formats[x.style] for w, x in ((xml, expected),
+                                                                     (binary, found))]  # fmt: skip
+                assert content(looks[1]) == content(looks[0]), (a.name, number)
+
+
+def test_the_rules_and_the_links_are_the_same(twins):
+    xml, binary = twins
+    for a, b in zip(xml, binary, strict=True):
+        for name in ("conditional_formats", "data_validations", "hyperlinks"):
+            assert content(getattr(b, name)) == content(getattr(a, name)), (a.name, name)
 
 
 def test_the_merged_ranges_are_the_same(twins):
