@@ -7,7 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `regional_settings=` on `convert_text`, `read_csv` and `read_fixed_width`: a text is read by the
+  settings of the region Excel runs in, not only en-US's. It takes any object with the fields a text
+  is read by (`decimal_separator`, `thousands_separator`, `list_separator`, `short_date`,
+  `long_date`, `am_pm`, `month_names`, `short_month_names`, `currency`, `currency_pattern`,
+  `two_digit_year_max`), each filled in: one that is `None` is refused with an error that names it.
+  Under Germany's settings `1,5` is 1.5, `1.234` is 1234, `1.2.2026` is 1 February and `=SUM(1,5;2)`
+  is stored as `SUM(1.5,2)`, and a CSV file is split at `;`. Checked against Excel for Windows and
+  Mac under Germany's settings (captures `region_keys`, `region_paste`, `region_csv`); a fixed-width
+  field is read by the same rules, not captured. Without it every text is read as en-US, as before.
+
+### Changed
+- `CsvOptions.delimiter` is `None` by default, which is Excel's choice: what a first line `sep=;`
+  names, else a tab in a file with a UTF-16 mark, else the region's list separator (a comma in
+  en-US). Code that reads `CsvOptions().delimiter` gets `None` where it got `","`; a delimiter stated
+  is taken as before.
+
 ### Fixed
+- `read_csv` obeys a first line `sep=;`, as Excel does: it names the delimiter and is no row. It was
+  read as a row, and the file split at commas.
+- `read_csv` splits a file with a UTF-16 mark at tabs, as Excel does, not at commas.
+- A field of a CSV file is converted by the same rules as a text typed into a cell, which Excel does:
+  `50 %`, `1,000%`, `Jan 2` and `1:45 p` were kept as text. Read as numbers and dates, however they
+  come in, are amounts of euros with a space, cents or a sign (`5 €`, `€1,234.50`, `-€5`), a date
+  after its time, and a month's name shortened or between slashes (`5-Sept-2026`, `5/Jan/2026`).
+- `convert_text` and `read_csv` gave a formula for a text Excel keeps as text: `=SUM(1;2)`, `-1,5` or
+  `=1,5+1`, an array whose rows differ in length. A text typed into a percentage that is no number
+  gets the sign Excel's automatic percent entry adds (`12abc%`), and euros entered into a cell with
+  a date's format take their own.
 - A save could damage a sheet with form controls: `xlio.edit`'s `reset_rows`, or a `set_rows` that
   only takes something away (`hidden=False`, say), on a row the file does not hold, removed the row
   from a control's place (`<xdr:row>` in its anchor), once for each such row, up to two for each

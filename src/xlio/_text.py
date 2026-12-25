@@ -1,8 +1,9 @@
-"""Text formats: a CSV file read as Excel opens it (File > Open, en_US), on the Mac or Windows.
+"""Text formats: a CSV file read as Excel opens it (File > Open), on the Mac or Windows.
 
 Every rule here is one the captures ``text``, ``text_launch_*``, ``text_extra``, ``text_forms``,
 ``text_limits`` and ``csv_open`` (with its Windows twin, ``tests/captures/windows/``) show,
-unless its comment says it is not captured. The file
+unless its comment says it is not captured, and those of other regions the captures
+``region_csv_de``, ``region_csv_en`` and ``region_csv_iso``. The file
 becomes a one-sheet workbook package built by xlio (in memory, or in a temporary file past
 8 MiB) and read by :func:`xlio.open`, so a text file and an xlsx file give the same
 :class:`~xlio.Workbook`.
@@ -10,7 +11,6 @@ becomes a one-sheet workbook package built by xlio (in memory, or in a temporary
 
 from __future__ import annotations
 
-import calendar
 import codecs
 import dataclasses
 import datetime
@@ -29,6 +29,7 @@ from xml.sax.saxutils import escape
 from xlio import _fresh
 from xlio._errors import USUAL
 from xlio._package import LimitError, ReadLimits
+from xlio._region import EN_US, Rules, rules_of
 
 if TYPE_CHECKING:
     from xlio._workbook import Workbook
@@ -92,11 +93,15 @@ class CsvOptions(TextOptions):
     """How a delimited file is read.
 
     Attributes:
-        delimiter: The field delimiter: a comma, as Excel reads a ``.csv`` file.
+        delimiter: The field delimiter. ``None`` is Excel's: the one a first line ``sep=;``
+            names (that line is then no row), else a tab in a file with a UTF-16 mark, else the
+            regional settings' list separator, a comma in en-US (capture ``region_csv_de``). One
+            stated here is taken whatever the file says, and a ``sep=`` line is then a row like
+            the others.
         quote: The quote character.
     """
 
-    delimiter: str = ","
+    delimiter: str | None = None
     quote: str = '"'
 
     @classmethod
@@ -192,21 +197,12 @@ def _records(text: str, delimiter: str, quote: str) -> Iterator[list[str]]:
 
 _FONT_SIZES = {"mac": 12, "windows": 11}
 """The size of the font of the workbook Excel makes of a text file (capture csv_open)."""
-_EUROS = re.compile(r"€(\d+)|(\d+)€")
 _EURO_BEFORE = "[$€-2]\\ #,##0;[Red]\\-[$€-2]\\ #,##0"
 _EURO_AFTER = "#,##0\\ [$€-1];[Red]\\-#,##0\\ [$€-1]"
 """The euro's formats, sign before and after (capture csv_open, on both platforms)."""
 _CURRENCY = '"$"#,##0_);[Red]\\("$"#,##0\\)'
 _CURRENCY_CENTS = '"$"#,##0.00_);[Red]\\("$"#,##0.00\\)'
-_PLAIN = re.compile(r"[+-]?(?:\d+\.?\d*|\.\d+)")
-_EXPONENT = re.compile(r"[+-]?(?:\d+\.?\d*|\.\d+)[eE][+-]?\d+")
-_THOUSANDS = re.compile(r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?")
-_PERCENT = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+))%|%((?:\d+\.?\d*|\.\d+))")
-_DOLLARS = re.compile(r"(\()?\$(\d{1,3}(?:,\d{3})+(?:\.\d*)?|\d+\.?\d*|\.\d+)(\))?")
-_PARENTHESES = re.compile(r"\((\d+\.?\d*|\.\d+|\d{1,3}(?:,\d{3})+(?:\.\d*)?)\)")
 _FRACTION = re.compile(r"(-?)(\d+) (\d+)/(\d+)")
-_MONTHS = {m.lower(): i for i, m in enumerate(calendar.month_abbr) if m}
-_MONTHS.update({m.lower(): i for i, m in enumerate(calendar.month_name) if m})
 _ERRORS = {"#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A"}
 # The newer errors and #GETTING_DATA, each held as itself while the workbook is open (capture
 # csv_errors, on both platforms; Excel saves the newer ones as #VALUE! with a rich value, and
@@ -233,39 +229,48 @@ def _too_many_digits(text: str) -> bool:
     return len(digits.rstrip("0") if "." in text else digits) > 15
 
 
-def _number(s: str, keep: bool) -> Value | None:
+def _number(s: str, keep: bool, rules: Rules = EN_US) -> Value | None:
     """A number Excel converts, with the format it assigns; ``None`` when it is not one."""
-    if _PLAIN.fullmatch(s):
+    number = rules.number
+    if rules.plain.fullmatch(s):
+        s = number(s)
         if keep and (re.match(r"[+-]?0\d", s) or _too_many_digits(s)):
             return None
         return "n", _fifteen(s) + 0.0, 0
-    if _EXPONENT.fullmatch(s):
+    if rules.exponent.fullmatch(s):
+        written, s = s, number(s)
         value = float(s)
         if value in (float("inf"), float("-inf")) or (
             value == 0 and _fifteen(s.lower().split("e")[0]) != 0
         ):
-            return "str", s, 11  # out of a double's range: text, with the format (capture text)
+            return "str", written, 11  # out of a double's range: text, with the format (text)
         if value != 0 and abs(value) < 2.2250738585072014e-308:
-            return "str", s, 11
+            return "str", written, 11
         if keep:  # "Don't Convert": an exponent form in range stays text (capture text_launch_dont)
             return None
         return "n", _fifteen(f"{Decimal(s):f}") + 0.0, 11
-    if _THOUSANDS.fullmatch(s):
-        return "n", _fifteen(s.replace(",", "")), 4 if "." in s else 3
-    m = _PERCENT.fullmatch(s)
+    if rules.loose.fullmatch(s):  # 1,2345 too: groups of three or more
+        return "n", _fifteen(number(s)), 4 if rules.decimal in s else 3
+    m = rules.percent.fullmatch(s)
     if m:
-        number = m[1] or m[2]
-        return "n", _fifteen(number) / 100, 10 if "." in number else 9
-    m = _DOLLARS.fullmatch(s)
-    if m and bool(m[1]) == bool(m[3]):
-        value = _fifteen(m[2].replace(",", ""))
-        return "n", -value if m[1] else value, _CURRENCY_CENTS if "." in m[2] else _CURRENCY
-    m = _EUROS.fullmatch(s)
-    if m:  # the sign before or after a whole number (other forms not yet in a capture)
-        return "n", _fifteen(m[1] or m[2]), _EURO_BEFORE if m[1] else _EURO_AFTER
-    m = _PARENTHESES.fullmatch(s)
+        digits = number(m[1] or m[2])
+        return "n", _fifteen(digits) / 100, 10 if "." in digits else 9
+    money = rules.money(s)
+    if money is not None:
+        kind, digits, negative = money
+        cents = "." in digits
+        if kind == "own":
+            fmt = currency_format(cents, rules)
+        else:
+            fmt = _EURO_BEFORE if kind == "before" else _EURO_AFTER
+            fmt = fmt.replace("#,##0", "#,##0.00") if cents else fmt
+        value = _fifteen(digits)
+        return "n", -value if negative else value, fmt
+    m = rules.parentheses.fullmatch(s)
     if m:
-        return "n", -_fifteen(m[1].replace(",", "")), 3 if "," in m[1] else 0
+        digits = number(m[1])
+        grouped = rules.thousands in m[1]
+        return "n", -_fifteen(digits), (4 if "." in digits else 3) if grouped else 0
     m = _FRACTION.fullmatch(s)
     if m and int(m[4]) != 0:
         if keep and m[2] == "0":
@@ -276,21 +281,23 @@ def _number(s: str, keep: bool) -> Value | None:
     return None
 
 
+def currency_format(cents: bool, rules: Rules) -> int | str:
+    """The format of an amount in the region's currency: its built-in id, 6 or 8.
+
+    In en-US an opened field has the format's code, which Excel writes beside the id; another
+    region's code is the settings' to give, so its field has the id alone.
+    """
+    if rules.en_us_currency:
+        return _CURRENCY_CENTS if cents else _CURRENCY
+    return 8 if cents else 6
+
+
 def _serial(day: datetime.date) -> int | None:
     """Excel's serial number of a date (1900 system), or ``None`` outside 1900-9999."""
     if not 1900 <= day.year <= 9999:
         return None
     serial = (day - datetime.date(1899, 12, 30)).days
     return serial if day >= datetime.date(1900, 3, 1) else serial - 1
-
-
-def _year(text: str) -> int | None:
-    if len(text) == 4:
-        return int(text)
-    if len(text) <= 2:  # 00-49 are 2000-2049, 50-99 1950-1999 (capture text_extra)
-        y = int(text)
-        return 2000 + y if y < 50 else 1900 + y
-    return None
 
 
 def _day(year: int | None, month: int, day: int) -> int | None:
@@ -302,65 +309,50 @@ def _day(year: int | None, month: int, day: int) -> int | None:
         return None
 
 
-_N = r"(\d{1,2})"
-_DATES: list[tuple[re.Pattern[str], str, int]] = [
-    (re.compile(rf"{_N}[/-]{_N}[/-](\d{{1,4}})"), "mdy", 14),
-    (re.compile(r"(\d{4})[/-]" + _N + r"[/-]" + _N), "ymd", 14),
-    (re.compile(rf"{_N}[/-]{_N}"), "md", 16),
-    (re.compile(rf"{_N}[- ]([A-Za-z]+)[- ](\d{{2,4}})"), "dMy", 15),
-    (re.compile(rf"([A-Za-z]+) {_N}, (\d{{4}})"), "Mdy", 15),
-    (re.compile(rf"{_N}-([A-Za-z]+)"), "dM", 16),
-    (re.compile(rf"([A-Za-z]+)-{_N}"), "Md", 16),
-    (re.compile(r"([A-Za-z]+) (\d{4})"), "My", 17),
-]
-
-
-def _date(s: str, today: datetime.date) -> tuple[int, int] | None:
-    """A date Excel reads in en_US (month first), as its serial and format."""
-    for pattern, order, fmt in _DATES:
+def _date(s: str, today: datetime.date, rules: Rules = EN_US) -> tuple[int, int] | None:
+    """A date Excel reads in the region, as its serial and format."""
+    for pattern, order, fmt in rules.dates:
         m = pattern.fullmatch(s)
         if m is None:
             continue
-        g = m.groups()
-        if order == "mdy":
-            serial = _day(_year(g[2]), int(g[0]), int(g[1]))
-        elif order == "ymd":
-            serial = _day(int(g[0]), int(g[1]), int(g[2]))
-        elif order == "md":
-            serial = _day(today.year, int(g[0]), int(g[1]))
-        elif order == "dMy":
-            serial = _day(_year(g[2]), _MONTHS.get(g[1].lower(), 0), int(g[0]))
-        elif order == "Mdy":
-            serial = _day(int(g[2]), _MONTHS.get(g[0].lower(), 0), int(g[1]))
-        elif order == "dM":
-            serial = _day(today.year, _MONTHS.get(g[1].lower(), 0), int(g[0]))
-        elif order == "Md":
-            serial = _day(today.year, _MONTHS.get(g[0].lower(), 0), int(g[1]))
-        else:  # "My": the first of the month
-            serial = _day(int(g[1]), _MONTHS.get(g[0].lower(), 0), 1)
+        part = dict(zip(order, m.groups(), strict=True))
+        month = rules.month(part["M"]) if "M" in part else int(part["m"])
+        year = rules.year(part["y"]) if "y" in part else today.year
+        serial = _day(year, month, int(part.get("d", 1)))  # without a day, the month's first
         if serial is not None:
             return serial, fmt
+        if order == "dm":  # 2/13 where the day comes first: February 2013
+            return month_year(s, rules)
+        if order == "md" and rules.year_first:  # 13/2 where the year does: 13 February
+            serial = _day(year, int(part["d"]), month)
+            return None if serial is None else (serial, fmt)
         return None
     return None
 
 
-_TIME = re.compile(r"(\d{1,4}):(\d{2})(?::(\d{2})(\.\d+)?)?(?: ?([AaPp][Mm]))?")
+def month_year(s: str, rules: Rules) -> tuple[int, int] | None:
+    """The first of a month given with its year (``2/13``), where no day and month fit."""
+    m = rules.month_year.fullmatch(s)
+    if m is None or rules.year_first or (rules.day_first and int(m[2]) == 0):  # 2/00
+        return None
+    serial = _day(rules.year(m[2]), int(m[1]), 1)
+    return None if serial is None else (serial, 17)
 
 
-def _time(s: str) -> tuple[float, int] | None:
+def _time(s: str, rules: Rules = EN_US) -> tuple[float, int] | None:
     """A time of day as a fraction of a day, and its format."""
-    m = _TIME.fullmatch(s)
+    m = rules.time.fullmatch(s)
     if m is None:
         return None
     hours, minutes = int(m[1]), int(m[2])
     seconds = int(m[3]) if m[3] else 0
-    fraction = float(m[4]) if m[4] else 0.0
+    fraction = float(rules.number(m[4])) if m[4] else 0.0
     if minutes > 59 or seconds > 59:
         return None
     if m[5]:
         if not 1 <= hours <= 12:
             return None
-        hours = hours % 12 + (12 if m[5].lower() == "pm" else 0)
+        hours = hours % 12 + (12 if m[5].lower() in rules.afternoon else 0)
         fmt = 19 if m[3] else 18
     elif m[4]:
         fmt = 47
@@ -371,8 +363,60 @@ def _time(s: str) -> tuple[float, int] | None:
     return (hours * 3600 + minutes * 60 + seconds + fraction) / 86400, fmt
 
 
-def _formula(field: str) -> str | None:
-    """The formula a field holds, as Excel takes it, or ``None``.
+def _date_time(s: str, today: datetime.date, rules: Rules = EN_US) -> float | None:
+    """The serial of a date and a time with a space between them, or ``None``."""
+    if m := _DATE_TIME.fullmatch(s):
+        written = m[1], m[2]
+    elif m := _TIME_DATE.fullmatch(s):  # the time first
+        written = m[2], m[1]
+    else:
+        return None
+    day, clock = _date(written[0], today, rules), _time(written[1], rules)
+    return None if day is None or clock is None else day[0] + clock[0]
+
+
+_DATE_TIME = re.compile(r"(.*) (\d+:.*)")
+_TIME_DATE = re.compile(r"(\d+:[^ ]*) (.*)")
+
+
+_SHORT_TIME = re.compile(r"(\d{1,2}):(\d{1,2})(?: ?([AaPp]))?")
+
+
+def _when(s: str, today: datetime.date, rules: Rules = EN_US) -> tuple[float, int | str] | None:
+    """A date, a time or both, as typed: its serial and format."""
+    date = _date(s, today, rules)
+    if date is not None:
+        return float(date[0]), date[1]
+    if _is_no_day(s, rules):
+        return 60.0, 14
+    found = month_year(s, rules)  # 1/0: January 2000
+    if found is not None:
+        return float(found[0]), found[1]
+    time = _time(s, rules)
+    if time is not None:
+        return time
+    if m := _SHORT_TIME.fullmatch(s):  # 1:2, 1:45 p
+        hours, minutes = int(m[1]), int(m[2])
+        if m[3]:
+            if not 1 <= hours <= 12:
+                return None
+            hours = hours % 12 + (12 if m[3].lower() == "p" else 0)
+        if hours < 24 and minutes < 60:
+            return (hours * 60 + minutes) / 1440, 18 if m[3] else 20
+    both = _date_time(s, today, rules)
+    return None if both is None else (both, 22)
+
+
+def _is_no_day(s: str, rules: Rules) -> bool:
+    """Whether a date is 29 February 1900, the day that year never had, Excel's serial 60."""
+    pattern, order, _ = rules.dates[1 if rules.year_first else 0]
+    m = pattern.fullmatch(s)
+    day = dict(zip(order, m.groups(), strict=True)) if m else {}
+    return day.get("y") == "1900" and int(day["m"]) == 2 and int(day["d"]) == 29
+
+
+def _formula(field: str, rules: Rules = EN_US) -> str | None:
+    """The formula a field holds, as Excel takes it and a file stores it, or ``None``.
 
     ``=``, ``+``, ``-`` and ``@`` start one (``+1+1`` is ``1+1``, ``@SUM(1)`` is ``SUM(1)``);
     ``=`` alone, ``==1``, text ending in an operator (``-5-``, ``=1+``, ``=A1:``) and unbalanced
@@ -382,7 +426,7 @@ def _formula(field: str) -> str | None:
     """
     if not field or field[0] not in "=+-@":
         return None
-    body = field[1:] if field[0] in "=+@" else field
+    body = rules.formula(field[1:] if field[0] in "=+@" else field)
     if not body or body[0] == "=" or body[-1] in "+-*/^&=<>,(:":
         return None
     if body.count("(") != body.count(")"):
@@ -390,7 +434,9 @@ def _formula(field: str) -> str | None:
     return body
 
 
-def convert(field: str, options: ValueOptions, today: datetime.date) -> Value | None:
+def convert(
+    field: str, options: ValueOptions, today: datetime.date, rules: Rules = EN_US
+) -> Value | None:
     """A field as Excel holds it: (kind, value, number format), or ``None`` for no cell.
 
     Kinds: ``n`` (a float), ``str``, ``b`` (a bool), ``e`` (an error's text) and ``f`` (a
@@ -409,25 +455,14 @@ def convert(field: str, options: ValueOptions, today: datetime.date) -> Value | 
     if upper in _NEWER_ERRORS and s == field:
         return "e", upper, 0
     keep = options.conversions == "keep"
-    number = _number(s, keep) if s else None
+    number = _number(s, keep, rules) if s else None
     if number is not None:
         return number
-    date = _date(s, today)
-    if date is not None:
-        return "n", float(date[0]), date[1]
-    time = _time(s)
-    if time is not None:
-        return "n", time[0], time[1]
-    if " " in s:
-        day_part, _, time_part = s.rpartition(" ")
-        if time_part.upper() in ("AM", "PM"):
-            day_part, _, clock = day_part.rpartition(" ")
-            time_part = f"{clock} {time_part}"
-        date, time = _date(day_part, today), _time(time_part)
-        if date is not None and time is not None:
-            return "n", date[0] + time[0], 22
+    when = _when(s, today, rules) if s else None
+    if when is not None:
+        return "n", when[0], when[1]
     if options.formulas == "formula":
-        formula = _formula(field)
+        formula = _formula(field, rules)
         if formula is not None:
             return "f", formula, 0
     return "str", field, 0
@@ -571,9 +606,42 @@ def _package(
     return out  # type: ignore[return-value]
 
 
-def _lines(text: str, options: CsvOptions) -> Iterator[list[str]]:
-    """The rows, a line past Excel's length continuing below (capture text_limits)."""
-    for row in _records(text, options.delimiter, options.quote):
+_SEPARATOR_LINE = re.compile(r"[^\r\n]*")
+_SEPARATOR = re.compile(r"sep *= *(.*)", re.I)
+
+
+def _separator(text: str) -> tuple[str | None, int]:
+    """The delimiter a first line ``sep=`` names, and where the rows start.
+
+    Quotes around the line, spaces and capitals make no difference (capture ``region_csv_de``).
+    Without a character after it, Excel splits at tabs; with several, too, and the line stays.
+    """
+    m = _SEPARATOR_LINE.match(text)
+    line = m[0].strip(" ") if m else ""
+    if len(line) > 1 and line[0] == line[-1] == '"':
+        line = line[1:-1].strip(" ")
+    named = _SEPARATOR.fullmatch(line)
+    if m is None or named is None:
+        return None, 0
+    if len(named[1]) > 1:
+        return "\t", 0
+    end = m.end()
+    return named[1] or "\t", end + (2 if text[end : end + 2] == "\r\n" else 1)
+
+
+def _lines(
+    text: str, options: CsvOptions, rules: Rules = EN_US, *, wide: bool = False
+) -> Iterator[list[str]]:
+    """The rows, a line past Excel's length continuing below (capture text_limits).
+
+    ``wide``: the file has a UTF-16 mark, whose fields Excel splits at tabs whatever the region.
+    """
+    delimiter = options.delimiter
+    if delimiter is None:
+        delimiter, start = _separator(text)
+        text = text[start:]
+        delimiter = delimiter or ("\t" if wide else rules.list)
+    for row in _records(text, delimiter, options.quote):
         if len(row) != 1 or len(row[0]) <= _LINE:
             yield row
         else:
@@ -603,6 +671,7 @@ def read_csv(
     *,
     limits: ReadLimits | None = None,
     platform: object = None,
+    regional_settings: object = None,
 ) -> Workbook:
     """Read a delimited text file as Excel opens it: a one-sheet :class:`Workbook`.
 
@@ -617,6 +686,12 @@ def read_csv(
             the code page of a file without a byte order mark (unless
             ``TextOptions.fallback_encoding`` names one) and the size of the workbook's font,
             Aptos Narrow 12 on the Mac and 11 on Windows (capture ``csv_open``).
+        regional_settings: The regional settings Excel opens it under: any object
+            with the fields they are read by (``decimal_separator``, ``thousands_separator``,
+            ``list_separator``, ``short_date``, ``long_date``, ``am_pm``, ``month_names``,
+            ``short_month_names``, ``currency``, ``currency_pattern``,
+            ``two_digit_year_max``), each filled in: the list separator splits
+            the file, and the others read its fields; ``None`` is en-US.
 
     Returns:
         The workbook, one sheet built by xlio (in memory, or in a temporary file past 8 MiB,
@@ -627,19 +702,22 @@ def read_csv(
 
     Raises:
         LimitError: The file is larger than ``limits.max_text_bytes``.
-        ValueError: ``platform`` is not ``None``, ``"mac"`` or ``"windows"``, nor has such a name.
+        TypeError: ``regional_settings`` lacks a field.
+        ValueError: ``platform`` is not ``None``, ``"mac"`` or ``"windows"``, nor has such a
+            name, or a field of ``regional_settings`` is ``None`` or not of its kind.
     """
-    which = _which(platform)
+    which, rules = _which(platform), rules_of(regional_settings)
     options = options or CsvOptions()
     limits = limits or ReadLimits()
     name, data = _source(source, options, limits)
     text = _decode(data, options, which)
+    wide = options.encoding is None and data.startswith(b"\xff\xfe")
     del data
     today = options.today or _fresh.today()
     from xlio._entry import entered  # every field as convert_text converts it, opened
 
-    rows = ([cast("Value | None", entered(f, options, today, "opened", which, 0)[0])
-             for f in row] for row in _lines(text, options))  # fmt: skip
+    rows = ([cast("Value | None", entered(f, options, today, "opened", which, 0, rules)[0])
+             for f in row] for row in _lines(text, options, rules, wide=wide))  # fmt: skip
     return _built(_package(rows, name, which), limits)
 
 
@@ -682,8 +760,6 @@ def _built(package: BinaryIO, limits: ReadLimits) -> Workbook:
 FieldType = Literal["general", "text", "skip", "mdy", "dmy", "ymd", "myd", "dym", "ydm"]
 _FIELD_TYPES = frozenset(("general", "text", "skip", "mdy", "dmy", "ymd", "myd", "dym", "ydm"))
 _TEXT_FORMAT = 49  # "@"
-_MONTH_DAY = re.compile(r"([A-Za-z]+) (\d{1,2})")  # "Jan 2", a date in a fixed-width field
-_ORDERED_DATE = re.compile(r"(\d{1,4})[/-](\d{1,4})[/-](\d{1,4})")
 _LINE_BREAK = re.compile(r"\r\n|\r|\n")
 
 
@@ -780,18 +856,22 @@ def _breaks(fields: tuple[Field, ...]) -> list[tuple[int, FieldType]]:
     return sorted(starts.items())
 
 
-def _ordered_date(s: str, order: str) -> int | None:
+def _ordered_date(s: str, order: str, rules: Rules = EN_US) -> int | None:
     """The serial of a date written in ``order`` (``"dmy"`` ...), or ``None``."""
-    m = _ORDERED_DATE.fullmatch(s)
+    m = rules.ordered_date.fullmatch(s)
     if m is None:
         return None
     parts = dict(zip(order, m.groups(), strict=True))
-    year = _year(parts["y"])
+    year = rules.year(parts["y"])
     return _day(year, int(parts["m"]), int(parts["d"])) if year is not None else None
 
 
 def _fixed_value(
-    field: str, kind: FieldType, options: TextOptions, today: datetime.date
+    field: str,
+    kind: FieldType,
+    options: TextOptions,
+    today: datetime.date,
+    rules: Rules = EN_US,
 ) -> Value | None:
     """A fixed-width field as Excel holds it, by its type (capture ``fixed_width``).
 
@@ -803,17 +883,10 @@ def _fixed_value(
     if kind == "text":
         return "str", s, _TEXT_FORMAT
     if kind not in ("general", "skip") and options.conversions != "none":
-        serial = _ordered_date(s, kind)
+        serial = _ordered_date(s, kind, rules)
         if serial is not None:
             return "n", float(serial), 14
-    value = convert(s, options, today)
-    if value is not None and value[0] == "str" and options.conversions != "none":
-        m = _MONTH_DAY.fullmatch(s)  # "Jan 2" is a date here, where a CSV field keeps it as text
-        month = _MONTHS.get(m.group(1).lower(), 0) if m else 0
-        serial = _day(today.year, month, int(m.group(2))) if m and month else None
-        if serial is not None:
-            return "n", float(serial), 16
-    return value
+    return convert(s, options, today, rules)
 
 
 def _text_lines(text: str) -> Iterator[str]:
@@ -827,7 +900,7 @@ def _text_lines(text: str) -> Iterator[str]:
 
 
 def _fixed_rows(
-    text: str, options: FixedWidthOptions, today: datetime.date
+    text: str, options: FixedWidthOptions, today: datetime.date, rules: Rules = EN_US
 ) -> Iterator[list[Value | None]]:
     """The rows of values, each line cut at the fields' starts.
 
@@ -842,7 +915,7 @@ def _fixed_rows(
                 if kind == "skip":
                     continue
                 end = breaks[k + 1][0] if k + 1 < len(breaks) else None
-                values.append(_fixed_value(piece[start:end], kind, options, today))
+                values.append(_fixed_value(piece[start:end], kind, options, today, rules))
             yield values
 
 
@@ -875,6 +948,7 @@ def read_fixed_width(
     *,
     limits: ReadLimits | None = None,
     platform: object = None,
+    regional_settings: object = None,
 ) -> Workbook:
     """Read a fixed-width text file as Excel opens it: a one-sheet :class:`Workbook`.
 
@@ -882,7 +956,7 @@ def read_fixed_width(
     ``Workbooks.OpenText`` with ``DataType:=xlFixedWidth`` cuts it; the spaces at a field's
     edges are dropped (tabs are kept, each one character), a field of spaces makes no cell, and
     each field is read by its type, a ``"general"`` field with a CSV field's conversions (see
-    :func:`read_csv`) and ``Jan 2`` a date. Excel for Mac and Excel for Windows read it alike
+    :func:`read_csv`). Excel for Mac and Excel for Windows read it alike
     (capture ``fixed_width``, on both platforms).
 
     Args:
@@ -895,19 +969,26 @@ def read_fixed_width(
             Windows-1252 on both platforms, a UTF-8 byte order mark dropped, as Excel for Mac
             reads it, so positions in a UTF-8 file count its bytes; with
             ``encoding="utf-8"``, they count characters.
+        regional_settings: The regional settings its fields are read by: any object
+            with the fields they are read by (``decimal_separator``, ``thousands_separator``,
+            ``list_separator``, ``short_date``, ``long_date``, ``am_pm``, ``month_names``,
+            ``short_month_names``, ``currency``, ``currency_pattern``,
+            ``two_digit_year_max``), each filled in, as for :func:`read_csv`; ``None`` is en-US.
 
     Returns:
         The workbook, built by xlio as :func:`read_csv` builds one.
 
     Raises:
         LimitError: The file is larger than ``limits.max_text_bytes``.
-        ValueError: ``platform`` is not ``None``, ``"mac"`` or ``"windows"``, nor has such a name.
+        TypeError: ``regional_settings`` lacks a field.
+        ValueError: ``platform`` is not ``None``, ``"mac"`` or ``"windows"``, nor has such a
+            name, or a field of ``regional_settings`` is ``None`` or not of its kind.
     """
-    which = _which(platform)
+    which, rules = _which(platform), rules_of(regional_settings)
     options = options or FixedWidthOptions()
     limits = limits or ReadLimits()
     name, data = _source(source, options, limits)
     text = _decode_fixed(data, options)
     del data
     today = options.today or _fresh.today()
-    return _built(_package(_fixed_rows(text, options, today), name, which), limits)
+    return _built(_package(_fixed_rows(text, options, today, rules), name, which), limits)

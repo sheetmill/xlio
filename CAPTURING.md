@@ -131,6 +131,7 @@ records, without paths.
 | `outline` | `capture/outline_probe.py` | outline levels past 7, negative or not integers, on a row, a column and the sheet's `sheetFormatPr`: whether Excel opens the file, and the levels it saves |
 | `edges` | `capture/edges_probe.py` | column widths from 1e30 to 1e308 and negative, `baseColWidth` from 9 to 255, the Normal font's size from 409 to 410, `start` and `end` beside `left` and `right` in both orders, a `<t>` before, after or around rich-text runs: whether Excel opens the file, the widths and size it reports, and what it saves |
 | `csv_open` | `capture/csv_job.py mac` | the `.csv` files of the job `capture/csv_job.py` writes (bytes 0x80 to 0xFF without a byte order mark, each byte order mark, currency signs, file names with brackets, two-digit years, broken formulas, limits), opened in Excel for Mac in a macOS virtual machine and saved as a copy: the Mac twin of the Windows job, paired with it row by row; the bracket names are not read (Excel renames the workbook, which AppleScript cannot address; `text_extra` holds that reading) |
+| `region_keys_*`, `region_paste_*`, `region_csv_*` | `capture/text_region.py mac de`, `mac en` | some 220 texts (numbers, percentages, currency, dates in figures and with months' names, times, formulas) typed, pasted and opened in a CSV file, with files that begin with a `sep=` line in every form, and code pages, in Excel for Mac under Germany's settings and under en-US's: the Mac twins of the Windows jobs |
 | `text_extra` | `capture/text_extra_probe.py` | `.csv` files with two-digit years, and file names that make sheet names Excel would not take (long, reserved characters, `History`): the cells and the sheet's name |
 | `text_forms` | `capture/text_extra_probe.py forms` | `.csv` fields that look like formulas Excel may not parse, every newer error code, and fractions with longer denominators: the cells Excel makes |
 | `text_limits` | `capture/text_extra_probe.py limits-open`, `limits-save` | `.csv` files past Excel's limits (a field of 32,767 characters and more, 1,048,577 rows, 16,385 columns), opened by a person: what the copy keeps, and the dialog Excel shows |
@@ -406,6 +407,10 @@ its header copied from the job's result:
 - `entry_keys`, `entry_keys_currency`, `entry_script` and `entry_paste` (`capture/text_entry.py
   write`, `read`), with the Mac twins `entry_keys.tsv` and `entry_paste.tsv` (`capture/text_entry.py
   mac`), all read in `tests/test_text_entry.py`;
+- `region_keys_*`, `region_paste_*` and `region_csv_*` (`capture/text_region.py write`, `read`), each
+  under Germany's settings (`de`), en-US's (`en`) and Germany's with a year-first short date (`iso`),
+  with the Mac twins of the first two (`capture/text_region.py mac`), all read in
+  `tests/test_region.py`;
 - `style_more` (`capture/style_more.py write`, `read`), with its
   Mac twin `style_more.tsv` (`capture/style_more.py mac`), both read in `tests/test_style_more.py`;
 - `spill_text` (`capture/spill_text.py write`, `read`), with its Mac twin `spill_text.tsv`

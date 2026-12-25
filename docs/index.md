@@ -73,6 +73,10 @@ repair.
 - `convert_text` gives what a cell holds once a text is entered into it, as Excel stores it:
   typed into the cell, pasted into it, or opened as a field of a text file, on Excel for Windows
   or Mac.
+- These three read a text as Excel does in en-US, or under the settings of another region given as
+  `regional_settings=`: any object with the fields they are read by, each filled in (the separators,
+  the short and long dates, the months' names and the others `convert_text` lists). Captured under
+  Germany's settings; formulas and number formats come out in English, as a file stores them.
 
 Python 3.11 or later. The source is at <https://github.com/sheetmill/xlio>.
 

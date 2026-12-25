@@ -15,6 +15,7 @@ from typing import Literal, NamedTuple
 
 from xlio import _fresh, _text
 from xlio._errors import ErrorCode
+from xlio._region import EN_US, Rules, rules_of
 from xlio._text import Value, ValueOptions
 
 __all__ = ["Entry", "TextValue", "convert_text", "entered"]
@@ -29,13 +30,6 @@ Kind = str  # "general", "text", "number", "percent", "date"
 _DATE_IDS = frozenset({*range(14, 23), 45, 46, 47})
 _QUOTED = re.compile(r'"((?:[^"]|"")*)"?')
 _DATE_TOKEN = re.compile(r'"[^"]*"|\\.|\[[^\]]*\]|([dmyhs])', re.I)
-_LOOSE = re.compile(r"[+-]?\d{1,3}(?:,\d{3,})+(?:\.\d*)?")  # 1,2345: groups of three or more
-_PARENTHESES = re.compile(r"\((\d{1,3}(?:,\d{3})+(?:\.\d*)?|\d+\.?\d*|\.\d+)\)")
-_SIGNED_DOLLARS = re.compile(r"(-)\$(\d+\.?\d*)|\$(-)(\d+\.?\d*)")
-_SPACED_PERCENT = re.compile(r"([+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?|[+-]?\d+(?:\.\d*)?) ?%")
-_MONTH_DAY = re.compile(r"([A-Za-z]+) (\d{1,2})")
-_MONTH_YEAR = re.compile(r"(\d{1,2})/(\d{1,2})")
-_SHORT_TIME = re.compile(r"(\d{1,2}):(\d{1,2})(?: ?([AaPp]))?")
 _FRACTION = re.compile(r"(-?)(\d+)/(\d+)")
 _ARABIC = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 _ARABIC_FORMAT = "[$-2000401]0"
@@ -65,44 +59,7 @@ def kind_of(cell_format: int | str) -> Kind:
     return "percent" if "%" in stripped else "number"
 
 
-def _when(s: str, today: datetime.date) -> tuple[float, int | str] | None:
-    """A date, a time or both, as typed: its serial and format."""
-    date = _text._date(s, today)
-    if date is not None:
-        return float(date[0]), date[1]
-    if s.upper() == "2/29/1900":  # the day 1900 never had, Excel's serial 60
-        return 60.0, 14
-    if m := _MONTH_DAY.fullmatch(s):
-        serial = _text._day(today.year, _text._MONTHS.get(m[1].lower()[:3], 0), int(m[2]))
-        if serial is not None and m[1].lower()[:3] in _text._MONTHS:
-            return float(serial), 16
-    if (m := _MONTH_YEAR.fullmatch(s)) and 1 <= int(m[1]) <= 12:  # 1/0: January 2000
-        serial = _text._day(_text._year(m[2]), int(m[1]), 1)
-        if serial is not None:
-            return float(serial), 17
-    time = _text._time(s)
-    if time is not None:
-        return time
-    if m := _SHORT_TIME.fullmatch(s):  # 1:2, 1:45 p
-        hours, minutes = int(m[1]), int(m[2])
-        if m[3]:
-            if not 1 <= hours <= 12:
-                return None
-            hours = hours % 12 + (12 if m[3].lower() == "p" else 0)
-        if hours < 24 and minutes < 60:
-            return (hours * 60 + minutes) / 1440, 18 if m[3] else 20
-    if " " in s:
-        day_part, _, time_part = s.rpartition(" ")
-        if time_part.upper() in ("AM", "PM"):
-            day_part, _, clock = day_part.rpartition(" ")
-            time_part = f"{clock} {time_part}"
-        day, clock_value = _text._date(day_part, today), _text._time(time_part)
-        if day is not None and clock_value is not None:
-            return day[0] + clock_value[0], 22
-    return None
-
-
-def _general(text: str, today: datetime.date, entry: str) -> Value | None:
+def _general(text: str, today: datetime.date, rules: Rules = EN_US) -> Value | None:
     """``text`` entered into a General cell: (kind, value, format), ``None`` for no cell."""
     if text == "":
         return None
@@ -116,35 +73,20 @@ def _general(text: str, today: datetime.date, entry: str) -> Value | None:
     s = text.strip(" ")
     if s.translate(_ARABIC) != s and re.fullmatch(r"\d+", s.translate(_ARABIC)):
         return "n", float(s.translate(_ARABIC)), _ARABIC_FORMAT
-    number: Value | None = None
-    if m := _PARENTHESES.fullmatch(s):
-        fmt = (4 if "." in m[1] else 3) if "," in m[1] else 0
-        number = "n", -_text._fifteen(m[1].replace(",", "")), fmt
-    elif m := _SPACED_PERCENT.fullmatch(s):
-        digits = m[1].replace(",", "")
-        number = "n", _text._fifteen(digits) / 100, 10 if "." in digits else 9
-    elif s:
-        number = _text._number(s, False)
-    if number is None and s:
-        if _LOOSE.fullmatch(s):
-            number = "n", _text._fifteen(s.replace(",", "")), 4 if "." in s else 3
-        elif m := _SIGNED_DOLLARS.fullmatch(s):
-            digits = m[2] or m[4]
-            code = _text._CURRENCY_CENTS if "." in digits else _text._CURRENCY
-            number = "n", -_text._fifteen(digits), code
+    number = _text._number(s, False, rules) if s else None
     if number is not None:
         return number
-    when = _when(s, today) if s else None
+    when = _text._when(s, today, rules) if s else None
     if when is not None:
         return "n", when[0], when[1]
     if text[0] == "=":
-        formula = _text._formula(text)
+        formula = _text._formula(text, rules)
         if formula is not None:
             return "f", formula, 0
     if text[0] in "+-":
-        formula = _text._formula(text)
+        formula = _text._formula(text, rules)
         if formula is not None:
-            return "f", text if text[0] == "-" else text[1:], 0
+            return "f", formula, 0
     return "str", text, 0
 
 
@@ -155,13 +97,14 @@ def entered(
     entry: str,
     platform: str,
     cell_format: int | str,
+    rules: Rules = EN_US,
 ) -> tuple[Entered | None, bool]:
     """``text`` typed or pasted into a cell in ``cell_format``: its value and quote prefix.
 
     The value's format is ``None`` where the cell keeps its own.
     """
     if entry == "opened":
-        return _text.convert(text, options, today), False
+        return _text.convert(text, options, today, rules), False
     if options.conversions != "excel" or options.formulas != "formula":
         raise ValueError("typed and pasted texts are converted as Excel converts them only")
     if entry == "pasted":  # a trailing line break adds nothing
@@ -175,12 +118,18 @@ def entered(
         return ("str", text[1:], None), True
     if kind == "text":
         return (("str", text, None) if text else None), False
-    value = _general(text, today, entry)
+    value = _general(text, today, rules)
     if value is not None and value[2] in _CURRENCY_IDS:  # by its built-in id, as Excel writes it
         value = (value[0], value[1], _CURRENCY_IDS[value[2]])
     if value is None or kind == "general":
         return value, False
+    # Excel's automatic percent entry adds the sign to what starts with a digit, before reading it
+    percent_sign = ""
+    if kind == "percent" and entry == "typed" and text[:1].isdigit():
+        percent_sign = text if text.endswith("%") else text + "%"
     if value[0] != "n":
+        if percent_sign and value[0] == "str":
+            return ("str", percent_sign, None), False
         return (value[0], value[1], None), False
     number, fmt = float(value[1]), value[2]  # type: ignore[arg-type]
     if kind == "percent" and entry == "typed" and platform == "mac" and fmt in (9, 10):
@@ -189,13 +138,19 @@ def entered(
     m = _FRACTION.fullmatch(text.strip(" "))
     if kind in ("number", "percent") and entry == "typed" and m and int(m[3]) != 0:
         number, fmt = int(m[2]) / int(m[3]) * (-1 if m[1] else 1), 12  # a fraction, not a date
+    elif percent_sign and fmt in _DATE_IDS:  # 1.5% is no date where 1.5 is one
+        return ("str", percent_sign, None), False
     if kind == "percent" and entry == "typed" and fmt not in (9, 10):
         number /= 100  # Excel's automatic percent entry
-    if kind == "date" and _is_time_or_percent(fmt):
+    if kind == "date" and (_is_time_or_percent(fmt) or _is_money(fmt)):
         return ("n", number, fmt), False
     if kind == "percent" and entry == "pasted" and not _is_time_or_percent(fmt) and fmt != 0:
         return ("n", number, fmt), False  # a date pasted into a percentage takes its format
     return ("n", number, None), False
+
+
+def _is_money(fmt: int | str) -> bool:
+    return fmt in (6, 8) or (isinstance(fmt, str) and "€" in fmt)
 
 
 def _is_time_or_percent(fmt: int | str) -> bool:
@@ -233,6 +188,7 @@ def convert_text(
     entry: Entry = "typed",
     platform: object = None,
     cell_format: int | str = 0,
+    regional_settings: object = None,
 ) -> TextValue:
     """A text entered into a cell, as Excel stores it: its value, formula and number format.
 
@@ -249,19 +205,32 @@ def convert_text(
             percentage, the text ``5%%``.
         cell_format: The cell's number format beforehand, a built-in format's id or a code: a
             Text cell keeps any text as text, a date, number or percentage keeps its format but
-            for a time or a percentage entered into a date, a typed number in a percentage is
-            divided by 100, and ``1/2`` there or in a number is a fraction. ``"opened"`` takes
-            General only.
+            for a time, a percentage or an amount of money entered into a date, a
+            typed number in a percentage is divided by 100, and ``1/2`` there or in a number is a
+            fraction. ``"opened"`` takes General only.
+        regional_settings: The regional settings the text is read by: any object
+            with the fields they are read by (``decimal_separator``, ``thousands_separator``,
+            ``list_separator``, ``short_date``, ``long_date``, ``am_pm``, ``month_names``,
+            ``short_month_names``, ``currency``, ``currency_pattern``,
+            ``two_digit_year_max``), each filled in for the platform; ``None`` is en-US.
+            The formula and the number format are Excel's stored forms, English whatever the
+            region: ``=SUM(1,5;2)`` typed in Germany is ``SUM(1.5,2)``. An amount in the
+            region's own currency gets the built-in currency format by id (6 or 8), whose code
+            is the region's.
 
     Returns:
-        The cell's value, formula, number format, quote prefix and wrapping (captures
+        The cell's value, formula, number format, quote prefix and wrapping. A typed formula
+        Excel does not take as it stands (it asks, or offers a correction) is the text written,
+        which is what a pasted one leaves in the cell (captures
         ``entry_keys`` and ``entry_paste``, both platforms;
         ``tests/captures/windows/entry_keys.tsv``, ``entry_keys_currency.tsv`` and
         ``entry_paste.tsv``).
 
     Raises:
-        ValueError: ``entry``, ``platform`` or ``cell_format`` is not one of those, or a typed
-            or pasted text is asked to be converted otherwise than as Excel does.
+        TypeError: ``regional_settings`` lacks a field.
+        ValueError: ``entry``, ``platform`` or ``cell_format`` is not one of those, a typed
+            or pasted text is asked to be converted otherwise than as Excel does, or a field of
+            ``regional_settings`` is ``None`` (the error names it) or not of its kind.
     """
     if entry not in ("opened", "typed", "pasted"):
         raise ValueError(f"entry must be 'opened', 'typed' or 'pasted': {entry!r}")
@@ -269,7 +238,8 @@ def convert_text(
         raise ValueError("a field Excel opens has no number format beforehand")
     options = options or ValueOptions()
     today = options.today or _fresh.today()
-    value, prefix = entered(text, options, today, entry, _text._which(platform), cell_format)
+    rules = rules_of(regional_settings)
+    value, prefix = entered(text, options, today, entry, _text._which(platform), cell_format, rules)
     if value is None:
         return TextValue(None, None, None if entry != "opened" else 0, prefix)
     kind, data, fmt = value
