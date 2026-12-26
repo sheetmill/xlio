@@ -83,7 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `2:30PM` and `2:30p` are texts, which were read as times.
 - A month and its year or day may have a slash between them, and a slash or a hyphen a space on each
   side: `Mar/2026`, `Mar/26`, `5 - Mar - 2026` and `1 / 2 / 2026` were kept as text. A number that is
-  no day of the month is a year, `Mar-32` March 1932 and `Mar 00` March 2000. `1/2/2026 13 PM` is a
+  no day of the month is a year, `Mar-32` March 2032 and `Mar 00` March 2000. `1/2/2026 13 PM` is a
   text with the date's format, and `-2 PM` is no formula (these two entries: captures
   `region_keys_times_en`, `region_keys_times_de`, `region_keys_more_en`, `region_keys_more_mx` and
   those pasted and opened, on both platforms).

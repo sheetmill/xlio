@@ -330,7 +330,7 @@ def _date(s: str, today: datetime.date, rules: Rules = EN_US) -> tuple[int, int]
         if order == "dm":  # 2/13 where the day comes first: February 2013
             return month_year(s, rules)
         named = rules.name_year.fullmatch(s) if order in ("Md", "My") else None
-        if named is not None:  # Mar/32 and Mar/0, no days: March 1932 and 2000
+        if named is not None:  # Mar/32 and Mar/0, no days: March 2032 and 2000
             serial = _day(rules.year(named[2]), month, 1)
             return None if serial is None else (serial, 17)
         if order == "md" and rules.year_first:  # 13/2 where the year does: 13 February
