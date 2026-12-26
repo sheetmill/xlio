@@ -120,6 +120,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a sheet answers the same before and after its cells.
 - A sheet with form controls and a cell in the last rows was refused (`row 1048577 is off the
   sheet`) by `Sheet.cells` and `xlio.check`.
+- `xlio.edit` wrote the name of a sheet called `TRUE` or `FALSE`, in any case, without quotes where it
+  writes a reference to it (`TRUE!$A$1:$B$2`, the name of an AutoFilter's range); it quotes it now,
+  as Excel does (capture `binary_twins`).
 - What an extension (`<extLst>`) in a row or a cell holds is not read as rows, cells or formulas,
   even where its elements have the same names, and a save copies it as it is.
 
