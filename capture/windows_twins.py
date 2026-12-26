@@ -8,8 +8,8 @@ The sources are those of ``capture/binary_twins.py`` (``binary_twins`` and ``bin
 without the formulas and sheets Excel for Mac refused of them, and without what leads to another
 workbook, which a job may not hold: ``linked``, and ``names``' ``[0]!`` formulas. The
 job, in sheetmill's format,
-version 1 (https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md;
-``save_as`` with the format ``xlsb`` came after it), opens each source and saves it in both formats,
+version 1 (https://github.com/sheetmill/sheetmill/blob/ca2257405f8ae08b75033d49800a7e548956a1d3/docs/capture-jobs.md,
+whose ``save_as`` takes the format ``xlsb``), opens each source and saves it in both formats,
 the ``.xlsx`` first, as ``capture/binary_twins.py`` does. Kept: both files, without what names a
 person or a folder (``fixtures.strip``), and per source the outcome and each file's SHA-256.
 """

@@ -49,8 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `xlio.edit.open(..., builtin_formats={6: code, ...})`: the codes written beside the currency
   formats' ids (5 to 8 and 41 to 44), where Excel writes those of the region it runs in. Without it
   they are en-US's, as before, so `5 €`, which gets id 6 under Germany's settings, would show
-  dollars. Any other id is refused. xlformat's `builtin_format(id, regional_settings=...)` gives a
-  region's codes (captures `currency_ids_de`, `currency_ids_en`, on both platforms).
+  dollars. Any other id is refused. The mapping gives, by id, the codes Excel shows for them in the
+  region: `{6: "#,##0 €;[Red]-#,##0 €", 8: "#,##0.00 €;[Red]-#,##0.00 €"}` for whole amounts and
+  those with cents in Germany (captures `currency_ids_de`, `currency_ids_en`, on both platforms).
 
 ### Changed
 - A package is taken for a binary workbook by what its relationships say its workbook part is, no

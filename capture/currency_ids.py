@@ -10,6 +10,8 @@ source (:data:`SOURCES`) has a cell in each of these ids: with en-US's codes bes
 Under a region (``de``, Germany's settings, or ``en``, en-US's) two amounts in the region's currency
 are typed into other cells, and the workbook is saved: by Ctrl+S in Windows, over a copy a job made,
 since a job's own save writes en-US's layouts whatever the region; through AppleScript on the Mac.
+The Windows job of ``de`` names its region (the job format, version 1, "Regional settings":
+https://github.com/sheetmill/sheetmill/blob/ca2257405f8ae08b75033d49800a7e548956a1d3/docs/capture-jobs.md).
 Rows: what the cells show and their formats before and after, and each cell's id and code in the
 file, in ``currency_ids_<region>.tsv``.
 """

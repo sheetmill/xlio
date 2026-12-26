@@ -8,7 +8,10 @@
 Each text of :data:`TEXTS` (numbers, percentages, amounts of money, times, dates) entered into a
 cell of each format of :data:`FORMATS`: built-in and custom dates, times, numbers, percentages
 and currencies. Routes ``keys`` and ``paste``, the regions ``en`` and ``de``, the workbook, its
-saved copy and the columns are those of ``capture/text_region.py``. Results:
+saved copy and the columns are those of ``capture/text_region.py``. The Windows job of ``de``
+names its region (the job format, version 1, "Regional settings":
+https://github.com/sheetmill/sheetmill/blob/ca2257405f8ae08b75033d49800a7e548956a1d3/docs/capture-jobs.md).
+Results:
 ``over_<route>_<region>.tsv``, in ``tests/captures/`` and its ``windows/``.
 """
 

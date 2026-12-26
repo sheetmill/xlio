@@ -8122,9 +8122,10 @@ def open(  # noqa: A001 (as xlio.open)
             (``firstSheet``), as Excel for Windows does and Excel for Mac does not (capture
             ``book_ops``).
         builtin_formats: The codes to write beside the currency formats' ids (5 to 8 and 41 to
-            44), by id, as Excel writes those of the region it runs in. xlformat gives them, as
-            ``{n: xlformat.builtin_format(n, regional_settings=...) for n in (6, 8)}`` does. An
-            id not given has en-US's code, as all have without a mapping. A code is written as
+            44), by id, as Excel writes those of the region it runs in: a mapping of ids to
+            the codes Excel shows for them there. Germany's for a typed amount, whole and with
+            cents, are ``{6: "#,##0 €;[Red]-#,##0 €", 8: "#,##0.00 €;[Red]-#,##0.00 €"}``. An id
+            not given has en-US's code, as all have without a mapping. A code is written as
             Excel spells it in a file, given so or as Excel shows it (``#,##0 €``). **A code in a
             file wins for every later viewer**, whatever their region: they see that currency in
             that layout, with their own separators. Where the workbook has another code beside an id

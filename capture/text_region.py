@@ -15,7 +15,9 @@ no-break space in them, and ``vorm``, Mexico's with the marks ``vorm.`` and ``na
 Hours alone, months with a year or a day after a slash, and codes that look like them: ``times_en``
 and ``times_de``, en-US's settings and Germany's, with ``more_en`` and ``more_mx`` beside them;
 what may close a mark: ``ends_en``, ``ends_de`` and ``ends_es``, Spain's. A Windows job names its
-region in its manifest; on the Mac, Excel is started under the region by whoever runs this script,
+region, or single settings, in its manifest ("Regional settings" in the job format, version 1:
+https://github.com/sheetmill/sheetmill/blob/ca2257405f8ae08b75033d49800a7e548956a1d3/docs/capture-jobs.md);
+on the Mac, Excel is started under the region by whoever runs this script,
 who gives the settings in ``CAPTURE_LOCALE`` (``chart_theme_version.regional_settings`` says how
 each is read), copied into the header. The language of Excel stays English.
 

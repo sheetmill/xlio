@@ -178,7 +178,7 @@ SHOWN = {
     43: '_-* #,##0.00_-;-* #,##0.00_-;_-* "-"??_-;_-@_-',
     44: '_-* #,##0.00 €_-;-* #,##0.00 €_-;_-* "-"?? €_-;_-@_-',
 }  # fmt: skip
-"""Germany's codes as Excel shows them, and as xlformat gives them."""
+"""Germany's codes as Excel shows them."""
 
 
 @pytest.mark.parametrize("number", SHOWN)
