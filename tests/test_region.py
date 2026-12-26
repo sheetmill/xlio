@@ -22,10 +22,22 @@ import pytest
 import xlio
 
 pytest.importorskip("xlsxwriter")  # the capture modules build their bases with it
-from capture.text_region import files, inputs
+from capture.text_region import files, general, inputs
 
 CAPTURES = Path(__file__).parent / "captures"
-BOTH = ("de", "en", "es", "mx", "times_en", "times_de", "more_en", "more_mx")
+BOTH = (
+    "de",
+    "en",
+    "es",
+    "mx",
+    "times_en",
+    "times_de",
+    "more_en",
+    "more_mx",
+    "ends_en",
+    "ends_de",
+    "ends_es",
+)
 RUNS = [("windows", r) for r in (*BOTH, "iso", "ar", "co", "vorm")]
 RUNS += [("mac", r) for r in (*BOTH, "spaced")]
 ROUTES = {"keys": "typed", "paste": "pasted"}
@@ -71,7 +83,7 @@ def settings(region: str = "en", platform: str = "windows", **changes: object) -
         "currency": "$", "currency_pattern": "$n", "negative_currency_pattern": "($n)",
         "two_digit_year_max": 2049,
     }  # fmt: skip
-    region = region.removeprefix("times_").removeprefix("more_")
+    region = region.partition("_")[2] or region
     if region in ("es", "mx", "vorm"):  # Mexico's marks stay under vorm., nachm.
         fields |= spanish("es" if region == "es" else "mx", platform)
     elif region in ("ar", "co"):  # Colombia's marks are Windows' own, whatever the settings'
@@ -133,6 +145,14 @@ SPACES = {i.text for i in inputs("times_en") if "  " in i.text}
 SIGNED = {i.text for r in ("de", "es") for i in inputs(r) if i.text[0] in "€£"}
 # AutoCorrect makes a capital of the letter after a point in a text typed: 2p. M.
 CAPITALS = {"2p. m.", "2:30p. m."}
+# A known difference: of an hour, a decimal separator and a date (2 PM. 1/2/2026 in en-US) Excel
+# makes a number that is no date the text means, in format 47; it stays a text here.
+NO_DATE = {
+    region: {
+        i.text for i in inputs(region) if re.fullmatch(rf"2.* ?{re.escape(mark)} \d.*2026", i.text)
+    }
+    for region, mark in (("ends_en", "."), ("ends_de", ","), ("ends_es", ","))
+}
 NOT_COMPARED = {("mac", "keys"): SIGNED | SPACES | CAPITALS, ("windows", "keys"): CAPITALS}
 ENTRIES = [(p, route, region) for p, region in RUNS for route in ROUTES]
 
@@ -152,6 +172,8 @@ def test_each_entry_is_stored_as_excel_stores_it(platform, route, region):
         mine = (got.value, fmt) if got.formula is None else ("=" + got.formula, 0)
         # Where Excel asked first, the entry was declined: such a text is no formula or number.
         theirs = (item.text, fmt) if row["box"] == "1" else stored(row)
+        if item.text in NO_DATE.get(region, ()) and theirs[1] == 47:
+            theirs = item.text, 0
         same = mine == theirs and type(mine[0]) is type(theirs[0])
         if not same and item.text not in NOT_COMPARED.get((platform, route), set()):
             wrong[item.target, item.text] = theirs, mine
@@ -161,6 +183,7 @@ def test_each_entry_is_stored_as_excel_stores_it(platform, route, region):
 @pytest.mark.parametrize(("platform", "region"), RUNS)
 def test_each_file_is_read_as_excel_opens_it(platform, region):
     held: dict[tuple[str, str], tuple[object, object]] = {}
+    texts = {f"A{k}": text for k, text in enumerate(general(region), 1)}
     for row in table(platform, "csv", region):
         kind, _, text = row["value"].partition(":")
         code = row["format"]
@@ -170,6 +193,8 @@ def test_each_file_is_read_as_excel_opens_it(platform, region):
             value, fmt = text.rpartition(" -> ")[0], 0
         elif kind in "nb":
             value = float(text) if kind == "n" else text == "1"
+        if (written := texts.get(row["cell"])) in NO_DATE.get(region, ()) and fmt == 47:
+            value, fmt = written, 0
         held[row["case"], row["cell"]] = value, currency_id(fmt) if isinstance(fmt, str) else fmt
     got = {}
     for case, (_, data) in files(region).items():

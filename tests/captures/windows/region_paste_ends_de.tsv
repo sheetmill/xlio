@@ -1,0 +1,487 @@
+# suite: region_paste_ends_de
+# generator: capture/text_region.py
+# method: the job beside this file, under the region it names; each saved .xlsx copy read
+#   for what it stores (a currency format's code is en-US's layout in a job's copy)
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ",",
+#       "list": ";"
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96,
+#       "usable_pt": [
+#        1920,
+#        863.25
+#       ]
+#      },
+#      "found": {
+#       "excel_window_points": [
+#        -5.0,
+#        -6.0,
+#        1932.0,
+#        1056.0
+#       ],
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96,
+#       "usable_pt": [
+#        1920.0,
+#        863.25
+#       ]
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ",",
+#      "list": ";",
+#      "long_date": "dddd, d. MMMM yyyy",
+#      "name": "de-DE",
+#      "oem_code_page": 437,
+#      "short_date": "dd.MM.yyyy",
+#      "sort_locale": "de-DE",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "HH:mm:ss",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       210.0,
+#       297.0
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {},
+#    "job_id": "xlio-20261225-200336-paste-ends-de",
+#    "manifest_sha256": "ee54294f05bb96cf777fb058c593e5926866fd1c1aa1546c6bf2e058ba50b328",
+#    "region": {
+#     "excel": {
+#      "end": [
+#       1.0,
+#       49.0,
+#       ",",
+#       ".",
+#       ";",
+#       "R",
+#       "C",
+#       "r",
+#       "c",
+#       "[",
+#       "]",
+#       "{",
+#       "}",
+#       "\\",
+#       ";",
+#       "@",
+#       ".",
+#       ":",
+#       "J",
+#       "M",
+#       "T",
+#       "h",
+#       "m",
+#       "s",
+#       "€",
+#       "Standard",
+#       2.0,
+#       1.0,
+#       2.0,
+#       3.0,
+#       3.0,
+#       1.0,
+#       true,
+#       false,
+#       true,
+#       true,
+#       false,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       false,
+#       true,
+#       "en-US"
+#      ],
+#      "start": [
+#       1.0,
+#       49.0,
+#       ",",
+#       ".",
+#       ";",
+#       "R",
+#       "C",
+#       "r",
+#       "c",
+#       "[",
+#       "]",
+#       "{",
+#       "}",
+#       "\\",
+#       ";",
+#       "@",
+#       ".",
+#       ":",
+#       "J",
+#       "M",
+#       "T",
+#       "h",
+#       "m",
+#       "s",
+#       "€",
+#       "Standard",
+#       2.0,
+#       1.0,
+#       2.0,
+#       3.0,
+#       3.0,
+#       1.0,
+#       true,
+#       false,
+#       true,
+#       true,
+#       false,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       false,
+#       true,
+#       "en-US"
+#      ]
+#     },
+#     "excel_differs": [],
+#     "name": "de-DE",
+#     "regional_settings": {},
+#     "values": {
+#      "Locale": "00000407",
+#      "LocaleName": "de-DE",
+#      "NumShape": "1",
+#      "iCalendarType": "1",
+#      "iCountry": "49",
+#      "iCurrDigits": "2",
+#      "iCurrency": "3",
+#      "iDate": "1",
+#      "iDigits": "2",
+#      "iFirstDayOfWeek": "0",
+#      "iFirstWeekOfYear": "2",
+#      "iLZero": "1",
+#      "iMeasure": "0",
+#      "iNegCurr": "8",
+#      "iNegNumber": "1",
+#      "iPaperSize": "9",
+#      "iTLZero": "1",
+#      "iTime": "1",
+#      "iTimePrefix": "0",
+#      "s1159": "",
+#      "s2359": "",
+#      "sCurrency": "€",
+#      "sDate": ".",
+#      "sDecimal": ",",
+#      "sGrouping": "3;0",
+#      "sLanguage": "DEU",
+#      "sList": ";",
+#      "sLongDate": "dddd, d. MMMM yyyy",
+#      "sMonDecimalSep": ",",
+#      "sMonGrouping": "3;0",
+#      "sMonThousandSep": ".",
+#      "sNativeDigits": "0123456789",
+#      "sNegativeSign": "-",
+#      "sPositiveSign": "",
+#      "sShortDate": "dd.MM.yyyy",
+#      "sShortTime": "HH:mm",
+#      "sThousand": ".",
+#      "sTime": ":",
+#      "sTimeFormat": "HH:mm:ss",
+#      "sYearMonth": "MMMM yyyy"
+#     }
+#    },
+#    "runner_version": "0.1.137"
+#   }
+key	target	input	type	value	formula	format_id	number_format	quote_prefix	box
+r000	general	2 PM.	n	0.5833333333333334		18		0	0
+r001	general	2 p.	n	0.5833333333333334		18		0	0
+r002	general	2:30 p.	n	0.6041666666666666		18		0	0
+r003	general	2:30 PM.	n	0.6041666666666666		18		0	0
+r004	general	2:30:15 PM.	n	0.6043402777777778		19		0	0
+r005	general	2 PM,	n	0.5833333333333334		18		0	0
+r006	general	2 p,	n	0.5833333333333334		18		0	0
+r007	general	2:30 p,	n	0.6041666666666666		18		0	0
+r008	general	2:30 PM,	n	0.6041666666666666		18		0	0
+r009	general	2:30:15 PM,	n	0.6043402777777778		19		0	0
+r010	general	2 PM ,	n	0.5833333333333334		18		0	0
+r011	general	2 PM .	n	0.5833333333333334		18		0	0
+r012	general	2:30 PM ,	n	0.6041666666666666		18		0	0
+r013	general	2:30 PM .	n	0.6041666666666666		18		0	0
+r014	general	2 PM..	s	'2 PM..'		0		0	0
+r015	general	2 PM,,	s	'2 PM,,'		0		0	0
+r016	general	2 PM.,	s	'2 PM.,'		0		0	0
+r017	general	2 PM. 1.2.2026	n	46054.583333333336		22		0	0
+r018	general	2 PM, 1.2.2026	n	95764.27077662037		47		0	0
+r019	general	2:30 PM. 1.2.2026	n	46054.604166666664		22		0	0
+r020	general	2:30 PM, 1.2.2026	n	95764.37355439816		47		0	0
+r021	general	2 PM , 1.2.2026	n	95764.27077662037		47		0	0
+r022	general	1.2.2026 2 PM.	n	46054.583333333336		22		0	0
+r023	general	1.2.2026 2 PM,	n	46054.583333333336		22		0	0
+r024	general	1.2.2026 2:30 PM.	n	46054.604166666664		22		0	0
+r025	general	1.2.2026 2:30 PM,	n	46054.604166666664		22		0	0
+r026	general	1.2.2026 2:30 PM ,	n	46054.604166666664		22		0	0
+r027	general	13 PM,	s	'13 PM,'		0		0	0
+r028	general	1.2.2026 13 PM.	s	'1.2.2026 13 PM.'		14		0	0
+r029	general	1.2.2026 13 PM,	s	'1.2.2026 13 PM,'		14		0	0
+r030	general	14:30,	n	0.6041666666666666		20		0	0
+r031	general	14:30.	n	0.6041666666666666		20		0	0
+r032	general	14:30 ,	n	0.6041666666666666		20		0	0
+r033	general	1.2.2026 14:30,	n	46054.604166666664		22		0	0
+r034	general	2 PM;	s	'2 PM;'		0		0	0

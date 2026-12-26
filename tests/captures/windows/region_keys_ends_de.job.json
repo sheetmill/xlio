@@ -1,0 +1,437 @@
+{
+ "schema": 1,
+ "job_id": "xlio-20261225-200336-keys-ends-de",
+ "package": "xlio",
+ "purpose": "texts read by a region's settings: route keys, region ends_de",
+ "requires": {
+  "excel_build_min": {
+   "windows": "16.0.20527.0"
+  },
+  "edition": "Microsoft 365"
+ },
+ "limits": {
+  "job_seconds": 3000,
+  "step_seconds": 300
+ },
+ "audit": false,
+ "region": "de-DE",
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "format",
+     "range": "C:C",
+     "number_format": "@"
+    },
+    {
+     "op": "format",
+     "range": "E:E",
+     "number_format": "0.00"
+    },
+    {
+     "op": "format",
+     "range": "G:G",
+     "number_format": "m/d/yyyy"
+    },
+    {
+     "op": "format",
+     "range": "I:I",
+     "number_format": "0%"
+    },
+    {
+     "op": "type_keys",
+     "id": "r000",
+     "range": "A2",
+     "text": [
+      "2 PM.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r001",
+     "range": "A4",
+     "text": [
+      "2 p.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r002",
+     "range": "A6",
+     "text": [
+      "2:30 p.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r003",
+     "range": "A8",
+     "text": [
+      "2:30 PM.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r004",
+     "range": "A10",
+     "text": [
+      "2:30:15 PM.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r005",
+     "range": "A12",
+     "text": [
+      "2 PM,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r006",
+     "range": "A14",
+     "text": [
+      "2 p,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r007",
+     "range": "A16",
+     "text": [
+      "2:30 p,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r008",
+     "range": "A18",
+     "text": [
+      "2:30 PM,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r009",
+     "range": "A20",
+     "text": [
+      "2:30:15 PM,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r010",
+     "range": "A22",
+     "text": [
+      "2 PM ,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r011",
+     "range": "A24",
+     "text": [
+      "2 PM .",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r012",
+     "range": "A26",
+     "text": [
+      "2:30 PM ,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r013",
+     "range": "A28",
+     "text": [
+      "2:30 PM .",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r014",
+     "range": "A30",
+     "text": [
+      "2 PM..",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r015",
+     "range": "A32",
+     "text": [
+      "2 PM,,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r016",
+     "range": "A34",
+     "text": [
+      "2 PM.,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r017",
+     "range": "A36",
+     "text": [
+      "2 PM. 1.2.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r018",
+     "range": "A38",
+     "text": [
+      "2 PM, 1.2.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r019",
+     "range": "A40",
+     "text": [
+      "2:30 PM. 1.2.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r020",
+     "range": "A42",
+     "text": [
+      "2:30 PM, 1.2.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r021",
+     "range": "A44",
+     "text": [
+      "2 PM , 1.2.2026",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r022",
+     "range": "A46",
+     "text": [
+      "1.2.2026 2 PM.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r023",
+     "range": "A48",
+     "text": [
+      "1.2.2026 2 PM,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r024",
+     "range": "A50",
+     "text": [
+      "1.2.2026 2:30 PM.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r025",
+     "range": "A52",
+     "text": [
+      "1.2.2026 2:30 PM,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r026",
+     "range": "A54",
+     "text": [
+      "1.2.2026 2:30 PM ,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r027",
+     "range": "A56",
+     "text": [
+      "13 PM,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r028",
+     "range": "A58",
+     "text": [
+      "1.2.2026 13 PM.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r029",
+     "range": "A60",
+     "text": [
+      "1.2.2026 13 PM,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r030",
+     "range": "A62",
+     "text": [
+      "14:30,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r031",
+     "range": "A64",
+     "text": [
+      "14:30.",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r032",
+     "range": "A66",
+     "text": [
+      "14:30 ,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r033",
+     "range": "A68",
+     "text": [
+      "1.2.2026 14:30,",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "type_keys",
+     "id": "r034",
+     "range": "A70",
+     "text": [
+      "2 PM;",
+      {
+       "key": "enter"
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "region_keys_ends_de.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}

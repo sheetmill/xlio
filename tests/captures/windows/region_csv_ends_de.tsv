@@ -1,0 +1,477 @@
+# suite: region_csv_ends_de
+# generator: capture/text_region.py
+# method: the job beside this file, under the region it names; each saved .xlsx copy read
+#   for what it stores (a currency format's code is en-US's layout in a job's copy)
+# header (the job's result, copied whole):
+#   {
+#    "addins": [
+#     {
+#      "file": "EUROTOOL.XLAM",
+#      "installed": false,
+#      "installed_before": false,
+#      "name": "Euro Currency Tools"
+#     }
+#    ],
+#    "environment": {
+#     "audit": false,
+#     "checks": {
+#      "dde_server_launch_disabled": true,
+#      "dde_server_lookup_disabled": true,
+#      "vba_warnings": 4
+#     },
+#     "display": {
+#      "screen_px": [
+#       2560,
+#       1440
+#      ],
+#      "system_dpi": 96
+#     },
+#     "edition": {
+#      "found": "Microsoft 365",
+#      "source": "office products"
+#     },
+#     "excel": {
+#      "build": "16.0.20527.20196",
+#      "build_number": 20527.0,
+#      "calculation_version": 191029,
+#      "decimal_separator": ".",
+#      "international": {
+#       "country": 1.0,
+#       "decimal": ",",
+#       "list": ";"
+#      },
+#      "operating_system": "Windows (64-bit ARM) NT 10.00",
+#      "process": {
+#       "native_machine": "0xaa64",
+#       "process_machine": "0x8664"
+#      },
+#      "standard_font": "Aptos Narrow",
+#      "standard_font_size": 11.0,
+#      "thousands_separator": ",",
+#      "use_system_separators": true,
+#      "version": "16.0"
+#     },
+#     "font_smoothing": {
+#      "expected": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "found": {
+#       "contrast": 1200,
+#       "directwrite": {},
+#       "enabled": true,
+#       "orientation": "rgb",
+#       "type": "cleartype"
+#      },
+#      "ok": true
+#     },
+#     "fonts": [
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Display",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Bold Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Italic",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": true,
+#       "family": "Aptos Narrow",
+#       "head_revision": 2.00999,
+#       "style": "Regular",
+#       "version": "Version 2.01;O365"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Bold Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Italic",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Calibri",
+#       "head_revision": 6.27,
+#       "style": "Regular",
+#       "version": "Version 6.27"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Bold Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Italic",
+#       "version": "Version 5.72"
+#      },
+#      {
+#       "cloud": false,
+#       "family": "Segoe UI",
+#       "head_revision": 5.72,
+#       "style": "Regular",
+#       "version": "Version 5.72"
+#      }
+#     ],
+#     "fonts_missing": [],
+#     "geometry": {
+#      "expected": {
+#       "excel_window_px": [
+#        -8,
+#        -8,
+#        2568,
+#        1400
+#       ],
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96,
+#       "usable_pt": [
+#        1920,
+#        863.25
+#       ]
+#      },
+#      "found": {
+#       "excel_window_px": "not shown",
+#       "screen_px": [
+#        2560,
+#        1440
+#       ],
+#       "system_dpi": 96
+#      },
+#      "ok": true
+#     },
+#     "locale": {
+#      "ansi_code_page": 1252,
+#      "decimal": ",",
+#      "list": ";",
+#      "long_date": "dddd, d. MMMM yyyy",
+#      "name": "de-DE",
+#      "oem_code_page": 437,
+#      "short_date": "dd.MM.yyyy",
+#      "sort_locale": "de-DE",
+#      "sort_version": {
+#       "custom": "01000000ee575c1e00b4d0000bb1e11e",
+#       "defined": 394498,
+#       "nls": 394498
+#      },
+#      "time": "HH:mm:ss",
+#      "two_digit_year_max": 2049,
+#      "two_digit_year_max_setting": null
+#     },
+#     "office": {
+#      "channel": "Current Channel",
+#      "platform": "x64",
+#      "products": "O365HomePremRetail",
+#      "version": "16.0.20527.20196"
+#     },
+#     "printer": {
+#      "orientation": "portrait",
+#      "paper": "A4",
+#      "paper_mm": [
+#       210.0,
+#       297.0
+#      ]
+#     },
+#     "theme": {
+#      "office_ui_theme": 6,
+#      "windows_apps_light": 1,
+#      "windows_system_light": 1
+#     },
+#     "windows": {
+#      "architecture": "ARM64",
+#      "build": "26300.9974",
+#      "display_version": "26H2",
+#      "edition": "Core"
+#     }
+#    },
+#    "format": 1,
+#    "inputs": {
+#     "xlio_region_00.csv": {
+#      "bytes": 465,
+#      "sha256": "e3cbe077956350ce295618e6377a106e570229b76c2cb10f7b2fb2eaaab75817"
+#     }
+#    },
+#    "job_id": "xlio-20261225-200336-csv-ends-de",
+#    "manifest_sha256": "95105bba300aa3767bc4316f0168ab5ab5d022b7ce3eefc5d1dc4d5055295f9b",
+#    "region": {
+#     "excel": {
+#      "end": [
+#       1.0,
+#       49.0,
+#       ",",
+#       ".",
+#       ";",
+#       "R",
+#       "C",
+#       "r",
+#       "c",
+#       "[",
+#       "]",
+#       "{",
+#       "}",
+#       "\\",
+#       ";",
+#       "@",
+#       ".",
+#       ":",
+#       "J",
+#       "M",
+#       "T",
+#       "h",
+#       "m",
+#       "s",
+#       "€",
+#       "Standard",
+#       2.0,
+#       1.0,
+#       2.0,
+#       3.0,
+#       3.0,
+#       1.0,
+#       true,
+#       false,
+#       true,
+#       true,
+#       false,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       false,
+#       true,
+#       "en-US"
+#      ],
+#      "start": [
+#       1.0,
+#       49.0,
+#       ",",
+#       ".",
+#       ";",
+#       "R",
+#       "C",
+#       "r",
+#       "c",
+#       "[",
+#       "]",
+#       "{",
+#       "}",
+#       "\\",
+#       ";",
+#       "@",
+#       ".",
+#       ":",
+#       "J",
+#       "M",
+#       "T",
+#       "h",
+#       "m",
+#       "s",
+#       "€",
+#       "Standard",
+#       2.0,
+#       1.0,
+#       2.0,
+#       3.0,
+#       3.0,
+#       1.0,
+#       true,
+#       false,
+#       true,
+#       true,
+#       false,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       true,
+#       false,
+#       true,
+#       "en-US"
+#      ]
+#     },
+#     "excel_differs": [],
+#     "name": "de-DE",
+#     "regional_settings": {},
+#     "values": {
+#      "Locale": "00000407",
+#      "LocaleName": "de-DE",
+#      "NumShape": "1",
+#      "iCalendarType": "1",
+#      "iCountry": "49",
+#      "iCurrDigits": "2",
+#      "iCurrency": "3",
+#      "iDate": "1",
+#      "iDigits": "2",
+#      "iFirstDayOfWeek": "0",
+#      "iFirstWeekOfYear": "2",
+#      "iLZero": "1",
+#      "iMeasure": "0",
+#      "iNegCurr": "8",
+#      "iNegNumber": "1",
+#      "iPaperSize": "9",
+#      "iTLZero": "1",
+#      "iTime": "1",
+#      "iTimePrefix": "0",
+#      "s1159": "",
+#      "s2359": "",
+#      "sCurrency": "€",
+#      "sDate": ".",
+#      "sDecimal": ",",
+#      "sGrouping": "3;0",
+#      "sLanguage": "DEU",
+#      "sList": ";",
+#      "sLongDate": "dddd, d. MMMM yyyy",
+#      "sMonDecimalSep": ",",
+#      "sMonGrouping": "3;0",
+#      "sMonThousandSep": ".",
+#      "sNativeDigits": "0123456789",
+#      "sNegativeSign": "-",
+#      "sPositiveSign": "",
+#      "sShortDate": "dd.MM.yyyy",
+#      "sShortTime": "HH:mm",
+#      "sThousand": ".",
+#      "sTime": ":",
+#      "sTimeFormat": "HH:mm:ss",
+#      "sYearMonth": "MMMM yyyy"
+#     }
+#    },
+#    "runner_version": "0.1.137"
+#   }
+case	outcome	error	sheet	cell	value	format	font
+fields	opened		xlio_region_00	A1	n:0.58333333333333337	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A2	n:0.58333333333333337	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A3	n:0.60416666666666663	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A4	n:0.60416666666666663	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A5	n:0.60434027777777777	builtin 19	Aptos Narrow 11
+fields	opened		xlio_region_00	A6	n:0.58333333333333337	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A7	n:0.58333333333333337	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A8	n:0.60416666666666663	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A9	n:0.60416666666666663	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A10	n:0.60434027777777777	builtin 19	Aptos Narrow 11
+fields	opened		xlio_region_00	A11	n:0.58333333333333337	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A12	n:0.58333333333333337	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A13	n:0.60416666666666663	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A14	n:0.60416666666666663	builtin 18	Aptos Narrow 11
+fields	opened		xlio_region_00	A15	s:2 PM..	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A16	s:2 PM,,	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A17	s:2 PM.,	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A18	n:46054.583333333336	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A19	n:95764.270776620368	builtin 47	Aptos Narrow 11
+fields	opened		xlio_region_00	A20	n:46054.604166666664	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A21	n:95764.37355439816	builtin 47	Aptos Narrow 11
+fields	opened		xlio_region_00	A22	n:95764.270776620368	builtin 47	Aptos Narrow 11
+fields	opened		xlio_region_00	A23	n:46054.583333333336	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A24	n:46054.583333333336	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A25	n:46054.604166666664	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A26	n:46054.604166666664	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A27	n:46054.604166666664	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A28	s:13 PM,	builtin 0	Aptos Narrow 11
+fields	opened		xlio_region_00	A29	s:1.2.2026 13 PM.	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A30	s:1.2.2026 13 PM,	builtin 14	Aptos Narrow 11
+fields	opened		xlio_region_00	A31	n:0.60416666666666663	builtin 20	Aptos Narrow 11
+fields	opened		xlio_region_00	A32	n:0.60416666666666663	builtin 20	Aptos Narrow 11
+fields	opened		xlio_region_00	A33	n:0.60416666666666663	builtin 20	Aptos Narrow 11
+fields	opened		xlio_region_00	A34	n:46054.604166666664	builtin 22	Aptos Narrow 11
+fields	opened		xlio_region_00	A35	s:2 PM;	builtin 0	Aptos Narrow 11

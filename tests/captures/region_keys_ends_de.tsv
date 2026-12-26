@@ -1,0 +1,40 @@
+# suite: region_keys_ends_de (capture/text_region.py mac ends_de); Excel 16.115 for Mac
+# edition: Microsoft 365 Subscription, update channel Current
+# locale (the regional settings Excel ran under, as given in CAPTURE_LOCALE): {"decimal": ",", "excel": {"column separator": "\\", "country_code": "1.0", "country_setting": "1.0", "currency_before": "false", "currency_code": "€", "currency_digits": "2.0", "currency_negative": "1.0", "date_order": "1.0", "date_separator": ".", "day code": "T", "day leading zero": "true", "decimal separator": ",", "general format name": "Standard", "hour code": "h", "list separator": ";", "metric": "true", "minute_code": "m", "month_code": "M", "month_leading_zero": "true", "row separator": ";", "second code": "s", "thousands separator": ".", "time separator": ":", "twenty_four_hour clock": "true", "year code": "J"}, "first_weekday": 2, "full_date": "EEEE, d. MMMM y", "languages": ["en-US"], "long_date": "d. MMMM y", "medium_date": "dd.MM.y", "name": "de_DE", "overrides": {"date_formats": null, "first_weekday": null, "number_symbols": null}, "pattern_syntax": "icu", "region": "de-DE", "regional_settings": {}, "short_date": "dd.MM.yy", "thousands": ".", "time_zone": "America/Los_Angeles"}
+# captured: 2026-12-25; method: route keys in Excel for Mac in 32 s, each saved .xlsx copy read for what it stores
+key	target	input	type	value	formula	format_id	number_format	quote_prefix	box
+r000	general	2 PM.	n	0.5833333333333334		18		0	0
+r001	general	2 p.	n	0.5833333333333334		18		0	0
+r002	general	2:30 p.	n	0.6041666666666666		18		0	0
+r003	general	2:30 PM.	n	0.6041666666666666		18		0	0
+r004	general	2:30:15 PM.	n	0.6043402777777778		19		0	0
+r005	general	2 PM,	n	0.5833333333333334		18		0	0
+r006	general	2 p,	n	0.5833333333333334		18		0	0
+r007	general	2:30 p,	n	0.6041666666666666		18		0	0
+r008	general	2:30 PM,	n	0.6041666666666666		18		0	0
+r009	general	2:30:15 PM,	n	0.6043402777777778		19		0	0
+r010	general	2 PM ,	n	0.5833333333333334		18		0	0
+r011	general	2 PM .	n	0.5833333333333334		18		0	0
+r012	general	2:30 PM ,	n	0.6041666666666666		18		0	0
+r013	general	2:30 PM .	n	0.6041666666666666		18		0	0
+r014	general	2 PM..	s	'2 PM..'		0		0	0
+r015	general	2 PM,,	s	'2 PM,,'		0		0	0
+r016	general	2 PM.,	s	'2 PM.,'		0		0	0
+r017	general	2 PM. 1.2.2026	n	46054.583333333336		22		0	0
+r018	general	2 PM, 1.2.2026	n	95764.27077662037		47		0	0
+r019	general	2:30 PM. 1.2.2026	n	46054.604166666664		22		0	0
+r020	general	2:30 PM, 1.2.2026	n	95764.37355439816		47		0	0
+r021	general	2 PM , 1.2.2026	n	95764.27077662037		47		0	0
+r022	general	1.2.2026 2 PM.	n	46054.583333333336		22		0	0
+r023	general	1.2.2026 2 PM,	n	46054.583333333336		22		0	0
+r024	general	1.2.2026 2:30 PM.	n	46054.604166666664		22		0	0
+r025	general	1.2.2026 2:30 PM,	n	46054.604166666664		22		0	0
+r026	general	1.2.2026 2:30 PM ,	n	46054.604166666664		22		0	0
+r027	general	13 PM,	s	'13 PM,'		0		0	0
+r028	general	1.2.2026 13 PM.	s	'1.2.2026 13 PM.'		14		0	0
+r029	general	1.2.2026 13 PM,	s	'1.2.2026 13 PM,'		14		0	0
+r030	general	14:30,	n	0.6041666666666666		20		0	0
+r031	general	14:30.	n	0.6041666666666666		20		0	0
+r032	general	14:30 ,	n	0.6041666666666666		20		0	0
+r033	general	1.2.2026 14:30,	n	46054.604166666664		22		0	0
+r034	general	2 PM;	s	'2 PM;'		0		0	0

@@ -13,10 +13,11 @@ space: ``spaced``, en-US's settings with the marks ``a. m.`` and ``p. m.``, ordi
 (Mac only), and on Windows alone ``ar`` and ``co``, Argentina's and Colombia's with a narrow
 no-break space in them, and ``vorm``, Mexico's with the marks ``vorm.`` and ``nachm.``.
 Hours alone, months with a year or a day after a slash, and codes that look like them: ``times_en``
-and ``times_de``, en-US's settings and Germany's, with ``more_en`` and ``more_mx`` beside them. A
-Windows job names its region in its manifest; on the Mac, Excel is started under the region by
-whoever runs this script, who gives the settings in ``CAPTURE_LOCALE``, copied into the header. The
-language of Excel stays English.
+and ``times_de``, en-US's settings and Germany's, with ``more_en`` and ``more_mx`` beside them;
+what may close a mark: ``ends_en``, ``ends_de`` and ``ends_es``, Spain's. A Windows job names its
+region in its manifest; on the Mac, Excel is started under the region by whoever runs this script,
+who gives the settings in ``CAPTURE_LOCALE``, copied into the header. The language of Excel stays
+English.
 
 Routes: ``keys`` types each input into its cell in edit mode, ending with Enter; ``paste`` pastes it
 at the cell with Ctrl+V (Command+V); ``csv`` opens files as a person does (``Workbooks.Open`` with
@@ -76,6 +77,9 @@ REGIONS: dict[str, dict[str, object]] = {
     "times_de": {"region": "de-DE"},
     "more_en": {},
     "more_mx": {"region": "es-MX"},
+    "ends_en": {},
+    "ends_de": {"region": "de-DE"},
+    "ends_es": {"region": "es-ES"},
 }  # fmt: skip
 ROUTES = ("keys", "paste", "csv")
 GENERAL = [
@@ -225,6 +229,16 @@ MORE_MX = [
     "2 P. M.",
 ]  # fmt: skip
 
+# What may stand after a mark for the half day: a point, a comma, at the end or before a date.
+_ENDS = [
+    "2 PM.", "2 p.", "2:30 p.", "2:30 PM.", "2:30:15 PM.", "2 PM,", "2 p,", "2:30 p,", "2:30 PM,",
+    "2:30:15 PM,", "2 PM ,", "2 PM .", "2:30 PM ,", "2:30 PM .", "2 PM..", "2 PM,,", "2 PM.,",
+    "2 PM. {d}", "2 PM, {d}", "2:30 PM. {d}", "2:30 PM, {d}", "2 PM , {d}", "{d} 2 PM.",
+    "{d} 2 PM,", "{d} 2:30 PM.", "{d} 2:30 PM,", "{d} 2:30 PM ,", "13 PM,", "{d} 13 PM.",
+    "{d} 13 PM,", "14:30,", "14:30.", "14:30 ,", "{d} 14:30,", "2 PM;",
+]  # fmt: skip
+_SPANISH_ENDS = ["2 p. m.", "2 p. m..", "2 p. m.,", "2:30 p. m.,", "2 p. m., {d}", "{d} 2 p. m.,"]
+
 
 def _times(date: str, short: str, long: str) -> list[str]:
     return [*TIMES, *(x.format(d=date, m=short, l=long) for x in (*_MONTH_FORMS, *_DATED))]
@@ -244,6 +258,9 @@ ALONE = {
     "times_de": _times("1.2.2026", "Mrz", "März"),
     "more_en": MORE,
     "more_mx": MORE_MX,
+    "ends_en": [x.format(d="1/2/2026") for x in _ENDS],
+    "ends_de": [x.format(d="1.2.2026") for x in _ENDS],
+    "ends_es": [x.format(d="1/2/2026") for x in (*_ENDS, *_SPANISH_ENDS)],
 }
 """The regions with inputs of their own, whose CSV route opens these texts alone."""
 

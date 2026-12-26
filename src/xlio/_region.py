@@ -81,19 +81,25 @@ class Rules:
         self._currency(re.escape(s.currency), amount)
         self._dates(s)
         marks = "|".join(_mark(x, platform) for x in dict.fromkeys((*s.am_pm, "AM", "PM")) if x)
-        # A mark, or its letter, with a point or none, stands after a space: 2 PM, 2:30 p.
-        marks = rf"(?: +((?:{marks}|[ap])\.?))"
+        # What may close a time: the decimal separator, or the point a short date is written with.
+        # Before a date it is that point, or a comma that is no decimal separator.
+        points = "." if self.date_separator == "." else ""
+        ends = f"(?: ?[{re.escape(s.decimal + points)}])?"
+        between = re.escape(("" if s.decimal == "," else ",") + points)
+        # A mark, or its letter, stands after a space: 2 PM, 2:30 p
+        marks = rf"(?: +({marks}|[ap]))"
         # Where the dates' separator is the decimal separator, a time has no fraction.
         fraction = "(?!)" if self.date_separator == s.decimal else rf"{d}\d+"
         self.time = re.compile(
-            rf"(\d{{1,4}}):(\d{{1,2}})(?::(\d{{1,2}})({fraction})?)?{marks}?", re.I
+            rf"(\d{{1,4}}):(\d{{1,2}})(?::(\d{{1,2}})({fraction})?)?{marks}?{ends}", re.I
         )
-        self.hour_alone = re.compile(rf"(\d{{1,2}}){marks}", re.I)
-        bare = marks.replace("(?: +((?:", "(?: +(?:(?:", 1)
+        self.hour_alone = re.compile(rf"(\d{{1,2}}){marks}{ends}", re.I)
+        bare = marks.replace("(?: +(", "(?: +(?:", 1)
         clock = rf"\d+(?::\d+(?::\d+(?:{fraction})?)?)?{bare}?"
-        self.date_time = re.compile(rf"(.+?) +({clock})", re.I)
-        self.time_date = re.compile(rf"({clock}) +(.+)", re.I)
-        self.marked = re.compile(rf"[\d:]*\d{bare}(?= |$)", re.I)
+        self.date_time = re.compile(rf"(.+?) +({clock}){ends}", re.I)
+        closed = f"(?:(?<!\\d) ?[{between}])?" if between else ""  # 2 PM, 1/2/2026
+        self.time_date = re.compile(rf"({clock}){closed} +(.+)", re.I)
+        self.marked = re.compile(rf"[\d:]*\d{bare}(?=[ .,]|$)", re.I)
         self._afternoon = {_spaced(x).lower() for x in (*s.am_pm[1:], "PM", "p") if x}
         # Mexico's $ stands where en-US's does, and differs in a negative amount alone: -$n.
         self.en_us_currency = (s.currency, s.currency_pattern, s.negative_currency_pattern) == (
@@ -116,8 +122,7 @@ class Rules:
 
     def is_afternoon(self, mark: str) -> bool:
         """Whether a mark :attr:`time` took is that of the afternoon."""
-        mark = _spaced(mark).lower()
-        return mark in self._afternoon or mark.removesuffix(".") in self._afternoon
+        return _spaced(mark).lower() in self._afternoon
 
     def money(self, s: str) -> tuple[str, str, bool] | None:
         """An amount of money: whose it is, its digits and whether it is negative.

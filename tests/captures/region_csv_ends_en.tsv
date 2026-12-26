@@ -1,0 +1,40 @@
+# suite: region_csv_ends_en (capture/text_region.py mac ends_en); Excel 16.115 for Mac
+# edition: Microsoft 365 Subscription, update channel Current
+# locale (the regional settings Excel ran under, as given in CAPTURE_LOCALE): {"decimal": ".", "first_weekday": 1, "full_date": "EEEE, MMMM d, y", "languages": ["en-US"], "long_date": "MMMM d, y", "medium_date": "MMM d, y", "name": "en_US", "overrides": {"date_formats": null, "first_weekday": null, "number_symbols": null}, "pattern_syntax": "icu", "short_date": "M/d/yy", "thousands": ",", "time_zone": "America/Los_Angeles"}
+# captured: 2026-12-25; method: route csv in Excel for Mac in 1 s, each saved .xlsx copy read for what it stores
+case	outcome	error	sheet	cell	value	format	font
+fields	opened		xlio_region_00	A1	n:0.58333333333333337	builtin 18	Aptos Narrow 12
+fields	opened		xlio_region_00	A2	n:0.58333333333333337	builtin 18	Aptos Narrow 12
+fields	opened		xlio_region_00	A3	n:0.60416666666666663	builtin 18	Aptos Narrow 12
+fields	opened		xlio_region_00	A4	n:0.60416666666666663	builtin 18	Aptos Narrow 12
+fields	opened		xlio_region_00	A5	n:0.60434027777777777	builtin 19	Aptos Narrow 12
+fields	opened		xlio_region_00	A6	s:2 PM,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A7	s:2 p,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A8	s:2:30 p,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A9	s:2:30 PM,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A10	s:2:30:15 PM,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A11	s:2 PM ,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A12	n:0.58333333333333337	builtin 18	Aptos Narrow 12
+fields	opened		xlio_region_00	A13	s:2:30 PM ,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A14	n:0.60416666666666663	builtin 18	Aptos Narrow 12
+fields	opened		xlio_region_00	A15	s:2 PM..	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A16	s:2 PM,,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A17	s:2 PM.,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A18	n:95764.270776620368	builtin 47	Aptos Narrow 12
+fields	opened		xlio_region_00	A19	n:46024.583333333336	builtin 22	Aptos Narrow 12
+fields	opened		xlio_region_00	A20	n:95764.37355439816	builtin 47	Aptos Narrow 12
+fields	opened		xlio_region_00	A21	n:46024.604166666664	builtin 22	Aptos Narrow 12
+fields	opened		xlio_region_00	A22	n:46024.583333333336	builtin 22	Aptos Narrow 12
+fields	opened		xlio_region_00	A23	n:46024.583333333336	builtin 22	Aptos Narrow 12
+fields	opened		xlio_region_00	A24	s:1/2/2026 2 PM,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A25	n:46024.604166666664	builtin 22	Aptos Narrow 12
+fields	opened		xlio_region_00	A26	s:1/2/2026 2:30 PM,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A27	s:1/2/2026 2:30 PM ,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A28	s:13 PM,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A29	s:1/2/2026 13 PM.	builtin 14	Aptos Narrow 12
+fields	opened		xlio_region_00	A30	s:1/2/2026 13 PM,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A31	s:14:30,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A32	n:0.60416666666666663	builtin 20	Aptos Narrow 12
+fields	opened		xlio_region_00	A33	s:14:30 ,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A34	s:1/2/2026 14:30,	builtin 0	Aptos Narrow 12
+fields	opened		xlio_region_00	A35	s:2 PM;	builtin 0	Aptos Narrow 12

@@ -78,9 +78,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gets the sign Excel's automatic percent entry adds (`12abc%`), and euros entered into a cell with
   a built-in date format take their own.
 - An hour alone with its half of the day is a time, typed, pasted or in a CSV file: `2 PM`, `2 a`,
-  `5 P.` and, with a date, `1/2/2026 2 PM` and `2 p 1/2/2026` were kept as text, and so were
-  `2:30 p.`, `0:30 PM` (half past noon), `2:30:5 PM` and `25:3`. The mark needs a space before it:
-  `2:30PM` and `2:30p` are texts, which were read as times.
+  `5 P` and, with a date, `1/2/2026 2 PM` and `2 p 1/2/2026` were kept as text, and so were
+  `0:30 PM` (half past noon), `2:30:5 PM` and `25:3`. The mark needs a space before it:
+  `2:30PM` and `2:30p` are texts, which were read as times. One mark may close a time, at the end of
+  the text: the decimal separator, or the point of a short date written with points, so `2 PM,` and
+  `14:30,` are times in Germany and Spain, and `2 PM.` in en-US and Germany but not in Spain; in
+  en-US a comma may stand before a date (`2 PM, 1/2/2026`). A known difference: of an hour, the
+  decimal separator and a date (`2 PM. 1/2/2026` in en-US, `2 PM, 1/2/2026` in Spain) Excel makes a
+  number that is no date the text means, and xlio keeps the text (captures `region_keys_ends_en`,
+  `region_keys_ends_de`, `region_keys_ends_es`).
 - A month and its year or day may have a slash between them, and a slash or a hyphen a space on each
   side: `Mar/2026`, `Mar/26`, `5 - Mar - 2026` and `1 / 2 / 2026` were kept as text. A number that is
   no day of the month is a year, `Mar-32` March 2032 and `Mar 00` March 2000. `1/2/2026 13 PM` is a
