@@ -145,8 +145,8 @@ SPACES = {i.text for i in inputs("times_en") if "  " in i.text}
 SIGNED = {i.text for r in ("de", "es") for i in inputs(r) if i.text[0] in "€£"}
 # AutoCorrect makes a capital of the letter after a point in a text typed: 2p. M.
 CAPITALS = {"2p. m.", "2:30p. m."}
-# A known difference: of an hour, a decimal separator and a date (2 PM. 1/2/2026 in en-US) Excel
-# makes a number that is no date the text means, in format 47; it stays a text here.
+# known deviation: An hour, the decimal separator and a date are a text
+# Excel makes a number of it that is no date the text means, in format 47 (2 PM. 1/2/2026 in en-US).
 NO_DATE = {
     region: {
         i.text for i in inputs(region) if re.fullmatch(rf"2.* ?{re.escape(mark)} \d.*2026", i.text)

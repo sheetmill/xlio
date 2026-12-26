@@ -1,7 +1,7 @@
 # Security policy
 
-xlio reads xlsx files and CSV and fixed-width text files, including files from people the caller
-does not trust (with `limits=xlio.ReadLimits.UNTRUSTED`), changes cells of an xlsx file by
+xlio reads xlsx files, binary workbooks (`.xlsb`) and CSV and fixed-width text files, including
+files from people the caller does not trust (with `limits=xlio.ReadLimits.UNTRUSTED`), changes cells of an xlsx file by
 copying every other part as it is (`patch`), and edits a workbook's parts, cells, formats, sheets
 and names through its editing layer (`xlio.edit`). A security problem here is a file that crashes
 the reader, hangs it, makes it take time or memory beyond what its limits allow, or makes it read

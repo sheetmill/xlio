@@ -5,8 +5,8 @@ saved it after inserting the chart by the Insert tab (capture ``chart_template``
 bar, line, pie and scatter charts, capture ``chart_kinds`` for the area, doughnut, radar and stock
 charts); their origin is in ``NOTICE``. Excel also writes a style and a colors part for the chart;
 xlio ships neither. They are Microsoft's own authored style definitions, substantial ones: Excel
-opens the first five kinds without them and draws them alike (capture ``chart_add``); the other
-four are not recorded so.
+opens the column, bar, line, pie and scatter charts without them and draws them alike (capture
+``chart_add``); the other four are not recorded so.
 """
 
 from __future__ import annotations
@@ -48,13 +48,13 @@ def chart_template(kind: ChartKind, *, bar_dir: Literal["col", "bar"] = "col") -
     caches: set them for the chart's own data through :meth:`xlio.edit.Package.chart`, after
     ``sheet.add_chart(xlio.chart_template("barChart"), box=box)``. Excel writes a style and a
     colors part with such a chart; xlio writes neither, a departure from Insert > Chart. They
-    are Microsoft's own authored style definitions, substantial ones. Excel opens a chart of the
-    first five kinds without them, draws it alike and writes neither when it saves the workbook
-    (capture ``chart_add``, both platforms); the area, doughnut, radar and stock charts are not
-    recorded so. The series lines a stock chart and a scatter chart hide take, when
-    :meth:`xlio.edit.Sheet.add_chart` writes the chart, the width Excel gives them in that
-    workbook, which follows its theme version (capture ``chart_theme_version``, both platforms):
-    this part holds Excel's for version 124226.
+    are Microsoft's own authored style definitions, substantial ones. Excel opens a
+    column, bar, line, pie or scatter chart without them, draws it alike and writes neither when
+    it saves the workbook (capture ``chart_add``, both platforms); the area, doughnut, radar and
+    stock charts are not recorded so. The series lines a stock chart and a scatter chart hide
+    take, when :meth:`xlio.edit.Sheet.add_chart` writes the chart, the width Excel gives them in
+    that workbook, which follows its theme version (capture ``chart_theme_version``, both
+    platforms): this part holds Excel's for version 124226.
 
     Args:
         kind: The chart type's element, as the file names it.

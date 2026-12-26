@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   validation, those of Excel 2010 included, hyperlinks, filters and sorts, tables, notes and threaded
   comments, sparklines, links to other workbooks with the values kept of them, and the styles of
   slicers and timelines. Drawings, charts and pictures, which such a file holds as an xlsx file does,
-  are read as before. Pivot tables are read with their fields, lines, filters, formats, calculated
+  are read as an xlsx file's are. Pivot tables are read with their fields, lines, filters, formats, calculated
   fields and items, and their caches with the records; so are slicers, of pivot tables and of tables,
   and timelines (capture `binary_pivots`). What is not read (scenarios, custom views, embedded objects
   and others, on the documentation's page on binary workbooks) is listed in `Sheet.unparsed`,
@@ -46,7 +46,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `am_pm` holds the marks Excel reads: the user's, but in a few locales marks of their own (captures
   `region_keys_ar`, `region_keys_co` and `region_keys_vorm`). Without it every text is read as
   en-US, as before.
-
 - `xlio.edit.open(..., builtin_formats={6: code, ...})`: the codes written beside the currency
   formats' ids (5 to 8 and 41 to 44), where Excel writes those of the region it runs in. Without it
   they are en-US's, as before, so `5 €`, which gets id 6 under Germany's settings, would show
@@ -60,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   names, else a tab in a file with a UTF-16 mark, else the region's list separator (a comma in
   en-US). Code that reads `CsvOptions().delimiter` gets `None` where it got `","`; a delimiter stated
   is taken as before.
+- `read_csv` reads the dates of a large file with less work.
 
 ### Fixed
 - An amount given the built-in currency format in a workbook that has another code beside that id
@@ -83,9 +83,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `2:30PM` and `2:30p` are texts, which were read as times. One mark may close a time, at the end of
   the text: the decimal separator, or the point of a short date written with points, so `2 PM,` and
   `14:30,` are times in Germany and Spain, and `2 PM.` in en-US and Germany but not in Spain; in
-  en-US a comma may stand before a date (`2 PM, 1/2/2026`). A known difference: of an hour, the
-  decimal separator and a date (`2 PM. 1/2/2026` in en-US, `2 PM, 1/2/2026` in Spain) Excel makes a
-  number that is no date the text means, and xlio keeps the text (captures `region_keys_ends_en`,
+  en-US a comma may stand before a date (`2 PM, 1/2/2026`). A known deviation
+  (`QUIRKS.md`, "An hour, the decimal separator and a date are a text"): of `2 PM. 1/2/2026` in
+  en-US and `2 PM, 1/2/2026` in Spain Excel makes a number that is no date the text means, and xlio
+  keeps the text (captures `region_keys_ends_en`,
   `region_keys_ends_de`, `region_keys_ends_es`).
 - A month and its year or day may have a slash between them, and a slash or a hyphen a space on each
   side: `Mar/2026`, `Mar/26`, `5 - Mar - 2026` and `1 / 2 / 2026` were kept as text. A number that is
@@ -103,8 +104,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A save could silently damage a sheet with form controls, and Excel's repair of such a file empties
   the sheet.** Unhiding or resetting rows below the sheet's last row (`xlio.edit`'s `set_rows` with
   only `hidden=False`, or `reset_rows`) took the `<xdr:row>` tags out of the controls' places in the
-  sheet, one for each such row, up to two for each control. 0.9.0, 0.10.0, 0.11.0 and 0.12.0 do so;
-  0.8.0 does not. Excel for Windows and Excel for Mac find a problem in such a file, even with a
+  sheet, one for each such row, up to two for each control. 0.9.0, 0.10.0, 0.10.1, 0.11.0 and
+  0.12.0 do so; 0.8.0 does not. Excel for Windows and Excel for Mac find a problem in such a file, even with a
   single tag gone, and offer to repair it: the repaired sheet has none of its cells and none of its
   controls (captures `control_rows` and `control_rows_repair`, on both platforms). To recognize such
   a file: in the sheet's part, the `<controls>` hold fewer `<xdr:row>` than `<xdr:col>`. Its cells are

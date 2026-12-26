@@ -38,7 +38,9 @@ repair.
   box in its group's), form controls (both copies: the VML shape and the control's properties),
   notes and threaded comments, charts (their groups, series with the data they read and its caches,
   axes, titles, legend, trendlines, error bars, colors and markers, each setting the file leaves out
-  given as Excel shows it), and every element it does not model, listed. `check` tells whether
+  given as Excel shows it), and every element it does not model, listed. A binary workbook
+  (`.xlsb`) is read as the xlsx file of the same workbook, checked against pairs Excel saved on both
+  platforms; `patch` and `xlio.edit` refuse it. `check` tells whether
   Excel would open a file without a repair,
   chart parts aside, which it does not read.
 - `patch` changes cells, cached results and array fills, as Excel's save writes them: text goes to
@@ -76,7 +78,8 @@ repair.
 - These three read a text as Excel does in en-US, or under the settings of another region given as
   `regional_settings=`: any object with the fields they are read by, each filled in (the separators,
   the short and long dates, the months' names and the others `convert_text` lists). Captured under
-  Germany's settings; formulas and number formats come out in English, as a file stores them.
+  the settings of Germany, Spain and Mexico, `read_fixed_width` under en-US's alone; formulas and
+  number formats come out in English, as a file stores them.
 
 Python 3.11 or later. The source is at <https://github.com/sheetmill/xlio>.
 

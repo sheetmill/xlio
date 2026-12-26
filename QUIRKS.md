@@ -135,3 +135,13 @@ are no date of its data, the same on both platforms (capture `pivot_refresh`, ca
 `1899-12-31T03:45:03` and `1899-12-31T01:30:04` for dates of 2024 and 2025 among numbers), by no
 rule found; xlio writes them as for a field of dates alone (the earliest date, and the latest, a day
 later when it is a whole day).
+
+### An hour, the decimal separator and a date are a text
+
+In the reader (`read_csv`, `read_fixed_width`) and `convert_text`; captures `region_keys_ends_en`,
+`region_keys_ends_de` and `region_keys_ends_es`, and those pasted and opened (`region_paste_ends_*`,
+`region_csv_ends_*`), both platforms. Of an hour with its half of the day, the region's decimal
+separator and a date (`2 PM. 1/2/2026` in en-US, `2 PM, 1/2/2026` in Spain, `2 PM, 1.2.2026` in
+Germany) Excel makes a number that is no date the text means: 95764.27, a day of 2162, in the format
+`mm:ss.0`. xlio keeps the text. With another mark that may stand there the same words are the date
+and its time, in Excel and here: `2 PM, 1/2/2026` in en-US, `2 PM. 1.2.2026` in Germany.

@@ -12,7 +12,7 @@ license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Ethan Post" }]
 requires-python = ">=3.11"
 dependencies = []
-keywords = ["excel", "xlsx", "xlsm", "spreadsheet", "reader", "writer", "ooxml"]
+keywords = ["excel", "xlsx", "xlsm", "xlsb", "spreadsheet", "reader", "writer", "ooxml"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",

@@ -3,10 +3,9 @@
 Every rule here is one the captures ``text``, ``text_launch_*``, ``text_extra``, ``text_forms``,
 ``text_limits`` and ``csv_open`` (with its Windows twin, ``tests/captures/windows/``) show,
 unless its comment says it is not captured, and those of other regions the captures
-``region_csv_de``, ``region_csv_en`` and ``region_csv_iso``. The file
-becomes a one-sheet workbook package built by xlio (in memory, or in a temporary file past
-8 MiB) and read by :func:`xlio.open`, so a text file and an xlsx file give the same
-:class:`~xlio.Workbook`.
+``region_csv_*`` show. The file becomes a one-sheet workbook package built by xlio (in memory,
+or in a temporary file past 8 MiB) and read by :func:`xlio.open`, so a text file and an xlsx
+file give the same :class:`~xlio.Workbook`.
 """
 
 from __future__ import annotations
@@ -1004,7 +1003,8 @@ def read_fixed_width(
             ``list_separator``, ``short_date``, ``long_date``, ``am_pm``, ``month_names``,
             ``short_month_names``, ``currency``, ``currency_pattern``,
             ``negative_currency_pattern``, ``two_digit_year_max``), each filled in, as for
-            :func:`read_csv`; ``None`` is en-US.
+            :func:`read_csv`; ``None`` is en-US. Captured under en-US's alone: another region's are
+            read by the rules of a CSV field.
 
     Returns:
         The workbook, built by xlio as :func:`read_csv` builds one.

@@ -1049,8 +1049,8 @@ class Sheet:
         past the drawing's highest and its name ``Chart N``, N one less than the id, as Excel
         numbers a drawing's objects (``tests/files/excel/drawings.xlsx``); Excel opens such a
         workbook without a repair and keeps the frame, and the style and colors parts Excel
-        saved with each of :func:`xlio.chart_template`'s first five kinds, column, bar, line,
-        pie and scatter (capture ``chart_add``, both platforms; the other four kinds are not
+        saved with each of :func:`xlio.chart_template`'s column, bar, line, pie and scatter charts
+        (capture ``chart_add``, both platforms; the area, doughnut, radar and stock charts are not
         recorded so).
         The chart's caches are those its bytes hold; :meth:`Package.chart` with the returned
         ``part`` changes them, and the rest of the chart, in the same edit.
