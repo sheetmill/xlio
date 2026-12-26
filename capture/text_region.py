@@ -7,12 +7,15 @@
 
 Regions (:data:`REGIONS`): ``de``, Germany's settings; ``en``, en-US, the control; ``iso``,
 Germany's with the short date ``yyyy-MM-dd`` (Windows only); ``es``, Spain's; ``mx``, Mexico's.
-``es`` and ``mx`` have the same inputs, with Spanish names and marks. ``spaced``, en-US's
-settings with the marks ``a. m.`` and ``p. m.``, ordinary spaces in them (Mac only), has inputs of
-its own: times whose mark holds an ordinary space or either no-break space. A Windows job names its
-region in its manifest; on the Mac, Excel is started under the region by whoever runs this script,
-who gives the settings in ``CAPTURE_LOCALE``, copied into the header. The language of Excel stays
-English.
+``es`` and ``mx`` have the same inputs, with Spanish names and marks. Those of :data:`ALONE` have
+inputs of their own. Times whose mark for the half day holds an ordinary space or either no-break
+space: ``spaced``, en-US's settings with the marks ``a. m.`` and ``p. m.``, ordinary spaces in them
+(Mac only), and on Windows alone ``ar`` and ``co``, Argentina's and Colombia's with a narrow
+no-break space in them, and ``vorm``, Mexico's with the marks ``vorm.`` and ``nachm.``. Hours alone,
+months with a year or a day after a slash, and codes that look like them: ``times_en`` and
+``times_de``, en-US's settings and Germany's. A Windows job names its region in its manifest; on the
+Mac, Excel is started under the region by whoever runs this script, who gives the settings in
+``CAPTURE_LOCALE``, copied into the header. The language of Excel stays English.
 
 Routes: ``keys`` types each input into its cell in edit mode, ending with Enter; ``paste`` pastes it
 at the cell with Ctrl+V (Command+V); ``csv`` opens files as a person does (``Workbooks.Open`` with
@@ -46,6 +49,11 @@ from capture.paths import write_capture
 from capture.probe import CAPTURES, CONTAINER, excel_version
 from capture.text_entry import TARGETS, Input, _osascript, _quoted, _stopped, escape
 
+_LATIN = {
+    "sList": ";", "sDecimal": ",", "sThousand": ".", "sCurrency": "$", "iCurrency": "2",
+    "iNegCurr": "9", "sLongDate": "dddd, d 'de' MMMM 'de' yyyy", "sDate": "/", "iDate": "1",
+    "s1159": "a.\u202fm.", "s2359": "p.\u202fm.",
+}  # fmt: skip
 REGIONS: dict[str, dict[str, object]] = {
     "de": {"region": "de-DE"},
     "en": {},
@@ -54,6 +62,17 @@ REGIONS: dict[str, dict[str, object]] = {
     "es": {"region": "es-ES"},
     "mx": {"region": "es-MX"},
     "spaced": {},
+    "ar": {"regional_settings": {
+        "LocaleName": "es-AR", "iCountry": "54", **_LATIN, "sShortDate": "d/M/yyyy",
+        "sTimeFormat": "HH:mm:ss", "iFirstDayOfWeek": "0",
+    }},
+    "co": {"regional_settings": {
+        "LocaleName": "es-CO", "iCountry": "57", **_LATIN, "sShortDate": "d/MM/yyyy",
+        "sTimeFormat": "h:mm:ss\u202ftt", "iFirstDayOfWeek": "6",
+    }},
+    "vorm": {"region": "es-MX", "regional_settings": {"s1159": "vorm.", "s2359": "nachm."}},
+    "times_en": {},
+    "times_de": {"region": "de-DE"},
 }  # fmt: skip
 ROUTES = ("keys", "paste", "csv")
 GENERAL = [
@@ -160,22 +179,66 @@ HALF_DAYS = [
     *(f"1:45{space}PM" for space in _SPACES[1:]),
 ]  # fmt: skip
 """Times with marks for the half days, by the space in them and before them."""
+OTHER_MARKS = ["1:45 nachm.", "1:45 vorm.", "1:45 nachm", "1:45 pm", "1:45 p", "1:45 AM"]
+_MARKS = ("AM", "PM", "am", "pm", "a", "p", "P", "a.", "p.", "A.M.", "P.M.")
+TIMES = [
+    # an hour alone, and codes that look like one
+    *(f"2{space}{mark}" for mark in _MARKS for space in (" ", "")),
+    "0 AM", "0 PM", "0 a", "12 AM", "12 PM", "12 a", "12 p", "13 PM", "13 p", "24 PM", "24 a",
+    "11 p", "02 PM", "012 PM", "2  PM", "5 A", "12 P", "7a", "3 B", "5A", "12P", "10 p", "10p",
+    "A 5", "5 a b", "2 P M", "2 x", "1.5 PM", "2,000 PM", "-2 PM", "+2 PM",
+    # with minutes
+    "2:30 PM", "2:30PM", "2:30pm", "2:30 p", "2:30p", "2:30 P", "2:30 a", "2:30a", "2:30 p.",
+    "2:30 p.m.", "2:30 x", "2:30  PM", "2:3 PM", "2:3 p", "2:3p", "2: PM", "2:30:15 PM",
+    "2:30:15PM", "2:30:15 p", "2:30:15p", "14:30 PM", "14:30 p", "0:30 PM", "0:30 a", "12:30 a",
+]  # fmt: skip
+_MONTH_FORMS = [
+    "{m}/2026", "{m}/26", "2026/{m}", "26/{m}", "5/{m}", "5/{m}/2026", "5/{m}/26", "{m}/5",
+    "{m}/5/2026", "2026/{m}/5", "2026-{m}-5", "{l}/2026", "5/{l}", "5/{l}/2026", "{m} / 2026",
+    "5 / {m} / 2026", "5/{m}-2026", "5-{m}/2026", "5/{m} 2026", "5 {m}/2026", "5-{m} 2026",
+    "5 {m}-2026", "2026-{m}", "2026 {m}", "{m}/0", "{m}/00", "{m}/1", "{m}/13", "{m}/32", "{m}/99",
+    "32/{m}", "5/{m}/2026 14:30", "{m}/2026 14:30",
+]  # fmt: skip
+_DATED = [
+    "{d} 2 PM", "{d} 2PM", "{d} 2 p", "{d} 2p", "{d} 2:30 p", "{d} 2:30p", "{d} 2:30PM",
+    "{d} 13 PM", "{d} 2:3", "2 PM {d}", "2PM {d}", "2 p {d}", "2:30 PM {d}", "2:30 p {d}",
+    "5-{m}-2026 2 PM", "5/{m}/2026 2 PM", "{m}/2026 2 PM", "2 PM 5-{m}-2026",
+]  # fmt: skip
+
+
+def _times(date: str, short: str, long: str) -> list[str]:
+    return [*TIMES, *(x.format(d=date, m=short, l=long) for x in (*_MONTH_FORMS, *_DATED))]
+
+
+_LIKE_TIMES = {
+    "percent": ["2 PM", "2:30PM"], "date": ["2 PM", "2:30PM"], "fixed2": ["2 PM"], "text": ["2 PM"],
+}  # fmt: skip
 SAVED = ("type", "value", "formula", "format_id", "number_format", "quote_prefix", "box")
 """What a saved copy stores in an input's cell, and whether Excel asked something first."""
 
 
+ALONE = {
+    "spaced": HALF_DAYS,
+    **{key: [*HALF_DAYS, *OTHER_MARKS] for key in ("ar", "co", "vorm")},
+    "times_en": _times("1/2/2026", "Mar", "March"),
+    "times_de": _times("1.2.2026", "Mrz", "März"),
+}
+"""The regions with inputs of their own, whose CSV route opens these texts alone."""
+
+
 def general(region: str) -> list[str]:
     """The texts entered into General cells, and the fields of the CSV route's first file."""
-    if region == "spaced":
-        return HALF_DAYS
+    if region in ALONE:
+        return ALONE[region]
     return SPANISH if region in ("es", "mx") else GENERAL
 
 
 def inputs(region: str = "de") -> list[Input]:
     """Every input of a region, its target format and its cell."""
-    formatted = SPANISH_FORMATTED if region in ("es", "mx") else FORMATTED
-    if region == "spaced":
-        formatted = {}
+    if region in ALONE:
+        formatted = _LIKE_TIMES if region.startswith("times_") else {}
+    else:
+        formatted = SPANISH_FORMATTED if region in ("es", "mx") else FORMATTED
     pairs = [("general", t) for t in general(region)]
     pairs += [(target, t) for target, texts in formatted.items() for t in texts]
     return [
@@ -216,7 +279,7 @@ def files(region: str = "de") -> dict[str, tuple[str, bytes]]:
     out["sep utf-8 mark"] = mark + f"sep=|\r\n{body}".encode()
     out["sep utf-16-le mark"] = b"\xff\xfe" + f"sep=|\r\n{body}".encode("utf-16-le")
     out["sep alone"] = b"sep=|"
-    if region == "spaced":  # the texts alone
+    if region in ALONE:
         out = {"fields": out["fields"]}
     return {case: (f"xlio_region_{k:02d}.csv", data) for k, (case, data) in enumerate(out.items())}
 
@@ -458,8 +521,8 @@ def _mac_files(region: str) -> list[str]:
 def mac(region: str, routes: str) -> None:
     """The routes (all when none is named) in Excel for Mac, already started under ``region``."""
     given = os.environ.get("CAPTURE_LOCALE")
-    if region == "iso" or given is None:
-        sys.exit("the regions are de, en, es, mx and spaced, the settings given in CAPTURE_LOCALE")
+    if region in ("iso", "ar", "co", "vorm") or given is None:
+        sys.exit("not a region of the Mac's runs, or no settings given in CAPTURE_LOCALE")
     refuse_open_workbooks()
     version, edition = excel_version(), edition_line()
     CONTAINER.mkdir(parents=True, exist_ok=True)
@@ -490,12 +553,12 @@ def cases(region: str) -> None:
 
 if __name__ == "__main__":
     cli.main(__doc__, {
-        "cases": (cases, ["region=de|en|iso|es|mx|spaced"], "list the inputs"),
-        "write": (write, ["route=keys|paste|csv", "region=de|en|iso|es|mx", "job_id",
+        "cases": (cases, ["region"], "list the inputs"),
+        "write": (write, ["route=keys|paste|csv", "region", "job_id",
                           "out:path"],
                   "write a route's Windows job"),
-        "read": (read, ["route=keys|paste|csv", "region=de|en|iso|es|mx", "job:path",
+        "read": (read, ["route=keys|paste|csv", "region", "job:path",
                         "result:path"],
                  "read a route's result"),
-        "mac": (mac, ["region=de|en|es|mx|spaced", "routes*"], "run the routes in Excel for Mac"),
+        "mac": (mac, ["region", "routes*"], "run the routes in Excel for Mac"),
     })  # fmt: skip
