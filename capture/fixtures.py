@@ -734,7 +734,8 @@ REWRITES: dict[str, Callable[[bytes], bytes]] = {
 def strip(data: bytes) -> bytes:
     """Excel's copy without ``x15ac:absPath`` and ``cp:lastModifiedBy``; stops if a path is left.
 
-    Every other account it names is recorded as anonymous (``capture/identity.py``).
+    Every other account it names is recorded as anonymous (``capture/identity.py``), and a printer's
+    name is blank in its settings.
     """
     out = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w") as dst:
@@ -743,6 +744,8 @@ def strip(data: bytes) -> bytes:
             body = src.read(info)
             if binary and binary_parts.holds_records(info.filename):
                 body = binary_parts.cleaned(info.filename, body)
+            if binary_parts.printer_settings(info.filename):
+                body = binary_parts.without_device(body)
             body = re.sub(rb"<x15ac:absPath\b[^>]*/>", b"", body)
             body = re.sub(rb"<cp:lastModifiedBy>[^<]*</cp:lastModifiedBy>", b"", body)
             body = re.sub(rb"<cp:lastModifiedBy\s*/>", b"", body)

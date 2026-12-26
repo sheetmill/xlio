@@ -13,6 +13,7 @@ are UTF-16 text inside records, which a search for the text itself passes over.
 from __future__ import annotations
 
 import io
+import re
 import struct
 import zipfile
 from collections.abc import Collection, Iterator
@@ -36,6 +37,27 @@ REFRESHED = "user"
 def narrowed(data: bytes) -> list[bytes]:
     """``data`` with every other byte left out, from either start: its UTF-16 text as ASCII."""
     return [data[0::2], data[1::2]]
+
+
+_DEVICE = 64
+"""The bytes of the device name that begins Windows's printer settings (``DEVMODEW``)."""
+
+
+def printer_settings(name: str) -> bool:
+    """Whether a part holds a printer's settings."""
+    return re.search(r"(?:^|/)printerSettings[^/]*\.bin$", name) is not None
+
+
+def device(settings: bytes) -> str:
+    """The name of the printer that Windows's settings of one begin with, ``""`` for none."""
+    return settings[:_DEVICE].decode("utf-16-le", "replace").partition("\0")[0]
+
+
+def without_device(settings: bytes) -> bytes:
+    """A printer's settings with its name blank: a network printer's says whose it is."""
+    if settings.lstrip()[:1] == b"<":
+        raise SystemExit("a printer's settings in XML (a Mac's), whose names are not blanked")
+    return bytes(min(_DEVICE, len(settings))) + settings[_DEVICE:]
 
 
 def _wide(data: bytes, at: int = 0) -> str:

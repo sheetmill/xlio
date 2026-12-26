@@ -45,12 +45,20 @@ def test_a_probe_does_not_write_a_row_with_a_path(tmp_path, planted):
 
 # Accounts ---------------------------------------------------------------------------------------
 
+import io  # noqa: E402
 import re  # noqa: E402
 import subprocess  # noqa: E402
 import zipfile  # noqa: E402
 
 from capture import archives  # noqa: E402
-from capture.binary_parts import narrowed, people  # noqa: E402
+from capture.binary_parts import (  # noqa: E402
+    device,
+    narrowed,
+    people,
+    printer_settings,
+    without_device,
+)
+from capture.fixtures import strip  # noqa: E402
 from capture.identity import ANONYMOUS, allowed, anonymous, identities  # noqa: E402
 from capture.paths import LOGIN  # noqa: E402
 
@@ -85,6 +93,29 @@ def test_a_committed_workbook_names_no_account(path):
     for part, text in _xml_parts(path):
         for field, value in identities(text):
             assert allowed(field, value), (path.name, part, field)
+
+
+PRINTERS = {"", "PDFwriter"}
+"""The device names a committed workbook may hold: none, and that of a driver of no one's."""
+
+
+@pytest.mark.parametrize("path", WORKBOOKS, ids=[p.name for p in WORKBOOKS])
+def test_a_committed_workbook_names_no_printer(path):
+    with zipfile.ZipFile(path) as z:
+        found = {device(z.read(n)) for n in z.namelist() if printer_settings(n)}
+    assert found <= PRINTERS
+
+
+def test_a_printer_s_name_is_blanked_when_a_workbook_is_stripped():
+    settings = "\\\\office\\Copier 2".encode("utf-16-le").ljust(64, b"\0") + b"the rest"
+    held = io.BytesIO()
+    with zipfile.ZipFile(held, "w") as z:
+        z.writestr("xl/workbook.xml", "<workbook/>")
+        z.writestr("xl/printerSettings/printerSettings1.bin", settings)
+    with zipfile.ZipFile(io.BytesIO(strip(held.getvalue()))) as z:
+        kept = z.read("xl/printerSettings/printerSettings1.bin")
+    assert device(settings) not in PRINTERS
+    assert kept == bytes(64) + b"the rest" == without_device(settings)
 
 
 def _git(key: str) -> str:
