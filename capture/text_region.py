@@ -16,8 +16,8 @@ Hours alone, months with a year or a day after a slash, and codes that look like
 and ``times_de``, en-US's settings and Germany's, with ``more_en`` and ``more_mx`` beside them;
 what may close a mark: ``ends_en``, ``ends_de`` and ``ends_es``, Spain's. A Windows job names its
 region in its manifest; on the Mac, Excel is started under the region by whoever runs this script,
-who gives the settings in ``CAPTURE_LOCALE``, copied into the header. The language of Excel stays
-English.
+who gives the settings in ``CAPTURE_LOCALE`` (``chart_theme_version.regional_settings`` says how
+each is read), copied into the header. The language of Excel stays English.
 
 Routes: ``keys`` types each input into its cell in edit mode, ending with Enter; ``paste`` pastes it
 at the cell with Ctrl+V (Command+V); ``csv`` opens files as a person does (``Workbooks.Open`` with
@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any
 
 from capture import cli
+from capture.chart_theme_version import regional_settings
 from capture.csv_job import COLUMNS, REQUIRES, _open_on_the_mac
 from capture.csv_job import rows as csv_rows
 from capture.edition import edition_line
@@ -559,8 +560,7 @@ def _mac_files(region: str) -> list[str]:
 
 def mac(region: str, routes: str) -> None:
     """The routes (all when none is named) in Excel for Mac, already started under ``region``."""
-    given = os.environ.get("CAPTURE_LOCALE")
-    if region in ("iso", "ar", "co", "vorm") or given is None:
+    if region in ("iso", "ar", "co", "vorm") or not os.environ.get("CAPTURE_LOCALE"):
         sys.exit("not a region of the Mac's runs, or no settings given in CAPTURE_LOCALE")
     refuse_open_workbooks()
     version, edition = excel_version(), edition_line()
@@ -577,7 +577,7 @@ def mac(region: str, routes: str) -> None:
             f"Excel {version} for Mac",
             edition,
             "# locale (the regional settings Excel ran under, as given in CAPTURE_LOCALE): "
-            + json.dumps(json.loads(given), sort_keys=True, ensure_ascii=False),
+            + regional_settings(),
             f"# captured: {datetime.date.today()}; method: route {route} in Excel for Mac in "
             f"{time.monotonic() - started:.0f} s, each saved .xlsx copy read for what it stores",
         ], lines)  # fmt: skip

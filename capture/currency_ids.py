@@ -27,6 +27,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
 from capture import cli
+from capture.chart_theme_version import regional_settings
 from capture.csv_job import REQUIRES
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
@@ -215,8 +216,7 @@ def _shown() -> list[list[str]]:
 
 def mac(region: str) -> Path:
     """The Mac capture, in Excel already started under ``region``."""
-    given = os.environ.get("CAPTURE_LOCALE")
-    if given is None:
+    if not os.environ.get("CAPTURE_LOCALE"):
         sys.exit("the settings Excel runs under are given in CAPTURE_LOCALE")
     refuse_open_workbooks()
     version = excel_version()
@@ -250,7 +250,7 @@ def mac(region: str) -> Path:
         f"Excel {version} for Mac",
         edition_line(),
         "# locale (the regional settings Excel ran under, as given in CAPTURE_LOCALE): "
-        + json.dumps(json.loads(given), sort_keys=True, ensure_ascii=False),
+        + regional_settings(),
         f"# captured: {datetime.date.today()}; method: each source opened, two amounts typed, "
         "saved as a copy through AppleScript; the cells read before and after, and the copy",
     ], lines)  # fmt: skip

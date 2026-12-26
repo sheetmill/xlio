@@ -139,11 +139,27 @@ def windows_write(job_id: str, out: Path, suite: str = SUITE) -> Path:
 def regional_settings() -> str:
     """macOS's regional settings, as whoever runs the script gives them in ``CAPTURE_LOCALE``.
 
-    The variable holds a JSON object of the Mac's settings as Foundation gives them to Excel: the
-    locale (``name``), its date patterns short to full in ICU's syntax, its separators, the first
-    weekday, the preferred languages and the overrides System Settings writes. The header copies
-    it without a ``time_zone`` field, which shows where the machine is and which no capture of
-    this suite depends on; ``not given`` where the variable is not set.
+    The variable holds a JSON object of the Mac's settings as Foundation gives them to Excel, which
+    a script in JavaScript (``osascript -l JavaScript``) can read before Excel starts:
+
+    - ``name``: ``NSLocale.currentLocale``'s ``localeIdentifier``;
+    - ``short_date``, ``medium_date``, ``long_date``, ``full_date``: the ``dateFormat`` of an
+      ``NSDateFormatter`` with that ``dateStyle`` (1 to 4) and no time, in ICU's syntax, which
+      ``pattern_syntax`` names;
+    - ``decimal``, ``thousands``: an ``NSNumberFormatter``'s ``decimalSeparator`` and
+      ``groupingSeparator``, its style decimal;
+    - ``first_weekday``: ``NSCalendar.currentCalendar``'s, 1 for Sunday;
+    - ``languages``: the user default ``AppleLanguages``;
+    - ``overrides``: what System Settings writes over the locale's own, ``null`` where nothing:
+      the defaults ``AppleICUDateFormatStrings`` (``date_formats``), ``AppleICUNumberSymbols``
+      (``number_symbols``) and ``AppleFirstWeekday`` (``first_weekday``).
+
+    A run under another region's settings has three more: ``region``, the one set for the run;
+    ``regional_settings``, the defaults set beside it, by name; and ``excel``, what Excel itself
+    answers to AppleScript's ``get international``, by the name of each value.
+
+    The header copies the object without a ``time_zone`` field, which shows where the machine is
+    and which no capture depends on; ``not given`` where the variable is not set.
     """
     given = os.environ.get("CAPTURE_LOCALE")
     if not given:

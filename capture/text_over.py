@@ -23,6 +23,7 @@ import time
 from pathlib import Path
 
 from capture import cli
+from capture.chart_theme_version import regional_settings
 from capture.csv_job import REQUIRES
 from capture.edition import edition_line
 from capture.excel import refuse_open_workbooks
@@ -116,8 +117,7 @@ def read(route: str, region: str, job: Path, result: Path) -> Path:
 
 def mac(region: str, routes: str) -> None:
     """The routes (both when none is named) in Excel for Mac, already started under ``region``."""
-    given = os.environ.get("CAPTURE_LOCALE")
-    if given is None:
+    if not os.environ.get("CAPTURE_LOCALE"):
         sys.exit("the settings are given in CAPTURE_LOCALE")
     refuse_open_workbooks()
     version, edition = excel_version(), edition_line()
@@ -129,7 +129,7 @@ def mac(region: str, routes: str) -> None:
             f"# suite: {name} (capture/text_over.py mac {region}); Excel {version} for Mac",
             edition,
             "# locale (the regional settings Excel ran under, as given in CAPTURE_LOCALE): "
-            + json.dumps(json.loads(given), sort_keys=True, ensure_ascii=False),
+            + regional_settings(),
             f"# captured: {datetime.date.today()}; method: route {route} in Excel for Mac in "
             f"{time.monotonic() - started:.0f} s, the saved .xlsx copy read for what it stores",
         ], lines)  # fmt: skip

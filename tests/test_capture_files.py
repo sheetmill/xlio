@@ -20,6 +20,11 @@ def test_a_capture_holds_no_path(path):
         assert HOME_PATH.search(line) is None, (path.name, number)
 
 
+@pytest.mark.parametrize("path", CAPTURES, ids=[p.name for p in CAPTURES])
+def test_a_capture_does_not_say_where_the_machine_is(path):
+    assert b'"time_zone"' not in path.read_bytes()
+
+
 @pytest.mark.parametrize(
     "planted",
     [

@@ -46,7 +46,8 @@ once no run is going, read its ``owner`` file and remove the directory
 Prints a line per check (pass or fail, seconds, the last summary line of its log), then the
 wall-clock time against the sum of the checks' own times, writes the same lines to
 ``<work>/summary.txt``, and exits 1 if any check failed. Each check is stopped after
-``--timeout`` seconds, a Linux one after ``--linux-timeout``.
+``--timeout`` seconds, a Linux one after ``--linux-timeout``. A run stopped by a time limit, Ctrl+C
+or a termination signal removes its Linux containers.
 """
 
 from __future__ import annotations
@@ -62,6 +63,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -81,6 +83,7 @@ class Check:
     script: str  # run by bash with pipefail, in cwd
     cwd: Path
     env: dict[str, str] | None = None
+    container: str = ""  # the Docker container the script runs, by name
 
 
 @dataclass
@@ -121,11 +124,19 @@ def run(check: Check, logs: Path, timeout: float) -> Result:
         except subprocess.TimeoutExpired:
             out.write(f"\ntimed out after {timeout:.0f} s\n")
             ok = False
+        finally:
+            remove_container(check)
     seconds = time.monotonic() - start
     lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
     matched = [line for line in lines if SUMMARY.search(line)]
     summary = (matched or lines or [""])[-1].strip()
     return Result(check.name, ok, seconds, summary[:150])
+
+
+def remove_container(check: Check) -> None:
+    """Stop and remove a check's container: ending its ``docker run`` leaves it running."""
+    if check.container:
+        subprocess.run(["docker", "rm", "-f", check.container], capture_output=True, check=False)
 
 
 def export(ref: str, into: Path) -> None:
@@ -188,11 +199,13 @@ def checks(args: argparse.Namespace, work: Path, src: Path, dist: Path) -> list[
             '"import sys, platform; print(sys.version.split()[0], platform.machine())" && '
             "uv run --no-sync pytest -q -p no:cacheprovider --tier slow -o faulthandler_timeout=300"
         )
+        container = f"xlio-checks-{version}-{os.getpid()}"
         out.append(Check(
             f"linux-{version}",
-            f"git -C {HERE} archive {args.ref} | docker run -i --rm --platform linux/amd64 "
-            f"{image} bash -c '{inner}'",
+            f"git -C {HERE} archive {args.ref} | docker run -i --rm --name {container} "
+            f"--platform linux/amd64 {image} bash -c '{inner}'",
             work,
+            container=container,
         ))  # fmt: skip
     for given in args.consumer:
         spec, *needed = given.split("+")
@@ -369,8 +382,11 @@ def main(argv: list[str] | None = None) -> int:
                   flush=True)  # fmt: skip
             return r
 
+        stopped = threading.Event()
+
         def in_turn() -> list[Result]:  # the Linux versions one after another
-            return [report(run(c, logs, args.linux_timeout)) for c in linux]
+            return [report(run(c, logs, args.linux_timeout)) for c in linux
+                    if not stopped.is_set()]  # fmt: skip
 
         def alone(check: Check) -> list[Result]:
             return [report(run(check, logs, args.timeout))]
@@ -380,8 +396,14 @@ def main(argv: list[str] | None = None) -> int:
             futures = [pool.submit(alone, c) for c in others]
             if linux:
                 futures.append(pool.submit(in_turn))
-            for future in concurrent.futures.as_completed(futures):
-                results.extend(future.result())
+            try:
+                for future in concurrent.futures.as_completed(futures):
+                    results.extend(future.result())
+            except BaseException:  # stopped: the containers too, which outlive their clients
+                stopped.set()
+                for check in linux:
+                    remove_container(check)
+                raise
     wall = time.monotonic() - start
     total = sum(r.seconds for r in results)
     last = f"wall clock {wall:.0f} s; the checks' own times sum to {total:.0f} s; logs in {logs}"
