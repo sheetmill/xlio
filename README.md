@@ -49,8 +49,7 @@ xlio is part of the [sheetmill](https://github.com/sheetmill) project, with
   given as Excel shows it), and every element it does not model, listed. A binary workbook
   (`.xlsb`) is read as the xlsx file of the same workbook, checked against pairs Excel saved on both
   platforms; `patch` and `xlio.edit` refuse it. `check` tells whether
-  Excel would open a file without a repair,
-  chart parts aside, which it does not read.
+  Excel would open a file without a repair, chart parts aside, which it does not read.
 - `patch` changes cells, cached results and array fills, as Excel's save writes them: text goes to
   the shared strings, each error is written as Excel writes it (the newer ones as `#VALUE!` with a
   rich value), an edited sheet's `<dimension>` is kept current and rows its edits empty are

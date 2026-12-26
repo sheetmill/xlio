@@ -686,7 +686,8 @@ def _capture(
         "# locale (macOS's regional settings, as given in CAPTURE_LOCALE): " + regional_settings(),
         f"# captured: {datetime.date.today()}; method: each source built by "
         "capture/binary_twins.py, opened once and saved in both formats through AppleScript "
-        "(save_twins.applescript), its parts then stored uncompressed",
+        "(save_twins.applescript); its parts then stored uncompressed (capture/archives.py), the "
+        "SHA-256 of the file so stored",
         "case\tkind\tfile\tvalue",
     ]
     path = CAPTURES / f"{suite}.tsv"

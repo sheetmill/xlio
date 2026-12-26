@@ -615,7 +615,7 @@ def test_a_binary_workbook_is_not_edited_or_patched(tmp_path):
         (b.sheet(b"", b.row(0)), "outside the sheet's cells"),
         (b.sheet(b.row(1_048_576)), "row 1048577 is off the sheet"),
         (b.sheet(b.row(0) + b.number(16_384, 1.0)), "column 16385 is off the sheet"),
-        (b.sheet(b.row(0) + b.number(0, float("nan"))), "a number that is none"),
+        (b.sheet(b.row(0) + b.number(0, float("nan"))), "a number that is not finite"),
         (b.sheet(b.row(0) + b.cell(3, 0, b"\x63")), "error 99"),
         (b.sheet(b.row(0) + b.cell(7, 0, b"\0\0\0\0")), "no shared string"),
         (b.sheet(b.row(0) + b.number(0, 1.0, 9)), "past its table"),

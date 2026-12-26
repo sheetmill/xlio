@@ -244,7 +244,7 @@ def _number(s: str, keep: bool, rules: Rules = EN_US) -> Value | None:
         if value in (float("inf"), float("-inf")) or (
             value == 0 and _fifteen(s.lower().split("e")[0]) != 0
         ):
-            return "str", written, 11  # out of a double's range: text, with the format (text)
+            return "str", written, 11  # out of a double's range: text, formatted (capture text)
         if value != 0 and abs(value) < 2.2250738585072014e-308:
             return "str", written, 11
         if keep:  # "Don't Convert": an exponent form in range stays text (capture text_launch_dont)

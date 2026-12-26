@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+**Files saved by 0.9.0 to 0.12.0 may be damaged:** unhiding or resetting rows below the last row of
+a sheet with form controls lost rows of the controls' places, and Excel's repair of such a file
+empties the sheet. `xlio.check` now finds such a file, and it can be mended (the first entry under
+Fixed).
+
+A dependent pinned to `xlio==0.12.*` moves to `xlio==0.13.*` to use what is added below: binary
+workbooks (`.xlsb`) read, texts read by a region's settings, and a region's currency formats in an
+edit. These changes can touch its code or results: `CsvOptions().delimiter` is `None` where it was
+`","`; `xlio.check` refuses the damaged files above (Changed). `2:30PM`, without its space, is a
+text and no longer a time; `=SUM(1;2)` and other texts that gave formulas stay texts; many texts that
+stayed texts are numbers, dates or times, in CSV files above all; and a text entered over a number
+format keeps or changes that format as in Excel (Fixed).
+
 ### Added
 - `xlio.open` and `xlio.check` read binary workbooks (`.xlsb`), as the xlsx file of the same
   workbook reads: sheets with their names and states, every kind of cell, formulas (shared, array
@@ -15,37 +28,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ranges, calculation settings, the metadata of dynamic arrays and rich values, and styles in full
   (number formats, fonts, fills, borders, alignment, protection, named styles, differential formats,
   table styles, palette). Checked against the `.xlsx` Excel saved of the same workbooks, on both
-  platforms (captures `binary_twins`, `windows_twins`). The parts are converted as they are read, so memory stays flat, and what is read
-  and what it becomes both count against `ReadLimits`. A sheet's layout is read too: row and column
-  sizes, outlines, views, panes and selections, tab colors, page setup, headers and footers, breaks,
-  sheet and workbook protection, and the workbook's windows; and so are conditional formats and data
-  validation, those of Excel 2010 included, hyperlinks, filters and sorts, tables, notes and threaded
-  comments, sparklines, links to other workbooks with the values kept of them, and the styles of
-  slicers and timelines. Drawings, charts and pictures, which such a file holds as an xlsx file does,
-  are read as an xlsx file's are. Pivot tables are read with their fields, lines, filters, formats, calculated
-  fields and items, and their caches with the records; so are slicers, of pivot tables and of tables,
-  and timelines (capture `binary_pivots`). What is not read (scenarios, custom views, embedded objects
-  and others, on the documentation's page on binary workbooks) is listed in `Sheet.unparsed`,
-  `Workbook.unparsed` and the others by the path an xlsx file has it at and how many there are: an
-  extension with its first record's type and, where known, its URI, a formula with its cells. What is read by the format's
-  specification alone, no file of Excel's confirming it, is listed on that page too.
-  `xlio.edit` and `xlio.patch` refuse a binary workbook, as before.
-- `Workbook.format`: `"xlsx"` or `"xlsb"`, the kind of file that was opened, by what it holds and not
-  by its name. A macro-enabled file or a template is `"xlsx"`, and `Workbook.kind` tells it apart.
+  platforms (captures `binary_twins`, `windows_twins`). The parts are converted as they are read,
+  and what is read and what it becomes both count against `ReadLimits`. A sheet's layout is read
+  too: row and column sizes, outlines, views, panes and selections, tab colors, page setup, headers
+  and footers, breaks, sheet and workbook protection, and the workbook's windows; and so are
+  conditional formats and data validation, those of Excel 2010 included, hyperlinks, filters and
+  sorts, tables, notes and threaded comments, sparklines, links to other workbooks with the values
+  kept of them, and the styles of slicers and timelines. Drawings, charts and pictures, which such a
+  file holds as an xlsx file does, are read as an xlsx file's are. Pivot tables are read with their
+  fields, lines, filters, formats, calculated fields and items, and their caches with the records;
+  so are slicers, of pivot tables and of tables, and timelines (capture `binary_pivots`). What is
+  not read (scenarios, custom views, embedded objects and others: `docs/binary.md` lists them) is
+  listed in `Sheet.unparsed`, `Workbook.unparsed` and the others by the path an xlsx file has it at
+  and how many there are: an extension with its first record's type and, where known, its URI, a
+  formula with its cells. What is read by the format's specification alone, no file of Excel's
+  confirming it, is listed there too. `xlio.edit` and `xlio.patch` refuse a binary workbook, as
+  before.
+- `Workbook.format`: `"xlsx"` or `"xlsb"`, the kind of file that was opened, by what it holds and
+  not by its name. A macro-enabled file or a template is `"xlsx"`, and `Workbook.kind` tells it
+  apart.
 - `regional_settings=` on `convert_text`, `read_csv` and `read_fixed_width`: a text is read by the
   settings of the region Excel runs in, not only en-US's. It takes any object with the fields a text
   is read by (`decimal_separator`, `thousands_separator`, `list_separator`, `short_date`,
   `long_date`, `am_pm`, `month_names`, `short_month_names`, `currency`, `currency_pattern`,
   `negative_currency_pattern`, `two_digit_year_max`), each filled in: one that is `None` is refused
-  with an error that names it.
-  Under Germany's settings `1,5` is 1.5, `1.234` is 1234, `1.2.2026` is 1 February and `=SUM(1,5;2)`
-  is stored as `SUM(1.5,2)`, and a CSV file is split at `;`. Checked against Excel for Windows and
-  Mac under the settings of Germany, Spain and Mexico (captures `region_keys`, `region_paste`,
-  `region_csv`); a fixed-width field is read by the same rules, not captured. The space in `p. m.` is
-  an ordinary one or a no-break one alike on the Mac, and only the mark's own on Windows, where
-  `am_pm` holds the marks Excel reads: the user's, but in a few locales marks of their own (captures
-  `region_keys_ar`, `region_keys_co` and `region_keys_vorm`). Without it every text is read as
-  en-US, as before.
+  with an error that names it. Under Germany's settings `1,5` is 1.5, `1.234` is 1234, `1.2.2026` is
+  1 February and `=SUM(1,5;2)` is stored as `SUM(1.5,2)`, and a CSV file is split at `;`. Checked
+  against Excel for Windows and Mac under the settings of Germany, Spain and Mexico (captures
+  `region_keys`, `region_paste`, `region_csv`); a fixed-width field is read by the same rules, not
+  captured. The space in `p. m.` is an ordinary one or a no-break one alike on the Mac, and only the
+  mark's own on Windows, where `am_pm` holds the marks Excel reads: the user's, but in a few locales
+  marks of their own (captures `region_keys_ar`, `region_keys_co` and `region_keys_vorm`). Without
+  it every text is read as en-US, as before.
 - `xlio.edit.open(..., builtin_formats={6: code, ...})`: the codes written beside the currency
   formats' ids (5 to 8 and 41 to 44), where Excel writes those of the region it runs in. Without it
   they are en-US's, as before, so `5 €`, which gets id 6 under Germany's settings, would show
@@ -54,15 +68,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   those with cents in Germany (captures `currency_ids_de`, `currency_ids_en`, on both platforms).
 
 ### Changed
+- `xlio.check` refuses a sheet with a form control whose place names no row, as in the damaged files
+  the first entry under Fixed describes: it raises `PackageError` where it raised nothing. Neither
+  Excel opens such a file without a repair (capture `control_rows`, on both platforms).
 - A package is taken for a binary workbook by what its relationships say its workbook part is, no
   longer by holding a part named `xl/workbook.bin`.
 - `CsvOptions.delimiter` is `None` by default, which is Excel's choice: what a first line `sep=;`
   names, else a tab in a file with a UTF-16 mark, else the region's list separator (a comma in
-  en-US). Code that reads `CsvOptions().delimiter` gets `None` where it got `","`; a delimiter stated
-  is taken as before.
+  en-US). Code that reads `CsvOptions().delimiter` gets `None` where it got `","`; a delimiter
+  stated is taken as before.
 - `read_csv` reads the dates of a large file with less work.
 
 ### Fixed
+- **A save could silently damage a sheet with form controls, and Excel's repair of such a file
+  empties the sheet.** Unhiding or resetting rows below the sheet's last row (`xlio.edit`'s
+  `set_rows` with only `hidden=False`, or `reset_rows`) took the `<xdr:row>` tags out of the
+  controls' places in the sheet, one for each such row, up to two for each control. 0.9.0, 0.10.0,
+  0.10.1, 0.11.0 and 0.12.0 do so; 0.8.0 does not. Excel for Windows and Excel for Mac find a
+  problem in such a file, even with a single tag gone, and offer to repair it: the repaired sheet
+  has none of its cells and none of its controls (captures `control_rows` and `control_rows_repair`,
+  on both platforms). `xlio.check` refuses such a file and names the control. Its cells are still in
+  it, and so is each lost row's number, as loose text, so don't save over the file with what the
+  repair leaves: in the sheet's XML part inside the package, the tag put back around the number
+  gives the place again, `</xdr:colOff>1<xdr:rowOff>` becoming
+  `</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>`. Rows are now looked for in the sheet's cells
+  alone, and the part after them is copied as it was. An embedded object's place, in `<oleObjects>`,
+  is written the same way and lost its rows the same way; what Excel does with such a file is not
+  captured, and `check` does not look for it.
 - An amount given the built-in currency format in a workbook that has another code beside that id
   showed the other currency: `$5` as euros in a file saved in Germany. As Excel does, `xlio.edit`
   and `patch` now give the other code an id of its own, and the cells, cell styles and pivot tables
@@ -70,14 +102,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `read_csv` obeys a first line `sep=;`, as Excel does: it names the delimiter and is no row. It was
   read as a row, and the file split at commas.
 - `read_csv` splits a file with a UTF-16 mark at tabs, as Excel does, not at commas.
-- A field of a CSV file is converted by the same rules as a text typed into a cell, which Excel does:
-  `50 %`, `1,000%`, `Jan 2` and `1:45 p` were kept as text. Read as numbers and dates, however they
-  come in, are amounts of euros with a space, cents or a sign (`5 €`, `€1,234.50`, `-€5`), a date
-  after its time, and a month's name shortened or between slashes (`5-Sept-2026`, `5/Jan/2026`).
-- `convert_text` and `read_csv` gave a formula for a text Excel keeps as text: `=SUM(1;2)`, `-1,5` or
-  `=1,5+1`, an array whose rows differ in length. A text typed into a percentage that is no number
-  gets the sign Excel's automatic percent entry adds (`12abc%`), and euros entered into a cell with
-  a built-in date format take their own.
+- A field of a CSV file is converted by the same rules as a text typed into a cell, which Excel
+  does: `50 %`, `1,000%`, `Jan 2` and `1:45 p` were kept as text. Read as numbers and dates, however
+  they come in, are amounts of euros with a space, cents or a sign (`5 €`, `€1,234.50`, `-€5`), a
+  date after its time, and a month's name shortened or between slashes (`5-Sept-2026`,
+  `5/Jan/2026`).
+- `convert_text` and `read_csv` gave a formula for a text Excel keeps as text: `=SUM(1;2)`, `-1,5`
+  or `=1,5+1`, an array whose rows differ in length. A text typed into a percentage that is no
+  number gets the sign Excel's automatic percent entry adds (`12abc%`), and euros entered into a
+  cell with a built-in date format take their own.
 - An hour alone with its half of the day is a time, typed, pasted or in a CSV file: `2 PM`, `2 a`,
   `5 P` and, with a date, `1/2/2026 2 PM` and `2 p 1/2/2026` were kept as text, and so were
   `0:30 PM` (half past noon), `2:30:5 PM` and `25:3`. The mark needs a space before it:
@@ -90,9 +123,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   keeps the text (captures `region_keys_ends_en`,
   `region_keys_ends_de`, `region_keys_ends_es`).
 - A month and its year or day may have a slash between them, and a slash or a hyphen a space on each
-  side: `Mar/2026`, `Mar/26`, `5 - Mar - 2026` and `1 / 2 / 2026` were kept as text. A number that is
-  no day of the month is a year, `Mar-32` March 2032 and `Mar 00` March 2000. `1/2/2026 13 PM` is a
-  text with the date's format, and `-2 PM` is no formula (these two entries: captures
+  side: `Mar/2026`, `Mar/26`, `5 - Mar - 2026` and `1 / 2 / 2026` were kept as text. A number that
+  is no day of the month is a year, `Mar-32` March 2032 and `Mar 00` March 2000. `1/2/2026 13 PM` is
+  a text with the date's format, and `-2 PM` is no formula (these two entries: captures
   `region_keys_times_en`, `region_keys_times_de`, `region_keys_more_en`, `region_keys_more_mx` and
   those pasted and opened, on both platforms).
 - `convert_text` gives a cell another number format only where Excel does. A custom format is always
@@ -102,28 +135,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   time typed into a percentage is a text where it begins with a digit (`5 €%`, `13:45%`), as Excel's
   automatic percent entry leaves it, and `$5` typed there is 5, no longer 0.05 (captures
   `over_keys_en`, `over_paste_en`, `over_keys_de` and `over_paste_de`, on both platforms).
-- **A save could silently damage a sheet with form controls, and Excel's repair of such a file empties
-  the sheet.** Unhiding or resetting rows below the sheet's last row (`xlio.edit`'s `set_rows` with
-  only `hidden=False`, or `reset_rows`) took the `<xdr:row>` tags out of the controls' places in the
-  sheet, one for each such row, up to two for each control. 0.9.0, 0.10.0, 0.10.1, 0.11.0 and
-  0.12.0 do so; 0.8.0 does not. Excel for Windows and Excel for Mac find a problem in such a file, even with a
-  single tag gone, and offer to repair it: the repaired sheet has none of its cells and none of its
-  controls (captures `control_rows` and `control_rows_repair`, on both platforms). To recognize such
-  a file: in the sheet's part, the `<controls>` hold fewer `<xdr:row>` than `<xdr:col>`. Its cells are
-  still in it, and so is each lost row's number, as loose text after `</xdr:colOff>`: the tag put back
-  around it gives the place again, so don't save over the file with what the repair leaves. Rows are
-  now looked for in the sheet's cells alone, and the part after them is copied as it was.
-- `Sheet.rows` depended on what was read first: after a whole pass of `Sheet.cells` over a sheet with
-  form controls, it also listed rows the file does not hold, two for each control, counted on from
-  the last row, each with an empty `RowFormat`. A caller that takes the rows listed as part of the
-  sheet saw it end that much lower. None of them was hidden or had a height or a format. Now a row
-  is one in the sheet's cells (`<sheetData>`), whatever else is named `row`, and every property of
-  a sheet answers the same before and after its cells.
+- `Sheet.rows` depended on what was read first: after a whole pass of `Sheet.cells` over a sheet
+  with form controls, it also listed rows the file does not hold, two for each control, counted on
+  from the last row, each with an empty `RowFormat`. A caller that takes the rows listed as part of
+  the sheet saw it end that much lower. None of them was hidden or had a height or a format. Now a
+  row is one in the sheet's cells (`<sheetData>`), whatever else is named `row`, and every property
+  of a sheet answers the same before and after its cells.
 - A sheet with form controls and a cell in the last rows was refused (`row 1048577 is off the
   sheet`) by `Sheet.cells` and `xlio.check`.
-- `xlio.edit` wrote the name of a sheet called `TRUE` or `FALSE`, in any case, without quotes where it
-  writes a reference to it (`TRUE!$A$1:$B$2`, the name of an AutoFilter's range); it quotes it now,
-  as Excel does (capture `binary_twins`).
+- `xlio.edit` wrote the name of a sheet called `TRUE` or `FALSE`, in any case, without quotes where
+  it writes a reference to it (`TRUE!$A$1:$B$2`, the name of an AutoFilter's range); it quotes it
+  now, as Excel does (capture `binary_twins`).
 - What an extension (`<extLst>`) in a row or a cell holds is not read as rows, cells or formulas,
   even where its elements have the same names, and a save copies it as it is.
 

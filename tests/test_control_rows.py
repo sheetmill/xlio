@@ -55,6 +55,18 @@ def test_a_damaged_sheet_names_fewer_rows_than_columns(case):
 
 
 @pytest.mark.parametrize("name", ["control_rows.tsv", "windows/control_rows.tsv"])
+@pytest.mark.parametrize("case", CASES)
+def test_check_refuses_what_excel_refuses(name, case):
+    opened = {r[0]: r[3] for r in rows(name) if r[1] == "opened"}
+    data = io.BytesIO(damaged(SOURCE.read_bytes(), CASES[case]))
+    if opened[case] == "yes":
+        xlio.check(data)
+    else:
+        with pytest.raises(xlio.PackageError, match="form control 'Button 1' names no row"):
+            xlio.check(data)
+
+
+@pytest.mark.parametrize("name", ["control_rows.tsv", "windows/control_rows.tsv"])
 def test_excel_opens_the_whole_file_alone(name):
     opened = {r[0]: r[3] for r in rows(name) if r[1] == "opened"}
     assert opened["whole"] == "yes"

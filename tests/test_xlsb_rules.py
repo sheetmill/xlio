@@ -219,7 +219,7 @@ def test_a_formula_that_is_not_read_is_listed_with_its_rule():
         (b.formats(D5, b.rule(8, value=4)), "a rule of template 8"),
         (b.formats(D5, b.rule(4, inside=b.record(465, struct.pack("<IH", 20, 0)))), "icon set 20"),
         (b.formats(D5, b.rule(2, inside=b.record(469) + b.value(6))), "a value of kind 6"),
-        (b.formats(D5, b.rule(2, inside=b.record(469) + b.value(1, float("inf")))), "that is none"),
+        (b.formats(D5, b.rule(2, inside=b.record(469) + b.value(1, float("inf")))), "not finite"),
         (b.formats(b.box(5, 4, 0, 0)), "ends before it starts"),
         (b.record(461, struct.pack("<III", 1, 0, 1) + D5), "ends before the sheet does"),
         (b.record(462), "not open"),

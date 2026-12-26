@@ -373,8 +373,8 @@ def rules_of(settings: object, platform: str) -> Rules:
         value = getattr(settings, name)
         if value is None:
             raise ValueError(
-                f"regional_settings.{name} is None: pass settings with every field filled in, "
-                "settings.resolve(platform)"
+                f"regional_settings.{name} is None: each of these must be filled in: "
+                f"{', '.join(FIELDS)}"
             )
         if name in ("am_pm", "month_names", "short_month_names"):
             count = 2 if name == "am_pm" else 12

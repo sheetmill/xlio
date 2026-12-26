@@ -174,21 +174,8 @@ def read_controls(
         targets: Relationship id → the part it names (a ``ctrlProps`` part), or ``None``.
         read: A part's form control properties, or ``None`` when it is not in the package.
     """
-    entries: list[ET.Element] = []
-    for child in controls:
-        if local(child.tag) == "control":
-            entries.append(child)
-        elif local(child.tag) == "AlternateContent":
-            # Excel understands x14, which every control's choice requires; the fallback holds
-            # the same control without its properties.
-            branch = next((b for b in child if local(b.tag) == "Choice"), None)
-            if branch is None:
-                branch = next((b for b in child if local(b.tag) == "Fallback"), None)
-            entries.extend(
-                c for c in (branch if branch is not None else ()) if local(c.tag) == "control"
-            )
     out = []
-    for entry in entries:
+    for entry in _entries(controls):
         rid = next((v for k, v in entry.attrib.items() if k.endswith(_REL)), None)
         pr = next((c for c in entry if local(c.tag) == "controlPr"), None)
         anchor_element = (
@@ -223,3 +210,33 @@ def read_controls(
             )
         )
     return tuple(out)
+
+
+def _entries(controls: ET.Element) -> list[ET.Element]:
+    """The ``<control>`` elements, each from its ``mc:AlternateContent``'s choice."""
+    entries: list[ET.Element] = []
+    for child in controls:
+        if local(child.tag) == "control":
+            entries.append(child)
+        elif local(child.tag) == "AlternateContent":
+            # Excel understands x14, which every control's choice requires; the fallback holds
+            # the same control without its properties.
+            branch = next((b for b in child if local(b.tag) == "Choice"), None)
+            if branch is None:
+                branch = next((b for b in child if local(b.tag) == "Fallback"), None)
+            entries.extend(
+                c for c in (branch if branch is not None else ()) if local(c.tag) == "control"
+            )
+    return entries
+
+
+def lost_row(controls: ET.Element) -> str | None:
+    """The name of the first control whose place names no row at a corner; ``None`` when all do."""
+    for entry in _entries(controls):
+        for anchor in (a for pr in entry for a in pr if local(a.tag) == "anchor"):
+            for corner in anchor:
+                if local(corner.tag) in ("from", "to") and not any(
+                    local(c.tag) == "row" for c in corner
+                ):
+                    return entry.get("name") or ""
+    return None

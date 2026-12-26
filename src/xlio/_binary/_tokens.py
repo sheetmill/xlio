@@ -3,7 +3,8 @@
 A binary workbook stores a formula as tokens in reverse Polish order ([MS-XLSB] 2.5.98 for
 ``.xlsb``, [MS-XLS] 2.5.198 for ``.xls``). The tokens are the same in both; how wide a row is, how
 a string is stored and how an array constant is laid out differ, and a :class:`Form` holds those
-differences, so one :class:`Decoder` reads both.
+differences, so one :class:`Decoder` reads both. xlio opens no
+``.xls`` file.
 
 The work is bounded by the formula's own bytes: every token is read once, an operand is moved and
 never copied, nothing is recursive, and no count in the file is trusted before the bytes it counts
@@ -142,7 +143,7 @@ def constant(value: float) -> str:
     digits or more (``1.5E-09``).
     """
     if value != value or value in (float("inf"), float("-inf")):
-        raise UnreadError("a number that is none")
+        raise UnreadError("a number that is not finite")
     if value == int(value) and abs(value) < _WHOLE:
         return str(int(value))
     sign = "-" if value < 0 else ""

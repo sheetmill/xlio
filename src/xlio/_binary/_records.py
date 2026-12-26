@@ -27,7 +27,7 @@ __all__ = [
 _CHUNK = 1 << 18
 MAX_RECORD = 1 << 24
 """The longest record read, in bytes. The longest one the format describes, the sheet names of an
-external workbook (65,534 of 31 characters), takes 4.4 MB."""
+external workbook (65,534 of 31 characters), takes about 4.3 MB."""
 
 LONGEST_NAME = 255
 """The most characters of a sheet's, a defined name's, a style's or a font's name."""
@@ -208,5 +208,5 @@ def stored(value: float, part: str, *, short: bool = True) -> str:
 
 def double(value: float, part: str) -> str:
     if value - value != 0:  # NaN or an infinity
-        raise PackageError(f"{part}: a number that is none")
+        raise PackageError(f"{part}: a number that is not finite")
     return repr(value)

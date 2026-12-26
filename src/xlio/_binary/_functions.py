@@ -3,7 +3,8 @@
 The numbers and the parameters are those of the ``Ftab`` table ([MS-XLSB] 2.5.98.10), of which
 ``.xls`` files use the first 380 ([MS-XLS] 2.5.198.17). The table prints another function's
 parameters for EXACT, LENB and PERCENTILE, and leaves out 468, CONVERT, whose parameters it lists
-among the fixed ones; theirs here are the ones the functions take.
+among the fixed ones; theirs here are the ones the functions take. xlio opens no
+``.xls`` file.
 """
 
 from __future__ import annotations

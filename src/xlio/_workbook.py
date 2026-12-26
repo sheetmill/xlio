@@ -27,7 +27,7 @@ from xlio._comments import (
     read_threaded,
 )
 from xlio._conditional import ConditionalFormat, Extension, read_conditional_formats
-from xlio._controls import Control, FormControl, read_controls, read_form_control
+from xlio._controls import Control, FormControl, lost_row, read_controls, read_form_control
 from xlio._datavalidation import DataValidation, read_data_validations
 from xlio._diagram import diagram_ids, read_diagram
 from xlio._drawing import Drawing, DrawingObject, Vml, read_drawing, read_vml
@@ -991,7 +991,7 @@ def _range(ref: str) -> tuple[int, int, int, int]:
 
 
 class Workbook:
-    """An xlsx workbook opened for reading. Use as a context manager, or call :meth:`close`.
+    """A workbook opened for reading. Use as a context manager, or call :meth:`close`.
 
     Only the workbook part is parsed when it is opened; other parts are read when asked for,
     then kept.
@@ -1415,7 +1415,8 @@ def check(source: str | os.PathLike[str] | BinaryIO, *, limits: ReadLimits | Non
     archive states and must not declare a DTD; the workbook part must be there; the styles'
     font sizes and font colors must be ones Excel takes. Then every worksheet and macro sheet
     is read whole: its structure, its cells (with their style and metadata indexes), its
-    drawing's anchors and its conditional formats, refusing what Excel refuses or would only
+    drawing's anchors, its form controls' places (capture ``control_rows``) and its conditional
+    formats, refusing what Excel refuses or would only
     open after a repair.
     This parses every sheet, so it costs about as much as reading every cell; :func:`open`
     reads lazily and refuses only what it reads.
@@ -1451,6 +1452,12 @@ def _check_sheet(sheet: Sheet) -> None:
     sheet.unparsed  # noqa: B018 - the whole structure
     for _ in sheet.cells():
         pass
+    controls = sheet._structure.controls
+    if controls is not None and (name := lost_row(controls)) is not None:
+        raise PackageError(
+            f"{sheet.name!r}: the place of the form control {name!r} names no row, and Excel's "
+            "repair empties the sheet"
+        )
     drawing = sheet.drawing
     if drawing is not None and any(o.anchor.repaired for o in drawing.objects):
         raise PackageError(

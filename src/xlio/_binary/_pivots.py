@@ -113,7 +113,7 @@ def _number(value: float, f: Fields) -> str:
 def _moment(serial: float, part: str, first: datetime.datetime) -> str:
     """A date kept as a serial number, counted from ``first``, as the text an xlsx file has."""
     if not 0 <= serial < 2_957_004:  # to the end of 9999, from 1904 as well
-        raise PackageError(f"{part}: a date that is none")
+        raise PackageError(f"{part}: a date outside Excel's years")
     seconds = round(serial * 86_400)
     return (first + datetime.timedelta(seconds=seconds)).isoformat()
 
@@ -125,7 +125,7 @@ def _date(f: Fields) -> str:
     try:
         return datetime.datetime(year, month, day, hour, minute, second).isoformat()
     except ValueError:
-        raise PackageError(f"{f.part}: a date that is none") from None
+        raise PackageError(f"{f.part}: a date that does not exist") from None
 
 
 def _value(kind: int, f: Fields) -> tuple[str, str]:
@@ -369,7 +369,7 @@ class _Cache(Part):
 
     def take(self, kind: int, data: bytes) -> str:
         if self._waiting is not None:
-            if kind in _NAMES:  # nothing to write: the formula they are for is not yet
+            if kind in _NAMES:  # nothing to write: the formula they are for is not written yet
                 super().take(kind, data)
                 return ""
             if self.open == "field":  # a field's names come right after it

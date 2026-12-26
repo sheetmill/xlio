@@ -331,7 +331,7 @@ def test_the_styles_of_slicers_and_timelines():
          "a value of type 1"),
         (b.sorted_by(b.key(0, flags=8)), "sort 4, which there is not"),
         (b.filtered(b.column_filter(0, b.record(170, b"\1" + struct.pack("<dd", float("nan"), 0)))),
-         "that is none"),
+         "that is not finite"),
         (b.record(661, b.text("rId1")), "out of its place"),
     ],
 )  # fmt: skip

@@ -141,7 +141,7 @@ def _main_part(package: Package) -> str:
 
 
 class Book:
-    """An xlsx workbook opened for reading. Use as a context manager, or ``close`` it."""
+    """A workbook opened for reading. Use as a context manager, or ``close`` it."""
 
     def __init__(
         self,

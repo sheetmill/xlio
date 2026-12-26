@@ -280,7 +280,7 @@ class _Guarded(io.RawIOBase):
 
 
 class Package:
-    """An open xlsx package. ``part`` and ``read`` give bounded access to its parts."""
+    """An open package. ``part`` and ``read`` give bounded access to its parts."""
 
     format: ClassVar[Literal["xlsx", "xlsb"]] = "xlsx"
     """The kind of file it was opened from."""

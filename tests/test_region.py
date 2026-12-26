@@ -42,7 +42,7 @@ RUNS = [("windows", r) for r in (*BOTH, "iso", "ar", "co", "vorm")]
 RUNS += [("mac", r) for r in (*BOTH, "spaced")]
 ROUTES = {"keys": "typed", "paste": "pasted"}
 CELL = {"general": 0, "text": 49, "fixed2": 2, "date": 14, "percent": 9}
-TODAY = datetime.date(2026, 12, 24)  # the captures' day
+TODAY = datetime.date(2026, 12, 24)  # a day of the captures' year, which a date without one takes
 MONTHS = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September",
           "Oktober", "November", "Dezember")  # fmt: skip
 SHORT = ["Jan", "Feb", "Mrz", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
@@ -223,7 +223,7 @@ FIELDS = ("decimal_separator", "thousands_separator", "list_separator", "short_d
 @pytest.mark.parametrize("field", FIELDS)
 def test_a_field_not_filled_in_is_refused_by_name(field):
     unresolved = settings("de", **{field: None})
-    with pytest.raises(ValueError, match=rf"{field} is None.*settings\.resolve\(platform\)"):
+    with pytest.raises(ValueError, match=rf"{field} is None.*filled in: {', '.join(FIELDS)}"):
         xlio.convert_text("1", regional_settings=unresolved)
     with pytest.raises(ValueError, match=field):
         xlio.read_csv(io.BytesIO(b"1"), regional_settings=unresolved)

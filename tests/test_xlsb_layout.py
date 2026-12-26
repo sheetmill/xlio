@@ -292,7 +292,7 @@ def test_a_chart_sheets_layout():
         (b.views(b.view(b.record(152, struct.pack("<5I", 3, 0, 0, 0, 1 << 30)))), b"",
          "shorter than its fields"),
         (b.views(b.view(top=(1_048_576, 0))), b"", "a cell off the sheet"),
-        (b"", b.record(476, struct.pack("<6d", float("nan"), 0, 0, 0, 0, 0)), "that is none"),
+        (b"", b.record(476, struct.pack("<6d", float("nan"), 0, 0, 0, 0, 0)), "that is not finite"),
         (b"", b.record(392), "ends before the sheet does"),
         (b"", b.record(177) + b.record(477, b"\1\0"), "out of its place"),
     ],

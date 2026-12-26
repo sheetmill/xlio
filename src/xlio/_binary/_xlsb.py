@@ -1,10 +1,9 @@
 """An ``.xlsb`` package as the xlsx package that holds the same workbook.
 
-:class:`BinaryPackage` gives the workbook's binary parts ([MS-XLSB]) as XML parts: the workbook,
-its sheets with their cells, formulas, layout, rules and links, the shared strings, the styles, the
-cell metadata. A part is converted as it is read, a record at a time, so reading a
-large sheet takes no more memory than reading an xlsx file's; the bytes read and the bytes written
-both count against the :class:`~xlio._package.ReadLimits`.
+:class:`BinaryPackage` gives the workbook's binary parts ([MS-XLSB]) as XML parts. A part is
+converted as it is read, a record at a time, so reading a large sheet takes about the memory of
+reading an xlsx file's; the bytes read and the bytes written both count against the
+:class:`~xlio._package.ReadLimits`.
 
 What is not converted is said: in the part it belongs to, as an element that the reader lists as
 unparsed (:class:`~xlio._binary._markup.NotRead`).

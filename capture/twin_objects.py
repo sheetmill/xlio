@@ -10,8 +10,8 @@
   picture behind the cells and one in the header.
 - ``settings_more``: calculation and workbook settings, names with comments, phonetic guides, errors
   ignored, watched cells, a file that asks to be opened for reading only.
-- ``files``: workbooks Excel saved, from ``tests/files/excel``, opened and saved again: notes and
-  threaded comments, tables, drawings, shapes, form controls, slicer and timeline styles.
+- :data:`SAVED`: nine workbooks Excel saved, from ``tests/files/excel``, opened and saved again:
+  notes and threaded comments, tables, drawings, shapes, form controls, slicer and timeline styles.
 """
 
 from __future__ import annotations

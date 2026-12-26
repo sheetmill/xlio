@@ -536,7 +536,7 @@ class Layout:
     def _named_range(self, f: Fields) -> str:
         out = f' sqref="{cell_ranges(f)[0]}" name="{attribute(f.text())}"'
         # by the specification, not captured: who may change a protected range without its password
-        if f.take(f.u32()):  # who may change the range without its password, in Windows's form
+        if f.take(f.u32()):  # the security descriptor, in Windows's form
             self._out.add("protectedRanges/protectedRange/securityDescriptor")
         return out
 
