@@ -79,6 +79,8 @@ def _general(text: str, today: datetime.date, rules: Rules = EN_US) -> Value | N
     when = _text._when(s, today, rules) if s else None
     if when is not None:
         return "n", when[0], when[1]
+    if s and (dated := _text.dated_text(s, today, rules)) is not None:
+        return "str", text, dated
     if text[0] == "=":
         formula = _text._formula(text, rules)
         if formula is not None:

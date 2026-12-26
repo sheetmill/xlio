@@ -11,11 +11,12 @@ Germany's with the short date ``yyyy-MM-dd`` (Windows only); ``es``, Spain's; ``
 inputs of their own. Times whose mark for the half day holds an ordinary space or either no-break
 space: ``spaced``, en-US's settings with the marks ``a. m.`` and ``p. m.``, ordinary spaces in them
 (Mac only), and on Windows alone ``ar`` and ``co``, Argentina's and Colombia's with a narrow
-no-break space in them, and ``vorm``, Mexico's with the marks ``vorm.`` and ``nachm.``. Hours alone,
-months with a year or a day after a slash, and codes that look like them: ``times_en`` and
-``times_de``, en-US's settings and Germany's. A Windows job names its region in its manifest; on the
-Mac, Excel is started under the region by whoever runs this script, who gives the settings in
-``CAPTURE_LOCALE``, copied into the header. The language of Excel stays English.
+no-break space in them, and ``vorm``, Mexico's with the marks ``vorm.`` and ``nachm.``.
+Hours alone, months with a year or a day after a slash, and codes that look like them: ``times_en``
+and ``times_de``, en-US's settings and Germany's, with ``more_en`` and ``more_mx`` beside them. A
+Windows job names its region in its manifest; on the Mac, Excel is started under the region by
+whoever runs this script, who gives the settings in ``CAPTURE_LOCALE``, copied into the header. The
+language of Excel stays English.
 
 Routes: ``keys`` types each input into its cell in edit mode, ending with Enter; ``paste`` pastes it
 at the cell with Ctrl+V (Command+V); ``csv`` opens files as a person does (``Workbooks.Open`` with
@@ -73,6 +74,8 @@ REGIONS: dict[str, dict[str, object]] = {
     "vorm": {"region": "es-MX", "regional_settings": {"s1159": "vorm.", "s2359": "nachm."}},
     "times_en": {},
     "times_de": {"region": "de-DE"},
+    "more_en": {},
+    "more_mx": {"region": "es-MX"},
 }  # fmt: skip
 ROUTES = ("keys", "paste", "csv")
 GENERAL = [
@@ -206,6 +209,23 @@ _DATED = [
 ]  # fmt: skip
 
 
+MORE = [
+    "Mar-32", "Mar 32", "Mar-0", "Mar 00", "Mar-99", "Mar-5", "Feb/30", "5 - Mar - 2026",
+    "5 - Mar", "Mar - 2026", "5 /Mar/ 2026", "1 / 2 / 2026", "1 - 2 - 2026", "1 / 2", "5-Mar 2 PM",
+    "5/Mar 14:30", "1/2 2 PM", "2 PM 1/2", "Mar/5 2 PM", "1/2/2026 24 PM", "1/2/2026 14:30 PM",
+    "1/2/2026 99 PM", "5-Mar-2026 13 PM", "13 PM 1/2/2026", "1/2/2026 13 p", "1/2/2026 abc",
+    "1/2/2026 13", "2:3:4", "2:30:5 PM", "25:3", "24:3", "=2 PM", "=1 2", "=A1 B1", "2 PM 5",
+    "2:30 PM 5", "2 AM.", "2 PM.",
+]  # fmt: skip
+MORE_MX = [
+    "2 p. m.", "2 p.m.", "2p. m.", "2:30p. m.", "2:30 p. m.", "2:30:15 p. m.", "2 p", "2 p.",
+    "2 a. m.", "0 p. m.", "12 a. m.", "13 p. m.", "1/2/2026 2 p. m.", "2 p. m. 1/2/2026",
+    "2:30 p. m. 1/2/2026", "1/2/2026 13 p. m.", "2 PM", "2 pm", "2:30PM", "2:30 p", "2:30 p.",
+    "mar/2026", "mar/26", "mar/5", "5/mar", "5 / mar / 2026", "marzo/2026", "mar-32", "ene/2026",
+    "2 P. M.",
+]  # fmt: skip
+
+
 def _times(date: str, short: str, long: str) -> list[str]:
     return [*TIMES, *(x.format(d=date, m=short, l=long) for x in (*_MONTH_FORMS, *_DATED))]
 
@@ -222,6 +242,8 @@ ALONE = {
     **{key: [*HALF_DAYS, *OTHER_MARKS] for key in ("ar", "co", "vorm")},
     "times_en": _times("1/2/2026", "Mar", "March"),
     "times_de": _times("1.2.2026", "Mrz", "März"),
+    "more_en": MORE,
+    "more_mx": MORE_MX,
 }
 """The regions with inputs of their own, whose CSV route opens these texts alone."""
 

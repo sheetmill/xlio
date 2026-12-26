@@ -81,12 +81,20 @@ class Rules:
         self._currency(re.escape(s.currency), amount)
         self._dates(s)
         marks = "|".join(_mark(x, platform) for x in dict.fromkeys((*s.am_pm, "AM", "PM")) if x)
+        # A mark, or its letter, with a point or none, stands after a space: 2 PM, 2:30 p.
+        marks = rf"(?: +((?:{marks}|[ap])\.?))"
         # Where the dates' separator is the decimal separator, a time has no fraction.
         fraction = "(?!)" if self.date_separator == s.decimal else rf"{d}\d+"
         self.time = re.compile(
-            rf"(\d{{1,4}}):(\d{{2}})(?::(\d{{2}})({fraction})?)?(?: ?({marks}))?", re.I
+            rf"(\d{{1,4}}):(\d{{1,2}})(?::(\d{{1,2}})({fraction})?)?{marks}?", re.I
         )
-        self._afternoon = {_spaced(x).lower() for x in (*s.am_pm[1:], "PM") if x}
+        self.hour_alone = re.compile(rf"(\d{{1,2}}){marks}", re.I)
+        bare = marks.replace("(?: +((?:", "(?: +(?:(?:", 1)
+        clock = rf"\d+(?::\d+(?::\d+(?:{fraction})?)?)?{bare}?"
+        self.date_time = re.compile(rf"(.+?) +({clock})", re.I)
+        self.time_date = re.compile(rf"({clock}) +(.+)", re.I)
+        self.marked = re.compile(rf"[\d:]*\d{bare}(?= |$)", re.I)
+        self._afternoon = {_spaced(x).lower() for x in (*s.am_pm[1:], "PM", "p") if x}
         # Mexico's $ stands where en-US's does, and differs in a negative amount alone: -$n.
         self.en_us_currency = (s.currency, s.currency_pattern, s.negative_currency_pattern) == (
             "$", "$n", "($n)")  # fmt: skip
@@ -108,7 +116,8 @@ class Rules:
 
     def is_afternoon(self, mark: str) -> bool:
         """Whether a mark :attr:`time` took is that of the afternoon."""
-        return _spaced(mark).lower() in self._afternoon
+        mark = _spaced(mark).lower()
+        return mark in self._afternoon or mark.removesuffix(".") in self._afternoon
 
     def money(self, s: str) -> tuple[str, str, bool] | None:
         """An amount of money: whose it is, its digits and whether it is negative.
@@ -142,26 +151,36 @@ class Rules:
         self._long_names = [name.lower() for name in s.month_names[:12]]
         self.year_max = s.two_digit_year_max
         sep = "[/" + ("" if self.date_separator in "/-" else re.escape(self.date_separator)) + "-]"
+        # 1 / 2 / 2026 is a date as 1/2/2026 is
+        own = "" if self.date_separator in "/-" else "|" + re.escape(self.date_separator)
+        apart = rf"(?: ?[/-] ?{own})"
         order = "".join(x for x in self.date_order if x in "dmy")
         # A month's name stands between spaces, hyphens or slashes, and between points where the
         # dates' separator is one: 5. März 2026, 5.Mrz.2026.
         gap = r"(?:\.? ?|[ /-])" if self.date_separator == "." else "[ /-]"
+        beside = "(?: ?[/-] ?| )"  # Mar/2026, Mar - 2026, Mar 2026
+        gap = rf"(?: ?[/-] ?|{gap})"
         dates = [
-            (rf"{_N}{sep}{_N}{sep}(\d{{1,4}})", "dmy" if self.day_first else "mdy", 14),
-            (rf"(\d{{4}}){sep}{_N}{sep}{_N}", "ymd", 14),
-            (rf"{_N}{sep}{_N}", "dm" if self.day_first else "md", 16),
+            (rf"{_N}{apart}{_N}{apart}(\d{{1,4}})", "dmy" if self.day_first else "mdy", 14),
+            (rf"(\d{{4}}){apart}{_N}{apart}{_N}", "ymd", 14),
+            (rf"{_N}{apart}{_N}", "dm" if self.day_first else "md", 16),
             (rf"{_N}{gap}{_NAME}{gap}(\d{{2,4}})", "dMy", 15),
             (rf"{_NAME} {_N}, (\d{{4}})", "Mdy", 15),
             (rf"{_N}{gap}{_NAME}", "dM", 16),
-            (rf"{_NAME}[ -]{_N}", "My" if self.day_first else "Md", 17 if self.day_first else 16),
-            (rf"{_NAME}[ -](\d{{4}})", "My", 17),
+            (
+                rf"{_NAME}{beside}{_N}",
+                "My" if self.day_first else "Md",
+                17 if self.day_first else 16,
+            ),
+            (rf"{_NAME}{beside}(\d{{4}})", "My", 17),
         ]
         if order.startswith("y"):
-            dates[0] = (rf"{_N}{sep}{_N}{sep}{_N}", order, 14)  # no date has its year last
+            dates[0] = (rf"{_N}{apart}{_N}{apart}{_N}", order, 14)  # no date has its year last
         if not month_first:
             dates = [x for x in dates if x[1] != "Mdy"]
         self.dates = [(re.compile(p), kind, fmt) for p, kind, fmt in dates]
-        self.month_year = re.compile(rf"(\d{{1,2}}){sep}(\d{{1,2}})")
+        self.name_year = re.compile(rf"{_NAME}{beside}(\d{{1,2}})")
+        self.month_year = re.compile(rf"(\d{{1,2}}){apart}(\d{{1,2}})")
         self.ordered_date = re.compile(rf"(\d{{1,4}}){sep}(\d{{1,4}}){sep}(\d{{1,4}})")
 
     def number(self, text: str) -> str:
@@ -221,6 +240,8 @@ class Rules:
                 out.append("0" + number if number[0] == "." else number)  # as Excel writes it
                 i = m.end()
                 if not nesting and body[i : i + 1] == self.list:  # 1,5 is no list of two
+                    return None
+                if _NAME_AFTER.match(body, i):  # -2 PM: a number and a name with nothing between
                     return None
                 continue
             if ch == "$" and not _WORD.match(body, i + 1):
@@ -292,9 +313,11 @@ def _mark(mark: str, platform: str) -> str:
 
     Excel for Mac takes an ordinary space and either no-break space alike, whichever the settings
     have (captures ``region_keys_es`` and ``region_keys_spaced``, and those pasted and opened).
-    Excel for Windows, whose settings have an ordinary space, takes that alone (captures
-    ``windows/region_keys_mx.tsv`` and the others). Not captured: settings with a no-break space on
-    Windows, where it is taken as only itself.
+    Excel for Windows takes the mark's own space alone (captures ``windows/region_keys_mx.tsv`` and
+    ``windows/region_keys_ar.tsv``). Its marks are the user's settings, but in a few locales marks
+    of their own, whatever the user's are: Colombia's have a no-break space
+    (``windows/region_keys_co.tsv``), and Mexico's stay ``a. m.`` and ``p. m.``
+    (``windows/region_keys_vorm.tsv``). ``am_pm`` holds the marks Excel reads.
     """
     if platform != "mac":
         return re.escape(mark)
@@ -302,6 +325,7 @@ def _mark(mark: str, platform: str) -> str:
 
 
 _OPERATORS = tuple("+-*/^&=<>")
+_NAME_AFTER = re.compile(r" +[^\W\d]")
 _ROW = re.compile(r"\$\d+")
 _WORD = re.compile(r"[^\W\d][\w.]*")
 """A name, a function or a cell: its digits and points are its own."""

@@ -2,10 +2,9 @@
 
 The captures: ``region_<route>_<region>.tsv`` in ``tests/captures/`` (Excel for Mac) and in its
 ``windows/``, typed (``keys``), pasted (``paste``) and opened in CSV files (``csv``), under
-Germany's settings (``de``), en-US's (``en``), Spain's (``es``), Mexico's (``mx``) and Germany's
-with the short date ``yyyy-mm-dd`` (``iso``, Windows alone), and under en-US's with the
-marks ``a. m.`` and ``p. m.`` (``spaced``, the Mac alone). Every row goes through ``convert_text``
-or ``read_csv``.
+Germany's settings (``de``), en-US's (``en``), Spain's (``es``), Mexico's (``mx``) and those of the
+other regions of ``capture/text_region.py``, which says what each is. Every row goes through
+``convert_text`` or ``read_csv``.
 """
 
 from __future__ import annotations
@@ -26,8 +25,9 @@ pytest.importorskip("xlsxwriter")  # the capture modules build their bases with 
 from capture.text_region import files, inputs
 
 CAPTURES = Path(__file__).parent / "captures"
-RUNS = [("windows", r) for r in ("de", "en", "iso", "es", "mx")]
-RUNS += [("mac", r) for r in ("de", "en", "es", "mx", "spaced")]
+BOTH = ("de", "en", "es", "mx", "times_en", "times_de", "more_en", "more_mx")
+RUNS = [("windows", r) for r in (*BOTH, "iso", "ar", "co", "vorm")]
+RUNS += [("mac", r) for r in (*BOTH, "spaced")]
 ROUTES = {"keys": "typed", "paste": "pasted"}
 CELL = {"general": 0, "text": 49, "fixed2": 2, "date": 14, "percent": 9}
 TODAY = datetime.date(2026, 12, 24)  # the captures' day
@@ -71,8 +71,15 @@ def settings(region: str = "en", platform: str = "windows", **changes: object) -
         "currency": "$", "currency_pattern": "$n", "negative_currency_pattern": "($n)",
         "two_digit_year_max": 2049,
     }  # fmt: skip
-    if region in ("es", "mx"):
-        fields |= spanish(region, platform)
+    region = region.removeprefix("times_").removeprefix("more_")
+    if region in ("es", "mx", "vorm"):  # Mexico's marks stay under vorm., nachm.
+        fields |= spanish("es" if region == "es" else "mx", platform)
+    elif region in ("ar", "co"):  # Colombia's marks are Windows' own, whatever the settings'
+        fields |= spanish("es", platform)
+        space = "\u202f" if region == "ar" else "\u00a0"
+        fields |= {"am_pm": (f"a.{space}m.", f"p.{space}m."), "currency": "$",
+                   "currency_pattern": "$ n", "negative_currency_pattern": "-$ n",
+                   "short_date": "d/m/yyyy"}  # fmt: skip
     elif region == "spaced":
         fields["am_pm"] = ("a. m.", "p. m.")
     elif region != "en":
@@ -121,9 +128,12 @@ def stored(row: dict[str, str]) -> tuple[object, ...]:
 
 # A sign a US keyboard lacks is pasted into the cell's edit on the Mac: where the text begins with
 # one, the cell keeps no format, or loses the sign, which shows the route rather than the reading.
-NOT_COMPARED = {
-    ("mac", "keys"): {i.text for r in ("de", "es") for i in inputs(r) if i.text[0] in "€£"}
-}
+# Two spaces typed on the Mac are a point and a space, which macOS makes of them.
+SPACES = {i.text for i in inputs("times_en") if "  " in i.text}
+SIGNED = {i.text for r in ("de", "es") for i in inputs(r) if i.text[0] in "€£"}
+# AutoCorrect makes a capital of the letter after a point in a text typed: 2p. M.
+CAPITALS = {"2p. m.", "2:30p. m."}
+NOT_COMPARED = {("mac", "keys"): SIGNED | SPACES | CAPITALS, ("windows", "keys"): CAPITALS}
 ENTRIES = [(p, route, region) for p, region in RUNS for route in ROUTES]
 
 
@@ -236,6 +246,11 @@ def test_the_space_in_a_mark_is_any_on_the_mac_and_its_own_on_windows(held):
             text = f"1:45 p.{space}m."
             got = xlio.convert_text(text, platform=platform, regional_settings=given).value
             assert got == (13.75 / 24 if platform == "mac" or space == held else text)
+
+
+def test_a_long_text_costs_no_more_than_its_reading():
+    for text in ("1 a" + " " * 30_000 + "x", "1/2/2026" + " " * 30_000 + "13 PM"):
+        assert xlio.convert_text(text).value == text
 
 
 def test_dollars_that_are_not_en_us_have_the_built_in_format_alone():

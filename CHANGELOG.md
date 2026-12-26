@@ -42,9 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is stored as `SUM(1.5,2)`, and a CSV file is split at `;`. Checked against Excel for Windows and
   Mac under the settings of Germany, Spain and Mexico (captures `region_keys`, `region_paste`,
   `region_csv`); a fixed-width field is read by the same rules, not captured. The space in `p. m.` is
-  an ordinary one or a no-break one alike on the Mac, and only the settings' own on Windows (not
-  captured there for settings with a no-break space). Without it every text is read as en-US, as
-  before.
+  an ordinary one or a no-break one alike on the Mac, and only the mark's own on Windows, where
+  `am_pm` holds the marks Excel reads: the user's, but in a few locales marks of their own (captures
+  `region_keys_ar`, `region_keys_co` and `region_keys_vorm`). Without it every text is read as
+  en-US, as before.
 
 - `xlio.edit.open(..., builtin_formats={6: code, ...})`: the codes written beside the currency
   formats' ids (5 to 8 and 41 to 44), where Excel writes those of the region it runs in. Without it
@@ -76,6 +77,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `=1,5+1`, an array whose rows differ in length. A text typed into a percentage that is no number
   gets the sign Excel's automatic percent entry adds (`12abc%`), and euros entered into a cell with
   a built-in date format take their own.
+- An hour alone with its half of the day is a time, typed, pasted or in a CSV file: `2 PM`, `2 a`,
+  `5 P.` and, with a date, `1/2/2026 2 PM` and `2 p 1/2/2026` were kept as text, and so were
+  `2:30 p.`, `0:30 PM` (half past noon), `2:30:5 PM` and `25:3`. The mark needs a space before it:
+  `2:30PM` and `2:30p` are texts, which were read as times.
+- A month and its year or day may have a slash between them, and a slash or a hyphen a space on each
+  side: `Mar/2026`, `Mar/26`, `5 - Mar - 2026` and `1 / 2 / 2026` were kept as text. A number that is
+  no day of the month is a year, `Mar-32` March 1932 and `Mar 00` March 2000. `1/2/2026 13 PM` is a
+  text with the date's format, and `-2 PM` is no formula (these two entries: captures
+  `region_keys_times_en`, `region_keys_times_de`, `region_keys_more_en`, `region_keys_more_mx` and
+  those pasted and opened, on both platforms).
 - `convert_text` gives a cell another number format only where Excel does. A custom format is always
   kept: an amount, a time or a percentage entered over `yyyy-mm-dd` gave the cell a new one. A
   built-in date, time, fraction or percentage gives way to every entry of another kind: `1/2/2026`

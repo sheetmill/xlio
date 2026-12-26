@@ -329,6 +329,10 @@ def _date(s: str, today: datetime.date, rules: Rules = EN_US) -> tuple[int, int]
             return serial, fmt
         if order == "dm":  # 2/13 where the day comes first: February 2013
             return month_year(s, rules)
+        named = rules.name_year.fullmatch(s) if order in ("Md", "My") else None
+        if named is not None:  # Mar/32 and Mar/0, no days: March 1932 and 2000
+            serial = _day(rules.year(named[2]), month, 1)
+            return None if serial is None else (serial, 17)
         if order == "md" and rules.year_first:  # 13/2 where the year does: 13 February
             serial = _day(year, int(part["d"]), month)
             return None if serial is None else (serial, fmt)
@@ -356,9 +360,9 @@ def _time(s: str, rules: Rules = EN_US) -> tuple[float, int] | None:
     if minutes > 59 or seconds > 59:
         return None
     if m[5]:
-        if not 1 <= hours <= 12:
+        if hours > 12:
             return None
-        hours = hours % 12 + (12 if rules.is_afternoon(m[5]) else 0)
+        hours = hours % 12 + (12 if rules.is_afternoon(m[5]) else 0)  # 0 PM is noon
         fmt = 19 if m[3] else 18
     elif m[4]:
         fmt = 47
@@ -369,24 +373,47 @@ def _time(s: str, rules: Rules = EN_US) -> tuple[float, int] | None:
     return (hours * 3600 + minutes * 60 + seconds + fraction) / 86400, fmt
 
 
-def _date_time(s: str, today: datetime.date, rules: Rules = EN_US) -> float | None:
-    """The serial of a date and a time with a space between them, or ``None``."""
-    if m := _DATE_TIME.fullmatch(s):
-        written = m[1], m[2]
-    elif m := _TIME_DATE.fullmatch(s):  # the time first
-        written = m[2], m[1]
-    else:
+_LONGEST = 100
+"""No date with a time is longer, so that a text of any length costs no more than its reading."""
+
+
+def _hour(s: str, rules: Rules) -> tuple[float, int] | None:
+    """An hour alone with its half of the day: 2 PM."""
+    m = rules.hour_alone.fullmatch(s)
+    if m is None or int(m[1]) > 12:
         return None
-    day, clock = _date(written[0], today, rules), _time(written[1], rules)
-    return None if day is None or clock is None else day[0] + clock[0]
+    return (int(m[1]) % 12 + (12 if rules.is_afternoon(m[2]) else 0)) / 24, 18
 
 
-_DATE_TIME = re.compile(r"(.*) (\d+:.*)")
-_TIME_DATE = re.compile(r"(\d+:[^ ]*) (.*)")
+def _date_time(s: str, today: datetime.date, rules: Rules = EN_US) -> float | None:
+    """The serial of a date and a time with a space between them, in either order, or ``None``."""
+    if len(s) > _LONGEST or (":" not in s and rules.marked.search(s) is None):
+        return None
+    for pattern, date, time in ((rules.date_time, 1, 2), (rules.time_date, 2, 1)):
+        if m := pattern.fullmatch(s):
+            day = _date(m[date], today, rules)
+            clock = _time(m[time], rules) or _hour(m[time], rules)
+            if day is not None and clock is not None:
+                return day[0] + clock[0]
+    return None
+
+
+def dated_text(s: str, today: datetime.date, rules: Rules = EN_US) -> int | None:
+    """The date's format that a text takes where the time beside its date has no such hour.
+
+    ``1/2/2026 13 PM`` and ``13 PM 1/2/2026`` are texts, and so is ``1/2/2026 14:30 PM``.
+    """
+    if not s[0].isdigit() or len(s) > _LONGEST or rules.marked.search(s) is None:
+        return None
+    for pattern, date, time in ((rules.date_time, 1, 2), (rules.time_date, 2, 1)):
+        if (m := pattern.fullmatch(s)) and rules.marked.fullmatch(m[time]):
+            day = _date(m[date], today, rules)
+            if day is not None and int(re.split("[: ]", m[time])[0]) > 12:
+                return day[1]
+    return None
 
 
 _DIGIT = re.compile(r"\d")
-_SHORT_TIME = re.compile(r"(\d{1,2}):(\d{1,2})(?: ?([AaPp]))?")
 
 
 def _when(s: str, today: datetime.date, rules: Rules = EN_US) -> tuple[float, int | str] | None:
@@ -401,17 +428,9 @@ def _when(s: str, today: datetime.date, rules: Rules = EN_US) -> tuple[float, in
     found = month_year(s, rules)  # 1/0: January 2000
     if found is not None:
         return float(found[0]), found[1]
-    time = _time(s, rules)
+    time = _time(s, rules) or _hour(s, rules)
     if time is not None:
         return time
-    if m := _SHORT_TIME.fullmatch(s):  # 1:2, 1:45 p
-        hours, minutes = int(m[1]), int(m[2])
-        if m[3]:
-            if not 1 <= hours <= 12:
-                return None
-            hours = hours % 12 + (12 if m[3].lower() == "p" else 0)
-        if hours < 24 and minutes < 60:
-            return (hours * 60 + minutes) / 1440, 18 if m[3] else 20
     both = _date_time(s, today, rules)
     return None if both is None else (both, 22)
 
@@ -470,6 +489,8 @@ def convert(
     when = _when(s, today, rules) if s else None
     if when is not None:
         return "n", when[0], when[1]
+    if s and (dated := dated_text(s, today, rules)) is not None:
+        return "str", field, dated
     if options.formulas == "formula":
         formula = _formula(field, rules)
         if formula is not None:

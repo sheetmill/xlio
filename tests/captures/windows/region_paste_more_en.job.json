@@ -1,0 +1,434 @@
+{
+ "schema": 1,
+ "job_id": "xlio-20261225-172057-paste-more-en",
+ "package": "xlio",
+ "purpose": "texts read by a region's settings: route paste, region more_en",
+ "requires": {
+  "excel_build_min": {
+   "windows": "16.0.20527.0"
+  },
+  "edition": "Microsoft 365"
+ },
+ "limits": {
+  "job_seconds": 3000,
+  "step_seconds": 300
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "steps": [
+    {
+     "op": "new_workbook"
+    },
+    {
+     "op": "format",
+     "range": "C:C",
+     "number_format": "@"
+    },
+    {
+     "op": "format",
+     "range": "E:E",
+     "number_format": "0.00"
+    },
+    {
+     "op": "format",
+     "range": "G:G",
+     "number_format": "m/d/yyyy"
+    },
+    {
+     "op": "format",
+     "range": "I:I",
+     "number_format": "0%"
+    },
+    {
+     "op": "press_keys",
+     "id": "r000",
+     "select": "A2",
+     "keys": [
+      {
+       "paste": "Mar-32"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r001",
+     "select": "A4",
+     "keys": [
+      {
+       "paste": "Mar 32"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r002",
+     "select": "A6",
+     "keys": [
+      {
+       "paste": "Mar-0"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r003",
+     "select": "A8",
+     "keys": [
+      {
+       "paste": "Mar 00"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r004",
+     "select": "A10",
+     "keys": [
+      {
+       "paste": "Mar-99"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r005",
+     "select": "A12",
+     "keys": [
+      {
+       "paste": "Mar-5"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r006",
+     "select": "A14",
+     "keys": [
+      {
+       "paste": "Feb/30"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r007",
+     "select": "A16",
+     "keys": [
+      {
+       "paste": "5 - Mar - 2026"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r008",
+     "select": "A18",
+     "keys": [
+      {
+       "paste": "5 - Mar"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r009",
+     "select": "A20",
+     "keys": [
+      {
+       "paste": "Mar - 2026"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r010",
+     "select": "A22",
+     "keys": [
+      {
+       "paste": "5 /Mar/ 2026"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r011",
+     "select": "A24",
+     "keys": [
+      {
+       "paste": "1 / 2 / 2026"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r012",
+     "select": "A26",
+     "keys": [
+      {
+       "paste": "1 - 2 - 2026"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r013",
+     "select": "A28",
+     "keys": [
+      {
+       "paste": "1 / 2"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r014",
+     "select": "A30",
+     "keys": [
+      {
+       "paste": "5-Mar 2 PM"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r015",
+     "select": "A32",
+     "keys": [
+      {
+       "paste": "5/Mar 14:30"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r016",
+     "select": "A34",
+     "keys": [
+      {
+       "paste": "1/2 2 PM"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r017",
+     "select": "A36",
+     "keys": [
+      {
+       "paste": "2 PM 1/2"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r018",
+     "select": "A38",
+     "keys": [
+      {
+       "paste": "Mar/5 2 PM"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r019",
+     "select": "A40",
+     "keys": [
+      {
+       "paste": "1/2/2026 24 PM"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r020",
+     "select": "A42",
+     "keys": [
+      {
+       "paste": "1/2/2026 14:30 PM"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r021",
+     "select": "A44",
+     "keys": [
+      {
+       "paste": "1/2/2026 99 PM"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r022",
+     "select": "A46",
+     "keys": [
+      {
+       "paste": "5-Mar-2026 13 PM"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r023",
+     "select": "A48",
+     "keys": [
+      {
+       "paste": "13 PM 1/2/2026"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r024",
+     "select": "A50",
+     "keys": [
+      {
+       "paste": "1/2/2026 13 p"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r025",
+     "select": "A52",
+     "keys": [
+      {
+       "paste": "1/2/2026 abc"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r026",
+     "select": "A54",
+     "keys": [
+      {
+       "paste": "1/2/2026 13"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r027",
+     "select": "A56",
+     "keys": [
+      {
+       "paste": "2:3:4"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r028",
+     "select": "A58",
+     "keys": [
+      {
+       "paste": "2:30:5 PM"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r029",
+     "select": "A60",
+     "keys": [
+      {
+       "paste": "25:3"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r030",
+     "select": "A62",
+     "keys": [
+      {
+       "paste": "24:3"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r031",
+     "select": "A64",
+     "keys": [
+      {
+       "paste": "=2 PM"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "press_keys",
+     "id": "r032",
+     "select": "A66",
+     "keys": [
+      {
+       "paste": "=1 2"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "press_keys",
+     "id": "r033",
+     "select": "A68",
+     "keys": [
+      {
+       "paste": "=A1 B1"
+      }
+     ],
+     "alerts": true
+    },
+    {
+     "op": "press_keys",
+     "id": "r034",
+     "select": "A70",
+     "keys": [
+      {
+       "paste": "2 PM 5"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r035",
+     "select": "A72",
+     "keys": [
+      {
+       "paste": "2:30 PM 5"
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r036",
+     "select": "A74",
+     "keys": [
+      {
+       "paste": "2 AM."
+      }
+     ]
+    },
+    {
+     "op": "press_keys",
+     "id": "r037",
+     "select": "A76",
+     "keys": [
+      {
+       "paste": "2 PM."
+      }
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "region_paste_more_en.xlsx",
+     "format": "xlsx"
+    }
+   ]
+  }
+ ]
+}
