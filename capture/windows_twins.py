@@ -11,7 +11,8 @@ job, in sheetmill's format,
 version 1 (https://github.com/sheetmill/sheetmill/blob/ca2257405f8ae08b75033d49800a7e548956a1d3/docs/capture-jobs.md,
 whose ``save_as`` takes the format ``xlsb``), opens each source and saves it in both formats,
 the ``.xlsx`` first, as ``capture/binary_twins.py`` does. Kept: both files, without what names a
-person or a folder (``fixtures.strip``), and per source the outcome and each file's SHA-256.
+person, a folder or a printer (``fixtures.strip``), and per source the outcome and each
+file's SHA-256.
 """
 
 from __future__ import annotations

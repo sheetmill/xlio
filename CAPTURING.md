@@ -422,10 +422,10 @@ its header copied from the job's result:
   mac`), all read in `tests/test_region.py`; so are three more, on Windows alone, of times whose mark
   holds one of three spaces: under Argentina's settings with a narrow no-break space in the marks
   (`ar`), where that space alone is read; Colombia's with the same (`co`), where Windows' own marks,
-  with a no-break space, are read; and Mexico's with other marks (`vorm`), where `p. m.` still is. On
-  both platforms, hours alone and months beside a slash (`times_en`, `times_de`, `more_en`,
-  `more_mx`) and what may close a time (`ends_en`, `ends_de`, `ends_es`), each under the settings of
-  the region it is named for;
+  with a no-break space, are read; and Mexico's with other marks (`vorm`), where `p. m.` still is.
+  Captured on both platforms, each under the settings of the region it is named for, are hours alone
+  and months beside a slash (`times_en`, `times_de`, `more_en`, `more_mx`) and what may close a time
+  (`ends_en`, `ends_de`, `ends_es`);
 - `over_keys_*` and `over_paste_*` (`capture/text_over.py write`, `read`), each under en-US's
   settings (`en`) and Germany's (`de`), with their Mac twins (`capture/text_over.py mac`), all read
   in `tests/test_text_over.py`;

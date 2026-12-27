@@ -33,12 +33,12 @@ _CHUNK = 1 << 16
 
 
 class PackageError(ValueError):
-    """The file is not a readable xlsx package.
+    """The file is not a readable workbook package.
 
     The file is not a zip archive, is encrypted, or has no workbook part, or no part for a sheet
     the workbook names (raised when that sheet is read). A part is named twice,
-    is not well-formed XML or declares a DTD, is compressed by a method an xlsx package does not
-    use, is damaged, or is not the size the archive states. The content is something Excel
+    is not well-formed XML or declares a DTD, is compressed by a method a workbook's package does
+    not use, is damaged, or is not the size the archive states. The content is something Excel
     refuses (a number it does not write, a row off its grid). Or, when writing, a part is in an
     encoding other than UTF-8. A subclass of ``ValueError``.
     """
@@ -294,7 +294,7 @@ class Package:
             self._zip = zipfile.ZipFile(source)
         except (zipfile.BadZipFile, OSError) as exc:
             raise PackageError(
-                f"not an xlsx package (not a zip archive; a CSV file is read with "
+                f"not a workbook package (not a zip archive; a CSV file is read with "
                 f"xlio.read_csv, and cannot be patched): {exc}"
             ) from exc
         try:

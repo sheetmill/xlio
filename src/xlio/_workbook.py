@@ -1401,7 +1401,7 @@ def open(  # noqa: A001 - the module-level open() of zipfile's neighbors gzip an
         limits: What reading may cost; :class:`ReadLimits` by default.
 
     Raises:
-        PackageError: The file is not a readable xlsx package (an ``.xls`` or password-protected
+        PackageError: The file is not a readable workbook package (an ``.xls`` or password-protected
             file included), or a part is refused.
         LimitError: The package exceeds ``limits``.
     """
@@ -1424,8 +1424,9 @@ def check(source: str | os.PathLike[str] | BinaryIO, *, limits: ReadLimits | Non
     Known limits: xlio does not parse formulas, so a file Excel repairs because a formula does
     not parse (a conditional format's, for one: Excel removes the format) passes this check; and
     chart parts are not read, so one Excel refuses passes too (a ``scatterStyle`` of ``none``,
-    capture ``chart_left_out``). Of a binary workbook (``.xlsb``) what xlio reads is checked; what
-    Excel refuses in one was not captured.
+    capture ``chart_left_out``). An embedded object whose place names no row passes: what Excel
+    does with one was not captured. Of a binary workbook (``.xlsb``) what xlio reads is checked;
+    what Excel refuses in one was not captured.
 
     Raises:
         PackageError: The file is refused, or Excel would repair it.
