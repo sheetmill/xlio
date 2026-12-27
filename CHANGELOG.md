@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-26
+
 **Files saved by 0.9.0 to 0.12.0 may be damaged:** unhiding or resetting rows below the last row of
 a sheet with form controls lost rows of the controls' places, and Excel's repair of such a file
 empties the sheet. `xlio.check` now finds such a file, and it can be mended (the first entry under
@@ -1296,7 +1298,8 @@ change is needed.
 - Each rule read from Excel's behavior rests on a capture from Excel for Mac, with its probe
   (`CAPTURING.md`), and the tests read workbooks Excel saved.
 
-[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/sheetmill/xlio/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/sheetmill/xlio/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/sheetmill/xlio/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/sheetmill/xlio/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/sheetmill/xlio/compare/v0.10.0...v0.10.1
